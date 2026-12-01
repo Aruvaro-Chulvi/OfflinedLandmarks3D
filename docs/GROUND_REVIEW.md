@@ -65,6 +65,7 @@ Best fit: the height of y = 0 (as "keep") that leaves the least edge floating an
 | ✓ | Q23093 Estación de Atocha | flatten | 619.2 | median terrain of the footprint | ign | 2.0 | – | – | – | – | 619.2 m: 0% / 0% ✓ |
 | ✓ | Q2360379 Anfiteatro de Mérida | keep | 227.0 | ground_elev | ign | 9.5 | -3.5 | 0% | 2.6 | 0% | 227.0 m: 0% / 0% ✓ |
 | ✓ | Q243 Torre Eiffel / Tour Eiffel | flatten | 40.0 | median terrain of the footprint | tiles | 4.3 | – | – | – | – | 40.0 m: 0% / 0% ✓ |
+| ✓ | Q2452989 Puerta de Elvira | flatten | 688.0 | median terrain of the footprint | ign | 1.9 | – | – | – | – | 688.0 m: 0% / 0% ✓ |
 | ✓ | Q2643179 Sinagoga de Córdoba | flatten | 109.1 | median terrain of the footprint | ign | 0.9 | – | – | – | – | 109.1 m: 0% / 0% ✓ |
 | ✓ | Q2736564 Fuente de Cibeles | flatten | 644.5 | median terrain of the footprint | ign | 1.1 | – | – | – | – | 644.5 m: 0% / 0% ✓ |
 | ✓ | Q28471 Real Monasterio de San Lorenzo de El Escorial | keep | 1026.0 | terrain at ground_at | ign | 12.9 | -1.0 | 0% | 2.8 | 0% | 1026.0 m: 0% / 0% ✓ |
@@ -76,11 +77,14 @@ Best fit: the height of y = 0 (as "keep") that leaves the least edge floating an
 | ✓ | Q3891623 Palacio de Velázquez | flatten | 661.2 | median terrain of the footprint | ign | 2.1 | – | – | – | – | 661.2 m: 0% / 0% ✓ |
 | ✓ | Q39054 Torre di Pisa (Leaning Tower of Pisa) and Piazza dei Miracoli | flatten | 5.9 | median terrain of the footprint | tiles | 3.1 | – | – | – | – | 5.9 m: 0% / 0% ✓ |
 | ✓ | Q39671 Stonehenge | keep | 101.8 | terrain at ground_at | tiles | 2.9 | -0.1 | 0% | 0.0 | 0% | 101.8 m: 0% / 0% ✓ |
+| ✓ | Q4115057 Madraza de Granada | keep | 684.4 | ground_elev | ign | 3.0 | -2.6 | 0% | -3.3 | 0% | 684.4 m: 0% / 0% ✓ |
+| ✓ | Q429192 Capilla Real de Granada | keep | 684.3 | ground_elev | ign | 1.9 | -2.7 | 0% | 0.7 | 0% | 684.3 m: 0% / 0% ✓ |
 | ✓ | Q48435 Basílica de la Sagrada Família | flatten | 30.9 | median terrain of the footprint | ign | 5.8 | – | – | – | – | 30.9 m: 0% / 0% ✓ |
 | ✓ | Q4889526 Banco de España | flatten | 641.0 | median terrain of the footprint | ign | 5.0 | – | – | – | – | 625.5 m: 0% / 9%  |
 | ✓ | Q5191859 Cuartel del Conde-Duque | keep | 660.0 | terrain at ground_at | ign | 13.3 | -2.8 | 0% | 0.6 | 0% | 660.0 m: 0% / 0% ✓ |
 | ✓ | Q519568 Torre Moeve (Torre Cepsa) | flatten | 731.5 | median terrain of the footprint | ign | 1.8 | – | – | – | – | 731.5 m: 0% / 0% ✓ |
 | ✓ | Q530129 Palacio Real de Aranjuez | flatten | 488.2 | median terrain of the footprint | ign | 5.8 | – | – | – | – | 488.2 m: 0% / 0% ✓ |
+| ✓ | Q5419362 Catedral de Granada | keep | 681.9 | ground_elev | ign | 5.2 | -2.9 | 0% | 0.3 | 0% | 681.9 m: 0% / 0% ✓ |
 | ✓ | Q5755509 Casa del Labrador | flatten | 491.0 | median terrain of the footprint | ign | 0.0 | – | – | – | – | 491.0 m: 0% / 0% ✓ |
 | ✓ | Q5803317 Depósito elevado de Chamberí | flatten | 693.0 | median terrain of the footprint | ign | 0.2 | – | – | – | – | 693.0 m: 0% / 0% ✓ |
 | ✓ | Q6057871 Palacio de Biblioteca y Museos Nacionales | flatten | 652.1 | median terrain of the footprint | ign | 7.1 | – | – | – | – | 652.1 m: 0% / 0% ✓ |
@@ -96,8 +100,11 @@ Best fit: the height of y = 0 (as "keep") that leaves the least edge floating an
 | ✓ | Q9202 Statue of Liberty | flatten | 4.9 | median terrain of the footprint | usgs | 2.7 | – | – | – | – | 4.9 m: 0% / 0% ✓ |
 | ✓ | Q953610 Torre de Cristal | flatten | 731.3 | median terrain of the footprint | ign | 2.9 | – | – | – | – | 731.3 m: 0% / 0% ✓ |
 | ✓ | Q953919 Casita del Infante | keep | 1024.7 | terrain at ground_at | ign | 6.2 | -0.1 | 0% | 0.9 | 0% | 1024.7 m: 0% / 0% ✓ |
+| ✓ | Q954839 Corral del Carbón | flatten | 684.1 | median terrain of the footprint | ign | 3.6 | – | – | – | – | 684.1 m: 0% / 0% ✓ |
 | ✓ | Q962107 Puerta de Hierro | flatten | 594.9 | median terrain of the footprint | ign | 0.5 | – | – | – | – | 594.9 m: 0% / 0% ✓ |
+| ✓ | Q97603021 El Bañuelo | keep | 692.5 | terrain at ground_at | ign | 5.6 | -4.0 | 0% | 2.3 | 0% | 692.5 m: 0% / 0% ✓ |
 | ✓ | Q97625199 Torre de la Calahorra | keep | 96.0 | ground_elev | ign | 7.5 | -0.1 | 0% | -1.5 | 0% | 96.0 m: 0% / 0% ✓ |
+| ✓ | Q98501260 Torres Bermejas | keep | 749.0 | terrain at ground_at | ign | 11.3 | -4.7 | 0% | 0.9 | 0% | 749.0 m: 0% / 0% ✓ |
 | ✓ | Q989733 Torrespaña (El Pirulí) | flatten | 658.0 | median terrain of the footprint | ign | 0.6 | – | – | – | – | 658.0 m: 0% / 0% ✓ |
 
 ## Accepted after review (≈)
