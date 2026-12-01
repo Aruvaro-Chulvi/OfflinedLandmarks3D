@@ -1,0 +1,58 @@
+{
+  "id": "Q97625652",
+  "name": "Puente romano de Córdoba",
+  "heading": 225.4,
+  "position": {
+    "lat": 37.8766321,
+    "lon": -4.7778878,
+    "source": "https://www.openstreetmap.org/way/403272673 (centroid of the bridge outline, on the river under the middle of the bridge; long axis at 135.4°, heading = the downstream face)"
+  },
+  "ground": "keep",
+  "ground_at": [0, 0],
+  "ground_low": 0,
+  "ground_elev": 88.0,
+  "ground_fit": false,
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Hernán Ruiz III",
+        "died": 1606,
+        "wikidata": "Q5896272"
+      }
+    ],
+    "built": 1572,
+    "note": "The bridge: probably first built under Augustus, rebuilt by the governor al-Samh about 720 and many times after floods (caliphal period, after 1236, 1927), restored in 2006–2008; builders unknown. Hernán Ruiz III is the architect of the Puerta del Puente (1572, its own Wikidata item Q1105932), included here. The Triunfo de San Rafael (1651) is by Bernabé Gómez del Río (Q5726470)."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 403272673 (man_made=bridge «Puente Romano»: the deck, the piers with their upstream cutwaters and downstream buttresses, the platform of the Triunfo), way 86304862 (Puerta del Puente, building 16.9 × 8.6 m), way 94126687 (Torre de la Calahorra, where the bridge stops) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/403272673"
+    },
+    {
+      "title": "Puente romano de Córdoba — Wikipedia (es): history and rebuildings, 16 arches (17 at first), some pointed, the Puerta del Puente (1572), the Triunfo de San Rafael (1651) in the middle, the 2006–2008 restoration with its pink granite paving",
+      "url": "https://es.wikipedia.org/wiki/Puente_romano_de_C%C3%B3rdoba"
+    },
+    {
+      "title": "Wikimedia Commons — «Córdoba-Puente Romano-Arco de Felipe II-Mezquita-20110917.jpg», «The Roman Bridge and The Calahorra Tower (10823519785).jpg» (arches, cutwaters and buttresses with their caps), «Roman bridge, Córdoba.JPG» and «Roman Bridge of Córdoba from Torre de la Calahorra.jpg» (deck and parapets from above), «Puente Romano de Córdoba.jpg» (the Puerta del Puente's bridge face); heights by proportion, ±10 %",
+      "url": "https://commons.wikimedia.org/wiki/Category:Roman_bridge_of_C%C3%B3rdoba"
+    },
+    {
+      "title": "IGN MDT05 (via tools/terrain.py, CC BY 4.0 scne.es): the river at 87–89 m, the square and the street at the ends at 96 m, the deck at about 97.5 m; PNOA orthophoto (IGN, CC BY 4.0) for the plan",
+      "url": "https://centrodedescargas.cnig.es/"
+    },
+    {
+      "title": "Wikidata Q97625652 and Q1105932 (Puerta del Puente)",
+      "url": "https://www.wikidata.org/wiki/Q97625652"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q97625652_puente_romano_de_cordoba.py, tools/meshkit.py) with AI assistance. Modelled: the bridge from the north bank to the face of the Torre de la Calahorra (289.6 m, which is a separate model, Q97625199), following OSM's slightly bent deck; 16 semicircular arches of 7.6–12.3 m between the 15 piers and the banks, with proud voussoirs and imposts; the upstream cutwaters and downstream rounded buttresses to OSM's plan, about 4 m high under pyramidal / conical caps; the string course, the parapets with their coping, low modern lamps; the Triunfo de San Rafael (pedestal, shaft and the archangel, stylised) on its platform in the middle of the downstream parapet; the Puerta del Puente across the square at the north end (16.9 × 8.6 m, lintelled passage, four fluted Doric columns on pedestals on each face, reliefs, inscription tablet, entablature and segmental crown with the arms, about 13.5 m high; both faces alike, the city face is simpler in reality). Not modelled: the mills (separate), the river, the niche of San Acisclo and Santa Victoria. Estimated (±): springings (2 m over the water) and the shape of each arch (all semicircular here though a few are slightly pointed), cutwater and cap heights (±1 m), deck level (+8 m at the ends to +9.5 m in the middle, ±0.7 m), the Puerta del Puente's heights ±10 %. Axes: X along the bridge (+X south-east, towards the Calahorra), +Z the downstream (south-west) face; y = 0 is the river (88.0 m, MDT05), origin on the water under the middle of the bridge. ground: keep with ground_fit false (a bridge): the banks are left as they are; piers and abutments to y = −3; the Puerta del Puente stands on the square at y = 8 with its plinth to y = 5.",
+  "triangles": 16407
+}

@@ -1,0 +1,51 @@
+{
+  "id": "Q2643179",
+  "name": "Sinagoga de Córdoba",
+  "heading": 147.0,
+  "position": {
+    "lat": 37.8798143,
+    "lon": -4.783419,
+    "source": "https://www.openstreetmap.org/way/1393104957 (disused:building=synagogue; centroid of the outline, long axis at 147.1°; the courtyard façade faces 147°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Isaac Moheb"
+      }
+    ],
+    "built": 1315,
+    "note": "Built in 1315 (5075) by the master builder Isaac Moheb (Yishaq Moheb), according to its foundation inscription; later hospital of Santa Quiteria and hermitage of San Crispín; Monumento Nacional since 1885. No Wikidata item found for the builder."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 1393104957 (the building: 12.6 × 7.4 m, axis 147°), way 1393104925 (the courtyard's street wall), ways 1393104949 and 1393104960 (the houses round the courtyard), node 12895519478 (La Sinagoga) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/1393104957"
+    },
+    {
+      "title": "Sinagoga de Córdoba — Wikipedia (es): the trapezoidal courtyard (25 m², walls 5.5/5.5/3.5/6 m) entered from the east, the façade with a door and two windows, the vestibule 7 × 3–3.4 m with the women's gallery above, the prayer hall 6.95 × 6.37 m and 11.5 m high to the gable, the hejal on the east wall, Mudéjar plasterwork",
+      "url": "https://es.wikipedia.org/wiki/Sinagoga_de_C%C3%B3rdoba"
+    },
+    {
+      "title": "Wikimedia Commons — «Patio of the Synagogue of Córdoba.JPG», «Puerta de la Sinagoga de Córdoba.jpg», «Córdoba-judería-Sinagoga-20110917.jpg» (the courtyard, the façade door with its wooden lattice and windows, brick and rubble masonry), «Synagogue - Cordoue (ES61) - 2023-04-28 - 2.jpg» (the hall, its high arched windows); heights by proportion, ±10 %",
+      "url": "https://commons.wikimedia.org/wiki/Category:Synagogue_of_C%C3%B3rdoba"
+    },
+    {
+      "title": "PNOA orthophoto (IGN, CC BY 4.0 scne.es): the roofs and the courtyard; IGN MDT05 via tools/terrain.py for the ground",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Wikidata Q2643179",
+      "url": "https://www.wikidata.org/wiki/Q2643179"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q2643179_sinagoga_de_cordoba.py, tools/meshkit.py) with AI assistance. A very small building, modelled at its real size: the prayer hall (6.4 × 6.95 m inside, walls to 10 m, a hipped tiled roof to 12.2 m) with brick lacing and a ring of small arched high windows; the vestibule and women's-gallery wing south of it under a lean-to roof (8.2 to 7.0 m); the narrow stair wing along calle Judíos; the courtyard with its paving and pots, the façade with the arched door and wooden lattice, two windows and the small window above, the street wall with the entrance gate and the walls of the neighbouring houses round the courtyard (4.5 m). Only the exterior: the plasterwork, the hejal and the gallery arches inside are not modelled (the roof is closed). Uncertain (±): the heights of the walls and roofs (±1 m: only the 11.5 m inner height is published), the split between the hall roof and the wing roof (from the orthophoto), the east wing's use (stair, from Wikipedia). Ground flat (MDT05, ±0.5 m): flatten.",
+  "triangles": 1374
+}

@@ -1,0 +1,81 @@
+{
+  "id": "Q33200",
+  "name": "Mezquita-catedral de Córdoba",
+  "heading": 330.6,
+  "position": {
+    "lat": 37.8790316,
+    "lon": -4.7795468,
+    "source": "https://www.openstreetmap.org/relation/12617845 (centroid of the outline; long axis at 150.6°, the qibla wall faces 150.6° and the patio with the Puerta del Perdón and the bell tower 330.6°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Hernán Ruiz I (el Viejo)",
+        "died": 1547,
+        "wikidata": "Q3134295"
+      },
+      {
+        "name": "Hernán Ruiz II (el Joven)",
+        "died": 1569,
+        "wikidata": "Q9003235"
+      },
+      {
+        "name": "Hernán Ruiz III",
+        "died": 1606,
+        "wikidata": "Q5896272"
+      },
+      {
+        "name": "Juan de Ochoa",
+        "wikidata": "Q91338534"
+      }
+    ],
+    "built": 786,
+    "note": "Mosque of ʿAbd al-Raḥmān I (786–788), extended by ʿAbd al-Raḥmān II (833–848), al-Ḥakam II (962–966, the mihrab and the domes of the maqsura) and al-Manṣūr (987–991); minaret of ʿAbd al-Raḥmān III (951–952). Cathedral since 1236; the Renaissance cathedral was built inside it from 1523 to 1607 (Hernán Ruiz I, II and III, Juan de Ochoa); the bell tower that wraps the minaret 1593–1617 (Hernán Ruiz III). Puerta del Perdón 1377."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 12617845 «Mezquita-Catedral de Córdoba» — outline, Patio de los Naranjos and 137 building:parts with heights and roof shapes: the 19 aisle roofs, the cathedral (crossing way 1323599878 and 435905173, coro way 1323446835, side aisles, flying buttresses), the Villaviciosa chapels, the octagonal chapel way 435905405, the patio galleries, the bell tower way 282228343 and the Puerta del Perdón way 568522400 (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/12617845"
+    },
+    {
+      "title": "OpenStreetMap — the Patio de los Naranjos (way 23563479): 96 orange trees (5 m, crowns 6 m), palms and cypresses, the fountains (ways 301598472, 558642091–558642093, Fuente del Cinamomo) and the named doors with their positions (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/23563479"
+    },
+    {
+      "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 — roofs of the cathedral (octagonal crossing roof, hipped capilla mayor and transept arms), the small octagonal roofs before the mihrab, the buttresses of the east wall, five unmapped palms",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Mezquita-catedral de Córdoba — Wikipedia (es): bell tower 54 m, minaret 47 m with a base of 8.5 m, patio 130 × 50 m with galleries on three sides, 19 naves, the doors",
+      "url": "https://es.wikipedia.org/wiki/Mezquita-catedral_de_C%C3%B3rdoba"
+    },
+    {
+      "title": "Mosque–Cathedral of Córdoba — Wikipedia (en)",
+      "url": "https://en.wikipedia.org/wiki/Mosque%E2%80%93Cathedral_of_C%C3%B3rdoba"
+    },
+    {
+      "title": "Wikimedia Commons — «Mezquita de Córdoba desde el aire (Córdoba, España).jpg», «Mezquita Córdoba foto aérea.jpg», «Tejado y patio de los naranjos de la Mezquita de Córdoba (España).jpg» (roofs, merlons, cathedral volumes), «Torre Campanario Mezquita-catedral.jpg» and «Torre campanario de la Mezquita de Córdoba.JPG» (storeys of the tower), «Puerta de San Esteban - Mezquita de Córdoba.jpg» (the caliphal doors)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Mezquita-Catedral_de_C%C3%B3rdoba"
+    },
+    {
+      "title": "Terrain: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py) — the street levels around the walls",
+      "url": "https://centrodedescargas.cnig.es"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q33200_mezquita_catedral_de_cordoba.py with the OSM data in Q33200_osm.json, tools/meshkit.py) with AI assistance. The prayer hall with its 19 parallel gabled tile roofs (hipped ends, eaves 10 m, ridges 13 m; the central nave wider) and small lanterns on the ridges; outer walls with buttress towers and stepped merlons, lattice windows, and the named doors on their streets: caliphal doors (horseshoe arch with red and cream voussoirs in an alfiz, blind arches, frieze) on the west and the seven doors of al-Manṣūr on the east, Renaissance doors on the patio and the north side; the Puerta del Perdón under its merlons. The Patio de los Naranjos open, with its earth floor and cobbled walks, galleries with white arches on ochre walls on three sides, 96 orange trees in rows, ten palms, three cypresses and the fountains (Santa María, the round basins, the Cinamomo). The bell tower (54 m) in five storeys with balustrades, pinnacles, bell openings, lantern and San Rafael. The cathedral: square crossing with an octagonal drum, slate pyramid and lantern (43 m), the coro with its gable roof of glazed tiles to 34 m and an oculus, side aisles with lean-to roofs and flying buttresses, hipped transept arms and capilla mayor. The Villaviciosa chapels, the octagonal chapel on the qibla wall, three small octagonal roofs over the domes of the maqsura and the mihrab chamber. Uncertain or simplified: the heights of the transept arms (24 m) and capilla mayor (22 m) and of the Puerta del Perdón (14.6 m) are estimated from photos; the ornament of the doors and of the tower is stylised; the lanterns on the hall roofs are placed in three rows; buttresses of the east wall placed from the orthophoto; interior (arches, columns, mihrab) not modelled. y = 0 is the floor of the patio and of the prayer hall (105 m); the streets go from about +1.5 m on the north to −7 m at the south-west corner, and the walls go down to −9.5 m.",
+  "triangles": 45368,
+  "ground": "keep",
+  "ground_at": [
+    0,
+    60
+  ],
+  "ground_low": -7.0
+}

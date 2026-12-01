@@ -1,0 +1,57 @@
+{
+  "id": "Q212625",
+  "name": "Alcázar de los Reyes Cristianos",
+  "heading": 326.9,
+  "position": {
+    "lat": 37.8766089,
+    "lon": -4.7813688,
+    "source": "https://www.openstreetmap.org/relation/19024092 (centroid of the outline; smallest rectangle 78.05 × 73.4 m, long axis at 56.9°: the entrance front with the Torre de los Leones faces 326.9°, the Campo Santo de los Mártires)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [],
+    "built": 1328,
+    "note": "Fortress-palace finished under Alfonso XI in 1328 on the Almohad alcazaba; towers of the 13th–15th centuries, the Torre de la Paloma rebuilt in the 20th century; restored 1955–1960. Owned by the City of Córdoba."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 19024092 — outline with the four corner towers and the two courtyards; building:parts Torre de los Leones (way 434084030), chapel / Salón de los Mosaicos (1380140109), belfry (1380140107, 11 m, pyramidal roof), the ranges beside it and the room in the Patio de las Mujeres (1380140106/29/19); tower nodes Torre del Homenaje, Torre del Río (Inquisición), Torre de la Vela (Paloma) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/19024092"
+    },
+    {
+      "title": "OpenStreetMap — the parterres (ways 575607073–79), the ponds (568354534/35) and the fountain of the Patio Morisco, the excavated walls of the Patio de las Mujeres (ways 1347382053–64) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/575607073"
+    },
+    {
+      "title": "Alcázar de los Reyes Cristianos — Wikipedia (es, en): the four towers (Homenaje octagonal, Leones square, Inquisición round, Paloma square), the Patio Morisco/Mudéjar with galleries on three sides, fountain and two ponds, the Patio de las Mujeres with its excavations",
+      "url": "https://es.wikipedia.org/wiki/Alc%C3%A1zar_de_los_Reyes_Cristianos"
+    },
+    {
+      "title": "Wikimedia Commons — «Alcázar de los Reyes Cristianos, Córdoba.jpg», «Torre de los Leones, Alcázar de los Reyes Cristianos (Córdoba).jpg», «Alcázar de los Reyes Cristianos, Cordoba.jpg», «Alcázar de los Reyes Cristianos - Av. del Alcazar, Cordoba - Tower of the Inquisition (14571610488).jpg» (heights measured on them, ±15 %)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Alc%C3%A1zar_de_los_Reyes_Cristianos"
+    },
+    {
+      "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 — the tile roofs of the ranges, the courtyards and the parterres",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Terrain and levels: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py)",
+      "url": "https://centrodedescargas.cnig.es"
+    }
+  ],
+  "triangles": 8484,
+  "notes": "Built by code (model_sources/Q212625_alcazar_de_los_reyes_cristianos.py, tools/meshkit.py) with AI assistance. The castle only, without the gardens (they are a separate OSM element): the curtain walls 2 m thick with the wall-walk at y = 10.5 and merlons with pyramidal caps, the four corner towers (Homenaje octagonal y = 20, Leones square y = 19.5 with the entrance on the square, Inquisición or Torre del Río round y = 16, Paloma or de la Vela square y = 16), the ranges under tile roofs (the front one with the Salón de los Mosaicos and the belfry, the central gallery between the courtyards, the south range with the Baroque door), the Patio Morisco (also called Patio Mudéjar; y = 0) with its galleries of pointed arches on three sides, the four parterres with orange trees, the two ponds and the fountain, and the Patio de las Mujeres as an excavation 2.5 m deep with the walls of the Almohad palace and the footbridge of the visit. Uncertain: the heights (±15 %, measured on photos; no survey found), the roof shapes of the ranges (hipped, from the orthophoto), the depth of the galleries. The square in front is 4–5 m higher than the Patio Morisco (MDT05): the lower part of the front walls is buried there.",
+  "ground": "keep",
+  "ground_at": [
+    15.5,
+    -4.0
+  ],
+  "ground_low": -2.5
+}

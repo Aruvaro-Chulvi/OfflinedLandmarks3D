@@ -1,0 +1,51 @@
+{
+  "id": "Q97625199",
+  "name": "Torre de la Calahorra",
+  "heading": 315.4,
+  "position": {
+    "lat": 37.8756205,
+    "lon": -4.7766056,
+    "source": "https://www.openstreetmap.org/way/94126687 (centroid of the outline of the fortress and its barbican; the bridge face, where the Roman bridge arrives, faces 315.4°, the bridge's axis 135.4° reversed)"
+  },
+  "ground": "keep",
+  "ground_at": [-22, 6],
+  "ground_low": -6.5,
+  "ground_elev": 96.0,
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [],
+    "built": 1369,
+    "note": "Of Islamic origin (first recorded in 1236); a moat and a second tower added under Enrique II of Castile (14th century), then a third tower and two cylinders joining them; the barbican ordered by Juana I in 1514. Builders unknown. Restored in 2007; Museo Vivo de al-Ándalus."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 94126687 (the fortress with its barbican, 36.3 × 28.3 m) and way 586961826 (building:part tower: the three towers and the two half-cylinders) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/94126687"
+    },
+    {
+      "title": "Torre de la Calahorra (Córdoba) — Wikipedia (es, en): history, Enrique II's moat and second tower, the third tower and the two cylinders, gun-ports, Juana I's barbican of 1514",
+      "url": "https://es.wikipedia.org/wiki/Torre_de_la_Calahorra_(C%C3%B3rdoba)"
+    },
+    {
+      "title": "Wikimedia Commons — «Córdoba-Puente Romano-Torre de La Calahorra-20110917.jpg» (the bridge face, near-frontal: heights measured on it, scaled by the 27 m of the OSM outline, ±5 %), «Torre de la Calahorra - fachada.jpg» (the blocked horseshoe gate), «Torre de la Calahorra desde el aire (Córdoba, España).jpg», «The Roman Bridge and The Calahorra Tower (10823519785).jpg», «Torre de la Calahorra 01 - Córdoba.jpg» (towers, cylinders and barbican)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Torre_de_la_Calahorra"
+    },
+    {
+      "title": "IGN MDT05 (via tools/terrain.py, CC BY 4.0 scne.es): the bridge's end and the streets at 96.0 m, the river bank at 89–90 m, the old moat at 91–93 m; PNOA orthophoto (IGN, CC BY 4.0) for the plan",
+      "url": "https://centrodedescargas.cnig.es/"
+    },
+    {
+      "title": "Wikidata Q97625199",
+      "url": "https://www.wikidata.org/wiki/Q97625199"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q97625199_torre_de_la_calahorra.py, tools/meshkit.py) with AI assistance. Modelled to OSM's plan: the two front towers and the gate between them on the bridge face (27 m wide), the third tower behind and the two half-cylinders joining them (17 m, a little lower than the towers' 17.9 m wall head), string course, pyramid-capped merlons all round (top 19.7 m), the roof terrace with the stair head; on the bridge face the old gate blocked by a wall: the horseshoe arch, the small door and window, the panel of arms, two small arched windows; windows and slits on the other faces; the barbican of 1514 with its north-east salient, two round turrets with gun-ports, walls, wall-walk and merlons, and the yard inside it at the level of the bridge. The Roman bridge (Q97625652) is a separate model and ends at this face. Estimated (±): heights ±5 % on the bridge face, ±10 % elsewhere; the cylinders' radius (OSM 2.7 m, photos suggest a little more); the yard level; the depth of the moat. ground: keep, y = 0 is the end of the bridge and the streets to the north-east and south-east (96.0 m, MDT05, ground_at in the street north-east of the tower); walls and turrets go down to y −7.5 for the river bank (89.5 m) and the moat.",
+  "triangles": 4914
+}

@@ -1,0 +1,119 @@
+{
+  "id": "Q211252",
+  "name": "Medina Azahara",
+  "heading": 163.1,
+  "position": {
+    "lat": 37.886139,
+    "lon": -4.8673145,
+    "source": "https://www.openstreetmap.org/way/78379713 (centroid of the Salón de Abd al-Rahman III; its long sides at 73.1°, the façade on the Jardín Alto faces 163.1°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [],
+    "built": 976,
+    "note": "Palace-city of the Umayyad caliphs Abd al-Rahman III and al-Hakam II, built 936–976 and destroyed in 1010–1013; an archaeological site (Conjunto Arqueológico Madinat al-Zahra, Junta de Andalucía, UNESCO World Heritage 2018). The Salón Rico, the Dar al-Yund and the Gran Pórtico were partly rebuilt from their own stones in the 20th century (anastylosis)."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap — relation 8490073 (the site) and the ways inside it: the 409 excavated walls, the city wall, the walls of the gardens, the hedges and the 93 mapped trees, saved in model_sources/Q211252_osm.json (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/8490073"
+    },
+    {
+      "title": "OpenStreetMap way 78379713 — Salón de Abd al-Rahman III, outline 37.6 × 27.6 m (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/78379713"
+    },
+    {
+      "title": "OpenStreetMap way 228238431 — the pool in front of the Salón Rico; ways 850837795/96 — the rebuilt piers of the Gran Pórtico (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/228238431"
+    },
+    {
+      "title": "Medina Azahara — Wikipedia (es): three terraces, Salón Rico 38 × 28 m with three naves, the transverse nave and two outer naves; Gran Pórtico of 15 arches, 111.27 × 2.92 m, 9.46 m high; Jardín Alto at the level of the Salón, Jardín Bajo several metres lower; Dar al-Yund of five naves with a sixth transverse one",
+      "url": "https://es.wikipedia.org/wiki/Medina_Azahara"
+    },
+    {
+      "title": "Wikimedia Commons — «Hall of Abd al-Rahman III - Madinat al-Zahra.JPG» and «FACHADA SALÓN RICO 01-10-23.jpg» (the façade, heights measured on them scaled by the OSM width, ±10 %), «Madinat al-Zahra Dar al Jund or Upper Hall DSCF6655.jpg», «Casa militar (Medina Azahara) 4.JPG», «El Gran Pórtico (Madīnat al-Zahrā׳).jpg», «Córdoba-Medinat al-Zahra-Gran pórtico y Plaza de armas-20110917.jpg»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Madinat_al-Zahra"
+    },
+    {
+      "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 — the roofs of the Salón Rico (five hipped roofs and the front one), the naves and the front arcade of the Dar al-Yund, the extent of the excavated area",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Terrain and the levels of the terraces: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py)",
+      "url": "https://centrodedescargas.cnig.es"
+    }
+  ],
+  "triangles": 63623,
+  "notes": "Built by code (model_sources/Q211252_medina_azahara.py, tools/meshkit.py) with AI assistance. The excavated core of the alcázar (about 320 × 290 m) as an archaeological site: solid terraces whose tops are planes fitted to the IGN MDT05 (upper residential area on the slope, Dar al-Yund at +12 m, the middle terrace with the houses and the courtyard, the strip of the Salón Rico at +1/+2 m, the Jardín Alto around y = 0 and the Jardín Bajo 6–15 m lower), their sides being the retaining walls; the OSM walls as low ruins 0.6–2 m high (piers of the courtyards 2–3 m), the north city wall with its towers, the buttressed walls of the gardens, the hedges and the mapped trees (palms in the courtyard of the Dar al-Yund, cypresses and small trees in the gardens, holm oaks elsewhere). Rebuilt by hand: the Salón Rico with its five hipped tile roofs, the front nave and the arcade of five horseshoe arches, the pool in front of it on its paved platform; the Dar al-Yund (unroofed, walls to about 7 m, arcades between the naves, the front arcade on the courtyard); the Gran Pórtico (the five central bays rebuilt to 9.46 m, the others as stumps). Uncertain: the levels inside each terrace (the MDT05 smooths the steps over 5–8 m; the planes are within ±2 m of it), the exact number and spacing of the arcades of the Dar al-Yund (from the orthophoto), the heights of the ruins (generic, not measured wall by wall), the Salón Rico's eaves (±10 %). Left out: the mosque and the Dar al-Sadaka (outside the walled precinct), the Casa de Yafar's rebuilt portal as such, the museum (a separate building) and the unexcavated city.",
+  "ground": "keep",
+  "ground_at": [
+    -40,
+    40
+  ],
+  "ground_low": -16,
+  "footprint": [
+    [
+      -206,
+      -141
+    ],
+    [
+      -31,
+      -141
+    ],
+    [
+      -31,
+      -147
+    ],
+    [
+      79,
+      -147
+    ],
+    [
+      79,
+      -131
+    ],
+    [
+      116,
+      -131
+    ],
+    [
+      116,
+      14
+    ],
+    [
+      79,
+      14
+    ],
+    [
+      79,
+      144
+    ],
+    [
+      -181,
+      144
+    ],
+    [
+      -181,
+      14
+    ],
+    [
+      -146,
+      14
+    ],
+    [
+      -146,
+      -101
+    ],
+    [
+      -206,
+      -101
+    ]
+  ]
+}

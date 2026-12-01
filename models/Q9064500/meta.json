@@ -1,0 +1,47 @@
+{
+  "id": "Q9064500",
+  "name": "Puerta de Almodóvar",
+  "heading": 243.6,
+  "position": {
+    "lat": 37.8806503,
+    "lon": -4.7840378,
+    "source": "https://www.openstreetmap.org/way/114293562 (the gate block on the outline of the city wall, next to node 5263950243 «Puerta de Almodóvar»: middle of its 12.4 × 6.3 m outline; outer face along 153.6°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [],
+    "built": 1350,
+    "note": "Gate of Moorish origin (Bab al-Chawz, the «Walnut gate»), rebuilt in the 14th century over the Moorish gate; walled up early in the 19th century with a lintelled door. Master builders unknown. The bronze statue of Seneca in front (Amadeo Ruiz Olmos, 1965) is only suggested by a generic stylised figure on its pedestal, not a reproduction of the sculpture."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 114293562 (barrier=city_wall «Murallas de Córdoba»: the gate block 12.4 × 6.3 m and the wall beside it), node 5263950243 (the gate), node 4300679144 (Monumento a Séneca) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/114293562"
+    },
+    {
+      "title": "Puerta de Almodóvar — Wikipedia (es): 14th-century gate on the Moorish one, two prismatic towers joined by a slightly pointed arch with a high barrel vault, framed by a panel in slight relief, blocked in the 19th century by a wall with a lintelled door, sandstone ashlar with rubble and brick, string course under the parapet, complete merlons and wall-walk; the statue of Seneca (1965)",
+      "url": "https://es.wikipedia.org/wiki/Puerta_de_Almod%C3%B3var"
+    },
+    {
+      "title": "Wikimedia Commons — «Córdoba Puerta de Almodóvar seen from the west.jpg» (near-frontal outer face: heights and arch measured on it, scaled by the 12.4 m of the OSM outline, ±5 %), «Córdoba Puerta de Almodóvar seen from the east.jpg» (inner face), «Muralla y Puerta de Almodóvar, Córdoba (España).jpg» (the gate standing out of the wall)",
+      "url": "https://commons.wikimedia.org/wiki/File:C%C3%B3rdoba_Puerta_de_Almod%C3%B3var_seen_from_the_west.jpg"
+    },
+    {
+      "title": "PNOA orthophoto (IGN, CC BY 4.0 scne.es) for the plan and merlons; IGN MDT05 via tools/terrain.py for the ground",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Wikidata Q9064500",
+      "url": "https://www.wikidata.org/wiki/Q9064500"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q9064500_puerta_de_almodovar.py, tools/meshkit.py) with AI assistance. Modelled: the gate block (its two towers read as one mass, as on the site) to OSM's outline, the passage with the high slightly pointed outer arch and its brick rim in the panel in relief, the 19th-century blocking wall with its lintelled door and barred window, the lower round inner arch, the string course, the wall-walk and pyramid-capped merlons all round (top 12.7 m); about 4 m of the city wall on each side where it is bonded into the gate (the rest of the wall is a separate OSM element, way 114293562, and is not modelled); the statue of Seneca as a small stylised figure on its pedestal 13 m in front. Estimated (±): heights ±5 %, the depth of each part of the passage ±0.5 m, the inner arch ±0.5 m. Ground almost flat (±1 m, MDT05): flatten.",
+  "triangles": 2396
+}
