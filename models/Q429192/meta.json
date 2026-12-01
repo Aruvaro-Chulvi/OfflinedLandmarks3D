@@ -1,0 +1,150 @@
+{
+  "id": "Q429192",
+  "name": "Capilla Real de Granada",
+  "heading": 137.2,
+  "position": {
+    "lat": 37.1763,
+    "lon": -3.59862,
+    "source": "The stop of the guided tour «Granada nazarí» in Offlined, inside https://www.openstreetmap.org/relation/20774141 (long sides at 47.2°, the Calle Oficios side faces 137.2°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Enrique Egas",
+        "died": 1534,
+        "wikidata": "Q3327101"
+      }
+    ],
+    "built": 1517,
+    "note": "Built 1505–1517 for the Catholic Monarchs by Enrique Egas, with Juan Gil de Hontañón, Juan de Badajoz the Elder and Lorenzo Vázquez."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 20774141 — outline (way 152363088), patio (way 1524283521), height 25 m, and the roof parts ways 1527514437–1527514441 (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/20774141"
+    },
+    {
+      "title": "OpenStreetMap — the neighbours whose walls touch it: the cathedral (way 124069145), the Lonja (way 1524283511) and the building to the north-east (relation 20774142) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/124069145"
+    },
+    {
+      "title": "Capilla Real de Granada — Wikipedia (es): Enrique Egas, 1505–1517; church, sacristy and Lonja; the same model as San Juan de los Reyes",
+      "url": "https://es.wikipedia.org/wiki/Capilla_Real_de_Granada"
+    },
+    {
+      "title": "Wikimedia Commons — «Royal Chapel, Granada, 18 July 2016.JPG», «Capilla Real de Granada.JPG», «La capilla real de granada por fuera.jpg», «Capilla Real de Granada 1.jpg», «Granada calle oficios.jpg» (heights measured ±10 %)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Capilla_Real_de_Granada"
+    },
+    {
+      "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 — roofs, courtyards and the plan of the block",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Terrain and ground levels: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py)",
+      "url": "https://centrodedescargas.cnig.es"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q429192_capilla_real_de_granada.py, tools/meshkit.py) with AI assistance. The origin is the stop of the guided tour (37.17630, -3.59862), inside the nave. Includes the nave and head with the two arms of the transept, the pinnacled buttresses, the pointed windows, the openwork cresting and the tiled hipped roofs; the lower side chapels along the forecourt with their cresting and the Gothic portal (frontispiece with statues, arms and its little tiled canopy); the old sacristy (museum) on Calle Oficios with its buttresses and the stair turret with its tall pinnacle; the little patio. The Lonja (1518) is a separate building in OpenStreetMap (way 1524283511), so it is not part of this model. Uncertain: the heights (±10 %, from photographs), the bay rhythm and the place of the portal on the forecourt wall; the cresting is a simplified openwork band, sculpture is reduced to simple figures. Built to fit its neighbours in the same block: the Catedral de Granada (Q5419362), the Capilla Real (Q429192) and the Madraza (Q4115057) use the same OpenStreetMap nodes for their shared walls, nothing of one model enters the outline of another, and all three have their ground_elev measured on the same IGN MDT05 (they were rendered together to check it).",
+  "ground": "keep",
+  "ground_at": [
+    -11,
+    15
+  ],
+  "ground_low": -0.5,
+  "ground_elev": 684.26,
+  "footprint": [
+    [
+      -28.85,
+      5.97
+    ],
+    [
+      -29.02,
+      -13.11
+    ],
+    [
+      -1.17,
+      -13.23
+    ],
+    [
+      -1.21,
+      -17.07
+    ],
+    [
+      9.7,
+      -17.21
+    ],
+    [
+      10.8,
+      -16.37
+    ],
+    [
+      10.76,
+      -14.56
+    ],
+    [
+      18.02,
+      -14.74
+    ],
+    [
+      20.16,
+      -13.3
+    ],
+    [
+      20.84,
+      -10.22
+    ],
+    [
+      21.39,
+      0.66
+    ],
+    [
+      21.37,
+      21.14
+    ],
+    [
+      -2.4,
+      21.04
+    ],
+    [
+      -2.39,
+      19.42
+    ],
+    [
+      -4.74,
+      19.48
+    ],
+    [
+      -4.8,
+      17.17
+    ],
+    [
+      -2.37,
+      17.11
+    ],
+    [
+      -2.66,
+      8.78
+    ],
+    [
+      -19.25,
+      9.05
+    ],
+    [
+      -19.34,
+      5.8
+    ],
+    [
+      -22.53,
+      5.91
+    ]
+  ],
+  "triangles": 16918
+}

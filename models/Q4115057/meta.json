@@ -1,0 +1,142 @@
+{
+  "id": "Q4115057",
+  "name": "Madraza de Granada",
+  "heading": 326.4,
+  "position": {
+    "lat": 37.1760752,
+    "lon": -3.5982474,
+    "source": "https://www.openstreetmap.org/way/124074945 (centroid of the outline; the Calle Oficios front faces 326.4°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "José de Bada",
+        "died": 1755,
+        "wikidata": "Q27925287"
+      }
+    ],
+    "built": 1729,
+    "note": "Founded by Yusuf I (inaugurated 1349; the oratory is Nasrid); the Sala de los Caballeros XXIV added 1500–1513; the Baroque front by José de Bada, 1722–1729."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 124074945 — outline 702 m² and its building:parts ways 1119144768–1119144772 (1–3 levels) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/124074945"
+    },
+    {
+      "title": "Madraza de Granada — Wikipedia (es): Yusuf I, 1349; the oratory; the Sala de los Caballeros XXIV; José de Bada's Baroque rebuilding 1722–1729",
+      "url": "https://es.wikipedia.org/wiki/Madraza_de_Granada"
+    },
+    {
+      "title": "Wikimedia Commons — «Madraza de Granada, fachada.jpg», «Palacio de la Madraza de Granada 01.jpg», «Palacio de la Madraza - Granada.jpg», «Palais Madraza - Grenade (ES61) - 2023-04-27 - 1.jpg» (the front, measured ±10 %)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Madraza_de_Granada"
+    },
+    {
+      "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 — roofs, courtyards and the plan of the block",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Terrain and ground levels: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py)",
+      "url": "https://centrodedescargas.cnig.es"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q4115057_madraza_de_granada.py, tools/meshkit.py) with AI assistance. Includes the Baroque front on Calle Oficios facing the Capilla Real (grey painted ashlar with white joints, carved cream window frames, balconies, barred windows, the portal, the arms, wooden eaves), the projecting range of the Sala de los Caballeros XXIV, the tiled hipped roofs, the patio (pool, galleries on columns, the glazed octagonal lantern seen on the orthophoto) and the Nasrid oratory at its back with its octagonal drum and low dome. The patio is the notch of the OSM outline between the building parts and is included. Uncertain: which roof belongs to the oratory (the round dome on the orthophoto is taken as its cupola, the glazed octagon as the cover of the patio), the number and place of the front bays and of the portal, the heights (±10 %). Built to fit its neighbours in the same block: the Catedral de Granada (Q5419362), the Capilla Real (Q429192) and the Madraza (Q4115057) use the same OpenStreetMap nodes for their shared walls, nothing of one model enters the outline of another, and all three have their ground_elev measured on the same IGN MDT05 (they were rendered together to check it).",
+  "ground": "keep",
+  "ground_at": [
+    0,
+    18
+  ],
+  "ground_low": -0.5,
+  "ground_elev": 684.35,
+  "footprint": [
+    [
+      2.63,
+      12.17
+    ],
+    [
+      -9.04,
+      12.29
+    ],
+    [
+      -9.08,
+      16.57
+    ],
+    [
+      -14.99,
+      16.32
+    ],
+    [
+      -14.59,
+      7.84
+    ],
+    [
+      -11.45,
+      7.97
+    ],
+    [
+      -10.92,
+      -1.1
+    ],
+    [
+      -16.45,
+      -1.23
+    ],
+    [
+      -16.5,
+      -6.6
+    ],
+    [
+      -14.37,
+      -6.58
+    ],
+    [
+      -14.3,
+      -15.29
+    ],
+    [
+      -2.54,
+      -15.19
+    ],
+    [
+      4.85,
+      -15.75
+    ],
+    [
+      12.52,
+      -15.07
+    ],
+    [
+      12.5,
+      -12.87
+    ],
+    [
+      11.1,
+      -12.69
+    ],
+    [
+      11.14,
+      -6.38
+    ],
+    [
+      11.33,
+      2.25
+    ],
+    [
+      22.41,
+      2.09
+    ],
+    [
+      22.39,
+      12.18
+    ]
+  ],
+  "triangles": 5444
+}

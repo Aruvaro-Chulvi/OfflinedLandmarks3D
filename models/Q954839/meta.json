@@ -1,0 +1,47 @@
+{
+  "id": "Q954839",
+  "name": "Corral del Carbón",
+  "heading": 303.2,
+  "position": {
+    "lat": 37.1749083,
+    "lon": -3.5980001,
+    "source": "https://www.openstreetmap.org/relation/2788286 (centroid of the outline; the front with the portal runs along 33.2°/213.2° and faces 303.2°, the Calle Mariana Pineda)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [],
+    "built": 1336,
+    "note": "Al-Funduq al-Ŷadīda (the New Alhóndiga), Nasrid, built before 1336; builders unknown. Restored by Leopoldo Torres Balbás (from 1933) and by Rafael Soler Márquez (1992); the portal cleaned and consolidated in 2006."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 2788286 «Corral del Carbón» (outline with the courtyard as inner ring, 3 levels) and its parts way 1492534283 (the back annex, 2 levels) and relation 20372439 (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/2788286"
+    },
+    {
+      "title": "Corral del Carbón — Wikipedia (es): the portal with its great slightly pointed arch and alfiz, the Kufic band, the twin window, the eave on wooden corbels, the porch vaulted with muqarnas; the square courtyard with three floors of galleries of stone pillars, wooden beams and carved brackets, brick parapets, the stone trough with two spouts in the middle",
+      "url": "https://es.wikipedia.org/wiki/Corral_del_Carb%C3%B3n"
+    },
+    {
+      "title": "Wikimedia Commons — «Corral del Carbón-Granada (1).jpg» (near-frontal view of the portal: its heights and the arch measured on it, scaled by its 9.1 m width, ±7 %), «Granada-Corral del Carbón-1.JPG», «Corral del Carbon de Granada 01.jpg», «Granada, Corral del Carbon (3).jpg» (the galleries), «Pila del Corral del Carbón (Granada).jpg» (the trough)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Corral_del_Carb%C3%B3n"
+    },
+    {
+      "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 (the courtyard, the roofs round it, the portal's roof); terrain: MDT05, © IGN, CC BY 4.0 (tools/terrain.py)",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Wikidata Q954839",
+      "url": "https://www.wikidata.org/wiki/Q954839"
+    }
+  ],
+  "triangles": 12436,
+  "notes": "Built by code (model_sources/Q954839_corral_del_carbon.py, tools/meshkit.py) with AI assistance. Modelled to the OSM outline: the square block (25.9 × 30.5 m) round the open courtyard (14.3 × 16.1 m) with its cobbled floor and the stone trough with its two spouts on a stone slab; three floors of galleries — stone pillars on the ground floor, brick pillars above, wooden beams with their brackets and joist ends, brick parapets with a handrail — the whitewashed and brick walls behind them with doors and windows, a few vines on the pillars; the tiled roof round the courtyard (eaves 10.8 m, ridge 12.6 m); the monumental brick portal (9.1 m wide, 14.6 m, standing 2.5 m out of the front) with the horseshoe arch and its lobed archivolt, the alfiz with plaster spandrels, stone imposts, the inscription band, the brick panel, the twin window between two lattice panels, the eave on wooden corbels and its hipped roof; the porch behind the arch with the muqarnas vault (stepped tiers), the lintelled door and the twin window over it; the lower annexes at the back and on the south-west side that OSM includes in the element. Simplified: the plasterwork (flat panels and lines), the muqarnas, the vine that covers the courtyard on wires (left out, so the courtyard is seen). Estimated (±): gallery heights ±0.3 m, roof heights ±0.5 m, the annexes' heights ±1 m. Ground almost flat (3.5 m across the whole outline, about 1 m across the main block, MDT05): flatten."
+}

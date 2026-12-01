@@ -1,0 +1,53 @@
+{
+  "id": "Q97603021",
+  "name": "El Bañuelo",
+  "heading": 150.5,
+  "position": {
+    "lat": 37.1784607,
+    "lon": -3.592997,
+    "source": "https://www.openstreetmap.org/way/182781541 (centroid of the outline of the whole plot; the street front runs along 60.5°/240.5° and faces 150.5°, the Carrera del Darro)"
+  },
+  "ground": "keep",
+  "ground_at": [
+    0,
+    18.5
+  ],
+  "ground_low": -1.5,
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [],
+    "built": 1060,
+    "note": "Ḥammām al-Ŷawza, 11th century (Zirid taifa of Granada; a recent study suggests the 12th century); builders unknown. Restored by Leopoldo Torres Balbás in 1927–1928. The house on the street is a later dwelling."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 182781541 «El Bañuelo» and its parts way 749738166 (the house on the street, 2 levels) and way 749738167 (the baths, 1 level); the courtyard is the open rectangle between them (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/182781541"
+    },
+    {
+      "title": "El Bañuelo — Wikipedia (es, en): the reception room now an open courtyard with a square basin, the changing room and latrines, the cold, warm and hot rooms in sequence, barrel vaults and a central vault on horseshoe arches, octagonal and eight-pointed star skylights, the boiler behind, lower",
+      "url": "https://es.wikipedia.org/wiki/El_Ba%C3%B1uelo"
+    },
+    {
+      "title": "Wikimedia Commons — interior photos «El Bañuelo Granada 01–05.jpg», «Granada, El Bañuelo (1)–(9).jpg» (vaults, skylights, arcades: sizes and heights estimated on them), «Granada el bañuelo.jpg» (the house on the street), «El Bañuelo.JPG» (the courtyard and its basin)",
+      "url": "https://commons.wikimedia.org/wiki/Category:El_Ba%C3%B1uelo"
+    },
+    {
+      "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 (the lime-covered vaults, the courtyard, the tiled roof of the house); terrain: MDT05, © IGN, CC BY 4.0 (tools/terrain.py)",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Wikidata Q97603021",
+      "url": "https://www.wikidata.org/wiki/Q97603021"
+    }
+  ],
+  "triangles": 5629,
+  "notes": "Built by code (model_sources/Q97603021_el_banuelo.py, tools/meshkit.py) with AI assistance. What is seen from above is modelled: the flat lime roof of the baths with the humps of the vaults — the cold room and the hot room (barrel vaults across the building, the hot room with its two end alcoves), the warm room with its front and side galleries and the higher central vault on a square drum — all dotted with the star and octagon skylights (glass covers in lime collars); the lower boiler with its chimney at the back; the open courtyard with its pebble floor, the square basin with its marble kerb, brick pilasters and plants; the small rooms on its west side; the two-storey house on the Carrera del Darro (brick bands, whitewash, tiled gabled roof). The interiors are not modelled (solid volumes). Estimated (±): the division of the rooms and the positions of the skylights (from the interior photos and the plan in Wikipedia, ±0.5 m), vault and roof heights ±0.5 m. The terrain falls about 5 m from the back of the baths to the street (MDT05): keep, with y = 0 on the street in front of the house (the floor of the courtyard and baths); the baths are partly set into the hillside."
+}

@@ -1,0 +1,53 @@
+{
+  "id": "Q98501260",
+  "name": "Torres Bermejas",
+  "heading": 312.5,
+  "position": {
+    "lat": 37.1754884,
+    "lon": -3.5934267,
+    "source": "https://www.openstreetmap.org/way/42675279 (centroid of the outline of the three towers; their line runs along 42.5°/222.5°, and the front with the bastion faces 312.5°, the city and the Albaicín)"
+  },
+  "ground": "keep",
+  "ground_at": [
+    0,
+    -12
+  ],
+  "ground_low": -12,
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [],
+    "built": 1300,
+    "note": "Hisn Mawror, the castle of the Mauror hill: perhaps begun in the 9th century, rebuilt in Nasrid times (13th–14th centuries) and again in the 16th and 20th centuries. Builders unknown. Managed by the Patronato de la Alhambra y Generalife."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 42675279 «Torres Bermejas» (historic=castle: the three towers and the wall with the gate between them) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/42675279"
+    },
+    {
+      "title": "Torres Bermejas — Wikipedia (es): three towers of argamasa of different sizes, the central one the largest with three floors, a gate between two of them, a bastion on the side that looks to the Albaicín with a cistern under it",
+      "url": "https://es.wikipedia.org/wiki/Torres_Bermejas"
+    },
+    {
+      "title": "Wikimedia Commons — «Castillo del Mauror.JPG» and «ES Granada 1106 (179) (17058133358).jpg» (from the Albaicín: heights measured on them, scaled by the 17.5 m of the central tower, ±10 %), «Torres Bermejas.jpg» (from the Alhambra: the north-east tower on the slope, the terrace of the bastion), «La Alzaba de la Alhambra 16.JPG» and «17.JPG» (the bastion's walls)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Torres_Bermejas"
+    },
+    {
+      "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 (the towers' tops, the bastion with its salient and sunken yard, not mapped in OSM); terrain: MDT05, © IGN, CC BY 4.0 (tools/terrain.py)",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Wikidata Q98501260",
+      "url": "https://www.wikidata.org/wiki/Q98501260"
+    }
+  ],
+  "triangles": 1647,
+  "notes": "Built by code (model_sources/Q98501260_torres_bermejas.py, tools/meshkit.py) with AI assistance. Modelled: the three towers of reddish argamasa along the crest, with the lines of their concrete lifts, small round-headed windows, flat tops with a low parapet and battered bases — the central tower (17.5 × 10.7 m, 19 m, its narrow north-east block 21.5 m), the north-east tower (15 × 5 m, 14.2 m, its base going further down the slope) and the south-west one (10.6 × 5.7 m, 11.5 m); the curtains between them, with the gate (pointed arch in a brick frame) between the central and the south-west tower; the bastion towards the Albaicín as a terrace at the foot of the towers, its battered retaining walls going down the hill, the rounded salient, the sunken yard with the cistern's door, the parapet and the steps to the central tower's door. The bastion's plan comes from the PNOA orthophoto (±1.5 m); heights from distant photos (±10 %); the walls and the city wall that runs on to the north-east (OSM way 196476563) are not modelled. On the crest of the Mauror hill: keep, y = 0 on the esplanade on the south-east side (ground_at), the hill falls 6–14 m under the bastion (ground_low −12)."
+}

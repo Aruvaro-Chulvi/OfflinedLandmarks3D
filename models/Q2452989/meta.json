@@ -1,0 +1,47 @@
+{
+  "id": "Q2452989",
+  "name": "Puerta de Elvira",
+  "heading": 271.8,
+  "position": {
+    "lat": 37.1821456,
+    "lon": -3.5995899,
+    "source": "https://www.openstreetmap.org/way/877866023 (centroid of the building:part «Puerta de Elvira», the arch, 6.2 × 3.0 m; the front of way 197145021 runs at 1.8°, so it faces 271.8°, the Plaza del Triunfo)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [],
+    "built": 1350,
+    "note": "Bab Ilbira: built in the 11th century by the Zirids in the city wall, rebuilt and made an independent fortress under Yusuf I (14th century); the barbicans were pulled down in 1612. Master builders unknown. Restored in 1902, 1957 and 1990."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 197145021 (barrier=city_wall: the gate block with the north tower, the south block, the north wing and its second tower) and way 877866023 (building:part «Puerta de Elvira», the arch) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/197145021"
+    },
+    {
+      "title": "Puerta de Elvira — Wikipedia (es): Zirid gate of the 11th century reformed under Yusuf I; the Nasrid horseshoe arch of sandstone voussoirs with archivolt and chamfered stone jambs, flanked by two tapial towers crowned with merlons; the north stretch whose wall-walk rests on three tall brick arches",
+      "url": "https://es.wikipedia.org/wiki/Puerta_de_Elvira"
+    },
+    {
+      "title": "Wikimedia Commons — «Granada Puerta de Elvira 2025.jpg» and «Vista frontal de la Puerta de Elvira.jpg» (near-frontal views of the front: heights and the arch measured on them, scaled by the 19.6 m of the OSM front, ±7 %), «Puerta de Elvira desde la plaza del Triunfo.jpg» (the north tower), «Vista desde lejos de la Puerta de Elvira desde atrás.jpg» (the city side: inner arch, wing, second tower)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Puerta_de_Elvira"
+    },
+    {
+      "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 (plan, merlons, wall-walk); terrain: MDT05, © IGN, CC BY 4.0 (tools/terrain.py)",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Wikidata Q2452989",
+      "url": "https://www.wikidata.org/wiki/Q2452989"
+    }
+  ],
+  "triangles": 2868,
+  "notes": "Built by code (model_sources/Q2452989_puerta_de_elvira.py, tools/meshkit.py) with AI assistance. Modelled to the outline of OSM way 197145021: the flat west front (19.6 m) with the Nasrid horseshoe arch (sandstone archivolt with its voussoir joints, chamfered stone jambs, a brick band over it), the north tower and the south block flush with it, all of rammed earth with the lines of its boxes, brick patches and a brick plinth, crowned by flat merlons (wall head 14.3 m, merlons to 15.5 m); the passage with a lower round inner arch towards the city; the north wing (3.3 m thick) with its curtain on the outer side and three tall brick arches carrying the wall-walk on the city side; the second tower at its end (12.8 m). Not modelled: the wall that closes the archaeological enclosure to the north (a separate OSM element, way 877866022) and the houses built against the gate. Estimated (±): heights ±7 %, the inner arch and the height of the wing and second tower ±1 m (seen only from afar). Ground flat (±1 m across the footprint, MDT05): flatten."
+}
