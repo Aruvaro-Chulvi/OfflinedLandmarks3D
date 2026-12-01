@@ -1,6 +1,6 @@
 # Ground review
 
-Made by `tools/review_ground.py` on 2026-11-28: how each model sits on the real ground of its area (`terrain.json`, from `tools/terrain.py`). See the tool for what the numbers mean.
+Made by `tools/review_ground.py` on 2026-12-01: how each model sits on the real ground of its area (`terrain.json`, from `tools/terrain.py`). See the tool for what the numbers mean.
 
 Flagged (⚠): floating or buried more than 3 m along more than 5% of the edge / open floors.
 
@@ -19,12 +19,13 @@ Best fit: the height of y = 0 (as "keep") that leaves the least edge floating an
 | ≈ | Q2981 Cathédrale Notre-Dame de Paris | flatten | 38.0 | median terrain of the footprint | tiles | 11.2 | – | – | – | – | 37.0 m: 0% / 0% ✓ |
 | ≈ | Q43473 Angkor Wat | flatten | 28.8 | median terrain of the footprint | tiles | 18.7 | – | – | – | – | 28.8 m: 1% / 6%  |
 | ≈ | Q45178 Sydney Opera House | flatten | 3.7 | median terrain of the footprint | tiles | 8.7 | – | – | – | – | 7.2 m: 0% / 0% ✓ |
+| ✓ | Q557337 Alcázar de Segovia | keep | 977.0 | ground_elev | ign | 63.5 | 3.7 | 3% | 11.4 | 4% | 976.0 m: 0% / 5%  |
 | ✓ | Q1013093 Castillo nuevo de Manzanares el Real | keep | 922.3 | terrain at ground_at | ign | 9.4 | 0.4 | 0% | 4.0 | 4% | 923.8 m: 0% / 0% ✓ |
 | ✓ | Q849711 Catedral de Santa María la Real de la Almudena | keep | 633.0 | terrain at ground_at | ign | 11.8 | -5.4 | 0% | 7.7 | 4% | 638.0 m: 0% / 0% ✓ |
 | ✓ | Q37200 Great Pyramid of Giza | keep | 58.3 | terrain at ground_at | tiles | 53.8 | 5.1 | 0% | 10.8 | 3% | 59.3 m: 0% / 2% ✓ |
 | ✓ | Q2700544 Teatro romano de Mérida | keep | 223.1 | terrain at ground_at | ign | 9.5 | -2.9 | 0% | 4.9 | 2% | 225.1 m: 0% / 0% ✓ |
 | ✓ | Q4152 Schloss Neuschwanstein | keep | 960.0 | ground_elev | tiles | 29.4 | -4.8 | 0% | 6.5 | 1% | 960.5 m: 0% / 0% ✓ |
-| ✓ | Q3050235 Murallas de Ávila | keep | 1118.9 | terrain at ground_at | ign | 62.7 | -3.4 | 0% | 5.9 | 0% | 1118.9 m: 0% / 0% ✓ |
+| ✓ | Q3050235 Murallas de Ávila | keep | 1118.9 | terrain at ground_at | ign | 62.7 | -3.1 | 0% | 5.8 | 0% | 1118.9 m: 0% / 0% ✓ |
 | ✓ | Q47476 Alhambra | keep | 773.7 | terrain at ground_at | ign | 63.6 | 1.4 | 0% | 8.8 | 0% | 774.2 m: 0% / 0% ✓ |
 | ✓ | Q1326589 Alcázar de Toledo | keep | 546.5 | terrain at ground_at | ign | 15.0 | 2.0 | 0% | 3.1 | 0% | 546.5 m: 0% / 0% ✓ |
 | ✓ | Q1984155 Circo romano de Mérida | keep | 214.9 | ground_elev | ign | 4.9 | -2.3 | 0% | 3.3 | 0% | 214.9 m: 0% / 0% ✓ |
@@ -43,7 +44,10 @@ Best fit: the height of y = 0 (as "keep") that leaves the least edge floating an
 | ✓ | Q1364354 Torre Emperador Castellana (Torre Espacio) | flatten | 732.0 | median terrain of the footprint | ign | 6.4 | – | – | – | – | 732.0 m: 0% / 0% ✓ |
 | ✓ | Q1364394 Torre Picasso | flatten | 684.2 | median terrain of the footprint | ign | 7.7 | – | – | – | – | 684.2 m: 0% / 0% ✓ |
 | ✓ | Q1368571 Palacio Real de El Pardo | keep | 610.5 | terrain at ground_at | ign | 4.3 | -0.2 | 0% | 1.9 | 0% | 610.5 m: 0% / 0% ✓ |
+| ✓ | Q1402296 Catedral de Ávila | keep | 1131.0 | terrain at ground_at | ign | 2.9 | -4.0 | 0% | 0.7 | 0% | 1131.0 m: 0% / 0% ✓ |
 | ✓ | Q1431985 Aeródromo de Cuatro Vientos | flatten | 688.0 | median terrain of the footprint | ign | 4.0 | – | – | – | – | 688.0 m: 0% / 0% ✓ |
+| ✓ | Q1499912 Catedral de Segovia | keep | 1003.0 | terrain at ground_at | ign | 7.4 | -1.6 | 0% | 0.4 | 0% | 1003.0 m: 0% / 0% ✓ |
+| ✓ | Q1540732 Palacio Real de La Granja de San Ildefonso | flatten | 1192.0 | median terrain of the footprint | ign | 3.5 | – | – | – | – | 1192.0 m: 0% / 0% ✓ |
 | ✓ | Q1568115 Santa María la Blanca | keep | 507.2 | terrain at ground_at | ign | 5.1 | -2.1 | 0% | 2.3 | 0% | 507.2 m: 0% / 0% ✓ |
 | ✓ | Q160112 Museo del Prado | flatten | 634.8 | median terrain of the footprint | ign | 8.1 | – | – | – | – | 634.8 m: 0% / 0% ✓ |
 | ✓ | Q1620086 Hipódromo de la Zarzuela | flatten | 604.7 | median terrain of the footprint | ign | 5.5 | – | – | – | – | 604.7 m: 0% / 0% ✓ |
@@ -53,6 +57,7 @@ Best fit: the height of y = 0 (as "keep") that leaves the least edge floating an
 | ✓ | Q1811506 Sinagoga del Tránsito | keep | 507.2 | terrain at ground_at | ign | 3.4 | -3.7 | 0% | 0.3 | 0% | 507.2 m: 0% / 0% ✓ |
 | ✓ | Q1849031 Palacio de Cibeles | flatten | 645.0 | median terrain of the footprint | ign | 5.6 | – | – | – | – | 645.0 m: 0% / 0% ✓ |
 | ✓ | Q18808444 Templo de Diana (Mérida) | flatten | 225.0 | median terrain of the footprint | ign | 1.9 | – | – | – | – | 225.0 m: 0% / 0% ✓ |
+| ✓ | Q1972987 Palacio Real de Riofrío | flatten | 1053.0 | median terrain of the footprint | ign | 5.8 | – | – | – | – | 1055.0 m: 0% / 0% ✓ |
 | ✓ | Q2092717 Edificio Telefónica | flatten | 661.6 | median terrain of the footprint | ign | 4.0 | – | – | – | – | 661.6 m: 0% / 0% ✓ |
 | ✓ | Q211250 Teatro Real | flatten | 638.9 | median terrain of the footprint | ign | 1.5 | – | – | – | – | 621.4 m: 0% / 4% ✓ |
 | ✓ | Q23093 Estación de Atocha | flatten | 619.2 | median terrain of the footprint | ign | 2.0 | – | – | – | – | 619.2 m: 0% / 0% ✓ |
