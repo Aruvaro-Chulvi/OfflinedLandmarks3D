@@ -1,0 +1,56 @@
+{
+  "id": "Q1540732",
+  "name": "Palacio Real de La Granja de San Ildefonso",
+  "heading": 128.84,
+  "position": {
+    "lat": 40.8976369,
+    "lon": -4.0046802,
+    "source": "https://www.openstreetmap.org/relation/1253415 (centroid of the outline of the palace; heading = the garden façade, from the long axis at 38.84° given by the roof directions of its building:parts)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {"name": "Teodoro Ardemans", "died": 1726, "wikidata": "Q7701077"},
+      {"name": "Filippo Juvarra", "died": 1736, "wikidata": "Q85000"},
+      {"name": "Giovanni Battista Sacchetti", "died": 1764, "wikidata": "Q2327379"}
+    ],
+    "built": 1739,
+    "note": "Begun in 1721 by Teodoro Ardemans for Philip V (palace and Real Colegiata), enlarged with the two open courtyards in 1727–1737 (Andrea Procaccini and Sempronio Subisati) and given its garden façade to Juvarra's design by Sacchetti in 1736–1739. Managed by Patrimonio Nacional."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 1253415 — Palacio de La Granja: outline, inner courtyard and 58 building:part pieces with heights, roof shapes and roof directions (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/1253415"
+    },
+    {
+      "title": "OpenStreetMap way 83805660 — Real Colegiata: outline and 31 building:part pieces (dome, lantern, spire, towers, cupolas) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/83805660"
+    },
+    {
+      "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 — the courtyards, roofs, the terrace and the railings",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Palacio Real de La Granja de San Ildefonso — Wikipedia (es): history, Ardemans, the Patio de Coches and Patio de la Herradura, the Colegiata",
+      "url": "https://es.wikipedia.org/wiki/Palacio_Real_de_La_Granja_de_San_Ildefonso"
+    },
+    {
+      "title": "Wikimedia Commons — «Palacio Real de La Granja (Real Sitio de San Ildefonso-Segovia) - Fachada a los jardines.jpg», «… - Frontal Fachada a la fuente escalonada.jpg», «Real Colegiata de la Santísima Trinidad, San Ildefonso.jpg», «San Ildefonso - Palacio Real de la Granja-Patio de la Herradura 2.jpg» (façades, floors, colours)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Royal_Palace_of_La_Granja_de_San_Ildefonso"
+    },
+    {
+      "title": "Terrain: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py)",
+      "url": "https://centrodedescargas.cnig.es"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q1540732_palacio_real_de_la_granja.py, tools/meshkit.py) with AI assistance. The volumes and roofs are the OpenStreetMap building:parts as mapped (mansards as pairs of skillion slopes, the pyramidal roofs of the staircase pavilions, the Colegiata's dome with lantern and spire and its two towers with cupolas and spires); two blocks with no parts beside the central body get 13 m walls and a hipped roof. Façades are generic but follow the photos: granite plinth, pilaster strips, string course and cornice on a pink-ochre render, three rows of windows with white shutters, balconies on the main floor, arcades round the inner courtyard, dormers on the outer mansards. The garden façade has Juvarra's giant order (pilasters on the wings, eight detached fluted columns on the central body), balustrade with urns, and the attic with the royal arms and four statues (stylised). The Patio de la Herradura and Patio de Coches are open courtyards with paved floors and the railings that close them; the paved terrace in front of the garden façade (14 m) is included, the gardens and the town buildings around (Casa de Oficios, Casa de Canónigos, Casa de las Damas) are not. Uncertain: the heights come from OSM (±1–2 m), the ornament is simplified, the attic is approximate.",
+  "ground": "flatten",
+  "triangles": 27521
+}

@@ -1,0 +1,50 @@
+{
+  "id": "Q1972987",
+  "name": "Palacio Real de Riofrío",
+  "heading": 163.4,
+  "position": {
+    "lat": 40.874148,
+    "lon": -4.1514946,
+    "source": "https://www.openstreetmap.org/relation/11279244 (centroid of the outline; sides at 73.4° / 163.4°, the entrance façade on the forecourt faces 163.4°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {"name": "Virgilio Rabaglio", "died": 1800, "wikidata": "Q19841121"}
+    ],
+    "built": 1759,
+    "note": "Built 1752–1759 for Elisabeth Farnese to the design of Virgilio (Vigilio) Rabaglio, exterior decoration by Pedro Sermini; left unfinished. Managed by Patrimonio Nacional."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 11279244 — Palacio Real de Riofrío: outline 84.8 × 85.5 m with the corner pavilions, orientation (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/11279244"
+    },
+    {
+      "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 — the courtyard (36 m square), the roofs and terraces, the skylights, the forecourt",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Palacio Real de Riofrío — Wikipedia (es): square plan, three storeys, Rabaglio, Sermini, the courtyard and the staircase of honour",
+      "url": "https://es.wikipedia.org/wiki/Palacio_Real_de_Riofr%C3%ADo"
+    },
+    {
+      "title": "Wikimedia Commons — «Riofrio - Palacio Real 01.JPG» (near-frontal photo of the south façade, heights measured on it, ±5 %), «Riofrio fachada.jpg», «Palacio de Riofrío 01, Segovia.jpg», «Palacio de Riofrío 2.jpg»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Palacio_Real_de_Riofr%C3%ADo"
+    },
+    {
+      "title": "Terrain: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py)",
+      "url": "https://centrodedescargas.cnig.es"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q1972987_palacio_real_de_riofrio.py, tools/meshkit.py) with AI assistance. Square block round a 36 m courtyard, three storeys: pink render, granite plinth, string course, rusticated pilasters at the corners and at the edges of the four corner pavilions, window frames with alternating triangular and segmental pediments on the main floor, iron balconies, pale green shutters, heavy cornice at 20 m and a balustrade with urns; 19 bays a front (3 + 13 + 3); the arched entrance and the arms of Elisabeth Farnese over the cornice on the south front. The courtyard has an arcaded ground floor (nine arches a side, drawn as dark openings) and a paved floor. Slate roofs: hipped over the north and south ranges, falling to the courtyard over the east and west ranges, which have flat lead terraces on the outside with a skylight each over the staircases (the grand staircase of honour and the east staircase: the stair halls themselves are inside and not modelled); brick chimneys along the ridges. The paved forecourt (Explanada, ≈ 96 × 84 m, grid of granite bands) is included; the Casa de Oficios and the other buildings by it are not. Uncertain: the roof heights and the ridge lines (from the orthophoto, ±1 m), the position of the staircases, the number of arches of the courtyard; the four small light wells of the roofs are left out.",
+  "ground": "flatten",
+  "triangles": 20090
+}

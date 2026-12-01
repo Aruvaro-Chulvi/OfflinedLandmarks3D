@@ -703,10 +703,12 @@ def main():
         great_gate(name, pair[0], pair[1], parts)
     Or, Oin, Ir = wall(towers, parts)
     gates(towers, parts)
-    cpoly, cchain = cimorro(parts)
-    meshes = {k: weather(merge(v), seed=i + 1) for i, (k, v) in enumerate(parts.items())}
+    # The cimorro is now the apse of the cathedral's own model (Q1402296, on the IGN MDT05 ground, which is 6–7 m
+    # lower here than the EU-DEM this wall uses): only its outline is kept, for the footprint.
+    cpoly, cchain = cimorro({k: [] for k in parts})
+    meshes = {k: weather(merge(v), seed=i + 1) for i, (k, v) in enumerate(parts.items()) if v}
     meshes["dark"] = merge(parts["dark"])
-    stone = merge([meshes["stone"], meshes["walk"], meshes["merlon"], meshes["cim"], meshes["dark"]])
+    stone = merge([meshes["stone"], meshes["walk"], meshes["merlon"], meshes["dark"]])
     tris, size = write_glb(out / "model.glb", [("murallas_de_avila", stone)], roughness=0.92)
     lo, hi = stone.v.min(0), stone.v.max(0)
     print(f"towers: {len(towers)}, merlons: {meshes['merlon'].tris // 12}")

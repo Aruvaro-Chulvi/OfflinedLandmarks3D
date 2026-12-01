@@ -1,0 +1,64 @@
+{
+  "id": "Q1499912",
+  "name": "Catedral de Segovia",
+  "heading": 315.0,
+  "position": {
+    "lat": 40.9500804,
+    "lon": -4.1255561,
+    "source": "https://www.openstreetmap.org/relation/16786106 (centroid of the outline with the cloister; heading = the west front, square to the outline, whose sides run at 45°/135°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Juan Gil de Hontañón",
+        "died": 1526,
+        "wikidata": "Q1607468"
+      },
+      {
+        "name": "Rodrigo Gil de Hontañón",
+        "died": 1577,
+        "wikidata": "Q867088"
+      }
+    ],
+    "built": 1525,
+    "note": "Begun 1525 at the west end; body 1525–1577 (Juan and Rodrigo Gil de Hontañón), head and crossing dome in the 17th century (dome by Pedro de Brizuela, 1630), stone top of the tower after 1614; the 15th-century cloister (Juan Guas) moved from the old cathedral."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 16786106 (outline, cloister garth) and way 1138015768 (the tower, height 88 m) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/16786106"
+    },
+    {
+      "title": "Catedral de Segovia — Wikipedia (es): three naves and ambulatory, vaults 30 m, 50 × 109 m, tower almost 90 m, dome of the crossing, cloister of the old cathedral",
+      "url": "https://es.wikipedia.org/wiki/Catedral_de_Segovia"
+    },
+    {
+      "title": "Wikimedia Commons — «Torre y fachada principal de la catedral de Segovia.JPG», «Catedral-Segovia-desde-Alcazar.jpg», «Segovia Cathedral 2017.jpg» — heights measured on them (±10 %)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Cathedral_of_Segovia"
+    },
+    {
+      "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 — nave, aisles, chapels, transept, crossing, head, cloister and annexes",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Terrain: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py)",
+      "url": "https://centrodedescargas.cnig.es"
+    }
+  ],
+  "ground": "keep",
+  "ground_at": [
+    -13,
+    60
+  ],
+  "ground_low": -6,
+  "triangles": 19807,
+  "notes": "Built by code (model_sources/Q1499912_catedral_de_segovia.py, tools/meshkit.py) with AI assistance. y = 0 is the esplanade at the west front (about 1003 m, MDT05); the ground falls about 6 m to the south-east, the walls go 8 m down. The body in three stepped tiers (chapels 14 m, aisles and ambulatory 22 m, nave and transept 33 m) with pierced balustrades and low tiled roofs; the head with the Capilla Mayor, the ambulatory and nine radiating chapels; pinnacles on every pier, flying buttresses from the aisle and ambulatory piers; the west front with the Puerta del Perdón, side doors, big window and pinnacled gable (44 m); the north transept front with the Puerta de San Frutos; the crossing dome (drum, ribbed dome, lantern, 63 m to the cross); the tower (88 m, OSM): square shaft to 64 m with blind arcades, bell openings and corner pinnacles, octagonal upper body, stone dome and lantern; the cloister (open garth with floor, paths, box beds and the well) with its tiled galleries and west range; the Capilla del Sagrario with its octagonal slate dome; the sacristy, chapter rooms and offices round the head as simple volumes. Uncertain: heights other than the tower and the vaults (from photographs, ±10 %), the widths of nave/aisles/chapels and the place of the head (from the orthophoto, ±1 m), the annexes. Simplified: window tracery (plain dark openings), sculpture, the crockets, interiors."
+}

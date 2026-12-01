@@ -1,0 +1,57 @@
+{
+  "id": "Q1402296",
+  "name": "Catedral de Ávila",
+  "heading": 270.6,
+  "position": {
+    "lat": 40.6558123,
+    "lon": -4.6972232,
+    "source": "https://www.openstreetmap.org/way/50694497 (centroid of the outline; heading = the west front, from the nave and cloister axis at 90.6° given by the OSM building:parts and way 242626759)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {"name": "Giral Fruchel", "died": 1192, "wikidata": "Q5880288"},
+      {"name": "Juan Guas", "died": 1496, "wikidata": "Q3140999"}
+    ],
+    "built": 1475,
+    "note": "Chevet begun c. 1172 by master Fruchel (died 1192); nave, towers, flying buttresses and cloister of the 13th–14th centuries; works finished in the 15th century (Juan Guas moved the Puerta de los Apóstoles to the north side in 1475); west portal remade in the 18th century. 'built' = the end of the medieval works."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 50694497 — Catedral de Ávila: outline (with the cimorro) and 49 building:parts with heights (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/50694497"
+    },
+    {
+      "title": "OpenStreetMap way 242626759 — the cloister, 8 m (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/242626759"
+    },
+    {
+      "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 — roofs, cloister garth, orientation",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Catedral de Ávila — Wikipedia (es): fortress cathedral, the cimorro, Fruchel, towers (the south one unfinished), flying buttresses, brick upper body and tile roofs, the Puerta de los Apóstoles moved to the north side, the cloister with its Renaissance cresting",
+      "url": "https://es.wikipedia.org/wiki/Catedral_de_%C3%81vila"
+    },
+    {
+      "title": "Wikimedia Commons — «Catedral de Ávila, fachada principal, Castilla y León, España, 2015 01.JPG» (west front and north tower), «Cimorro Catedral Ávila.jpg» (the cimorro, measured with the cars for scale), «Plaza de la Catedral y fachada norte de la Catedral de Ávila.jpg»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Cathedral_of_%C3%81vila"
+    },
+    {
+      "title": "Terrain: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py) — 1131 m on the Plaza de la Catedral, 1128.5 m outside the cimorro",
+      "url": "https://centrodedescargas.cnig.es"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q1402296_catedral_de_avila.py, tools/meshkit.py) with AI assistance. Grey granite, brick upper bodies, tile roofs (low gables over nave and transept, lean-tos over aisles, chapels and cloister galleries). The cimorro follows the OSM outline that the model of the walls (Q3050235) also uses: lower body with half-columns, machicolation on corbels at 11.4 m and battlements at ≈ 15 m above the ground outside, upper drum 3.2 m set back with battlements at ≈ 20 m, its piers and flyers to the apse; inside it the ambulatory roof, the high choir and apse with clerestory windows and flying buttresses on piers. Nave with brick upper body, clerestory lancets and three flying buttresses a side over the aisles; transept; north-east chapel with octagonal drum and pyramid; sacristy block. West front: north tower (corner buttresses studded with granite balls, paired openings, bell storey with gables, clock, darker diamond frieze, battlements and corner pinnacles), central screen with the light-stone portal, frieze of niches, great pointed window with rose and brick crenellated top, the unfinished south tower with brick top and tile roof; the Puerta de los Apóstoles in its recess on the north side (statues stylised). Cloister: four galleries round an open garth (lawn, gravel cross, trees), pointed openings between buttresses, the Renaissance granite cresting. The 'piedra sangrante' of the chevet is inside and not shown. Uncertain: the cimorro of the walls model (Q3050235) stands about 6–7 m higher than this one (its ground there came from EU-DEM 25 m, about 1135 m; MDT05 gives 1128.5 m), so in the game it shows over this one until that model is corrected; the width of the north tower (OSM part 14 m, outline bumps suggest less); heights of the towers' stages and of the chevet levels (photos, ±10–15 %).",
+  "ground": "keep",
+  "ground_at": [0, 55],
+  "ground_low": -3.5,
+  "triangles": 17549
+}

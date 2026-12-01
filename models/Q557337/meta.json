@@ -1,0 +1,152 @@
+{
+  "id": "Q557337",
+  "name": "Alcázar de Segovia",
+  "heading": 119.15,
+  "position": {
+    "lat": 40.9525095,
+    "lon": -4.1325253,
+    "source": "https://www.openstreetmap.org/relation/6708094 (centroid of the outline; heading = the front of the Torre de Juan II, square to the keep, whose sides run at 29.15°/119.15°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Gaspar de Vega",
+        "died": 1575,
+        "wikidata": "Q5875898"
+      },
+      {
+        "name": "Juan de Herrera",
+        "died": 1597,
+        "wikidata": "Q363914"
+      },
+      {
+        "name": "Francisco de Mora",
+        "died": 1610,
+        "wikidata": "Q3776367"
+      }
+    ],
+    "built": 1200,
+    "note": "A royal fortress since the 12th century (Wikidata: c. 1200); Torre de Juan II 1440–1465; slate roofs, spires and the Patio de Armas under Philip II (Gaspar de Vega, Juan de Herrera, Francisco de Mora); burnt in 1862 and rebuilt to the old forms."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 6708094 and its 38 building:part ways — outline, courtyards, the keep and its 12 turrets, round towers, levels and roof shapes (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/6708094"
+    },
+    {
+      "title": "Alcázar de Segovia — Wikipedia (es): Torre de Juan II, the dry moat (about 23–26 m deep), the bridge of Philip II, the slate roofs",
+      "url": "https://es.wikipedia.org/wiki/Alc%C3%A1zar_de_Segovia"
+    },
+    {
+      "title": "Wikimedia Commons — «Torre de Juan II del Alcázar de Segovia.jpg», «Alcázar de Segovia.jpg», «Segovia - Alcazar 03.jpg», «Patio de Armas y Torre de Juan II (Alcázar de Segovia).jpg», «Vista del alcázar de Segovia desde el valle del Clamores.jpg», «Segovia - Alcazar, desde el Paseo de San Marcos.JPG», «Alcazar de Segovia desde el globo.jpg» — heights measured on them (±10 %)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Alc%C3%A1zar_of_Segovia"
+    },
+    {
+      "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 — roofs, courtyards, the moat, the bridge and the square",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Terrain and ground_elev 977.0 m (the square at ground_at): MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py) — also the moat bottom and the slopes the rock skirt meets",
+      "url": "https://centrodedescargas.cnig.es"
+    }
+  ],
+  "ground": "keep",
+  "ground_at": [
+    8,
+    78
+  ],
+  "ground_low": -45,
+  "ground_elev": 977.0,
+  "triangles": 26224,
+  "footprint": [
+    [
+      -42,
+      68.5
+    ],
+    [
+      34,
+      68.5
+    ],
+    [
+      34,
+      44
+    ],
+    [
+      28,
+      25
+    ],
+    [
+      24.5,
+      -3
+    ],
+    [
+      20.5,
+      -24
+    ],
+    [
+      16.5,
+      -40
+    ],
+    [
+      16,
+      -59
+    ],
+    [
+      11,
+      -77.5
+    ],
+    [
+      5,
+      -77.5
+    ],
+    [
+      -24.5,
+      -69.5
+    ],
+    [
+      -27,
+      -64
+    ],
+    [
+      -13,
+      -57
+    ],
+    [
+      -14.5,
+      -44
+    ],
+    [
+      -17.5,
+      -31
+    ],
+    [
+      -17.5,
+      -12
+    ],
+    [
+      -27.5,
+      -11.5
+    ],
+    [
+      -28,
+      32
+    ],
+    [
+      -35,
+      44
+    ],
+    [
+      -42,
+      55
+    ]
+  ],
+  "notes": "Built by code (model_sources/Q557337_alcazar_de_segovia.py, tools/meshkit.py) with AI assistance. y = 0 is the Plaza de la Reina Victoria Eugenia and the entrance (977 m, MDT05). The Torre de Juan II (body 30.5 m, merlons 33 m, the twelve turrets on stepped corbels to 36.3 m with scaled caps; the popular 80 m counts from the valley), the barbican with its round bastions and gate, the round corner towers with slate spires, the palace ranges (eaves 14 m) with steep slate hipped roofs and dormers round the Patio de Armas (open, paved, two floors of arcades, fountain) and the Patio del Reloj (open, paved), the northern pavilion (18 m) with its four slender corner turrets, the big round tower of the prow, the prow terrace with its crenellated parapet and the tip turret, the wall down to the small west turret. The dry moat (bottom 20 m below the square), its counterscarp with balustrade, a strip of the square and the stone bridge on two arches with a timber drawbridge deck. The rock of the spur: a skirt of rock cliffs from the foot of the walls (7.5–11 m below the entrance) down to the real slopes (MDT05, 1 m under them). Uncertain: heights from photographs (±10 %), the level of the rock at the foot of each front, the roofs simplified to hipped wings over the OSM ranges, the moat width and bridge arches from the orthophoto. Not modelled: interiors, the esgrafiado patterns (colour only), coats of arms, chimneys, the gardens below the prow."
+}
