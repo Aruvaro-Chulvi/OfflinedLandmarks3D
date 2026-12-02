@@ -1,0 +1,64 @@
+{
+  "id": "Q2657591",
+  "name": "Puerta de Toledo",
+  "heading": 199.1,
+  "position": {
+    "lat": 40.4067367,
+    "lon": -3.7116234,
+    "source": "https://www.openstreetmap.org/way/335232793 (centroid of the outline; long axis at 109.1°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Antonio López Aguado",
+        "died": 1831,
+        "wikidata": "Q3781231"
+      }
+    ],
+    "built": 1827,
+    "note": "Built 1817–1827. Sculpture designed by José Ginés (died 1823) and carved by Ramón Barba (died 1831) and Valeriano Salvatierra (died 1836). Restored by the Ayuntamiento de Madrid in 1995."
+  },
+  "ground": "keep",
+  "ground_at": [0, 0],
+  "ground_low": -1.6,
+  "sources": [
+    {
+      "title": "OpenStreetMap way 335232793 — outline 28.5 × 6.9 m, orientation, height 15.24 m and building:parts (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/335232793"
+    },
+    {
+      "title": "OpenStreetMap way 95565004 — kerb of the roundabout island (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/95565004"
+    },
+    {
+      "title": "Puerta de Toledo (Madrid) — Wikipedia (es): architect, dates, materials, arch and lintelled openings, Ionic half-columns and pilasters, sculpture groups, inscription",
+      "url": "https://es.wikipedia.org/wiki/Puerta_de_Toledo_(Madrid)"
+    },
+    {
+      "title": "Wikimedia Commons — «Puerta de Toledo - Sur (2011).JPG», near-frontal south façade (widths and heights measured on it, ±3–5 %; inscription read on it)",
+      "url": "https://commons.wikimedia.org/wiki/File:Puerta_de_Toledo_-_Sur_(2011).JPG"
+    },
+    {
+      "title": "Wikimedia Commons — «Puerta de Toledo - Norte (2011).JPG», near-frontal north façade",
+      "url": "https://commons.wikimedia.org/wiki/File:Puerta_de_Toledo_-_Norte_(2011).JPG"
+    },
+    {
+      "title": "Wikimedia Commons — «Puerta de Toledo de perfil.jpg», the end buttress and the depth of the attics",
+      "url": "https://commons.wikimedia.org/wiki/File:Puerta_de_Toledo_de_perfil.jpg"
+    },
+    {
+      "title": "MDT05 © Instituto Geográfico Nacional de España (CC BY 4.0) — slope of the island (about 2.6 m from north to south)",
+      "url": "https://centrodedescargas.cnig.es"
+    }
+  ],
+  "triangles": 16554,
+  "notes": "Built by code (model_sources/Q2657591_puerta_de_toledo.py, tools/meshkit.py) with AI assistance. Proportions from the OpenStreetMap outline and from measurements on near-frontal photos (±3–5 %): no measured drawing was found. Central semicircular arch between fluted Ionic half-columns, two lintelled side openings framed by fluted Ionic pilasters, blank panels over them, entablature with dentils, low end buttresses, side trophy groups (flags, a seated warrior, cannon, mortar, shot) and the central attic with the Latin inscription on both faces, crowned by the sculpture group: Spain with a shield on two hemispheres between the provinces and the arts (south), the arms of Madrid held by two children (north). Sculpture is stylised; the top of the group (~24.8 m) is measured on the photos and is the least certain height. The roundabout island is modelled as a lawn with a paved apron and two flower beds, its surface following the real slope; the traffic and the Metro entrance around it are left out."
+}

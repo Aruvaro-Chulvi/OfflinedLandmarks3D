@@ -1,0 +1,72 @@
+{
+  "id": "Q2473884",
+  "name": "Real Basílica de San Francisco el Grande",
+  "heading": 68.7,
+  "position": {
+    "lat": 40.410402,
+    "lon": -3.714546,
+    "source": "https://www.openstreetmap.org/way/253298721 (centre of the circle fitted to the rotunda part, under the dome; vestibule and rear wall of way 28702618 square at 68.7°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Francisco Cabezas",
+        "died": 1773,
+        "wikidata": "Q8962726"
+      },
+      {
+        "name": "Antonio Plo",
+        "wikidata": "Q5699382"
+      },
+      {
+        "name": "Francesco Sabatini",
+        "died": 1797,
+        "wikidata": "Q2454966"
+      }
+    ],
+    "built": 1784,
+    "note": "Designed by Fray Francisco Cabezas (1761), the dome closed by Antonio Pló (1770), the main façade and towers by Francesco Sabatini; finished 1784. The 19th-century work (1878–1889) was the interior decoration. Monumento Nacional since 1980."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 28702618 — outline of the church; building:parts 253298721 (rotunda), 253298718 (vestibule with the convex façade), 253298725/253298726 (towers) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/28702618"
+    },
+    {
+      "title": "OpenStreetMap — the convent: ways 105547723, 253298714, 253298716, octagon part 253298727, courtyard 253298729, the forecourt railing 387421980 (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/105547723"
+    },
+    {
+      "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 — chapel domes, buttress ramps, flat roofs of the chapel ring, convent roofs",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Real basílica de San Francisco el Grande — Wikipedia (es): plan, six chapels, dome 33 m inside, 58 m high (72 m from the ground), façade by Sabatini",
+      "url": "https://es.wikipedia.org/wiki/Real_bas%C3%ADlica_de_San_Francisco_el_Grande"
+    },
+    {
+      "title": "Wikimedia Commons — «Fachada principal Iglesia San Francisco el Grande. Madrid.jpg», «Exterior - Real basilica de San Francisco el Grande - Madrid 01.jpg» (façade), «San Francisco el Grande desde la cúpula de la Almudena.jpg» (dome, lantern, towers), «Basílica de San Francisco el Grande (Madrid) 02.jpg», «Cúpula de San Francisco-2011.JPG», «Real Basílica de San Francisco el Grande 4.jpg», «Vista lejana de la Basílica (Basílica de San Francisco el Grande, Madrid).JPG» (south and west sides); heights measured on them (±5–10 %)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Royal_Basilica_of_Saint_Francis_the_Great"
+    },
+    {
+      "title": "Terrain: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py)",
+      "url": "https://centrodedescargas.cnig.es"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q2473884_san_francisco_el_grande.py, tools/meshkit.py) with AI assistance. Rotunda 38.6 m across (drum to the eaves at 34 m), lead dome with 24 ribs rising 14.6 m, lantern with eight arched windows, cap, ball and wrought-iron cross at 72 m; six chapels with small lead domes and lanterns round it and the lead buttress ramps between them; convex granite façade (three arches between Doric pilasters, three windows between Ionic pilasters, pediment with the cross of Jerusalem and the crowned arms, balustrade with six statues), two towers with granite bases, yellow belfries and lead caps to about 55 m; forecourt railing on granite piers with balls. Bare brick on the side walls of the chapel ring (blind arches) and on the apse block and south-west range; rendered wings beside the façade; the convent behind simplified to its ranges (white back range with a slate mansard and dormers, tile roofs, flat lead roofs round the courtyard, the north range with its octagonal lantern). Uncertain: the heights of the drum, towers and convent ranges (from photos, ±2–3 m), the exact number of statues, the roof shapes of the convent; the small light well of the south-west range is left out. Street trees and the gardens around are not modelled. y = 0 is the Plaza de San Francisco; the ground falls about 4.5 m to the west.",
+  "ground": "keep",
+  "ground_at": [
+    0,
+    46
+  ],
+  "ground_low": -5,
+  "triangles": 32845
+}

@@ -1,0 +1,67 @@
+{
+  "id": "Q9067027",
+  "name": "Real Casa de Correos",
+  "heading": 353.1,
+  "position": {
+    "lat": 40.4163406,
+    "lon": -3.703765,
+    "source": "https://www.openstreetmap.org/relation/4098953 (centroid of the outline; long sides at 83.1°, main façade on the Puerta del Sol facing 353.1°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Jaime (Jacques) Marquet",
+        "died": 1782,
+        "wikidata": "Q1678035"
+      },
+      {
+        "name": "Ventura Rodríguez",
+        "died": 1785,
+        "wikidata": "Q2565889"
+      },
+      {
+        "name": "José Rodríguez Losada",
+        "died": 1870,
+        "wikidata": "Q582311"
+      }
+    ],
+    "built": 1768,
+    "note": "Built 1766–1768 by Jaime Marquet after a first project by Ventura Rodríguez; the clock tower with the clock given by José Rodríguez Losada was inaugurated on 19 November 1866. Seat of the President of the Community of Madrid."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 4098953 — outline 69.8 × 50.3 m with the corner pavilions and the central body, the courtyard area and its glass roof (building:parts), the attic and the clock tower parts (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/4098953"
+    },
+    {
+      "title": "OpenStreetMap node 574669230 — Kilómetro Cero plaque; node 5425339643 — main entrance (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/node/574669230"
+    },
+    {
+      "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 — roof slopes and ridge line, glass roof over the courtyards, chimneys",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Real Casa de Correos — Wikipedia (es): two courtyards separated by a central range, brick of the Jarama and Colmenar limestone, door with the Hercules medallion, the 1866 clock tower",
+      "url": "https://es.wikipedia.org/wiki/Real_Casa_de_Correos"
+    },
+    {
+      "title": "Wikimedia Commons — «Spain-32 - Casa de Correos (2218072087).jpg» (near-frontal, heights measured on it, ±5 %), «Fachada de la Casa de Correos en la Puerta del Sol de Madrid.jpg», «Real Casa de Correos - Madrid 07.jpg» (bays), «Real Casa de Correos (Madrid) 01.jpg», «117 Real Casa de Correos, Puerta del Sol 7 (Madrid), seu de la Comunidad de Madrid.jpg» (central body and tower), «Real Casa de Correos - panoramio.jpg» (side façade)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Real_Casa_de_Correos"
+    },
+    {
+      "title": "Terrain: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py)",
+      "url": "https://centrodedescargas.cnig.es"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q9067027_real_casa_de_correos.py, tools/meshkit.py) with AI assistance. Main façade 2 + 5 + 3 + 5 + 2 bays: stone corner pavilions with rounded corners, wings of white stone with brick panels, the stone central body with the rusticated ground floor, the arched door under the Hercules mask, the long iron balcony on lion-head corbels with the three flags, and the pediment with the royal arms between lions (stylised). Side façades 2 + 8 + 2 bays and rear façade 2 + 13 + 2, in the same pattern (their details are assumed like the main ones). Barred ground-floor windows, iron balconies on the mezzanine and the main floor, main cornice, frieze with brick panels and top cornice. Hipped Arab-tile roof round the courtyards; the two courtyards are shown as they are seen from the air, under the glass roof of ten hipped strips added in 1996–1998 (the central range under the glass is not modelled). Attic of the central body with its brick panels; the 1866 clock tower with the three dials (front and both sides, set at twelve), the small pediments, the iron lantern with its columns, the four quarter bells and the hour bell, the golden time ball on its mast, the ribbed slate dome and the weather vane. Heights measured on photos (±5 %); the roof ridge height is estimated (~19 m). The paved strip of the Puerta del Sol in front of the façade (9 m deep) with the Kilómetro Cero plaque is included; street lamps and the rest of the square are left to the map.",
+  "triangles": 25168
+}
