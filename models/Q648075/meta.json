@@ -1,0 +1,58 @@
+{
+  "id": "Q648075",
+  "name": "Anfiteatro de Itálica",
+  "heading": 86.5,
+  "position": {
+    "lat": 37.443852,
+    "lon": -6.046739,
+    "source": "https://www.openstreetmap.org/relation/2095074 (centre of the ellipse fitted to the arena, inner way 95151110, 70.5 × 44.3 m; outer way 117569719 fitted 157.5 × 130.5 m; long axis at 86–87°, the «puerta triunfal» and its paved square at the east end; checked on the PNOA orthophoto)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [],
+    "built": 130,
+    "note": "Roman amphitheatre built under Hadrian, about 117–138; architects unknown. Abandoned with the city, robbed of its stone for centuries, excavated from the late 19th century. Part of the Conjunto Arqueológico de Itálica (Junta de Andalucía)."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 2095074 (outer way 117569719, inner way 95151110) — ellipses 157.5 × 130.5 m and 70.5 × 44.3 m, centre and long axis (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/2095074"
+    },
+    {
+      "title": "Anfiteatro de Itálica — Wikipedia (es): Hadrian, 117–138, 25,000 spectators, 160 × 124 m, three levels of seats (ima with 6 rows, media with 12), praecinctiones, service pit under the arena",
+      "url": "https://es.wikipedia.org/wiki/Anfiteatro_de_It%C3%A1lica"
+    },
+    {
+      "title": "Roman amphitheatre of Italica — Wikipedia (en): 160 × 137 m, the first level of seats intact, the second partly, the third mostly ruined; built of pebble concrete",
+      "url": "https://en.wikipedia.org/wiki/Roman_amphitheatre_of_Italica"
+    },
+    {
+      "title": "Wikimedia Commons — «Anfiteatro de las ruinas romanas de Itálica, Santiponce, Sevilla, España, 2015-12-06, DD 34-45 PAN HDR.JPG» and «Italica amphitheatre Santiponce Andalucia Spain.JPG» (arena, podium, fossa with its pillars, worn concrete tiers), «Italica Amphitheatre.jpg» (rows of the ima and media cavea, ruined upper cavea) and «Puerta triunfal del anfiteatro de Itálica, Santiponce.jpg» (the east gate: ashlar piers and concrete masses)",
+      "url": "https://commons.wikimedia.org/wiki/File:Anfiteatro_de_las_ruinas_romanas_de_It%C3%A1lica,_Santiponce,_Sevilla,_Espa%C3%B1a,_2015-12-06,_DD_34-45_PAN_HDR.JPG"
+    },
+    {
+      "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 — the fossa (central basin, the long arm longer to the west, the pillars), the rings of the cavea and the praecinctio, the radial substructures, the fallen blocks, the axial galleries",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Terrain: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py) — the arena at about 9.9 m a.s.l. («ground_elev»); the heights of the cavea sampled every 10° on rings 0–24 m inside the outer face (table in the script)",
+      "url": "https://centrodedescargas.cnig.es"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q648075_anfiteatro_de_italica.py, tools/meshkit.py) with AI assistance. The amphitheatre as it stands today: the sanded arena with its 3 m podium wall and doors; the cross-shaped fossa about 3.6 m deep with its two rows of pillars, broken parapets and the long arm longer to the west; the ima (6 rows) and media (12 rows) cavea as worn concrete tiers with the praecinctiones, baltei and vomitoria; beyond, the ruined summa cavea and the vaulted substructures as a slope of broken concrete with radial walls, ring walls where it is low and fallen blocks of the vaults (more on the south and at the ends), an earth bank on the north; the outer wall standing in parts; the two axial galleries open to the sky with their ashlar walls and piers and the concrete masses beside them. The height of the cavea follows the IGN MDT05: high on the north (rim 15.5 m above the arena), lower on the south (11–12 m), low at the two ends of the long axis, where the building sits in the valley. Simplified or uncertain: the rows are drawn as offset curves of the outer ellipse (fitted to OSM, not a survey) and their rise is scaled to the terrain model (8 m grid), not measured; the vaulted inner corridors, rooms, stairs and the shrines of Nemesis are not modelled; the fallen blocks and radial walls are placed at random in the right areas, not one by one; the depth of the fossa (about 3.6 m).",
+  "ground": "keep",
+  "ground_at": [
+    -15,
+    0
+  ],
+  "ground_low": -3.7,
+  "ground_elev": 9.9,
+  "triangles": 25146
+}

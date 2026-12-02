@@ -1,0 +1,56 @@
+{
+  "id": "Q943873",
+  "name": "Torre del Oro",
+  "heading": 233.3,
+  "position": {
+    "lat": 37.3824026,
+    "lon": -5.9963156,
+    "source": "https://www.openstreetmap.org/way/28112279 (centroid of the dodecagonal outline, from the catastro; the river face faces 233.3°, square to the axis of the quay, 143.3°, from OSM way 671698938)"
+  },
+  "ground": "keep",
+  "ground_at": [0, 9],
+  "ground_low": -1.0,
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Sebastián Van der Borcht",
+        "died": 1799,
+        "wikidata": "Q11703677"
+      }
+    ],
+    "built": 1221,
+    "note": "Almohad albarrana tower of 617 AH (1220–1221), builders unknown; the second body and the merlons of the first are Mudéjar, of Pedro I's time (14th century); the top cylindrical body with its golden-tiled dome and the six balconied openings by the military engineer Sebastián Van der Borcht, 1760, after the 1755 earthquake. The wall joining it to the Torre de la Plata was pulled down in 1830. Restored in 1900, 1992 and 2005."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 28112279 (the dodecagonal outline, catastro, circumradius 8.08 m) and its building:parts 428954898 and 428954899 (the top bodies); way 671698938 (the quay, for the river's axis); nodes 12697153906 and 12697156323 (the two cannons) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/28112279"
+    },
+    {
+      "title": "Torre del Oro — Wikipedia (es, en): dates, 15.20 m diameter of the first body, 36.75 m total height, the Mudéjar second body, the 1760 lantern and dome of golden tiles, the six openings with iron balconies, the wall pulled down in 1830",
+      "url": "https://es.wikipedia.org/wiki/Torre_del_Oro"
+    },
+    {
+      "title": "Wikimedia Commons — «Torre del Oro, Guadalquivir, Sevilla.jpg» (near-frontal from a distance: heights measured on it, scaled by the 15.6 m width of the first body, ±4 %), «Torre del Oro, Sevilla, España, 2015-12-06, DD 71.JPG» and «DD 72.JPG» (the first body, its windows, balconies, the blind-arch band, the merlons; the brick retaining wall on the land side), «Sevilla Spain Torre-del-Oro-01.jpg» (the second body and the lantern), «Torre del Oro Sevilla (1).jpg»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Torre_del_Oro"
+    },
+    {
+      "title": "PNOA orthophoto (IGN, CC BY 4.0): the plan of the paved terrace, the retaining wall and the stub on the land side; IGN MDT05 (via tools/terrain.py, CC BY 4.0 scne.es): the riverside walk at about 4–5 m, the Paseo de Colón at about 7.5–8 m",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Wikidata Q943873",
+      "url": "https://www.wikidata.org/wiki/Q943873"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q943873_torre_del_oro.py, tools/meshkit.py) with AI assistance. Modelled: the dodecagonal first body to OSM's outline (15.6 m across the flats) up to 23.0 m, with a low plinth course, slits, arched windows on every other face, the six 1760 openings with their balconies on the others (one of them on the river face), the Mudéjar band of twin blind arches with small windows, the brick string course, the moulded cornice with stone spouts and 24 pyramid-capped merlons (top 25.0 m); the dodecagonal second body (5.8 m across) up to 31.2 m with tall blind arches, the band of green tiles, a cornice and small square merlons; the 1760 lantern with pilasters, four oculi and a flared cornice, the dome of golden tiles, the small square lantern on it at 36.75 m, the iron finial and the lightning rod (38.5 m). The site: the paved terrace (26.3 × 22 m) with two steps down to the riverside walk on three sides, the brick retaining wall with its parapet to the Paseo de Colón 2.7 m higher on the land side, a strip of that pavement, and the short raised stub where the old wall met the tower, with the two cannons. Estimated (±): heights ±4 % on the main bodies, ±8 % on the lantern; the second body's and lantern's widths (photos and OSM disagree by ~10 %); the exact shape and height of the stub and of the retaining wall (from photos and the orthophoto only); the face ornament is simplified (polylobed arches drawn as round ones). Left out: the flag, the plaques, the trees and palms (drawn by Offlined from the map). ground: keep, y = 0 is the floor of the terrace (ground_at in front of the river face); the steps go down to y −0.45 for the riverside walk and the street-side strip is at y +2.7.",
+  "triangles": 8084
+}

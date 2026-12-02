@@ -1,0 +1,78 @@
+{
+  "id": "Q231606",
+  "name": "Catedral de Sevilla",
+  "heading": 265.0,
+  "position": {
+    "lat": 37.3857905,
+    "lon": -5.9930728,
+    "source": "https://www.openstreetmap.org/way/378332093 (the centre of the crossing, building:part of relation 5641600); axis square to the outer walls of relation 5641600 and to the bays of the PNOA orthophoto"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {"name": "Ahmad ibn Baso", "wikidata": "Q8192112"},
+      {"name": "Ali al-Gumari"},
+      {"name": "Simón de Colonia", "died": 1511, "wikidata": "Q2917253"},
+      {"name": "Juan Gil de Hontañón", "died": 1526, "wikidata": "Q1607468"},
+      {"name": "Diego de Riaño", "died": 1534, "wikidata": "Q1220605"},
+      {"name": "Martín de Gainza", "died": 1556, "wikidata": "Q9029834"},
+      {"name": "Hernán Ruiz el Joven", "died": 1569, "wikidata": "Q9003235"},
+      {"name": "Bartolomé Morel", "died": 1579, "wikidata": "Q12156078"},
+      {"name": "Miguel de Zumárraga", "died": 1630, "wikidata": "Q6015439"}
+    ],
+    "built": 1506,
+    "note": "Almohad mosque 1172–1198: the Patio de los Naranjos (ablutions court), the Puerta del Perdón and the minaret (the Giralda, Q834479, by Ahmad ibn Baso and Ali al-Gumari, 1184–1198). Gothic cathedral 1433–1506 (crossing rebuilt after the collapses of 1511 and 1888); Sacristía Mayor 1528–1547 (Diego de Riaño, Martín de Gainza); Capilla Real 1551–1575 (Martín de Gainza, Hernán Ruiz the Younger); the Renaissance bell tower of the Giralda 1558–1568 by Hernán Ruiz the Younger with the Giraldillo cast by Bartolomé Morel (1568); Sala Capitular from 1558; Iglesia del Sagrario 1618–1662 (begun by Miguel de Zumárraga). Everything is centuries out of copyright."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 5641600 «Catedral de Sevilla» — outline, the Patio de los Naranjos and the small south-west courtyard, and its 54 building:parts with heights: nave and transept ways 378332102–378332106 (36 m), aisles ways 378332092 / 378332094 / 378737971 / 378737972 (25.4 m), crossing way 378332093 (42 m) with ways 378737964–378737978 (43.4 / 49 m), Capilla Real way 929659944 with ways 378332105 (32 m), 378538894 (dome 37 m), 378538890 (lantern 41.4 m), 378737970 (apse), 378737969 / 378332100 (18 m), 378737980 / 378737981 (turrets 40 m), west porch way 378332099 (24.4 m), side porches 378332109 / 378332110 (20 m), Concepción porch 378926437 (27 m), Sagrario way 928784394 (25.4 m) with its dome ways 378332108 / 378332098 / 378332096, Sacristía Mayor way 378538934 (20 m) with ways 378538901 / 378538887, Sala Capitular ways 378538907 / 378538882, offices way 378538911 (12 m), south-west annex way 378332095 (9.8 m), patio ranges ways 378737975 / 378737983–378737985 (16 m), Puerta del Perdón way 378737982 (24 m), the Giralda way 310065910 and its stages ways 378015533–378015537 (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/5641600"
+    },
+    {
+      "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 — the bays and piers of the five naves and the chapels, the vault extrados, the domes, the rows of orange trees of the patio",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Terrain: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py) — the ground lies between 9 and 11 m above sea level all round",
+      "url": "https://centrodedescargas.cnig.es"
+    },
+    {
+      "title": "Catedral de Sevilla — Wikipedia (es): a 116 × 76 m hall of five naves with side chapels, taller nave and transept, crossing vaults 37 m, Patio de los Naranjos 43 × 81 m, history and architects",
+      "url": "https://es.wikipedia.org/wiki/Catedral_de_Sevilla"
+    },
+    {
+      "title": "Giralda — Wikipedia (es), section «Dimensiones»: shaft 50.85 m and 13.5 m square, bell body to 60.45 m, terrace to 65.30 m, clock body 6.8 m square to 74.40 m, carambolas 4.5 m across to 81 m, penacho to 87 m, Giraldillo 3.5 m (7.5 m with its pedestal), total 94.69 m",
+      "url": "https://es.wikipedia.org/wiki/Giralda"
+    },
+    {
+      "title": "Giralda — Wikipedia (en): base 13.6 m square, main shaft 50.51 m",
+      "url": "https://en.wikipedia.org/wiki/Giralda"
+    },
+    {
+      "title": "Wikimedia Commons — «La Giralda, Seville, Spain - Sep 2009.jpg», «Giralda Sevilla.jpg» and «Giralda from orange trees courtyard Seville Spain.jpg» (stages of the tower, sebka panels, windows, bell body, vases, Giraldillo)",
+      "url": "https://commons.wikimedia.org/wiki/File:La_Giralda,_Seville,_Spain_-_Sep_2009.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Catedral de Sevilla. Vista desde la Giralda..jpg», «Catedral, Alcázar y Archivo de Indias desde la Giralda.JPG», «Cathedral of Seville at bright sunlight.jpg» and «Seville, Spain1.jpg» (the stepped dome and tiled lantern of the Capilla Real, the turrets, the vault extrados, balustrades and pinnacles)",
+      "url": "https://commons.wikimedia.org/wiki/File:Catedral,_Alc%C3%A1zar_y_Archivo_de_Indias_desde_la_Giralda.JPG"
+    },
+    {
+      "title": "Wikimedia Commons — «ETH-BIB-Sevilla von N. aus 300 m Höhe-Mittelmeerflug 1928-LBS MH02-05-0045.tif» (Walter Mittelholzer, 1928: the whole cathedral from the air, the flying buttresses and the south transept front)",
+      "url": "https://commons.wikimedia.org/wiki/File:ETH-BIB-Sevilla_von_N._aus_300_m_H%C3%B6he-Mittelmeerflug_1928-LBS_MH02-05-0045.tif"
+    },
+    {
+      "title": "Wikimedia Commons — «Puerta de la Asunción. Catedral de Sevilla.jpg», «Sevilla - Catedral, Puerta de San Cristóbal o del Príncipe.jpg», «Puerta del Perdón (Catedral de Sevilla).jpg» and «Patio de los Naranjos. Catedral de Sevilla.jpg» (portals, the Puerta del Perdón, the patio and the dome of the Sagrario)",
+      "url": "https://commons.wikimedia.org/wiki/File:Puerta_de_la_Asunci%C3%B3n._Catedral_de_Sevilla.jpg"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q231606_catedral_de_sevilla.py, tools/meshkit.py) with AI assistance. The cathedral with the Giralda (Q834479) and the Patio de los Naranjos as one model; the Archivo de Indias next door has its own (Q477051). The body in three stepped tiers — side chapels (19 m), the four aisles (25.4 m) and the nave and transept (36 m) — with pierced balustrades, the pillow-like extrados of every vault bay, pinnacled buttresses on every pier, intermediate piers and double flying buttresses; chapel, aisle and clerestory windows; the crossing (42 m) with its four corner towers (49 m); the west front with its porch block (24.4 m), the Puerta de la Asunción and the side doors, the big buttresses with their pinnacles, the rose window and the gable; the transept fronts with rose windows, the Concepción porch to the patio and the low porch of the Príncipe; the Capilla Real (block 32 m, stepped dome, lantern with the blue-and-white tiled cupola to 41.4 m, half-round apse, side chapels, round turrets); the Sacristía Mayor with its ribbed dome and lantern, the oval Sala Capitular, the low offices and the south-west annex; the Giralda: Almohad brick shaft (13.6 m, 50.85 m) with the central twin windows and balconies, sebka lattice panels and the frieze of interlaced arches, the Renaissance bell body (60.45 m), the terrace with the lily vases, the clock body, the body of the stars (74.4 m), the round carambolas (81 m), the penacho and sphere (87 m) and the Giraldillo (94.7 m); the Patio de los Naranjos with its brick floor, 77 orange trees in rows, the fountain, the north range with its Almohad merlons and the Puerta del Perdón, the east ranges and the Iglesia del Sagrario with its dome. Uncertain: the height of the chapel tier (19 m, from photographs: OSM gives 25.4 m for chapels and aisles together), the heights of the intermediate piers and flyers (±2 m), the spacing of the east bays (from the orthophoto, ±1 m), the shapes of the Capilla Real's stepped dome and the Sagrario's dome (from photographs, heights from OSM). The total height of the Giralda is taken as 94.69 m (es.wikipedia «Dimensiones», consistent with OSM's 87 m to the top of the penacho); the often-quoted 104 m is not used. Simplified: the tracery of the windows (dark openings), the sculpture of the portals, the sebka lattice (rows of lozenges), the bells, the gradas with their columns and chains, the interior. The orange trees follow the rows of the orthophoto, not tree by tree.",
+  "ground": "flatten",
+  "triangles": 65328
+}

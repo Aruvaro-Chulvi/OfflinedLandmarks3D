@@ -1,0 +1,355 @@
+{
+  "id": "Q498261",
+  "name": "Real Alcázar de Sevilla",
+  "heading": 313.9,
+  "position": {
+    "lat": 37.3835287,
+    "lon": -5.9912918,
+    "source": "https://www.openstreetmap.org/relation/15087277 (centroid of the galleries of the Patio de las Doncellas, the heart of the palace of Pedro I; its long sides at 43.9°, the palace front on the Patio de la Montería faces 313.9°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Juan Fernández"
+      },
+      {
+        "name": "Vermondo Resta",
+        "died": 1625,
+        "wikidata": "Q6160612"
+      },
+      {
+        "name": "Diego Martín de Orejuela"
+      },
+      {
+        "name": "Diego de Pesquera",
+        "wikidata": "Q5274876"
+      }
+    ],
+    "built": 1364,
+    "note": "Almohad walls of the 12th century, the Gothic palace of Alfonso X and Alfonso XI (13th–14th c.), the Mudéjar palace of Pedro I (1356–1364, by Mudéjar master builders from Seville, Toledo and Granada), the Pabellón de Carlos V (Juan Fernández, 1543–1546), the Mercury of the pond (Diego de Pesquera, 1576), the Galería del Grutesco (Vermondo Resta, from 1612), the Cenador del León (Diego Martín de Orejuela, 1644–1645), Renaissance and later works in the gardens (16th–17th c.); a royal palace managed by the Patronato del Real Alcázar. All public domain."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap — the Real Alcázar area (way 22747187), the palace ranges and their courtyards (relations 15087277, 15087276, 6708034, 6616215; ways 444473284 Palacio Gótico, 444473283, 444474051–53, 444506516, 444786484–99), the building:parts of the tower (444474050), Salón de Embajadores (444473285) and Sala de la Justicia (444786491), the Puerta del León (444102193), the Galería de los Grutescos (444452199), the Pabellón de Carlos V (138582685), the Cenador del León (407523080, 443528209), the walls (225606026, 287926581 and others), pools and fountains, the gardens, the labyrinth (750596869), the Patio de Banderas (22747262), Montería (119570960) and León (relation 6720556), and the garden paths that shape the parterres (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/22747187"
+    },
+    {
+      "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 — roofs and courtyards, the parterres (sand, beds or lawn) and the positions and sizes of the tree crowns",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Real Alcázar de Sevilla — Wikipedia (es): Doncellas 21 × 15 m with beds sunk 1 m, the Crucero's lower garden filled in after 1755, Galería del Grutesco (160 m, Vermondo Resta 1612), Pabellón de Carlos V, Cenador del León, Mercurio",
+      "url": "https://es.wikipedia.org/wiki/Real_Alc%C3%A1zar_de_Sevilla"
+    },
+    {
+      "title": "Wikimedia Commons — «Palacio del rey don Pedro, Real Alcázar de Sevilla.jpg» (the Montería front: heights scaled by the OSM width, ±10 %)",
+      "url": "https://commons.wikimedia.org/wiki/File:Palacio_del_rey_don_Pedro,_Real_Alc%C3%A1zar_de_Sevilla.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Puerta del León, Real Alcázar de Sevilla.jpg» and «Muralla de Sevilla y puerta del León (Acázar).jpg» (the gate: red wall 12 m wide, merlons at 11.5 m, towers about 16 m)",
+      "url": "https://commons.wikimedia.org/wiki/File:Puerta_del_Le%C3%B3n,_Real_Alc%C3%A1zar_de_Sevilla.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Alcázar Estanque de Mercurio 01.jpg» and «07.jpg» (the Grutesco gallery and its loggia), «Alcázar pabellón Carlos V 01/03/07.jpg», «Patio de las Doncellas, Sevilla, España, 2017 01.jpg», «Spain Andalusia Seville BW 2015-10-23 14-54-02.jpg» (Patio de Banderas)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Alc%C3%A1zar_of_Seville"
+    },
+    {
+      "title": "Terrain: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py): palace about 10.5 m, gardens about 8 m above sea level",
+      "url": "https://centrodedescargas.cnig.es"
+    }
+  ],
+  "triangles": 89118,
+  "notes": "Built by code (model_sources/Q498261_reales_alcazares_de_sevilla.py, tools/meshkit.py) with AI assistance. The walled palace complex and its gardens (about 410 × 435 m): the Puerta del León (red wall between two Almohad towers, lion tile panel), the Almohad walls with their pyramid-capped merlons and towers, the Patio del León with its four hedged beds and the arcaded wall to the Patio de la Montería (brick floor with the white lattice), the front of the palace of Pedro I (wings with blind arcades and ajimez windows, the taller portal with brick pilasters, the blue inscription band and the deep carved wooden eave, the mirador tower), the Patio de las Doncellas (pool and beds sunk 1 m with orange trees), the Salón de Embajadores and the Sala de la Justicia as tiled pyramids, the Gothic palace, the Patio del Crucero, the Cuarto del Almirante, the Apeadero, the Patio de Banderas (albero square, a ring of orange trees, fountain) and the houses round it, all as their OSM outlines with hipped tiled roofs and rows of openings. Gardens at three levels: palace and courtyards 0, the upper gardens by the palace (Danza, Troya, Galera, Flores, the Mercurio pond) −1 m, the lower gardens −2.5 m (MDT05). Parterres are the OSM path network cut out of the garden (sand, hedged beds or lawn from the orthophoto), with the Estanque de Mercurio and its Mercury, the Galería del Grutesco with its arches and the loggia over the pond, the Pabellón de Carlos V, the Cenador del León, the long pools and fountains, the hedge labyrinth (stylised) and about 400 trees placed where the orthophoto shows crowns (palms, orange trees, cypresses and broadleaf trees, species guessed). Simplified or left out: interiors, plasterwork and tiles, the exact roof shapes (hipped from the outline), steps, railings, the bowers and fountains not mapped in OSM, the Jardín Inglés undergrowth. Heights of the ordinary ranges are estimates (±2 m). Seville Cathedral (Q231606) and the Archivo de Indias (Q477051), just north, have their own models.",
+  "ground": "keep",
+  "ground_at": [
+    -8,
+    48
+  ],
+  "ground_low": -2.6,
+  "footprint": [
+    [
+      -254.3,
+      -68.8
+    ],
+    [
+      -246.6,
+      -150.5
+    ],
+    [
+      -245.0,
+      -175.7
+    ],
+    [
+      23.6,
+      -269.7
+    ],
+    [
+      154.8,
+      7.2
+    ],
+    [
+      123.0,
+      22.6
+    ],
+    [
+      122.0,
+      21.5
+    ],
+    [
+      111.9,
+      26.1
+    ],
+    [
+      109.5,
+      23.4
+    ],
+    [
+      106.0,
+      26.0
+    ],
+    [
+      104.2,
+      23.9
+    ],
+    [
+      105.6,
+      21.9
+    ],
+    [
+      92.0,
+      6.3
+    ],
+    [
+      92.6,
+      5.1
+    ],
+    [
+      78.4,
+      -10.3
+    ],
+    [
+      74.9,
+      -8.2
+    ],
+    [
+      69.3,
+      -8.3
+    ],
+    [
+      65.1,
+      29.7
+    ],
+    [
+      55.7,
+      64.5
+    ],
+    [
+      49.6,
+      62.8
+    ],
+    [
+      48.7,
+      64.3
+    ],
+    [
+      20.1,
+      56.7
+    ],
+    [
+      15.1,
+      71.7
+    ],
+    [
+      16.2,
+      72.5
+    ],
+    [
+      11.3,
+      91.0
+    ],
+    [
+      10.3,
+      91.2
+    ],
+    [
+      7.4,
+      100.2
+    ],
+    [
+      -6.4,
+      96.1
+    ],
+    [
+      -7.0,
+      96.3
+    ],
+    [
+      -12.1,
+      116.0
+    ],
+    [
+      -9.9,
+      117.0
+    ],
+    [
+      -14.8,
+      134.8
+    ],
+    [
+      -18.6,
+      133.5
+    ],
+    [
+      -18.5,
+      131.8
+    ],
+    [
+      -29.4,
+      129.0
+    ],
+    [
+      -30.3,
+      130.6
+    ],
+    [
+      -34.0,
+      130.4
+    ],
+    [
+      -33.0,
+      135.0
+    ],
+    [
+      -40.0,
+      163.0
+    ],
+    [
+      -150.0,
+      150.0
+    ],
+    [
+      -156.0,
+      139.0
+    ],
+    [
+      -136.0,
+      64.0
+    ],
+    [
+      -118.5,
+      55.2
+    ],
+    [
+      -111.5,
+      43.4
+    ],
+    [
+      -114.9,
+      40.9
+    ],
+    [
+      -113.7,
+      38.9
+    ],
+    [
+      -112.8,
+      37.4
+    ],
+    [
+      -109.2,
+      39.3
+    ],
+    [
+      -107.3,
+      36.5
+    ],
+    [
+      -107.4,
+      35.9
+    ],
+    [
+      -109.7,
+      34.4
+    ],
+    [
+      -107.6,
+      30.4
+    ],
+    [
+      -105.8,
+      31.6
+    ],
+    [
+      -105.0,
+      30.9
+    ],
+    [
+      -98.2,
+      12.9
+    ],
+    [
+      -98.5,
+      12.3
+    ],
+    [
+      -101.0,
+      11.5
+    ],
+    [
+      -100.2,
+      7.1
+    ],
+    [
+      -96.6,
+      8.3
+    ],
+    [
+      -96.0,
+      8.0
+    ],
+    [
+      -88.2,
+      -21.3
+    ],
+    [
+      -96.1,
+      -23.4
+    ],
+    [
+      -123.0,
+      -25.8
+    ],
+    [
+      -123.7,
+      -24.6
+    ],
+    [
+      -150.1,
+      -30.6
+    ],
+    [
+      -164.9,
+      -34.5
+    ],
+    [
+      -178.9,
+      -39.3
+    ],
+    [
+      -209.7,
+      -51.8
+    ],
+    [
+      -255.8,
+      -62.2
+    ]
+  ]
+}

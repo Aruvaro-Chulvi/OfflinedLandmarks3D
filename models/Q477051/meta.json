@@ -1,0 +1,76 @@
+{
+  "id": "Q477051",
+  "name": "Archivo General de Indias",
+  "heading": 242.2,
+  "position": {
+    "lat": 37.3847112,
+    "lon": -5.9930403,
+    "source": "https://www.openstreetmap.org/way/18536017 (centroid of the square outline; sides at 152.2° and 62.2°, the main door on Avenida de la Constitución faces 242.2°)"
+  },
+  "ground": "keep",
+  "ground_at": [0, 34.5],
+  "ground_low": -1.0,
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Juan de Herrera",
+        "died": 1597,
+        "wikidata": "Q363914"
+      },
+      {
+        "name": "Juan de Minjares",
+        "died": 1599,
+        "wikidata": "Q76824589"
+      },
+      {
+        "name": "Alonso de Vandelvira",
+        "died": 1626,
+        "wikidata": "Q5670402"
+      },
+      {
+        "name": "Miguel de Zumárraga",
+        "died": 1630,
+        "wikidata": "Q6015439"
+      },
+      {
+        "name": "Pedro Sánchez Falconete",
+        "died": 1666,
+        "wikidata": "Q7159936"
+      }
+    ],
+    "built": 1646,
+    "note": "The Casa Lonja de Mercaderes of Seville, designed by Juan de Herrera for Philip II (second project, 1572–1583), built 1583–1646 under the masters Juan de Minjares, Alonso de Vandelvira, Miguel de Zumárraga and Pedro Sánchez Falconete; the two side doors of each façade were added in 1611. The Archive of the Indies since 1785 (works 1785–1788, marble staircase 1787). UNESCO World Heritage with the Cathedral and the Alcázar (1987)."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 18536017 (the outline, 55.2 × 55.2 m) and way 225661634 (barrier=chain: the ring of old columns with chains round the gradas) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/18536017"
+    },
+    {
+      "title": "Archivo General de Indias — Wikipedia (es, en): history, masters of the works, the 1611 doors, square plan of 56 m, two vaulted storeys round a central courtyard, balustrade and corner obelisks, columns with chains",
+      "url": "https://es.wikipedia.org/wiki/Archivo_General_de_Indias"
+    },
+    {
+      "title": "Wikimedia Commons — «Fachada del Archivo General de Indias. Sevilla..JPG» (near-frontal: heights, scaled by the 4.2 m centre bay ±6 %), «Cathedral and Archivo de Indias - Seville.jpg» (oblique aerial: the 11 bays, the three doors, the roof domes, staircase block and lantern), «Sevilla - Archivo General de Indias K01.jpg» and «Archivo de Indias 001.jpg» (corner obelisks, corner piers), «Sevilla Archivo General de Indias-side view.jpg», «Archivo de Indias. Fachada. 01.JPG», «Sevilla - Archivo General de Indias K02.jpg» (bays, pilasters, tablets, entrance), «Archivo de indias patio.jpg» and «Sevilla - Archivo General de Indias 2.jpg» (the courtyard)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Archivo_General_de_Indias"
+    },
+    {
+      "title": "PNOA orthophoto (IGN, CC BY 4.0): courtyard opening, roof zones, domes, staircase block, lantern, edge of the platform; IGN MDT05 (via tools/terrain.py, CC BY 4.0 scne.es): the avenue at about 9.5 m, Plaza del Triunfo up to 11 m",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Wikidata Q477051",
+      "url": "https://www.wikidata.org/wiki/Q477051"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q477051_archivo_general_de_indias.py, tools/meshkit.py) with AI assistance. Modelled: the square block (55.2 m) on its stepped platform (gradas, 1.2 m over the avenue, six steps all round) with the old columns and chains on the OSM ring; four alike façades of 11 bays (2 + 1 + 5 + 1 + 2) with brick panels between stone pilasters, double pilasters with a brick strip beside the doors, barred lower windows, upper windows with hood cornices, stone tablets over every opening, three doors a side (the main one with its tapering tablet and the two flags over it), the middle entablature, the top entablature with modillions and spouts, the balustrade with balls on pedestals (top 16.45 m over the platform), the four rusticated corner obelisks with ball and vane; the courtyard (21.8 × 20.7 m, five bays a side) with glazed arches on Tuscan half-columns, arched windows on Ionic half-columns behind a balustrade, the top balustrade and the chequered marble floor; the flat roofs (azoteas) with the low extrados of the vaults, the paler ring over the galleries, the two domes and the staircase block of the front range and the small square lantern. Estimated (±): heights ±6 %; bay positions from an oblique aerial photo (±0.4 m); the four façades are taken as alike (the photos of the north, south and west sides agree); the height and roof of the staircase block, the domes and the lantern (photos and orthophoto only); the courtyard heights. Simplified: the steps go all round (on the Plaza del Triunfo side the ground is nearly at platform level, and Offlined fits the terrain); balusters are square bars; no interior. Left out: the Cruz del Juramento, the gardens and fountain of the Jardines de la Lonja, street lamps and trees (drawn by Offlined from the map), and Seville Cathedral next to it. ground: keep, y = 0 is the pavement of Avenida de la Constitución at the foot of the front steps (ground_at), the platform top is y +1.2.",
+  "triangles": 55657
+}
