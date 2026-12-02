@@ -1,0 +1,58 @@
+{
+  "id": "Q2969574",
+  "name": "Castillo de la Mota",
+  "heading": 310.0,
+  "position": {
+    "lat": 41.3090066,
+    "lon": -4.9085362,
+    "source": "https://www.openstreetmap.org/relation/5415725 (centroid of the inner castle; heading = square to the north-west front of the barrera, way 49998885, which runs at 40°, the front with the gate and the bridges)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Fernando de Carreño"
+      }
+    ],
+    "built": 1483,
+    "note": "Castle of the «Escuela de Valladolid», rebuilt from about 1440 (keep raised under Enrique IV, c. 1460); the artillery barrier and moat built for the Catholic Monarchs 1476–1483 (date on the arms over the gate; the accounts name the masters Abdalla, Alí de Lerma and «maestro Fernando»). Heavily restored in the 20th century (from 1904, and 1939–1942 for the Sección Femenina: the palace ranges round the patio are a reconstruction); restorations rebuilding the old forms."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 5415725 (the inner castle and its patio), way 49998885 (the barrera with its towers and the gate), ways 418064992 and 902241763 (counterscarp of the moat), 418066998 (the path round the glacis), 902241765 / 902241766 / 902241768 / 1369655162 (bridges, drum and causeway) — © OpenStreetMap contributors, ODbL",
+      "url": "https://www.openstreetmap.org/relation/5415725"
+    },
+    {
+      "title": "Castillo de la Mota — Wikipedia (es): plan, two enclosures, the barrera with corner and middle towers and the gate between two towers, the moat, the keep (square, 38 m high, 13 m wide) with machicolations, eight garitones and the torre caballero, dates",
+      "url": "https://es.wikipedia.org/wiki/Castillo_de_la_Mota"
+    },
+    {
+      "title": "Wikimedia Commons — «Castillo de la Mota 2021.jpg», «Medina del Campo Castillo de la Mota (53304505886).jpg», «Puerta del Castillo de la Mota, Medina del Campo.jpg», «Exterior - Castillo de la Mota - Medina del Campo 01/02/03.jpg» — heights measured on them (±10 %)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Castillo_de_la_Mota"
+    },
+    {
+      "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 — the keep, the towers, the roofs and the patio, the liza, the moat and the glacis",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Terrain and ground_elev (the path in front of the gate at ground_at; moat floor about 726.3 m): MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py)",
+      "url": "https://centrodedescargas.cnig.es"
+    }
+  ],
+  "ground": "keep",
+  "ground_at": [
+    0.0,
+    64.0
+  ],
+  "ground_low": -11.5,
+  "ground_elev": 737.9,
+  "triangles": 30121,
+  "notes": "Built by code (model_sources/Q2969574_castillo_de_la_mota.py, tools/meshkit.py) with AI assistance. y = 0 is the path round the glacis in front of the gate (737.9 m, MDT05); the liza is 0.5 m lower and the moat floor 11.6 m lower. Modelled: the dry moat with its flat floor, the low battered counterscarp and the grass glacis up to the path; the barrera with its battered talus, brick wall, white stone gun ports, rounded band, parapet and merlons, its four round corner towers and three round turrets; the gate on the north-west front between two round towers, with the stone panel of the arms of the Catholic Monarchs; the brick drum at the edge of the moat, the steel bridge from the path and the brick causeway to the gate; the inner castle with its plain brick curtains and putlog holes, its square towers (west, south, middle of the south-east front and the stepped one at the east corner) and the two round corbelled turrets on the north-west front, the tiled palace ranges and the patio with two storeys of arcades; the keep at the north corner, 13 m square and 38 m above the liza, with the machicolation gallery on stone corbels, eight garitones on long pointed corbels, merlons and the torre caballero. Uncertain: heights other than the keep (from photographs, ±10 %), the keep square placed from the OSM outline and the orthophoto (its top leans in the orthophoto), the roof forms, the depth of the moat on the south-east and south-west (taken flat), the level of the counterscarp top. The inner towers are square, as OSM and the photographs show (the round towers are those of the barrera). Not modelled: interiors, the chapel and the patio portal, flags, the remains of the town walls, the trees on the hill, the masonry detail."
+}

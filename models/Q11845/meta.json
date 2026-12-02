@@ -1,0 +1,61 @@
+{
+  "id": "Q11845",
+  "name": "Castillo de Coca",
+  "heading": 181.5,
+  "position": {
+    "lat": 41.2151426,
+    "lon": -4.5254836,
+    "source": "https://www.openstreetmap.org/relation/1732024 (centroid of the outer enclosure, the middle of the castle; heading = the south front towards the park, perpendicular to the south wall of the outer enclosure at 91.5°)"
+  },
+  "ground": "keep",
+  "ground_at": [
+    0,
+    46
+  ],
+  "ground_low": -2.5,
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [],
+    "built": 1473,
+    "note": "Gothic-Mudéjar castle of the Fonseca family: royal licence in 1453 to Alonso de Fonseca y Ulloa, built mostly from 1473 by Alonso de Fonseca y Avellaneda and practically finished in 1493 (master builders unknown). Restored 1956–1958; owned by the House of Alba and lent to the Spanish Ministry of Agriculture (forestry school). Public domain."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 1732024 — the outer enclosure with its corner towers and turrets (way 47659165) and the patio de armas (way 128200861), orientation (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/1732024"
+    },
+    {
+      "title": "OpenStreetMap way 861174133 — Torre del Homenaje, the keep with its four corner turrets (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/861174133"
+    },
+    {
+      "title": "OpenStreetMap ways 101816369 and 1343439973 — «Foso Castillo de Coca», the counterscarp of the moat (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/101816369"
+    },
+    {
+      "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 — the inner castle, its corner towers and the palace ranges round the patio (not in OSM), the east bridge",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Castillo de Coca — Wikipedia (es): brick Gothic-Mudéjar, two square enclosures, keep and three corner towers, wide and deep moat, history",
+      "url": "https://es.wikipedia.org/wiki/Castillo_de_Coca"
+    },
+    {
+      "title": "Wikimedia Commons — «Castillo de Coca (Coca).jpg» and «Castillo de Coca.jpg» (south front from the park, heights measured on them, ±10 %), «Castillo de Coca, Segovia.jpg», «Castillo de Coca - Coca 01.jpg», «Castillo de Coca - Coca 05.jpg», «Castillo de Coca - Coca 10.jpg», «Coca-foso del castillo-DavidDaguerro.jpg», «Puente y puerta de entrada al Castillo de Coca (Coca).jpg» (garitones, banding, moat, east gate)",
+      "url": "https://commons.wikimedia.org/wiki/File:Castillo_de_Coca_(Coca).jpg"
+    },
+    {
+      "title": "Terrain: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py) — the floor of the moat and the ground round it",
+      "url": "https://centrodedescargas.cnig.es"
+    }
+  ],
+  "triangles": 35830,
+  "notes": "Built by code (model_sources/Q11845_castillo_de_coca.py, tools/meshkit.py) with AI assistance. The dry moat is part of the model: its grassy floor follows the IGN MDT05 ground (766–775 m), the battered brick counterscarp with a low coping wall and a 3 m strip of the ground outside it at the level of the park (south), the street (east) and the pine wood (north and west). y = 0 is the moat floor in front of the south front (767.0 m). Outer enclosure: talus rising from the moat, banded brick wall, pinnacle merlons, the four round corner towers crowned by garitones on pointed corbels, the semicircular turrets of the fronts, the east gate between two turrets and the brick bridge to the street. Inner castle (placed from the PNOA orthophoto, about 43 × 37 m): battered base, banded curtains with a saw-tooth frieze, garitones, the three octagonal corner towers wrapped in garitones, the round turret in the middle of the south front, the square keep (Torre del Homenaje) at the north-east corner with four round corner turrets, the tile roofs of the palace ranges and the arcaded patio de armas. Brick patterns are vertex-colour bands only. Uncertain: all heights (measured on photos, ±10 %; the keep, about 26–29 m above the park, is the least certain), the level of the liza (+13 m) and the exact outline of the inner castle. Left out: interiors, the 17th-century gallery between the keep and the Pedro Mata tower, coats of arms, a short cross wall at the south-east, trees and the town."
+}

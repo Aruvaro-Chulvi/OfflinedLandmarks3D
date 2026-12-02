@@ -1,0 +1,104 @@
+{
+  "id": "Q15108264",
+  "name": "Castillo de Pedraza",
+  "heading": 134.6,
+  "position": {
+    "lat": 41.1326972,
+    "lon": -3.8143729,
+    "source": "https://www.openstreetmap.org/way/105318164 (centroid of the castle outline, the middle of the castle; heading = the gate front of the barrera, square to the long axis of the outline at 44.6°, checked on the PNOA orthophoto)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [],
+    "built": 1500,
+    "note": "A castle of the 13th century, rebuilt in the 15th and reformed in the early 16th by the Fernández de Velasco (the great wall joined to the keep, the barrera with its gun ports); no architect is known. Bought in 1926 by the painter Ignacio Zuloaga (died 1945), who restored it heavily: the restoration rebuilt the old forms (merlons, copings, roofs), it is not a new design."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 105318164 (castle outline), 819375747 (moat), 819375749/50/52/53/54 (cubos), 597314951 (pool), 818764740 (the causeway) — © OpenStreetMap contributors, ODbL",
+      "url": "https://www.openstreetmap.org/way/105318164"
+    },
+    {
+      "title": "Pedraza (Segovia) — Wikipedia (es), section Castillo: 13th century, rebuilt in the 15th, the great wall and the barrera of the dukes of Frías, the moat, the cliff, Zuloaga 1926",
+      "url": "https://es.wikipedia.org/wiki/Pedraza_(Segovia)"
+    },
+    {
+      "title": "Wikimedia Commons — «Castillo de Pedraza (01).jpg», «Castillo de Pedraza (02).jpg», «Castillo de Pedraza (03).jpg», «Castillo de Pedraza (07).jpg», «Castillo de Pedraza (09).jpg», «Castillo de Pedraza (10).jpg», «Castillo de Pedraza 2.jpg», «Castillo de Pedraza 6.jpg», «Medieval castle of Pedraza, side view.jpg» — heights measured on them (±10 %)",
+      "url": "https://commons.wikimedia.org/w/index.php?search=Castillo+de+Pedraza"
+    },
+    {
+      "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 — the keep, the great wall, the ranges, the walls on the cliff, the garden, the trees",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Terrain, the rock of the spur and ground_elev 1067.5 m (the esplanade at ground_at): MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py)",
+      "url": "https://centrodedescargas.cnig.es"
+    }
+  ],
+  "ground": "keep",
+  "ground_at": [
+    -5.3,
+    41.0
+  ],
+  "ground_low": -36,
+  "ground_elev": 1067.5,
+  "footprint": [
+    [
+      -59,
+      7
+    ],
+    [
+      -36,
+      27.5
+    ],
+    [
+      -23.5,
+      37.5
+    ],
+    [
+      -15.5,
+      40
+    ],
+    [
+      35,
+      38
+    ],
+    [
+      43,
+      27
+    ],
+    [
+      43,
+      -4.5
+    ],
+    [
+      31.5,
+      -20.5
+    ],
+    [
+      -12.5,
+      -27.5
+    ],
+    [
+      -26,
+      -23.5
+    ],
+    [
+      -44,
+      -14
+    ],
+    [
+      -56,
+      -1
+    ]
+  ],
+  "notes": "Built by code (model_sources/Q15108264_castillo_de_pedraza.py, tools/meshkit.py) with AI assistance. y = 0 is the esplanade in front of the gate (1067.5 m, MDT05). The keep (10.5 × 10 m, parapet 20.5 m and merlons 21.5 m above the esplanade, about 23 m above the front courtyard, the low tiled roof inside the parapet seen on the orthophoto), the great wall joined to it (merlons 12.7 m, corbelled band, small merlons, the ruined turret at its east end), the front courtyard (paving, lawn, the stepped cross base), the barrera with its cubos, the gate between two cubos and its raised block, the gun ports, the big round tower at the east corner, the diagonal barrera of the south-west with its cubo and the round tower at the west corner; the moat (6 m deep, OSM outline) with its counterscarp and the stone causeway where the drawbridge was; the inner enclosure on the cliff (north, east and west walls), the second crenellated tower at the north-west corner, the west range (Zuloaga's house) with a tiled roof, the east tower and outer east wall, the garden with paths, eleven trees and the pool, the annexes of the west bailey. The rock of the spur: a rock face under the walls and the slopes down to the real ground (MDT05). Uncertain: heights from photographs (±10 %); the depth of the moat (not in the 5 m DTM: 6 m chosen); the position and height of the north-west tower and the form of the west range (orthophoto only); the walls on the cliff simplified to plain copings; the north edge follows the wall on the orthophoto, a few metres inside the OSM outline. Not modelled: the village and its walls, interiors, railings, chimneys, the masonry detail.",
+  "triangles": 20561
+}

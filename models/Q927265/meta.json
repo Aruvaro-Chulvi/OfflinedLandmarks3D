@@ -1,0 +1,138 @@
+{
+  "id": "Q927265",
+  "name": "Castillo de Cuéllar",
+  "heading": 101.6,
+  "position": {
+    "lat": 41.4008427,
+    "lon": -4.3200957,
+    "source": "https://www.openstreetmap.org/way/844194135 (centroid of the castle outline, the middle of the courtyard; heading = the east front, square to the east range of the outline at 191.6°, checked on the PNOA orthophoto)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Juan Guas",
+        "died": 1496,
+        "wikidata": "Q3140999"
+      },
+      {
+        "name": "Hanequin de Bruselas",
+        "died": 1494,
+        "wikidata": "Q3820717"
+      },
+      {
+        "name": "Juan de Álava",
+        "died": 1537,
+        "wikidata": "Q2010084"
+      },
+      {
+        "name": "Juan Gil de Hontañón",
+        "died": 1526,
+        "wikidata": "Q1607468"
+      },
+      {
+        "name": "Rodrigo Gil de Hontañón",
+        "died": 1577,
+        "wikidata": "Q867088"
+      }
+    ],
+    "built": 1569,
+    "note": "Works from the 13th to the 18th century, mostly Gothic (Álvaro de Luna, 1433–1453; Beltrán de la Cueva, from 1465) and Renaissance (the courtyard gallery by Rodrigo Gil de Hontañón, 1559; the grand staircase, 1569); the east range is of the 17th century. Restored from 1972 to the 1990s, bringing back the old forms."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 844194135 (the castle, its courtyard and towers), 152654300 (the site), 1246850662 (the barbican and its towers), 1246850659/1246850660/1246850664/1137820375 (the old town walls in the castle), 469638353 and 609808839 (the town walls) — © OpenStreetMap contributors, ODbL",
+      "url": "https://www.openstreetmap.org/way/844194135"
+    },
+    {
+      "title": "Castillo de Cuéllar — Wikipedia (es): plan, the barbican and its five towers, the keep (cylindrical, about 20 m), the Torreón de Santo Domingo, the Torre-Puerta, the three ranges and the unbuilt north range, the galleries, the dates",
+      "url": "https://es.wikipedia.org/wiki/Castillo_de_Cu%C3%A9llar"
+    },
+    {
+      "title": "Wikimedia Commons — «Castillo de los Duques de Alburquerque.jpg», «CastCuellar.jpg», «Castillo de Cuéllar en ángulo.jpg», «Cuéllar - Castillo 07.jpg», «Cuéllar - Castillo 09.jpg», «Castillo de Cuéllar, Segovia, España, 2017 01.jpg», «Castillo de Cuellar - Cuellar 02.jpg», «Cuéllar - Castillo, Patio de armas 1.jpg» — heights measured on them (±10 %)",
+      "url": "https://commons.wikimedia.org/w/index.php?search=Castillo+de+Cu%C3%A9llar"
+    },
+    {
+      "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 — the ranges and their roofs, the courtyard, the towers, the barbican, the trees",
+      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "Terrain and ground_elev 882.0 m (the esplanade at ground_at): MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py)",
+      "url": "https://centrodedescargas.cnig.es"
+    }
+  ],
+  "ground": "keep",
+  "ground_at": [
+    25.0,
+    60.0
+  ],
+  "ground_low": -11,
+  "ground_elev": 882.0,
+  "footprint": [
+    [
+      -40,
+      42
+    ],
+    [
+      -31,
+      51
+    ],
+    [
+      -15,
+      47
+    ],
+    [
+      28,
+      40
+    ],
+    [
+      46,
+      38.5
+    ],
+    [
+      57,
+      22
+    ],
+    [
+      52,
+      -6
+    ],
+    [
+      40,
+      -19.5
+    ],
+    [
+      12,
+      -27
+    ],
+    [
+      2,
+      -37
+    ],
+    [
+      -10,
+      -40
+    ],
+    [
+      -23,
+      -30
+    ],
+    [
+      -24,
+      20
+    ],
+    [
+      -27.5,
+      41
+    ]
+  ],
+  "triangles": 24352,
+  "notes": "Built by code (model_sources/Q927265_castillo_de_cuellar.py, tools/meshkit.py) with AI assistance. y = 0 is the esplanade in front of the east front (882.0 m, MDT05); the courtyard is 1 m higher. Modelled: the south range (the palace) with its upper loggia, machicolation band and windows outside and the two-storey Renaissance arcade with the lintelled top gallery on the courtyard; the east range with its machicolation band and corbelled turret; the west range with three corbelled bartizans and the open gallery on the courtyard; the round keep (12 m across, about 20 m, low tiled roof inside the merlons); the Torre-Puerta with the Mudéjar arch, its round turret and the corbelled bartizan; the Torreón de Santo Domingo (about 22 m across); the north curtain and the north-west turret; the barbican with six round towers and the gate of the liza; about 70 m of town wall south from the Torre-Puerta and 90 m north-east along the road; the courtyard, the liza and the slopes (MDT05), eight trees on the slope of the Huerta. Uncertain: heights from photographs (±10 %), the roof forms (orthophoto), the height of the barbican and of the town walls (5 and 8 m above the ground outside), the positions of the bartizans and the gate of the liza. Not modelled: the rest of the town walls, the Huerta del Duque and its wall, the esplanade gardens and stairs, interiors, railings, heraldry, the masonry detail."
+}
