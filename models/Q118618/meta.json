@@ -1,0 +1,166 @@
+{
+  "id": "Q118618",
+  "name": "Neues Schloss Herrenchiemsee",
+  "heading": 277.4,
+  "position": {
+    "lat": 47.8604507,
+    "lon": 12.4022067,
+    "source": "https://www.openstreetmap.org/way/4605747 (centroid of the palace outline, in the Ehrenhof between the wings; long sides at 7.4°/187.4°, the garden front faces 277.4°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Georg von Dollmann",
+        "died": 1895,
+        "wikidata": "Q77138"
+      },
+      {
+        "name": "Julius Hofmann",
+        "died": 1896,
+        "wikidata": "Q1712698"
+      },
+      {
+        "name": "Carl von Effner",
+        "died": 1884,
+        "wikidata": "Q1041323"
+      }
+    ],
+    "built": 1878,
+    "note": "New palace of Ludwig II, built 1878–1886 after the garden front of Versailles by Georg von Dollmann, from 1884 by Julius Hofmann; the gardens by the court gardener Carl von Effner, completed by Jakob Möhl by 1890 (the Fama and Fortuna basins restored 1991–1994, the canal dug out again 1993–1997). All of it is in the public domain."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 4605747 — outline of the palace (102.2 × 91.2 m, 3 levels, architects Dollmann and Hofmann), long sides at 7.4°/187.4° (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/4605747"
+    },
+    {
+      "title": "OpenStreetMap ways 953210123 (Latona-Brunnen), 953210126 (Fama-Brunnen), 953210125 (Fortuna-Brunnen), 953210127/953210129 (marble fountains), 953210120/953210121 (round fountains), 953210124/953210131 (lawn and hedge behind Latona), 24957963 and 953227288 (lawn banks), relations 6308698/6308699 (the parterres), 589410240 (Tapis Vert), hedges, tree rows of the avenues, yews, statues and steps with their step counts (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/953210123"
+    },
+    {
+      "title": "OpenStreetMap ways 954197096 (Apollobassin, unfinished), 157082814 (Großer Kanal), 589410243 (lawns of the canal), 895336700 (breakwater at the mouth), 4605746 (Herreninsel shore) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/157082814"
+    },
+    {
+      "title": "Neues Schloss Herrenchiemsee — Wikipedia (de): three-winged building round the Ehrenhof, 23-bay garden front of almost 100 m and 18-bay side fronts copying the Versailles corps de logis, attic with balustrade, vases and trophies over flat roofs; the outer north wing pulled down in 1907; the gardens (Water Parterre with the Fama and Fortuna fountains, Latona, Tapis Vert, unfinished Apollo basin, canal to the lake)",
+      "url": "https://de.wikipedia.org/wiki/Neues_Schloss_Herrenchiemsee"
+    },
+    {
+      "title": "Wikimedia Commons — «Aerial image of the New Palace Herrenchiemsee.jpg» (the palace, its roofs and glazed roofs, the Water Parterre, Latona and the parterres from the air)",
+      "url": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_the_New_Palace_Herrenchiemsee.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Chiemsee Herrenchiemsee Aerial.jpg» (plan view of the palace and the gardens)",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiemsee_Herrenchiemsee_Aerial.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Neues Schloss Herrenchiemsee, Ehrenhof.jpg» (court front, the balcony on eight columns, the clock group, the Marmorhof and its steps; heights measured on it, scaled by the 40.4 m OSM width of the court, ±8 %)",
+      "url": "https://commons.wikimedia.org/wiki/File:Neues_Schloss_Herrenchiemsee,_Ehrenhof.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Schloss Herrenchiemsee. IMG 3725.JPG» (garden front from the Latona fountain, the tiers of the fountain, the great flight of steps)",
+      "url": "https://commons.wikimedia.org/wiki/File:Schloss_Herrenchiemsee._IMG_3725.JPG"
+    },
+    {
+      "title": "Palace of Versailles (Q2946) in this repository — the façade, balustrade and roof builders reused for the copied garden front",
+      "url": "https://github.com/Aruvaro-Chulvi/OfflinedLandmarks3D/tree/main/models/Q2946"
+    },
+    {
+      "title": "Terrain: Terrain Tiles (SRTM, EU-DEM produced using Copernicus data) via tools/terrain.py — the fall of the gardens and the canal banks",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q118618_herrenchiemsee.py, tools/meshkit.py) with AI assistance; the façade, balustrade and roof builders are those of the Versailles model (Q2946). Origin at the centroid of the OSM outline, in the Ehrenhof in the middle of the palace; the garden front faces +Z (277.4°, west). The palace is modelled as it stands since 1907: the U-shaped corps de logis round the Ehrenhof, which opens to the east (the outer north wing, built as a shell, was pulled down in 1907; the south wing never rose above its foundations, so neither is shown). Garden, side and court fronts share the Versailles scheme (attic top 19 m, balustrade 20.3 m, measured on photos): windows, cornices, coupled columns on the avant-corps, trophies, vases and statues are simplified; the roofs behind the balustrade are low zinc slopes with a flat top, skylights and the glazed roofs at the ends of the wings (sizes from aerial photos, approximate). Gardens along the axis to the lake: terrace, Water Parterre with the Fama and Fortuna fountains (rock and figures simplified), the marble fountains, the great flight of steps, the Latona fountain, the broderie parterres (the box scrolls are a stylised pattern, not the real design), yews, hedges, the Tapis Vert, the unfinished Apollo basin and the Grand Canal to its breakwater on the Chiemsee; the double lime avenues as rows of trees (one every 6.5 m along the OSM tree rows), and the avenue east of the palace. Left out: the statues along the alleys not mapped in OSM, the flower beds' real patterns, the citrus tubs except a row on the terrace, the lawns and paths round the sides and the back of the palace (left to the map), the rest of the island (forest: 'surround'). Ground: 'keep' with y = 0 on the terrace in front of the garden front (ground_at); the terrace, Water Parterre (−1.1 m) and Latona parterre (−4.9 m) from the OSM step counts, the Tapis Vert, the Apollo basin (−9.5 m) and the canal banks (−12.6…−14.8 m) follow the coarse terrain; the canal water is at the level of the Chiemsee (518.2 m, −16.5 m). The coarse terrain does not see the 35 m-wide canal, and rises 3–5 m into the court and over the tree walls (probably the canopy of the 25 m limes), so review_ground counts the canal water and the court as buried: the game cuts the ground down to them.",
+  "ground": "keep",
+  "ground_at": [
+    0,
+    46
+  ],
+  "ground_low": -17,
+  "terrain_radius": 1400,
+  "surround": {
+    "kind": "forest",
+    "radius": 900,
+    "clear": 10,
+    "density": 0.85
+  },
+  "footprint": [
+    [
+      -90,
+      39
+    ],
+    [
+      -90,
+      346
+    ],
+    [
+      -36,
+      346
+    ],
+    [
+      -36,
+      640
+    ],
+    [
+      -48,
+      640
+    ],
+    [
+      -48,
+      1226
+    ],
+    [
+      56,
+      1226
+    ],
+    [
+      56,
+      640
+    ],
+    [
+      42,
+      640
+    ],
+    [
+      42,
+      346
+    ],
+    [
+      94,
+      346
+    ],
+    [
+      94,
+      -80
+    ],
+    [
+      36,
+      -80
+    ],
+    [
+      36,
+      -590
+    ],
+    [
+      -34,
+      -590
+    ],
+    [
+      -34,
+      -80
+    ],
+    [
+      -90,
+      -80
+    ]
+  ],
+  "triangles": 53892
+}

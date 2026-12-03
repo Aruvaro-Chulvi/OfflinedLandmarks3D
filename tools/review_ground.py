@@ -62,6 +62,7 @@ ACCEPTED = {
     "Q592846": "a flat site under tall forest: SRTM reads the canopy (31–41 m against ~33 m ground); the game levels it",
     "Q274141": "the palace stands on a filled-in bay (dolma bahçe, the filled garden), flat just above the sea; SRTM sees its big garden trees, the hall itself and the wooded slope behind",
     "Q4132": "the coarse surface model blurs the shore of Kunming Lake over ~100 m and sees the trees and roofs of Longevity Hill; the quay and courts follow the photos",
+    "Q118618": "levels from the OSM step counts; the coarse terrain misses the 35 m canal (at the Chiemsee level) and sees the 25 m limes round the court",
     "Q486382": "SRTM sees the pines of the park round the castle and the 7 m dry moat is real: the game cuts the ground down to the model's park and moat",
 }
 SHARE = 0.05

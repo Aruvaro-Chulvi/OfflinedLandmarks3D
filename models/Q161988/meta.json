@@ -1,0 +1,146 @@
+{
+  "id": "Q161988",
+  "name": "Schloss Hohenschwangau",
+  "heading": 218.2,
+  "surround": {
+    "kind": "forest",
+    "radius": 350,
+    "clear": 10
+  },
+  "position": {
+    "lat": 47.5555661,
+    "lon": 10.7360613,
+    "source": "https://www.openstreetmap.org/way/177870937 (centroid of the outline of the main building; heading = the garden front towards the Alpsee and the Lion fountain, square to the long axis of the outline at 128.2°/308.2°)"
+  },
+  "ground": "keep",
+  "ground_at": [
+    -2.0,
+    17.0
+  ],
+  "ground_low": -12,
+  "ground_elev": 845.0,
+  "terrain_cut": false,
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Domenico Quaglio",
+        "died": 1837,
+        "wikidata": "Q481422"
+      },
+      {
+        "name": "Joseph Daniel Ohlmüller",
+        "died": 1839,
+        "wikidata": "Q90665"
+      },
+      {
+        "name": "Georg Friedrich Ziebland",
+        "died": 1873,
+        "wikidata": "Q84473"
+      }
+    ],
+    "built": 1837,
+    "note": "Rebuilt 1833–1837 for Crown Prince Maximilian of Bavaria on the walls of the medieval castle of Schwanstein after designs by Domenico Quaglio, continued after his death by Joseph Daniel Ohlmüller with Georg Friedrich Ziebland; the Fürstenbau (1853/54) and the Kavaliersbau (1851–1855) by Ziebland. All the authors died more than 150 years ago."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap building relation 21792860 — Schloss Hohenschwangau (Q161988): outline way 177870937 (origin, heading, footprint) and building:part ways 1571641110–1571641118 (central block with hipped roof, corner towers, wings) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/21792860"
+    },
+    {
+      "title": "OpenStreetMap ways 1549667347 (gatehouse), 1549449059 (terrace building), 90473644 (Fürstenbau, Wikidata Q141049376), 1549452846 (Kavaliersbau, Q141049525) — outlines (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/90473644"
+    },
+    {
+      "title": "OpenStreetMap ways 120935727, 1549446569, 1549446570, 1549446571, 1549449995, 1549457254, 1549457255 (castle walls), 858244296/858244298/858244299 (hedges), 858244300 (Löwenbrunnen), 1549446566/1549446567/1328161248 (drive and road); nodes 1882870368 (Schwanenbrunnen), 4971152147 (Marienbrunnen), 8000829659 (Gänsemännchenbrunnen), 6135887250 (Außentor), 14092699628 (Innentor) and the tree nodes of the garden (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/120935727"
+    },
+    {
+      "title": "Schloss Hohenschwangau — Wikipedia (de): four-storey main building with yellow façades and three round towers with polygonal tops, three-storey gatehouse, Fürstenbau and Kavaliersbau (two storeys, crenellations, stepped gable, stair tower), architects and dates",
+      "url": "https://de.wikipedia.org/wiki/Schloss_Hohenschwangau"
+    },
+    {
+      "title": "Hohenschwangau Castle — Wikipedia (en): history, architects (Quaglio, Ohlmüller, Ziebland)",
+      "url": "https://en.wikipedia.org/wiki/Hohenschwangau_Castle"
+    },
+    {
+      "title": "Wikimedia Commons: «Schloss Hohenschwangau 2021.jpg», «Hohenschwangau Castle 05.jpg», «Hohenschwangau Castle 01.jpg» (garden front, towers, curtain wall)",
+      "url": "https://commons.wikimedia.org/wiki/File:Schloss_Hohenschwangau_2021.jpg"
+    },
+    {
+      "title": "Wikimedia Commons: «Hohenschwangau seen from Neuschwanstein Castle - Germany 2017 (crop).jpg» (courtyard front, octagonal tower, slate roof with the swan, gatehouse turrets, Fürstenbau and Kavaliersbau; heights scaled by the OSM tower widths)",
+      "url": "https://commons.wikimedia.org/wiki/File:Hohenschwangau_seen_from_Neuschwanstein_Castle_-_Germany_2017_(crop).jpg"
+    },
+    {
+      "title": "Wikimedia Commons: «Castelul Hohenschwangau22.jpg» (Fürstenbau), «Schwangau Schloss Hohenschwangau 06.JPG» (Kavaliersbau), «Hohenschwangau Castle GA 01.jpg» (gatehouse), «Castelul Hohenschwangau28.jpg» (Außentor), «HohenSchwangauBrunnen2.jpg» (Schwanenbrunnen), «2013 Schwangau Germany (143156581).jpeg» (Löwenbrunnen), «Hohenschwangau schloss 07.JPG» (Marienbrunnen)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Hohenschwangau_Castle"
+    },
+    {
+      "title": "Wikidata Q161988 — architect, date, elevation 844 m (P2044)",
+      "url": "https://www.wikidata.org/wiki/Q161988"
+    },
+    {
+      "title": "ground_elev 845.0 m: the height of y = 0 that best fits the model to the real ground of its area (Terrain Tiles / EU-DEM, terrain.json) — tools/review_ground.py; it agrees with the 844 m of Wikidata for the castle",
+      "url": "https://github.com/Aruvaro-Chulvi/OfflinedLandmarks3D/blob/main/docs/GROUND_REVIEW.md"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q161988_schloss_hohenschwangau.py, tools/meshkit.py) with AI assistance. Plan from the OpenStreetMap outlines and building:parts; heading 218.2° = the garden front of the main building (towards the Alpsee and the Lion terrace), square to the long axis of the outline. Heights measured on Commons photos scaled by the OSM tower widths (±10 %; OSM gives only 14–18 m for the parts, less than the photos show): main building four storeys, eaves 18.4 m and merlons to 20.2 m, slate hipped roof of the central block to 23.5 m with the lantern and the white swan to ~27 m; the two round towers of the garden front to 24.7 m (flag on the south one), the octagonal east tower with its corbelled top to 23.7 m, the tall north-west tower next to the gate to 27.7 m (its circle fitted to the curved OSM corner: ±1 m); gatehouse 11 m with two turrets and spires to 17.6 m; Fürstenbau and Kavaliersbau two storeys with crenellated eaves, merlons ~11 m above their ground, tiled gabled roofs, stepped gables, the polygonal south-west tower of the Fürstenbau and the round stair tower at the junction (the Kavaliersbau set 2 m lower, on the slope). Colours: yellow-ochre render, white frames and corbel friezes, terracotta caps on the merlons, slate roof of the main building, red tiles on the Fürstenbau and Kavaliersbau. Ground: keep; y = 0 = the courtyard and the garden terraces on the crest of the hill (ground_elev 845 m); the drive rises from the Außentor (−3 m) to the gatehouse; outside the curtain walls the ground is ~3.5 m lower and a skirt of wooded slope follows the terrain of terrain.json for 30 m round the precinct, with about 60 simple trees; surround forest for the rest of the hill. Estimated: window rows and sizes, the number of merlons, the stepped gables of the garden front, the levels of the garden (all at y = 0; in reality a few steps differ), the heights of the gatehouse turrets and of the Fürstenbau tower, the trees (positions from OSM where mapped, heights estimated). Not modelled: interiors, the orangery (Christkönigskapelle) and the other buildings below the hill, the Alpsee and the Schwansee, the forest paths; Neuschwanstein is a separate model (Q4152).",
+  "triangles": 46042,
+  "footprint": [
+    [
+      -46.4,
+      40.3
+    ],
+    [
+      -20.1,
+      -25.0
+    ],
+    [
+      -14.3,
+      -31.8
+    ],
+    [
+      28.5,
+      -51.1
+    ],
+    [
+      55.4,
+      -59.0
+    ],
+    [
+      62.0,
+      -45.2
+    ],
+    [
+      33.9,
+      6.3
+    ],
+    [
+      -1.5,
+      44.2
+    ],
+    [
+      -9.1,
+      47.5
+    ],
+    [
+      -13.9,
+      49.0
+    ],
+    [
+      -18.7,
+      48.8
+    ],
+    [
+      -39.5,
+      43.6
+    ]
+  ]
+}

@@ -1,0 +1,262 @@
+{
+  "id": "Q131631",
+  "name": "Nymphenburg Palace",
+  "heading": 86.5,
+  "position": {
+    "lat": 48.158246,
+    "lon": 11.5032987,
+    "source": "https://www.openstreetmap.org/way/160265535 (centroid of the central pavilion, building:part of relation 2144986; heading = the city front, square to the long axis of the palace: 176.4° for the whole outline, 176.7° for the central pavilion)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Agostino Barelli",
+        "died": 1697,
+        "wikidata": "Q395578"
+      },
+      {
+        "name": "Lorenzo Perti",
+        "died": 1692,
+        "wikidata": "Q55761504"
+      },
+      {
+        "name": "Enrico Zuccalli",
+        "died": 1724,
+        "wikidata": "Q124421"
+      },
+      {
+        "name": "Giovanni Antonio Viscardi",
+        "died": 1713,
+        "wikidata": "Q124379"
+      },
+      {
+        "name": "Joseph Effner",
+        "died": 1745,
+        "wikidata": "Q68157"
+      },
+      {
+        "name": "François de Cuvilliés",
+        "died": 1768,
+        "wikidata": "Q60739"
+      }
+    ],
+    "built": 1664,
+    "note": "Summer residence of the Wittelsbach electors: central pavilion 1664–1675 (Barelli, Zuccalli), galleries and side pavilions from 1701 (Zuccalli, Viscardi), new front of the central pavilion 1716 (Effner), Marstall from 1719, orangery wing finished 1758, the Schlossrondell under Charles Albert; the attic of the central pavilion by Leo von Klenze (1826). Everything modelled is older than 1830 and in the public domain."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 2144986 — outline of the palace (636 × 176.5 m, long axis 176.4°) and its four courts, with its building:part pieces and their levels and roof shapes: ways 160265535, 311978905/07/08/09/10/11/13/14/15, 312000915, relations 12127738 (Marstall court) and 12127745 (orangery court) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/2144986"
+    },
+    {
+      "title": "OpenStreetMap — the Schlossrondell (ways 96923410, 96923412, 96923413, 96923416, 96923417, 96923420, 96923421, 96923423, 96923424, 96923426: the ten Kavaliershäuser) and the smaller buildings, the canals and basins (Nymphenburger Kanal, way 106745413, and the water of the palace island), lawns, woods, hedges, walls, tree rows, trees, the statues of the Grand Parterre and the fountains (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/1394363"
+    },
+    {
+      "title": "Nymphenburg Palace — Wikipedia (en): history, architects, the central pavilion and the Steinerner Saal, the frontal width",
+      "url": "https://en.wikipedia.org/wiki/Nymphenburg_Palace"
+    },
+    {
+      "title": "Wikimedia Commons — «Schloss Nymphenburg - Ostseite - Panorama.jpg» and «Schloss Nymphenburg - Parkseite.JPG» (heights of the pavilions, galleries and central pavilion measured on them, ±10 %), «Aerial image of Schloss Nymphenburg.jpg» and «München - Nymphenburg (Luftbild).jpg» (roofs, the basin and cascade, the Rondell), «Schloss Nymphenburg - Front and canal.jpg», «München Schloss Nymphenburg Schlossrondell 009.jpg» (a Kavaliershaus)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Schloss_Nymphenburg"
+    },
+    {
+      "title": "Terrain: Terrain Tiles (SRTM, EU-DEM; tools/terrain.py)",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q131631_nymphenburg_palace.py, tools/meshkit.py) with AI assistance. Modelled: the whole palace front from the OSM building:parts — the central pavilion (cornice 23 m, roof to about 29.5 m) with the giant pilasters and the three tall arched windows of the Steinerner Saal on both fronts, the attic, the outdoor double staircases on the city and park sides; the two-storey galleries (arcades, flat balustraded roofs), the four side pavilions (cornice 15.5 m, steep hipped roofs), the wings and the passages over the canals, the Marstall court (south) and the orangery court (north) with their inner courts; the ten Kavaliershäuser of the Schlossrondell and the walls between them, smaller buildings inside the footprint (generic: floors from OSM, hipped roofs); the cour d'honneur, the palace basin with the round fountain basin (a 14 m jet, height not measured), the cascade where the basin narrows towards the front canal, the canal to the edge of the Rondell; the Grand Parterre with its lawns, statues on pedestals and the central fountain (Flora group simplified), the canals round the palace island, the start of the central canal into the park and the woods on both sides as canopy blocks (9–29 m); `surround` adds the forest of the park around. Simplified/uncertain: the roofs are hipped roofs computed from each footprint (no dormers; the orangery court's roof is mapped gabled); façades are generic window grids with pilaster strips, not the exact bays; the roofs are tiled red-brown as in the photos and OSM (not grey-green); heights from photos ±10 %; the flower beds of the parterre and the paths are plain gravel; trees are the mapped ones plus the OSM tree rows (generic broadleaf crowns). Left out: the park pavilions (Amalienburg, Badenburg, Pagodenburg, Magdalenenklause), the Great Cascade at the far end of the park canal, the botanical garden and the town beyond the Rondell. The ground falls about 1 m per 100 m to the north in the elevation data (about 6 m along the 636 m front); the model is flat and set with \"flatten\".",
+  "surround": {
+    "kind": "forest",
+    "radius": 1400,
+    "clear": 450,
+    "density": 0.8
+  },
+  "triangles": 99089,
+  "footprint": [
+    [
+      50.7,
+      462.6
+    ],
+    [
+      75.6,
+      457.1
+    ],
+    [
+      99.9,
+      449.4
+    ],
+    [
+      123.4,
+      439.6
+    ],
+    [
+      146.0,
+      427.9
+    ],
+    [
+      167.5,
+      414.2
+    ],
+    [
+      187.7,
+      398.7
+    ],
+    [
+      206.5,
+      381.5
+    ],
+    [
+      223.7,
+      362.7
+    ],
+    [
+      239.2,
+      342.5
+    ],
+    [
+      252.9,
+      321.0
+    ],
+    [
+      264.6,
+      298.4
+    ],
+    [
+      274.4,
+      274.9
+    ],
+    [
+      282.1,
+      250.6
+    ],
+    [
+      287.6,
+      225.7
+    ],
+    [
+      290.9,
+      200.4
+    ],
+    [
+      335.0,
+      175.0
+    ],
+    [
+      335.0,
+      20.0
+    ],
+    [
+      175.0,
+      20.0
+    ],
+    [
+      175.0,
+      -650.0
+    ],
+    [
+      -175.0,
+      -650.0
+    ],
+    [
+      -175.0,
+      20.0
+    ],
+    [
+      -335.0,
+      20.0
+    ],
+    [
+      -335.0,
+      175.0
+    ],
+    [
+      -290.9,
+      200.4
+    ],
+    [
+      -287.6,
+      225.7
+    ],
+    [
+      -282.1,
+      250.6
+    ],
+    [
+      -274.4,
+      274.9
+    ],
+    [
+      -264.6,
+      298.4
+    ],
+    [
+      -252.9,
+      321.0
+    ],
+    [
+      -239.2,
+      342.5
+    ],
+    [
+      -223.7,
+      362.7
+    ],
+    [
+      -206.5,
+      381.5
+    ],
+    [
+      -187.7,
+      398.7
+    ],
+    [
+      -167.5,
+      414.2
+    ],
+    [
+      -146.0,
+      427.9
+    ],
+    [
+      -123.4,
+      439.6
+    ],
+    [
+      -99.9,
+      449.4
+    ],
+    [
+      -75.6,
+      457.1
+    ],
+    [
+      -50.7,
+      462.6
+    ],
+    [
+      -30.0,
+      465.3
+    ],
+    [
+      -30.0,
+      560.0
+    ],
+    [
+      30.0,
+      560.0
+    ],
+    [
+      30.0,
+      465.3
+    ]
+  ]
+}

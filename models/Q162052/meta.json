@@ -1,0 +1,389 @@
+{
+  "id": "Q162052",
+  "name": "Schloss Linderhof",
+  "heading": 179.5,
+  "position": {
+    "lat": 47.5716231,
+    "lon": 10.960764,
+    "source": "https://www.openstreetmap.org/way/843412150 (centroid of the palace outline; its long axis at 179.5°, the entrance front faces 179.5°, south, to the Water Parterre)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Georg von Dollmann",
+        "died": 1895,
+        "wikidata": "Q77138"
+      },
+      {
+        "name": "Julius Hofmann",
+        "died": 1896,
+        "wikidata": "Q1712698"
+      },
+      {
+        "name": "Carl von Effner",
+        "died": 1884,
+        "wikidata": "Q1041323"
+      }
+    ],
+    "built": 1878,
+    "note": "King Ludwig II's 'royal villa': the old hunting lodge enlarged from 1870, clad in stone façades from 1873 and closed by the south wing with the Hall of Mirrors in 1874–1878 by Georg von Dollmann; the bedroom enlarged in 1885–1886 by Julius Hofmann; the gardens by the court garden director Carl von Effner, 1874–1880. All of it is in the public domain."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 843412150 — outline of the palace, 24.9 × 30.1 m, long axis at 179.5° (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/843412150"
+    },
+    {
+      "title": "OpenStreetMap ways 25359028 (Water Parterre basin), node 276354051 (Flora fountain), 1445804178 (Neptunbrunnen), 41486617 (Kaskade), 843412156 (upper basin), 524749528 (Musikpavillon), 874658595 and 1465665475–1465665508 (Venustempel and its building:parts with heights), 1445985107 (Najadenbrunnen), 1445822801 (Fama), 1445818278 (Amor mit Liebespfeil), 1445950375 (Amor mit Delfinen), 1445995146/7 (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/25359028"
+    },
+    {
+      "title": "OpenStreetMap ways 1445958265–1445958270 (the hornbeam arbours and pergolas), 1445950374/6 (west pergolas), the hedges with their heights (1445818279–1445822800, 1445935076/7, 1445950371/2), the flower beds (1445930173–1446005320), the retaining walls and walls (836844681/2, 1445798363–6, 1445804177, 1445985101–8, 1446002133–6, 846313020–5), the step flights with their step counts, the lime trees (nodes 13265370613–40), the Königslinde (node 7810320329), the vases (nodes 7810352419–28, 13265269051/4) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/1445958265"
+    },
+    {
+      "title": "OpenStreetMap relation 21275822 — Venusgrotte (outline of the grotto hill) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/21275822"
+    },
+    {
+      "title": "Schloss Linderhof — Wikipedia (de): building history, the south front as the main and entrance front, sculpture programme (Bavarian arms between two Fama figures, four personifications, Atlas with the celestial globe), the park (Water Parterre, Flora fountain up to 22 m, terrace gardens, Temple of Venus, cascade and Neptune fountain, Music Pavilion, side parterres)",
+      "url": "https://de.wikipedia.org/wiki/Schloss_Linderhof"
+    },
+    {
+      "title": "Linderhof Palace — Wikipedia (en): the formal gardens (30 marble steps of the cascade, the east and west parterres and their pavilions, the Naiad fountain, the Temple of Venus), the Venus Grotto",
+      "url": "https://en.wikipedia.org/wiki/Linderhof_Palace"
+    },
+    {
+      "title": "Wikimedia Commons — «Linderhof Palace 01.jpg» (near-frontal south front; heights measured on it, scaled by the 21.3 m OSM width, ±6 %)",
+      "url": "https://commons.wikimedia.org/wiki/File:Linderhof_Palace_01.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Linderhof Terrassengärten mit Blick auf Schloss Linderhof.jpg» (the palace, the roofs, the forecourt stairs, the cascade, the arbours and the Music Pavilion seen from the terrace gardens)",
+      "url": "https://commons.wikimedia.org/wiki/File:Linderhof_Terrassengärten_mit_Blick_auf_Schloss_Linderhof.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Palace Linderhof as seen from the Temple of Venus.jpg» (roofs, chimneys, forecourt, stairs, Water Parterre)",
+      "url": "https://commons.wikimedia.org/wiki/File:Palace_Linderhof_as_seen_from_the_Temple_of_Venus.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Schlosspark Linderhof - Terrassengärten - Wasserparterre 01.jpg» (the oval terrace with its parterres, balustrades and vases, and the axis to the palace)",
+      "url": "https://commons.wikimedia.org/wiki/File:Schlosspark_Linderhof_-_Terrassengärten_-_Wasserparterre_01.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Schlosspark Linderhof - Kaskade - Musikpavillon 01.jpg», «BAVIERA. Linderhof. Cascada y Fuente de Neptuno.jpg», «Linderhof Park mit Alpenpanorama.jpg» (the cascade, its arch, the Neptune fountain, the Music Pavilion, the north front)",
+      "url": "https://commons.wikimedia.org/wiki/File:Schlosspark_Linderhof_-_Kaskade_-_Musikpavillon_01.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Linderhof Venustempel.JPG», «Schloss Linderhof - Flora.JPG», «Linderhof Ostparterre.JPG», «Schlosspark Linderhof - Ostparterre 01.jpg» (the Temple of Venus, the Flora group, the east parterre and its trellis pavilion, the east front)",
+      "url": "https://commons.wikimedia.org/wiki/File:Linderhof_Venustempel.JPG"
+    },
+    {
+      "title": "Terrain: Terrain Tiles (SRTM, EU-DEM produced using Copernicus data) via tools/terrain.py — the slopes of the cascade, the hill of the Music Pavilion, the lawns between the arbours and the Venus Grotto",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q162052_schloss_linderhof.py, tools/meshkit.py) with AI assistance. Origin at the centroid of the OSM outline of the palace; the entrance (south) front faces +Z (179.5°). The palace: two storeys (ground floor to ~4.0 m, cornice 8.6 m, balustrade 9.45 m, attic 10.6 m, the sculpture group to ~13 m and the Atlas globe to ~16.4 m, measured on photos ±6 %); the façades are simplified (windows, niches with statues, columns, atlantes, the gilded balcony, oval attic windows; the Rococo ornament, the reliefs and the exact sculptures are only suggested by simple figures). Roofs: the low dark roof of the south wing and three bell-shaped dark roofs over the old block (central one to ~14.4 m), six white chimneys, sizes from photos (approximate). Gardens: the cross-shaped formal garden from OSM (basins, flower beds, hedges with their heights, arbours, walls, steps, limes, vases). The jet of the Flora fountain (up to ~22–25 m, it plays only every half hour) is not drawn, only the basin and the gilded group. Levels come from the step counts in OSM (×0.14–0.165 m): forecourt 0, Water Parterre −2.8, north and side parterres +1.7, the terrace gardens rising to the Temple of Venus at +11.8; the coarse terrain puts the parterre ~3 m lower and the temple hill ~5 m lower (it rounds the small hill), so those are uncertain by a few metres. The cascade (30 steps from +6.2 to +23.2), the upper basin (+27.6) and the Music Pavilion (+32) follow the terrain. The east parterre's steps are low gravel steps (levels +3.2 / +4.0, uncertain); the trellis pavilion with the bust of Louis XVI is placed on the landing at the top of its 24 steps (not mapped in OSM). Lateral stairs of the oval terrace, the arch details, the statues along the alleys not in OSM, the real patterns of the flower beds and the Bourbon lily (stylised) are simplified; ten park trees on the lawns are placed after photos (approximate). The Venus Grotto (~235 m north-east) is a simple exterior: its artificial rock hill (height ~11 m, approximate) and the rocky entrance; the Moorish Kiosk (~300 m east, Wikidata Q1911517), the Königshäuschen, the St Anna chapel and the rest of the landscape park are left out (the map draws them). The model's lawns follow the terrain at their edges; the forest of the valley sides comes from 'surround'. The footprint covers the formal garden and a strip to the grotto.",
+  "ground": "keep",
+  "ground_at": [
+    0,
+    20
+  ],
+  "ground_low": -6,
+  "surround": {
+    "kind": "forest",
+    "radius": 1000,
+    "clear": 40,
+    "density": 0.7
+  },
+  "footprint": [
+    [
+      -24.5,
+      28.0
+    ],
+    [
+      -24.5,
+      86.0
+    ],
+    [
+      -31.0,
+      99.0
+    ],
+    [
+      -37.5,
+      106.0
+    ],
+    [
+      -38.0,
+      123.0
+    ],
+    [
+      -34.0,
+      157.0
+    ],
+    [
+      -17.0,
+      196.0
+    ],
+    [
+      16.0,
+      196.0
+    ],
+    [
+      31.0,
+      170.0
+    ],
+    [
+      38.0,
+      140.0
+    ],
+    [
+      38.0,
+      104.0
+    ],
+    [
+      29.0,
+      97.0
+    ],
+    [
+      26.5,
+      86.0
+    ],
+    [
+      26.5,
+      24.0
+    ],
+    [
+      57.0,
+      8.5
+    ],
+    [
+      109.5,
+      8.5
+    ],
+    [
+      109.5,
+      -13.0
+    ],
+    [
+      103.4,
+      -13.2
+    ],
+    [
+      101.8,
+      -24.9
+    ],
+    [
+      99.1,
+      -36.3
+    ],
+    [
+      95.4,
+      -47.5
+    ],
+    [
+      90.6,
+      -58.2
+    ],
+    [
+      84.8,
+      -68.4
+    ],
+    [
+      78.1,
+      -78.1
+    ],
+    [
+      70.5,
+      -87.0
+    ],
+    [
+      68.4,
+      -89.1
+    ],
+    [
+      62.1,
+      -95.2
+    ],
+    [
+      52.9,
+      -102.7
+    ],
+    [
+      43.1,
+      -109.2
+    ],
+    [
+      32.8,
+      -114.8
+    ],
+    [
+      22.0,
+      -119.4
+    ],
+    [
+      10.9,
+      -123.1
+    ],
+    [
+      15.0,
+      -126.0
+    ],
+    [
+      16.0,
+      -150.0
+    ],
+    [
+      12.5,
+      -160.0
+    ],
+    [
+      11.0,
+      -175.0
+    ],
+    [
+      20.0,
+      -192.0
+    ],
+    [
+      36.0,
+      -203.0
+    ],
+    [
+      55.0,
+      -196.0
+    ],
+    [
+      82.0,
+      -195.0
+    ],
+    [
+      104.0,
+      -206.0
+    ],
+    [
+      107.0,
+      -228.0
+    ],
+    [
+      102.0,
+      -252.0
+    ],
+    [
+      74.0,
+      -263.0
+    ],
+    [
+      52.0,
+      -256.0
+    ],
+    [
+      36.0,
+      -242.0
+    ],
+    [
+      32.0,
+      -218.0
+    ],
+    [
+      16.0,
+      -196.0
+    ],
+    [
+      5.0,
+      -180.5
+    ],
+    [
+      -7.0,
+      -180.5
+    ],
+    [
+      -13.0,
+      -175.0
+    ],
+    [
+      -16.5,
+      -160.0
+    ],
+    [
+      -18.0,
+      -150.0
+    ],
+    [
+      -15.0,
+      -126.0
+    ],
+    [
+      -11.3,
+      -123.2
+    ],
+    [
+      -22.8,
+      -119.1
+    ],
+    [
+      -33.7,
+      -113.7
+    ],
+    [
+      -44.0,
+      -107.1
+    ],
+    [
+      -53.4,
+      -99.4
+    ],
+    [
+      -62.0,
+      -90.8
+    ],
+    [
+      -69.5,
+      -81.1
+    ],
+    [
+      -75.8,
+      -70.9
+    ],
+    [
+      -81.0,
+      -59.9
+    ],
+    [
+      -85.0,
+      -48.4
+    ],
+    [
+      -87.6,
+      -36.5
+    ],
+    [
+      -88.9,
+      -24.4
+    ],
+    [
+      -88.8,
+      -12.3
+    ],
+    [
+      -87.3,
+      -0.2
+    ],
+    [
+      -87.5,
+      8.5
+    ],
+    [
+      -26.0,
+      8.5
+    ]
+  ],
+  "triangles": 58818
+}

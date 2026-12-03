@@ -1,0 +1,140 @@
+{
+  "id": "Q156675",
+  "name": "Wieskirche",
+  "heading": 268.5,
+  "position": {
+    "lat": 47.6805805,
+    "lon": 10.9004409,
+    "source": "https://www.openstreetmap.org/way/49867155 (centre of the oval nave on the axis of the outline; long axis at 88.5°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Dominikus Zimmermann",
+        "died": 1766,
+        "wikidata": "Q77383"
+      },
+      {
+        "name": "Johann Baptist Zimmermann",
+        "died": 1758,
+        "wikidata": "Q536529"
+      }
+    ],
+    "built": 1754,
+    "note": "Built 1745–1754 for Steingaden Abbey; frescoes and stucco by Johann Baptist Zimmermann. UNESCO World Heritage Site since 1983."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 49867155 — outline of the church (oval nave, narthex, choir, sacristy), orientation (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/49867155"
+    },
+    {
+      "title": "OpenStreetMap way 680768258 — the bell tower (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/680768258"
+    },
+    {
+      "title": "OpenStreetMap ways 238039730 and 470769256 — the Prälatenhaus (with the Wallfahrtsmuseum) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/470769256"
+    },
+    {
+      "title": "OpenStreetMap ways 167805613 and 238039735 — the farm Wies 11 and its barn; way 1446682306 and tree nodes 13273683857–61 — the square with the picnic tables and its trees (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/167805613"
+    },
+    {
+      "title": "Wieskirche — Wikipedia (de): inner length 54 m, nave 29 × 25 m, vault heights 20.6 m and 16.3 m, west façade with half-columns and curved gable, tower east of the choir, the abbots' house",
+      "url": "https://de.wikipedia.org/wiki/Wieskirche"
+    },
+    {
+      "title": "Wikimedia Commons — «Wieskirche Ansicht.JPG» and «Wieskirche1.JPG» (north side, heights measured on them, ±7 %), «Wieskirche Rückseite.jpg», «Wieskirche Luftaufnahme (2020).jpg» (roofs, colours), «Steingaden - Wieskirche u Pfarramt v O, Mauer 01.JPG» (Prälatenhaus)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Exterior_of_Wieskirche"
+    },
+    {
+      "title": "Terrain: Terrain Tiles (SRTM, EU-DEM; tools/terrain.py)",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    }
+  ],
+  "triangles": 24481,
+  "notes": "Built by code (model_sources/Q156675_wieskirche.py, tools/meshkit.py) with AI assistance. Modelled: the oval nave with its ambulatory (a superellipse 27.5 × 33 m fitted to the OSM outline, flat-ish sides at the «transept»), white pilasters, round-headed windows and oval windows above, plinth and cornice at 16.4 m; the curved west front (semicircular narthex, radius 7.9 m) with paired half-columns and gilt capitals, the portal and steps, the curved gable with its oval window, volutes and gilt finials to 26 m; the nave roof in two slopes (steep ring over the ambulatory to the break at 21.3 m, upper hipped roof with a short ridge at 29 m, dormers, lightning-conductor masts); the long choir (cornice 15 m, roof to 22 m running into the nave roof, hipped against the tower) with its three tiers of windows; the sacristy beside the tower; the tower (shaft to 22 m, belfry with cut corners, louvres and four clock faces, green copper onion, lantern, small onion, ball and cross to 40 m); the Prälatenhaus as a U open to the east (eaves 11.2 m, three rows of windows, hipped roofs, chimneys) joined to the tower; the paved forecourt before the west front, gravel paths, the square with the picnic tables and its five OSM trees (generic broadleaf crowns, heights guessed 12–15 m), the meadow around the church as a green lawn; the farm Wies 11 (white house at the east end, wooden barn) and its barn, as simple Bavarian farm buildings with wide-eaved gabled roofs. Uncertain: heights measured on oblique photos (±7 %); the exact plan of the oval and the narthex (the OSM outline is coarse); the roof shape of the nave is simplified to two lofted slopes; window counts, ornament, statues and the stucco framing are stylised; the farm buildings' heights, ridge directions and the split house/barn are estimated from the aerial photo. Left out: the wall and the round garden tower east of the Prälatenhaus, the garage between the church and the farm, the other houses of Wies (Gasthof, Wieskapelle) and the unmapped trees. Ground: flatten — the terrain falls about 4 m from the Prälatenhaus (north-east) to the forecourt (west); every wall goes down to −3 m. footprint: the church, the Prälatenhaus, the forecourt and the square, joined by a 0.1 m slit to the two farm buildings, so the garage and the houses west of the church are not cleared.",
+  "footprint": [
+    [
+      -18.5,
+      31.5
+    ],
+    [
+      18.5,
+      31.5
+    ],
+    [
+      18.5,
+      3.5
+    ],
+    [
+      31.5,
+      3.5
+    ],
+    [
+      31.5,
+      -31.0
+    ],
+    [
+      37.0,
+      -31.0
+    ],
+    [
+      37.0,
+      -26.8
+    ],
+    [
+      52.5,
+      -26.8
+    ],
+    [
+      52.5,
+      -13.2
+    ],
+    [
+      68.0,
+      -13.2
+    ],
+    [
+      68.0,
+      -29.9
+    ],
+    [
+      55.5,
+      -29.9
+    ],
+    [
+      55.5,
+      -59.0
+    ],
+    [
+      37.0,
+      -59.0
+    ],
+    [
+      37.0,
+      -31.1
+    ],
+    [
+      18.5,
+      -31.1
+    ],
+    [
+      18.5,
+      -58.5
+    ],
+    [
+      -18.5,
+      -58.5
+    ]
+  ]
+}
