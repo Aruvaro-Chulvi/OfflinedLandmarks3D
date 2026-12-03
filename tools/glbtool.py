@@ -453,11 +453,15 @@ def _boxes(solid):
 CLOSE_M = 6.0
 
 
-def collision(scene, cells=1.5e6, close=CLOSE_M, max_boxes=3000, voxel=None, add=(), remove=()):
+def collision(scene, cells=1.5e6, close=CLOSE_M, max_boxes=3000, voxel=None, add=(), remove=(), skip=()):
     """The collision volume: {"voxel": v, "origin": [x, y, z], "boxes": [x0, y0, z0, x1, y1, z1, ...]} with the boxes in
     voxels from origin (model metres = origin + n * voxel). Gaps narrower than about `close` metres are closed (no
     plane gets through there) and closed insides are solid. If there are too many boxes the voxels grow (unless
-    `voxel` is given). add / remove: boxes [x0, y0, z0, x1, y1, z1] in model metres made solid / open by hand."""
+    `voxel` is given). add / remove: boxes [x0, y0, z0, x1, y1, z1] in model metres made solid / open by hand.
+    skip: names of parts (glTF nodes) left out — ground laid on the terrain, lawns, low trees, rails: the terrain
+    already stops a plane there, and as boxes they would only make the voxels coarser for the rest."""
+    if skip:
+        scene = {**scene, "prims": [p for p in scene["prims"] if p.get("node") not in set(skip)]}
     lo, hi = bounds(scene)
     for a in add:
         lo, hi = np.minimum(lo, a[:3]), np.maximum(hi, a[3:])

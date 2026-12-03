@@ -131,7 +131,7 @@ Your model cannot rely on the terrain having the right shape; it has to bring th
 | `terrain_radius` | no | Half-width (m, 300–5000; default 1200) of the detailed terrain `tools/terrain.py` makes around the model (`terrain.json`). Larger for a monument in the mountains (Machu Picchu: 2500). |
 | `surround` | no | The vegetation around it even where the map does not have it: `{"kind": "rainforest" \| "forest" \| "conifer" \| "woodland" \| "palms" \| "garden", "radius": m, "clear"?: m, "density"?: 0–1}`. Offlined paints the ground in that colour and plants those trees in a circle of `radius` (full up to half of it, fading out to the edge), with a clearing of `clear` m next to the model; roads, buildings and water still take them out. Only where it really is like that (Machu Picchu in its mountain forest); not in a city. |
 | `terrain_cut` | no | `false` so that `tools/terrain.py` does not cut the building out of a surface model (SRTM): only for models that follow a hill with no building to remove. Default `true`. |
-| `collision` | no | Only to tune the collision volume, which is made by itself from the model when the release is built: the model turned into boxes (cubes of about 1.5–4 m merged), what a plane can really hit — arches, the space under a bridge deck and the gaps between towers stay open, closed insides are solid. `{"voxel": metres, "close": metres, "add": [[x0, y0, z0, x1, y1, z1], …], "remove": […]}`: cube size, gaps narrower than `close` metres that are closed (default 6: the smallest plane in Wiki Flight has a span of 8 m, so none gets through), and boxes in model metres made solid or open by hand. The web viewer shows it with «Collision». |
+| `collision` | no | Only to tune the collision volume, which is made by itself from the model when the release is built: the model turned into boxes (cubes of about 1.5–4 m merged), what a plane can really hit — arches, the space under a bridge deck and the gaps between towers stay open, closed insides are solid. `{"voxel": metres, "close": metres, "add": [[x0, y0, z0, x1, y1, z1], …], "remove": […]}`: cube size, gaps narrower than `close` metres that are closed (default 6: the smallest plane in Wiki Flight has a span of 8 m, so none gets through), and boxes in model metres made solid or open by hand. `"skip": ["ground", "trees", …]` leaves those parts (glTF node names) out of it: ground laid on the terrain, lawns, trees, rails — the terrain already stops a plane there, and as boxes they would make the cubes coarser for the rest. The web viewer shows it with «Collision». |
 | `based_on` | no | If the model adapts someone else's work: `{ "title", "author", "url", "license" }` — that licence must be CC-BY-4.0 or CC0-1.0 too. |
 | `ground_fit` | no | With `"ground": "keep"`: `false` for bridges, dams and anything over water or a void — Offlined does not reshape the terrain to the model (§3.1). Default `true`. |
 | `country` | no | The country as an ISO 3166-1 alpha-2 code (`ES`, `CN`…). Normally left out: the release takes it from Wikidata (the landmark's *country*, P17). Offlined lets people download only the landmarks of one country. |
@@ -149,7 +149,10 @@ Your model cannot rely on the terrain having the right shape; it has to bring th
 Every release also carries a **far-away version** of each model (about 1/8 of its triangles, at most 8,000),
 made automatically by [`tools/build_release.py`](../tools/build_release.py). Offlined draws the full model
 only when you are close, and never more than a few at a time, so a city full of models still runs on a
-modest laptop.
+modest laptop. The automatic one drops the pieces that are small next to the whole model and then merges
+vertices; for a very large model (a racecourse of 2 km, whose stands and stables are "small pieces" next to it)
+that leaves little. Such a model may bring its own: `lod.glb` in its folder, same axes and origin, at most
+8,000 triangles and 1 MB, vertex colours (made by its source script, like the model).
 
 The checker in [`tools/validate.py`](../tools/validate.py) runs on every pull request and tells you what is
 wrong. You can run it yourself: `python tools/validate.py`.

@@ -22,7 +22,8 @@ The detailed terrain of the model's area (models/Q…/terrain.json, made by tool
 The collision volume goes in a file of its own, Q…-col.json.gz (entry "collision" in the manifest): the model
 turned into a few hundred or thousand boxes (glbtool.collision) — what a plane can really hit, with the open air of
 arches, bridges and gaps between towers left open. meta.json "collision" may tune it: {"voxel": metres, "close":
-metres (gaps narrower than this are closed; default 6, no plane fits), "add": [[x0, y0, z0, x1, y1, z1], ...], "remove": [...]} (boxes in model metres).
+metres (gaps narrower than this are closed; default 6, no plane fits), "add": [[x0, y0, z0, x1, y1, z1], ...], "remove": [...]} (boxes in model metres),
+"skip": [part names] (parts left out of it: ground laid on the terrain, trees, rails).
 
 Offlined reads https://github.com/Aruvaro-Chulvi/OfflinedLandmarks3D/releases/latest/download/manifest.json
 and downloads the files it lists (checking size and SHA-256).
@@ -85,8 +86,14 @@ def main():
         m = {"id": d.name, **packed((d / "model.glb").read_bytes(), out / f"{d.name}.glb.gz"), "triangles": tris}
         m.update({k: meta[k] for k in META_KEYS if k in meta})
         # the far-away version: about 1/8 of the triangles, never more than 8,000
+        # (or the model's own, models/Q…/lod.glb, for one the automatic way cannot thin: a racecourse of 2 km whose
+        # every building is a "small piece" next to it)
         lraw = out / f"{d.name}-lod.glb"
-        ltris, _ = glbtool.write_lod(scene, lraw, target=max(600, min(8000, tris // 8)))
+        if (d / "lod.glb").exists():
+            shutil.copy2(d / "lod.glb", lraw)
+            ltris = glbtool.triangles(glbtool.read_glb(lraw))
+        else:
+            ltris, _ = glbtool.write_lod(scene, lraw, target=max(600, min(8000, tris // 8)))
         m["lod"] = {**packed(lraw.read_bytes(), out / f"{d.name}-lod.glb.gz"), "triangles": ltris}
         # (for the meshopt copies, made all at once below)
         tmp.mkdir(exist_ok=True)
@@ -97,7 +104,7 @@ def main():
             mo_jobs.append((m, tmp / f"{d.name}.glb", out / f"{d.name}.mo.glb.gz"))
         cm = meta.get("collision") or {}
         col = glbtool.collision(scene, voxel=cm.get("voxel"), close=float(cm.get("close", glbtool.CLOSE_M)),
-                                add=cm.get("add", ()), remove=cm.get("remove", ()))
+                                add=cm.get("add", ()), remove=cm.get("remove", ()), skip=cm.get("skip", ()))
         craw = json.dumps(col, separators=(",", ":")).encode()
         m["collision"] = {**packed(craw, out / f"{d.name}-col.json.gz"), "boxes": len(col["boxes"]) // 6, "voxel": col["voxel"]}
         # the detailed terrain of its area (tools/terrain.py), if it has one: Offlined uses it instead of its 90 m relief

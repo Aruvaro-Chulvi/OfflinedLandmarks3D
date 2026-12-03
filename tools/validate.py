@@ -23,7 +23,7 @@ LICENSES = {"CC-BY-4.0", "CC0-1.0"}
 RIGHTS = {"public_domain", "protected"}
 PD_YEARS = 80                     # the longest term that applies in Spain (authors who died before 1987); elsewhere 70
 QID = re.compile(r"^Q[1-9][0-9]*$")
-FILES_OK = {"model.glb", "meta.json", "preview.jpg", "terrain.json"}   # terrain.json: tools/terrain.py
+FILES_OK = {"model.glb", "meta.json", "preview.jpg", "terrain.json", "lod.glb"}   # terrain.json: tools/terrain.py · lod.glb: own far-away version
 
 
 def image_size(b: bytes):
@@ -317,11 +317,12 @@ def check_folder(d: Path, errors: list, warnings: list):
     co = m.get("collision")
     if co is not None:
         box = lambda b: isinstance(b, list) and len(b) == 6 and all(isinstance(v, (int, float)) for v in b) and all(b[i] < b[i + 3] for i in range(3))
-        if not (isinstance(co, dict) and set(co) <= {"voxel", "close", "add", "remove"}
+        if not (isinstance(co, dict) and set(co) <= {"voxel", "close", "add", "remove", "skip"}
+                and (co.get("skip") is None or (isinstance(co["skip"], list) and all(isinstance(n, str) and n for n in co["skip"])))
                 and (co.get("voxel") is None or (isinstance(co["voxel"], (int, float)) and 0.25 <= co["voxel"] <= 20))
                 and (co.get("close") is None or (isinstance(co["close"], (int, float)) and 0 <= co["close"] <= 30))
                 and all(isinstance(co.get(k, []), list) and all(box(b) for b in co.get(k, [])) for k in ("add", "remove"))):
-            err('collision: {"voxel": 0.25–20 m, "close": 0–30 m, "add": [[x0, y0, z0, x1, y1, z1], ...], "remove": [...]} '
+            err('collision: {"voxel": 0.25–20 m, "close": 0–30 m, "add": [[x0, y0, z0, x1, y1, z1], ...], "remove": [...], "skip": ["part", ...]} '
                 "(boxes in model metres, MODEL_SPEC §3)")
     fp = m.get("footprint")
     if fp is not None and not (isinstance(fp, list) and len(fp) >= 3 and all(isinstance(q, list) and len(q) == 2 and all(isinstance(v, (int, float)) for v in q) for q in fp)):
@@ -344,6 +345,12 @@ def check_folder(d: Path, errors: list, warnings: list):
                 warn(f"{info['triangles']:,} triangles (you can add \"triangles\" to meta.json)")
             elif abs(m["triangles"] - info["triangles"]) > 0.02 * info["triangles"] + 10:
                 warn(f"meta.json says {m['triangles']:,} triangles, the model has {info['triangles']:,}")
+    if (d / "lod.glb").exists():                                  # its own far-away version (MODEL_SPEC §5)
+        li = check_glb(d / "lod.glb", err, warn)
+        if li and li["triangles"] > 8000:
+            err(f"lod.glb: {li['triangles']:,} triangles; the far-away version has at most 8,000")
+        if (d / "lod.glb").stat().st_size > 1024 * 1024:
+            err("lod.glb: over 1 MB; the far-away version must be light")
     tj = d / "terrain.json"
     if tj.exists():
         try:
