@@ -43,7 +43,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cap, normals, write_glb, METAL, GLASS  # noqa: E402
+from meshkit import Mesh, merge, box, cap, normals, write_glb  # noqa: E402
 
 # ── OSM (relation 21041481, heading 274.2°, origin at the centre of the pitch), model x/z in metres ───────
 OUTLINE = [(-67.31, 106.82), (-60.34, 107.43), (-42.85, 108.14), (-35.01, 108.17), (-28.56, 108.04), (-19.53, 107.94),
@@ -75,15 +75,21 @@ OPEN_HX, OPEN_HZ, OPEN_R = 54.0, 37.0, 12.0          # roof opening (≈ 8,000 m
 PLAT_HX, PLAT_HZ, PLAT_R = 59.5, 41.0, 6.0           # pitch + run-off, where the first row stands
 SCREEN_SIDE, SCREEN_END, SCREEN_TILT = 6.5, 11.0, math.radians(8)
 
-STEEL = (0.80, 0.81, 0.83)
-STEEL_HI = (0.88, 0.89, 0.90)
-STEEL_D = (0.62, 0.63, 0.66)
-GAP = (0.20, 0.21, 0.23)
-ROOF_GAP = (0.47, 0.48, 0.50)
+# The skin reads light silver-white in daylight (the brushed steel scatters the sky): light colours, a soft
+# satin material (SKIN_MAT, not METAL: a strong metal turns grey-black where it only mirrors the ground),
+# and grey (not black) shadow lines between the louvres.
+STEEL = (0.88, 0.89, 0.90)
+STEEL_HI = (0.94, 0.945, 0.95)
+STEEL_D = (0.76, 0.77, 0.79)
+GAP = (0.46, 0.47, 0.49)
+ROOF_GAP = (0.70, 0.71, 0.72)
 DARK = (0.10, 0.105, 0.115)
+BAND = (0.36, 0.37, 0.39)                 # the recessed band under the roof edge: in shade, but not black
+SKIN_MAT = {"metallic": 0.2, "roughness": 0.45}
+GAP_W = 0.18                              # height of the shadow line between two louvres (m)
 GLAZE = (0.16, 0.19, 0.22)
 CONCRETE = (0.62, 0.61, 0.58)
-UNDER = (0.74, 0.75, 0.76)
+UNDER = (0.84, 0.85, 0.86)
 SCREEN = (0.05, 0.06, 0.08)
 SEAT = (0.86, 0.87, 0.88)
 SEAT_D = (0.58, 0.59, 0.61)
@@ -231,14 +237,14 @@ def skin():
     for k in range(n):
         s0, s1 = k / n, (k + 1) / n
         y0, y1 = Y_SKIN0 + s0 * H, Y_SKIN0 + s1 * H
-        sg = s1 - 0.28 / H
+        sg = s1 - GAP_W / H
         yg = Y_SKIN0 + sg * H
         c = STEEL if k % 2 else STEEL_HI
         ms.append(band(o(bulge(s0) - 0.35), y0, o(bulge(sg)), yg, c, "out"))
         ms.append(band(o(bulge(sg)), yg, o(bulge(s1) - 0.35), y1, GAP, "out"))
     # top of the skin: a lip back to the recessed dark band
     ms.append(band(o(bulge(1.0) - 0.35), Y_SKIN1, o(-6.5), Y_SKIN1, STEEL_D, "up"))
-    ms.append(band(o(-6.5), Y_SKIN1, o(-6.5), Y_BAND1, DARK, "out"))
+    ms.append(band(o(-6.5), Y_SKIN1, o(-6.5), Y_BAND1, BAND, "out"))
     return merge(ms)
 
 
@@ -266,7 +272,7 @@ def roof():
     s = 0.0
     while s < total:                                     # finer strips on the rounded edge
         step = 1.6 if s < curve_len else 3.2
-        bps.add(min(s + step - 0.35, total)); bps.add(min(s + step, total))
+        bps.add(min(s + step - 0.2, total)); bps.add(min(s + step, total))
         s += step
     bps = sorted(b for b in bps if 0 <= b <= total)
 
@@ -282,7 +288,7 @@ def roof():
             continue
         mid = 0.5 * (s0 + b)
         step = 1.6 if mid < curve_len else 3.2
-        joint = ((mid % step) > step - 0.35)
+        joint = ((mid % step) > step - 0.2)
         ra, ya = at(s0)
         rb, yb = at(b)
         ms.append(band(ra, ya, rb, yb, ROOF_GAP if joint else (STEEL if (int(mid // step) % 2) else STEEL_HI), "up"))
@@ -292,7 +298,7 @@ def roof():
     ms.append(band(i(0.6), Y_RIM - 0.6, i(0.0), Y_UNDER_IN, STEEL_D, "in"))
     ms.append(band(i(0.0), Y_UNDER_IN, f(0.5, i(0.0), o(-7.0)), 0.5 * (Y_UNDER_IN + Y_UNDER_OUT) + 1.0, UNDER, "down"))
     ms.append(band(f(0.5, i(0.0), o(-7.0)), 0.5 * (Y_UNDER_IN + Y_UNDER_OUT) + 1.0, o(-7.0), Y_UNDER_OUT, UNDER, "down"))
-    ms.append(band(o(-7.0), Y_UNDER_OUT, o(-6.5), Y_BAND1, DARK, "down"))
+    ms.append(band(o(-7.0), Y_UNDER_OUT, o(-6.5), Y_BAND1, BAND, "down"))
     return merge(ms)
 
 
@@ -401,7 +407,7 @@ def main():
     inner = merge([stands(), screen()])
     field = pitch()
     parts = [("skin_and_roof", steel, {"material": "steel"}), ("stands_and_screen", inner), ("pitch", field)]
-    tris, size = write_glb(out / "model.glb", parts, roughness=0.9, materials={"steel": METAL})
+    tris, size = write_glb(out / "model.glb", parts, roughness=0.9, materials={"steel": SKIN_MAT})
     allv = np.vstack([steel.v, inner.v, field.v])
     lo, hi = allv.min(0), allv.max(0)
     print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
