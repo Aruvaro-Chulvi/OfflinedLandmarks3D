@@ -1,0 +1,99 @@
+{
+  "id": "Q790099",
+  "name": "Banteay Srei",
+  "heading": 89.6,
+  "surround": {
+    "kind": "forest",
+    "radius": 700,
+    "clear": 30
+  },
+  "position": {
+    "lat": 13.598847,
+    "lon": 103.96296,
+    "source": "https://www.openstreetmap.org/way/461139311 (centre of the central sanctuary tower: 6 m west of the centre of the wall of the second enclosure, OSM ways 461139311/461139312, on the axis of the causeway, way 14622226, and of the main entrance, node 2686167137; heading = the east front, from the walls of the second enclosure (89.7°), the edges of the moat (ways 40667927/40667928: 89.4–90°) and the causeway (89.9°), taken as 89.6°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Yajnavaraha",
+        "wikidata": "Q4536315"
+      },
+      {
+        "name": "Vishnukumara"
+      }
+    ],
+    "built": 967,
+    "note": "Consecrated on 22 April 967, built for the courtiers Yajnavaraha and Vishnukumara, counsellors of King Rajendravarman II (died 968, Q130383); its builders are unknown, the founders are listed as architects. Enlarged in the 11th century. Public domain."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap ways 461139311 and 461139312 (wall of the second enclosure), 227968457 (sanctuary area), 40667927 and 40667928 (the two halves of the moat), 40667929 and 40667925 (paths round the moat and the third enclosure), 227968458 (Banteay Srei), 14622226 (the causeway), node 2686167137 (main entrance) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/461139311"
+    },
+    {
+      "title": "Banteay Srei — Wikipedia (en): third enclosure 95 × 110 m, second 38 × 42 m, first 24 × 24 m, causeway 67 m, T-shaped platform 0.9 m, the buildings of each enclosure",
+      "url": "https://en.wikipedia.org/wiki/Banteay_Srei"
+    },
+    {
+      "title": "Banteay Srei — Wikipédia (fr): third enclosure 2 m high, gopura III with its porches and side passages",
+      "url": "https://fr.wikipedia.org/wiki/Banteay_Srei"
+    },
+    {
+      "title": "Wikimedia Commons, File:Sreiplan01.png (plan of the temple, with scale)",
+      "url": "https://commons.wikimedia.org/wiki/File:Sreiplan01.png"
+    },
+    {
+      "title": "Wikimedia Commons photos: File:Banteay Srei 08.jpg, File:Enclosure II Banteay Srei 1167.jpg, File:Banteay Srei Gopura.jpg, File:Cambodge Banteay Srei Temple (2).jpg, File:Cambodge Banteay Srei Temple (5).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Enclosure_II_Banteay_Srei_1167.jpg"
+    },
+    {
+      "title": "Wikidata Q790099 — coordinates, country, date",
+      "url": "https://www.wikidata.org/wiki/Q790099"
+    }
+  ],
+  "ground": "flatten",
+  "triangles": 40370,
+  "footprint": [
+    [
+      -49.5,
+      -45.5
+    ],
+    [
+      49.5,
+      -45.5
+    ],
+    [
+      49.5,
+      66.0
+    ],
+    [
+      40.0,
+      66.0
+    ],
+    [
+      40.0,
+      144.5
+    ],
+    [
+      -40.0,
+      144.5
+    ],
+    [
+      -40.0,
+      66.0
+    ],
+    [
+      -49.5,
+      66.0
+    ]
+  ],
+  "notes": "Built by code (model_sources/Q790099_banteay_srei.py, tools/meshkit.py) with AI assistance; the Khmer tower, roof and stair builders come from Q43473 (Angkor Wat), scaled down. Modelled: gopura IV with pillared porches and the pediment of Indra on Airavata (relief panel), short stubs of the town wall; the 67 m causeway with its sandstone boundary posts and the remains of corridors near gopura IV; the ruined laterite galleries north and south of the causeway (north–south orientation, positions after the Commons plan); the laterite wall of the third enclosure (95 × 110 m, 2 m) with gopura III east (cruciform hall, pillared porches; its pediments are not in place, so plain gables) and the small west gopura; the lawns and the moat cut in two by the east and west causeways: stepped laterite banks and the bed only (the water comes from the map, OSM ways 40667927/8, which the moat follows); the second enclosure (38 × 42 m) with its laterite wall, gopuras II east and west with carved pediments (relief panels) and six ruined long galleries; the collapsed brick wall of the first enclosure (24 × 24 m) with gopura I and the brick shrine on the west; the two libraries (NE, SE) with false upper storeys and triple pediments east and west; the T-shaped platform (0.9 m) with the three sanctuary towers (9.8 m and 8.8 m: redented bodies, false doors with pediments, four tiers with antefixes, lotus finial), the mandapa with its pediment, steps and 10 kneeling animal-headed guardians (simple figures); 34 big trees on the lawns round the enclosure (the forest beyond: surround). Plan: published sizes centred on the OSM features, which are traced roughly from imagery (OSM gives 37 × 34.5 m for the second enclosure); positions inside the enclosures (towers, libraries, galleries, gopuras) from the schematic Commons plan (±1–3 m). Heights estimated from photographs (±15–25 %): towers, mandapa (5.6 m), libraries (pediments to 6.8 m), gopuras (5–7 m), walls (2–2.2 m), galleries (1.5–2.8 m, roofs fallen), pediment shapes simplified. Lawns and island set 0.6 m above the plain so that the moat's top steps show above the water. Flat site (ground flatten): the SRTM terrain round it varies by about 9 m, mostly the forest canopy (the temple stands on a flat plain). Not modelled: the carvings themselves (only their panels), devatas, lintels, colonnettes, interiors, the visitor centre and its paths. footprint: the third enclosure and the causeway with its galleries."
+}

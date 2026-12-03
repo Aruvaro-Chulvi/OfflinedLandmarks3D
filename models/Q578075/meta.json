@@ -1,0 +1,95 @@
+{
+  "id": "Q578075",
+  "name": "Phnom Bakheng",
+  "heading": 90.0,
+  "surround": {
+    "kind": "forest",
+    "radius": 700
+  },
+  "position": {
+    "lat": 13.423775,
+    "lon": 103.856066,
+    "source": "https://www.openstreetmap.org/way/228284531 (centre of the central sanctuary, the same as the centre of the four corner sanctuaries 228284532–228284535; heading = the east front, from the outlines of the pyramid (relation 6945341, long axis 90.1°), the enclosure (way 228284538, 90.0°) and the axial steps, taken as 90°)"
+  },
+  "ground": "keep",
+  "ground_at": [
+    0,
+    55
+  ],
+  "ground_low": -46,
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [],
+    "built": 900,
+    "note": "State temple of Yasodharapura, built at the end of the 9th century for the Khmer king Yasovarman I (reigned 889–910; Wikidata P571: 900); the architect is unknown. Public domain."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 6945341 (Phnom Bakheng: outline way 618068981, tiers ways 618068976–618068980), ways 228284531–228284535 (the five sanctuaries), 228284486–228284530 (small towers round the foot), 228284536/7 (libraries), 228284538 (enclosure), 618343724–618343729 (axial steps), 401650597 and 401650599 (the old north stairway), site relation 3049435 (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/6945341"
+    },
+    {
+      "title": "Phnom Bakheng — Wikipedia (en): c. 900, Yasovarman I, hill 65 m above the plain, five tiers, five sanctuaries in quincunx, 108 small towers on the tiers and round the foot",
+      "url": "https://en.wikipedia.org/wiki/Phnom_Bakheng"
+    },
+    {
+      "title": "Phnom Bakheng — Wikipedia (fr): five-tiered pyramid with 109 towers, four stairways on the cardinal axes, gopuras",
+      "url": "https://fr.wikipedia.org/wiki/Phnom_Bakheng"
+    },
+    {
+      "title": "Wikimedia Commons — «Angkor-Phnom Bakheng-44-Totale-2007-gje.jpg», «Phnom Bakheng.jpg», «Phnom Bakheng 2018.jpg» (the pyramid, its stairway, tier towers and brick towers) and the plan «9th century Angkor Phnom Bakheng Shiva temples complex, Cambodia.jpg» (layout of the towers, libraries and gopuras); heights estimated on them",
+      "url": "https://commons.wikimedia.org/wiki/Category:Phnom_Bakheng"
+    },
+    {
+      "title": "Terrain: Terrain Tiles (registry.opendata.aws/terrain-tiles), SRTM courtesy of the U.S. Geological Survey (tools/terrain.py) — the slopes of the hill and the profiles of the stairways",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    },
+    {
+      "title": "Wikidata Q578075 — coordinates, date (900), country",
+      "url": "https://www.wikidata.org/wiki/Q578075"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q578075_phnom_bakheng.py, tools/meshkit.py) with AI assistance. The temple mountain on the levelled top of its hill: five sandstone tiers 2.6 m high (76 m square at the base, 48 m at the top, 13 m in all) with plinth and cornice mouldings and false niches, the raised redented top platform (30 m, 1.6 m), the four steep axial stairways in their bays with a pair of seated lions on every tier and at the foot; the five sanctuaries in quincunx (central 12 m across with four porches, corners 7 m), their upper tiers ruined (central about 9 m, corners 8–10 m above the platform); the 60 small sandstone towers of the tiers (12 per tier: corners and pairs flanking the stairways), some whole, some broken; the 44 small brick towers round the foot on laterite bases, mostly stumps; the two ruined libraries of the east court; the laterite enclosure (196 × 131 m, 1.4 m, as in OSM) with ruined cruciform gopuras east and west and smaller ones north and south; ninety simple tropical trees on the hilltop and upper slopes. The hill: the summit levelled at y = 0 (140 × 216 m) and the upper slopes as a height field that follows terrain.json (SRTM, a surface model with the forest in it, ±10 m) down to about −31 m, with an earth lip; the old east stairway (on the axis, from the east gopura along the spur and down to the plain by the road, −37 m) and the north stairway (OSM, −46 m) follow the same relief, with lions at their foot. Plan made symmetric: OSM draws the tiers a few metres off centre and 7 % shorter north–south; here the pyramid is square (the published 76 m) and centred on the quincunx. Estimated (±20–30 %): the remaining heights of the sanctuaries and of all the small towers, the libraries, the enclosure wall and gopuras, the stair slope (one steep flight per side, real ones steeper with narrow treads), the tower positions round the foot (regular, from OSM and the plan). Not modelled: carvings, the modern wooden stairs and scaffolding of the restoration works, the winding visitor path, the Nandi pavilion and small pedestals of the courts, the lower part of the hill (Offlined's terrain; surround: forest). ground: keep — y = 0 is the court east of the pyramid (ground_at [0, 55]); ground_low −46 at the foot of the north stairway. footprint: the levelled summit with the east spur.",
+  "triangles": 78820,
+  "footprint": [
+    [
+      -73.0,
+      -103.0
+    ],
+    [
+      73.0,
+      -103.0
+    ],
+    [
+      73.0,
+      119.0
+    ],
+    [
+      28.0,
+      119.0
+    ],
+    [
+      28.0,
+      168.0
+    ],
+    [
+      -28.0,
+      168.0
+    ],
+    [
+      -28.0,
+      119.0
+    ],
+    [
+      -73.0,
+      119.0
+    ]
+  ]
+}

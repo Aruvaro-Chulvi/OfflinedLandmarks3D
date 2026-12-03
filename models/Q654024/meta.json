@@ -1,0 +1,86 @@
+{
+  "id": "Q654024",
+  "name": "Bayon",
+  "heading": 89.4,
+  "surround": {
+    "kind": "forest",
+    "radius": 700,
+    "clear": 30
+  },
+  "position": {
+    "lat": 13.441213,
+    "lon": 103.858849,
+    "source": "https://www.openstreetmap.org/way/572387375 (centre of the central round tower; heading = the east front, from the outlines of the outer gallery (ways 598533978 and 205585419: 89.25–89.6°), the inner gallery (way 377980718: 89.0–89.1°) and the platform (way 579869569: 89.5°), taken as 89.4°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [],
+    "built": 1200,
+    "note": "State temple of Angkor Thom, built in the late 12th – early 13th century for the Khmer king Jayavarman VII (died c. 1218) and altered under Jayavarman VIII and later; the architects are unknown. Public domain."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 6990223 (Bayon: ways 205585419 and 377980718), ways 598533978 (outer gallery with its gopuras and corner pavilions), 472035505–472035508 (its walls), 579869569 (platform, retaining wall), relation 10925107 (upper terrace: ways 572387384, 785466158, 785466161, 785466162), ways 572387375 (central tower), 572387376–572387383 (face towers), 503318833 and 576746168 (libraries), relation 10925106 (east terrace: ways 785466154, 785466155, 579869571) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/6990223"
+    },
+    {
+      "title": "Bayon — Wikipedia (en): orientation, outer gallery with bas-reliefs and two libraries, raised inner gallery with doubled corners, upper terrace, 49 towers of which 37 remain, about 200 faces, round central tower 43 m above the ground",
+      "url": "https://en.wikipedia.org/wiki/Bayon"
+    },
+    {
+      "title": "Bayon (Angkor) — Wikipedia (fr): galleries of 160 × 140 m and 80 × 57 m",
+      "url": "https://fr.wikipedia.org/wiki/Bayon_(Angkor)"
+    },
+    {
+      "title": "Wikimedia Commons — «Angkor Thom - Bayon - General.jpg» (the east front and terrace), «ABayon.jpg» and «Angkor Thom Bayon 01.jpg» (face towers, central tower, inner and outer galleries), «Bayon Face Tower.JPG» (faces), «Bayon04.png» (plan); heights estimated on them",
+      "url": "https://commons.wikimedia.org/wiki/Category:Bayon"
+    },
+    {
+      "title": "Wikidata Q654024 — coordinates, country",
+      "url": "https://www.wikidata.org/wiki/Q654024"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q654024_bayon.py, tools/meshkit.py) with AI assistance; the Khmer tower, gallery and pavilion builders come from Q43473 (Angkor Wat). The cleared platform round the temple (OSM 579869569) with a low laterite kerb; the outer gallery as it stands: plinth, the wall with the bas-relief panels (plain darker bands on its outer face), the outer row of pillars with broken architraves, a few stretches of roof by the pavilions, the four cruciform corner pavilions (towers broken, no faces) and the four gopuras (face towers broken above the faces), steps; the two libraries of the outer court; the inner gallery on its raised base with roofed galleries, doubled corners, axial gopuras with steps and 16 face towers (corners, gopuras and two between on each side); the cruciform upper terrace (OSM relation 10925107) with 13 face towers, the short galleries joining them, and the round central sanctuary (20 m across) with eight radiating chapels, round tiers, a tier with four large faces and the stepped top to 43 m; the east entrance terrace (OSM relation 10925106) with steps, naga balustrades and lions, and a lower causeway to the east gopura (not in OSM, estimated). Every face tower: redented shrine body with doors, the tier with four faces (diadem, brows, closed downcast eyes, nose, smiling lips, ear-lobes, as simple geometry), receding tiers with antefixes and a lotus bud. 38 towers in all (34 with faces including the central one, 4 broken stumps; Wikipedia: 37 remain). Plan from OpenStreetMap, which gives smaller galleries than the published figures (outer gallery body about 123 × 130 m, 150 × 152 m with the gopuras; inner gallery 66 × 74 m; Wikipedia 156–160 × 140 m and 80 × 57–70 m): the model follows OSM. Heights: 43 m of the central tower from Wikipedia; estimated on photographs (±15–25 %): outer gallery plinth 1 m, wall 5.2 m, pillars 3.4 m; inner gallery floor 3.2 m, ridges 8.8 m; upper terrace 7.5 m; face towers 20–27 m with faces 3.5–4.5 m high (central 5.4 m); libraries 8 m; east terrace 1.8 m. Positions of the face towers not in OSM (eight of the upper terrace and those of the inner gallery) follow the published plans only roughly. Not modelled: the carvings themselves, interiors, the 16 demolished chapels of the outer court, the basins either side of the east approach and the roads (from the map), the forest (surround: forest). Flat site: ground flatten. footprint: the platform and the east terrace.",
+  "triangles": 75835,
+  "footprint": [
+    [
+      -77.7,
+      -77.8
+    ],
+    [
+      82.6,
+      -77.8
+    ],
+    [
+      82.6,
+      92.9
+    ],
+    [
+      19.0,
+      92.9
+    ],
+    [
+      19.0,
+      155.5
+    ],
+    [
+      -11.0,
+      155.5
+    ],
+    [
+      -11.0,
+      92.9
+    ],
+    [
+      -77.7,
+      92.9
+    ]
+  ]
+}

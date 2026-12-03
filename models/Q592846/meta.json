@@ -1,0 +1,70 @@
+{
+  "id": "Q592846",
+  "name": "Ta Prohm",
+  "heading": 87.5,
+  "position": {
+    "lat": 13.434838,
+    "lon": 103.88932,
+    "source": "https://www.openstreetmap.org/relation/3047908 (the central sanctuary: centre of the inner block of the temple, x ±25 m, z ±24 m, in the outline of relation 3047908; heading = the east front, from the long axes of ways 228146902 (87.5°), 228147026 (87.4°) and relation 3047907 (87.5°))"
+  },
+  "terrain_radius": 1000,
+  "surround": {
+    "kind": "forest",
+    "radius": 1100
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [],
+    "built": 1186,
+    "note": "The royal monastery Rajavihara, founded in 1186 (date of its stele) by the Khmer king Jayavarman VII (died c. 1218) and enlarged until the end of the 13th century; the architects are unknown. Public domain."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 6987298 (Ta Prohm), relation 3047908 (the galleried temple: ways 228147026, 228147021, 228147022, 228147024), relation 3047907 (the fourth enclosure: ways 228147023, 228147025, 228147020), ways 228146911–228147012 (the cells along the fourth enclosure wall), 228146903–228146910 (shrines and towers of the courts), 228146955/60/75/81 (halls), 228147013 (Hall of Dancers), 228147014–228147019 (swamps and moats), 228146902 (outer bank of the moat), 205583457, 447853604, 447853828, 651418495, 651418496 (outer wall), 785451840 (west gopura), nodes 9818976823, 4131445469, 8566939117 (east, north and south gates), natural=tree nodes 7341491635, 7341491644–49, 7341491708–09, 13664419586, 13664446885, 13664515322 (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/6987298"
+    },
+    {
+      "title": "Ta Prohm — Wikipedia (en): flat temple of five enclosures oriented to the east, outer wall 1000 × 650 m with gopuras at the cardinal points and face towers, galleried inner enclosures, corner towers of the first enclosure in quincunx with the sanctuary, libraries, satellite temples, Hall of Dancers, the silk-cotton/thitpok and strangler fig trees",
+      "url": "https://en.wikipedia.org/wiki/Ta_Prohm"
+    },
+    {
+      "title": "Ta Prohm — Wikipedia (fr): enclosure of 1 km × 700 m, gopuras with four-faced towers, foundation 1186",
+      "url": "https://fr.wikipedia.org/wiki/Ta_Prohm"
+    },
+    {
+      "title": "Wikimedia Commons — «Taprohmplan10.png» (plan of the enclosures), «Ta Prohm (III).jpg» (eastern gopura with galleries and trees), «Western gopura of Ta Promh.jpg» and «Ta Prohm - Gopura V Face-Tower (4203849314).jpg» (face towers of the outer gopuras), «Tree in Ta Prohm 2018.jpg» (silk-cotton tree rooted on a gallery); heights estimated on them",
+      "url": "https://commons.wikimedia.org/wiki/Category:Ta_Prohm"
+    },
+    {
+      "title": "Wikidata Q592846 — coordinates, country",
+      "url": "https://www.wikidata.org/wiki/Q592846"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q592846_ta_prohm.py, tools/meshkit.py) with AI assistance; the Khmer tower, gallery, pavilion and face-tower builders come from Q654024 (Bayon, after Q43473 Angkor Wat), the blob/limb trees from Q953919. Plan from OpenStreetMap, turned 2.5° to the temple's axes. The OSM outline of the galleried temple (third enclosure) is about 102 × 112 m (some descriptions give about 145 × 125 m, probably with the courts round it): the model follows OSM. OSM draws the second and first enclosures as one solid block (x ±25, z ±24 m): their galleries, corner towers, gopuras and the cross galleries inside it follow the published plans only roughly; so do the towers of the third enclosure, the satellite temples and the long east hall. Heights are estimates on photographs (±20–30 %): galleries 3.5–4 m to the eaves and 5–5.8 m to the ridges, central sanctuary 14 m, gopura towers 11–13 m, corner towers 9–11 m, the face towers of the outer gopuras 13 m (their tops broken), wall of the fourth enclosure 3.2 m, outer wall 3 m (OSM height). The state of ruin (which stretches of gallery are whole, roofless or fallen, the piles of blocks) is illustrative, not surveyed. The small laterite cells along the inside of the fourth enclosure wall are OSM buildings of uncertain nature, modelled as low laterite chambers. The moats and swamps (OSM) are drawn as flat wet ground, not as hollows. Trees: 20 giant trees — silk-cotton/thitpok 30–40 m with pale smooth trunks, buttress fins and roots running over walls and roofs, and strangler figs 20–26 m —, twelve at the trees mapped in OSM and eight more placed where photographs show them on the galleries and in the courts; about 170 smaller forest trees in the moats, swamps and banks, and saplings on the roofs (species and positions illustrative). Not modelled: carvings, interiors, the wooden walkways and scaffolds, the House of Fire, the forest between the fourth and fifth enclosures (surround: forest) and the roads. Flat site under the forest canopy: ground flatten on the temple and its moats (the footprint); SRTM sees the trees (31–41 m inside the enclosures, 25–29 m in the fields east of the outer wall), so the outer wall, which lies outside the footprint, has foundations 6 m deep, and may look half-buried where the coarse terrain is high.",
+  "triangles": 130042,
+  "footprint": [
+    [
+      -159.6,
+      -162.0
+    ],
+    [
+      158.8,
+      -162.0
+    ],
+    [
+      158.8,
+      173.2
+    ],
+    [
+      -159.6,
+      173.2
+    ]
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "id": "Q223665",
+  "name": "Angkor Thom (South Gate)",
+  "heading": 179.4,
+  "surround": {
+    "kind": "forest",
+    "radius": 700
+  },
+  "position": {
+    "lat": 13.4275587,
+    "lon": 103.8595149,
+    "source": "https://www.openstreetmap.org/way/471873115 (centre of the South Gate; heading = its outer front, from the city wall ways 476283317/476283318 and the causeway way 995497132: 179.1–179.7°, taken as 179.4°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Jayavarman VII (patron; builders unknown)",
+        "died": 1218,
+        "wikidata": "Q335273"
+      }
+    ],
+    "built": 1200,
+    "note": "Angkor Thom, capital of the Khmer king Jayavarman VII (died c. 1218), late 12th – early 13th century, Bayon style; the builders are unknown. Public domain."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 471873115 (the South Gate, Khloung Thvear Tonle Om), way 995497132 and walls 995497133/995497134 (the causeway), node 13411475510 (causeway, Jayavarman VII, Bayon style) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/471873115"
+    },
+    {
+      "title": "OpenStreetMap ways 476283317 and 476283318 (city wall, laterite, height 7 m), 19727850 and 19835348 (the moat, relation 13276237) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/476283318"
+    },
+    {
+      "title": "Angkor Thom — Wikipedia (en): walls 8 m high, laterite buttressed by earth, 3 km a side; gate towers 23 m with four faces; passages 3.5 × 7 m; devas on the left and asuras on the right of the causeway holding a naga",
+      "url": "https://en.wikipedia.org/wiki/Angkor_Thom"
+    },
+    {
+      "title": "Wikidata Q223665 — coordinates, country",
+      "url": "https://www.wikidata.org/wiki/Q223665"
+    },
+    {
+      "title": "Photo: 20171126 South gate of Angkor Thom 4733 DxO.jpg (Wikimedia Commons)",
+      "url": "https://commons.wikimedia.org/wiki/File:20171126_South_gate_of_Angkor_Thom_4733_DxO.jpg"
+    },
+    {
+      "title": "Photo: South gate of Angkor Thom outside.jpg (Wikimedia Commons)",
+      "url": "https://commons.wikimedia.org/wiki/File:South_gate_of_Angkor_Thom_outside.jpg"
+    },
+    {
+      "title": "Photo: South gate of Angkor Thom elephants.JPG (Wikimedia Commons)",
+      "url": "https://commons.wikimedia.org/wiki/File:South_gate_of_Angkor_Thom_elephants.JPG"
+    },
+    {
+      "title": "Photo: South Causeway AngkorThom1041.jpg (Wikimedia Commons)",
+      "url": "https://commons.wikimedia.org/wiki/File:South_Causeway_AngkorThom1041.jpg"
+    },
+    {
+      "title": "Photo: Outside South Gate of Angkor Thom City - panoramio.jpg (Wikimedia Commons)",
+      "url": "https://commons.wikimedia.org/wiki/File:Outside_South_Gate_of_Angkor_Thom_City_-_panoramio.jpg"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q223665_angkor_thom_south_gate.py, tools/meshkit.py) with AI assistance; the Khmer tower tops, run/loft helpers and weathering copied from Q43473 Angkor Wat, the trees from the blob/limb trees of Q953919. The Wikidata item is the whole walled city (3 × 3 km); the model is its South Gate: the gopura (plan from OSM, 28.4 × 14.4 m) with its 3.5 × 7 m passage, pointed door frames, wings with corbelled roofs, the three-headed elephants with Indra on both fronts at both sides of the passage, and the 23 m face tower — the central tower with great faces looking south and north and two side turrets with faces looking east and west, each face simple geometry (diadem, brows, eyes, nose, lips, ears); the causeway (OSM, 16 × 101 m) on laterite walls with 54 gods (west, conical crowns) and 54 demons (east, round helmets) kneeling and holding the naga's body, its nine-headed hoods at the outer end and the tail rising at the gate; the stepped laterite banks of the moat (the water is the game's, drawn from OSM); the laterite city wall (7.2 m + 0.8 m parapet) for 375 m each side with its inner earth embankment, the road cut behind the gate, and trees (12–33 m) on the embankment and the outer bank. Levels: the game levels the footprint and draws the moat water on it, so y = 0 is the water and all land (gate, berm, causeway, outer bank) stands G = 2.2 m above it, as the banks do in the photographs; the embankment, the road and the outer bank slope down to y = 0 at the model's edge, and the wall and bank are cut off at ±390–415 m. Estimated from photographs scaled by the 3.5 m passage (±15–25 %): the heights of the wings (6.6/9 m), the central body (10.5 m), the faces (3–3.6 m, 12–15.5 m up), the side turrets (19 m), the figures (2.3 m), the naga hoods (4.5 m), the embankment profile (top 12 m wide, down to the forest floor 40 m behind the wall). The berm in front of the wall is 5.5 m (13 m before the gate) as in the OSM moat outline. Not modelled: reliefs and carvings, the wooden door frame, the rest of the 12 km wall, the corner shrines, the other gates, the Bayon (Q654024, its own model). Ground: the SRTM surface model sees the forest canopy (15–20 m over the ground), so review_ground flags a 16 m spread across the footprint, the same case as Q43473 Angkor Wat.",
+  "triangles": 89436,
+  "footprint": [
+    [
+      -415.0,
+      -43.0
+    ],
+    [
+      415.0,
+      -43.0
+    ],
+    [
+      415.0,
+      135.0
+    ],
+    [
+      -415.0,
+      135.0
+    ]
+  ]
+}

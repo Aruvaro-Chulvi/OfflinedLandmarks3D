@@ -56,6 +56,10 @@ ACCEPTED = {
     "Q28785": "the garden levels follow the step counts of OSM (they match the 263 steps of the rue Foyatier and the funicular's 36 m); the coarse surface model flattens the Butte and sees the trees",
     "Q191739": "the Piazza del Duomo and Piazza San Giovanni are almost flat; the 11 m spread is SRTM seeing the houses round the squares",
     "Q282554": "levels from the OSM step counts (the 50 steps down to Piazza San Giovanni and the Baptistery); SRTM sees the Palazzo Reale, the museum and the houses as ground",
+    "Q223665": "as at Angkor Wat, SRTM sees the forest canopy 15–20 m over the flat ground by the moat; the game levels it",
+    "Q654024": "as at Angkor Wat, SRTM sees the forest canopy round the flat clearing of the Bayon; the game levels it",
+    "Q790099": "a flat plain under forest: the 9.7 m spread is SRTM seeing the canopy round the clearing; the game levels it",
+    "Q592846": "a flat site under tall forest: SRTM reads the canopy (31–41 m against ~33 m ground); the game levels it",
     "Q486382": "SRTM sees the pines of the park round the castle and the 7 m dry moat is real: the game cuts the ground down to the model's park and moat",
 }
 SHARE = 0.05
