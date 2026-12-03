@@ -451,6 +451,17 @@ def write_glb(path, parts, generator="Offlined Landmarks 3D meshkit", metallic=0
         fh.write(b"glTF" + struct.pack("<II", 2, total))
         fh.write(struct.pack("<II", len(js), 0x4E4F534A) + js)
         fh.write(struct.pack("<II", len(binbuf), 0x004E4942) + bytes(binbuf))
+    try:                                    # surfaces of different colour on one plane flicker: move them apart
+        import zfight
+    except ImportError:                     # a copy of meshkit in a repository without zfight.py
+        zfight = None
+    if zfight is not None:
+        import os
+        before, after = zfight.fix(path)
+        if before:
+            print(f"zfight: {before:.1f} m² of surfaces on one plane moved apart"
+                  + (f", {after:.1f} m² left (fix by hand)" if after else ""))
+        total = os.path.getsize(path)
     return sum(len(p[1].f) for p in parts), total
 
 

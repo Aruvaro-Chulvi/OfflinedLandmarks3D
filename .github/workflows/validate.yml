@@ -18,3 +18,6 @@ jobs:
           python-version: "3.12"
       - name: Check every model against docs/MODEL_SPEC.md
         run: python tools/validate.py
+      - run: pip install numpy
+      - name: Surfaces of different colour on one plane (they flicker in flight; meshkit fixes them, this lists what is left)
+        run: ls models/*/model.glb | xargs -P 4 -n 8 python tools/zfight.py
