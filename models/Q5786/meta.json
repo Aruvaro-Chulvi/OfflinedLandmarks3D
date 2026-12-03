@@ -1,0 +1,69 @@
+{
+  "id": "Q5786",
+  "name": "Arco di Costantino (Arch of Constantine)",
+  "heading": 12.9,
+  "position": {
+    "lat": 41.8897622,
+    "lon": 12.4906667,
+    "source": "https://www.openstreetmap.org/way/23590989 (centroid of the outline, 25.43 × 6.94 m; long axis 102.9°, so the north face, towards the Colosseum and the Via Sacra, faces 12.9°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [],
+    "built": 315,
+    "note": "Roman triumphal arch dedicated by the Senate to Constantine the Great in AD 315 (built 312–315); its architect is unknown, and much of its sculpture was re-used from monuments of Trajan, Hadrian and Marcus Aurelius. Public domain."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 23590989 (Arco di Costantino, wikidata Q5786): outline, orientation, height 21 m (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/23590989"
+    },
+    {
+      "title": "OpenStreetMap way 683585709 — the railing round the arch, 34.1 × 19.8 m (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/683585709"
+    },
+    {
+      "title": "Arch of Constantine — Wikipedia (en): 21 m high, 25.9 m wide, 7.4 m deep; central bay 11.5 × 6.5 m, side bays 7.4 × 3.4 m",
+      "url": "https://en.wikipedia.org/wiki/Arch_of_Constantine"
+    },
+    {
+      "title": "Arco di Costantino — Wikipedia (it): 25.70 m wide, central bay 6.50 × 11.45 m; giallo antico columns, Dacians in pavonazzetto, Hadrianic tondi, Aurelian and Trajanic panels, Constantinian frieze, inscriptions",
+      "url": "https://it.wikipedia.org/wiki/Arco_di_Costantino"
+    },
+    {
+      "title": "Wikimedia Commons — «Arch of Constantine (Rome) - South side, from Via triumphalis.jpg» (near-frontal; heights and positions measured on it, ±5 %), «Roma - Arco di Costantino - 20231229.jpg» (north and east faces, porphyry behind the western tondi), «ArcoCostLatoSud.jpg», «ArcoCostantinoRoma.jpg»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Arch_of_Constantine_(Rome)"
+    },
+    {
+      "title": "Wikidata Q5786",
+      "url": "https://www.wikidata.org/wiki/Q5786"
+    }
+  ],
+  "triangles": 51392,
+  "footprint": [
+    [
+      18.3,
+      10.7
+    ],
+    [
+      18.3,
+      -11.1
+    ],
+    [
+      -17.8,
+      -11.1
+    ],
+    [
+      -17.8,
+      10.7
+    ]
+  ],
+  "notes": "Built by code (model_sources/Q5786_arch_of_constantine.py, tools/meshkit.py) with AI assistance. The arch as it stands, with the fenced paved area round it. Body 25.7 m wide (25.9 m over the cornice), wall faces 7.2 m apart and the attic 7.0 m deep (OSM traces 6.94 m; Wikipedia gives 7.4 m, taken as including the mouldings), 21 m to the top of the attic cornice; central bay 6.5 × 11.45 m, side bays 3.4 × 7.4 m. Modelled: the four free-standing fluted giallo antico Corinthian columns on each long face on their tall pedestals (with Victory and prisoner reliefs), pilasters, the entablature breaking forward over every column, the eight Dacian prisoners on the attic, the inscription panel (seven lines of letter sockets) between two pairs of Aurelian relief panels, the long Trajanic panels on the short sides, the Hadrianic roundels (two pairs on each long face, one on each short side) with the porphyry backing left behind the western pair of the north face, the Constantinian frieze over the side bays and round the short sides, the Victories in the spandrels of the central bay, the keystones, the coffered vaults and the Great Trajanic Frieze panels in the central passage, the small attic windows; the paved area inside the iron railing (OSM way 683585709) with its kerb and railing. All sculpture is stylised (shallow panels with simple figures, statues as simple volumes), seen from a few dozen metres. Not modelled: the streets and the cobbled square, the Meta Sudans foundations to the north-east, lamp posts and bollards, the Colosseum (its own model, Q10285, ~50 m from this footprint), the missing heads and the medieval damage. Uncertain (estimated from photographs, ±5 %): the heights of the order, entablature and attic, the projection of the columns and pedestals (1.8 m in front of the wall), the positions of the panels and roundels. Site: flat (ground: flatten); the terrain falls about 2 m from west to east across the railing, the walls go down 3 m."
+}

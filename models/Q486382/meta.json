@@ -1,0 +1,56 @@
+{
+  "id": "Q486382",
+  "name": "Castel Sant'Angelo",
+  "heading": 175.5,
+  "position": {
+    "lat": 41.903037,
+    "lon": 12.466361,
+    "source": "https://www.openstreetmap.org/way/8035487 (the castle, long axis at 85.5° so the front towards the bridge faces 175.5°; origin at the centre of the drum, fitted to its OSM rings, building:part relations 3533071/3533080)"
+  },
+  "ground": "keep",
+  "ground_at": [-90, 30],
+  "ground_low": -11,
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      { "name": "Decriannus (Demetrianus)", "died": 200, "wikidata": "Q5249685" },
+      { "name": "Antonio da Sangallo the Elder", "died": 1534, "wikidata": "Q456861" },
+      { "name": "Francesco Laparelli", "died": 1570, "wikidata": "Q983151" },
+      { "name": "Gian Lorenzo Bernini", "died": 1680, "wikidata": "Q160538" },
+      { "name": "Peter Anton von Verschaffelt", "died": 1793, "wikidata": "Q567395" }
+    ],
+    "built": 139,
+    "note": "The Mausoleum of Hadrian (AD 134–139), turned into the papal fortress over the Middle Ages and the Renaissance (Nicholas V, Alexander VI with Antonio da Sangallo the Elder, Paul III); the pentagonal bastioned enceinte begun under Paul IV and finished by Francesco Laparelli; restored 1933–1934 (Attilio Spaccarelli). The bronze Archangel Michael on top is by Peter Anton von Verschaffelt (1753). The Ponte Sant'Angelo (Pons Aelius, AD 134, its end arches rebuilt 1892–1894, Q870476) carries Bernini's ten angels (1667–1669, carved by his workshop) and the Saints Peter and Paul (1534). All public domain."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap: way 8035487 (Castel Sant'Angelo) and its building:part ways 2630433xx–2630436xx and relations 3533071–3533083 (drum, apartments, bastions, courtyard buildings, with heights), relation 2720817 (Mausoleo di Adriano), way 128817395 (the pentagonal enceinte), 317486711 and 1547803491–1547803504 (the outer walls of the moat), 113038199 (Parco Adriano) and its landuse=forest ways 1288173xx, way 134399943 (Ponte Sant'Angelo), relation 5071 (the Tiber), ways 479293817, 479293818, 128573112, 1446718830 (embankment walls), 128573115/116/119/124 (mud banks), relation 12043626 (Passetto di Borgo) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/8035487"
+    },
+    {
+      "title": "Castel Sant'Angelo — Wikipedia (en, it): history, the Passetto, Nicholas V's and Alexander VI's bastions, the pentagonal enceinte of Paul IV and Laparelli, the 1933–34 restoration and the Parco della Mole Adriana, Verschaffelt's angel (1753)",
+      "url": "https://it.wikipedia.org/wiki/Castel_Sant%27Angelo"
+    },
+    {
+      "title": "Wikimedia Commons — «Castel Sant'Angelo da Ponte Sant'Angelo - panoramio.jpg» (front: drum bands, corbelled gallery, the front block with the Loggia of Julius II, the angel on its pedestal; heights by proportion, ±10 %), «Il Tevere a Castel Sant'Angelo - panoramio.jpg» (bridge, arches, piers, statues, embankment walls), «Castel Sant'Angelo (Rome).JPG» (the drum and the apartments from St Peter's dome), «Castelsantangelo38.jpg» (aerial view, 1930s), «Castel Sant'Angelo 13042017 01.jpg» (the front-right bastion and its round tower), «Passetto di Borgo from Castel Sant'Angelo 01.jpg» and «PassettoDiBorgoECastello.jpg» (the Passetto and the park)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Castel_Sant%27Angelo"
+    },
+    {
+      "title": "Terrain Tiles (SRTM, EU-DEM… via tools/terrain.py): y = 0 at about 21.5 m above sea level at ground_at, the Tiber at about 10.4 m in the same terrain",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    },
+    {
+      "title": "Wikidata Q486382, Q870476 (Ponte Sant'Angelo), Q1329589 (Passetto di Borgo)",
+      "url": "https://www.wikidata.org/wiki/Q486382"
+    }
+  ],
+  "triangles": 59832,
+  "notes": "Built by code (model_sources/Q486382_castel_sant_angelo.py, tools/meshkit.py) with AI assistance. Modelled: the square curtain (87 × 89 m) with its parapets and merlons to 17.6 m, the four bastions to OSM's plans and heights (back ones 16 m, front-left 15 m, front-right 10 m with its round tower to 25 m), the filled corners and the buildings of the courtyard; the drum (Ø 67 m) on its Roman plinth, with the stripped core, the travertine and brick bands, the corbelled gallery and its roofed walkway to 32 m; the buildings on the drum, the spine of the papal apartments (north block 36 m, middle block 42 m, the Terrazza dell'Angelo at 41 m with parapet and merlons, the bell of the Misericordia), the front block with the Loggia of Julius II, the entrance building; Verschaffelt's angel on its pedestal (top at 48.5 m above the park, about 59.6 m above the Tiber), stylised. The pentagonal enceinte with its orillons (walls about 8 m over a dry moat 7 m deep), the counterscarp, the park in and around it with paths and about 140 stone pines, holm oaks and cypresses in its wooded strips; a 118 m stub of the Passetto di Borgo (walkway at 12 m, merlons, blind arches). Ponte Sant'Angelo (126 m between the embankment walls, 9.7 m wide, five arches, pointed cutwaters upstream, platforms and pilasters downstream, parapets with iron grilles, ten angels and Saints Peter and Paul as simple figures on pedestals); a 220 m stretch of the Tiber's embankment walls with their parapets, the quays and mud banks at their foot, and the Lungotevere roads on both banks. Not modelled: the water (the game draws the river), the interiors, the details of the courtyards, the lightning rod behind the angel, the inner dry moat round the square (left at park level). Uncertain (±): heights not in OSM (statue, bridge deck about 12 m over the river, Passetto, the depth of the moat); the front block raised to 40.5 m (OSM gives 35.5–37 m; the photos from the bridge show three floors over the drum's gallery and its top level with the terrace). ground: keep, y = 0 at ground_at (the park west of the castle, 21.5 m in the game's terrain); that terrain is a surface model that includes the park's trees, 2–6 m higher than the park towards the back, so tools/review_ground.py reports the moat and that higher back as buried, which the fitting carves away."
+}

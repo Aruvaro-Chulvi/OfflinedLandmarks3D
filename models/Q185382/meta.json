@@ -1,0 +1,72 @@
+{
+  "id": "Q185382",
+  "name": "Fontana di Trevi",
+  "heading": 160.5,
+  "position": {
+    "lat": 41.9009533,
+    "lon": 12.4833172,
+    "source": "https://www.openstreetmap.org/relation/13448560 (centroid of the fountain's outline, over the reef in front of the central niche; heading from its long axis, 70.5°, the façade facing 160.5°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Nicola Salvi",
+        "died": 1751,
+        "wikidata": "Q1986231"
+      },
+      {
+        "name": "Giuseppe Pannini",
+        "died": 1805,
+        "wikidata": "Q19985023"
+      }
+    ],
+    "built": 1762,
+    "note": "Begun 1732 to Salvi's design, completed by Giuseppe Pannini (1718–1805 according to en.wikipedia; Wikidata gives 1751, apparently mixed up with Salvi) and inaugurated in 1762. Oceanus by Pietro Bracci (died 1773), Abundance and Health by Filippo della Valle (died 1768), reliefs by Giovanni Battista Grossi and Andrea Bergondi, attic statues by Corsini, Ludovisi, Queirolo and Pincellotti. Backdrop: the Palazzo Poli."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 13448560 — the fountain: façade line 47.1 m, curved edge of the square at the top of the steps, centroid and long axis (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/13448560"
+    },
+    {
+      "title": "OpenStreetMap way 131235552 (water of the basin and edge of the reef), way 474067619 (rim of the basin), way 1003417119 (east retaining wall), way 474068522 (10 steps down to the basin walk) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/131235552"
+    },
+    {
+      "title": "OpenStreetMap way 131235596 — Palazzo Poli, the block behind the fountain, 49.8 × 36 m with its north wings (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/131235596"
+    },
+    {
+      "title": "Trevi Fountain — Wikipedia (en): 26.3 m high, 49.15 m wide, Palazzo Poli backdrop, giant Corinthian order, triumphal arch with Oceanus' shell chariot and tritons with hippocamps",
+      "url": "https://en.wikipedia.org/wiki/Trevi_Fountain"
+    },
+    {
+      "title": "Fontana di Trevi — Wikipedia (it): the sunken basin with its walk and steps, the reef, the side niches (Abundance on the left, Health on the right), reliefs, attic statues, Clement XII's arms with two Fames, the three cascading basins, the agitated and placid horses, the 'ace of cups' vase",
+      "url": "https://it.wikipedia.org/wiki/Fontana_di_Trevi"
+    },
+    {
+      "title": "Wikimedia Commons — «Fontaine Trevi - Rome.jpg» and «Panorama of Trevi fountain 2015.jpg» (near-frontal, heights measured on them scaled by the OSM width, ±5 %), «Fontana di Trevi from above.jpg» (reef and basin from above), «Trevi fountain seen from the western side.jpg», «Trevi - pal poli fronte su via della Stamperia 190174.JPG» (the stucco side façade)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Trevi_fountain"
+    },
+    {
+      "title": "Terrain: Terrain Tiles (SRTM / EU-DEM) via tools/terrain.py — the square is almost flat (the ground rises ~1 m to the façade and ~3 m to the back of the palace)",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    }
+  ],
+  "triangles": 33926,
+  "notes": "Built by code (model_sources/Q185382_fontana_di_trevi.py, tools/meshkit.py) with AI assistance. The fountain and the whole Palazzo Poli block (OSM outline; the 2.7 m strip at its south-west corner beyond the end of the fountain's façade is left out): travertine south front with rusticated basement, giant Corinthian pilasters, two rows of windows (pedimented and arched), entablature and attic storey; the central triumphal arch with four free-standing columns, the great niche with its coffered half-dome and four small columns, the side niches with Abundance and Health, the two relief panels, the inscribed attic with its balustrade, the four allegorical statues and Clement XII's arms with two Fames; the other façades in ochre stucco with plain windows and hipped tiled roofs. In front: the travertine reef (a height field plus blocks), Oceanus on his shell chariot, the two hippocamps with their tritons, the three cascading basins, the basin (OSM water outline) with its rim, the walk 1.6 m below the square and ten curved steps up to it (y = 0), the east parapet with rocks and the 'ace of cups' vase. Statues are stylised volumes. Height: the photos scaled by the OSM width give 29.3 m from the basin walk to the top of the arms (attic balustrade 24 m); Wikipedia quotes 26.3 m — the photo measurement was kept (±5 %). 'ground': 'keep' because the basin and its walk are sunk 1.6–1.8 m below the square, which Offlined must not fill. Not modelled: the water jets and spray, the carved plants and the inscriptions' letters, the shops and buildings around the square.",
+  "ground": "keep",
+  "ground_at": [
+    0.0,
+    14.9
+  ],
+  "ground_low": -1.8
+}

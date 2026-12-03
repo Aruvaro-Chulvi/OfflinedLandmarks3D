@@ -1,0 +1,108 @@
+{
+  "id": "Q506234",
+  "name": "Altare della Patria (Vittoriano)",
+  "heading": 342.4,
+  "position": {
+    "lat": 41.894633,
+    "lon": 12.4830447,
+    "source": "https://www.openstreetmap.org/relation/1849830 (centroid of the outline moved 0.5 m onto the symmetry axis; axis through the two propylaea, the statue and the stairs at 342.4°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Giuseppe Sacconi",
+        "died": 1905,
+        "wikidata": "Q1970026"
+      },
+      {
+        "name": "Gaetano Koch",
+        "died": 1910,
+        "wikidata": "Q437364"
+      },
+      {
+        "name": "Manfredo Manfredi",
+        "died": 1927,
+        "wikidata": "Q798030"
+      },
+      {
+        "name": "Pio Piacentini",
+        "died": 1928,
+        "wikidata": "Q1411160"
+      },
+      {
+        "name": "Enrico Chiaradia (equestrian statue)",
+        "died": 1901,
+        "wikidata": "Q3725686"
+      },
+      {
+        "name": "Emilio Gallori (completed the equestrian statue)",
+        "died": 1924,
+        "wikidata": "Q3724407"
+      },
+      {
+        "name": "Angelo Zanelli (Altar of the Fatherland)",
+        "died": 1942,
+        "wikidata": "Q3617280"
+      },
+      {
+        "name": "Paolo Bartolini (Quadriga of Freedom)",
+        "died": 1930,
+        "wikidata": "Q3893748"
+      },
+      {
+        "name": "Giulio Monteverde (Il Pensiero)",
+        "died": 1917,
+        "wikidata": "Q572686"
+      },
+      {
+        "name": "Francesco Jerace (L'Azione)",
+        "died": 1937,
+        "wikidata": "Q3080984"
+      },
+      {
+        "name": "Emilio Quadrelli (Adriatic fountain)",
+        "died": 1925
+      }
+    ],
+    "built": 1935,
+    "note": "Designed by Giuseppe Sacconi (died 1905), built 1885–1935. Two sculptors of the monument died after 1955: Carlo Fontana (Quadriga of Unity, died 1956) and Pietro Canonica (Tyrrhenian fountain, died 1959); their works appear here only as small stylised volumes (a generic quadriga and a generic fountain group), not as copies of the sculpture. Many other sculptors made the minor statues and reliefs, likewise only suggested."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 1849830 (Altare della Patria) and its building:part relations and ways (terraces, stairs, portico podium and back wall, the 16 portico columns, propylaea columns and stepped crowns, statue base, group pedestals, Victory columns, flagpoles), the fountains (ways 111540214, 111540215), the lawns (relation 1892864, way 111540216), the quadrigae (ways 712378582, 712378583), Il Pensiero / L'Azione (ways 548217832, 548217833), the Tomb of the Unknown Soldier (way 124808555) — © OpenStreetMap contributors, ODbL",
+      "url": "https://www.openstreetmap.org/relation/1849830"
+    },
+    {
+      "title": "Victor Emmanuel II Monument — Wikipedia (en): 135 × 130 m, 70 m high (81 m with the quadrigae), stairs 41 × 34 m, portico 72 m on 16 columns 15 m high",
+      "url": "https://en.wikipedia.org/wiki/Victor_Emmanuel_II_Monument"
+    },
+    {
+      "title": "Vittoriano — Wikipedia (it): equestrian statue 12 m (24.8 m with its base), groups 6 m, regions' statues 5 m",
+      "url": "https://it.wikipedia.org/wiki/Vittoriano"
+    },
+    {
+      "title": "Wikimedia Commons — «2016 - Vittoriano (Rome) 01.jpg» (frontal; heights measured with a perspective fitted to the OSM widths), «VittorianoFacciata-SteO153.jpg», «Vittorio Emanuele II monument - side view, Rome, Italy (9611407032).jpg», «Altar of the Fatherland rooftop.jpg», «The back of the Vittoriano.jpg», «2016 - Vittoriano (Rome) 08.jpg», «Piazza Venezia - Vittoriano 06.jpg», «Il pensiero (The Thought) - Rome, Italy 2024-03-03.jpg», plan «Vittorianomap.jpg»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Vittoriano_(Rome)"
+    },
+    {
+      "title": "Terrain: Terrain Tiles (SRTM / EU-DEM, tools/terrain.py)",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    }
+  ],
+  "ground": "keep",
+  "ground_at": [
+    0,
+    92
+  ],
+  "ground_low": -2,
+  "notes": "Built by code (model_sources/Q506234_vittoriano.py, tools/meshkit.py) with AI assistance. y = 0 is Piazza Venezia in front of the gate; the monument climbs the north slope of the Capitoline, so the ground is kept and the back stands about 20 m higher. Modelled: the gate and its railing, Il Pensiero and L'Azione on their pedestals, the lawns, the entrance stairs (1 → 6 m), the flagpoles with flags, the Altar terrace and its curved parapets, the two half-round fountains with their groups, the wings with the four allegorical groups, the Altar wall with its frieze, the aedicule of Dea Roma on gilded ground and the Tomb of the Unknown Soldier, the equestrian bronze on its drum with the 14 cities, the side flights and terraces (9, 16, 20 m), the great terrace (26 m) with its windowed fronts and balustrades, the curved portico (16 Corinthian columns 35.5 → 51 m, gilded lunettes, entablature, attic with the 16 regions and crest), the two propylaea (porches with pediments, columned halls, attics with roundels, stepped crowns to 70 m), the four Victory columns and the two quadrigae (to about 81 m). Uncertain or simplified: levels between the published ones are from OSM and one photo (±1–2 m); the quadrigae are set facing outwards, turned 25° to the front; all sculpture and reliefs are stylised volumes; the interiors (Museo del Risorgimento, the lifts, the glass panoramic lift behind) and the rear museum wing beyond the OSM outline are left out; the stairs between levels follow OSM only roughly.",
+  "triangles": 91209
+}

@@ -1,0 +1,345 @@
+{
+  "id": "Q99309",
+  "name": "Pantheon",
+  "heading": 356.4,
+  "position": {
+    "lat": 41.8985552,
+    "lon": 12.4768335,
+    "source": "https://www.openstreetmap.org/relation/3374342 — the centre of the rotunda (circle fitted to building:part way/23840631 and the six rings of the dome, under the oculus); heading from the front of the portico and the long sides of the intermediate block (way 245621144) at 86.4°"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Apollodorus of Damascus",
+        "died": 125,
+        "wikidata": "Q189375"
+      },
+      {
+        "name": "Giacomo della Porta",
+        "died": 1602,
+        "wikidata": "Q175566"
+      },
+      {
+        "name": "Filippo Barigioni",
+        "died": 1753,
+        "wikidata": "Q2253604"
+      }
+    ],
+    "built": 125,
+    "note": "Rebuilt under Hadrian, AD 113–125 (the attribution to Apollodorus of Damascus is traditional and uncertain); a church (Santa Maria ad Martyres) since 609. The fountain of the Piazza della Rotonda is by Giacomo della Porta (1575); Filippo Barigioni set the Macuteo obelisk (Ramesses II, 13th century BC) on it in 1711. All public domain."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 3374342 (Pantheon) and its building:parts — the rotunda way 23840631 (r 28.9 m, 28.3 m), the six stepped rings of the dome ways 251373435/429/433/430/432/431 (r 24.64–18.14 m, 31–36 m), the oculus way 30967221, the intermediate block way 245621144 (28.5 m), the side wings ways 251373427/251373434 (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/3374342"
+    },
+    {
+      "title": "OpenStreetMap — Piazza della Rotonda (way 1295329514), the fountain (relation 1737642), the Macuteo obelisk (way 128740184: 14.52 m, shaft 6.34 m), the retaining wall round the building (way 128740295) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/1295329514"
+    },
+    {
+      "title": "Pantheon (Roma) — Wikipedia (it): portico 34.20 × 15.62 m, 16 columns (8 grey granite in front, 8 pink behind), order 14.15 m, shafts 1.486 m thick, bronze door 4.45 × 7.53 m, cylinder as high as its radius, dome 43.3–43.4 m, 5.9 m thick at the base and 1.5 m at the oculus",
+      "url": "https://it.wikipedia.org/wiki/Pantheon_(Roma)"
+    },
+    {
+      "title": "Pantheon, Rome — Wikipedia (en): height to the oculus and inner diameter 43.3 m, shafts 11.9 m, dome thickness 6.4–1.2 m, oculus",
+      "url": "https://en.wikipedia.org/wiki/Pantheon,_Rome"
+    },
+    {
+      "title": "Wikimedia Commons — «Pantheon facade 2010.jpg» (entablature, pediment and drum cornices measured on it, scaled by the 14.15 m order, ±5 %), «Pantheon roof 1, Rome.jpg» and «Pantheon (Rome) - Dome exterior.jpg» (stepped rings, lead dome, second pediment, portico roof), «Fontana del Pantheon in Rome.jpg» (fountain and obelisk), «Pantheon rear view rome (14106237777).jpg» and «L06 987 Pantheon, Südwand, Via della Palombella.jpg» (cornices with modillions, the brick back)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Pantheon_(Rome)"
+    },
+    {
+      "title": "Wikidata Q99309 — architects and dates",
+      "url": "https://www.wikidata.org/wiki/Q99309"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q99309_pantheon.py, tools/meshkit.py) with AI assistance. Exterior: the brick drum (r 28.4 m) with its three cornices (modillions on the upper two) and small stair windows; the ledge, the attic ring and six stepped concrete rings of the lower dome (radii and heights from OSM); the lead-covered upper dome with 48 standing seams; the open oculus (8.2 m) with its bronze lip. The intermediate block (28.5 m) with its second pediment in relief, its cornices, the two great niches, the bronze doors and the grille; the portico with the 16 unfluted granite Corinthian columns (8 grey in front, two rows of 4 pink ones behind the 1st, 3rd, 6th and 8th), the entablature with the bronze letters of the inscription M·AGRIPPA·L·F·COS·TERTIVM·FECIT, the pediment with the holes of the lost bronze relief, the raking cornices and the tiled roof, the three steps. The brick mass against the back of the rotunda (towards the Basilica of Neptune) as a plain block 14.8 m high with niches and a marble band. Inside (seen through the oculus and the door): the floor of squares and circles, the seven exedrae (three semicircular, four rectangular) with their columns, the main apse, eight aediculae, the entablature, the attic with blind windows, the cornice and the coffered dome (5 rings of 28 coffers). The Piazza della Rotonda is paved in sampietrini (a flat slab, its slope ignored), with della Porta's fountain (basin from OSM, two steps, the rock with dolphins, the papal arms) and the Macuteo obelisk with ball, star and cross (14.52 m). Simplified or uncertain: the heights of the drum cornices (11.4 / 20.4 m, from photos), the column spacing (uniform 4.5 m) and the depth of the portico rows; the sunken trench round the sides and back of the building (about 2 m below the street, behind the retaining wall) is not modelled; the sculpture of the fountain is stylised; the interior is simplified (no statues, no tombs of Raphael and of the kings, the exedrae as plain recesses).",
+  "triangles": 66536,
+  "footprint": [
+    [
+      19.3,
+      50.5
+    ],
+    [
+      19.3,
+      35.2
+    ],
+    [
+      19.3,
+      33.3
+    ],
+    [
+      19.3,
+      32.7
+    ],
+    [
+      19.2,
+      30.4
+    ],
+    [
+      19.2,
+      28.5
+    ],
+    [
+      19.2,
+      25.1
+    ],
+    [
+      19.2,
+      23.1
+    ],
+    [
+      20.2,
+      22.3
+    ],
+    [
+      23.5,
+      18.8
+    ],
+    [
+      26.0,
+      15.2
+    ],
+    [
+      27.8,
+      11.6
+    ],
+    [
+      29.3,
+      7.3
+    ],
+    [
+      30.1,
+      2.3
+    ],
+    [
+      30.0,
+      -3.2
+    ],
+    [
+      29.0,
+      -8.2
+    ],
+    [
+      26.8,
+      -13.8
+    ],
+    [
+      25.7,
+      -15.8
+    ],
+    [
+      25.7,
+      -15.8
+    ],
+    [
+      25.5,
+      -34.3
+    ],
+    [
+      -25.4,
+      -34.0
+    ],
+    [
+      -25.0,
+      -16.8
+    ],
+    [
+      -25.1,
+      -16.8
+    ],
+    [
+      -27.8,
+      -11.7
+    ],
+    [
+      -29.4,
+      -7.0
+    ],
+    [
+      -30.0,
+      -2.8
+    ],
+    [
+      -30.1,
+      1.2
+    ],
+    [
+      -29.4,
+      6.7
+    ],
+    [
+      -27.9,
+      11.4
+    ],
+    [
+      -25.3,
+      16.3
+    ],
+    [
+      -22.1,
+      20.4
+    ],
+    [
+      -19.5,
+      23.3
+    ],
+    [
+      -19.3,
+      23.4
+    ],
+    [
+      -19.4,
+      50.5
+    ],
+    [
+      -32.4,
+      50.4
+    ],
+    [
+      -38.3,
+      50.2
+    ],
+    [
+      -38.1,
+      79.4
+    ],
+    [
+      -43.3,
+      79.5
+    ],
+    [
+      -43.2,
+      82.1
+    ],
+    [
+      -43.1,
+      84.3
+    ],
+    [
+      -43.1,
+      86.4
+    ],
+    [
+      -43.1,
+      91.2
+    ],
+    [
+      -41.8,
+      90.8
+    ],
+    [
+      -37.8,
+      89.5
+    ],
+    [
+      -36.2,
+      88.9
+    ],
+    [
+      -34.0,
+      88.0
+    ],
+    [
+      -29.5,
+      86.2
+    ],
+    [
+      -25.0,
+      84.3
+    ],
+    [
+      -19.9,
+      82.2
+    ],
+    [
+      -16.6,
+      80.8
+    ],
+    [
+      -15.6,
+      90.8
+    ],
+    [
+      -14.5,
+      104.5
+    ],
+    [
+      -13.7,
+      113.7
+    ],
+    [
+      -10.9,
+      113.5
+    ],
+    [
+      -8.3,
+      113.4
+    ],
+    [
+      -4.8,
+      113.2
+    ],
+    [
+      7.0,
+      112.6
+    ],
+    [
+      16.9,
+      112.1
+    ],
+    [
+      19.5,
+      112.0
+    ],
+    [
+      20.7,
+      112.0
+    ],
+    [
+      22.0,
+      111.8
+    ],
+    [
+      22.0,
+      109.0
+    ],
+    [
+      22.1,
+      106.2
+    ],
+    [
+      22.2,
+      103.1
+    ],
+    [
+      22.5,
+      78.5
+    ],
+    [
+      23.6,
+      60.1
+    ],
+    [
+      23.7,
+      57.2
+    ],
+    [
+      22.6,
+      52.9
+    ],
+    [
+      20.9,
+      50.5
+    ]
+  ]
+}
