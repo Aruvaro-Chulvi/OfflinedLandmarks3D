@@ -3,8 +3,8 @@
 //     cd tools/meshopt && npm ci          (once)
 //     node tools/meshopt/compress.mjs in.glb out.glb [in2.glb out2.glb ...]
 //
-// The models are stored with float geometry; here it is quantized (positions 14 bits over each mesh: about 2 cm on a
-// 300 m tower; normals 8 bits) and compressed: about a third of the gzipped size, and half the GPU memory. Quantizing
+// The models are stored with float geometry; here it is quantized (positions 16 bits over each mesh: about 5 mm on a
+// 300 m tower, so that surfaces 3 cm apart (tools/zfight.py) stay apart; normals 8 bits) and compressed: about a third of the gzipped size, and half the GPU memory. Quantizing
 // moves each mesh's offset and scale into its node (the model looks the same, its numbers do not): Offlined reads the
 // copy only in the browser. The models whose terrain is fitted to their underside ("ground": "keep") keep their plain
 // file — Offlined reads that one in Python — and get only a compressed far-away version (build_release.py decides).
@@ -43,7 +43,7 @@ for (let i = 0; i < args.length; i += 2) {
   const [inp, out] = [args[i], args[i + 1]];
   const doc = await io.read(inp);
   const a = shape(doc);
-  await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
+  await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 16 }));
   const buf = await io.writeBinary(doc);
   const b = shape(await io.readBinary(buf));
   const size = Math.max(...[0, 1, 2].map(k => a.box.max[k] - a.box.min[k])), tol = Math.max(0.05, size * 0.002);

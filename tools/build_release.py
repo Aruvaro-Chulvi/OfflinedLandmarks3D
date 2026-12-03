@@ -48,6 +48,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import glbtool  # noqa: E402
+import zfight  # noqa: E402
 import wikidata  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -94,6 +95,7 @@ def main():
             ltris = glbtool.triangles(glbtool.read_glb(lraw))
         else:
             ltris, _ = glbtool.write_lod(scene, lraw, target=max(600, min(8000, tris // 8)))
+        zfight.fix(lraw)            # thinning joins vertices: surfaces kept apart in the model can meet again here
         m["lod"] = {**packed(lraw.read_bytes(), out / f"{d.name}-lod.glb.gz"), "triangles": ltris}
         # (for the meshopt copies, made all at once below)
         tmp.mkdir(exist_ok=True)
