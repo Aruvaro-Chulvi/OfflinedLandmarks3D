@@ -1,0 +1,343 @@
+{
+  "id": "Q170495",
+  "name": "Topkapı Palace (Topkapı Sarayı)",
+  "heading": 207.5,
+  "position": {
+    "lat": 41.0126086,
+    "lon": 28.9843728,
+    "source": "https://www.openstreetmap.org/way/32396111 (centroid of the Gate of Felicity, the heart of the palace; heading = the façade of the Gate of Salutation towards the First Court, from the long sides of the Gate of Salutation and the Gate of Felicity at 117.5°, which the kitchens and the Second Court follow within 1°)"
+  },
+  "ground": "keep",
+  "ground_at": [
+    -15,
+    110
+  ],
+  "ground_low": -30,
+  "ground_elev": 48.8,
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Mehmed II",
+        "died": 1481,
+        "wikidata": "Q34503"
+      },
+      {
+        "name": "Mimar Sinan",
+        "died": 1588,
+        "wikidata": "Q5600"
+      }
+    ],
+    "built": 1478,
+    "note": "Begun by Mehmed II in 1459 and finished about 1478; rebuilt and enlarged by later sultans and court architects (Mimar Sinan after the fire of 1574, Hasan Ağa for the Revan and Baghdad kiosks in 1635–39, the Tower of Justice lantern in 1825, the Mecidiye Kiosk about 1840). Hagia Irene is a 6th-century Byzantine church. Every author died long ago."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 335415778 — outline of the palace (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/335415778"
+    },
+    {
+      "title": "OpenStreetMap — the buildings of the palace: Gate of Salutation 335402649, Gate of Felicity 32396111, kitchens 32396096, Imperial Council 103907772 and its portico 335402671, Tower of Justice 335402653, Outer Treasury 335402652, Halberdiers' quarters 32396154, Audience Chamber 103907818, Library of Ahmed III 32396231, Has Oda 103907804, Holy Relics 32396205, Conqueror's Pavilion 335402654, Baghdad Kiosk 32396296, Revan Kiosk 969327995, Circumcision Room 335415776, Mecidiye Kiosk 32396254, Imperial Gate 335364925 and the others inside the palace and along the First Court (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/32396111"
+    },
+    {
+      "title": "OpenStreetMap relation 4743322 — the Harem and its courts (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/4743322"
+    },
+    {
+      "title": "OpenStreetMap relation 4742554 — Hagia Irene, with its building:parts 776243839–776243843 (heights 15, 22, 24 and 29 m) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/4742554"
+    },
+    {
+      "title": "OpenStreetMap relation 11316749 — the Sur-u Sultani wall (13–15 m) and its towers 401191729–31 (14 m) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/11316749"
+    },
+    {
+      "title": "OpenStreetMap — the courts (308597552, 335415777, 335402636, 4885651, 335402650), gardens, grass, retaining walls, hedges, pools and fountains, paths and the mapped trees (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/308597552"
+    },
+    {
+      "title": "Topkapı Palace — Wikipedia (en): the courts, the kitchens with two rows of chimneys rebuilt by Sinan, the Tower of Justice as the tallest structure, the Outer Treasury with eight domes, the kiosks of the Fourth Court",
+      "url": "https://en.wikipedia.org/wiki/Topkap%C4%B1_Palace"
+    },
+    {
+      "title": "Hagia Irene — Wikipedia (en): the dome 15 m wide and 35 m high",
+      "url": "https://en.wikipedia.org/wiki/Hagia_Irene"
+    },
+    {
+      "title": "Wikimedia Commons — «İstanbul, Topkapı Palace, Hagia Irene, Hagia Sophia, Sultan Ahmed Mosque - Oct 2014 crop.jpg» (aerial view: layout of roofs, domes and chimneys)",
+      "url": "https://commons.wikimedia.org/wiki/File:%C4%B0stanbul,_Topkap%C4%B1_Palace,_Hagia_Irene,_Hagia_Sophia,_Sultan_Ahmed_Mosque_-_Oct_2014_crop.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Bâb-üs Selâm.jpg» (Gate of Salutation, heights measured on it)",
+      "url": "https://commons.wikimedia.org/wiki/File:B%C3%A2b-%C3%BCs_Sel%C3%A2m.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Tower of Justice seen from the Second Courtyard of Topkapi Palace.jpg»",
+      "url": "https://commons.wikimedia.org/wiki/File:Tower_of_Justice_seen_from_the_Second_Courtyard_of_Topkapi_Palace.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Palace kitchens Topkapi 2007b.jpg» (portico, domes and chimneys of the kitchens)",
+      "url": "https://commons.wikimedia.org/wiki/File:Palace_kitchens_Topkapi_2007b.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Gate of Felicity (Topkapi Palace).jpg»",
+      "url": "https://commons.wikimedia.org/wiki/File:Gate_of_Felicity_(Topkapi_Palace).jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Topkapi Palace Seen From Harem.JPG» (the palace from the Bosphorus: kitchens, Tower of Justice, Conqueror's Pavilion)",
+      "url": "https://commons.wikimedia.org/wiki/File:Topkapi_Palace_Seen_From_Harem.JPG"
+    },
+    {
+      "title": "Wikimedia Commons — «Grand Kiosk of Topkapı Palace in Istanbul, Turkey 002.jpg» (Mecidiye Kiosk and the Fourth Court)",
+      "url": "https://commons.wikimedia.org/wiki/File:Grand_Kiosk_of_Topkap%C4%B1_Palace_in_Istanbul,_Turkey_002.jpg"
+    },
+    {
+      "title": "EU-DEM v1.1 25 m (Copernicus), via OpenTopoData: the crest of the Second and Third Courts ≈ 51–54 m, the First Court ≈ 48 m, the Fourth Court ≈ 40–43 m, Gülhane ≈ 30–35 m, the slope to the sea east of the kitchens",
+      "url": "https://www.opentopodata.org/datasets/eudem/"
+    },
+    {
+      "title": "ground_elev 48.8 m: the height of y = 0 that best fits the model to the real ground of its area (SRTM via AWS Terrain Tiles, terrain.json) — tools/review_ground.py; it agrees with EU-DEM on the Second Court (terrain at ground_at gave 42.8 m once the building was cut out of the surface model on this crest)",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    },
+    {
+      "title": "Wikidata Q170495 — dates and architect",
+      "url": "https://www.wikidata.org/wiki/Q170495"
+    }
+  ],
+  "triangles": 80394,
+  "notes": "Built by code (model_sources/Q170495_topkapi_palace.py, tools/meshkit.py) with AI assistance. Plan from OpenStreetMap (palace outline, courts, every building of the palace, the Harem and Hagia Irene relations, walls, pools, hedges, paths, trees); origin at the Gate of Felicity. Modelled: the Imperial Gate in the Sur-u Sultani (west stretch with its three towers), the First Court (lawns, paths, plane trees and cypresses, Hagia Irene sunk 4.5 m below the court with its atrium, two domes, transept gables and apse, the small buildings and the wall along the east side), the Gate of Salutation (battlements, two octagonal towers with lead cones to 22.9 m, court portico), the Second Court (lawns, paths, cypresses, plane trees), the Imperial Council with three domes and its portico, the Tower of Justice (shaft, marble lantern with arched windows, cone to 40.5 m), the Outer Treasury (eight domes), the Halberdiers' quarters, the kitchens (portico, inner street, two rows of domes crowned by twenty chimneys, the high east wall over the slope), the Gate of Felicity (broad eave on four columns, dome with finials), the Third Court (Audience Chamber, Library of Ahmed III, dormitories, Mosque of the Ağas with minaret, Holy Relics and Has Oda with domes, Conqueror's Pavilion with four domes over the sea), the Harem (walls, courts, big domes of the Imperial Hall and the sultan's rooms, many small domes, hipped roofs and chimneys; its roofscape is generated, not mapped dome by dome), the Fourth Court (marble terrace and pool, Baghdad and Revan kiosks, Circumcision Room, İftariye canopy, Sofa Kiosk, Sofa mosque, Mecidiye Kiosk, terraced gardens), the enclosure and retaining walls, the ground of all the courts and about 160 trees. Heights: Gate of Salutation measured on a photo (±10 %), Hagia Irene from the OSM parts, the Tower of Justice estimated from photos (±10 %); the rest estimated (±20 %): walls 5–11 m, domes, chimneys. Ground: keep; y = 0 is the lawn of the Second Court (ground_elev 48.8 m); the First Court falls to −4 m at the Imperial Gate, the Fourth Court terraces are at −1, −4.5 and −7 m, the Harem steps down the west slope to −7 m; walls and terraces go down to −22/−24 m. Left out: Hagia Sophia and the Blue Mosque (separate models), the Archaeological Museums, the Tiled Kiosk, the Mint, Gülhane Park, the sea walls, interiors, most windows and carved detail. Uncertain: the exact levels of the terraces (±3 m), the Harem roofs, the heights of the minor buildings.",
+  "footprint": [
+    [
+      74.1,
+      174.2
+    ],
+    [
+      72.5,
+      -22.1
+    ],
+    [
+      72.9,
+      -51.4
+    ],
+    [
+      72.4,
+      -110.7
+    ],
+    [
+      71.8,
+      -133.5
+    ],
+    [
+      78.7,
+      -147.9
+    ],
+    [
+      61.2,
+      -172.3
+    ],
+    [
+      59.1,
+      -190.1
+    ],
+    [
+      21.6,
+      -192.6
+    ],
+    [
+      3.8,
+      -193.5
+    ],
+    [
+      -61.0,
+      -197.5
+    ],
+    [
+      -85.6,
+      -198.2
+    ],
+    [
+      -119.9,
+      -200.9
+    ],
+    [
+      -136.2,
+      -96.2
+    ],
+    [
+      -144.6,
+      -55.7
+    ],
+    [
+      -145.8,
+      -45.2
+    ],
+    [
+      -151.2,
+      -45.8
+    ],
+    [
+      -152.4,
+      -35.2
+    ],
+    [
+      -147.3,
+      -34.6
+    ],
+    [
+      -148.4,
+      -24.9
+    ],
+    [
+      -152.0,
+      8.0
+    ],
+    [
+      -160.7,
+      61.8
+    ],
+    [
+      -133.4,
+      64.4
+    ],
+    [
+      -125.4,
+      64.2
+    ],
+    [
+      -131.2,
+      115.0
+    ],
+    [
+      -137.8,
+      168.9
+    ],
+    [
+      -124.5,
+      170.5
+    ],
+    [
+      -120.2,
+      171.4
+    ],
+    [
+      -132.2,
+      303.9
+    ],
+    [
+      -132.5,
+      307.5
+    ],
+    [
+      -97.2,
+      310.1
+    ],
+    [
+      -98.8,
+      350.2
+    ],
+    [
+      -99.2,
+      359.5
+    ],
+    [
+      -100.2,
+      371.9
+    ],
+    [
+      -96.0,
+      377.0
+    ],
+    [
+      -106.0,
+      375.2
+    ],
+    [
+      -116.0,
+      377.2
+    ],
+    [
+      -159.6,
+      379.0
+    ],
+    [
+      -163.6,
+      413.0
+    ],
+    [
+      -153.5,
+      418.4
+    ],
+    [
+      -156.6,
+      456.5
+    ],
+    [
+      -153.4,
+      469.5
+    ],
+    [
+      -110.5,
+      481.0
+    ],
+    [
+      -60.5,
+      495.5
+    ],
+    [
+      -31.3,
+      510.5
+    ],
+    [
+      8.6,
+      521.8
+    ],
+    [
+      25.6,
+      510.2
+    ],
+    [
+      29.9,
+      491.4
+    ],
+    [
+      38.6,
+      460.3
+    ],
+    [
+      39.6,
+      451.3
+    ],
+    [
+      18.5,
+      445.4
+    ],
+    [
+      22.0,
+      434.5
+    ],
+    [
+      23.0,
+      366.0
+    ],
+    [
+      23.0,
+      300.0
+    ],
+    [
+      46.0,
+      240.0
+    ],
+    [
+      46.0,
+      183.5
+    ]
+  ]
+}

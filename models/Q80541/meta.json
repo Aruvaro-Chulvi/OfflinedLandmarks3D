@@ -1,0 +1,117 @@
+{
+  "id": "Q80541",
+  "name": "Sultan Ahmed Mosque (Blue Mosque)",
+  "heading": 313.8,
+  "position": {
+    "lat": 41.0052453,
+    "lon": 28.9768786,
+    "source": "https://www.openstreetmap.org/relation/18055570 (centre of the central dome, from the parts 400562088 and 399370328, the four turrets 473420154/473433860–62 and the semi-domes; 26.3 m south-east of the centroid of the outline; heading = the long axis of the outline, 133.8°/313.8°, the courtyard front facing the Hippodrome)"
+  },
+  "ground": "keep",
+  "ground_at": [
+    0,
+    90
+  ],
+  "ground_low": -3.5,
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Sedefkâr Mehmed Ağa",
+        "died": 1617,
+        "wikidata": "Q2533343"
+      }
+    ],
+    "built": 1616,
+    "note": "Built 1609–1616 for Sultan Ahmed I by Sedefkâr Mehmed Ağa, pupil of Mimar Sinan; the architect died in 1617. Restorations (after the fire of 1912, the minaret repairs of 2015 and the works of 2018–2023) kept the 17th-century form."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 18055570 — outline of the mosque and its courtyard (inner way 1316198873) and its 86 building:parts (domes, semi-domes, turrets, portico domes, portals, minarets and their balcony rings 473823705–19) with heights (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/18055570"
+    },
+    {
+      "title": "OpenStreetMap — the precinct: walls 1395779279 and 407941424, the park 333534274, the şadırvan 400319967, the Hünkâr Kasrı 530509287, the corner building 1395779278, gate nodes 4099642150 and the tree nodes (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/530509287"
+    },
+    {
+      "title": "Blue Mosque, Istanbul — Wikipedia (en): prayer hall 64 × 72 m, central dome Ø 23.5 m and 43 m high, four semi-domes each with three exedrae, four corner domes, 28 windows in the dome and 14 in each semi-dome, six minarets, courtyard with 26 columns and 30 domes, three courtyard entrances, imperial pavilion",
+      "url": "https://en.wikipedia.org/wiki/Blue_Mosque,_Istanbul"
+    },
+    {
+      "title": "Wikimedia Commons — «Blue Mosque Courtyard Dusk Wikimedia Commons.jpg» (the courtyard, the hall front and the cascade of domes, the minaret balconies)",
+      "url": "https://commons.wikimedia.org/wiki/File:Blue_Mosque_Courtyard_Dusk_Wikimedia_Commons.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Blue mosque - Istanbul - 06.jpg» (a side portal of the courtyard, walls, windows and balustrade)",
+      "url": "https://commons.wikimedia.org/wiki/File:Blue_mosque_-_Istanbul_-_06.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Blue Mosque Istanbul (2831847285).jpg» (the side entrance of the prayer hall and its arcaded gallery, the garden)",
+      "url": "https://commons.wikimedia.org/wiki/File:Blue_Mosque_Istanbul_(2831847285).jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Blue mosque fom At Meydan in 2016 1430.jpg» (the outer precinct wall with its grilled windows and a gate building)",
+      "url": "https://commons.wikimedia.org/wiki/File:Blue_mosque_fom_At_Meydan_in_2016_1430.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Istanbul.Sultan Ahmed mosque001.jpg» (the mosque and its minarets from the Hippodrome)",
+      "url": "https://commons.wikimedia.org/wiki/File:Istanbul.Sultan_Ahmed_mosque001.jpg"
+    },
+    {
+      "title": "Wikidata Q80541 — architect and dates",
+      "url": "https://www.wikidata.org/wiki/Q80541"
+    },
+    {
+      "title": "Terrain Tiles (SRTM, via tools/terrain.py, terrain.json): the precinct falls about 5 m from the Hippodrome wall to the south-east",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q80541_sultan_ahmed_mosque.py, tools/meshkit.py) with AI assistance. Plan from the OpenStreetMap outline (65.4 × 114.1 m: prayer hall 65 × 59 m, courtyard 65 × 55 m with its porticos, open court 46.6 × 38.1 m) and its building:parts; Wikipedia gives the hall as 64 × 72 m — the OSM plan is followed. Heading 313.8° from the long axis of the outline; origin at the centre of the central dome. Modelled: the hall in grey stone with three rows of windows, cornice and balustrade, the shallow mihrab projection, the two-storey arcaded galleries and tall side portals on the north-east and south-west; the central dome (crown 43 m, gilded finial to ≈ 47 m) with 28 ribs on a drum of 28 windows and buttresses over a square base; the four semi-domes on rings of 14 windows, each with three exedrae; four corner domes on window drums; the four octagonal elephant-foot turrets over the piers and four small roof turrets; four hall minarets with three balconies (30.5, 37, 43.5 m, from the OSM balcony rings; cone tip 61.4 m, finial ≈ 64 m) and two courtyard minarets with two balconies (cone tip 52.4 m, ≈ 54.5 m with the finial, OSM height 54 m); the courtyard walls with windows and balustrade, the arcade of 24 columns and pointed arches round the court, 30 portico domes, the portal of the hall, the north-west portal with its dome on a drum and the two side portals; the hexagonal şadırvan (placed in the centre of the court, where the photos show it; OSM maps it 9 m off); the Hünkâr Kasrı (L-shaped, simplified, with its bridge to the hall); the precinct ground (lawns, walks, the platform round the mosque) following the terrain, the stone wall with grilled windows on the Hippodrome, north-east and south-west sides, three gates and the corner building, 52 trees (the OSM trees inside the precinct and others on the lawns). Estimated from photos (±10–20 %): hall cornice 18 m, the levels of the semi-domes (rings 18.5–24.6 m, crowns ≈ 31 m), exedrae (≈ 24 m), corner domes (≈ 25 m), turrets (≈ 31.5 m), drum (27.3–33.7 m), the galleries (11 m), courtyard walls (11.2 m + balustrade), arcade and portico domes (≈ 13.5 m), portals (15.6–17.6 m), the pavilion (10.4 m + roof), the precinct wall (4.6 m), the gates and the trees. The OSM heights of the domes and turrets (central dome 52–62 m) are higher than the 43 m of Wikipedia and were not used. The south-east side of the precinct (towards the Arasta bazaar) is left open; the tomb, madrasa and other buildings of the külliye, the Arasta bazaar, the interiors and the Iznik tiles are not modelled. ground: keep — the precinct falls ≈ 5 m from the Hippodrome wall (+2 m) to the qibla side (−2.3 m) and the south-east corner (−3.4 m) (SRTM, smoothed over 8 m); y = 0 is the ground in front of the north-west portal (ground_at [0, 90]), the level of the courtyard and the hall floor; the walls of the mosque go down to −6 m.",
+  "triangles": 74204,
+  "footprint": [
+    [
+      58.5,
+      -44.0
+    ],
+    [
+      70.0,
+      95.0
+    ],
+    [
+      70.8,
+      103.5
+    ],
+    [
+      -5.0,
+      112.2
+    ],
+    [
+      -96.0,
+      122.2
+    ],
+    [
+      -97.0,
+      114.0
+    ],
+    [
+      -98.3,
+      41.0
+    ],
+    [
+      -101.0,
+      -1.0
+    ],
+    [
+      -63.0,
+      -44.0
+    ]
+  ]
+}

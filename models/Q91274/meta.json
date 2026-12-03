@@ -1,0 +1,57 @@
+{
+  "id": "Q91274",
+  "name": "Galata Tower",
+  "heading": 180.0,
+  "position": {
+    "lat": 41.0256342,
+    "lon": 28.9742134,
+    "source": "https://www.openstreetmap.org/way/23236783 (centroid of the outline of the tower)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [],
+    "built": 1349,
+    "note": "Genoese tower (Christea Turris) of 1348–1349, builder unknown; Ottoman repairs after 1453 and 1509, the top rebuilt after the fires of 1794 and 1831. The lead cone, lost in 1875, was rebuilt in the 1965–1967 restoration (Köksal Anadol) in its 1832 shape, a reconstruction of the historic form; museum of the Directorate General of Foundations since 2020."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 23236783 — outline of the tower (17.2 m across), height 62.59 m, position (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/23236783"
+    },
+    {
+      "title": "OpenStreetMap — the footways round the platform (ways 304103129, 304103139), the park (way 1067285409), the Galata city wall (way 708327981) and the outlines of the houses around the square (ways 569933319, 165516439, 546577738, 546577737, 569936660, 717055331, 546577739) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/708327981"
+    },
+    {
+      "title": "Galata Tower — Wikipedia (en): levels of the floors, brick bands at 13.20 and 17.17 m, 16.45 m outer diameter, the arcaded pavilion with 14 bays, the 1.20 m terrace with 14 posts and stone balls, the four dormers, 62.59 m to the cone tip and 66.90 m with the finial, the south entrance with marble stairs",
+      "url": "https://en.wikipedia.org/wiki/Galata_Tower"
+    },
+    {
+      "title": "Wikimedia Commons — «Galata Tower, Istanbul.jpg» (telephoto from across the Golden Horn; heights of the top measured on it, ±4 %)",
+      "url": "https://commons.wikimedia.org/wiki/File:Galata_Tower,_Istanbul.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Galata Kulesi - 01.jpg», «Galata Tower January 2015.JPG» (east side, park and retaining walls), «Galata tower 01 23.jpg» (from the south), «Galata Tower, February 2026.jpg»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Exterior_of_Galata_Tower"
+    },
+    {
+      "title": "Terrain: Terrain Tiles (SRTM, GMTED2010, EU-DEM) via tools/terrain.py — the fall of the ground east and south of the tower",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    }
+  ],
+  "triangles": 48575,
+  "notes": "Built by code (model_sources/Q91274_galata_tower.py, tools/meshkit.py) with AI assistance. The shaft of rough Genoese masonry (mixed yellow, brown, grey and bluish stone below the first brick band, finer grey limestone above), its two Ottoman brick bands, slits, the pointed windows and round cannon ports of the fifth and sixth floors, the raised marble entrance on the south with its 1832 inscription and stairs; the corbelled cornice, the arcaded pavilion with 14 piers, arches with brick soffits and windows, the balcony with its posts, stone balls and iron railing, the eighth-floor drum with 14 arched windows, the lead cone with standing seams and four dormers, the gilded finial. Heights: the cone tip at 62.59 m (OSM height, Wikipedia «to the tip of its roof») and the top of the gilded finial at 66.90 m (Wikipedia, OSM note:height), so the finial is 4.3 m (Anadol and its maker give 6.75–7.41 m, which would not fit that total: uncertain). Interior floor levels from Wikipedia guided the window rows; the outer cornice levels come from the photo (±1 m). The site is simplified: the paved platform round the tower with railings on its high sides, the small park below it to the east with its retaining walls, a few trees and the stub of the Genoese wall (ruinous top approximated), and the immediate ring of houses from their OSM outlines with storeys estimated from photos (±1 storey) and simple tiled roofs; the streets and the rest of Beyoğlu are left to the map. Levels of the site from the photos and the SRTM slope (±2 m).",
+  "ground": "keep",
+  "ground_at": [
+    0,
+    11
+  ],
+  "ground_low": -5
+}

@@ -1,0 +1,287 @@
+{
+  "id": "Q274141",
+  "name": "Dolmabahçe Palace (Dolmabahçe Sarayı)",
+  "heading": 158.5,
+  "position": {
+    "lat": 41.0391138,
+    "lon": 29.0005472,
+    "source": "https://www.openstreetmap.org/way/263949162 (centroid of the Ceremonial Hall, Muayede Salonu, the middle of the palace; heading = the sea façade, from the long sides of the Ceremonial Hall at 68.3° and the Selamlık at 68.9°)"
+  },
+  "ground": "keep",
+  "ground_at": [
+    0,
+    42
+  ],
+  "ground_low": -2.3,
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Garabet Amira Balyan",
+        "died": 1866,
+        "wikidata": "Q3072081"
+      },
+      {
+        "name": "Nigoğayos Balyan",
+        "died": 1858,
+        "wikidata": "Q6007289"
+      },
+      {
+        "name": "Sarkis Balyan",
+        "died": 1899,
+        "wikidata": "Q6070070"
+      }
+    ],
+    "built": 1856,
+    "note": "Palace built 1843–1856 for Sultan Abdülmecid I by Garabet and Nigoğayos Balyan (with Evanis Kalfa); the Dolmabahçe Clock Tower by Sarkis Balyan, 1890–1895. Every author died long ago."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 24826707 — the palace grounds (outline, footprint) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/24826707"
+    },
+    {
+      "title": "OpenStreetMap — the Ceremonial Hall 263949162, the Selamlık 175516451, the Harem 263949137, the Painting Museum (Veliahd Dairesi) 175523076 (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/263949162"
+    },
+    {
+      "title": "OpenStreetMap — Treasury Gate 1423624915, Imperial Gate 1271934199, Hazine-i Hassa 263956600, Mefruşat 586013144, the towers 1154594922/25, Uzun Yol 1423624918, Camlı Köşk 1423624917, Kuşluk 1423624920, Koltuk Kapısı 1423624921, İç Hazine 914394417, the walls (586013143, 1043098715/16/18, 586013145, 1154595465, 1423624919, 1154594927), the sea gate node 13084855510, the swan pool 263951520, pools, fountains, lawns and the coastline 4512609 (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/1423624915"
+    },
+    {
+      "title": "OpenStreetMap way 263949143 — Dolmabahçe Clock Tower, height 27 m (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/263949143"
+    },
+    {
+      "title": "Dolmabahçe Palace — Wikipedia (en): layout (Mabeyn, Ceremonial Hall with its 36 m dome, Harem), the two-wing sea front with a big avant-corps and two side avant-corps",
+      "url": "https://en.wikipedia.org/wiki/Dolmabah%C3%A7e_Palace"
+    },
+    {
+      "title": "Dolmabahçe Sarayı — Wikipedia (tr): 600 m marble quay, 284 m from the Mabeyn to the Veliahd Dairesi, three storeys, the Ceremonial Hall higher than the rest",
+      "url": "https://tr.wikipedia.org/wiki/Dolmabah%C3%A7e_Saray%C4%B1"
+    },
+    {
+      "title": "Wikimedia Commons — «Dolmabahçe Palace from the sea.JPG», «Dolmabahce-Palace-Istanbul.jpg», «Dolmabahçe Palace and Sultans gate april 19 2014.jpg» (the Ceremonial Hall block, heights measured on them)",
+      "url": "https://commons.wikimedia.org/wiki/File:Dolmabah%C3%A7e_Palace_from_the_sea.JPG"
+    },
+    {
+      "title": "Wikimedia Commons — «View of Dolmabahçe Palace from the Bosphorus.jpg», «Dolmabahçe Palace from the Bosphorus.jpg», «Istanbul Bosphorus Dolmabahce Palace IMG 7568 1800.jpg» (the whole sea front: proportions, roofs, glass dome, sea gates)",
+      "url": "https://commons.wikimedia.org/wiki/File:View_of_Dolmabah%C3%A7e_Palace_from_the_Bosphorus.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Treasury Gate of Dolmabahçe Palace.jpg» and «Dolmabahçe Clock Tower, Istanbul.jpg»",
+      "url": "https://commons.wikimedia.org/wiki/File:Treasury_Gate_of_Dolmabah%C3%A7e_Palace.jpg"
+    },
+    {
+      "title": "Terrain: AWS Terrain Tiles (SRTM and others, tools/terrain.py); EU-DEM v1.1 25 m (Copernicus) via OpenTopoData for a check of the levels",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    },
+    {
+      "title": "Wikidata Q274141 and Q1818013 — dates and architects",
+      "url": "https://www.wikidata.org/wiki/Q274141"
+    }
+  ],
+  "triangles": 105267,
+  "notes": "Built by code (model_sources/Q274141_dolmabahce_palace.py, tools/meshkit.py) with AI assistance. Plan from OpenStreetMap (the palace ranges, gates, walls, pools, lawns, coastline); origin at the centroid of the Ceremonial Hall. Modelled: the 284 m palace along the Bosphorus — Mabeyn (Selamlık), Ceremonial Hall and Harem — in white marble with plinth, pilasters, arched ground-floor windows, cornice and balustrade with urns at 17.4 m, low lead hips behind; the two side avant-corps with pediments and columns, the end pavilions, the glass dome of the Mabeyn; the tall seven-bay block of the Ceremonial Hall (paired giant columns on two storeys, balustrade with urns at 31.5 m) with the broad lead roof over its 36 m dome (to about 40 m) and the half-round sea steps; the Harem wing going inland; the Veliahd Dairesi (Painting Museum) with its portico; the inner buildings (Uzun Yol, Camlı Köşk, Kuşluk, Koltuk Kapısı, İç Hazine); the marble quay down to −7 m (the water about 2.3 m below the garden), the white iron railing on marble piers and five sea gates; the gardens (OSM lawns, the swan pool with its fountain, the star pools, the Harem pools) with about 100 trees placed after the photos (OSM maps none inside); the Treasury Gate, the Imperial Gate, the land walls, the Hazine-i Hassa and Mefruşat buildings with the two small towers, the Clock Tower (27 m, four tiers, clock faces). Heights: the wings and the hall block measured on photos from the Bosphorus scaled by the OSM widths (±10 %); the gates, the inner buildings and the clock tower tiers estimated (±20 %). Ground: keep, y = 0 is the garden by the quay; the grounds are modelled flat. The surface models (SRTM, EU-DEM) rise to 15–22 m at the back of the grounds, which is the big plane trees of the gardens and the wooded slope beyond Dolmabahçe Caddesi rather than the ground: the game cuts that down to the modelled grounds. Left out: the Dolmabahçe Mosque (a separate landmark), the Musahiban building and the university buildings beyond the grounds, interiors and carved detail. Uncertain: the real levels at the back of the grounds (they may rise a few metres), the heights of the minor buildings, the shape of the Harem roofs.",
+  "footprint": [
+    [
+      -404.6,
+      73.7
+    ],
+    [
+      -416.0,
+      11.9
+    ],
+    [
+      -417.1,
+      2.9
+    ],
+    [
+      -418.5,
+      -3.8
+    ],
+    [
+      -378.9,
+      -53.3
+    ],
+    [
+      -360.6,
+      -62.8
+    ],
+    [
+      -280.4,
+      -73.6
+    ],
+    [
+      -281.0,
+      -51.5
+    ],
+    [
+      -321.0,
+      -52.6
+    ],
+    [
+      -321.7,
+      -24.3
+    ],
+    [
+      -314.0,
+      -24.1
+    ],
+    [
+      -301.2,
+      -23.7
+    ],
+    [
+      -300.7,
+      -44.7
+    ],
+    [
+      -277.0,
+      -44.0
+    ],
+    [
+      -276.7,
+      -56.0
+    ],
+    [
+      -264.3,
+      -55.6
+    ],
+    [
+      -263.8,
+      -73.1
+    ],
+    [
+      -184.7,
+      -72.7
+    ],
+    [
+      -182.7,
+      -68.2
+    ],
+    [
+      -172.9,
+      -62.5
+    ],
+    [
+      -153.8,
+      -61.8
+    ],
+    [
+      -145.5,
+      -67.8
+    ],
+    [
+      -145.4,
+      -72.4
+    ],
+    [
+      -141.9,
+      -72.3
+    ],
+    [
+      -141.8,
+      -76.1
+    ],
+    [
+      -141.7,
+      -84.2
+    ],
+    [
+      -140.6,
+      -88.5
+    ],
+    [
+      -138.4,
+      -90.2
+    ],
+    [
+      -135.5,
+      -91.1
+    ],
+    [
+      -72.5,
+      -139.4
+    ],
+    [
+      -52.6,
+      -153.7
+    ],
+    [
+      -54.4,
+      -120.9
+    ],
+    [
+      -43.5,
+      -120.2
+    ],
+    [
+      -42.9,
+      -129.0
+    ],
+    [
+      -33.5,
+      -128.6
+    ],
+    [
+      -33.0,
+      -143.1
+    ],
+    [
+      24.3,
+      -139.8
+    ],
+    [
+      31.3,
+      -149.8
+    ],
+    [
+      64.8,
+      -147.5
+    ],
+    [
+      127.5,
+      -144.3
+    ],
+    [
+      182.2,
+      -142.0
+    ],
+    [
+      178.6,
+      -61.8
+    ],
+    [
+      236.1,
+      -59.8
+    ],
+    [
+      237.0,
+      -24.2
+    ],
+    [
+      237.3,
+      -10.1
+    ],
+    [
+      234.6,
+      59.2
+    ],
+    [
+      -362.3,
+      49.0
+    ],
+    [
+      -398.6,
+      79.8
+    ]
+  ]
+}

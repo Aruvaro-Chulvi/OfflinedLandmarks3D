@@ -1,0 +1,154 @@
+{
+  "id": "Q178643",
+  "name": "Süleymaniye Mosque",
+  "heading": 317.7,
+  "position": {
+    "lat": 41.0160594,
+    "lon": 28.9640426,
+    "source": "https://www.openstreetmap.org/relation/1564032 (centre of the prayer hall and of its dome, 27.2 m south-east of the centroid of the outline; heading = the long axis of the outline, 137.7°/317.7°, the courtyard front facing north-west)"
+  },
+  "ground": "keep",
+  "ground_at": [
+    0,
+    95
+  ],
+  "ground_low": -16,
+  "terrain_cut": false,
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Mimar Sinan",
+        "died": 1588,
+        "wikidata": "Q5600"
+      }
+    ],
+    "built": 1557,
+    "note": "Built 1550–1557 by Mimar Sinan for Sultan Süleyman I; the tombs of Süleyman (1566) and Hürrem (1558) and the külliye are also Sinan's. Later repairs (after the fire of 1660, the earthquake of 1766, the 19th-century restorations) kept the 16th-century form."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 1564032 — outline of the mosque and its courtyard (inner way 524005340), the dome part 121471149 (height 53 m), the minarets 642004946/48/50/198 and their bases 642004947/49/51/197 (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/1564032"
+    },
+    {
+      "title": "OpenStreetMap — the cemetery 111002511, the tombs 110324638 (Süleyman) and 110324617 (Hürrem), the buildings 110324623 and 110324650, the garden 111002457, the walls 111002424 and 111002443, the retaining wall 1335334424, the fountain node 4506862292 (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/111002511"
+    },
+    {
+      "title": "OpenStreetMap — the külliye: the religious area 1322957320, relations 1558805 (tabhane), 1558808 (imaret), 1558807 (darüşşifa), 7567583, 7567586, 7567587 (madrasas), ways 526149362, 110430944 (hamam), 524005341/42, 110321115, 524043988, 110324629, 1335331315, 1335334425, 110017014 (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/1558808"
+    },
+    {
+      "title": "Süleymaniye Mosque — Wikipedia (en): prayer hall 58.5 × 57.5 m, dome 53 m high and Ø 26.5 m, semi-domes on the qibla axis, aisle domes of alternating sizes, tympana with windows, buttresses with galleries, four minarets with ten balconies (63.8 m without the caps, 76 m with them), courtyard and rectangular fountain, the külliye",
+      "url": "https://en.wikipedia.org/wiki/S%C3%BCleymaniye_Mosque"
+    },
+    {
+      "title": "Wikimedia Commons — «Süleymaniye Mosque viewed from Galata Tower, Istanbul, 2024.jpg» (the north-east side, the levels of the cascade of domes, the minarets, the tombs and the madrasas)",
+      "url": "https://commons.wikimedia.org/wiki/File:S%C3%BCleymaniye_Mosque_viewed_from_Galata_Tower,_Istanbul,_2024.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Suleymaniye Mosque 3598.jpg» (the side façade: buttress towers, the two-storey gallery with its eaves, the corner entrance under three small domes)",
+      "url": "https://commons.wikimedia.org/wiki/File:Suleymaniye_Mosque_3598.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Süleymaniye - Seitenansicht.jpg» (the minarets and their balconies, the buttress towers)",
+      "url": "https://commons.wikimedia.org/wiki/File:S%C3%BCleymaniye_-_Seitenansicht.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Courtyard of the Süleymaniye Mosque in Istanbul, Turkey 001.jpg» (the hall-side portico, its domes and the fountain)",
+      "url": "https://commons.wikimedia.org/wiki/File:Courtyard_of_the_S%C3%BCleymaniye_Mosque_in_Istanbul,_Turkey_001.jpg"
+    },
+    {
+      "title": "Wikidata Q178643 — architect and dates",
+      "url": "https://www.wikidata.org/wiki/Q178643"
+    },
+    {
+      "title": "Terrain Tiles (SRTM, via tools/terrain.py, terrain.json): the terrace ≈ 57.5–59 m, the slope to the Golden Horn on the north-east",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q178643_suleymaniye_mosque.py, tools/meshkit.py) with AI assistance. Plan from the OpenStreetMap outline (64.8 × 114.4 m: prayer hall 59 × 60 m with its galleries, courtyard 65 × 54 m, open court 44 × 30 m, symmetrised) and the ways round it; heading 317.7° from the long axis of the outline; origin at the centre of the hall and of the dome (the OSM dome part is 1.9 m off to the south-west, taken as a mapping error). Modelled: the hall with three rows of windows on the qibla wall and its outer buttresses, the cornice at 21 m with balustrade; on the side façades the buttress towers (27 m + small domes), the two-storey galleries with deep eaves and the corner entrance porches under three small domes; the square base of the dome with the tympanum arches of windows, the drum with 32 windows and buttresses (34–42.5 m), the central dome with 32 ribs, crown 53 m (Wikipedia, OSM), gilded finial to ≈ 57 m; the two semi-domes on the qibla axis (rings 21.5–26.6 m, crowns ≈ 34 m); the four buttress turrets at the corners of the dome (to ≈ 39.5 m); five aisle domes of alternating sizes on each side; four corner turrets; the four minarets at the corners of the courtyard (OSM positions): the two at the hall with three balconies (41, 48.5, 56 m), shaft 63.8 m, cone to 73.6 m and finial to ≈ 76 m (Wikipedia), the two at the entrance with two balconies (38, 45.5 m), cone to 58.5 m and finial to ≈ 60.5 m (estimated); the courtyard walls with two rows of windows, the arcade of red-and-white pointed arches round the court (the hall side higher), 28 portico domes, the hall portal with its larger dome, the projecting north-west gate, the side gates and the rectangular fountain; the cemetery with the octagonal tomb of Süleyman (colonnade, drum and dome, ≈ 21 m) and of Hürrem (≈ 17 m), two small domed buildings, about 110 gravestones and cypresses; the terrace: lawns and paved walks following the terrain, the low walls with grilled windows and three gates (the gate positions on the north-east and south-west are assumed), the retaining wall over the Golden Horn slope with the shops on its edge; 46 trees placed by hand (OSM maps none inside the precinct). The külliye is simplified to stone blocks on the OSM outlines under rows of small lead domes (one row over the cells along the outer walls, portico domes round the courts, larger domes over classrooms, kitchen, hospital and the hot room of the bath): the first and second madrasas (south-west) with their annexes, the third and fourth madrasas on the north-east slope (split into three steps), the tabhane, the imaret and the darüşşifa (north-west), the Darülhadis and the hamam (south-east), a small outbuilding and the round kiosk 110017014. Their heights (6–8.5 m walls above the mean ground of each block) and the dome sizes are estimated from the photos (±20 %); each block has flat roof parts between the dome rows that are domed in reality. Estimated from the photos (±10–20 %): the hall cornice 21 m, the gallery eaves 11 m, the drum and semi-dome levels, the turrets, the courtyard walls (11 m; hall-side portico 13.4 m), the gate (17 m), the tombs, the precinct walls (3.6 m), the retaining wall (from the terrace down to the street, ≈ 5–9 m). Not modelled: the interiors, Mimar Sinan's tomb, the Tiryaki Çarşısı shops, the medical school, the streets and the other buildings of the neighbourhood. ground: keep — the terrace is ≈ 57.5–59 m (SRTM; OSM ele 58), falling to ≈ 50 m beyond the retaining wall and ≈ 42–47 m under the north-east madrasas; y = 0 is the ground in front of the courtyard gate (ground_at [0, 95]), the level of the courtyard and the hall floor; the walls of the mosque go down to −6 m, those of the külliye to 3 m below the lowest ground of each block. terrain_cut is false: the SRTM tiles here show no hump for the mosque or the külliye, and cutting the large footprint (the whole külliye) out of the hill lowered the terrace by ≈ 7 m.",
+  "triangles": 99484,
+  "footprint": [
+    [
+      -75.3,
+      128.0
+    ],
+    [
+      -75.1,
+      81.7
+    ],
+    [
+      -75.4,
+      52.4
+    ],
+    [
+      -75.2,
+      17.0
+    ],
+    [
+      -78.2,
+      16.9
+    ],
+    [
+      -125.0,
+      16.1
+    ],
+    [
+      -124.9,
+      -74.9
+    ],
+    [
+      -119.9,
+      -99.2
+    ],
+    [
+      -92.5,
+      -128.7
+    ],
+    [
+      -78.8,
+      -113.1
+    ],
+    [
+      -7.2,
+      -173.4
+    ],
+    [
+      109.7,
+      -43.1
+    ],
+    [
+      146.0,
+      -43.8
+    ],
+    [
+      146.0,
+      -39.5
+    ],
+    [
+      147.5,
+      120.2
+    ],
+    [
+      151.8,
+      182.3
+    ],
+    [
+      -3.7,
+      184.3
+    ],
+    [
+      -42.8,
+      184.8
+    ]
+  ]
+}
