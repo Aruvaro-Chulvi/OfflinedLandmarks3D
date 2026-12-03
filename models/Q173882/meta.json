@@ -1,0 +1,159 @@
+{
+  "id": "Q173882",
+  "name": "St Paul's Cathedral",
+  "heading": 264.0,
+  "position": {
+    "lat": 51.5137868,
+    "lon": -0.0983105,
+    "source": "https://www.openstreetmap.org/way/369161987 (centre of the dome: the circle of the 32 mapped peristyle columns; the long walls of the parts run at 84.0°/264.0°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Christopher Wren",
+        "died": 1723,
+        "wikidata": "Q170373"
+      }
+    ],
+    "built": 1710,
+    "note": "Built 1675–1710 to Wren's design after the Great Fire of 1666 (west towers 1707–1708, dome finished 1710). Queen Anne's statue in front is the 1886 copy by Richard Belt of Francis Bird's group of 1712; St Paul's Cross (1910, Reginald Blomfield and Bertram Mackennal) is drawn only as a simple column with its gilded figure."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 369161987 — outline of the cathedral and its building:parts with heights: relation 9235275 (walls, 31 m), the aisle roofs at 22 m, nave and transept roofs 31–35 m, the dome parts (drum 31–41 m, the 32 peristyle columns 41–52 m, Stone Gallery 52–56 m, attic to 66 m, dome to 85 m, Golden Gallery, lantern, ball and cross to 111 m), the west towers (to 68 m), the portico columns and pediment, the transept porches (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/369161987"
+    },
+    {
+      "title": "OpenStreetMap — the churchyard (way 1367424158), its lawns (ways 1216264601–05, 1216260993, 172652485, 1216009119/20), flower beds, the railing (way 1373331437), the west steps (ways 126465541, 227235615), Queen Anne's statue (way 629776387), St Paul's Cross (node 1163955070) and the mapped trees (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/1367424158"
+    },
+    {
+      "title": "St Paul's Cathedral — Wikipedia (en): the cross at 365 ft (111 m), the parapet of the walls about 110 ft, the two-storey screen walls, the dome, the west front",
+      "url": "https://en.wikipedia.org/wiki/St_Paul%27s_Cathedral"
+    },
+    {
+      "title": "Wikimedia Commons — «St Pauls Cathedral from West - Feb 2007.jpg» (the heights of the orders, portico and towers measured on it, scaled by the 54.8 m of the west front)",
+      "url": "https://commons.wikimedia.org/wiki/File:St_Pauls_Cathedral_from_West_-_Feb_2007.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «St Pauls aerial.jpg» and «Aerial view of St Paul's Cathedral.jpg» (roofs, screen walls, drum and dome from the air)",
+      "url": "https://commons.wikimedia.org/wiki/File:St_Pauls_aerial.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «North transept of St. Paul's Cathedral - geograph.org.uk - 2474780.jpg» (a transept front with its half-round porch, the peristyle, attic, dome and lantern)",
+      "url": "https://commons.wikimedia.org/wiki/File:North_transept_of_St._Paul%27s_Cathedral_-_geograph.org.uk_-_2474780.jpg"
+    },
+    {
+      "title": "Terrain: Terrain Tiles (registry.opendata.aws/terrain-tiles), SRTM / EU-DEM (tools/terrain.py)",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    }
+  ],
+  "triangles": 95992,
+  "notes": "Built by code (model_sources/Q173882_st_pauls_cathedral.py, tools/meshkit.py) with AI assistance. The plan follows OpenStreetMap, drawn symmetric about the axis. Two storeys of paired pilasters (lower Corinthian, upper Composite as flat strips) with round-headed windows below and pedimented windows above, cornices and the balustrade; the upper storey of the aisles is Wren's screen wall, with the aisle roofs and simple flying buttresses behind it. Low lead roofs over the nave, choir (with the apse) and transepts. The west front: the two-storey portico of six and four pairs of columns, the pediment with a simplified relief and the statues of St Paul, St Peter and St James, the 14 steps, and the two Baroque towers (clock on the south tower, round window on the north one) with their belfries, lead cupolas and gilded pineapples. The transept fronts with their half-round porches of six columns, half-domes and pediments with three statues. The dome: plain lower drum, peristyle of 32 columns with 8 filled bays and windows behind, Stone Gallery, attic, lead dome with 32 ribs, Golden Gallery, lantern, gilded ball and cross at 111 m. The churchyard: paving, the mapped lawns and flower beds, the north railing, St Paul's Cross, Queen Anne's statue with its railing, and the mapped trees (London planes and other broadleaved trees, one conifer; their heights are not mapped: 12–20 m, uncertain). Simplified or left out: carvings, the statues on the transepts and towers (stylised), the exact shapes of the tower belfries and of the lantern, the interior; the separate buildings of the churchyard (Chapter House, the school) and the streets. y = 0 is the churchyard at the foot of the west steps; the portico floor is 2.5 m above it.",
+  "footprint": [
+    [
+      -40.0,
+      121.0
+    ],
+    [
+      -20.0,
+      124.0
+    ],
+    [
+      10.0,
+      124.0
+    ],
+    [
+      27.0,
+      121.0
+    ],
+    [
+      31.4,
+      82.0
+    ],
+    [
+      36.0,
+      64.0
+    ],
+    [
+      44.0,
+      30.0
+    ],
+    [
+      44.0,
+      -18.0
+    ],
+    [
+      42.3,
+      -26.4
+    ],
+    [
+      39.3,
+      -60.7
+    ],
+    [
+      41.0,
+      -87.7
+    ],
+    [
+      19.6,
+      -86.2
+    ],
+    [
+      -25.5,
+      -84.9
+    ],
+    [
+      -23.6,
+      -103.0
+    ],
+    [
+      -30.3,
+      -97.5
+    ],
+    [
+      -37.9,
+      -95.2
+    ],
+    [
+      -54.2,
+      -93.7
+    ],
+    [
+      -56.9,
+      -88.6
+    ],
+    [
+      -59.6,
+      -88.5
+    ],
+    [
+      -61.2,
+      -51.2
+    ],
+    [
+      -62.0,
+      14.9
+    ],
+    [
+      -45.0,
+      15.3
+    ],
+    [
+      -44.0,
+      60.0
+    ],
+    [
+      -43.0,
+      100.0
+    ]
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "Q42646",
+  "name": "Windsor Castle",
+  "heading": 186.2,
+  "position": {
+    "lat": 51.4839268,
+    "lon": -0.6043894,
+    "source": "https://www.openstreetmap.org/way/92729166 (centroid of the Round Tower's outline, the middle of the castle; the heading from the long axis of the State Apartments, way 131179513, at 96.2°, so the south front of the Upper Ward and the George IV Gate face 186.2°, down the Long Walk)"
+  },
+  "ground": "keep",
+  "ground_at": [
+    99,
+    2
+  ],
+  "ground_low": -30,
+  "terrain_radius": 700,
+  "terrain_cut": false,
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Hugh May",
+        "died": 1684,
+        "wikidata": "Q1634427"
+      },
+      {
+        "name": "Jeffry Wyatville",
+        "died": 1840,
+        "wikidata": "Q3176743"
+      }
+    ],
+    "built": 1070,
+    "note": "Motte and bailey of William the Conqueror (c. 1070); stone walls and towers of Henry II and Henry III, the Upper Ward of Edward III (1350s–1370s), St George's Chapel 1475–1528, the Upper Ward remodelled by Hugh May for Charles II (1670s) and by Jeffry Wyatville for George IV and William IV (1824–1840: the Gothic skyline, the Round Tower raised, the George IV Gate); the Albert Memorial Chapel and the Curfew Tower's roof in the 1860s. All long in the public domain."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap — the castle (way 23580556), the Round Tower (way 92729166) and its building:parts (the shell keep 21 m, the flag tower 30 m and the stair turret 24 m above the motte), the State Apartments (way 131179513), the towers of the Upper Ward (George IV, State Entrance, King John's, Brunswick, Prince of Wales, Chester, Clarence, Queen's, Lancaster, York, Edward III) and the George IV Gate (way 1574807680) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/23580556"
+    },
+    {
+      "title": "OpenStreetMap — St George's Chapel (way 1162821758) and its quire (way 1162821702), the Albert Memorial Chapel, the Horseshoe Cloister, the Curfew, Garter, Salisbury, Henry III, Saxon, Store, Winchester, Magazine and Mary Tudor Towers, the Henry VIII Gate with its parts, the Military Knights' lodgings, the canons' houses (relation 15727695), the Moat Garden (way 118050116), the East Terrace Garden (relation 15737259) with its lawns, flowerbeds and fountain, the lawns, walls and hedges of the wards, the mapped trees and the Long Walk (way 221456705) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/1162821758"
+    },
+    {
+      "title": "Windsor Castle — Wikipedia (en): the motte 15 m high, the Round Tower raised 30 ft (9.1 m) by Wyatville, the chalk bluff 30 m above the river, the Long Walk 73 m wide, building history",
+      "url": "https://en.wikipedia.org/wiki/Windsor_Castle"
+    },
+    {
+      "title": "Wikimedia Commons — «Cmglee Windsor Castle aerial view.jpg» and «Aerial view of Windsor Castle.jpg» (the whole plan, roofs, gardens, the Long Walk), «Round Tower, Windsor Castle, England - Nov 2006.jpg» (the keep, its corbelled battlements and flag), «Windsor Castle Upper Ward Quadrangle Corrected - Nov 2006.jpg» (the heights of the Upper Ward ranges and towers), «South side of St. George's Chapel, Windsor - geograph.org.uk - 1990344.jpg» (the chapel's pinnacles and windows), «Windsor Castle from The Long Walk - geograph.org.uk - 7110173.jpg» (±15 %)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Windsor_Castle"
+    },
+    {
+      "title": "Terrain: Terrain Tiles (registry.opendata.aws/terrain-tiles; SRTM, GMTED2010, 3DEP courtesy of the U.S. Geological Survey, EU-DEM produced using Copernicus data) via tools/terrain.py — the ground outside the walls (the fall to the Thames on the north and west, Castle Hill, the Long Walk) and the levels of the wards",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    }
+  ],
+  "triangles": 128519,
+  "notes": "Built by code (model_sources/Q42646_windsor_castle.py, tools/meshkit.py) with AI assistance. Origin at the centre of the Round Tower; y = 0 is the Upper Ward (about 50 m above sea level), ground_at in the Quadrangle. The whole castle on its chalk ridge (580 m from the Curfew Tower to the East Terrace): the Round Tower (OSM parts, 21 m above a 15 m motte, corbelled battlements, the flag tower with the Royal Standard) in the Moat Garden with its retaining walls, hedges and trees; the Upper Ward with the State Apartments and private apartments as one battlemented range 18.6 m high round the Quadrangle (lawn and Charles II's statue), Wyatville's towers 24–31 m (corner turrets on the tallest) and the George IV Gate between the Lancaster and York Towers; the Middle Ward towers and the Norman Gate; the Lower Ward with St George's Chapel (aisles and chantries 12.5 m, nave, quire and transepts 21.5 m with pierced parapets, pinnacles and the great west and east windows), the Albert Memorial Chapel, the Horseshoe Cloister (brick, tiled roof), the Curfew Tower with its conical slate roof, the Garter and Salisbury Towers, the Henry VIII Gate, the Military Knights' lodgings and the canons' houses round their cloisters; the curtain walls along the outline (5.5 m battlements above the Lower and Middle Wards, parapets along the North and East Terraces) and, on the north and west where the ridge falls to the Thames, a steep chalk-and-grass bank down to the ground outside; the East Terrace garden 3 m below the Upper Ward with its lawns, flowerbeds and fountain; the start of the Long Walk (lawn 48 m wide, the forecourt and the drive, 175 m). Trees: those mapped in OSM inside the castle and the strip, stylised. Uncertain or simplified: all heights except the Round Tower's (±15 %), the ward levels (±2 m; Terrain Tiles is a coarse surface model, so terrain_cut is off and the ground outside comes from it), the unmapped inner courts of the Upper Ward (Engine, Brick, Horn and Kitchen Courts) are roofed over, roofs and windows by eye, no interiors; left out: the Long Walk's avenue of trees further south, the town houses on Castle Hill and Thames Street, the Orangery under the East Terrace, cars, statues other than Charles II's."
+}

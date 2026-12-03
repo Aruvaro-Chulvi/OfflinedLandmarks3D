@@ -1,0 +1,62 @@
+{
+  "id": "Q390150",
+  "name": "Salisbury Cathedral",
+  "heading": 270.6,
+  "position": {
+    "lat": 51.064962,
+    "lon": -1.797334,
+    "source": "https://www.openstreetmap.org/way/929166111 (the centre of the spire over the crossing, building:part of way 149498084; heading from the long axis of the outline 90.7° and the nave walls of part 929009819, ±0.2°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Richard Poore",
+        "died": 1237,
+        "wikidata": "Q3934862"
+      },
+      {
+        "name": "Elias of Dereham",
+        "died": 1246,
+        "wikidata": "Q5360653"
+      }
+    ],
+    "built": 1258,
+    "note": "Founded 28 April 1220 by bishop Richard Poore with canon Elias of Dereham and the master mason Nicholas of Ely; nave, transepts and choir finished 1258, cloister from c. 1240, chapter house c. 1263–1284, tower and spire c. 1310–1330 (attributed to Richard of Farleigh). Library over the east walk 1445; restorations by James Wyatt (1790) and George Gilbert Scott (19th c., most of the west front statues). All public domain."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 149498084 — outline of the cathedral, and its building:parts: nave and choir 929009819, aisles 929009816, transepts 929009817/929009818 with their east aisles 929009814/929009809, crossing tower 929009807 (69 m), spire 929166111 (69–123 m), retrochoir and Trinity Chapel 929009810/11/12, north porch 929009813, west screen 929166113 and turrets 929166115/116 (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/149498084"
+    },
+    {
+      "title": "OpenStreetMap — cloister 929009815/929009805 and garth 227235091, library 929009806, chapter house 205140178 and stair turret 930582823, link with glass roof 929166112/929756989, vestry 929009808/930582821; the Close 27490177, grass 227235302, footways 22931619/27490332/27490550, tree rows 503236373/503238336/503238340, single trees and the two cloister trees 4935840323/13302597850 (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/929009815"
+    },
+    {
+      "title": "Salisbury Cathedral — Wikipedia (en): spire 123 m (404 ft), base of the spire 69 m (225 ft), west front about 33 m high and wide, screen front with stair turrets and spirelets, niched buttresses, triple window, 73 statues in five tiers; Chilmark stone, lancet windows, lead roofs; dates",
+      "url": "https://en.wikipedia.org/wiki/Salisbury_Cathedral"
+    },
+    {
+      "title": "Wikimedia Commons — «West front of Salisbury Cathedral.jpg» (façade levels measured on it, scaled by the 34 m OSM width, ±5 %), «Salisbury Cathedral, Wiltshire - the Tower and East End (29980473857).jpg», «Catedral de Salisbury, Salisbury, Inglaterra, 2014-08-12, DD 03.JPG», «Salisbury Cathedral, north side - geograph.org.uk - 6583725.jpg», «Salisbury Cathedral bird's view.jpg», «Salisbury Cathedral from the air - geograph.org.uk - 503638.jpg», «Salisbury Cathedral, cloister, from top of tower.jpg», «Salisbury Cathedral, Chapter House, from top of tower.jpg», «Cedar trees in the Salisbury Cathedral cloisters - geograph.org.uk - 8193625.jpg»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Salisbury_Cathedral"
+    },
+    {
+      "title": "Wikidata Q390150 — architects and dates",
+      "url": "https://www.wikidata.org/wiki/Q390150"
+    },
+    {
+      "title": "Terrain: Terrain Tiles (SRTM, 3DEP, EU-DEM) via tools/terrain.py — the Close is flat (±0.7 m)",
+      "url": "https://registry.opendata.aws/terrain-tiles"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q390150_salisbury_cathedral.py, tools/meshkit.py) with AI assistance. Plan from the OpenStreetMap outline and building:parts (heading 270.6°, origin under the spire). Heights: spire 69–123 m and tower 69 m (OSM, Wikipedia), west screen 26.6 m with the gable to 33.6 m and the turrets 28.5 m with spirelets to 36 m (measured on a frontal photo), aisle walls 12.5 m, clerestory eaves 25.5 m and ridges 35 m (OSM gives 36 m; lowered so that the ridge stays behind the west gable as on the photos), eastern transept ridge 33 m, Trinity Chapel ridge 20 m, cloister walks 6 m with roofs to 8.3 m, chapter house walls 16 m with a low lead pyramid to 19 m (±10 %). Included: the screen front with its niches, statues, triple window, porch and side doors, niched buttresses and corner turrets; the aisles with lean-to lead roofs, paired lancets, buttresses with pinnacles and small flyers; the clerestory with triple lancets; both transepts with their east aisles, gable fronts with tiers of lancets and corner turrets with spirelets; the north porch; the presbytery, retrochoir and Trinity Chapel with their gables; the crossing tower in two stages with lancets, corner turrets and pinnacle clusters; the octagonal spire with lucarnes, ribs, carved bands, ball and cross; the cloister with its four lead-roofed walks and traceried arcades, the library over the east walk, the link to the nave with its glass roof; the octagonal chapter house with great windows, buttresses with pinnacles, vestibule and stair turret; the vestry/muniment room. The Close: lawns from the OSM Close and grass areas (clipped to about 200 × 240 m), three footways, the trees of the mapped tree rows (one every ~11 m, broad-leaved, 15–20 m) and the single mapped trees, and the two Lebanon cedars in the cloister garth (OSM tags them as yews; photos show cedars). Simplified: tracery and sculpture are flat panels and stylised figures; the parapets, corbel tables and the diaper bands of the spire are plain mouldings; interior not modelled. Left out: the houses of the Close, the Close wall and gates, the toilets block and sheds, the gravestones and the Walking Madonna statue.",
+  "triangles": 45173
+}
