@@ -1,0 +1,131 @@
+{
+  "id": "Q459608",
+  "name": "Bent Pyramid",
+  "heading": 0,
+  "position": {
+    "lat": 29.7902352,
+    "lon": 31.2094737,
+    "source": "https://www.openstreetmap.org/relation/11380838 (centre of the base square of the pyramid's building parts, 189.6 × 189.1 m; heading 0 = its north face, with the entrance, faces +Z; the sides are aligned to the cardinal points)"
+  },
+  "ground": "keep",
+  "ground_at": [
+    0,
+    120
+  ],
+  "ground_low": -27,
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [],
+    "built": -2600,
+    "note": "Built for the pharaoh Sneferu (4th Dynasty, c. 2600 BC); its architect is not known. Some 4,600 years old: public domain."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 11380838 and way 39918834 — the Bent Pyramid: base square, the building parts with the bend at 47.04 m and the height (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/11380838"
+    },
+    {
+      "title": "OpenStreetMap way 39918838 — the satellite pyramid (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/39918838"
+    },
+    {
+      "title": "OpenStreetMap ways 73175513 (offering chapel), 73225366 (necropolis = enclosure wall), 73175561 (track on the causeway) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/73225366"
+    },
+    {
+      "title": "OpenStreetMap ways 73175626, 73175640, 835359224, 73175633, 73225433 — the valley temple and the walls of its court (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/73175626"
+    },
+    {
+      "title": "Bent Pyramid — Wikipedia (en): base 188.6 m, 54° up to 47 m and 43° above, 101.1 m high (104.7 m originally), casing largely intact, north entrance 11.80 m up, west entrance 33.32 m up, causeway to the north-east with low side walls, valley temple 26.20 × 47.16 m facing south, satellite pyramid 55 m south (52.80 m, 44°30′, 26 m originally, 18 m today), chapel with two stelae on the east side",
+      "url": "https://en.wikipedia.org/wiki/Bent_Pyramid"
+    },
+    {
+      "title": "Wikimedia Commons — Bent Pyramid.jpg and Snefru's Bent Pyramid in Dahshur.jpg (corner gouges, the bare band at the foot, the weathered upper casing), Bent Pyramid Complex.png (plan of the complex)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Bent_Pyramid"
+    },
+    {
+      "title": "AWS Terrain Tiles (SRTM 30 m) in terrain.json — levels of the court (≈ 57 m a.s.l.), the causeway and the valley temple (≈ 30.5 m)",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    },
+    {
+      "title": "Wikidata Q459608",
+      "url": "https://www.wikidata.org/wiki/Q459608"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q459608_bent_pyramid.py, tools/meshkit.py) with AI assistance. The pyramid is a true square of 188.6 m on the centre of the OSM building parts, 54°27′ up to the bend at 47.04 m and 43°22′ above, cut flat at 101.1 m (the apex is lost). The smooth casing is a shell 1.8 m thick over a stepped core of courses (~1.15 m below the bend, ~0.85 m above — fewer and more regular than the real ones); where it is missing the core shows: a 3–6 m band at the foot, the great gouges at the four corners of the lower part (22–30 m wide at the foot, closing near the bend) and a 2–7 m strip along the upper corner edges, and the top ~15 m. Their exact shapes are drawn from photographs (±20 %); the brown weathering is procedural. The north entrance with its modern wooden stair and the west entrance are only openings. The satellite pyramid is a stepped core with a ruined top at ~18 m; the chapel, the enclosure wall (low rubble banks along the OSM necropolis outline), the causeway (OSM track, ~665 m, 6 m wide with low side walls) and the valley temple (26.2 × 47.16 m, its inner plan schematic, walls 1–3 m) are low ruins whose heights are estimates (±50 %). The court inside the enclosure is levelled at y = 0 (≈ 57 m a.s.l.); the causeway follows SRTM down to the valley temple at y = −26.5. The Red Pyramid (~2 km north) is a separate model.",
+  "triangles": 29944,
+  "footprint": [
+    [
+      158.0,
+      152.0
+    ],
+    [
+      -104.0,
+      153.0
+    ],
+    [
+      -675.0,
+      494.0
+    ],
+    [
+      -676.0,
+      578.0
+    ],
+    [
+      -742.0,
+      574.0
+    ],
+    [
+      -741.0,
+      476.0
+    ],
+    [
+      -681.0,
+      476.0
+    ],
+    [
+      -681.0,
+      483.0
+    ],
+    [
+      -110.0,
+      142.6
+    ],
+    [
+      -164.0,
+      152.0
+    ],
+    [
+      -165.0,
+      -157.0
+    ],
+    [
+      -50.0,
+      -156.0
+    ],
+    [
+      -50.0,
+      -212.0
+    ],
+    [
+      44.0,
+      -212.0
+    ],
+    [
+      44.0,
+      -158.0
+    ],
+    [
+      154.0,
+      -158.0
+    ]
+  ]
+}

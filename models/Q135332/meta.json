@@ -1,0 +1,89 @@
+{
+  "id": "Q135332",
+  "name": "Red Pyramid",
+  "heading": 0,
+  "position": {
+    "lat": 29.8085513,
+    "lon": 31.2062444,
+    "source": "https://www.openstreetmap.org/way/39918835 (centroid of the outline of the pyramid; heading 0 = its north face, with the entrance (OSM node 5784657553), faces +Z; the sides of the outline lie within 0.2° of the cardinal points)"
+  },
+  "ground": "keep",
+  "ground_at": [
+    0,
+    150
+  ],
+  "ground_low": -4.0,
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [],
+    "built": -2590,
+    "note": "Fourth Dynasty of Egypt: the third pyramid of king Sneferu, begun c. 2590 BC (Wikidata); architect unknown. About 4,600 years old: public domain. The stair, railings and wooden scaffold at the entrance are modern utilitarian works."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 39918835 — Red Pyramid, outline and centre (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/39918835"
+    },
+    {
+      "title": "OpenStreetMap node 5784657553 — the entrance on the north face (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/node/5784657553"
+    },
+    {
+      "title": "Red Pyramid — Wikipedia (en): 105 m high, 220 m wide, 43° slope, entrance high on the north side reached by steps, the reconstructed pyramidion on display at the site",
+      "url": "https://en.wikipedia.org/wiki/Red_Pyramid"
+    },
+    {
+      "title": "Wikidata Q135332 — date",
+      "url": "https://www.wikidata.org/wiki/Q135332"
+    },
+    {
+      "title": "Wikimedia Commons — Red Pyramid at Dahshur, Egypt, 2020.jpg (the squat 43° profile, the debris banks against the faces)",
+      "url": "https://commons.wikimedia.org/wiki/File:Red_Pyramid_at_Dahshur,_Egypt,_2020.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — Rote Pyramide (Dahschur) 01.jpg (north-east view: the stair to the entrance, the casing remains at the foot of the east face, the colour)",
+      "url": "https://commons.wikimedia.org/wiki/File:Rote_Pyramide_(Dahschur)_01.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — Dahschur - Rote Pyramide 2019-11-10a.jpg (the debris mounds in the middle of the faces)",
+      "url": "https://commons.wikimedia.org/wiki/File:Dahschur_-_Rote_Pyramide_2019-11-10a.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — Snofrus Red Pyramid in Dahshur.jpg (the stepped, rough courses of the core)",
+      "url": "https://commons.wikimedia.org/wiki/File:Snofrus_Red_Pyramid_in_Dahshur.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — Tourists visiting Snofrus Red Pyramid in Dahshur.jpg (the debris slope on the north side)",
+      "url": "https://commons.wikimedia.org/wiki/File:Tourists_visiting_Snofrus_Red_Pyramid_in_Dahshur.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — Entry to the Red Pyramid (The third largest granite building of the world) (14613492710).jpg (the stone stair with parapets over the debris and the scaffold at the entrance)",
+      "url": "https://commons.wikimedia.org/wiki/File:Entry_to_the_Red_Pyramid_(The_third_largest_granite_building_of_the_world)_(14613492710).jpg"
+    },
+    {
+      "title": "Wikimedia Commons — Piramide rossa di snefru, dahshur, 2600 ac. 04 ingresso.JPG (the entrance: steps with railings on the courses, the wooden platform and scaffolding)",
+      "url": "https://commons.wikimedia.org/wiki/File:Piramide_rossa_di_snefru,_dahshur,_2600_ac._04_ingresso.JPG"
+    },
+    {
+      "title": "Wikimedia Commons — Red Pyramid Pyramidion.jpg (the reconstructed pyramidion on its plinth in front of the casing)",
+      "url": "https://commons.wikimedia.org/wiki/File:Red_Pyramid_Pyramidion.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — Red Pyramid Temple.png (plan of the mortuary temple on the east side)",
+      "url": "https://commons.wikimedia.org/wiki/File:Red_Pyramid_Temple.png"
+    },
+    {
+      "title": "Terrain Tiles (SRTM 30 m) via tools/terrain.py — the level of the plain round the pyramid (≈ 60 m a.s.l.)",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q135332_red_pyramid.py, tools/meshkit.py) with AI assistance. A true square of the published 220 m base at 43°22′ (apex 104 m, the top course here at 103.2 m) on the centroid of the OSM outline; the OSM outline (213.5 × 206.3 m) is a little smaller because it follows the foot of the debris. The core is drawn as its stepped courses (~1.05 m at the base to ~0.6 m at the top, worn back unevenly, blocks of different tones), since the white Tura casing is gone except for a few courses at the foot of the east face, which are modelled there (extent and height estimated, ±30 %). Debris banks (up to ~13 m in the middle of the north face), the stair with parapets, the railings and the wooden platform and scaffold at the entrance are estimated from photographs (±30 %); the pyramidion's position is estimated. The mortuary temple on the east side is schematic: layout after the published plan, size (~32 × 44 m) and wall heights estimated (±40 %). Not modelled: the Bent Pyramid (its own model, ~2 km south), the pyramid town, the ventilation pipe, huts, the road and parking. Ground: y = 0 is the plain at the base (≈ 60 m a.s.l. in SRTM, which is ±5 m round the pyramid); the gravel apron round the debris goes down to −5 m and the courses 5 m below 0.",
+  "triangles": 33539
+}

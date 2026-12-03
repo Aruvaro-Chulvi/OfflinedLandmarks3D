@@ -1,0 +1,135 @@
+{
+  "id": "Q192418",
+  "name": "Pyramid of Djoser",
+  "heading": 183.8,
+  "position": {
+    "lat": 29.8712099,
+    "lon": 31.2165881,
+    "source": "https://www.openstreetmap.org/way/33909574 (centre of the pyramid from the outline and its building:parts 477120209–477120219; heading 183.8 = its south face, towards the Great South Court, faces +Z; the complex is turned 3.8° clockwise from true north, measured on the OSM outlines of the pyramid and the enclosure walls)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Imhotep",
+        "died": -2600,
+        "wikidata": "Q131171"
+      }
+    ],
+    "built": -2670,
+    "note": "Third Dynasty of Egypt, c. 2670 BC, for king Djoser; architect Imhotep (dates approximate). About 4,700 years old: public domain. The restorations (enclosure wall, colonnade roof, chapels) are 20th-century reconstructions of the original forms."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 33909574 — Pyramid of Djoser, outline and centre, and its building:parts 477120209–477120219 (six levels, 62.5 m) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/33909574"
+    },
+    {
+      "title": "OpenStreetMap ways 246010733, 246010740, 1014557187 and 1244089482 — the enclosure walls (height 10 m) and the restored entrance bastions (ODbL)",
+      "url": "https://www.openstreetmap.org/way/246010733"
+    },
+    {
+      "title": "OpenStreetMap way 1014557156 — roof of the entrance colonnade (ODbL)",
+      "url": "https://www.openstreetmap.org/way/1014557156"
+    },
+    {
+      "title": "OpenStreetMap ways 1244915120, 1014557160 and 1244600838 — the rows of chapels of the Heb-Sed court and Temple T (ODbL)",
+      "url": "https://www.openstreetmap.org/way/1014557160"
+    },
+    {
+      "title": "OpenStreetMap ways 1245222262, 1245222263, 1245222264 — B-shaped markers and altar of the Great South Court (ODbL)",
+      "url": "https://www.openstreetmap.org/way/1245222262"
+    },
+    {
+      "title": "OpenStreetMap ways 1245222260, 1014557155, 1244089475, 1244089479, 1244089485 — the South Tomb (ODbL)",
+      "url": "https://www.openstreetmap.org/way/1245222260"
+    },
+    {
+      "title": "OpenStreetMap ways 1244915112 (mortuary temple), 1245222267 (serdab), 1244915114 and 1245222266 (Houses of the South and the North), 1246073385 (ODbL)",
+      "url": "https://www.openstreetmap.org/way/1244915112"
+    },
+    {
+      "title": "Pyramid of Djoser — Wikipedia (en): 62.5 m high, base 109 × 121 m, six steps, enclosure wall 10.5 m high, 545 × 278 m, entrance colonnade with 40 columns, Heb-Sed court, South Tomb, serdab",
+      "url": "https://en.wikipedia.org/wiki/Pyramid_of_Djoser"
+    },
+    {
+      "title": "Pirámide escalonada de Zoser — Wikipedia (es)",
+      "url": "https://es.wikipedia.org/wiki/Pir%C3%A1mide_escalonada_de_Zoser"
+    },
+    {
+      "title": "Commons: Saqqara, Pyramid of Djoser, Ancient Egypt.jpg — south face, step heights and widths",
+      "url": "https://commons.wikimedia.org/wiki/File:Saqqara,_Pyramid_of_Djoser,_Ancient_Egypt.jpg"
+    },
+    {
+      "title": "Commons: Egypt-12B-021 - Step Pyramid of Djoser.jpg — south face, erosion",
+      "url": "https://commons.wikimedia.org/wiki/File:Egypt-12B-021_-_Step_Pyramid_of_Djoser.jpg"
+    },
+    {
+      "title": "Commons: Pyramiden von Sakkara.jpg — aerial view of the complex",
+      "url": "https://commons.wikimedia.org/wiki/File:Pyramiden_von_Sakkara.jpg"
+    },
+    {
+      "title": "Commons: The Djoser complex is surrounded by a wall of light Tura limestone (14772239756).jpg — restored gate and the stepped wall",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Djoser_complex_is_surrounded_by_a_wall_of_light_Tura_limestone_(14772239756).jpg"
+    },
+    {
+      "title": "Commons: By ovedc - Step pyramid complex of Djoser - 01.jpg — the gate bastion",
+      "url": "https://commons.wikimedia.org/wiki/File:By_ovedc_-_Step_pyramid_complex_of_Djoser_-_01.jpg"
+    },
+    {
+      "title": "Commons: Djoser's wall South.jpg — the south wall, restored bastions and rubble core",
+      "url": "https://commons.wikimedia.org/wiki/File:Djoser%27s_wall_South.jpg"
+    },
+    {
+      "title": "Commons: Pyramid of Djoser entrance 2010.jpg and Rear of funerary complex of Djoser Saqqara.jpg — the colonnade and its roof",
+      "url": "https://commons.wikimedia.org/wiki/File:Pyramid_of_Djoser_entrance_2010.jpg"
+    },
+    {
+      "title": "Commons: Saqqara - Pyramid of Djoser complex - Heb-sed Court - chapel.JPG and Djoser-heb-sed.jpg — the chapels",
+      "url": "https://commons.wikimedia.org/wiki/File:Saqqara_-_Pyramid_of_Djoser_complex_-_Heb-sed_Court_-_chapel.JPG"
+    },
+    {
+      "title": "Commons: 26649- Djoser's Cobra frieze in all it splendour.jpg — the cobra frieze",
+      "url": "https://commons.wikimedia.org/wiki/File:26649-_Djoser%27s_Cobra_frieze_in_all_it_splendour.jpg"
+    },
+    {
+      "title": "Commons: 26661- Djoser's serdab as seen under the looming bulk of his Step Pyramid.jpg — the serdab",
+      "url": "https://commons.wikimedia.org/wiki/File:26661-_Djoser%27s_serdab_as_seen_under_the_looming_bulk_of_his_Step_Pyramid.jpg"
+    },
+    {
+      "title": "Commons: 001 Djoser.jpg — plan of the complex",
+      "url": "https://commons.wikimedia.org/wiki/File:001_Djoser.jpg"
+    },
+    {
+      "title": "Wikidata Q192418 — architect and date",
+      "url": "https://www.wikidata.org/wiki/Q192418"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q192418_pyramid_of_djoser.py, tools/meshkit.py) with AI assistance. The model is the funerary complex of Djoser as a flight sees it, filed under the pyramid; origin at the centre of the pyramid. The pyramid is drawn to its published base (121 × 109 m) and height (62.5 m); the heights and setbacks of the six steps were measured on photographs of the south face (±1.5 m), the erosion, the courses and the debris on the terraces are generic. The enclosure follows the OSM wall lines (~270 × 537 m, a little less than the published 277 × 544 m, which may be measured to the outer bastions). Restored stretches: the gate bastion at 10.5 m and the wall stepping down beside it, low bastions along the east and south sides, all placed and sized from photographs (±1 m, their exact extent is uncertain); elsewhere a rubble bank 2–6 m high with a few stubs of facing. The entrance colonnade, the Heb-Sed chapels (which of them are restored is approximate), the South Tomb, its cobra wall, the mortuary temple, the serdab and the Houses of the South and North are simplified from OSM outlines and photographs (heights ±20 %, inner plans schematic). A sand floor covers the courts. Left out: the western massifs and galleries, the dry moat, the North Court, the neighbouring pyramids and tombs, modern buildings and paths.",
+  "triangles": 26745,
+  "footprint": [
+    [
+      -150.5,
+      -297.5
+    ],
+    [
+      134.6,
+      -297.5
+    ],
+    [
+      134.6,
+      255.0
+    ],
+    [
+      -150.5,
+      255.0
+    ]
+  ]
+}

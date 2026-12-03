@@ -1,0 +1,144 @@
+{
+  "id": "Q13444093",
+  "name": "Meidum Pyramid",
+  "heading": 89.0,
+  "position": {
+    "lat": 29.3883704,
+    "lon": 31.1571287,
+    "source": "https://www.openstreetmap.org/relation/11493732 (centre of the outline and of its building:parts; heading 89 = the east face, with the mortuary temple and the causeway, faces +Z; the pyramid is turned ~1° anticlockwise from true north on the OSM outline and parts)"
+  },
+  "ground": "keep",
+  "ground_at": [
+    -92.0,
+    0.0
+  ],
+  "ground_low": -18.0,
+  "terrain_radius": 1200,
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [],
+    "built": -2600,
+    "note": "Fourth Dynasty of Egypt, c. 2600 BC: begun as a step pyramid (perhaps under Huni) and turned into a true pyramid under Sneferu; the builder is unknown (the vizier Nefermaat, overseer of the royal works, is sometimes proposed). About 4,600 years old: public domain."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 11493732 — Meidum Pyramid, outline (~144 m square) and centre, with its building:parts 833973453–833973456 and 836195885–836195908 (half-widths of the steps of the core) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/11493732"
+    },
+    {
+      "title": "OpenStreetMap way 833989518 (enclosure wall ruins) and way 836206836 (Mastaba M17) (ODbL)",
+      "url": "https://www.openstreetmap.org/way/833989518"
+    },
+    {
+      "title": "OpenStreetMap ways 344562903 (canal) and 341587645 (Bahr el-Libeini) — the edge of the cultivated valley (ODbL)",
+      "url": "https://www.openstreetmap.org/way/344562903"
+    },
+    {
+      "title": "Meidum — Wikipedia (en): 65 m high today, entrance on the north face ~20 m up, mortuary temple on the east, three building phases",
+      "url": "https://en.wikipedia.org/wiki/Meidum"
+    },
+    {
+      "title": "Meidum-Pyramide — Wikipedia (de): phases E1/E2 at 75°, E2 base 120 m; E3 base 147 m, 93.5 m, 51°50′; entrance 18.5 m up on the north face; mortuary temple 9 × 9.18 m with its court, altar and two stelae; causeway cut into the rock with limestone side walls; enclosure 236 × 218 m; Mastaba M17",
+      "url": "https://de.wikipedia.org/wiki/Meidum-Pyramide"
+    },
+    {
+      "title": "Pirámide de Meidum — Wikipedia (es): el-Haram el-Kaddab, 147 m and 93.5 m originally, 65 m today",
+      "url": "https://es.wikipedia.org/wiki/Pir%C3%A1mide_de_Meidum"
+    },
+    {
+      "title": "Commons: Pyramid at Meidum.jpg — distant view; levels and widths of the steps and of the mound measured on it",
+      "url": "https://commons.wikimedia.org/wiki/File:Pyramid_at_Meidum.jpg"
+    },
+    {
+      "title": "Commons: Meidum Pyramid.jpg — view from the east, the mound and the cut",
+      "url": "https://commons.wikimedia.org/wiki/File:Meidum_Pyramid.jpg"
+    },
+    {
+      "title": "Commons: Meidum pyramid building phases.jpg — the E1/E2 bands of the tower and the E3 casing",
+      "url": "https://commons.wikimedia.org/wiki/File:Meidum_pyramid_building_phases.jpg"
+    },
+    {
+      "title": "Commons: Pyramide (Meidum) 05.jpg — the tower, its rough bands and the robbers' hole",
+      "url": "https://commons.wikimedia.org/wiki/File:Pyramide_(Meidum)_05.jpg"
+    },
+    {
+      "title": "Commons: Meidum97NorthSide.jpg — the north side, casing, stair and hole",
+      "url": "https://commons.wikimedia.org/wiki/File:Meidum97NorthSide.jpg"
+    },
+    {
+      "title": "Commons: Mortuary Temple at Meidum.jpg — the temple, its stelae and the casing behind it",
+      "url": "https://commons.wikimedia.org/wiki/File:Mortuary_Temple_at_Meidum.jpg"
+    },
+    {
+      "title": "Commons: 03 meidum causeway.jpg and Meidum97Causeway.jpg — the causeway and the fields to the east",
+      "url": "https://commons.wikimedia.org/wiki/File:Meidum97Causeway.jpg"
+    },
+    {
+      "title": "terrain.json: AWS Terrain Tiles (SRTM; U.S. Geological Survey) via tools/terrain.py — the plateau and the drop to the valley; the floor of the site, the causeway and the fields follow it",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    },
+    {
+      "title": "Wikidata Q13444093",
+      "url": "https://www.wikidata.org/wiki/Q13444093"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q13444093_meidum_pyramid.py, tools/meshkit.py) with AI assistance. Origin at the centre of the pyramid (the tower). The tower is drawn with faces at 75°: the lowest face from the rubble at ~22 m to ~50 m, the second step to ~59.6 m and the ruined stub to 65 m; these levels and the widths (foot ~58 m, ledges ~4 and ~6 m deep) were measured on a distant photograph scaled by the published 65 m (±2 m) and agree with the OSM parts (whose own heights, 27/57/67/70.5 m, are rougher). The rough bands, the robbers' hole and the ragged top are placed from photographs. The mound of rubble is a generic shape (~22 m at the tower, base ~150 m) with the excavated cuts: east (casing exposed ~10 m, temple 9 × 9.2 m, stelae ~4 m) and north (casing up to the entrance at 18.5 m, modern stair, schematic). The causeway (~210 m) with its spoil banks, the low enclosure wall and Mastaba M17 (an eroded mound ~9 m high: height uncertain) are simplified. The plateau is set at y = 0 at ground_at and the floor of the site, the causeway and the fields ~400 m east follow the SRTM terrain (±2 m); the fields are generic plots with palms along the canal and the river (positions from OSM, the plots invented). Left out: the razed satellite pyramid, the passages and chambers, the northern necropolis, the ticket office and modern tracks.",
+  "triangles": 36856,
+  "footprint": [
+    [
+      -124.0,
+      -126.0
+    ],
+    [
+      200.0,
+      -126.0
+    ],
+    [
+      200.0,
+      174.0
+    ],
+    [
+      18.0,
+      174.0
+    ],
+    [
+      18.0,
+      339.6
+    ],
+    [
+      202.0,
+      439.2
+    ],
+    [
+      202.0,
+      601.2
+    ],
+    [
+      -162.0,
+      499.6
+    ],
+    [
+      -162.0,
+      337.6
+    ],
+    [
+      -18.0,
+      339.6
+    ],
+    [
+      -18.0,
+      174.0
+    ],
+    [
+      -124.0,
+      174.0
+    ]
+  ]
+}

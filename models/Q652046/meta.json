@@ -1,0 +1,156 @@
+{
+  "id": "Q652046",
+  "name": "Mosque of Muhammad Ali (Alabaster Mosque)",
+  "heading": 312.7,
+  "position": {
+    "lat": 30.0288976,
+    "lon": 31.2598333,
+    "source": "https://www.openstreetmap.org/relation/446128 (centre of the central dome, building:part way 1104471467; heading = the courtyard front, from the long sides of the outline at 132.7° / 312.7°, within 0.2°)"
+  },
+  "ground": "keep",
+  "ground_at": [
+    30,
+    -38
+  ],
+  "ground_low": -50,
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Yusuf Bushnak (Yusuf Boshnak)",
+        "wikidata": "Q126011191"
+      }
+    ],
+    "built": 1848,
+    "note": "Commissioned by Muhammad Ali Pasha; founded 1830, built mainly 1832–1848 in the Ottoman imperial style (after Pascal Coste's earlier neo-Mamluk design was rejected), decoration finished 1857; the domes were dismantled and rebuilt to the same shape in 1935–1939. The architect is usually given as Yusuf Bushnak of Istanbul (Wikipedia en calls him unknown). The clock tower was a gift of King Louis-Philippe (c. 1846). A 19th-century building, in the public domain."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 446128 — outline and courtyard of the mosque and its building:parts 1104471451–1104471470 (hall, apse, semi-domes, corner domes, square and octagonal base of the dome, minarets, corner turrets) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/446128"
+    },
+    {
+      "title": "OpenStreetMap — the ablution fountain (way 618096002), the Citadel wall (way 1475401194), the Qasr al-Ablaq (way 1234924074), lawns (ways 108122059, 1232876085, 1232876086, 1234304522), the viewpoint (node 321398125) and the fountain (node 1240930538) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/1475401194"
+    },
+    {
+      "title": "Muhammad Ali Mosque — Wikipedia (en): prayer hall 45 × 46 m inside, sahn 55 × 57 m, central dome Ø 21 m with its apex at 52 m, four semi-domes and four corner domes, minarets over 80 m with 3 m bases and two balconies, clock tower over the north-west wall",
+      "url": "https://en.wikipedia.org/wiki/Muhammad_Ali_Mosque"
+    },
+    {
+      "title": "Wikimedia Commons — Category:Muhammad Ali Mosque (photos of the exterior, the courtyard, the fountain, the clock tower and the walls, e.g. «Mosque of Muhammad Ali, Cairo Citadel, 2020.jpg», «Citadel of Saladin1.jpg», «Muhammad Ali Mosque and lion fountain, Cairo Citadel, 2020.jpg», «Ablution fountain in the courtyard of the Muhammad Ali Mosque, Cairo, 2020.jpg», «Muhammad Ali Mosque, Citadel, Cairo, Egypt3.jpg», «Mosque of Muhammad Ali Pasha - panoramio (3).jpg», «Mosque in Cairo Egypt 1994.jpg»)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Muhammad_Ali_Mosque"
+    },
+    {
+      "title": "Terrain Tiles (SRTM) via tools/terrain.py (terrain.json): the levels of the plateau, the north-east garden, the slope of the Ablaq ruins and the city below the cliff",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    },
+    {
+      "title": "Wikidata Q652046 — dates; Q126011191 — the architect",
+      "url": "https://www.wikidata.org/wiki/Q652046"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q652046_mosque_of_muhammad_ali.py, tools/meshkit.py) with AI assistance. Plan from the OpenStreetMap outline and its building:parts (heading 312.7°: the courtyard front with the clock tower faces north-west, towards the city; origin at the centre of the central dome). Modelled: the prayer hall (49.6 × 49.7 m) in two tones (alabaster below 11 m, buff limestone above) with three rows of windows, the projecting corner bases, the two corner turrets of the qibla side, the mihrab apse with its half-dome; the side porticos with columns, arches and small domes; the four corner domes, the four semi-domes on window rings, the square base of the dome with four domed turrets, the drum with 24 windows, the central dome (lead with ribs, apex 50.8 m, gilded finial to 54.6 m); the two pencil minarets (fluted shafts, two balconies, lead cones to 82 m, finials to 83.7 m); the courtyard with its arcades on columns, a small dome over every bay, the side gates, the marble pavement, the ablution fountain under its wooden canopy and lead cupola, and Louis-Philippe's cast-iron clock tower on the north-west arcade; around it the upper terrace of the southern enclosure (paved, palms, lion fountain), the lower garden terrace on the north-east with the OSM lawns, the ruins of the Qasr al-Ablaq on the slope below the north-west front (a sheet of ruin stone 3 m above the terrain), the south-west and west curtain wall of the Citadel above the cliff (≈ 400 m of way 1475401194) with merlons and six round towers, and the rock of the escarpment below it. Estimated (±10–20 %) from photos: the hall cornice (21 m), the levels of the drums and shells (corner domes to 28 m, semi-domes to 34 m, central drum 31–39 m), the turrets, the arcades (9.4 m + domes), the minaret balconies (52 and 64 m), the fountain (12.5 m) and the clock tower (≈ 29 m); the wall heights (7 m above the inner ground, a 1.3 m parapet along the terrace) and the towers; the Ablaq ruins are only suggested. Left out: the interiors, Muhammad Ali's tomb, the Gawhara Palace, the museums, the northern enclosure with its walls and towers (Burj al-Wastani, Bab al-Qulla, Burj al-Muqattam), the streets. ground: keep — SRTM puts the plateau within ±4 m of the hall floor, the north-east garden 4–10 m lower (modelled at −4 m), the Ablaq slope 10–20 m lower and the city at the foot of the south-west wall 40–55 m lower; y = 0 is the floor of the hall, the courtyard and the upper terrace (ground_at on the paved terrace south of the mosque, where SRTM matches best); every wall goes down below the terrain. footprint: the terraces, the Ablaq ruins and the strip of the wall next to the terrace.",
+  "triangles": 34481,
+  "footprint": [
+    [
+      -96.0,
+      -41.0
+    ],
+    [
+      142.0,
+      -41.0
+    ],
+    [
+      121.0,
+      -14.0
+    ],
+    [
+      111.0,
+      -3.0
+    ],
+    [
+      100.0,
+      10.0
+    ],
+    [
+      91.0,
+      5.0
+    ],
+    [
+      78.0,
+      11.0
+    ],
+    [
+      71.5,
+      22.0
+    ],
+    [
+      74.0,
+      30.0
+    ],
+    [
+      88.0,
+      55.0
+    ],
+    [
+      105.5,
+      43.0
+    ],
+    [
+      124.5,
+      67.5
+    ],
+    [
+      118.0,
+      73.0
+    ],
+    [
+      77.0,
+      101.0
+    ],
+    [
+      59.0,
+      74.0
+    ],
+    [
+      34.0,
+      87.0
+    ],
+    [
+      37.0,
+      112.0
+    ],
+    [
+      -22.0,
+      151.0
+    ],
+    [
+      -45.0,
+      132.0
+    ],
+    [
+      -77.0,
+      122.0
+    ],
+    [
+      -86.0,
+      121.0
+    ],
+    [
+      -86.0,
+      88.0
+    ],
+    [
+      -96.0,
+      88.0
+    ]
+  ]
+}
