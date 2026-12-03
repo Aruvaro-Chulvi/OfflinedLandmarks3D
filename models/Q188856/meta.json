@@ -1,0 +1,85 @@
+{
+  "id": "Q188856",
+  "name": "Panthéon",
+  "heading": 288.3,
+  "position": {
+    "lat": 48.8461885,
+    "lon": 2.3461442,
+    "source": "https://www.openstreetmap.org/way/16407465 (the centre of the circle of the 32 mapped colonnade columns, ways 1458108719–1458108751, i.e. the centre of the dome; heading from the long axis of the outline, 108.3°, and the portico front, perpendicular to it within 0.2°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Jacques-Germain Soufflot",
+        "died": 1780,
+        "wikidata": "Q550244"
+      },
+      {
+        "name": "Jean-Baptiste Rondelet",
+        "died": 1829,
+        "wikidata": "Q432786"
+      },
+      {
+        "name": "Maximilien Brébion",
+        "died": 1797,
+        "wikidata": "Q1686814"
+      },
+      {
+        "name": "Pierre-Jean David d'Angers (pediment relief)",
+        "died": 1856,
+        "wikidata": "Q364498"
+      }
+    ],
+    "built": 1790,
+    "note": "Church of Sainte-Geneviève designed by Soufflot (1755–1757), built 1758–1790 and finished after his death by Rondelet and Brébion; made the Panthéon in 1791, when Quatremère de Quincy had its windows walled up. Pediment relief «Aux grands hommes la patrie reconnaissante» by David d'Angers, 1831–1837."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 16407465 — outline of the Panthéon (112.4 × 84.9 m) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/16407465"
+    },
+    {
+      "title": "OpenStreetMap building:parts — arms and roofs 1200917611/1200917612, square base of the drum 1458108718, colonnade podium 1200917616, the 32 colonnade columns 1458108719–1458108751, drum attic 1458108720, dome 1200917615, lantern 1200917614, portico columns 1458328815–1458328830, portico floor 1458800705, pediment 1458108752, transept gables 1459051946/1459051947, rear gable 1459134828, chevet towers 1459051948/1459051949, rear annex 1202493344, terraces 1459623251–1459623260 (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/1200917615"
+    },
+    {
+      "title": "OpenStreetMap — Place du Panthéon (ways 36729757, 36729758, 36729759, 36729760, 75072630, 75072635), the railing round the parvis (way 75072636), the statues of Corneille and Rousseau (nodes 4547863835, 5362078866) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/36729757"
+    },
+    {
+      "title": "Panthéon (Paris) — Wikipédia (fr): 110 × 84 m, Greek cross, dome «haut de 83 mètres», history",
+      "url": "https://fr.wikipedia.org/wiki/Panth%C3%A9on_(Paris)"
+    },
+    {
+      "title": "Panthéon — Wikipedia (en)",
+      "url": "https://en.wikipedia.org/wiki/Panth%C3%A9on"
+    },
+    {
+      "title": "Wikimedia Commons — «Le tambour et le dôme du Panthéon, Paris 2021.jpg» (drum, colonnade, dome and lantern heights, scaled by the mapped colonnade)",
+      "url": "https://commons.wikimedia.org/wiki/File:Le_tambour_et_le_d%C3%B4me_du_Panth%C3%A9on,_Paris_2021.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Paris 75005 Place du Panthéon 20161111 Panthéon facade west.jpg» and «Panthéon, Paris 25 March 2012.jpg» (portico, entablature, pediment, railing)",
+      "url": "https://commons.wikimedia.org/wiki/File:Paris_75005_Place_du_Panth%C3%A9on_20161111_Panth%C3%A9on_facade_west.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Le Panthéon côté statue de Corneille (août 2023).jpg», «Panthéon de Paris (façade, depuis la rue Souflot).jpg» and «Panthéon et perspective.JPG» (blind walls, garland frieze, balustrades, slate roofs, square base of the drum)",
+      "url": "https://commons.wikimedia.org/wiki/File:Le_Panth%C3%A9on_c%C3%B4t%C3%A9_statue_de_Corneille_(ao%C3%BBt_2023).jpg"
+    },
+    {
+      "title": "Terrain: Terrain Tiles (SRTM, EU-DEM…) via tools/terrain.py",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    }
+  ],
+  "triangles": 54137,
+  "notes": "Built by code (model_sources/Q188856_pantheon_paris.py, tools/meshkit.py) with AI assistance. The Greek-cross body with its blind walls (the windows were walled up in 1791), frieze of garlands, cornice and balustrade round the terraces at 19.5 m; the raised arms of the cross with hipped slate roofs (ridge 32.4 m, OSM); the gables at the ends of the transept and of the chevet, the two little towers of the chevet and the low rear annex; the portico of 22 Corinthian columns (16 placed from OSM, 6 estimated from photos) on its 1.8 m floor with the steps, the entablature with the inscription «Aux grands hommes la patrie reconnaissante», the pediment with David d'Angers' relief as shallow stylised figures, the doors and reliefs under the portico; the square base of the drum, the colonnade of 32 columns with its balustrade, the attic with 16 windows, the ribbed lead dome and the lantern with ball and cross. Total height 89.5 m: Wikipedia's «83 m» matches the top of the lantern (83.6 m here); the cross on top reaches ~90 m (OSM: 90 m; measured on photos ±3 %). The place du Panthéon (setts) with the parvis inside the iron railing, the pale band on the axis of the rue Soufflot and the statues of Corneille and Rousseau are included; the streets around and the rue Soufflot itself are left to the map. Simplified: sculpture, capitals and coffers as plain volumes, no interior, the outline drawn symmetric and steps of under 1 m left out; intermediate heights of the body and the arms ±1 m.",
+  "ground": "flatten"
+}

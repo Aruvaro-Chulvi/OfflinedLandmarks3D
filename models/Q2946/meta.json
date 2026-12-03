@@ -1,0 +1,114 @@
+{
+  "id": "Q2946",
+  "name": "Palace of Versailles",
+  "heading": 291.9,
+  "position": {
+    "lat": 48.8046811,
+    "lon": 2.120732,
+    "source": "https://www.openstreetmap.org/relation/1149002 (centre of the Cour de Marbre, relation 9087590; long sides of the palace at 22.0°/111.9°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Louis Le Vau",
+        "died": 1670,
+        "wikidata": "Q310530"
+      },
+      {
+        "name": "François d'Orbay",
+        "died": 1697,
+        "wikidata": "Q1270258"
+      },
+      {
+        "name": "Jules Hardouin-Mansart",
+        "died": 1708,
+        "wikidata": "Q8053"
+      },
+      {
+        "name": "André Le Nôtre",
+        "died": 1700,
+        "wikidata": "Q273849"
+      },
+      {
+        "name": "Robert de Cotte",
+        "died": 1735,
+        "wikidata": "Q568839"
+      },
+      {
+        "name": "Ange-Jacques Gabriel",
+        "died": 1782,
+        "wikidata": "Q352451"
+      }
+    ],
+    "built": 1661,
+    "note": "Royal palace and gardens built from 1661 (envelope 1668–1670, garden front and wings 1678–1689, Royal Chapel 1689–1710, Opera 1770, Gabriel wing 1772). The Grille royale is a 2008 reconstruction of the 17th-century gate; the equestrian statue of Louis XIV dates from 1836. All of them are in the public domain."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 1149002 — outline of the palace (422 m along the garden front) and its inner courts; long sides at 22.0°/111.9° (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/1149002"
+    },
+    {
+      "title": "OpenStreetMap relations 9087585 (Royal Chapel), 9087588 (Aile Gabriel), 9087586 (Pavillon Dufour), 9087590 (Cour de Marbre), 9087589 (Cour Royale), 4613008 (Cour d'Honneur), 9087580/9087581 and ways 689890355–689890360 (Ailes des Ministres, 3 floors + mansard), 6697710 (Orangerie) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/9087585"
+    },
+    {
+      "title": "OpenStreetMap ways 240924099 (Grille royale), 621635137 (Grille d'honneur), 860056991 and 24248086/7 (Place d'Armes), 124861532 (equestrian statue of Louis XIV: pedestal 4 m, statue 5.5 m) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/240924099"
+    },
+    {
+      "title": "OpenStreetMap — the gardens: basins and fountains (Latona way 13645589, Apollo relation 6356905, Grand Canal relation 9087455, Water Parterre relations 3459591/3459592…), lawns, woods of the bosquets, hedges, tree rows, trees, steps (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/14752093"
+    },
+    {
+      "title": "Palace of Versailles — Wikipedia (en): 402 m garden front; Royal Chapel 40 m high, 42 × 24 m",
+      "url": "https://en.wikipedia.org/wiki/Palace_of_Versailles"
+    },
+    {
+      "title": "Chapelle royale de Versailles — Wikipedia (fr): 43 m to the cross",
+      "url": "https://fr.wikipedia.org/wiki/Chapelle_royale_de_Versailles"
+    },
+    {
+      "title": "Wikimedia Commons — «Palace of Versailles - garden façade.jpg» (heights of the garden front measured on it, scaled by the OSM width of the central body, ±8 %)",
+      "url": "https://commons.wikimedia.org/wiki/File:Palace_of_Versailles_-_garden_fa%C3%A7ade.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Cour de marbre de Versailles.jpg» (brick-and-stone fronts, mansards, gilded dormers, clock pavilion, marble paving)",
+      "url": "https://commons.wikimedia.org/wiki/File:Cour_de_marbre_de_Versailles.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Chapels of Versailles - Chapelle Royale upper facade and part of the Gabriel Wing.jpg» (roof of the chapel and its gilded crest)",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapels_of_Versailles_-_Chapelle_Royale_upper_facade_and_part_of_the_Gabriel_Wing.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Château de Versailles vue aérienne.jpg» and «Vue aérienne du domaine de Versailles par ToucanWings - Creative Commons By Sa 3.0 - 113.jpg» (the gardens, the Tapis Vert, Apollo and the Grand Canal from the air)",
+      "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_de_Versailles_vue_a%C3%A9rienne.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Château de Versailles, Orangerie.jpg» (the Hundred Steps and the Orangerie parterre)",
+      "url": "https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_de_Versailles,_Orangerie.jpg"
+    },
+    {
+      "title": "Terrain: Terrain Tiles (SRTM, EU-DEM produced using Copernicus data) via tools/terrain.py — levels of the gardens and forecourts",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q2946_palace_of_versailles.py, tools/meshkit.py) with AI assistance. Origin at the centre of the Cour de Marbre; the garden front faces +Z (291.9°). The palace volumes are the OSM outline split into zones: flat Italian roofs with balustrade, trophies and vases (19 m to the attic, 20.3 m balustrade) over the garden front and the wings; brick-and-stone fronts with slate mansards, gilded strips and gilded dormers round the Cour de Marbre and the Cour Royale (cornice 13 m, roofs to about 20 m); Gabriel wing and Pavillon Dufour 17.5 m; the Opera roof as a big slate hipped mansard at the north end; the Royal Chapel with its slate roof to 40 m, gilded crest and cross. Windows, cornices and columns are simplified and the zone boundaries (where mansards meet Italian roofs) are approximate. The Ailes des Ministres, the gilded Grille royale, the Grille d'honneur, the balustrades of the Cour d'Honneur, the Place d'Armes and the equestrian statue of Louis XIV are included; the Grand and Petit Écuries, the Grand Commun and the town are not. Gardens: everything mapped in OSM in the Petit Parc to the Apollo fountain and the first 150 m of the Grand Canal — basins with stone rims, lawns, box hedges (0.7 m) and palisades (2.4 m), the bosquets as blocks of canopy (11–19 m, from noise) behind 7 m palisades, the trees of the alleys (one every 15 m along the OSM tree rows), topiaries and cypresses; the Latona tiers, the Apollo chariot and the river gods are simplified shapes. Left out: the Neptune basin and the north end of the Allée d'Eau, the Pièce d'eau des Suisses, the rest of the Grand Canal, the Trianons, statues along the alleys. Ground: 'keep' with y = 0 on the Water Parterre terrace (ground_at); the terrace, palace and nearby parterres are level, the Orangerie parterre 13 m lower, the rest follows the terrain down to the Apollo fountain (about −27 m) and the canal; the forecourts fall from 0 to −9 m on the Place d'Armes. terrain_cut is false: the model covers 1.5 km of real relief, and cutting the palace out of the surface model flattened that relief; the palace itself shows its courts and terraces, so the game lowers the ground to them.",
+  "ground": "keep",
+  "ground_at": [
+    0,
+    60
+  ],
+  "ground_low": -31,
+  "terrain_radius": 1500,
+  "terrain_cut": false,
+  "triangles": 139118
+}

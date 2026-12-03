@@ -53,6 +53,7 @@ ACCEPTED = {
     "Q79961": "the model carries the top of Corcovado, sharper than SRTM: the game cuts the blunt summit down to it",
     "Q9141": "SRTM sees the trees of the gardens: the game cuts them down to the model's paths and lawns",
     "Q12512": "ground_elev fitted (34 m): what is left is SRTM mixing in the Vatican buildings around",
+    "Q28785": "the garden levels follow the step counts of OSM (they match the 263 steps of the rue Foyatier and the funicular's 36 m); the coarse surface model flattens the Butte and sees the trees",
     "Q486382": "SRTM sees the pines of the park round the castle and the 7 m dry moat is real: the game cuts the ground down to the model's park and moat",
 }
 SHARE = 0.05

@@ -1,0 +1,80 @@
+{
+  "id": "Q188977",
+  "name": "Les Invalides",
+  "heading": 4.3,
+  "position": {
+    "lat": 48.8559469,
+    "lon": 2.3126438,
+    "source": "https://www.openstreetmap.org/relation/1463538 (centroid of the Hôtel des Invalides moved 1.2 m east onto the axis of the Dôme, the church, the gate and the cannons; heading = the north façade, long axis of the relation at 94.1°, axis levelled at 4.3°)"
+  },
+  "ground": "keep",
+  "ground_at": [
+    0,
+    70
+  ],
+  "ground_low": -4.0,
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Libéral Bruant",
+        "died": 1697,
+        "wikidata": "Q3090458"
+      },
+      {
+        "name": "Jules Hardouin-Mansart",
+        "died": 1708,
+        "wikidata": "Q8053"
+      }
+    ],
+    "built": 1706,
+    "note": "Hôtel des Invalides by Libéral Bruant, 1671–1676; the soldiers' church (Saint-Louis) by Bruant and Hardouin-Mansart; the Dôme des Invalides by Jules Hardouin-Mansart, 1677–1706. Owned by the French State (Musée de l'Armée, Institution nationale des Invalides). Public domain."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 1463538 — Hôtel des Invalides: the outline of all the ranges and its 15 courtyards, position and orientation (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/1463538"
+    },
+    {
+      "title": "OpenStreetMap way 112452790 — Église du Dôme, and its building:parts (base 227662017, drum 1462443411–12, dome 227662013, lantern 227662012/05/23–28, spire 227662030, corner cupolas 227662006–11, roofs 1462542854–58, south portico 1462384174–95 with its columns) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/112452790"
+    },
+    {
+      "title": "OpenStreetMap way 64955027 — Cathédrale Saint-Louis des Invalides, and its parts (nave 244945091, aisles 246135651/56, rotundas 244945092/93, turrets 664180357/60, choir dome 664180362) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/64955027"
+    },
+    {
+      "title": "OpenStreetMap ways 103214067/69 (the moat), 103214075/88, 541889762 and 103214094 (its walls), 103214064–104 (the lawns), 103202696/709 (the gate lodges), the clipped yews (tree nodes with their heights) and the 18 cannons (nodes 7196983398–415) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/103214067"
+    },
+    {
+      "title": "Hôtel des Invalides — Wikipédia (fr): Libéral Bruant and Jules Hardouin-Mansart, dates, the north façade, the Cour d'honneur, the moat and the batterie triomphale",
+      "url": "https://fr.wikipedia.org/wiki/H%C3%B4tel_des_Invalides"
+    },
+    {
+      "title": "Les Invalides — Wikipedia (en): the Dôme, 107 m high",
+      "url": "https://en.wikipedia.org/wiki/Les_Invalides"
+    },
+    {
+      "title": "Wikimedia Commons — «South Façade of Dôme des Invalides.jpg» (the south front measured on it, ±8 %), «Hôtel des Invalides, façade nord, Paris (6170573816).jpg» and «Façade Nord Hôtel Invalides - Paris VII (FR75) - 2021-08-07 - 1.jpg» (cornice, roofs and frontispiece of the north front, ±10 %), «Cour d'honneur des Invalides, Paris April 2011 002.jpg» (the arcades of the Cour d'honneur, the clock pavilion), «Invalides Nord.jpg» (the trophy dormers, chimneys and clipped yews), «Façade Nord de l'Hôtel national des Invalides.jpg», «Invalides aerial view.jpg» and «Façade Sud Dôme des invalides.jpg»",
+      "url": "https://commons.wikimedia.org/wiki/File:South_Fa%C3%A7ade_of_D%C3%B4me_des_Invalides.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Paris - Orthophotographie - 2018 - Hôtel des Invalides 01.jpg» (IGN BD ORTHO, Licence Ouverte): which courtyards are gardens and which are gravel",
+      "url": "https://commons.wikimedia.org/wiki/File:Paris_-_Orthophotographie_-_2018_-_H%C3%B4tel_des_Invalides_01.jpg"
+    },
+    {
+      "title": "Terrain: Terrain Tiles (SRTM and others, tools/terrain.py)",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    }
+  ],
+  "triangles": 68509,
+  "notes": "Built by code (model_sources/Q188977_les_invalides.py, tools/meshkit.py) with AI assistance. Modelled: all the ranges of the Hôtel des Invalides round its 15 courtyards on the OSM plan (cornice 17 m, slate mansard roofs with a steep brisis and a low terrasson to about 25–26 m, stone or lead dormers, brick chimneys, four rows of windows with an arched ground floor), the north front (196 m) with its corner pavilions under higher roofs and the arched frontispiece of the centre (to 25 m, the relief of Louis XIV as a flat panel), the Cour d'honneur with its two storeys of arcades, trophy dormers and the clock pavilion, the soldiers' church of Saint-Louis (nave to 25.8 m, slate roof to 35.6 m, aisles, the two rotundas and turrets), and the Dôme des Invalides from its OSM parts: the base with balustrade (28 m), the corner chapels with their roofs and cupolas, the south front with two orders of columns and the pediment (to 35 m), the drum with 12 windows and paired columns (34–46 m), the attic (to 55 m), the gilded dome (to 72 m; 24 gilded ribs, trophies and lead panels by vertex colour), the lantern with its four obelisks (to 85.6 m), the spire (to 100 m) and the cross (107 m). Grounds: the precinct paved, the courtyards as gravel or lawns, the garden between the north front and the esplanade (lawns and the clipped yews of OSM), the dry moat 4 m deep round it (estimated) with its walls, the causeway, the gate with its two lodges and the 18 cannons of the batterie triomphale. y = 0 is the ground of the courtyards and the garden; the outer walls of the moat go down to −9.5 m because the SRTM relief of the game puts the esplanade several metres below the complex. Simplified or uncertain: all the heights of the ranges (±10 %), the depth of the moat, the number and layout of the drum's columns (OSM maps only four groups), the dome's ornament, the minor courtyard buildings and the varied heights of the southern ranges (all drawn at the same cornice); the southern ranges are drawn as rectangles fitted to the OSM outline (±1.5 m). Left out: interiors, Napoleon's tomb, the gardens south of the Dôme (Jardin de l'Intendant, Place Vauban), statues, the tent in the Cour d'honneur and the museums' small annexes."
+}

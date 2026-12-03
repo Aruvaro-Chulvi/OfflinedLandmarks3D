@@ -1,0 +1,78 @@
+{
+  "id": "Q28785",
+  "name": "Basilique du Sacré-Cœur",
+  "heading": 175.6,
+  "position": {
+    "lat": 48.8866704,
+    "lon": 2.3430313,
+    "source": "https://www.openstreetmap.org/way/23762981 (the centre of the main dome, building:part way/226727341; long axis of the outline at 175.6°, the portico to the south)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Paul Abadie",
+        "died": 1884,
+        "wikidata": "Q367627"
+      },
+      {
+        "name": "Henri-Pierre Rauline",
+        "died": 1915,
+        "wikidata": "Q3130458"
+      },
+      {
+        "name": "Lucien Magne",
+        "died": 1916,
+        "wikidata": "Q1873405"
+      }
+    ],
+    "built": 1914,
+    "note": "Designed by Paul Abadie (competition of 1874), begun 1875; continued after his death by Honoré Daumet, Jean-Charles Laisné, Henri-Pierre Rauline (1891–1904) and Lucien Magne (1904–1916), who gave the domes their elongated shape; the campanile was finished in 1912 and the façade in 1914; consecrated 1919. Jean-Louis Hulot only completed the remaining works (1916–1924) on the existing design."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 23762981 and its building:parts (ways 226727320–226727369) — outline 95.9 × 50.5 m, long axis at 175.6°, heights of the base, nave, transept, choir, small domes, main dome (73 m) and lantern (83 m), campanile (84 m), portico and statue pedestals (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/23762981"
+    },
+    {
+      "title": "OpenStreetMap — Parvis du Sacré-Cœur (way 45189763), Square Louise-Michel (way 45189726): the stairs with their step counts (ways 307905897/898/900, 45189729/34, 570270064–67, 570241117…), the horseshoe terrace and its retaining walls (ways 570241113–116), the fountain (way 570241111), the octagonal gardens and their lawns (ways 570241119–124, 1347443436–443), the woods (ways 60981174/76) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/45189726"
+    },
+    {
+      "title": "Basilique du Sacré-Cœur de Montmartre — Wikipedia (fr): dome 83 m, inner diameter 16 m, campanile 91 m with its cross, Château-Landon stone, the architects and the elongated domes of Magne",
+      "url": "https://fr.wikipedia.org/wiki/Basilique_du_Sacr%C3%A9-C%C5%93ur_de_Montmartre"
+    },
+    {
+      "title": "Sacré-Cœur, Paris — Wikipedia (en): 85 × 35 m, cupola 83.33 m, campanile 84 m, the five successive architects",
+      "url": "https://en.wikipedia.org/wiki/Sacr%C3%A9-C%C5%93ur,_Paris"
+    },
+    {
+      "title": "Wikimedia Commons — «Basilique du Sacré-Cœur de Montmartre - 01.jpg» and «Paris 75018 Basilique du Sacré-Cœur 20160223 exterior (01).jpg» (south façade, heights of the drum, gallery, domes and lanterns measured on them, ±5 %)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Basilique_du_Sacr%C3%A9-C%C5%93ur_de_Montmartre"
+    },
+    {
+      "title": "OpenStreetMap survey points (IGN geodetic marks) — top of the main dome 207.6 m (node 670547249), campanile 208.6 m (node 670547253), small domes 176.1–177 m (nodes 670547250–252), ground by the parvis 124 m (node 670547254): ground_elev (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/node/670547249"
+    },
+    {
+      "title": "Terrain: AWS Terrain Tiles (SRTM and others, U.S. Geological Survey; EU-DEM, Copernicus) via tools/terrain.py",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q28785_sacre_coeur.py, tools/meshkit.py) with AI assistance. White travertine, vertex colours only. The basilica: the 16 m base of the chapels on the OSM outline, nave and transept with their stone roofs (ridges 33 m), the choir and ambulatory, the crossing with the drum (Ø 20.9 m, 16 windows and pilasters, cornice, open gallery with 32 columns), Magne's elongated dome from 50.6 m and its colonnaded lantern with the cross at 83.3 m; the four small domes on their towers (to 53 m), the corner turrets, the roses of the front bodies; the façade with its gable and the statue of Christ, the portico with its three arches and the bronze equestrian statues of Joan of Arc and Saint Louis on their pedestals; the square campanile at the back (north) with its belfry, octagonal drum, dome and cross at 84 m. y = 0 is the parvis and the paved ground round the basilica, at 124.3 m above sea level (ground_elev): the IGN survey points mapped in OpenStreetMap put the top of the main lantern at 207.6 m, 83.3 m above it, and the ground at the east end of the parvis at 124 m; the small domes (176–177 m) and the campanile (208.6 m) agree with the model within 0.5 m; the floor of the basilica and portico is 3.6 m above it (23 steps), the terrace round it 1.7 m. The slope of the square Louise-Michel is modelled down to the place Saint-Pierre (−39 m): the parvis and its balustrade, the great stairs (48 steps) to the road, 34 steps to the horseshoe terrace, the fountain below its retaining wall and the two curved flights, the two octagonal gardens with their sloping lawns and flights of 62 steps, the bottom landing; the wooded slopes on both sides with 63 generic trees. Levels from the OSM step counts at 0.14 m a step (±2 m at the bottom; the 263 steps of the rue Foyatier and the 36 m of the funicular agree). The ground round the basilica rises gently to the north and west, towards the summit of the butte. The coarse surface terrain (SRTM, with the canopy of the square) is about 5–8 m too low at the parvis and 5–9 m too high at the foot of the square, so tools/review_ground.py reports the lower gardens as buried: there the model, not that terrain, has the levels, and Offlined lowers the ground to it. Left out: the funicular, the rue Foyatier, the east part of the square beyond 70 m from the axis, the houses around, the interior; window tracery, sculpture and the scale pattern of the domes are simplified.",
+  "ground": "keep",
+  "ground_at": [
+    0,
+    56
+  ],
+  "ground_elev": 124.3,
+  "ground_low": -40,
+  "triangles": 67551
+}
