@@ -59,9 +59,9 @@ from meshkit import Mesh, merge, box, cyl, lathe, tube, cap, extrude, grid, quad
 # ── Colours ──────────────────────────────────────────────────────────────────
 LIME = (0.76, 0.64, 0.47)              # weathered core limestone of the pyramid
 LIME_D = (0.66, 0.55, 0.40)
-DEBRIS = (0.83, 0.73, 0.55)            # sand and rubble on the terraces
-SAND = (0.87, 0.77, 0.58)              # desert sand of the courts
-SAND_D = (0.81, 0.70, 0.51)
+DEBRIS = (0.77, 0.66, 0.49)            # sand and rubble on the terraces
+SAND = (0.80, 0.69, 0.51)              # desert sand of the courts
+SAND_D = (0.74, 0.63, 0.45)
 RUBBLE = (0.74, 0.63, 0.46)            # rubble core of the enclosure wall
 RESTORED = (0.84, 0.68, 0.48)          # restored limestone facing (warm, orange-tan)
 RESTORED_L = (0.86, 0.72, 0.53)

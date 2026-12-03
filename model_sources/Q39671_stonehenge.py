@@ -80,9 +80,9 @@ LICHEN_Y = (0.70, 0.69, 0.44)          # yellow-green crustose lichen
 LICHEN_W = (0.80, 0.79, 0.75)          # pale grey lichen
 BLUE = (0.42, 0.44, 0.47)              # spotted dolerite and rhyolite bluestones
 ALTAR = (0.50, 0.52, 0.45)             # the greenish sandstone of the Altar Stone
-GRASS = (0.42, 0.55, 0.29)
-GRASS_L = (0.50, 0.59, 0.32)           # dry grass on the bank
-GRASS_D = (0.35, 0.48, 0.25)           # the damper ditch
+GRASS = (0.36, 0.48, 0.24)            # like the fields round it in flight
+GRASS_L = (0.42, 0.52, 0.27)           # dry grass on the bank
+GRASS_D = (0.30, 0.42, 0.21)           # the damper ditch
 CHALK = (0.90, 0.90, 0.86)
 
 # ── Frame: world (east, north) metres from the centre -> model (x, z) ───────

@@ -54,12 +54,12 @@ rng = np.random.default_rng(648075)
 
 # ── Colours ──────────────────────────────────────────────────────────────────
 SAND = (0.84, 0.67, 0.43)
-CONC = (0.64, 0.61, 0.55)           # opus caementicium of the tiers
-CONC_D = (0.53, 0.50, 0.45)
-RUBBLE = (0.60, 0.56, 0.49)
+CONC = (0.66, 0.60, 0.50)           # opus caementicium of the tiers
+CONC_D = (0.55, 0.49, 0.40)
+RUBBLE = (0.62, 0.55, 0.45)
 ASHLAR = (0.74, 0.66, 0.52)         # podium, gates
 ASHLAR_D = (0.62, 0.55, 0.44)
-COPING = (0.80, 0.76, 0.68)
+COPING = (0.76, 0.70, 0.60)
 GRASS = (0.60, 0.57, 0.38)          # dry grass
 EARTH = (0.70, 0.62, 0.48)
 PIT = (0.52, 0.47, 0.36)

@@ -41,11 +41,11 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from meshkit import Mesh, merge, box, cyl, extrude, cap, offset, triangulate, fbm, write_glb  # noqa: E402
 
-STONE = np.array((0.84, 0.76, 0.60))      # the pale calcarenite ashlar, restored in 2007
-OLD = np.array((0.74, 0.65, 0.50))        # older rubble patches low on the walls
-COURSE = np.array((0.88, 0.81, 0.66))
+STONE = np.array((0.78, 0.66, 0.48))      # the honey calcarenite ashlar, restored in 2007 (was too pale in flight)
+OLD = np.array((0.67, 0.56, 0.41))        # older rubble patches low on the walls
+COURSE = np.array((0.82, 0.71, 0.54))
 DARK = np.array((0.14, 0.12, 0.11))
-YARD = np.array((0.74, 0.69, 0.60))
+YARD = np.array((0.67, 0.61, 0.51))
 FOUND = -7.5
 
 TOWER = [(14.2, 10.0), (13.4, 2.2), (10.5, 2.3), (10.4, 1.4), (10.3, 0.5), (9.9, -0.2), (9.3, -1.0), (8.5, -1.5),
