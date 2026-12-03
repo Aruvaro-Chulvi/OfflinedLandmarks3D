@@ -1,0 +1,260 @@
+{
+  "id": "Q271928",
+  "name": "Palazzo Vecchio",
+  "heading": 281.4,
+  "position": {
+    "lat": 43.7693053,
+    "lon": 11.2561428,
+    "source": "https://www.openstreetmap.org/way/361442652 (centroid of the Arnolfo block, building:part of relation 1461712; west façade at 11.4°/191.4°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Arnolfo di Cambio",
+        "died": 1302,
+        "wikidata": "Q315249"
+      },
+      {
+        "name": "Giorgio Vasari",
+        "died": 1574,
+        "wikidata": "Q128027"
+      },
+      {
+        "name": "Simone Talenti",
+        "died": 1381,
+        "wikidata": "Q3484617"
+      },
+      {
+        "name": "Bartolomeo Ammannati",
+        "died": 1592,
+        "wikidata": "Q312366"
+      },
+      {
+        "name": "Giambologna",
+        "died": 1608,
+        "wikidata": "Q220136"
+      }
+    ],
+    "built": 1314,
+    "note": "Palazzo Vecchio 1299–1314 (tower about 1310), later wings 15th–16th c.; Loggia dei Lanzi 1376–1382 (Benci di Cione and Simone Talenti); Uffizi 1560–1581 (Vasari); Neptune fountain 1565 (Ammannati); Cosimo I 1598 (Giambologna). The David by the door is a 1910 copy of Michelangelo's statue (died 1564). All public domain."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 1461712 (Palazzo Vecchio: outline, courtyards) and its building:parts ways 361442652 (Arnolfo block), 361442653 (Torre di Arnolfo, height 94 m), 361442647, 361442654 (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/1461712"
+    },
+    {
+      "title": "OpenStreetMap — Uffizi way 477279033 and the Tribuna way 673458435, Loggia dei Lanzi way 43284457, Neptune fountain way 159395911 and its fence way 162917931, the bridge over Via della Ninna way 328477211, the statues of the piazza and the Loggia (nodes) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/477279033"
+    },
+    {
+      "title": "Palazzo Vecchio — Wikipedia (it, en): tower 94 m standing out on the gallery, Guelph merlons on the palace and Ghibelline on the tower, belfry on four columns, the Marzocco vane, the clock",
+      "url": "https://it.wikipedia.org/wiki/Palazzo_Vecchio"
+    },
+    {
+      "title": "Wikimedia Commons — «Palazzo Vecchio (Firenze).jpg» (frontal west façade; heights measured on it, scaled by the 94 m tower and its 10.9 m width, ±5 %)",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Vecchio_(Firenze).jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Loggia dei Lanzi.jpg» (piers, arches and cornice heights)",
+      "url": "https://commons.wikimedia.org/wiki/File:Loggia_dei_Lanzi.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Florence - Uffizi from Arno.jpg» and «Piazzale degli Uffizi.jpg» (the river front with its Serliana, the Vasari façades on the Piazzale, eaves height)",
+      "url": "https://commons.wikimedia.org/wiki/File:Florence_-_Uffizi_from_Arno.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Palazzo Vecchio-Loggia dei Lanzi-Giardino di Boboli seen from Brunelleschi's Dome.jpg» (roofs and the later wings seen from above)",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Vecchio-Loggia_dei_Lanzi-Giardino_di_Boboli_seen_from_Brunelleschi%27s_Dome.jpg"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q271928_palazzo_vecchio.py, tools/meshkit.py) with AI assistance. The stop of the Guided Tour is the origin, the centre of Arnolfo's block. Included: the Arnolfo block in pietra forte (rustication courses, string courses, two floors of Gothic two-light windows, the corbelled gallery with the painted arms between the corbels, small arched windows, Guelph merlons, the marble frontispiece over the door, the arengario with its steps), the Torre di Arnolfo standing out on the gallery (clock, machicolated gallery, swallow-tail merlons, belfry on four columns with its bell, cupola, gilded ball and Marzocco vane); the later wings with their courtyards and the higher roof of the Salone dei Cinquecento; the bridge over Via della Ninna; the Loggia dei Lanzi (three arches and one at each end, Virtues, parapet of the roof terrace, Medici lions, its statues as simple figures); the Neptune fountain with its fence, the David copy, Hercules and Cacus, Judith, the Marzocco and the equestrian Cosimo I (simple figures); the Uffizi (the whole OSM outline, the Vasari façades on the paved Piazzale with portico, mezzanine, pedimented windows and the glazed top gallery, pitched roofs over the three wings, the Tribuna, the Serliana on the Arno). Not modelled: the Vasari Corridor beyond the Uffizi and the Ponte Vecchio (separate model), the interiors, the piazza paving (drawn by Offlined). Uncertain: heights of the later wings (26 m, Salone roof 31–35.6 m) and of the Uffizi (eaves 24 m, ridges 28 m) are estimated from photos (±10 %); the position of the Salone inside the rear wings is approximate; the detailed terrain (SRTM/EU-DEM) falls about 13 m from the piazza to the Lungarno, which is mostly an artefact of the city surface model, so the model is set with \"keep\" on the piazza and the Uffizi walls go 15 m below y = 0.",
+  "footprint": [
+    [
+      10.0,
+      68.0
+    ],
+    [
+      -46.4,
+      81.4
+    ],
+    [
+      -63.0,
+      9.3
+    ],
+    [
+      -25.7,
+      -10.5
+    ],
+    [
+      -23.7,
+      -14.2
+    ],
+    [
+      -24.4,
+      -18.1
+    ],
+    [
+      -26.1,
+      -27.2
+    ],
+    [
+      -28.4,
+      -39.9
+    ],
+    [
+      -30.3,
+      -50.4
+    ],
+    [
+      -33.6,
+      -102.2
+    ],
+    [
+      22.8,
+      -88.6
+    ],
+    [
+      48.2,
+      -76.0
+    ],
+    [
+      34.6,
+      -49.6
+    ],
+    [
+      30.7,
+      -29.5
+    ],
+    [
+      27.8,
+      -18.1
+    ],
+    [
+      35.7,
+      -16.3
+    ],
+    [
+      46.9,
+      -13.7
+    ],
+    [
+      48.7,
+      -23.9
+    ],
+    [
+      64.8,
+      -21.2
+    ],
+    [
+      64.2,
+      -18.2
+    ],
+    [
+      74.4,
+      -16.6
+    ],
+    [
+      126.2,
+      -9.8
+    ],
+    [
+      135.5,
+      -10.6
+    ],
+    [
+      156.1,
+      -4.7
+    ],
+    [
+      186.3,
+      4.1
+    ],
+    [
+      183.8,
+      24.8
+    ],
+    [
+      182.5,
+      36.8
+    ],
+    [
+      180.1,
+      56.7
+    ],
+    [
+      172.2,
+      55.7
+    ],
+    [
+      160.7,
+      86.6
+    ],
+    [
+      139.9,
+      84.7
+    ],
+    [
+      144.6,
+      72.5
+    ],
+    [
+      115.8,
+      68.4
+    ],
+    [
+      110.0,
+      58.0
+    ],
+    [
+      90.8,
+      53.8
+    ],
+    [
+      72.0,
+      51.4
+    ],
+    [
+      67.5,
+      40.4
+    ],
+    [
+      56.1,
+      56.2
+    ],
+    [
+      43.3,
+      51.4
+    ],
+    [
+      47.3,
+      38.8
+    ],
+    [
+      37.6,
+      38.4
+    ],
+    [
+      29.4,
+      37.6
+    ],
+    [
+      24.7,
+      65.0
+    ]
+  ],
+  "ground": "keep",
+  "ground_at": [
+    -3.2,
+    32.9
+  ],
+  "triangles": 28806
+}

@@ -1,0 +1,73 @@
+{
+  "id": "Q208633",
+  "name": "Ponte Vecchio",
+  "heading": 295.5,
+  "position": {
+    "lat": 43.7680146,
+    "lon": 11.2531411,
+    "source": "https://www.openstreetmap.org/relation/5342094 (centroid of the bridge outline, on the river under the middle of the bridge; long axis at 25.5°, heading = the downstream face)"
+  },
+  "ground": "keep",
+  "ground_at": [0, 0],
+  "ground_low": 0,
+  "ground_fit": false,
+  "footprint": [[-57.5, 16.5], [52.5, 16.5], [52.5, 0.5], [65.5, 0.5], [65.5, -5.5], [73.0, -5.5], [73.0, -12.5], [54.0, -13.0], [-46.0, -14.5], [-45.5, -104.5], [-57.0, -104.5], [-57.5, -14.5]],
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Neri di Fioravante",
+        "died": 1374,
+        "wikidata": "Q3338342"
+      },
+      {
+        "name": "Taddeo Gaddi",
+        "died": 1366,
+        "wikidata": "Q315835"
+      },
+      {
+        "name": "Giorgio Vasari",
+        "died": 1574,
+        "wikidata": "Q128027"
+      },
+      {
+        "name": "Raffaello Romanelli",
+        "died": 1928,
+        "wikidata": "Q1283938"
+      }
+    ],
+    "built": 1345,
+    "note": "The bridge was rebuilt after the flood of 1333 and finished in 1345; Vasari attributed it to Taddeo Gaddi, modern historians to Neri di Fioravante. The Vasari Corridor (Q913058) is by Giorgio Vasari, 1565; the back rooms of the shops are of the 17th century; the Torre dei Mannelli (Q1092486) is of the 13th century; the monument to Benvenuto Cellini is by Raffaello Romanelli (1900; he died in 1928). All public domain."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 5342094 (man_made=bridge «Ponte Vecchio»), relations 2302812 (the rows of shops), 2302813 (the street and the central terraces), 21744598, 21744599, 21744601, 2302811, 21745400 and way 1570365121 (the Vasari Corridor, its loggia and the stretch along the Lungarno degli Archibusieri), way 306692132 (Torre dei Mannelli), way 159476010 (railing of the Cellini monument), way 115602524 (terrace wall), ways 370354363, 482701219, 1023665113 and 159394655 (retaining walls and parapets of the banks) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/5342094"
+    },
+    {
+      "title": "Ponte Vecchio — Wikipedia (en, it): three segmental arches of 27, 30 and 27 m with a rise of 3.5–4.4 m, history, the shops and their back rooms, the loggia and the terrace with the Cellini monument, the Torre dei Mannelli and the corridor round it",
+      "url": "https://it.wikipedia.org/wiki/Ponte_Vecchio"
+    },
+    {
+      "title": "Torre dei Mannelli — Wikipedia (it): the corridor goes round it on corbels of pietra serena",
+      "url": "https://it.wikipedia.org/wiki/Torre_dei_Mannelli"
+    },
+    {
+      "title": "Wikimedia Commons — «Ponte Vecchio from Ponte alle Grazie.jpg» (near-frontal view of the upstream face: heights measured on it, scaled by the 30 m of the middle arch, ±5 %), «View of Ponte Vecchio from Ponte Santa Trinita 01.jpg», «Ponte Vecchio from Ponte Santa Trinita.jpg» and «Panorama of the Ponte Vecchio in Florence, Italy.jpg» (downstream face, banks), «Torre dei Mannelli-Vasari Corridor.jpg» (the tower and the corbels), «Lungarno degli archibugieri (corridoio vasariano) visto dal fiume 01.JPG» (the corridor's loggia on the embankment)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Ponte_Vecchio"
+    },
+    {
+      "title": "Wikidata Q208633, Q913058 (Vasari Corridor), Q1092486 (Torre dei Mannelli)",
+      "url": "https://www.wikidata.org/wiki/Q208633"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q208633_ponte_vecchio.py, tools/meshkit.py) with AI assistance. Modelled: the three segmental arches (27, 30, 27 m, rises 3.4/4.3/3.4 m, springing 3.6 m over the summer water) with their voussoirs and string course, the two piers with pointed cutwaters on both faces; the street rising from about 6.5 m at the banks to 9.2 m in the middle; the four rows of shops cut into units 3–4.5 m wide in varied colours, with wooden shop shutters on the street, windows with shutters, lean-to tiled roofs and the back rooms hanging over the river on wooden struts (downstream to OSM's outer edges, upstream 0.9–2.1 m out as in the photos); the downstream terrace with its parapet and the Cellini monument (railing, basin, pedestal, bust); the Vasari Corridor over the upstream row (floor 16.2 m, eaves 20.8 m, ridge 22 m) with its windows and the three big windows of 1860 over the loggia of three arches; the corridor round the west side of the Torre dei Mannelli on stone corbels and on to the start of Via de' Guicciardini (cut at x 72.6); the Torre dei Mannelli (stone, brick top, hipped roof, about 25 m above the street: estimated); the corridor on its arcaded loggia along the Lungarno degli Archibusieri up to 104 m upstream (it stops before the Uffizi, a separate model); the embankment walls of both banks for about 150 m downstream and upstream (the north-downstream one with the Lungarno degli Acciaiuoli's parapet and pavement; on the south bank the footings of the houses of Borgo San Jacopo and Via de' Bardi, which the game draws). Not modelled: the river (drawn by the game), the houses along the banks, the rest of the corridor, shop signs, lamps and padlocks. Estimated (±): the exact downstream face of the bridge (z +9.2) and the depth of each back room, the shop heights (±1 m), the tower's height (±3 m), the deck levels (±0.5 m). Axes: X along the bridge (+X to 205.5°, towards the Oltrarno), +Z the downstream (west-north-west) face; y = 0 is the summer level of the Arno, origin on the water under the middle of the bridge. ground: keep with ground_fit false (a bridge): the banks are left as they are; piers, abutments and walls go down to y = −3.5. The footprint covers the bridge, the tower and the corridor only, so the game keeps its own houses along the banks.",
+  "triangles": 12166
+}

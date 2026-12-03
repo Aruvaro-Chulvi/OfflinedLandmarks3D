@@ -1,0 +1,310 @@
+{
+  "id": "Q282554",
+  "name": "Duomo di Siena (Cattedrale di Santa Maria Assunta), with its campanile, the Baptistery and the Duomo Nuovo",
+  "heading": 216.4,
+  "position": {
+    "lat": 43.3178202,
+    "lon": 11.3290139,
+    "source": "https://www.openstreetmap.org/way/417853057 (centre of the dome, building:part of way 418912842 «Cattedrale di Santa Maria Assunta»; heading = the axis of the nave parts 417853121 and 417853131, the façade faces 216.4°, south-west)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Giovanni Pisano",
+        "died": 1315,
+        "wikidata": "Q314932"
+      },
+      {
+        "name": "Camaino di Crescentino",
+        "died": 1337,
+        "wikidata": "Q3651112"
+      },
+      {
+        "name": "Lando di Pietro",
+        "died": 1340,
+        "wikidata": "Q52110805"
+      },
+      {
+        "name": "Giovanni d'Agostino",
+        "died": 1370,
+        "wikidata": "Q3107517"
+      },
+      {
+        "name": "Giovanni di Cecco",
+        "wikidata": "Q5564035"
+      },
+      {
+        "name": "Gian Lorenzo Bernini",
+        "died": 1680,
+        "wikidata": "Q160538"
+      }
+    ],
+    "built": 1382,
+    "note": "Cathedral built about 1215–1263 (dome finished 1263–1264, architects unknown); lower façade by Giovanni Pisano (1284–1297), continued by Camaino di Crescentino (to 1317), upper façade under Giovanni di Cecco (about 1360–1370, active in the later 14th century); campanile finished 1313; choir extended over the new Baptistery 1317–1325, baptistery façade 1355–1382 (unfinished); Duomo Nuovo by Lando di Pietro and Giovanni d'Agostino 1339–1357, abandoned; lantern of the dome by Gian Lorenzo Bernini (1666). Every author died centuries ago."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 418912842 — outline of the cathedral, and its building:parts with heights: nave and aisles 417853131, central nave 417853121, transept 417908901, dome 417853057 (35.5–49 m) with its drum, galleries and lantern (419452373, 419452374, 417853081, 417853104, 419452369 to 57.5 m), campanile 418895856, 417908872, 266179135 (spire 67–75.8 m), 417853000 (finial to 82 m), the choir buttresses and gables 419461323–419461332, the façade parts (418895855 central gable to 38 m and others) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/418912842"
+    },
+    {
+      "title": "OpenStreetMap — the steps of the cathedral (way 417908943), Piazza del Duomo (276418649), Piazza Jacopo della Quercia (276415636), Piazza San Giovanni (276034260), the Scalinata di Piazza San Giovanni (48377943, 50 steps) and its retaining walls, the Museo dell'Opera (1561093140, 21 m), the Facciatone (1328188276), the Palazzo Reale (relation 3757204) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/1328188276"
+    },
+    {
+      "title": "Duomo di Siena — Wikipedia (it): campanile 77 m, the choir over the Baptistery, the Duomo Nuovo and the Facciatone, the platform of eleven steps",
+      "url": "https://it.wikipedia.org/wiki/Duomo_di_Siena"
+    },
+    {
+      "title": "Battistero di San Giovanni (Siena) — Wikipedia (it): under the last bays of the choir, the unfinished façade of 1355–1382",
+      "url": "https://it.wikipedia.org/wiki/Battistero_di_San_Giovanni_(Siena)"
+    },
+    {
+      "title": "Siena Cathedral — Wikipedia (en)",
+      "url": "https://en.wikipedia.org/wiki/Siena_Cathedral"
+    },
+    {
+      "title": "Wikimedia Commons — «Duomo di Siena - 2014.jpg» (façade, flank, campanile), «Facciatone - Duomo - Siena 2016.jpg» and «Unfinished nave of Siena Cathedral (1).jpg» (the Facciatone and the arcade of the Museo, heights scaled by the Museo's 21 m), «Siena Cattedrale di Santa Maria Assunta Battistero di San Giovanni Esterno Facciata 1.jpg» (baptistery façade), «Duomo seen from Facciatone - Siena 2016.jpg», «Siena Torre del Mangia Vista su la Cattedrale di Santa Maria Assunta 1.jpg» and «… 3.jpg», «Siena Torre del Mangia Vista su la Cattedrale nuova 1.jpg» (roofs, dome, campanile, choir), «Pianta del Duomo di Siena.svg» (plan); heights measured on them ±10 %",
+      "url": "https://commons.wikimedia.org/wiki/File:Duomo_di_Siena_-_2014.jpg"
+    },
+    {
+      "title": "Terrain: AWS Terrain Tiles (SRTM, EU-DEM produced using Copernicus data) via tools/terrain.py",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    }
+  ],
+  "triangles": 16699,
+  "notes": "Built by code (model_sources/Q282554_duomo_di_siena.py, tools/meshkit.py) with AI assistance. One model for the cathedral group on its hill: the origin is the ground under the centre of the dome, y = 0 is the Piazza del Duomo in front of the façade; the platform and the cathedral floor are 1.8 m up (nine steps here), Piazza Jacopo della Quercia is level with the Piazza del Duomo and Piazza San Giovanni, at the foot of the 50 steps of the Scalinata, is 9.6 m lower. The marble is drawn with vertex colours: white with dark green-black serpentine bands (thin on the aisles, even 0.54 m bands on the clerestories, the dome drum and the campanile), the façade in warmer marble with rosso, gold panels for the mosaics of its three gables, simple figures for the statues. Nave and aisles (eaves 22 m, lean-to tiled roofs, clerestory to 31.3 m and lead roof to 35.6 m from OSM), the transept skewed 3° as in OSM, the choir with four pairs of buttresses and the plastered east gable with Duccio's round window (Ø 5.6 m). Dome: twelve-sided drum with two galleries, two sloping lead rings, the lead dome from 40.2 to 49 m with twelve ribs, Bernini's lantern and gilded ball to 57.5 m (OSM; Wikipedia gives 48 m, which does not fit the photos). Campanile: base block among the roofs, striped shaft 8.7 × 9.2 m to 66 m with six orders of windows from one light to six, octagonal spire to 75.8 m with four pinnacles, finial and cross to 81.8 m. The façade is set square to the nave (OSM has it 1.7° off). Baptistery façade 30 m high above Piazza San Giovanni (estimated from photos, ±15 %). Duomo Nuovo: the right aisle (Museo dell'Opera, 21 m) with its striped piers and the great round arches walled up in brick, the engaged piers and arches of the left side in the front bay of the Palazzo Reale, the Facciatone (36 m above the square, ±10 %, from photos) with its open two-storey window, the lower aisle bay with its pointed opening, and the walkway with its railing; the bases of the unbuilt piers in the square are suggested by one block. Not modelled: the Ospedale di Santa Maria della Scala opposite (left to the buildings drawn from the map), the rest of the Palazzo Reale and the Palazzo Arcivescovile, the houses round the squares, the inlaid floors, interiors. Ground: the terrain tiles (SRTM / EU-DEM) see the Palazzo Reale, the Museo and the houses round Piazza San Giovanni, so they put Piazza Jacopo della Quercia 10–14 m above the Piazza del Duomo and Piazza San Giovanni only a few metres below it; the model keeps the real levels (OSM step counts, photos) and the game cuts the coarse terrain down to its squares.",
+  "ground": "keep",
+  "ground_at": [
+    0,
+    66
+  ],
+  "ground_low": -12,
+  "terrain_radius": 1200,
+  "footprint": [
+    [
+      -21.3,
+      -38.4
+    ],
+    [
+      -18.2,
+      -35.1
+    ],
+    [
+      -12.2,
+      -35.1
+    ],
+    [
+      -12.2,
+      -29.9
+    ],
+    [
+      -17.3,
+      -24.2
+    ],
+    [
+      -17.4,
+      -18.8
+    ],
+    [
+      -24.0,
+      -18.7
+    ],
+    [
+      -27.8,
+      -14.2
+    ],
+    [
+      -27.4,
+      4.6
+    ],
+    [
+      -28.9,
+      7.6
+    ],
+    [
+      -28.7,
+      11.4
+    ],
+    [
+      -14.9,
+      11.2
+    ],
+    [
+      -14.8,
+      16.8
+    ],
+    [
+      -16.9,
+      16.9
+    ],
+    [
+      -16.5,
+      19.9
+    ],
+    [
+      -15.6,
+      19.9
+    ],
+    [
+      -15.5,
+      23.7
+    ],
+    [
+      -15.0,
+      23.7
+    ],
+    [
+      -15.0,
+      45.9
+    ],
+    [
+      -15.2,
+      47.4
+    ],
+    [
+      -21.5,
+      47.4
+    ],
+    [
+      -21.5,
+      63.4
+    ],
+    [
+      27.4,
+      62.2
+    ],
+    [
+      27.4,
+      16.7
+    ],
+    [
+      22.3,
+      16.8
+    ],
+    [
+      22.2,
+      8.1
+    ],
+    [
+      28.5,
+      8.1
+    ],
+    [
+      28.2,
+      0.3
+    ],
+    [
+      29.0,
+      0.3
+    ],
+    [
+      29.2,
+      16.8
+    ],
+    [
+      43.2,
+      16.4
+    ],
+    [
+      50.3,
+      17.5
+    ],
+    [
+      50.3,
+      22.0
+    ],
+    [
+      80.6,
+      22.0
+    ],
+    [
+      80.6,
+      28.0
+    ],
+    [
+      86.6,
+      28.0
+    ],
+    [
+      86.6,
+      -4.3
+    ],
+    [
+      31.2,
+      -1.8
+    ],
+    [
+      31.2,
+      -4.0
+    ],
+    [
+      86.5,
+      -7.3
+    ],
+    [
+      85.7,
+      -18.0
+    ],
+    [
+      31.2,
+      -15.3
+    ],
+    [
+      31.2,
+      -24.9
+    ],
+    [
+      29.3,
+      -25.1
+    ],
+    [
+      24.6,
+      -31.4
+    ],
+    [
+      16.0,
+      -52.1
+    ],
+    [
+      14.2,
+      -53.8
+    ],
+    [
+      7.7,
+      -69.1
+    ],
+    [
+      4.4,
+      -74.2
+    ],
+    [
+      -12.5,
+      -59.4
+    ],
+    [
+      -18.2,
+      -55.9
+    ],
+    [
+      -34.2,
+      -47.7
+    ],
+    [
+      -26.5,
+      -45.1
+    ],
+    [
+      -21.0,
+      -39.6
+    ]
+  ]
+}

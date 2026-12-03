@@ -1,0 +1,127 @@
+{
+  "id": "Q191739",
+  "name": "Cattedrale di Santa Maria del Fiore (Florence Cathedral), with Giotto's Campanile and the Baptistery",
+  "heading": 271.4,
+  "position": {
+    "lat": 43.7731207,
+    "lon": 11.2569508,
+    "source": "https://www.openstreetmap.org/way/398015279 (centre of the lantern of the dome, part of way 43768260 «Cattedrale di Santa Maria del Fiore»; the crossing octagon of part 397848200 is centred on it within 0.2 m; heading = the façade line of way 43768260, which faces 1.4° north of due west)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Arnolfo di Cambio",
+        "died": 1302,
+        "wikidata": "Q315249"
+      },
+      {
+        "name": "Giotto",
+        "died": 1337,
+        "wikidata": "Q7814"
+      },
+      {
+        "name": "Andrea Pisano",
+        "died": 1348,
+        "wikidata": "Q311031"
+      },
+      {
+        "name": "Francesco Talenti",
+        "died": 1369,
+        "wikidata": "Q1441250"
+      },
+      {
+        "name": "Neri di Fioravante",
+        "died": 1374,
+        "wikidata": "Q3338342"
+      },
+      {
+        "name": "Filippo Brunelleschi",
+        "died": 1446,
+        "wikidata": "Q174330"
+      },
+      {
+        "name": "Emilio De Fabris",
+        "died": 1883,
+        "wikidata": "Q2252872"
+      }
+    ],
+    "built": 1887,
+    "note": "Cathedral begun 1296 by Arnolfo di Cambio, continued by Francesco Talenti and the commission of 1364–1367 (Neri di Fioravante and others: tribunes and octagon); dome by Filippo Brunelleschi 1420–1436, lantern finished 1461; the neo-Gothic façade by Emilio De Fabris (died 1883), built 1876–1887. Campanile by Giotto (1334), Andrea Pisano and Francesco Talenti (finished 1359). Baptistery 11th–12th century (architect unknown). Every author died long ago."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 43768260 (Cattedrale di Santa Maria del Fiore: outline, façade line, tribunes) and its building:parts 397848200 (dome and crossing octagon), 756472868, 398015279 (lantern), 358335221 and 756472867 (central nave), 398010693–398010699 (tribune cores and the four exedrae) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/43768260"
+    },
+    {
+      "title": "OpenStreetMap way 251650632 (Campanile di Giotto, 14.6 × 14.3 m, height 85 m) with its top part 251650638 and the balustrade 303998609 at 80 m",
+      "url": "https://www.openstreetmap.org/way/251650632"
+    },
+    {
+      "title": "OpenStreetMap way 166821303 (Battistero di San Giovanni, octagon 34 m across the faces) and its parts 252113556–252113558 (body, scarsella, lantern)",
+      "url": "https://www.openstreetmap.org/way/166821303"
+    },
+    {
+      "title": "OpenStreetMap relations 310421 (Piazza del Duomo) and 310423 (Piazza San Giovanni): the paved square",
+      "url": "https://www.openstreetmap.org/relation/310421"
+    },
+    {
+      "title": "Florence Cathedral — Wikipedia (en): length 153 m, width 38 m, 90 m across the transept, aisle arches 23 m, dome and lantern 114.5 m",
+      "url": "https://en.wikipedia.org/wiki/Florence_Cathedral"
+    },
+    {
+      "title": "Cupola del Brunelleschi — Wikipedia (it): springing at about 55 m, external diameter 54.8 m, drum 13 m, dome about 34–37 m, lantern 21 m, ring of the lantern Ø 6 m, «quarto acuto» profile",
+      "url": "https://it.wikipedia.org/wiki/Cupola_del_Brunelleschi"
+    },
+    {
+      "title": "Cattedrale di Santa Maria del Fiore — Wikipedia (it): nave vaults springing at 23 m, extrados about 45 m, terrace at the foot of the lantern at 91 m",
+      "url": "https://it.wikipedia.org/wiki/Cattedrale_di_Santa_Maria_del_Fiore"
+    },
+    {
+      "title": "Giotto's Campanile — Wikipedia (en): 14.45 m square, 84.7 m high, polygonal corner buttresses",
+      "url": "https://en.wikipedia.org/wiki/Giotto%27s_Campanile"
+    },
+    {
+      "title": "Battistero di San Giovanni (Firenze) — Wikipedia (it): octagonal plan, Ø 25.6 m inside",
+      "url": "https://it.wikipedia.org/wiki/Battistero_di_San_Giovanni_(Firenze)"
+    },
+    {
+      "title": "Wikimedia Commons — «Florence Cathedral seen from Piazzale Michelangelo dllu.jpg» (levels of the drum, dome, lantern, tribunes and exedrae, ±10 %)",
+      "url": "https://commons.wikimedia.org/wiki/File:Florence_Cathedral_seen_from_Piazzale_Michelangelo_dllu.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Firenze Cattedrale di Santa Maria del Fiore Esterno Lato Sud 2.jpg» (south flank: aisle wall, attic, clerestory, tribune, exedra, drum)",
+      "url": "https://commons.wikimedia.org/wiki/File:Firenze_Cattedrale_di_Santa_Maria_del_Fiore_Esterno_Lato_Sud_2.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «CampanileGiotto-01.jpg» and «Firenze - Campanile di Giotto - 2024-09-01 15-30-35 001.jpg» (storeys of the campanile)",
+      "url": "https://commons.wikimedia.org/wiki/File:CampanileGiotto-01.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Duomo, facciata - panoramio.jpg» and «Florence - Duomo, Baptistry, and Campanile (2929197207).jpg» (façade and baptistery)",
+      "url": "https://commons.wikimedia.org/wiki/File:Florence_-_Duomo,_Baptistry,_and_Campanile_(2929197207).jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Battistero di San Giovanni a Firenze.jpg» (orders of the baptistery)",
+      "url": "https://commons.wikimedia.org/wiki/File:Battistero_di_San_Giovanni_a_Firenze.jpg"
+    },
+    {
+      "title": "Wikidata Q191739 — coordinates, architects and dates",
+      "url": "https://www.wikidata.org/wiki/Q191739"
+    },
+    {
+      "title": "Terrain: AWS Terrain Tiles (SRTM, EU-DEM produced using Copernicus data) via tools/terrain.py",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    }
+  ],
+  "triangles": 16133,
+  "notes": "Built by code (model_sources/Q191739_santa_maria_del_fiore.py, tools/meshkit.py) with AI assistance. One model for the whole group on the Piazza del Duomo: the cathedral, Giotto's Campanile and the Baptistery, on the paved squares (OSM relations 310421 and 310423). The origin is the ground under the centre of the dome. Dome: octagonal cloister vault of red tiles with eight white ribs on a pointed «quarto acuto» profile (corner diagonal 54.8 m, arc radius 41.1 m), springing at 55 m and closing at 92.5 m; drum 41–55 m with the round windows and the bare pietra forte band, the one finished stretch of gallery on the south-east face; lantern with buttresses, cone, gilded ball and cross to 114.5 m. Tribunes (chapel rings to 20.9 m, lean-to roofs, apse cores to 31.8 m with tiled half-domes to 38 m), exedrae (to 33.8 m, half-domes to 39.4 m), nave (aisle walls 22.5 m, attic 26.5 m, clerestory 39 m, ridge 45 m) and the façade (aisle sections 33.5 m, central pillars 46.5 m, pediment 49.8 m) were measured on photos scaled by the OSM widths and are uncertain by about ±10 %. Campanile: 14.45 m square, storeys at 8.5, 15.5, 27, 40, 53 and 77 m (estimated on photos), corbelled cornice, parapet to 82.7 m and low tiled roof to 84.7 m; the thin lightning mast is left out. Baptistery: octagon 34 m across the faces (OSM), orders at 11, 20.5 and 26 m, white roof to 31.2 m, lantern, ball and cross to 37.9 m, scarsella on the west (all estimated, ±10 %). The marble facing is drawn with vertex colours as framed panels in white, green and pink; sculpture, mosaics and tracery are suggested by flat shapes. Not modelled: the Loggia del Bigallo, the Museo dell'Opera, the houses round the square, interiors, the stone benches. The terrain tiles show about 6–11 m of relief across the footprint, mostly from the houses around the square (the real squares are nearly flat), so the model is left on «flatten»."
+}

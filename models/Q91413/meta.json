@@ -1,0 +1,59 @@
+{
+  "id": "Q91413",
+  "name": "San Gimignano",
+  "heading": 5.4,
+  "position": {
+    "lat": 43.4676301,
+    "lon": 11.0429222,
+    "source": "https://www.openstreetmap.org/way/182529612 (centroid of the Torre Grossa; heading square to the town hall, way 182537846, whose façade faces the Piazza del Duomo)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [],
+    "built": 1311,
+    "note": "The medieval centre of San Gimignano (UNESCO World Heritage): tower-houses of the 12th–13th centuries, the Palazzo Comunale (1288–1323) with the Torre Grossa (1300–1311), the Collegiata (consecrated 1148), the Rocca di Montestaffoli (1353) and the 13th-century walls; no known architects, all long in the public domain."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap — Torre Grossa (way 182529612, height 54 m), the town hall (way 182537846), the Torre Rognosa and its building:parts (ways 255644374–255644379, 46–52 m), Torre Chigi (way 182531425, 30 m) and every other tower-house, house, church, gate and wall of the centre (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/182529612"
+    },
+    {
+      "title": "OpenStreetMap — the Collegiata (way 116084407), Piazza della Cisterna (way 116084401) and its well (way 949296377), Piazza del Duomo (way 116084411), Piazza delle Erbe, Piazza Pecori, the park of the Rocca di Montestaffoli (way 182528673) and the town walls (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/116084401"
+    },
+    {
+      "title": "Torre Grossa — Wikipedia (it): 1300–1311, 54 m, square base on a vaulted passage, bell cell with a parapet on corbels and a pyramidal cover",
+      "url": "https://it.wikipedia.org/wiki/Torre_Grossa"
+    },
+    {
+      "title": "Torre Rognosa, Torre Campatelli (28 m), Torri dei Salvucci, Torri degli Ardinghelli, Torre di palazzo Pellari — Wikipedia (it)",
+      "url": "https://it.wikipedia.org/wiki/Torre_Rognosa"
+    },
+    {
+      "title": "San Gimignano — Wikipedia (en, de, it): the 14 surviving towers, the Torre Grossa 54 m and the Rognosa 51 m",
+      "url": "https://en.wikipedia.org/wiki/San_Gimignano"
+    },
+    {
+      "title": "Wikimedia Commons — «San gimignano piazza duomo 01.JPG» and «Piazza del Duomo - San Gimignano, Siena, Italia - 26 Marzo 2016.jpg» (Palazzo Comunale, Loggia, Rognosa, Chigi, Salvucci), «San Gimignano-panorama da Racciano3.jpg» (skyline, top of the Torre Grossa), «San Gimignano aerial.jpg» and «San Gimignano torri 1.jpg» (roofs, colours, relative heights of the towers)",
+      "url": "https://commons.wikimedia.org/wiki/Category:San_Gimignano"
+    },
+    {
+      "title": "Terrain: Terrain Tiles (registry.opendata.aws/terrain-tiles): SRTM and EU-DEM (Copernicus), via tools/terrain.py",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    }
+  ],
+  "triangles": 39320,
+  "notes": "Built by code (model_sources/Q91413_san_gimignano.py, tools/meshkit.py) with AI assistance. Filed under the town (Q91413): the Torre Grossa (Q3995190) has articles in few languages. The hilltop centre within about 340 m of the Piazza della Cisterna, as a pilot sees it: the Palazzo Comunale (stone below, brick above, corbelled arches and merlons) with the Torre Grossa (corbelled parapet, bell cell, pyramidal cap, 54 m), the Palazzo vecchio del Podestà with the Torre Rognosa (52 m, four-arched bell cell and small tiled pyramid), the Loggia, the Collegiata (nave and aisles, plain façade, steps up from the square, brick bell tower), the tower-houses at their OSM places (Salvucci 44 and 39 m, Ardinghelli 26 and 31 m, Chigi 30, Pettini 27, Becci 38, Cugnanesi 38, Campatelli 28, Diavolo 32, Pellari 30, Pesciolini 21 m and a tower without a name in OSM, 22 m), the paved squares with the well of 1346, every house of the centre on its OSM outline (3–4 storeys, 10–16 m, walls of stone, brick or ochre plaster, rows of windows, low hipped tiled roofs on each convex part of the outline), the walls of the town and of the Rocca di Montestaffoli within the radius, its lawn with olive trees, and the trees mapped in OSM. Uncertain: the heights of the towers other than the Torre Grossa, Rognosa, Chigi and Campatelli (measured on photographs, ±15 %), the heights of the ordinary houses (not mapped; typical values), the roofs (generated from the outlines, not surveyed), and the ground, which comes from a surface model of about 30 m (SRTM/EU-DEM): it sees the roofs of the dense centre and smooths the hill, so the squares and the feet of the buildings follow that coarse ground (±5 m). Left out: the streets themselves (the terrain shows them), chimneys, balconies, the arches over the streets other than the Arco dei Becci and Arco della Cancelleria, the houses outside the walls further down the slopes.",
+  "ground": "keep",
+  "ground_at": [-18.2, 18.4],
+  "ground_low": -42,
+  "terrain_cut": false
+}

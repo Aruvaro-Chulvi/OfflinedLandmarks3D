@@ -1,0 +1,74 @@
+{
+  "id": "Q1190961",
+  "name": "Palazzo Pubblico and Piazza del Campo",
+  "heading": 318.3,
+  "position": {
+    "lat": 43.3179862,
+    "lon": 11.3322832,
+    "source": "https://www.openstreetmap.org/relation/3757203 (centroid of the outline of the Palazzo Pubblico; heading square to the chord of its concave front, from the west corner to the Torre del Mangia)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {"name": "Agostino da Siena", "died": 1347, "wikidata": "Q395759"},
+      {"name": "Lippo Memmi", "died": 1356, "wikidata": "Q504963"},
+      {"name": "Antonio Federighi", "died": 1483, "wikidata": "Q291201"},
+      {"name": "Jacopo della Quercia", "died": 1438, "wikidata": "Q314797"},
+      {"name": "Carlo Fontana", "died": 1714, "wikidata": "Q704356"},
+      {"name": "Tito Sarrocchi", "died": 1900, "wikidata": "Q534239"}
+    ],
+    "built": 1348,
+    "note": "Palazzo Pubblico 1297–1310 (wings raised by Carlo Fontana in 1680); Torre del Mangia 1338–1348, its crown on a design by Lippo Memmi (OSM names Agostino da Siena as architect); Cappella di Piazza 1352–1376, top by Antonio Federighi 1461–1468; the brick paving of the Campo 1333–1349; Fonte Gaia by Jacopo della Quercia (1419), the copy in the square by Tito Sarrocchi (1868). All public domain."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap — Palazzo Pubblico relation 3757203 (outer way 275933880, Cortile del Podestà way 45457889) and its building:parts: central body way 252463694 (30 m, merlons to 33.5 m), wings ways 252476130 and 252476138 (25 m); Torre del Mangia way 265416598 (88 m) and its parts; Cappella di Piazza way 252463679 (12 m) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/3757203"
+    },
+    {
+      "title": "OpenStreetMap — Il Campo, relation 5965021 (outer way 8678780), the ring lane ways 306149952, 981959990, 28466589, 992782218, 1226927859, 981959991, the Gavinone node 11233684885, Fonte Gaia way 231064592 and its fence way 252499820 (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/5965021"
+    },
+    {
+      "title": "OpenStreetMap — the palazzi round the Campo: Palazzo Sansedoni way 742479615 (30 m) with ways 1183399153/1183399154, Palazzo Chigi Zondadari way 742479614, Palazzo Arditi way 418895854, Ex Chiesa di San Paolo way 418938128, Palazzo Stafi way 1306637791, Palazzo Giovannini way 1293035759, ways 1293035760, 1293035765–1293035767, 1293452154, 1296816076, Palazzo Piccolomini relation 349911 and relation 350071 (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/742479615"
+    },
+    {
+      "title": "Palazzo Pubblico (Siena), Torre del Mangia, Piazza del Campo, Cappella di Piazza, Fonte Gaia — Wikipedia (it): dates, the stone ground floor and brick upper floors, the raised central body with Guelph merlons and two bell cells, the tower 88 m (102 m with the lightning rod), the nine sectors of the shell",
+      "url": "https://it.wikipedia.org/wiki/Palazzo_Pubblico_(Siena)"
+    },
+    {
+      "title": "Piazza del Campo — Wikipedia (en): the slope of about 15 ft towards the Palazzo Pubblico, eight travertine lines and nine sectors meeting at the Gavinone",
+      "url": "https://en.wikipedia.org/wiki/Piazza_del_Campo"
+    },
+    {
+      "title": "Wikimedia Commons — «Palazzo Pubblico (Siena) facade.jpg» (near-frontal; heights of the floors, windows, wings, IHS disc and bell gables, scaled by the OSM 33.5 m of the central body, ±5 %)",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Pubblico_(Siena)_facade.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Torre del Mangia-Palazzo Pubblico-Piazza del Campo (Siena).jpg» (the tower: shaft, machicolated crown, gallery, belfry and cage, clock, scaled by its 9.9 m width and 88 m height)",
+      "url": "https://commons.wikimedia.org/wiki/File:Torre_del_Mangia-Palazzo_Pubblico-Piazza_del_Campo_(Siena).jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Piazza del Campo from Above.jpg» and «Siena, Piazza del Campo (montage).jpg» (the ring of palazzi, colours, the bollards and the strips of the shell)",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_del_Campo_from_Above.jpg"
+    },
+    {
+      "title": "Terrain: Terrain Tiles (registry.opendata.aws/terrain-tiles): SRTM and EU-DEM (Copernicus), via tools/terrain.py",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    }
+  ],
+  "ground": "keep",
+  "ground_at": [11.8, 36.5],
+  "ground_low": -12,
+  "terrain_radius": 800,
+  "triangles": 38106,
+  "notes": "Built by code (model_sources/Q1190961_palazzo_pubblico_siena.py, tools/meshkit.py) with AI assistance. The stop of the Guided Tour is the origin, the centroid of the OSM outline of the palazzo (about 35 m behind the front, 30 m south of the tower). Included: the Palazzo Pubblico on its OSM outline — the concave front with the stone ground floor and its Sienese arches and doors, the brick floors with two rows of three-light windows in white stone, white string courses, the raised central body with its top floor, the IHS disc, corbelled arches, Guelph merlons and the two bell gables, the east wing (merlons to 22.5 m) and the higher west wing (25.6 m), the rear wings round the Cortile del Podestà with merlons and low tiled roofs, going down the slope to the Piazza del Mercato; the Torre del Mangia (brick shaft 9.9 × 8.1 m to 63.5 m, clock at 29.5 m, travertine crown on tall machicolations with its gallery and merlons to 75.6 m, the belfry with its arches and corbelled, crenellated top to 88 m, the iron cage with the bell, vane and lightning rod to 102 m); the Cappella di Piazza; the Piazza del Campo as one surface — the brick shell sloping to the Gavinone, eight travertine strips making the nine sectors, the travertine edge and bollards, the stone ring street to the house fronts; the Fonte Gaia with its stepped marble walls, basin and fence; the ring of palazzi on their OSM outlines (clipped about 40 m from the square) as simple blocks with brick, stone or ochre walls, rows of windows, shop openings on the Campo and low hipped tiled roofs, Palazzo Sansedoni with its merlons and tower stumps. Left out: Siena Cathedral (a separate model), the rest of the city and the streets entering the Campo, the Loggia della Mercanzia, chimneys, balconies, the Palio fittings. Uncertain: the slope of the Campo (a cone round the Gavinone, 5.5 cm/m, about 4 m from the upper rim; the real surface is not surveyed here); the heights of the rear wings (21 m to the eaves above the Campo, estimated) and of the palazzi without an OSM height (14–20 m, typical values; OSM heights used as given); the belfry size (about 0.62 of the shaft, from photos); the ground behind the palazzo and the ring comes from a 30 m surface model, so their walls go 4 m below it."
+}
