@@ -61,6 +61,7 @@ ACCEPTED = {
     "Q790099": "a flat plain under forest: the 9.7 m spread is SRTM seeing the canopy round the clearing; the game levels it",
     "Q592846": "a flat site under tall forest: SRTM reads the canopy (31–41 m against ~33 m ground); the game levels it",
     "Q274141": "the palace stands on a filled-in bay (dolma bahçe, the filled garden), flat just above the sea; SRTM sees its big garden trees, the hall itself and the wooded slope behind",
+    "Q4132": "the coarse surface model blurs the shore of Kunming Lake over ~100 m and sees the trees and roofs of Longevity Hill; the quay and courts follow the photos",
     "Q486382": "SRTM sees the pines of the park round the castle and the 7 m dry moat is real: the game cuts the ground down to the model's park and moat",
 }
 SHARE = 0.05

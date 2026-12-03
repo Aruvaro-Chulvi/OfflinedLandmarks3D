@@ -1,0 +1,307 @@
+{
+  "id": "Q125445",
+  "name": "Temple of Heaven",
+  "heading": 177.85,
+  "position": {
+    "lat": 39.8822511,
+    "lon": 116.4066228,
+    "source": "https://www.openstreetmap.org/way/43921139 (centroid of the Hall of Prayer for Good Harvests; heading = the sacred axis from the centre of the Hall to the centre of the Circular Mound Altar, ways 237696578–237696580, turned ~2.15° like the whole Beijing axis)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [],
+    "built": 1420,
+    "note": "Founded 1420 for the Yongle Emperor (Ming); the Circular Mound and the Imperial Vault from 1530, rebuilt 1749–1752; the Hall of Prayer for Good Harvests rebuilt to the same design in 1890–1896 after the lightning fire of 1889. Imperial works of anonymous court builders who died centuries ago."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap — the Hall of Prayer for Good Harvests (way 43921139), the walks and steps of its altar (ways 371497094–371497096, 371497141–371497147, 479265539), the courtyard (way 29182907) and its walls, gates and halls (ways 43921110–43921141, 371497104, 371497115) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/43921139"
+    },
+    {
+      "title": "OpenStreetMap — the Danbi Bridge (way 29182843), the Dressing Terrace (relation 313235), the Imperial Vault of Heaven (way 43921121), the Echo Wall (way 43921113), the Circular Mound Altar (ways 237696578–237696580), its walls (237696577, 43922680, 43922681, 43922687, 43922688) and lingxing gates (727026433–727026439, 43922668–43922670, 43922697) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/29182843"
+    },
+    {
+      "title": "OpenStreetMap — the inner walls and their gates (ways 43926817, 43918404–43918415, 43925092, 727021503, 436370584, 43925069, 43925074, 31099465, 31099470, 43922684, 1259304560, 43921120), the Fasting Palace (ways 43925061–43925091, relation 313285), the kitchens and slaughter pavilions, the Long Corridor (way 31099286), woods (ways 1387280430–1387280438, 1387210805) and paths (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/43926817"
+    },
+    {
+      "title": "天坛 — Wikipedia (zh): the Hall Ø 32.72 m and 38 m high; the Vault Ø 15.6 m, 19.02 m, on a base of more than 2 m; the Echo Wall 3.72 m high, Ø 61.5 m; the Danbi Bridge 360 × 28 m, 2.5 m high; the Circular Mound terraces 9 / 15 / 21 zhang; colours of the tiles",
+      "url": "https://zh.wikipedia.org/wiki/%E5%A4%A9%E5%9D%9B"
+    },
+    {
+      "title": "Temple of Heaven — Wikipedia (en)",
+      "url": "https://en.wikipedia.org/wiki/Temple_of_Heaven"
+    },
+    {
+      "title": "Commons: Temple of Heaven - Hall of Prayer for Good Harvests 01.jpg (eave and drum levels)",
+      "url": "https://commons.wikimedia.org/wiki/File:Temple_of_Heaven_-_Hall_of_Prayer_for_Good_Harvests_01.jpg"
+    },
+    {
+      "title": "Commons: Beijing China Hall-of-Prayer-for-Good-Harvests-01.jpg and Hall of Prayer for Good Harvests 2013.jpg (frontal views measured for the eaves and drums)",
+      "url": "https://commons.wikimedia.org/wiki/File:Hall_of_Prayer_for_Good_Harvests_2013.jpg"
+    },
+    {
+      "title": "Commons: Temple of Heaven - Circular Mound Altar 01.jpg, Circular Mound Altar Gates.JPG (terraces, lingxing gates, low walls)",
+      "url": "https://commons.wikimedia.org/wiki/File:Circular_Mound_Altar_Gates.JPG"
+    },
+    {
+      "title": "Commons: Temple of Heaven - Imperial Vault of Heaven 01.jpg, Echo Wall at Imperial Vault of Heaven, Beijing.jpg (the Vault, the Echo Wall)",
+      "url": "https://commons.wikimedia.org/wiki/File:Temple_of_Heaven_-_Imperial_Vault_of_Heaven_01.jpg"
+    },
+    {
+      "title": "Commons: VM Temple of Heaven - Danbi Bridge 4581.jpg, Beijing Danbi Bridge WLF 2023.jpg (the bridge, the walls and gates with green tiles)",
+      "url": "https://commons.wikimedia.org/wiki/File:Beijing_Danbi_Bridge_WLF_2023.jpg"
+    },
+    {
+      "title": "Wikidata Q125445",
+      "url": "https://www.wikidata.org/wiki/Q125445"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q125445_temple_of_heaven.py, tools/meshkit.py) with AI assistance; the gates and halls use the Chinese-roof builder copied from the Forbidden City (Q80290). The whole inner enclosure (~1,060 × 1,245 m) inside its walls, round to the north and square to the south. Plan from OpenStreetMap; heights from zh.wikipedia (Hall 38 m above its altar with Ø 32.72 m, Vault 19.02 m, Echo Wall 3.72 m, Danbi Bridge 2.5 m) and the usual figures for the altars (Altar of Prayer Ø 91 / 80 / 68 m and 5.6 m; Circular Mound 5.17 m, terraces from OSM). Uncertain: the eave and drum levels of the round halls, measured on photos (±1 m); whether the 38 m of the Hall is above its altar (taken so: the finial is at 46 m above the woods) or includes it; the height of the raised courtyard (2.5 m, the north end of the Danbi Bridge) and of the walls (inner walls 4.2 m, courtyard 3.6 m, Circular Mound 1.85 m) and gates (~10–12 m); roof kinds and heights of the side halls and service buildings (estimates from their size); the Fasting Palace is only sketched (its main halls from the OSM outlines). The flights of steps are simplified to plain steps (no carved dragon ramps but a plain slab on the south axis of the Altar of Prayer). ~1,300 old cypresses are placed at random in the OSM woods (denser along the axis, kept off the paths and buildings). Not modelled: interiors, ridge beasts, bronze vessels, lanterns, sacrificial furnaces, the Seven-Star Stones, the outer wall and the outer park, the Divine Music Administration, the terrain. footprint: the inner walls of the temple.",
+  "ground": "flatten",
+  "terrain_radius": 1300,
+  "triangles": 96278,
+  "footprint": [
+    [
+      398.5,
+      35.5
+    ],
+    [
+      406.4,
+      80.2
+    ],
+    [
+      410.2,
+      123.3
+    ],
+    [
+      410.7,
+      161.3
+    ],
+    [
+      408.8,
+      238.0
+    ],
+    [
+      408.4,
+      261.0
+    ],
+    [
+      408.8,
+      366.3
+    ],
+    [
+      408.7,
+      455.1
+    ],
+    [
+      409.9,
+      588.1
+    ],
+    [
+      416.1,
+      940.2
+    ],
+    [
+      416.2,
+      964.5
+    ],
+    [
+      416.3,
+      1005.5
+    ],
+    [
+      397.6,
+      1005.5
+    ],
+    [
+      19.6,
+      1007.1
+    ],
+    [
+      15.3,
+      1007.1
+    ],
+    [
+      -6.2,
+      1007.2
+    ],
+    [
+      -11.2,
+      1007.2
+    ],
+    [
+      -600.4,
+      1011.8
+    ],
+    [
+      -634.5,
+      1011.8
+    ],
+    [
+      -634.7,
+      967.5
+    ],
+    [
+      -634.3,
+      941.4
+    ],
+    [
+      -635.5,
+      591.6
+    ],
+    [
+      -635.9,
+      547.0
+    ],
+    [
+      -636.6,
+      474.1
+    ],
+    [
+      -637.4,
+      306.7
+    ],
+    [
+      -637.6,
+      260.0
+    ],
+    [
+      -637.7,
+      238.1
+    ],
+    [
+      -639.9,
+      98.2
+    ],
+    [
+      -633.0,
+      47.7
+    ],
+    [
+      -622.8,
+      7.9
+    ],
+    [
+      -604.3,
+      -39.6
+    ],
+    [
+      -578.1,
+      -84.3
+    ],
+    [
+      -549.9,
+      -124.7
+    ],
+    [
+      -521.1,
+      -155.1
+    ],
+    [
+      -479.2,
+      -185.4
+    ],
+    [
+      -424.2,
+      -209.7
+    ],
+    [
+      -389.6,
+      -220.0
+    ],
+    [
+      -350.7,
+      -228.6
+    ],
+    [
+      -308.4,
+      -235.4
+    ],
+    [
+      -266.1,
+      -237.1
+    ],
+    [
+      -14.0,
+      -235.0
+    ],
+    [
+      9.6,
+      -234.8
+    ],
+    [
+      118.2,
+      -228.4
+    ],
+    [
+      156.1,
+      -220.1
+    ],
+    [
+      191.1,
+      -209.1
+    ],
+    [
+      219.6,
+      -197.9
+    ],
+    [
+      250.6,
+      -180.5
+    ],
+    [
+      282.4,
+      -155.8
+    ],
+    [
+      307.6,
+      -132.6
+    ],
+    [
+      332.1,
+      -102.1
+    ],
+    [
+      353.7,
+      -68.5
+    ],
+    [
+      373.6,
+      -28.7
+    ],
+    [
+      380.0,
+      -13.7
+    ],
+    [
+      380.5,
+      -12.2
+    ],
+    [
+      381.7,
+      -9.0
+    ],
+    [
+      384.7,
+      -1.9
+    ],
+    [
+      387.1,
+      4.2
+    ],
+    [
+      388.0,
+      6.7
+    ]
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "id": "Q83973",
+  "name": "Tiananmen (Gate of Heavenly Peace)",
+  "heading": 178.0,
+  "position": {
+    "lat": 39.907337,
+    "lon": 116.391223,
+    "source": "https://www.openstreetmap.org/relation/8847697 (the gate's axis: 3.5 m west of the centroid of the platform outline, where the five passages, the five bridges, the river's bow, the huabiao and the axis of the Forbidden City model agree; heading = the long sides of the outline, 88.2° ± 0.2°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Kuai Xiang",
+        "wikidata": "Q10513613",
+        "died": 1481
+      }
+    ],
+    "built": 1651,
+    "note": "First built in 1420 as Chengtianmen (Kuai Xiang traditionally credited), burnt in 1457 and rebuilt in 1465 as a nine-by-five-bay gate tower, burnt in 1644, rebuilt 1645–1651 and renamed Tiananmen; taken down and rebuilt to the same design in 1969–1970. The design is centuries old; every author died long ago."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap relation 8847697 — Tiananmen: the platform outline and the building:parts of the gate tower and the two rear halls (ways 637830181–637830318, 637830905, 637830906) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/relation/8847697"
+    },
+    {
+      "title": "OpenStreetMap — the Outer Golden Water River (way 523763740), the five bridges (ways 637833012–637833016), the huabiao (nodes 6013096562, 6013107811, 6015523774, 6015524394), the Imperial City walls (ways 685297727, 685274596), the reviewing stands (ways 257208024, 257208025), lawns (ways 227192158, 477732126), the Chang'an Avenue kerb (way 637831971) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/523763740"
+    },
+    {
+      "title": "天安门 — Wikipedia (zh): 33.7 m high, 34.7 m since the 1970 rebuilding; Sumeru base 1.59 m; tower nine bays (57.14 m) by five (20.97 m), double-eaved hip-and-gable roof of yellow glazed tiles, 60 columns, 3 m corridor with marble balustrade; the five bridges, two pairs of lions, a pair of huabiao in front and behind; the boards 30 × 2.2 m; the 1969–1970 rebuilding",
+      "url": "https://zh.wikipedia.org/wiki/%E5%A4%A9%E5%AE%89%E9%97%A8"
+    },
+    {
+      "title": "Tiananmen — Wikipedia (en): history (1420, 1457, 1465, 1651, 1969–1970), the building 66 × 37 m",
+      "url": "https://en.wikipedia.org/wiki/Tiananmen"
+    },
+    {
+      "title": "Wikimedia Commons — Front view of Tiananmen gate from north end of Tiananmen Square.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Front_view_of_Tiananmen_gate_from_north_end_of_Tiananmen_Square.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — Tiananmen Gate view from southeast.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Tiananmen_Gate_view_from_southeast.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — Tiananmen Gate.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Tiananmen_Gate.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — Lascar The Tian'anmen (4498194542).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Lascar_The_Tian%27anmen_(4498194542).jpg"
+    },
+    {
+      "title": "Wikimedia Commons — Tiananmen200909.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Tiananmen200909.jpg"
+    },
+    {
+      "title": "Wikidata Q83973 — Tiananmen",
+      "url": "https://www.wikidata.org/wiki/Q83973"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q83973_tiananmen.py, tools/meshkit.py) with AI assistance; the Chinese-roof builder is copied from the Forbidden City model (Q80290). Modelled: the red platform (118 × 38.7 m, terrace at 12.0 m, grey parapet to 12.9 m) on its white marble Sumeru base (1.59 m), the five arched passages (drawn as dark openings), the two long red boards on the front face (plain, without inscriptions); the gate tower on a stone base with marble balustrade, an outer colonnade of 28 red columns round the corridor, red inner walls with lattice doors, the painted bracket band and the double-eaved hip-and-gable roof of yellow glazed tiles with red gables and ridge-end ornaments (34.7 m in all, the height since the 1969–1970 rebuilding; 33.7 m before it); the two small gable-roofed halls at the rear of the terrace; the Outer Golden Water River (water drawn just above the ground between stone kerbs, as Offlined levels the footprint), its marble balustrades and five humpback marble bridges; two pairs of huabiao (11 m) and two pairs of stone lions; the Imperial City walls (6 m, yellow coping) and the reviewing stands to ±150 m; lawns and paving to the kerb of Chang'an Avenue. Heights of the platform, arches, eaves and boards measured on near-frontal Commons photos scaled by the 30 m boards and the OSM width (±0.5–1 m); the OSM tower parts (35 m) scaled to the published total. Uncertain: the OSM platform outline lies ~3.5 m east of the axis given by the passages, bridges, river, huabiao and the Forbidden City axis; the model is symmetric about that axis (±3 m); the rear pair of huabiao is set symmetric (OSM has it ~7 m west of the axis); the positions of the lions (one pair at the north ends of the bridges, one pair south of the river) are estimates (±5 m); the arch sizes (±0.5 m); the lions and huabiao are simplified shapes. Not modelled: interiors, ridge beasts, the emblem between the eaves, the portrait and inscriptions, lamps, flagpoles, small booths, the ramps at the rear of the platform, the fountains in the river, Duanmen and the Forbidden City to the north (Q80290), the square to the south and the streets.",
+  "triangles": 18686,
+  "footprint": [
+    [
+      -151.5,
+      100.4
+    ],
+    [
+      151.5,
+      100.4
+    ],
+    [
+      151.5,
+      13.5
+    ],
+    [
+      62.5,
+      13.5
+    ],
+    [
+      62.5,
+      -46.5
+    ],
+    [
+      -62.5,
+      -46.5
+    ],
+    [
+      -62.5,
+      13.5
+    ],
+    [
+      -151.5,
+      13.5
+    ]
+  ]
+}

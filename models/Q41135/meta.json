@@ -1,0 +1,322 @@
+{
+  "id": "Q41135",
+  "name": "Changling, tomb of the Yongle Emperor (Ming Tombs)",
+  "heading": 186.6,
+  "surround": {
+    "kind": "forest",
+    "radius": 900,
+    "clear": 25,
+    "density": 0.7
+  },
+  "position": {
+    "lat": 40.301302,
+    "lon": 116.243372,
+    "source": "https://www.openstreetmap.org/way/42652958 (the Changling tomb area: origin on the axis in the middle of the Baocheng, the round walled tumulus; heading = the line through the front gate, the Ling'en Gate, the inner gate and the Soul Tower, ways 1019345023, 1019345026, 1019345025, 1019345021: 186.6°; zh.wikipedia gives \"south, 9° to the west\"). Q41135 is the whole Ming Tombs site; its Wikidata point (40.2533, 116.2175) is ~5.5 km south-west of Changling, which is the place modelled"
+  },
+  "ground": "keep",
+  "ground_at": [
+    0,
+    490
+  ],
+  "ground_low": -1.0,
+  "terrain_radius": 1500,
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [],
+    "built": 1413,
+    "note": "Changling, the tomb of the Yongle Emperor (died 1424) and Empress Xu: begun 1409, the underground palace finished 1413, the Hall of Eminent Favour 1416; the Soul Tower stele re-erected under Wanli, repairs in the Qing period and the 20th century. Imperial works of anonymous Ming builders who died centuries ago."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap — the Changling tomb area with the Baocheng and the courtyard walls (way 42652958) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/42652958"
+    },
+    {
+      "title": "OpenStreetMap — the Ling'en Hall (way 1019345027), the walks round its terrace and on the axis (ways 1019345014–1019345016), the Ling'en Gate (1019345026), the front gate (1019345023), the inner gate (1019345025), the stele pavilion (1019345024), the Lingxing gate (1019345017) and the Soul Tower (1019345021) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/1019345027"
+    },
+    {
+      "title": "明长陵 — Wikipedia (zh): orientation (south, 9° west), the buildings and their roof forms",
+      "url": "https://zh.wikipedia.org/wiki/%E6%98%8E%E9%95%BF%E9%99%B5"
+    },
+    {
+      "title": "Ming tombs — Wikipedia (en)",
+      "url": "https://en.wikipedia.org/wiki/Ming_tombs"
+    },
+    {
+      "title": "Commons: Lingenmen, Changling tomb, China,.jpg (the Ling'en Hall from the front: eave, skirt and ridge levels measured on it)",
+      "url": "https://commons.wikimedia.org/wiki/File:Lingenmen,_Changling_tomb,_China,.jpg"
+    },
+    {
+      "title": "Commons: Rear tower at Changling tomb, Beijing.jpg (the Soul Tower, its platform, the crenellations and the stone altar)",
+      "url": "https://commons.wikimedia.org/wiki/File:Rear_tower_at_Changling_tomb,_Beijing.jpg"
+    },
+    {
+      "title": "Commons: Ming Changling Tomb After Snow.jpg (aerial view: the walls, gates, wooded courtyards and the wooded Baocheng)",
+      "url": "https://commons.wikimedia.org/wiki/File:Ming_Changling_Tomb_After_Snow.jpg"
+    },
+    {
+      "title": "Commons: Changling planvy.jpg (plan of the tomb)",
+      "url": "https://commons.wikimedia.org/wiki/File:Changling_planvy.jpg"
+    },
+    {
+      "title": "Elevation: AWS Terrain Tiles (SRTM and others), via tools/terrain.py — the slope of the site",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    },
+    {
+      "title": "Wikidata Q41135 (Ming tombs) and Q11088234 (Changling)",
+      "url": "https://www.wikidata.org/wiki/Q11088234"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q41135_changling_ming_tombs.py, tools/meshkit.py) with AI assistance; the roofs use the Chinese-roof builder of the Forbidden City (Q80290) as copied in the Temple of Heaven (Q125445). The Wikidata item Q41135 is the whole Ming Tombs site (articles in 9 languages; Changling's own item Q11088234 has only a Chinese article), so the model is filed under it but stands at Changling, the first and largest of the thirteen tombs: its origin is ~5.5 km north-east of the point Wikidata gives for Q41135. Modelled: the forecourt, the front gate, the first courtyard with the small stele pavilion, the Ling'en Gate, the second courtyard with the Hall of Eminent Favour (body 66.56 × 29.31 m, double-eaved hip roof of yellow tiles, on a three-tier white marble terrace 3.1 m high with a moon terrace and balustrades) and its two silk furnaces, the inner gate, the third courtyard with the two-pillar Lingxing gate and the stone altar with the five offerings, the Soul Tower (double-eaved hip-and-gable roof) on its brick platform, and the Baocheng: its brick wall with walkway and crenellations following the OSM outline (~324 × 290 m; OSM draws it a little wider than round) and the earth mound inside covered with ~600 pines and cypresses; ~170 old trees in the courtyards. Plan from OpenStreetMap; the axis buildings are set on one straight line (x = 0; their OSM centres are within 1.7 m of it). Heights: the hall measured on a near-frontal photo scaled by the OSM eave width (lower eaves 8.6 m, upper 15 m, ridge 25 m above its terrace, ±1 m); the Soul Tower platform 10.5 m and the tower (ridge ~27 m above the ground at its foot) measured on a photo scaled by people (±1.5 m). Estimates: the walls (5 m outer, 4.5 m cross walls), the gates (11–14 m), the stele pavilion and the furnaces, the trees (9–17 m), the levels of the courtyards (rising 4.6 m from the forecourt to the foot of the Soul Tower) and the mound (5.5 m above the walkway in its middle; the ground outside the Baocheng rises 8 m to the back, where SRTM, which also sees the trees, has the foot of the hill higher still), from SRTM via tools/terrain.py. Uncertain: the exact roof heights of the gates and the tower, the height of the Baocheng wall, the shape of the mound under the trees. Not modelled: interiors (the 60 single-trunk nanmu columns stand inside the hall walls), ridge beasts, the underground palace, the Sacred Way with its stone figures, the Great Red Gate and the great stele pavilion (several km to the south), the modern service buildings east of the tomb, the hills (\"surround\": forest; Offlined draws the terrain).",
+  "triangles": 56929,
+  "footprint": [
+    [
+      -80.8,
+      141.2
+    ],
+    [
+      -87.9,
+      139.1
+    ],
+    [
+      -105.4,
+      131.4
+    ],
+    [
+      -121.9,
+      120.8
+    ],
+    [
+      -136.6,
+      107.4
+    ],
+    [
+      -150.3,
+      91.0
+    ],
+    [
+      -156.8,
+      81.5
+    ],
+    [
+      -162.6,
+      71.6
+    ],
+    [
+      -167.6,
+      61.2
+    ],
+    [
+      -172.1,
+      49.6
+    ],
+    [
+      -175.5,
+      37.7
+    ],
+    [
+      -178.0,
+      25.6
+    ],
+    [
+      -179.5,
+      13.2
+    ],
+    [
+      -179.0,
+      -11.0
+    ],
+    [
+      -175.7,
+      -34.9
+    ],
+    [
+      -173.0,
+      -47.0
+    ],
+    [
+      -165.4,
+      -70.4
+    ],
+    [
+      -160.4,
+      -81.8
+    ],
+    [
+      -156.1,
+      -89.6
+    ],
+    [
+      -151.0,
+      -96.9
+    ],
+    [
+      -145.2,
+      -103.6
+    ],
+    [
+      -138.7,
+      -109.7
+    ],
+    [
+      -126.0,
+      -118.8
+    ],
+    [
+      -111.8,
+      -125.4
+    ],
+    [
+      -85.5,
+      -132.3
+    ],
+    [
+      -66.5,
+      -136.0
+    ],
+    [
+      -47.2,
+      -138.7
+    ],
+    [
+      -14.5,
+      -140.9
+    ],
+    [
+      2.0,
+      -140.9
+    ],
+    [
+      19.2,
+      -139.1
+    ],
+    [
+      36.2,
+      -136.2
+    ],
+    [
+      64.9,
+      -128.9
+    ],
+    [
+      79.0,
+      -124.0
+    ],
+    [
+      106.3,
+      -112.1
+    ],
+    [
+      113.5,
+      -106.1
+    ],
+    [
+      119.9,
+      -99.6
+    ],
+    [
+      125.6,
+      -92.5
+    ],
+    [
+      134.0,
+      -78.5
+    ],
+    [
+      139.9,
+      -63.3
+    ],
+    [
+      146.3,
+      -35.1
+    ],
+    [
+      149.9,
+      -6.6
+    ],
+    [
+      150.6,
+      8.7
+    ],
+    [
+      150.4,
+      24.3
+    ],
+    [
+      145.8,
+      42.3
+    ],
+    [
+      142.5,
+      51.1
+    ],
+    [
+      133.3,
+      68.1
+    ],
+    [
+      127.3,
+      76.5
+    ],
+    [
+      120.6,
+      84.2
+    ],
+    [
+      112.7,
+      92.1
+    ],
+    [
+      104.1,
+      99.2
+    ],
+    [
+      94.9,
+      105.5
+    ],
+    [
+      85.2,
+      111.1
+    ],
+    [
+      76.8,
+      114.9
+    ],
+    [
+      75.9,
+      134.8
+    ],
+    [
+      68.6,
+      473.0
+    ],
+    [
+      49.0,
+      473.0
+    ],
+    [
+      49.0,
+      523.0
+    ],
+    [
+      -49.0,
+      523.0
+    ],
+    [
+      -49.0,
+      473.0
+    ],
+    [
+      -76.2,
+      473.0
+    ]
+  ]
+}

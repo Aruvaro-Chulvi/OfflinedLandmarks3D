@@ -1,0 +1,453 @@
+{
+  "id": "Q4132",
+  "name": "Summer Palace (Longevity Hill and Kunming Lake)",
+  "heading": 175.3,
+  "position": {
+    "lat": 39.9978268,
+    "lon": 116.267982,
+    "source": "https://www.openstreetmap.org/way/43977851 (centroid of the Tower of Buddhist Incense; heading = the axis of the hill: long sides of the Hall of Dispelling Clouds, way 43977820, at 175.5°, of the tower at 174.7°, and the line from the tower to the Pailou, way 43977846, at 175.8°)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [],
+    "built": 1764,
+    "note": "Built 1750–1764 for the Qianlong Emperor (Qingyiyuan) by the court architects and craftsmen of the Qing; burnt in 1860 and rebuilt 1886–1895 for the Empress Dowager Cixi on the old foundations (the Tower of Buddhist Incense, the Hall of Dispelling Clouds, the Long Corridor; the Marble Boat's pavilion in 1893). No individual author is recorded; all of them died long ago. A UNESCO World Heritage Site."
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap — the building outlines of Longevity Hill: Foxiang Ge (way 43977851), Paiyun Dian (43977820), Paiyun Men (43977845), Second Palace Gate (43977844), Dehui Dian (43977853), Zhihuihai (43977852), Baoyun Ge (43977752) and ~110 more; the cloister wall on the terrace (511188087), the stairs (534625242, 534625243) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/43977851"
+    },
+    {
+      "title": "OpenStreetMap — the Long Corridor (way 43978818), the Pailou (way 43977846), the Marble Boat (way 727042890), the landing stages, the shore of Kunming Lake (way 43959793, relation 2308772), Nanhu Island (relation 2308773; Hanxu Tang way 627822201, the 35/36-step stairs ways 1079922987/8), the Seventeen-Arch Bridge (way 187196435) and the Kuoru Pavilion (way 43977788) (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/43978818"
+    },
+    {
+      "title": "Summer Palace — Wikipedia (en): Longevity Hill about 60 m high, the Long Corridor over 700 m, history",
+      "url": "https://en.wikipedia.org/wiki/Summer_Palace"
+    },
+    {
+      "title": "颐和园 — Wikipedia (zh): Foxiang Ge octagonal, three storeys, 41 m, yellow glazed tiles edged in green; the stone terrace and its «八»-shaped stairs; Long Corridor 728 m, 273 bays, four pavilions; Seventeen-Arch Bridge 150 × 8 m, 17 arches; the Marble Boat's two-storey pavilion and paddle wheels",
+      "url": "https://zh.wikipedia.org/wiki/%E9%A2%90%E5%92%8C%E5%9B%AD"
+    },
+    {
+      "title": "佛香阁 — Wikipedia (zh): octagonal, four eaves, three storeys, 41 m",
+      "url": "https://zh.wikipedia.org/wiki/%E4%BD%9B%E9%A6%99%E9%98%81"
+    },
+    {
+      "title": "Wikimedia Commons — «Longevity Hill of the Summer Palace.jpg» and «Summer Palace over Kunming Lake and Nanhu Island.jpg» (the terrace, its stairs, the cloister and the Sea of Wisdom from the lake; proportions measured on them, ±10 %)",
+      "url": "https://commons.wikimedia.org/wiki/File:Longevity_Hill_of_the_Summer_Palace.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «2014.08.27.131613 Foxiang Ge Summer Palace Beijing.jpg» (the tower's storeys and eaves), «Summer Palace, Beijing, Sea of Wisdom Temple (16204971962).jpg» (the glazed walls)",
+      "url": "https://commons.wikimedia.org/wiki/File:2014.08.27.131613_Foxiang_Ge_Summer_Palace_Beijing.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — «Seventeen-Arch Bridge.JPG», «Summer Palace - Marble Boat.jpg», «Long Corridor, Summer Palace.jpg»",
+      "url": "https://commons.wikimedia.org/wiki/File:Seventeen-Arch_Bridge.JPG"
+    },
+    {
+      "title": "Terrain: Terrain Tiles (registry.opendata.aws/terrain-tiles), SRTM courtesy of the U.S. Geological Survey (tools/terrain.py) — the slope of Longevity Hill and the lake level (49.0 m)",
+      "url": "https://registry.opendata.aws/terrain-tiles/"
+    },
+    {
+      "title": "Wikidata Q4132",
+      "url": "https://www.wikidata.org/wiki/Q4132"
+    }
+  ],
+  "notes": "Built by code (model_sources/Q4132_summer_palace.py, tools/meshkit.py) with AI assistance; the Chinese roofs come from the builder of Q80290 (Forbidden City), with an octagonal version for the tower and the pavilions. The model covers the front of Longevity Hill and the north shore of Kunming Lake, plus Nanhu Island and the Seventeen-Arch Bridge about 950 m to the south (the water itself is drawn by the game). y = 0 is the lake's water level (49.0 m in the terrain data), set under the middle of the bridge (ground_at), where any terrain model reads the flat lake. The hill is a 10 m surface that follows the terrain (Terrain Tiles/SRTM, which smooth the crest and see the trees and roofs) and comes down to the promenade (1.5 m) along the Long Corridor and to the stepped courts of the axis (3, 6, 9 and 18 m); the great terrace top is at 38.5 m (its ~21 m faces lean back 1 in 10), the Sea of Wisdom stands on its rock at 53 m. Heights: Foxiang Ge 41 m (published); Paiyun Dian ~18 m, Dehui Dian ~8.5 m, Paiyun Gate ~9.4 m, Sea of Wisdom ~17.6 m, the Pailou ~10.6 m from photos (±15 %); the other ~110 halls and pavilions of the slope from their OSM outlines with grey tiles and heights from their depth (±20 %; their roof kinds are guesses). The Long Corridor follows its OSM line from Shizhang Ting to the Yaoyue Gate (~730 m; the OSM way runs on ~300 m into the East Palace area, left out), interrupted at the square of the Paiyun Gate; its four pavilions are placed by their order along it (±20 m). The Seventeen-Arch Bridge: 150 × 8 m along the OSM line (lengthened from the 134 m drawn), arch spans 4.0–7.6 m and a deck 8.3 m above the water at the middle (estimated from photos, ±15 %); the 544 lions on its posts are left out. The glazed archway in front of the Sea of Wisdom and the Λ stairs on the terrace face are placed from photos (±5 m). Trees: ~800 pines and cypresses placed at random on the slope and the island, away from the buildings (the real wood is denser), and a row of willows along the promenade. Not modelled: the water, interiors, statues, the back of the hill, the East Palace area east of the lake's north-east corner (Renshou Dian, Yulan Tang, Leshou Tang's courts beyond x = 440 m), the West Causeway and the other islands. Ground review: the terrain data blur the shore over ~100 m (they read 55–59 m on the quay and 52 m even 70 m out on the lake) and see the trees and roofs, so about 8 % of the open floors (the promenade and the courts of the axis, modelled 1.5–9 m above the lake as in the photos) come out «buried» by 3–12 m. terrain_cut is false: the model brings the hill's own surface, and cutting the whole footprint out of the surface model would sink the edges of the hill.",
+  "triangles": 107231,
+  "footprint": [
+    [
+      -446.0,
+      -128.0
+    ],
+    [
+      442.0,
+      -128.0
+    ],
+    [
+      442.0,
+      206.4
+    ],
+    [
+      418.2,
+      204.4
+    ],
+    [
+      412.5,
+      203.8
+    ],
+    [
+      412.4,
+      181.4
+    ],
+    [
+      416.3,
+      181.5
+    ],
+    [
+      416.1,
+      167.6
+    ],
+    [
+      418.4,
+      167.7
+    ],
+    [
+      418.5,
+      162.5
+    ],
+    [
+      411.9,
+      162.6
+    ],
+    [
+      411.3,
+      148.2
+    ],
+    [
+      416.8,
+      148.3
+    ],
+    [
+      415.8,
+      113.1
+    ],
+    [
+      386.1,
+      114.1
+    ],
+    [
+      386.0,
+      125.0
+    ],
+    [
+      360.8,
+      125.9
+    ],
+    [
+      361.1,
+      115.5
+    ],
+    [
+      324.1,
+      118.2
+    ],
+    [
+      324.5,
+      110.0
+    ],
+    [
+      213.1,
+      115.4
+    ],
+    [
+      212.8,
+      124.1
+    ],
+    [
+      202.7,
+      124.6
+    ],
+    [
+      192.7,
+      125.0
+    ],
+    [
+      192.6,
+      116.2
+    ],
+    [
+      146.7,
+      119.2
+    ],
+    [
+      132.2,
+      119.7
+    ],
+    [
+      121.0,
+      125.5
+    ],
+    [
+      103.6,
+      139.7
+    ],
+    [
+      87.0,
+      155.1
+    ],
+    [
+      68.9,
+      165.2
+    ],
+    [
+      50.1,
+      171.7
+    ],
+    [
+      75.0,
+      200.0
+    ],
+    [
+      175.0,
+      800.0
+    ],
+    [
+      172.0,
+      905.0
+    ],
+    [
+      285.0,
+      963.0
+    ],
+    [
+      412.0,
+      948.0
+    ],
+    [
+      412.0,
+      1036.0
+    ],
+    [
+      298.0,
+      1036.0
+    ],
+    [
+      268.0,
+      1002.0
+    ],
+    [
+      160.0,
+      936.0
+    ],
+    [
+      38.0,
+      930.0
+    ],
+    [
+      32.0,
+      850.0
+    ],
+    [
+      38.0,
+      800.0
+    ],
+    [
+      21.4,
+      177.7
+    ],
+    [
+      21.5,
+      182.3
+    ],
+    [
+      21.6,
+      184.8
+    ],
+    [
+      21.6,
+      187.1
+    ],
+    [
+      -6.1,
+      186.9
+    ],
+    [
+      -9.6,
+      186.8
+    ],
+    [
+      -12.7,
+      186.8
+    ],
+    [
+      -12.8,
+      184.4
+    ],
+    [
+      -13.0,
+      179.4
+    ],
+    [
+      -26.1,
+      178.3
+    ],
+    [
+      -47.5,
+      174.9
+    ],
+    [
+      -68.1,
+      168.6
+    ],
+    [
+      -82.8,
+      159.7
+    ],
+    [
+      -112.3,
+      139.2
+    ],
+    [
+      -122.0,
+      132.4
+    ],
+    [
+      -127.8,
+      130.7
+    ],
+    [
+      -136.1,
+      130.4
+    ],
+    [
+      -189.4,
+      132.8
+    ],
+    [
+      -190.2,
+      141.3
+    ],
+    [
+      -210.0,
+      140.9
+    ],
+    [
+      -209.2,
+      133.2
+    ],
+    [
+      -307.1,
+      137.6
+    ],
+    [
+      -348.9,
+      137.2
+    ],
+    [
+      -348.4,
+      75.3
+    ],
+    [
+      -352.9,
+      74.6
+    ],
+    [
+      -353.4,
+      82.5
+    ],
+    [
+      -366.5,
+      81.7
+    ],
+    [
+      -366.4,
+      75.5
+    ],
+    [
+      -379.2,
+      63.9
+    ],
+    [
+      -380.2,
+      58.5
+    ],
+    [
+      -381.2,
+      52.0
+    ],
+    [
+      -382.4,
+      45.3
+    ],
+    [
+      -381.8,
+      23.9
+    ],
+    [
+      -398.9,
+      24.2
+    ],
+    [
+      -398.8,
+      10.6
+    ],
+    [
+      -404.8,
+      10.4
+    ],
+    [
+      -404.6,
+      -0.7
+    ],
+    [
+      -412.8,
+      -0.4
+    ],
+    [
+      -407.3,
+      -31.9
+    ],
+    [
+      -402.1,
+      -39.3
+    ],
+    [
+      -396.3,
+      -49.3
+    ],
+    [
+      -395.6,
+      -53.5
+    ],
+    [
+      -395.4,
+      -68.1
+    ],
+    [
+      -395.6,
+      -76.3
+    ],
+    [
+      -395.7,
+      -87.2
+    ],
+    [
+      -404.4,
+      -100.2
+    ],
+    [
+      -407.8,
+      -111.3
+    ],
+    [
+      -441.0,
+      -109.7
+    ],
+    [
+      -441.6,
+      -103.1
+    ],
+    [
+      -446.1,
+      -102.0
+    ]
+  ],
+  "ground": "keep",
+  "ground_at": [
+    219.9,
+    948.3
+  ],
+  "ground_low": -1.0,
+  "terrain_radius": 1300,
+  "terrain_cut": false
+}
