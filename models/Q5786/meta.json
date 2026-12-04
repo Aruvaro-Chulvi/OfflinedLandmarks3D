@@ -46,7 +46,7 @@
       "url": "https://www.wikidata.org/wiki/Q5786"
     }
   ],
-  "triangles": 51392,
+  "triangles": 51678,
   "footprint": [
     [
       18.3,
@@ -65,5 +65,83 @@
       10.7
     ]
   ],
-  "notes": "Built by code (model_sources/Q5786_arch_of_constantine.py, tools/meshkit.py) with AI assistance. The arch as it stands, with the fenced paved area round it. Body 25.7 m wide (25.9 m over the cornice), wall faces 7.2 m apart and the attic 7.0 m deep (OSM traces 6.94 m; Wikipedia gives 7.4 m, taken as including the mouldings), 21 m to the top of the attic cornice; central bay 6.5 × 11.45 m, side bays 3.4 × 7.4 m. Modelled: the four free-standing fluted giallo antico Corinthian columns on each long face on their tall pedestals (with Victory and prisoner reliefs), pilasters, the entablature breaking forward over every column, the eight Dacian prisoners on the attic, the inscription panel (seven lines of letter sockets) between two pairs of Aurelian relief panels, the long Trajanic panels on the short sides, the Hadrianic roundels (two pairs on each long face, one on each short side) with the porphyry backing left behind the western pair of the north face, the Constantinian frieze over the side bays and round the short sides, the Victories in the spandrels of the central bay, the keystones, the coffered vaults and the Great Trajanic Frieze panels in the central passage, the small attic windows; the paved area inside the iron railing (OSM way 683585709) with its kerb and railing. All sculpture is stylised (shallow panels with simple figures, statues as simple volumes), seen from a few dozen metres. Not modelled: the streets and the cobbled square, the Meta Sudans foundations to the north-east, lamp posts and bollards, the Colosseum (its own model, Q10285, ~50 m from this footprint), the missing heads and the medieval damage. Uncertain (estimated from photographs, ±5 %): the heights of the order, entablature and attic, the projection of the columns and pedestals (1.8 m in front of the wall), the positions of the panels and roundels. Site: flat (ground: flatten); the terrain falls about 2 m from west to east across the railing, the walls go down 3 m."
+  "notes": "Built by code (model_sources/Q5786_arch_of_constantine.py, tools/meshkit.py) with AI assistance. The arch as it stands, with the fenced paved area round it. Body 25.7 m wide (25.9 m over the cornice), wall faces 7.2 m apart and the attic 7.0 m deep (OSM traces 6.94 m; Wikipedia gives 7.4 m, taken as including the mouldings), 21 m to the top of the attic cornice; central bay 6.5 × 11.45 m, side bays 3.4 × 7.4 m. Modelled: the four free-standing fluted giallo antico Corinthian columns on each long face on their tall pedestals (with Victory and prisoner reliefs), pilasters, the entablature breaking forward over every column, the eight Dacian prisoners on the attic, the inscription panel (seven lines of letter sockets) between two pairs of Aurelian relief panels, the long Trajanic panels on the short sides, the Hadrianic roundels (two pairs on each long face, one on each short side) with the porphyry backing left behind the western pair of the north face, the Constantinian frieze over the side bays and round the short sides, the Victories in the spandrels of the central bay, the keystones, the coffered vaults and the Great Trajanic Frieze panels in the central passage, the small attic windows; the paved area inside the iron railing (OSM way 683585709) with its kerb and railing. All sculpture is stylised (shallow panels with simple figures, statues as simple volumes), seen from a few dozen metres. Not modelled: the streets and the cobbled square, the Meta Sudans foundations to the north-east, lamp posts and bollards, the Colosseum (its own model, Q10285, ~50 m from this footprint), the missing heads and the medieval damage. Uncertain (estimated from photographs, ±5 %): the heights of the order, entablature and attic, the projection of the columns and pedestals (1.8 m in front of the wall), the positions of the panels and roundels. Site: flat (ground: flatten); the terrain falls about 2 m from west to east across the railing, the walls go down 3 m.",
+  "ground": "keep",
+  "seat": {
+    "v": 1,
+    "skirt": 8.0,
+    "hole": 2.0
+  },
+  "ground_hole": [
+    [
+      [
+        -16.2,
+        -13.0
+      ],
+      [
+        -16.8,
+        -13.0
+      ],
+      [
+        -17.0,
+        -12.2
+      ],
+      [
+        -18.5,
+        -11.2
+      ],
+      [
+        -19.0,
+        -5.8
+      ],
+      [
+        -18.8,
+        10.0
+      ],
+      [
+        -18.2,
+        10.0
+      ],
+      [
+        -17.2,
+        11.5
+      ],
+      [
+        -8.2,
+        12.0
+      ],
+      [
+        18.0,
+        11.8
+      ],
+      [
+        18.0,
+        11.2
+      ],
+      [
+        19.5,
+        10.2
+      ],
+      [
+        20.0,
+        4.8
+      ],
+      [
+        19.8,
+        -11.0
+      ],
+      [
+        19.2,
+        -11.0
+      ],
+      [
+        18.2,
+        -12.5
+      ],
+      [
+        9.5,
+        -13.0
+      ]
+    ]
+  ]
 }

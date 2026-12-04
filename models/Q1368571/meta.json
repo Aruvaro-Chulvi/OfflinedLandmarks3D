@@ -82,7 +82,7 @@
     40.0
   ],
   "ground_low": -4.0,
-  "triangles": 22025,
+  "triangles": 23115,
   "footprint": [
     [
       -67.4,
@@ -101,5 +101,82 @@
       35.4
     ]
   ],
-  "notes": "Built by code (model_sources/Q1368571_palacio_real_de_el_pardo.py, tools/meshkit.py) with AI assistance. The whole palace: the ring of two-storey ranges round the three courtyards (Austrias west, Central, Borbones east) with cream render, white trim, granite plinth, 10 bays on each half of the long fronts, balconies on the main floor, slate mansards with a dormer per bay and tall brick chimneys; the four corner towers (17 m to the cornice) with Carlier's slate bell caps, oculus dormers and finials (24.4 m); the narrow four-floor bodies beside them; Sabatini's two central pavilions with attic, oculi, pediment with the arms and hipped roof; the south gate with its sentry boxes; the Habsburg portal of 1547 on the west front; the dry moat all round (4 m deep, granite walls and parapet) with its three two-arch bridges and the head of the covered gallery to the Capilla Real (only the part over the moat). y = 0 is the forecourt outside the moat; the moat floor is at −4 m (ground: keep, so the game keeps the moat open). Simplified or uncertain: the three courtyards are left open with paved floors, as wanted for Wiki Flight, although today they have iron-and-glass roofs (1983, 2001–2002); the chamfered corners of the Patio de los Austrias are square here; the north pavilion is drawn like the south one; the window count of the side and courtyard fronts and the heights (±8 %) come from photographs; the gallery's continuation to the chapel and the Casa de Oficios is left out."
+  "notes": "Built by code (model_sources/Q1368571_palacio_real_de_el_pardo.py, tools/meshkit.py) with AI assistance. The whole palace: the ring of two-storey ranges round the three courtyards (Austrias west, Central, Borbones east) with cream render, white trim, granite plinth, 10 bays on each half of the long fronts, balconies on the main floor, slate mansards with a dormer per bay and tall brick chimneys; the four corner towers (17 m to the cornice) with Carlier's slate bell caps, oculus dormers and finials (24.4 m); the narrow four-floor bodies beside them; Sabatini's two central pavilions with attic, oculi, pediment with the arms and hipped roof; the south gate with its sentry boxes; the Habsburg portal of 1547 on the west front; the dry moat all round (4 m deep, granite walls and parapet) with its three two-arch bridges and the head of the covered gallery to the Capilla Real (only the part over the moat). y = 0 is the forecourt outside the moat; the moat floor is at −4 m (ground: keep, so the game keeps the moat open). Simplified or uncertain: the three courtyards are left open with paved floors, as wanted for Wiki Flight, although today they have iron-and-glass roofs (1983, 2001–2002); the chamfered corners of the Patio de los Austrias are square here; the north pavilion is drawn like the south one; the window count of the side and courtyard fronts and the heights (±8 %) come from photographs; the gallery's continuation to the chapel and the Casa de Oficios is left out.",
+  "seat": {
+    "v": 1,
+    "skirt": 8.0,
+    "hole": 2.0
+  },
+  "ground_hole": [
+    [
+      [
+        -66.2,
+        -37.0
+      ],
+      [
+        -66.8,
+        -37.0
+      ],
+      [
+        -67.0,
+        -36.2
+      ],
+      [
+        -68.5,
+        -35.2
+      ],
+      [
+        -69.0,
+        -17.5
+      ],
+      [
+        -68.8,
+        35.0
+      ],
+      [
+        -68.2,
+        35.0
+      ],
+      [
+        -67.2,
+        36.5
+      ],
+      [
+        -33.5,
+        37.0
+      ],
+      [
+        67.0,
+        36.8
+      ],
+      [
+        67.0,
+        36.2
+      ],
+      [
+        68.5,
+        35.2
+      ],
+      [
+        69.0,
+        17.5
+      ],
+      [
+        68.8,
+        -35.0
+      ],
+      [
+        68.2,
+        -35.0
+      ],
+      [
+        67.2,
+        -36.5
+      ],
+      [
+        33.8,
+        -37.0
+      ]
+    ]
+  ]
 }

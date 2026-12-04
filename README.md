@@ -34,7 +34,9 @@ their real size against a person, open their Wikipedia article, download the `.g
    whole world, one country or one author), gzip-compressed: about a fifth of the size of the `.glb` files.
 2. In Wiki Flight, where a model stands, the buildings, trees and street lamps that the map would have
    drawn inside its **footprint** are not drawn, and the model is set on the ground, turned to its real
-   heading.
+   heading. It is **seated** ([MODEL_SPEC §3.2](docs/MODEL_SPEC.md)): made on the real terrain of its area, which
+   Offlined puts under it, and never bent. Inside its outline the ground is the model's own, and an 8 m skirt
+   joins it to the terrain around.
 3. **It runs on modest computers.** Every release carries a far-away version of each model (about 1/8 of its
    triangles, made automatically). The full model is only drawn close by, and only a few at a time (2, 4 or 8
    depending on the quality setting); beyond 7 km, nothing. A model is limited to 150,000 triangles and 8 MB.

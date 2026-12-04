@@ -66,7 +66,7 @@
       "url": "https://es.wikipedia.org/wiki/Aer%C3%B3dromo_de_Cuatro_Vientos"
     }
   ],
-  "triangles": 2160,
+  "triangles": 2640,
   "footprint": [
     [
       -31.0,
@@ -113,5 +113,83 @@
       23.8
     ]
   ],
-  "notes": "Built by code (model_sources/Q1431985_aerodromo_de_cuatro_vientos.py, tools/meshkit.py) with AI assistance. The aerodrome has no building with its own Wikidata item, so the model carries its two historic buildings at their real places, 1.2 km apart, and nothing else (no runways, taxiways, aprons or other buildings: Offlined draws those from the map). (1) Origin: Torroja's 1949 hangar of the Real Aero Club (now the Policía Nacional air unit): a barrel vault spanning 54 m across the door front (facing the apron, +Z), 45.6 m deep, on side walls 7.5 m high, with 3 m lean-tos along both sides filling the OSM outline (60 × 46 m); sliding doors 6.5 m high under a door beam, glazed tympana under the arch at both ends. The vault is drawn as flat-shaded strips of sheeting; the crossing three-hinged arches inside are not modelled. Uncertain: the rise of the vault (crown 16 m, springing 7.5 m — estimated from the archive photo, not published in the sources found), the door leaves, the windows. The brief mentioned arches of ~115 m span; the Torroja archive gives 54 × 45 m for this hangar, and the 115 m figure seems to belong to another structure, so 54 m is used. (2) The Torre de Señales (1920), 1.2 km to the north-west in the Air Force base (OSM node 13654243055): a white square base (basement and main floor, 10.6 × 8.6 m, flat terrace with a parapet) and the tower on its back half, 16.86 m to the top of the glass dome — octagonal foot, two cylindrical stages with cornices, an observation terrace with an iron railing, the glazed lantern and dome, a windsock mast; stage heights are estimates (±1 m); the base orientation (front to 151°) is read on the orthophoto. footprint: the hangar + 1 m and the tower base + 1.2 m, joined by a 0.1 m slit, so nothing between them is cleared. The tower stands on ground a few metres different from the hangar's; its walls go down to −8 m so it never floats."
+  "notes": "Built by code (model_sources/Q1431985_aerodromo_de_cuatro_vientos.py, tools/meshkit.py) with AI assistance. The aerodrome has no building with its own Wikidata item, so the model carries its two historic buildings at their real places, 1.2 km apart, and nothing else (no runways, taxiways, aprons or other buildings: Offlined draws those from the map). (1) Origin: Torroja's 1949 hangar of the Real Aero Club (now the Policía Nacional air unit): a barrel vault spanning 54 m across the door front (facing the apron, +Z), 45.6 m deep, on side walls 7.5 m high, with 3 m lean-tos along both sides filling the OSM outline (60 × 46 m); sliding doors 6.5 m high under a door beam, glazed tympana under the arch at both ends. The vault is drawn as flat-shaded strips of sheeting; the crossing three-hinged arches inside are not modelled. Uncertain: the rise of the vault (crown 16 m, springing 7.5 m — estimated from the archive photo, not published in the sources found), the door leaves, the windows. The brief mentioned arches of ~115 m span; the Torroja archive gives 54 × 45 m for this hangar, and the 115 m figure seems to belong to another structure, so 54 m is used. (2) The Torre de Señales (1920), 1.2 km to the north-west in the Air Force base (OSM node 13654243055): a white square base (basement and main floor, 10.6 × 8.6 m, flat terrace with a parapet) and the tower on its back half, 16.86 m to the top of the glass dome — octagonal foot, two cylindrical stages with cornices, an observation terrace with an iron railing, the glazed lantern and dome, a windsock mast; stage heights are estimates (±1 m); the base orientation (front to 151°) is read on the orthophoto. footprint: the hangar + 1 m and the tower base + 1.2 m, joined by a 0.1 m slit, so nothing between them is cleared. The tower stands on ground a few metres different from the hangar's; its walls go down to −8 m so it never floats.",
+  "ground": "keep",
+  "seat": {
+    "v": 1,
+    "skirt": 8.0,
+    "hole": 2.0
+  },
+  "ground_hole": [
+    [
+      [
+        -30.2,
+        -25.0
+      ],
+      [
+        -30.8,
+        -25.0
+      ],
+      [
+        -31.0,
+        -24.2
+      ],
+      [
+        -32.5,
+        -23.2
+      ],
+      [
+        -33.0,
+        -11.2
+      ],
+      [
+        -32.8,
+        24.0
+      ],
+      [
+        -32.2,
+        24.0
+      ],
+      [
+        -31.2,
+        25.5
+      ],
+      [
+        -15.5,
+        26.0
+      ],
+      [
+        31.0,
+        25.8
+      ],
+      [
+        31.0,
+        25.2
+      ],
+      [
+        32.5,
+        24.2
+      ],
+      [
+        33.0,
+        12.2
+      ],
+      [
+        32.8,
+        -23.0
+      ],
+      [
+        32.2,
+        -23.0
+      ],
+      [
+        31.2,
+        -24.5
+      ],
+      [
+        15.8,
+        -25.0
+      ]
+    ]
+  ]
 }

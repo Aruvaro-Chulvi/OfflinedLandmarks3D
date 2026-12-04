@@ -98,6 +98,42 @@ buena: tiene que traer él la forma que importa.
 - Un puente o algo sobre el agua sin `"ground_fit": false`.
 - Un `y = 0` que no es el suelo real en `ground_at` (por ejemplo, el piso de una terraza elevada o un tejado).
 
+### 3.2 Modelos asentados (el camino a seguir)
+
+El edificio nunca se deforma para encajar en el suelo. El modelo se hace **sobre el terreno real de su zona**, y
+`tools/seat.py` añade lo que absorbe la diferencia que quede. Se están probando con cuatro monumentos (Alhambra,
+El Escorial, Plaza Mayor, Manzanares el Real); los demás siguen con el §3.1 hasta que se conviertan.
+
+**Cómo muestra Offlined un modelo asentado** (`meta.json` con `"seat"` y `"ground_hole"`):
+- Pone el `terrain.json` del modelo en su relieve, así que el suelo de alrededor es aquel sobre el que se hizo.
+- **Dentro del contorno el suelo es del modelo**: Offlined oculta allí su terreno (`ground_hole`, el contorno
+  ampliado 2 m), solo mientras el modelo se ve.
+- El modelo es **rígido**: se coloca con `y = 0` en el suelo de `ground_at` y no se mueve nada de él.
+- Solo se mueve la **franja**: una banda de 8 m alrededor del contorno. Su borde interior va pegado al suelo del
+  modelo y no se mueve nunca. Hacia fuera llega al terreno que Offlined dibuja de verdad, en 3 a 8 m, y sigue
+  15 cm por debajo de él.
+
+**Reglas para hacer uno**
+1. Primero el suelo: `python tools/terrain.py Q…` (MDT05 del IGN en España, 3DEP en EE. UU., SRTM en el resto),
+   y se construye encima. `"ground": "keep"` y `ground_at` en `meta.json`.
+2. Se modela solo lo construido, más el suelo **de dentro** del recinto (enlosados, patios, jardines). Nada de
+   laderas ni campos alrededor: eso es del mapa.
+3. Cada pieza va a su altura real. Donde el suelo bajo el modelo cae más de ~2 m, se parte en piezas rígidas a sus
+   propios niveles (terrazas con muros de contención); nunca un edificio inclinado.
+4. Los muros bajan hasta el suelo que tienen debajo. `seat.py` añade un zócalo donde el modelo quede por encima de
+   su borde, hasta 1 m bajo el suelo de ese punto.
+5. Todo el contorno necesita suelo (patios abiertos incluidos). `seat.py` lo pone sobre `terrain.json` donde nada
+   del modelo cubra el terreno que oculta. Un espacio que el modelo encierra cuenta como patio si mide menos de
+   10.000 m² o el modelo lo cubre casi entero. Un recinto abierto mayor (un parque dentro de unas murallas, un pueblo
+   dentro de las suyas) sigue siendo terreno del mapa, y la franja recorre también su borde interior.
+6. Se ejecuta `python tools/seat.py Q…` después del generador y de `terrain.py`. Añade los nodos `seat_floor`,
+   `seat_plinth` y `seat_skirt`, y `seat` y `ground_hole` en `meta.json`. Si se repite, los sustituye. La
+   comprobación se hace en una rejilla de 0,5 m y tiene que pasar: ningún suelo oculto sin cubrir, y el borde de la
+   franja a menos de 0,2 m del terreno.
+7. Presupuesto del asiento: 20.000 triángulos aparte del límite del propio modelo, o lo que le falte al modelo
+   para llegar a 150.000 si eso es más. Con contornos largos se usan menos columnas automáticamente.
+8. Puentes, presas y muelles: sin asentar (§3.1, `"ground_fit": false`).
+
 ## 4. `meta.json`
 
 ```json

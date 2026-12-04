@@ -96,6 +96,41 @@ Your model cannot rely on the terrain having the right shape; it has to bring th
 - A bridge or anything over water without `"ground_fit": false`.
 - `y = 0` that is not the real ground at `ground_at` (for example the floor of a raised terrace, or a roof).
 
+### 3.2 Seated models (the way forward)
+
+The building never bends to fit the ground. Instead, the model is made **on the real ground of its area** and
+`tools/seat.py` adds what takes up any difference left. Seated models are being tested with four landmarks
+(Alhambra, El Escorial, Plaza Mayor, Manzanares el Real); the others still use §3.1 until they are converted.
+
+**How Offlined shows a seated model** (`meta.json` has `"seat"` and `"ground_hole"`):
+- It puts the model's `terrain.json` into its relief, so the ground around the model is the one it was made on.
+- **Inside the outline the ground belongs to the model**: Offlined hides its terrain there (`ground_hole`, the
+  outline grown 2 m), only while the model is shown.
+- The model is **rigid**: it is set with `y = 0` on the ground at `ground_at`, and nothing in it moves.
+- Only the **skirt** moves: a band of 8 m around the outline. Its inner edge is glued to the model's ground and
+  never moves. Outwards it reaches the terrain Offlined really draws, over 3 to 8 m, and goes on 15 cm under it.
+
+**Rules for making one**
+1. Get the ground first: `python tools/terrain.py Q…` (IGN MDT05 in Spain, 3DEP in the USA, SRTM elsewhere),
+   and build on it. `"ground": "keep"` and `ground_at` in `meta.json`.
+2. Model only what is built, plus the ground **inside** the precinct (paving, courtyards, gardens). No hillsides or
+   fields around it: that is the map's.
+3. Each part stands at its real height. Where the ground under the model falls more than ~2 m, split it into rigid
+   pieces at their own levels (terraces with retaining walls), never one tilted building.
+4. Walls go down to the ground under them. `seat.py` adds a plinth wherever the model stays above its edge, down
+   to 1 m under the ground there.
+5. The whole outline needs a floor (open courtyards included). `seat.py` lays one on `terrain.json` wherever
+   nothing of the model covers the ground it hides. A space the model closes in counts as a courtyard when it is
+   under 10,000 m² or the model covers most of it. A bigger open precinct (a park inside walls, a town inside its
+   walls) stays the map's terrain, and the skirt runs along its inner edge too.
+6. Run `python tools/seat.py Q…` after the generator and after `terrain.py`. It adds the nodes `seat_floor`,
+   `seat_plinth` and `seat_skirt`, plus `seat` and `ground_hole` in `meta.json`. Running it again replaces them.
+   The check runs on a 0.5 m raster and must pass: no hidden ground uncovered, and the skirt edge within 0.2 m
+   of the terrain.
+7. Budget for the seat: 20,000 triangles on top of the model's own limit, or whatever the model leaves up to
+   150,000 if that is more. Long outlines get fewer columns automatically.
+8. Bridges, dams and piers: not seated (§3.1, `"ground_fit": false`).
+
 ## 4. `meta.json`
 
 ```json

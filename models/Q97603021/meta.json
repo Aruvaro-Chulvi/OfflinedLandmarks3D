@@ -48,6 +48,115 @@
       "url": "https://www.wikidata.org/wiki/Q97603021"
     }
   ],
-  "triangles": 5629,
-  "notes": "Built by code (model_sources/Q97603021_el_banuelo.py, tools/meshkit.py) with AI assistance. What is seen from above is modelled: the flat lime roof of the baths with the humps of the vaults — the cold room and the hot room (barrel vaults across the building, the hot room with its two end alcoves), the warm room with its front and side galleries and the higher central vault on a square drum — all dotted with the star and octagon skylights (glass covers in lime collars); the lower boiler with its chimney at the back; the open courtyard with its pebble floor, the square basin with its marble kerb, brick pilasters and plants; the small rooms on its west side; the two-storey house on the Carrera del Darro (brick bands, whitewash, tiled gabled roof). The interiors are not modelled (solid volumes). Estimated (±): the division of the rooms and the positions of the skylights (from the interior photos and the plan in Wikipedia, ±0.5 m), vault and roof heights ±0.5 m. The terrain falls about 5 m from the back of the baths to the street (MDT05): keep, with y = 0 on the street in front of the house (the floor of the courtyard and baths); the baths are partly set into the hillside."
+  "triangles": 5865,
+  "notes": "Built by code (model_sources/Q97603021_el_banuelo.py, tools/meshkit.py) with AI assistance. What is seen from above is modelled: the flat lime roof of the baths with the humps of the vaults — the cold room and the hot room (barrel vaults across the building, the hot room with its two end alcoves), the warm room with its front and side galleries and the higher central vault on a square drum — all dotted with the star and octagon skylights (glass covers in lime collars); the lower boiler with its chimney at the back; the open courtyard with its pebble floor, the square basin with its marble kerb, brick pilasters and plants; the small rooms on its west side; the two-storey house on the Carrera del Darro (brick bands, whitewash, tiled gabled roof). The interiors are not modelled (solid volumes). Estimated (±): the division of the rooms and the positions of the skylights (from the interior photos and the plan in Wikipedia, ±0.5 m), vault and roof heights ±0.5 m. The terrain falls about 5 m from the back of the baths to the street (MDT05): keep, with y = 0 on the street in front of the house (the floor of the courtyard and baths); the baths are partly set into the hillside.",
+  "seat": {
+    "v": 1,
+    "skirt": 8.0,
+    "hole": 2.0
+  },
+  "ground_hole": [
+    [
+      [
+        -5.2,
+        -17.0
+      ],
+      [
+        -5.8,
+        -17.0
+      ],
+      [
+        -6.0,
+        -16.2
+      ],
+      [
+        -7.5,
+        -15.2
+      ],
+      [
+        -8.0,
+        -6.8
+      ],
+      [
+        -7.8,
+        18.0
+      ],
+      [
+        -7.2,
+        18.0
+      ],
+      [
+        -6.2,
+        19.5
+      ],
+      [
+        -3.0,
+        20.0
+      ],
+      [
+        6.0,
+        19.8
+      ],
+      [
+        6.0,
+        19.2
+      ],
+      [
+        7.5,
+        18.2
+      ],
+      [
+        8.0,
+        17.0
+      ],
+      [
+        8.2,
+        14.0
+      ],
+      [
+        8.8,
+        14.0
+      ],
+      [
+        9.2,
+        -5.0
+      ],
+      [
+        9.8,
+        -5.0
+      ],
+      [
+        10.0,
+        -7.2
+      ],
+      [
+        9.8,
+        -14.0
+      ],
+      [
+        9.2,
+        -14.0
+      ],
+      [
+        8.2,
+        -15.5
+      ],
+      [
+        5.5,
+        -16.0
+      ],
+      [
+        -2.0,
+        -16.2
+      ],
+      [
+        -2.0,
+        -16.8
+      ],
+      [
+        -2.8,
+        -17.0
+      ]
+    ]
+  ]
 }

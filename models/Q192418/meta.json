@@ -113,7 +113,7 @@
     }
   ],
   "notes": "Built by code (model_sources/Q192418_pyramid_of_djoser.py, tools/meshkit.py) with AI assistance. The model is the funerary complex of Djoser as a flight sees it, filed under the pyramid; origin at the centre of the pyramid. The pyramid is drawn to its published base (121 × 109 m) and height (62.5 m); the heights and setbacks of the six steps were measured on photographs of the south face (±1.5 m), the erosion, the courses and the debris on the terraces are generic. The enclosure follows the OSM wall lines (~270 × 537 m, a little less than the published 277 × 544 m, which may be measured to the outer bastions). Restored stretches: the gate bastion at 10.5 m and the wall stepping down beside it, low bastions along the east and south sides, all placed and sized from photographs (±1 m, their exact extent is uncertain); elsewhere a rubble bank 2–6 m high with a few stubs of facing. The entrance colonnade, the Heb-Sed chapels (which of them are restored is approximate), the South Tomb, its cobra wall, the mortuary temple, the serdab and the Houses of the South and North are simplified from OSM outlines and photographs (heights ±20 %, inner plans schematic). A sand floor covers the courts. Left out: the western massifs and galleries, the dry moat, the North Court, the neighbouring pyramids and tombs, modern buildings and paths.",
-  "triangles": 26745,
+  "triangles": 31575,
   "footprint": [
     [
       -150.5,
@@ -130,6 +130,84 @@
     [
       -150.5,
       255.0
+    ]
+  ],
+  "ground": "keep",
+  "seat": {
+    "v": 1,
+    "skirt": 8.0,
+    "hole": 2.0
+  },
+  "ground_hole": [
+    [
+      [
+        -148.2,
+        -298.0
+      ],
+      [
+        -148.8,
+        -298.0
+      ],
+      [
+        -149.0,
+        -297.2
+      ],
+      [
+        -150.5,
+        -296.2
+      ],
+      [
+        -151.0,
+        -158.5
+      ],
+      [
+        -150.8,
+        254.0
+      ],
+      [
+        -150.2,
+        254.0
+      ],
+      [
+        -149.2,
+        255.5
+      ],
+      [
+        -78.5,
+        256.0
+      ],
+      [
+        133.0,
+        255.8
+      ],
+      [
+        133.0,
+        255.2
+      ],
+      [
+        134.5,
+        254.2
+      ],
+      [
+        135.0,
+        116.5
+      ],
+      [
+        134.8,
+        -296.0
+      ],
+      [
+        134.2,
+        -296.0
+      ],
+      [
+        133.2,
+        -297.5
+      ],
+      [
+        62.8,
+        -298.0
+      ]
     ]
   ]
 }

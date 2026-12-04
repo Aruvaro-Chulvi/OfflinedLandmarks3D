@@ -17,7 +17,11 @@
   "rights": {
     "status": "public_domain",
     "architects": [
-      {"name": "Virgilio Rabaglio", "died": 1800, "wikidata": "Q19841121"}
+      {
+        "name": "Virgilio Rabaglio",
+        "died": 1800,
+        "wikidata": "Q19841121"
+      }
     ],
     "built": 1759,
     "note": "Built 1752–1759 for Elisabeth Farnese to the design of Virgilio (Vigilio) Rabaglio, exterior decoration by Pedro Sermini; left unfinished. Managed by Patrimonio Nacional."
@@ -45,6 +49,123 @@
     }
   ],
   "notes": "Built by code (model_sources/Q1972987_palacio_real_de_riofrio.py, tools/meshkit.py) with AI assistance. Square block round a 36 m courtyard, three storeys: pink render, granite plinth, string course, rusticated pilasters at the corners and at the edges of the four corner pavilions, window frames with alternating triangular and segmental pediments on the main floor, iron balconies, pale green shutters, heavy cornice at 20 m and a balustrade with urns; 19 bays a front (3 + 13 + 3); the arched entrance and the arms of Elisabeth Farnese over the cornice on the south front. The courtyard has an arcaded ground floor (nine arches a side, drawn as dark openings) and a paved floor. Slate roofs: hipped over the north and south ranges, falling to the courtyard over the east and west ranges, which have flat lead terraces on the outside with a skylight each over the staircases (the grand staircase of honour and the east staircase: the stair halls themselves are inside and not modelled); brick chimneys along the ridges. The paved forecourt (Explanada, ≈ 96 × 84 m, grid of granite bands) is included; the Casa de Oficios and the other buildings by it are not. Uncertain: the roof heights and the ridge lines (from the orthophoto, ±1 m), the position of the staircases, the number of arches of the courtyard; the four small light wells of the roofs are left out.",
-  "ground": "flatten",
-  "triangles": 20090
+  "ground": "keep",
+  "triangles": 21720,
+  "seat": {
+    "v": 1,
+    "skirt": 8.0,
+    "hole": 2.0
+  },
+  "ground_hole": [
+    [
+      [
+        -46.2,
+        -49.0
+      ],
+      [
+        -46.8,
+        -49.0
+      ],
+      [
+        -47.0,
+        -48.2
+      ],
+      [
+        -48.5,
+        -47.2
+      ],
+      [
+        -49.0,
+        -24.8
+      ],
+      [
+        -49.0,
+        19.8
+      ],
+      [
+        -49.8,
+        42.0
+      ],
+      [
+        -52.0,
+        42.2
+      ],
+      [
+        -52.0,
+        42.8
+      ],
+      [
+        -53.5,
+        43.8
+      ],
+      [
+        -54.0,
+        65.2
+      ],
+      [
+        -53.8,
+        129.0
+      ],
+      [
+        -53.2,
+        129.0
+      ],
+      [
+        -52.2,
+        130.5
+      ],
+      [
+        -27.8,
+        131.0
+      ],
+      [
+        45.0,
+        130.8
+      ],
+      [
+        45.0,
+        130.2
+      ],
+      [
+        46.5,
+        129.2
+      ],
+      [
+        47.0,
+        108.2
+      ],
+      [
+        47.0,
+        66.8
+      ],
+      [
+        47.5,
+        45.8
+      ],
+      [
+        48.5,
+        45.2
+      ],
+      [
+        49.0,
+        22.0
+      ],
+      [
+        48.8,
+        -47.0
+      ],
+      [
+        48.2,
+        -47.0
+      ],
+      [
+        47.2,
+        -48.5
+      ],
+      [
+        23.8,
+        -49.0
+      ]
+    ]
+  ]
 }

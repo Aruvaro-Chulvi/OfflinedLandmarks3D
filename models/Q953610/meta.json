@@ -54,6 +54,108 @@
       "url": "https://commons.wikimedia.org/wiki/Category:Torre_de_Cristal,_Madrid"
     }
   ],
-  "triangles": 1806,
-  "notes": "Built by code (model_sources/Q953610_torre_de_cristal.py, tools/meshkit.py) with AI assistance. Geometry from the OpenStreetMap building:parts (made symmetric within 8 cm): a 32.5 × 49.5 m rectangle whose four corners are cut, from 12 m up, by sloping triangular facets that end in a pointed hexagon under one sloping top plane (249 m over the east point, 220 m over the west one). Flat glass faces with thin floor lines (46 office floors) and vertical mullions on the four vertical faces, a lighter crown above 208 m for the greenhouse with the garden, a dark sloping roof. The glass hall round the foot follows the OSM roofs (22 m against the tower on three sides, 12 m on the east, 4 m at the edge) and the east entrance pavilion. Main façade (+Z) = east, where the entrance pavilion is; the west side faces the Paseo de la Castellana. Uncertain: the sloping top (Arquitectura Viva speaks of a two-pitch roof over the greenhouse; OSM maps one plane), the exact height where the lighter crown glass starts, and the hall roofs."
+  "triangles": 2424,
+  "notes": "Built by code (model_sources/Q953610_torre_de_cristal.py, tools/meshkit.py) with AI assistance. Geometry from the OpenStreetMap building:parts (made symmetric within 8 cm): a 32.5 × 49.5 m rectangle whose four corners are cut, from 12 m up, by sloping triangular facets that end in a pointed hexagon under one sloping top plane (249 m over the east point, 220 m over the west one). Flat glass faces with thin floor lines (46 office floors) and vertical mullions on the four vertical faces, a lighter crown above 208 m for the greenhouse with the garden, a dark sloping roof. The glass hall round the foot follows the OSM roofs (22 m against the tower on three sides, 12 m on the east, 4 m at the edge) and the east entrance pavilion. Main façade (+Z) = east, where the entrance pavilion is; the west side faces the Paseo de la Castellana. Uncertain: the sloping top (Arquitectura Viva speaks of a two-pitch roof over the greenhouse; OSM maps one plane), the exact height where the lighter crown glass starts, and the hall roofs.",
+  "ground": "keep",
+  "seat": {
+    "v": 1,
+    "skirt": 8.0,
+    "hole": 2.0
+  },
+  "ground_hole": [
+    [
+      [
+        -18.2,
+        -29.0
+      ],
+      [
+        -18.8,
+        -29.0
+      ],
+      [
+        -19.0,
+        -28.2
+      ],
+      [
+        -20.5,
+        -27.2
+      ],
+      [
+        -21.0,
+        -13.5
+      ],
+      [
+        -20.8,
+        27.0
+      ],
+      [
+        -20.2,
+        27.0
+      ],
+      [
+        -19.2,
+        28.5
+      ],
+      [
+        -16.8,
+        29.0
+      ],
+      [
+        -12.2,
+        29.0
+      ],
+      [
+        -10.0,
+        29.2
+      ],
+      [
+        -10.0,
+        29.8
+      ],
+      [
+        -5.0,
+        30.0
+      ],
+      [
+        10.0,
+        29.8
+      ],
+      [
+        10.0,
+        29.2
+      ],
+      [
+        19.0,
+        28.8
+      ],
+      [
+        19.0,
+        28.2
+      ],
+      [
+        20.5,
+        27.2
+      ],
+      [
+        21.0,
+        13.5
+      ],
+      [
+        20.8,
+        -27.0
+      ],
+      [
+        20.2,
+        -27.0
+      ],
+      [
+        19.2,
+        -28.5
+      ],
+      [
+        9.8,
+        -29.0
+      ]
+    ]
+  ]
 }

@@ -17,6 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MAX_SIZE, MAX_TRIS, MAX_TEX = 8 * 2**20, 150_000, 2048
+SEAT_TRIS, SEAT_SIZE = 20_000, 2 * 2**20               # the seat (tools/seat.py, MODEL_SPEC §3.2) on top of that
 EXT_OK = {"KHR_mesh_quantization", "KHR_texture_transform",
           "KHR_materials_emissive_strength", "EXT_texture_webp"}
 LICENSES = {"CC-BY-4.0", "CC0-1.0"}
@@ -50,8 +51,8 @@ def image_size(b: bytes):
 
 def check_glb(p: Path, err, warn):
     b = p.read_bytes()
-    if len(b) > MAX_SIZE:
-        err(f"{p.name}: {len(b) / 2**20:.1f} MB, more than {MAX_SIZE // 2**20} MB")
+    if len(b) > MAX_SIZE + SEAT_SIZE:
+        err(f"{p.name}: {len(b) / 2**20:.1f} MB, more than {MAX_SIZE // 2**20} MB (+ {SEAT_SIZE // 2**20} MB for the seat)")
     if len(b) < 20 or b[:4] != b"glTF":
         err(f"{p.name}: not a binary glTF (.glb) file"); return None
     ver, _ = struct.unpack("<II", b[4:12])
@@ -74,14 +75,21 @@ def check_glb(p: Path, err, warn):
         if "uri" in buf:
             err(f"{p.name}: external buffer '{buf['uri'][:40]}': everything must be inside the .glb")
     acc = g.get("accessors", [])
-    tris = 0
+    tris = seat = 0
     for m in g.get("meshes", []):
         for pr in m.get("primitives", []):
             mode = pr.get("mode", 4)
             n = acc[pr["indices"]]["count"] if "indices" in pr else acc[pr["attributes"]["POSITION"]]["count"]
-            tris += n // 3 if mode == 4 else max(0, n - 2) if mode in (5, 6) else 0
+            t = n // 3 if mode == 4 else max(0, n - 2) if mode in (5, 6) else 0
+            if str(m.get("name", "")).startswith("seat_"):
+                seat += t
+            else:
+                tris += t
     if tris > MAX_TRIS:
         err(f"{p.name}: {tris:,} triangles, more than {MAX_TRIS:,}")
+    if seat > max(SEAT_TRIS, MAX_TRIS - tris):
+        err(f"{p.name}: its seat has {seat:,} triangles, more than {max(SEAT_TRIS, MAX_TRIS - tris):,} (MODEL_SPEC §3.2)")
+    tris += seat
     for k in ("animations", "cameras", "skins"):
         if g.get(k):
             warn(f"{p.name}: has {k}; they are ignored")
@@ -185,6 +193,31 @@ def _triangles(p: Path):
     for ni in sc.get("nodes", []):
         walk(ni, [])
     return out
+
+
+def check_seat(d: Path, m: dict, err, warn) -> bool:
+    """The seat (MODEL_SPEC §3.2): every model sits on its terrain with tools/seat.py, except bridges, dams and
+    piers ("ground_fit": false). Here only what needs no numpy; `python tools/seat.py --check Q…` measures it."""
+    if m.get("ground_fit") is False:
+        if "seat" in m:
+            err('"ground_fit": false (a bridge, dam or pier) is never seated: remove "seat" and "ground_hole"')
+        return False
+    if "seat" not in m:
+        err("not seated: run `python tools/terrain.py Q…` and `python tools/seat.py Q…` (MODEL_SPEC §3.2)")
+        return False
+    st = m["seat"]
+    if not isinstance(st, dict) or not isinstance(st.get("v"), int) or not all(isinstance(st.get(k), (int, float)) for k in ("skirt", "hole")):
+        err('"seat" must be {"v": 1, "skirt": metres, "hole": metres}, as tools/seat.py writes it')
+    gh = m.get("ground_hole")
+    ok = isinstance(gh, list) and gh and all(isinstance(r, list) and len(r) >= 3 and all(
+        isinstance(q, list) and len(q) == 2 and all(isinstance(v, (int, float)) for v in q) for q in r) for r in gh)
+    if not ok:
+        err('"ground_hole" must be a list of rings [[x, z], …] (at least 3 points each), as tools/seat.py writes it')
+    if m.get("ground") != "keep":
+        err('a seated model has "ground": "keep"')
+    if not (d / "terrain.json").exists():
+        err("a seated model needs its terrain.json (tools/terrain.py)")
+    return True
 
 
 def check_ground(p: Path, m: dict, warn):
@@ -338,7 +371,8 @@ def check_folder(d: Path, errors: list, warnings: list):
                 err("nothing above y = 1 m: +Y must be up, y = 0 the ground")
             if lo[1] < -60:
                 warn(f"the model goes {-lo[1]:.0f} m below the ground: foundations of a few metres are enough")
-            check_ground(d / "model.glb", m, warn)
+            if not check_seat(d, m, err, warn) and m.get("ground_fit") is False:
+                check_ground(d / "model.glb", m, warn)          # (the seated ones: tools/seat.py --check)
             if not (lo[0] <= 0 <= hi[0] and lo[2] <= 0 <= hi[2]):
                 err("the origin (0, 0, 0) is outside the model: it must be on the ground, inside it (MODEL_SPEC §3)")
             if "triangles" not in m:

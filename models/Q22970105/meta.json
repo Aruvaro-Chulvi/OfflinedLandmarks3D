@@ -50,6 +50,132 @@
       "url": "https://commons.wikimedia.org/wiki/File:Madrid_-_CTBA,_Torre_Caleido_01.jpg"
     }
   ],
-  "triangles": 3580,
-  "notes": "Built by code (model_sources/Q22970105_torre_caleido.py, tools/meshkit.py) with AI assistance. The whole inverted T from the OpenStreetMap parts: the 20 m podium, 69.6 × 256 m, with garden roofs and two sunken parts at 15 m, and the black tower across its middle, 69.4 × 16.9 × 181 m, ribbed by thin vertical fins about 1.15 m apart that rise 1.6 m above the roof as a serrated edge, with the two smooth glass blocks standing out 5 m on the broad faces. Main façade (+Z) = the south broad face, like the Torre Moeve next to it. Uncertain: the top of the blocks (OSM 150 m; about 132 m on photos, used here) and their bottom (OSM 40 m, hidden by trees on the photos); the podium façades (glass, white bands and brown cladding) and gardens are generalised. The IE logo is left out. Not modelled: the A-shaped steel props of the lobby, the pergolas and paths of the park round the podium."
+  "triangles": 5552,
+  "notes": "Built by code (model_sources/Q22970105_torre_caleido.py, tools/meshkit.py) with AI assistance. The whole inverted T from the OpenStreetMap parts: the 20 m podium, 69.6 × 256 m, with garden roofs and two sunken parts at 15 m, and the black tower across its middle, 69.4 × 16.9 × 181 m, ribbed by thin vertical fins about 1.15 m apart that rise 1.6 m above the roof as a serrated edge, with the two smooth glass blocks standing out 5 m on the broad faces. Main façade (+Z) = the south broad face, like the Torre Moeve next to it. Uncertain: the top of the blocks (OSM 150 m; about 132 m on photos, used here) and their bottom (OSM 40 m, hidden by trees on the photos); the podium façades (glass, white bands and brown cladding) and gardens are generalised. The IE logo is left out. Not modelled: the A-shaped steel props of the lobby, the pergolas and paths of the park round the podium.",
+  "ground": "keep",
+  "seat": {
+    "v": 1,
+    "skirt": 8.0,
+    "hole": 2.0
+  },
+  "ground_hole": [
+    [
+      [
+        -34.2,
+        -131.0
+      ],
+      [
+        -34.8,
+        -131.0
+      ],
+      [
+        -35.0,
+        -130.2
+      ],
+      [
+        -36.5,
+        -129.2
+      ],
+      [
+        -37.0,
+        -97.5
+      ],
+      [
+        -37.2,
+        -3.0
+      ],
+      [
+        -37.8,
+        -3.0
+      ],
+      [
+        -38.0,
+        1.5
+      ],
+      [
+        -38.0,
+        10.5
+      ],
+      [
+        -37.8,
+        15.0
+      ],
+      [
+        -37.2,
+        15.0
+      ],
+      [
+        -36.8,
+        129.0
+      ],
+      [
+        -36.2,
+        129.0
+      ],
+      [
+        -35.2,
+        130.5
+      ],
+      [
+        -17.5,
+        131.0
+      ],
+      [
+        35.0,
+        130.8
+      ],
+      [
+        35.0,
+        130.2
+      ],
+      [
+        36.5,
+        129.2
+      ],
+      [
+        37.0,
+        100.5
+      ],
+      [
+        37.2,
+        15.0
+      ],
+      [
+        37.8,
+        15.0
+      ],
+      [
+        38.0,
+        10.5
+      ],
+      [
+        38.0,
+        1.5
+      ],
+      [
+        37.8,
+        -3.0
+      ],
+      [
+        37.2,
+        -3.0
+      ],
+      [
+        36.8,
+        -129.0
+      ],
+      [
+        36.2,
+        -129.0
+      ],
+      [
+        35.2,
+        -130.5
+      ],
+      [
+        17.8,
+        -131.0
+      ]
+    ]
+  ]
 }

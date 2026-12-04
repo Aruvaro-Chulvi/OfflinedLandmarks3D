@@ -53,7 +53,11 @@ import wikidata  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "https://github.com/Aruvaro-Chulvi/OfflinedLandmarks3D"
-META_KEYS = ("name", "heading", "position", "authors", "license", "rights", "based_on", "ground", "ground_at", "ground_low", "ground_fit", "ground_elev", "surround")
+META_KEYS = ("name", "heading", "position", "authors", "license", "rights", "based_on", "ground", "ground_at", "ground_low", "ground_fit", "ground_elev", "surround", "seat", "ground_hole")
+
+
+# the seat (tools/seat.py): its skirt and added floors lie on the ground, a plane cannot hit them
+SEAT_SKIP = ("seat_skirt", "seat_floor")
 
 
 def sha(b: bytes) -> str:
@@ -106,7 +110,8 @@ def main():
             mo_jobs.append((m, tmp / f"{d.name}.glb", out / f"{d.name}.mo.glb.gz"))
         cm = meta.get("collision") or {}
         col = glbtool.collision(scene, voxel=cm.get("voxel"), close=float(cm.get("close", glbtool.CLOSE_M)),
-                                add=cm.get("add", ()), remove=cm.get("remove", ()), skip=cm.get("skip", ()))
+                                add=cm.get("add", ()), remove=cm.get("remove", ()),
+                                skip=tuple(cm.get("skip", ())) + SEAT_SKIP)
         craw = json.dumps(col, separators=(",", ":")).encode()
         m["collision"] = {**packed(craw, out / f"{d.name}-col.json.gz"), "boxes": len(col["boxes"]) // 6, "voxel": col["voxel"]}
         # the detailed terrain of its area (tools/terrain.py), if it has one: Offlined uses it instead of its 90 m relief

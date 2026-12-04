@@ -33,7 +33,10 @@ tamaño real con una persona, abre su artículo de Wikipedia, descarga el `.glb`
    su `manifest.json` y los modelos, cada uno comprobado por tamaño y SHA-256. Solo los monumentos que eliges (todo
    el mundo, un país o un autor), comprimidos con gzip: más o menos un quinto de lo que ocupan los `.glb`.
 2. En Wiki Flight, donde hay un modelo, no se dibujan los edificios, árboles ni farolas que el mapa habría
-   puesto dentro de su **planta**, y el modelo se apoya en el suelo, girado hacia su orientación real.
+   puesto dentro de su **planta**, y el modelo se apoya en el suelo, girado hacia su orientación real. Va
+   **asentado** ([MODEL_SPEC §3.2](docs/MODEL_SPEC.es.md)): hecho sobre el terreno real de su zona, que Offlined
+   pone debajo, y nunca deformado. Dentro de su contorno el suelo es del propio modelo, y una franja de 8 m lo une
+   al terreno de alrededor.
 3. **Funciona en ordenadores modestos.** Cada release lleva una versión de lejos de cada modelo (más o menos
    1/8 de sus triángulos, hecha automáticamente). El modelo completo solo se dibuja de cerca, y solo unos pocos
    a la vez (2, 4 u 8 según la calidad); a más de 7 km, nada. Un modelo puede tener como mucho 150.000

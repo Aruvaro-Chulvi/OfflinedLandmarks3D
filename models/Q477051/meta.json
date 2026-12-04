@@ -8,7 +8,10 @@
     "source": "https://www.openstreetmap.org/way/18536017 (centroid of the square outline; sides at 152.2° and 62.2°, the main door on Avenida de la Constitución faces 242.2°)"
   },
   "ground": "keep",
-  "ground_at": [0, 34.5],
+  "ground_at": [
+    0,
+    34.5
+  ],
   "ground_low": -1.0,
   "authors": [
     {
@@ -72,5 +75,146 @@
     }
   ],
   "notes": "Built by code (model_sources/Q477051_archivo_general_de_indias.py, tools/meshkit.py) with AI assistance. Modelled: the square block (55.2 m) on its stepped platform (gradas, 1.2 m over the avenue, six steps all round) with the old columns and chains on the OSM ring; four alike façades of 11 bays (2 + 1 + 5 + 1 + 2) with brick panels between stone pilasters, double pilasters with a brick strip beside the doors, barred lower windows, upper windows with hood cornices, stone tablets over every opening, three doors a side (the main one with its tapering tablet and the two flags over it), the middle entablature, the top entablature with modillions and spouts, the balustrade with balls on pedestals (top 16.45 m over the platform), the four rusticated corner obelisks with ball and vane; the courtyard (21.8 × 20.7 m, five bays a side) with glazed arches on Tuscan half-columns, arched windows on Ionic half-columns behind a balustrade, the top balustrade and the chequered marble floor; the flat roofs (azoteas) with the low extrados of the vaults, the paler ring over the galleries, the two domes and the staircase block of the front range and the small square lantern. Estimated (±): heights ±6 %; bay positions from an oblique aerial photo (±0.4 m); the four façades are taken as alike (the photos of the north, south and west sides agree); the height and roof of the staircase block, the domes and the lantern (photos and orthophoto only); the courtyard heights. Simplified: the steps go all round (on the Plaza del Triunfo side the ground is nearly at platform level, and Offlined fits the terrain); balusters are square bars; no interior. Left out: the Cruz del Juramento, the gardens and fountain of the Jardines de la Lonja, street lamps and trees (drawn by Offlined from the map), and Seville Cathedral next to it. ground: keep, y = 0 is the pavement of Avenida de la Constitución at the foot of the front steps (ground_at), the platform top is y +1.2.",
-  "triangles": 55657
+  "triangles": 56373,
+  "seat": {
+    "v": 1,
+    "skirt": 8.0,
+    "hole": 2.0
+  },
+  "ground_hole": [
+    [
+      [
+        -29.2,
+        -40.0
+      ],
+      [
+        -29.8,
+        -40.0
+      ],
+      [
+        -30.0,
+        -39.2
+      ],
+      [
+        -32.2,
+        -38.5
+      ],
+      [
+        -32.8,
+        -37.5
+      ],
+      [
+        -33.5,
+        -37.0
+      ],
+      [
+        -35.0,
+        -36.8
+      ],
+      [
+        -35.0,
+        -36.2
+      ],
+      [
+        -36.5,
+        -35.2
+      ],
+      [
+        -37.2,
+        -33.0
+      ],
+      [
+        -37.8,
+        -33.0
+      ],
+      [
+        -38.0,
+        -29.2
+      ],
+      [
+        -38.2,
+        -28.0
+      ],
+      [
+        -38.8,
+        -28.0
+      ],
+      [
+        -38.8,
+        34.0
+      ],
+      [
+        -38.2,
+        34.0
+      ],
+      [
+        -37.2,
+        35.5
+      ],
+      [
+        -20.2,
+        36.0
+      ],
+      [
+        30.0,
+        35.8
+      ],
+      [
+        30.0,
+        35.2
+      ],
+      [
+        33.0,
+        34.8
+      ],
+      [
+        33.0,
+        34.2
+      ],
+      [
+        35.0,
+        32.5
+      ],
+      [
+        35.0,
+        31.5
+      ],
+      [
+        35.2,
+        31.0
+      ],
+      [
+        35.8,
+        31.0
+      ],
+      [
+        36.0,
+        30.2
+      ],
+      [
+        36.2,
+        28.0
+      ],
+      [
+        36.8,
+        28.0
+      ],
+      [
+        36.8,
+        -38.0
+      ],
+      [
+        36.2,
+        -38.0
+      ],
+      [
+        35.2,
+        -39.5
+      ],
+      [
+        19.0,
+        -40.0
+      ]
+    ]
+  ]
 }

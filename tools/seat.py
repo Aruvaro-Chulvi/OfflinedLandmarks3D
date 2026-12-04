@@ -1,0 +1,815 @@
+#!/usr/bin/env python3
+"""
+Seat a model on the terrain it stands on (MODEL_SPEC §3.2): the building never bends; what takes up the
+difference between the model and the ground is made for it.
+
+    python tools/seat.py Q47476            # adds the seat to models/Q47476/model.glb and meta.json, then checks it
+    python tools/seat.py Q47476 --check    # only the check (nothing written)
+
+Run it after the model's generator (model_sources/…py) and after tools/terrain.py: it needs models/Q…/terrain.json,
+the same detailed relief Offlined puts under the model. Running it again replaces the seat it added before.
+
+Three zones:
+
+  inside the outline   the model owns the ground. Offlined hides its terrain there (meta "ground_hole"), so the
+                       model must cover all of it: open spots without a floor get one (node seat_floor), laid on
+                       terrain.json.
+  the building         rigid. Where its lowest part stays above its edge (the terrain dips at the foot of a wall),
+                       a plinth goes down to 1 m under the ground (node seat_plinth).
+  the skirt            a band of SKIRT m around the outline (node seat_skirt, material "lm_skirt"): its inner edge
+                       is glued to the model's ground at the outline and never moves; outwards it reaches the
+                       terrain and goes on just under it. It is the only thing Offlined bends: each vertex carries in
+                       TEXCOORD_0 (u = metres from the outline, negative inside; v = height of the model's ground at
+                       the outline), and Offlined moves the outer part onto the terrain it really draws.
+
+meta.json gets "seat" {"v", "skirt", "hole"} and "ground_hole" (rings in model metres: where Offlined hides the
+terrain: the outline grown HOLE m, so the terrain overlaps the skirt and no seam shows).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import struct
+import sys
+from collections import deque
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import glbtool  # noqa: E402
+from ground_fill import terrain_height  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+
+CELL = 1.0          # m: raster of the model seen from above
+NEAR = 2.5          # m: a part whose bottom is this close to the terrain stands on it (walls, floors, trunks)
+CLOSE = 2.0         # m: gaps between parts narrower than this are inside the outline
+COURTYARD_MAX = 10000.0   # m²: an enclosed open space bigger than this (and mostly open) is not a courtyard
+MIN_AREA = 150.0    # m²: smaller islands (a lone tree, a lamp post) stand on the terrain, no outline
+HOLE = 2.0          # m: the terrain is hidden this far out of the outline (the skirt is under it)
+SKIRT = 8.0         # m: width of the skirt
+STEP = 3.0          # m: skirt and plinth columns along the outline
+ROWS = (-2.0, 0.0, 1.5, 4.0, SKIRT)            # m from the outline (negative: under the model; the inner row
+#                                                 stops short where the model is thinner than that)
+SINK = 0.15         # m: the skirt runs this far under the terrain
+PLINTH_DEPTH = 1.0  # m: the plinth goes this far under the ground at the outline
+FLOOR_DY = 0.04     # m: added floors sit this much above terrain.json
+SEAT_TRI_MAX = 20000   # or what the model leaves up to MODEL_TRI_MAX, if more
+MODEL_TRI_MAX = 150000
+SEAT_V = 1
+DEFAULT_GROUND = (0.20, 0.18, 0.15)            # linear: dusty paving, if the model shows no ground of its own
+
+
+def seat_budget(model_tris):
+    """Triangles the seat may have: 20,000, or whatever the model leaves up to 150,000 if that is more."""
+    return max(SEAT_TRI_MAX, MODEL_TRI_MAX - model_tris)
+
+
+class SeatTooBig(Exception):
+    pass
+
+
+class SeatSkip(Exception):
+    pass
+
+
+# ── raster helpers (numpy, no scipy) ────────────────────────────────────────
+def _disk(r):
+    k = int(math.ceil(r))
+    return [(dj, di) for dj in range(-k, k + 1) for di in range(-k, k + 1) if dj * dj + di * di <= r * r + 1e-9]
+
+
+def _shift_or(a, offs):
+    out = np.zeros_like(a)
+    H, W = a.shape
+    for dj, di in offs:
+        out[max(0, dj):H + min(0, dj), max(0, di):W + min(0, di)] |= a[max(0, -dj):H + min(0, -dj), max(0, -di):W + min(0, -di)]
+    return out
+
+
+def dilate(a, r):
+    return _shift_or(a, _disk(r / CELL)) if r > 0 else a.copy()
+
+
+def erode(a, r):
+    return ~dilate(~a, r)
+
+
+def _flood(seed, allowed):
+    """Cells of `allowed` 4-connected to `seed`."""
+    H, W = allowed.shape
+    out = seed & allowed
+    q = deque(zip(*np.nonzero(out)))
+    while q:
+        j, i = q.popleft()
+        for a, b in ((j + 1, i), (j - 1, i), (j, i + 1), (j, i - 1)):
+            if 0 <= a < H and 0 <= b < W and allowed[a, b] and not out[a, b]:
+                out[a, b] = True
+                q.append((a, b))
+    return out
+
+
+def fill_holes(m):
+    border = np.zeros_like(m)
+    border[0, :] = border[-1, :] = border[:, 0] = border[:, -1] = True
+    return ~_flood(border, ~m)
+
+
+def components(m):
+    H, W = m.shape
+    lab = np.zeros(m.shape, np.int32)
+    n = 0
+    sizes = [0]
+    for j, i in zip(*np.nonzero(m)):
+        if lab[j, i]:
+            continue
+        n += 1
+        lab[j, i] = n
+        q = deque([(j, i)])
+        s = 0
+        while q:
+            a, b = q.popleft()
+            s += 1
+            for c, d in ((a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1)):
+                if 0 <= c < H and 0 <= d < W and m[c, d] and not lab[c, d]:
+                    lab[c, d] = n
+                    q.append((c, d))
+        sizes.append(s)
+    return lab, np.array(sizes)
+
+
+def contours(m):
+    """Boundary loops of a mask (cell corners, CCW around the inside with x right / z down), as lists of (i, j)."""
+    H, W = m.shape
+    p = np.zeros((H + 2, W + 2), bool)
+    p[1:-1, 1:-1] = m
+    nxt = {}
+    # directed edges with the inside on the left: walk around each inside cell's border where outside is across
+    for j, i in zip(*np.nonzero(m)):
+        jj, ii = j + 1, i + 1
+        if not p[jj - 1, ii]:
+            nxt[(i + 1, j)] = (i, j)          # top edge, right -> left
+        if not p[jj + 1, ii]:
+            nxt[(i, j + 1)] = (i + 1, j + 1)  # bottom edge, left -> right
+        if not p[jj, ii - 1]:
+            nxt[(i, j)] = (i, j + 1)          # left edge, top -> bottom
+        if not p[jj, ii + 1]:
+            nxt[(i + 1, j + 1)] = (i + 1, j)  # right edge, bottom -> top
+    loops = []
+    seen = set()
+    for s in list(nxt):
+        if s in seen:
+            continue
+        loop = [s]
+        seen.add(s)
+        c = nxt[s]
+        while c != s and c not in seen:
+            loop.append(c)
+            seen.add(c)
+            c = nxt.get(c)
+            if c is None:
+                break
+        if len(loop) >= 4:
+            loops.append(loop)
+    return loops
+
+
+def dp_simplify(P, tol):
+    """Douglas–Peucker on a closed ring (array n×2)."""
+    if len(P) < 4:
+        return P
+    # split at the two farthest points so a closed ring works
+    i0 = 0
+    i1 = int(np.argmax(np.sum((P - P[0]) ** 2, 1)))
+
+    def rec(a, b, keep):
+        if b <= a + 1:
+            return
+        seg = P[b % len(P)] - P[a]
+        L = np.hypot(*seg) or 1e-9
+        idx = np.arange(a + 1, b)
+        q = P[idx % len(P)] - P[a]
+        d = np.abs(q[:, 0] * seg[1] - q[:, 1] * seg[0]) / L
+        k = int(np.argmax(d))
+        if d[k] > tol:
+            m = idx[k]
+            keep.add(m % len(P))
+            rec(a, m, keep)
+            rec(m, b, keep)
+    keep = {i0, i1}
+    rec(i0, i1, keep)
+    rec(i1, len(P) + i0, keep)
+    return P[sorted(keep)]
+
+
+def resample(P, step):
+    """Closed ring → points every ~step m along it (arc length: short zigzags do not add columns)."""
+    Q = np.vstack([P, P[:1]])
+    seg = np.diff(Q, axis=0)
+    L = np.hypot(seg[:, 0], seg[:, 1])
+    cum = np.concatenate([[0.0], np.cumsum(L)])
+    tot = cum[-1]
+    n = max(4, int(round(tot / step)))
+    t = np.arange(n) * (tot / n)
+    k = np.clip(np.searchsorted(cum, t, side="right") - 1, 0, len(P) - 1)
+    f = (t - cum[k]) / np.maximum(L[k], 1e-12)
+    return P[k] + seg[k] * f[:, None]
+
+
+def chaikin(P, n=1):
+    for _ in range(n):
+        Q = np.roll(P, -1, 0)
+        P = np.vstack([0.75 * P + 0.25 * Q, 0.25 * P + 0.75 * Q]).reshape(2, -1, 2).transpose(1, 0, 2).reshape(-1, 2)
+    return P
+
+
+def ring_area(P):
+    x, z = P[:, 0], P[:, 1]
+    return 0.5 * float(np.sum(x * np.roll(z, -1) - np.roll(x, -1) * z))
+
+
+# ── the model seen from above ───────────────────────────────────────────────
+class Raster:
+    def __init__(self, scene, T, pad):
+        lo, hi = glbtool.bounds(scene)
+        # anchored to whole cells, so every raster of this model (seat and check) has the same cells
+        self.x0, self.z0 = math.floor((lo[0] - pad) / CELL) * CELL, math.floor((lo[2] - pad) / CELL) * CELL
+        self.W = int(math.ceil((hi[0] + pad - self.x0) / CELL)) + 1
+        self.H = int(math.ceil((hi[2] + pad - self.z0) / CELL)) + 1
+        cx = self.x0 + (np.arange(self.W) + 0.5) * CELL
+        cz = self.z0 + (np.arange(self.H) + 0.5) * CELL
+        X, Z = np.meshgrid(cx, cz)
+        self.T = np.asarray(T(X, Z), float)
+        sh = (self.H, self.W)
+        self.near = np.zeros(sh, bool)       # a part standing on the ground covers it (floor, ground, wall line)
+        self.cover = np.zeros(sh, bool)      # anything not vertical over it (floor, roof, canopy)
+        self.floor_y = np.full(sh, np.inf)   # the model's own ground (up-facing, near the terrain)
+        self.floor_c = np.zeros(sh + (3,))
+        self.low = np.full(sh, np.inf)       # lowest part of the model there
+        self.low_c = np.zeros(sh + (3,))
+
+    def ij(self, x, z):
+        return np.floor((np.asarray(x) - self.x0) / CELL).astype(int), np.floor((np.asarray(z) - self.z0) / CELL).astype(int)
+
+    def add(self, pos, idx, col):
+        P = pos[idx]                                     # n×3×3
+        C = col[idx][:, :, :3].mean(1) if col is not None else np.full((len(idx), 3), 0.5)
+        n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
+        ln = np.linalg.norm(n, axis=1)
+        ny = np.abs(n[:, 1]) / np.maximum(ln, 1e-12)
+        up = n[:, 1] / np.maximum(ln, 1e-12)
+        ymin = P[:, :, 1].min(1)
+        for t in np.nonzero(ln > 1e-9)[0]:
+            a, b, c = P[t]
+            if ny[t] < 0.15:                             # wall-like: its line seen from above
+                pts = []
+                for u, v in ((a, b), (b, c), (c, a)):
+                    L = math.hypot(v[0] - u[0], v[2] - u[2])
+                    k = max(1, int(L / (CELL * 0.5)))
+                    s = np.linspace(0, 1, k + 1)
+                    pts.append(u[None, [0, 2]] + (v[[0, 2]] - u[[0, 2]])[None] * s[:, None])
+                q = np.vstack(pts)
+                i, j = self.ij(q[:, 0], q[:, 1])
+                ok = (i >= 0) & (j >= 0) & (i < self.W) & (j < self.H)
+                i, j = i[ok], j[ok]
+                if not len(i):
+                    continue
+                stand = ymin[t] <= self.T[j, i] + NEAR
+                self.near[j[stand], i[stand]] = True
+                lower = ymin[t] < self.low[j, i]
+                self.low[j[lower], i[lower]] = ymin[t]
+                self.low_c[j[lower], i[lower]] = C[t]
+                continue
+            xs, zs = P[t, :, 0], P[t, :, 2]
+            i0, i1 = self.ij(xs.min(), xs.max())[0], self.ij(xs.max(), xs.max())[0]
+            j0, j1 = self.ij(0, zs.min())[1], self.ij(0, zs.max())[1]
+            i0, i1 = max(0, int(i0)), min(self.W - 1, int(i1))
+            j0, j1 = max(0, int(j0)), min(self.H - 1, int(j1))
+            if i0 > i1 or j0 > j1:
+                continue
+            ii, jj = np.meshgrid(np.arange(i0, i1 + 1), np.arange(j0, j1 + 1))
+            px = self.x0 + (ii + 0.5) * CELL
+            pz = self.z0 + (jj + 0.5) * CELL
+            det = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2])
+            if abs(det) < 1e-12:
+                continue
+            w1 = ((b[2] - c[2]) * (px - c[0]) + (c[0] - b[0]) * (pz - c[2])) / det
+            w2 = ((c[2] - a[2]) * (px - c[0]) + (a[0] - c[0]) * (pz - c[2])) / det
+            w3 = 1 - w1 - w2
+            inside = (w1 >= -1e-6) & (w2 >= -1e-6) & (w3 >= -1e-6)
+            if not inside.any():
+                # a sliver smaller than a cell: its centre
+                i, j = self.ij(xs.mean(), zs.mean())
+                if 0 <= i < self.W and 0 <= j < self.H:
+                    ii, jj = np.array([[i]]), np.array([[j]])
+                    w1 = w2 = w3 = np.full((1, 1), 1 / 3)
+                    inside = np.ones((1, 1), bool)
+                else:
+                    continue
+            jj, ii = jj[inside], ii[inside]
+            y = (w1[inside] * a[1] + w2[inside] * b[1] + w3[inside] * c[1])
+            Tc = self.T[jj, ii]
+            self.cover[jj, ii] = True
+            st = y <= Tc + NEAR
+            self.near[jj[st], ii[st]] = True
+            lower = y < self.low[jj, ii]
+            self.low[jj[lower], ii[lower]] = y[lower]
+            self.low_c[jj[lower], ii[lower]] = C[t]
+            if up[t] > 0.5 or (ny[t] > 0.5 and col is not None):
+                fl = (y <= Tc + NEAR) & (y >= Tc - 8.0) & (y < self.floor_y[jj, ii])
+                self.floor_y[jj[fl], ii[fl]] = y[fl]
+                self.floor_c[jj[fl], ii[fl]] = C[t]
+
+
+def nearest_fill(valid, values):
+    """For every cell, the value of the nearest valid cell (BFS, 8-connected). values: H×W×k."""
+    H, W = valid.shape
+    out = values.copy()
+    seen = valid.copy()
+    q = deque(zip(*np.nonzero(valid)))
+    while q:
+        j, i = q.popleft()
+        for a, b in ((j + 1, i), (j - 1, i), (j, i + 1), (j, i - 1), (j + 1, i + 1), (j - 1, i - 1), (j + 1, i - 1), (j - 1, i + 1)):
+            if 0 <= a < H and 0 <= b < W and not seen[a, b]:
+                seen[a, b] = True
+                out[a, b] = out[j, i]
+                q.append((a, b))
+    return out, seen
+
+
+# ── geometry of the seat ────────────────────────────────────────────────────
+def smooth01(t):
+    t = np.clip(t, 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def skirt_y(d, y_in, Tp):
+    """Height of a skirt vertex: glued to the model's ground at the outline, down/up to the terrain, then just under it."""
+    if d < 0:
+        return y_in - SINK
+    if d == 0:
+        return y_in - 0.02
+    Lt = float(np.clip(2 * abs(y_in - Tp), 3.0, SKIRT))
+    s = float(smooth01(min(d / Lt, 1.0)))
+    return y_in + (Tp - SINK - y_in) * s
+
+
+def seat(qid, write=True, step=STEP):
+    global CELL
+    d = ROOT / "models" / qid
+    meta = json.loads((d / "meta.json").read_text("utf-8"))
+    if meta.get("ground_fit") is False:
+        raise SeatSkip(f"{qid}: a bridge, dam or pier (\"ground_fit\": false) is not seated")
+    if meta.get("ground") != "keep":
+        # a model made for flat ground: seated like the rest, y = 0 on the ground at ground_at (its origin unless set)
+        meta["ground"] = "keep"
+    if not (d / "terrain.json").is_file():
+        raise SystemExit(f"{qid}: no terrain.json (run tools/terrain.py {qid})")
+    T = terrain_height(qid)
+    src = d / "model.glb"
+    raw = src.read_bytes()
+    g, binc = glbtool._chunks(raw)
+    g, binc = strip_seat(g, binc)
+    scene = glbtool.read_glb(src)
+    prims = [p for p in scene["prims"] if not p["node"].startswith("seat_")]
+    scene["prims"] = prims
+
+    R = Raster(scene, T, pad=SKIRT + HOLE + 4)
+    for p in prims:
+        R.add(p["pos"], p["idx"], p["col"])
+
+    # the outline: what stands on the ground, gaps under CLOSE closed, courtyards inside, small islands out
+    M = erode(dilate(R.near, CLOSE), CLOSE)
+    # what the outline closes in: a courtyard (small, or mostly covered by the model) is the model's; a big open
+    # precinct (the park inside the walls of the Temple of Heaven, a town inside its walls) stays the map's terrain
+    inner = fill_holes(M) & ~M
+    if inner.any():
+        lab_i, sizes_i = components(inner)
+        for k in range(1, len(sizes_i)):
+            cells = lab_i == k
+            if sizes_i[k] * CELL * CELL < COURTYARD_MAX or R.cover[cells].mean() > 0.5:
+                M |= cells
+    lab, sizes = components(M)
+    big = np.nonzero(sizes * CELL * CELL >= MIN_AREA)[0]
+    big = big[big > 0]
+    if not len(big) and len(sizes) > 1:                   # a small landmark (a gate, an arch, a lighthouse): its parts
+        big = np.nonzero(sizes >= 0.3 * sizes[1:].max())[0]
+        big = big[big > 0]
+    M = np.isin(lab, big)
+    min_ring = min(MIN_AREA, float(M.sum()) * CELL * CELL) * 0.5
+
+    # the model's ground everywhere (nearest), for colours and heights at the edge
+    has_floor = np.isfinite(R.floor_y)
+    fc, _ = nearest_fill(has_floor, R.floor_c) if has_floor.any() else (np.tile(np.array(DEFAULT_GROUND), R.T.shape + (1,)), None)
+    if not has_floor.any():
+        fc = np.broadcast_to(np.array(DEFAULT_GROUND), R.T.shape + (3,)).copy()
+
+    parts = []
+
+    def floors(open_, RR, FC):
+        """Floors over the cells open to the sky (no floor, no roof, no canopy), laid on terrain.json."""
+        if not open_.any():
+            return 0
+        Fv, Ff, Fc = [], [], []
+        done = np.zeros_like(open_)
+        for j, i in zip(*np.nonzero(open_)):
+            if done[j, i]:
+                continue
+            w = 1
+            while w < 32 and i + w < RR.W and open_[j, i + w] and not done[j, i + w]:
+                w += 1
+            h = 1
+            while h < 32 and j + h < RR.H and open_[j + h, i:i + w].all() and not done[j + h, i:i + w].any():
+                h += 1
+            done[j:j + h, i:i + w] = True
+            xa, xb = RR.x0 + i * CELL, RR.x0 + (i + w) * CELL
+            za, zb = RR.z0 + j * CELL, RR.z0 + (j + h) * CELL
+            q = np.array([[xa, za], [xb, za], [xb, zb], [xa, zb]])
+            y = np.asarray(T(q[:, 0], q[:, 1]), float) + FLOOR_DY
+            b = len(Fv)
+            Fv += [(q[k, 0], y[k], q[k, 1]) for k in range(4)]
+            Ff += [(b, b + 2, b + 1), (b, b + 3, b + 2)]          # facing up (z grows southwards: check below)
+            c = FC[j:j + h, i:i + w].reshape(-1, 3).mean(0)
+            Fc += [c] * 4
+        Fv = np.array(Fv)
+        Ff = np.array(Ff)
+        nrm = np.cross(Fv[Ff[:, 1]] - Fv[Ff[:, 0]], Fv[Ff[:, 2]] - Fv[Ff[:, 0]])
+        flip = nrm[:, 1] < 0
+        Ff[flip] = Ff[flip][:, ::-1]
+        parts.append(("seat_floor", Fv, Ff, np.array(Fc), None, "stone"))
+        return len(Ff)
+
+    # 2) the outline as smooth rings, columns every STEP m with their outward normal
+    rings = []
+    for loop in contours(M):
+        P = np.array([(R.x0 + i * CELL, R.z0 + j * CELL) for i, j in loop], float)
+        P = dp_simplify(P, 1.5 * CELL)
+        P = chaikin(P, 2)
+        if abs(ring_area(P)) < min_ring:
+            continue
+        rings.append(resample(P, step))
+    # boundary samples (dense, of the outline itself, not the smoothed rings) for distances out of it
+    raw = [np.array([(R.x0 + i * CELL, R.z0 + j * CELL) for i, j in loop], float) for loop in contours(M)]
+    B = np.vstack([resample(r, 0.5) for r in raw]) if raw else np.zeros((0, 2))
+
+    def dist_out(Q):
+        out = np.empty(len(Q))
+        for s in range(0, len(Q), 2048):
+            q = Q[s:s + 2048]
+            out[s:s + 2048] = np.sqrt(((q[:, None, :] - B[None]) ** 2).sum(-1)).min(1)
+        return out
+
+    def in_M(Q):
+        i, j = R.ij(Q[:, 0], Q[:, 1])
+        ok = (i >= 0) & (j >= 0) & (i < R.W) & (j < R.H)
+        r = np.zeros(len(Q), bool)
+        r[ok] = M[j[ok], i[ok]]
+        return r
+
+    def at(F, Q):
+        i, j = R.ij(Q[:, 0], Q[:, 1])
+        i = np.clip(i, 0, R.W - 1)
+        j = np.clip(j, 0, R.H - 1)
+        return F[j, i]
+
+    Sv, Sf, Sc, Su = [], [], [], []
+    Pv, Pf, Pc = [], [], []
+    stats = {"edge_floor": 0, "edge_wall": 0, "plinth_cols": 0, "sunken_edge": 0}
+    for r in rings:
+        n = len(r)
+        tng = np.roll(r, -1, 0) - np.roll(r, 1, 0)
+        nrm = np.stack([tng[:, 1], -tng[:, 0]], 1)
+        nrm /= np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-9)
+        # outward: a step along the normal must leave the outline
+        probe = in_M(r + nrm * 1.2)
+        if probe.mean() > 0.5:
+            nrm = -nrm
+        # smooth the normals a little (fewer folds at inner corners)
+        nrm = (np.roll(nrm, 1, 0) + 2 * nrm + np.roll(nrm, -1, 0))
+        nrm /= np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-9)
+        # the smoothing may have taken a column out of the outline: back onto it, or a slit opens between the model
+        # and the skirt (and the hidden terrain shows the void)
+        r = r.copy()
+        out_ = ~in_M(r - nrm * 0.3)
+        if out_.any():
+            r[out_] -= nrm[out_] * (dist_out(r[out_]) + 0.5)[:, None]
+        # how deep the inner row can go: up to -ROWS[0] m, never through to the other side of a thin part
+        inner = np.full(n, -ROWS[0])
+        for k in range(n):
+            for dd in np.arange(0.25, -ROWS[0] + 1e-6, 0.25):
+                if not in_M((r[k] - nrm[k] * dd)[None])[0]:
+                    inner[k] = max(0.3, dd - 0.5)
+                    break
+        Tb = np.asarray(T(r[:, 0], r[:, 1]), float)
+        # the model's ground just inside the edge
+        y_in = Tb.copy()
+        is_floor = np.zeros(n, bool)
+        c_in = np.zeros((n, 3))
+        low_b = np.full(n, np.inf)
+        lowc = np.zeros((n, 3))
+        for k in range(n):
+            ins = r[k] - nrm[k] * np.array([[0.5], [1.0], [1.5]])
+            fy = at(R.floor_y, ins)
+            okf = np.isfinite(fy)
+            if okf.any() and abs(fy[okf].min() - Tb[k]) <= 0.75:
+                y_in[k] = fy[okf].min()
+                is_floor[k] = True
+                stats["edge_floor"] += 1
+            else:
+                stats["edge_wall"] += 1
+                if okf.any() and fy[okf].min() < Tb[k] - 0.75:
+                    stats["sunken_edge"] += 1
+            c_in[k] = at(fc, ins[:2]).mean(0)
+            lw = at(R.low, ins[:2])
+            kk = int(np.argmin(lw))
+            low_b[k] = lw[kk]
+            lowc[k] = at(R.low_c, ins[:2])[kk]
+        # skirt rows
+        cols = []
+        for k in range(n):
+            col = []
+            for dd in ROWS:
+                if dd < 0:
+                    dd = -float(inner[k])
+                p = r[k] + nrm[k] * dd
+                if dd > 0:
+                    # slide onto the distance dd from the outline, but never far from where the normal puts it (in a
+                    # tight corner the distance barely grows and the slide would throw a spike out)
+                    p0 = p.copy()
+                    for _ in range(3):
+                        e = dd - dist_out(p[None])[0]
+                        p = p + nrm[k] * e * 0.8
+                    off = p - p0
+                    L_ = float(np.hypot(*off))
+                    if L_ > 0.5 * dd:
+                        p = p0 + off * (0.5 * dd / L_)
+                Tp = float(T(p[0], p[1]))
+                col.append((p[0], skirt_y(dd, y_in[k], Tp), p[1], dd))
+            cols.append(col)
+        b0 = len(Sv)
+        nr = len(ROWS)
+        for k in range(n):
+            for q, (x, y, z, dd) in enumerate(cols[k]):
+                Sv.append((x, y, z))
+                Su.append((dd, y_in[k]))
+                # alpha: 1 where the skirt goes on from a floor of the model, 0 at the foot of a wall (Offlined paints
+                # the skirt with the colour of its map there, and blends into it over the hole where it goes on a floor)
+                Sc.append(np.r_[c_in[k] * (1.0 - 0.06 * min(1.0, max(0.0, dd) / SKIRT)), 1.0 if is_floor[k] else 0.0])
+        for k in range(n):
+            k2 = (k + 1) % n
+            for q in range(nr - 1):
+                a, b, c, e = b0 + k * nr + q, b0 + k * nr + q + 1, b0 + k2 * nr + q + 1, b0 + k2 * nr + q
+                Sf += [(a, b, c), (a, c, e)]
+        # plinth where the model's lowest part stays above the skirt's inner edge
+        need = np.isfinite(low_b) & (low_b > y_in - SINK + 0.05)
+        stats["plinth_cols"] += int(need.sum())
+        for k in range(n):
+            k2 = (k + 1) % n
+            if not (need[k] or need[k2]):
+                continue
+            top = [max(low_b[k], y_in[k]) + 0.05 if np.isfinite(low_b[k]) else y_in[k], max(low_b[k2], y_in[k2]) + 0.05 if np.isfinite(low_b[k2]) else y_in[k2]]
+            bot = [y_in[k] - PLINTH_DEPTH, y_in[k2] - PLINTH_DEPTH]
+            # a hand's breadth out of the outline, so it shows in front of what it closes
+            pa = r[k] + nrm[k] * 0.05
+            pb = r[k2] + nrm[k2] * 0.05
+            b = len(Pv)
+            Pv += [(pa[0], bot[0], pa[1]), (pb[0], bot[1], pb[1]), (pb[0], top[1], pb[1]), (pa[0], top[0], pa[1])]
+            cc = (lowc[k] if np.isfinite(low_b[k]) else c_in[k]) * 0.85
+            Pc += [cc] * 4
+            Pf += [(b, b + 1, b + 2), (b, b + 2, b + 3)]
+    if Sv:
+        Sv = np.array(Sv)
+        Sf = np.array(Sf)
+        nrm = np.cross(Sv[Sf[:, 1]] - Sv[Sf[:, 0]], Sv[Sf[:, 2]] - Sv[Sf[:, 0]])
+        flip = nrm[:, 1] < 0
+        Sf[flip] = Sf[flip][:, ::-1]
+        parts.append(("seat_skirt", Sv, Sf, np.array(Sc), np.array(Su), "lm_skirt"))
+    if Pv:
+        Pv = np.array(Pv)
+        Pf = np.array(Pf)
+        parts.append(("seat_plinth", Pv, Pf, np.array(Pc), None, "stone"))
+
+    # where the terrain is hidden: the outline grown HOLE m
+    holes = []
+    Mh = dilate(M, HOLE)
+    for loop in contours(Mh):
+        P = np.array([(R.x0 + i * CELL, R.z0 + j * CELL) for i, j in loop], float)
+        P = dp_simplify(P, 0.5 * CELL)
+        P = chaikin(P, 1)
+        P = dp_simplify(P, 0.25)
+        if abs(ring_area(P)) < min_ring:
+            continue
+        holes.append([[round(float(x), 1), round(float(z), 1)] for x, z in P])
+
+    # 1) floors: wherever the terrain will be hidden and nothing of the model (skirt included) covers it — on a
+    # raster of half a metre, so no slit is left between a wall and the skirt
+    c1, CELL = CELL, 0.5
+    try:
+        R2 = Raster(scene, T, pad=SKIRT + HOLE + 4)
+        for p in prims:
+            R2.add(p["pos"], p["idx"], p["col"])
+        for name, V, F, C, U, mat in parts:
+            R2.add(np.asarray(V, float), np.asarray(F), np.hstack([np.asarray(C, float)[:, :3], np.ones((len(V), 1))]))
+        cx = R2.x0 + (np.arange(R2.W) + 0.5) * CELL
+        cz = R2.z0 + (np.arange(R2.H) + 0.5) * CELL
+        i1 = np.clip(np.floor((cx - R.x0) / c1).astype(int), 0, R.W - 1)
+        j1 = np.clip(np.floor((cz - R.z0) / c1).astype(int), 0, R.H - 1)
+        fc2 = fc[j1[:, None], i1[None, :]]
+        floor_tris = floors(hole_mask(R2, holes) & ~R2.cover, R2, fc2)
+    finally:
+        CELL = c1
+
+    seat_tris = sum(len(p[2]) for p in parts)
+    model_tris = sum(len(p["idx"]) for p in prims)
+    info = {"outline_m2": round(float(M.sum()) * CELL * CELL), "rings": len(rings), "floor_tris": floor_tris,
+            "skirt_tris": int(len(Sf)) if len(Sv) else 0, "plinth_tris": int(len(Pf)) if len(Pv) else 0,
+            "seat_tris": seat_tris, "step": step, "model_tris": model_tris, **stats,
+            "hole_rings": len(holes), "hole_points": sum(len(h) for h in holes)}
+    if not write:
+        return info
+    budget = seat_budget(model_tris)
+    if seat_tris > budget:
+        raise SeatTooBig(f"{qid}: the seat needs {seat_tris} triangles (> {budget})")
+    write_with_seat(src, g, binc, parts)
+    if "triangles" in meta:
+        meta["triangles"] = model_tris + seat_tris
+    meta["seat"] = {"v": SEAT_V, "skirt": SKIRT, "hole": HOLE}
+    meta["ground_hole"] = holes
+    (d / "meta.json").write_bytes((json.dumps(meta, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+    return info
+
+
+def hole_mask(R, holes):
+    """Cells of the raster whose centre is inside the rings (even-odd), as Offlined hides the terrain.
+    (Drawn with Pillow: testing every cell against every edge took hours on a big precinct.)"""
+    from PIL import Image, ImageDraw
+    H = np.zeros((R.H, R.W), bool)
+    for ring in holes:
+        P = np.array(ring, float)
+        im = Image.new("1", (R.W, R.H), 0)
+        # cell (i, j) has its centre at x0 + (i + 0.5) * CELL: in pixel units the ring is shifted half a cell
+        pts = [((x - R.x0) / CELL - 0.5, (z - R.z0) / CELL - 0.5) for x, z in P]
+        ImageDraw.Draw(im).polygon(pts, fill=1)
+        H ^= np.array(im, bool)
+    return H
+
+
+# ── glTF: add the seat as nodes of their own, or take it away ───────────────
+def strip_seat(g, binc):
+    s = (g.get("asset", {}).get("extras") or {}).get("seat_base")
+    if not s:
+        return g, binc
+    g = json.loads(json.dumps(g))
+    for k in ("accessors", "bufferViews", "meshes", "nodes", "materials"):
+        if k in g:
+            g[k] = g[k][:s[k]]
+    sc = g["scenes"][g.get("scene", 0)]
+    sc["nodes"] = [n for n in sc["nodes"] if n < s["nodes"]]
+    binc = binc[:s["bin"]]
+    g["buffers"][0]["byteLength"] = len(binc)
+    del g["asset"]["extras"]["seat_base"]
+    if not g["asset"]["extras"]:
+        del g["asset"]["extras"]
+    return g, binc
+
+
+def write_with_seat(path, g, binc, parts):
+    g = json.loads(json.dumps(g))
+    binbuf = bytearray(binc)
+    while len(binbuf) % 4:
+        binbuf.append(0)
+    base = {k: len(g.get(k, [])) for k in ("accessors", "bufferViews", "meshes", "nodes", "materials")}
+    base["bin"] = len(binc)
+    g.setdefault("asset", {}).setdefault("extras", {})["seat_base"] = base
+    mats = g.setdefault("materials", [])
+    names = {m.get("name"): i for i, m in enumerate(mats)}
+    if "stone" not in names:
+        names["stone"] = len(mats)
+        mats.append({"name": "stone", "doubleSided": True, "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 1], "metallicFactor": 0.0, "roughnessFactor": 0.9}})
+    names["lm_skirt"] = len(mats)
+    mats.append({"name": "lm_skirt", "doubleSided": True, "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 1], "metallicFactor": 0.0, "roughnessFactor": 0.95}})
+
+    def view(data, target):
+        while len(binbuf) % 4:
+            binbuf.append(0)
+        off = len(binbuf)
+        binbuf.extend(data)
+        g["bufferViews"].append({"buffer": 0, "byteOffset": off, "byteLength": len(data), "target": target})
+        return len(g["bufferViews"]) - 1
+
+    sc = g["scenes"][g.get("scene", 0)]
+    for name, V, F, C, U, mat in parts:
+        pos = np.asarray(V, np.float32)
+        nor = glbtool._normals(pos.astype(np.float64), np.asarray(F)).astype(np.float32)
+        C = np.asarray(C, float)
+        if C.shape[1] == 3:
+            C = np.hstack([C, np.ones((len(C), 1))])
+        col = np.clip(np.round(C * 255), 0, 255).astype(np.uint8)
+        idx = np.asarray(F, np.uint32).ravel()
+        A = g["accessors"]
+        a0 = len(A)
+        A.append({"bufferView": view(pos.tobytes(), 34962), "componentType": 5126, "count": len(pos), "type": "VEC3",
+                  "min": pos.min(0).tolist(), "max": pos.max(0).tolist()})
+        A.append({"bufferView": view(nor.tobytes(), 34962), "componentType": 5126, "count": len(pos), "type": "VEC3"})
+        A.append({"bufferView": view(col.tobytes(), 34962), "componentType": 5121, "normalized": True, "count": len(pos), "type": "VEC4"})
+        attrs = {"POSITION": a0, "NORMAL": a0 + 1, "COLOR_0": a0 + 2}
+        if U is not None:
+            attrs["TEXCOORD_0"] = len(A)
+            A.append({"bufferView": view(np.asarray(U, np.float32).tobytes(), 34962), "componentType": 5126, "count": len(pos), "type": "VEC2"})
+        A.append({"bufferView": view(idx.tobytes(), 34963), "componentType": 5125, "count": len(idx), "type": "SCALAR"})
+        g["meshes"].append({"name": name, "primitives": [{"attributes": attrs, "indices": len(A) - 1, "material": names[mat]}]})
+        g["nodes"].append({"name": name, "mesh": len(g["meshes"]) - 1})
+        sc["nodes"].append(len(g["nodes"]) - 1)
+    while len(binbuf) % 4:
+        binbuf.append(0)
+    g["buffers"][0]["byteLength"] = len(binbuf)
+    js = json.dumps(g, separators=(",", ":")).encode()
+    js += b" " * ((4 - len(js) % 4) % 4)
+    total = 12 + 8 + len(js) + 8 + len(binbuf)
+    with open(path, "wb") as fh:
+        fh.write(b"glTF" + struct.pack("<II", 2, total))
+        fh.write(struct.pack("<II", len(js), 0x4E4F534A) + js)
+        fh.write(struct.pack("<II", len(binbuf), 0x004E4942) + bytes(binbuf))
+
+
+# ── the check ───────────────────────────────────────────────────────────────
+def check(qid, cell=0.5):
+    """What a seated model must meet: the hidden ground all covered, no gap under the edge, the seat small.
+    (On a raster finer than the seat's own: a slit narrower than a metre would not show on that one.)"""
+    global CELL
+    old, CELL = CELL, cell
+    try:
+        return _check(qid)
+    finally:
+        CELL = old
+
+
+def _check(qid):
+    d = ROOT / "models" / qid
+    meta = json.loads((d / "meta.json").read_text("utf-8"))
+    errs, notes = [], []
+    if meta.get("ground_fit") is False:
+        return [], [f"{qid}: a bridge, dam or pier, not seated"]
+    if "seat" not in meta or not meta.get("ground_hole"):
+        return [f"{qid}: not seated (run tools/seat.py {qid})"], notes
+    T = terrain_height(qid)
+    scene = glbtool.read_glb(d / "model.glb")
+    seat_p = [p for p in scene["prims"] if p["node"].startswith("seat_")]
+    R = Raster(scene, T, pad=SKIRT + HOLE + 4)
+    for p in scene["prims"]:
+        R.add(p["pos"], p["idx"], p["col"])
+    # 1) every cell where the terrain is hidden has something of the model over it
+    H = hole_mask(R, meta["ground_hole"])
+    bare = H & ~R.cover
+    if bare.sum():
+        (errs if bare.sum() * CELL * CELL > 4 else notes).append(f"{qid}: {bare.sum() * CELL * CELL:.0f} m² of hidden terrain with nothing of the model over it")
+    # 2) the seat within its budget
+    st = sum(len(p["idx"]) for p in seat_p)
+    mt = sum(len(p["idx"]) for p in scene["prims"]) - st
+    if st > seat_budget(mt):
+        errs.append(f"{qid}: seat of {st} triangles (> {seat_budget(mt)})")
+    notes.append(f"{qid}: model {mt} triangles + seat {st}; hidden ground {H.sum() * CELL * CELL:.0f} m²")
+    # 3) the skirt reaches under the terrain.json at its outer edge
+    sk = [p for p in seat_p if p["node"] == "seat_skirt"]
+    if sk and sk[0]["uv"] is not None:
+        p = sk[0]
+        outer = p["uv"][:, 0] >= SKIRT - 1e-3
+        if outer.any():
+            q = p["pos"][outer]
+            err = q[:, 1] - np.asarray(T(q[:, 0], q[:, 2]), float)
+            if np.abs(err + SINK).max() > 0.2:
+                errs.append(f"{qid}: skirt edge {np.abs(err + SINK).max():.2f} m off the terrain")
+    return errs, notes
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("qids", nargs="+")
+    ap.add_argument("--check", action="store_true", help="only check, write nothing")
+    a = ap.parse_args()
+    bad = 0
+    for q in a.qids:
+        if not a.check:
+            info = None
+            for step in (STEP, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0):   # long outlines: columns further apart
+                try:
+                    info = seat(q, step=step)
+                    break
+                except SeatTooBig as e:
+                    print(f"  {e}; trying columns every {step + 1:g} m")
+            if info is None:
+                raise SystemExit(f"{q}: the seat does not fit in {SEAT_TRI_MAX} triangles")
+            print(q, json.dumps(info))
+        errs, notes = check(q)
+        for n in notes:
+            print("  ", n)
+        for e in errs:
+            print("  ERROR", e)
+        bad += len(errs)
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()

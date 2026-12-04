@@ -8,7 +8,10 @@
     "source": "https://www.openstreetmap.org/way/28112279 (centroid of the dodecagonal outline, from the catastro; the river face faces 233.3°, square to the axis of the quay, 143.3°, from OSM way 671698938)"
   },
   "ground": "keep",
-  "ground_at": [0, 9],
+  "ground_at": [
+    0,
+    9
+  ],
   "ground_low": -1.0,
   "authors": [
     {
@@ -52,5 +55,82 @@
     }
   ],
   "notes": "Built by code (model_sources/Q943873_torre_del_oro.py, tools/meshkit.py) with AI assistance. Modelled: the dodecagonal first body to OSM's outline (15.6 m across the flats) up to 23.0 m, with a low plinth course, slits, arched windows on every other face, the six 1760 openings with their balconies on the others (one of them on the river face), the Mudéjar band of twin blind arches with small windows, the brick string course, the moulded cornice with stone spouts and 24 pyramid-capped merlons (top 25.0 m); the dodecagonal second body (5.8 m across) up to 31.2 m with tall blind arches, the band of green tiles, a cornice and small square merlons; the 1760 lantern with pilasters, four oculi and a flared cornice, the dome of golden tiles, the small square lantern on it at 36.75 m, the iron finial and the lightning rod (38.5 m). The site: the paved terrace (26.3 × 22 m) with two steps down to the riverside walk on three sides, the brick retaining wall with its parapet to the Paseo de Colón 2.7 m higher on the land side, a strip of that pavement, and the short raised stub where the old wall met the tower, with the two cannons. Estimated (±): heights ±4 % on the main bodies, ±8 % on the lantern; the second body's and lantern's widths (photos and OSM disagree by ~10 %); the exact shape and height of the stub and of the retaining wall (from photos and the orthophoto only); the face ornament is simplified (polylobed arches drawn as round ones). Left out: the flag, the plaques, the trees and palms (drawn by Offlined from the map). ground: keep, y = 0 is the floor of the terrace (ground_at in front of the river face); the steps go down to y −0.45 for the riverside walk and the street-side strip is at y +2.7.",
-  "triangles": 8084
+  "triangles": 8340,
+  "seat": {
+    "v": 1,
+    "skirt": 8.0,
+    "hole": 2.0
+  },
+  "ground_hole": [
+    [
+      [
+        -14.2,
+        -15.0
+      ],
+      [
+        -14.8,
+        -15.0
+      ],
+      [
+        -15.0,
+        -14.2
+      ],
+      [
+        -16.5,
+        -13.2
+      ],
+      [
+        -17.0,
+        -6.5
+      ],
+      [
+        -16.8,
+        13.0
+      ],
+      [
+        -16.2,
+        13.0
+      ],
+      [
+        -15.2,
+        14.5
+      ],
+      [
+        -7.8,
+        15.0
+      ],
+      [
+        14.0,
+        14.8
+      ],
+      [
+        14.0,
+        14.2
+      ],
+      [
+        15.5,
+        13.2
+      ],
+      [
+        16.0,
+        6.5
+      ],
+      [
+        15.8,
+        -13.0
+      ],
+      [
+        15.2,
+        -13.0
+      ],
+      [
+        14.2,
+        -14.5
+      ],
+      [
+        7.0,
+        -15.0
+      ]
+    ]
+  ]
 }

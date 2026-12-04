@@ -6,6 +6,7 @@
 
 **Sources / Fuentes:** <!-- plans, photos, measurements, OpenStreetMap: links -->
 
+- [ ] Built on its `terrain.json` and seated: `python tools/seat.py <Q…>` passes its check (MODEL_SPEC §3.2) / Hecho sobre su `terrain.json` y asentado: `python tools/seat.py <Q…>` pasa la comprobación
 - [ ] `python tools/validate.py models/<Q…>` gives no errors / no da errores
 - [ ] It is my own work, or based only on CC BY 4.0 / CC0 works that I credit in `meta.json` (`based_on`) — NOTICE.md
 - [ ] Not taken from a map service, a game or a website, nor by photogrammetry of them / No sacado de un servicio de mapas, un juego o una web, ni por fotogrametría

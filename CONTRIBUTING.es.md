@@ -20,25 +20,43 @@ las personas que sobrevuelan ese lugar, **con tu nombre en su ficha** y el núme
    para él en [`models/`](models/) ni un pull request o issue abierto diciendo que alguien lo está haciendo.
    **Resérvalo**: abre un issue *Pedir un modelo* (o comenta en el que ya hay) diciendo que lo haces tú, para
    que nadie lo haga a la vez.
-2. Haz el modelo según [docs/MODEL_SPEC.es.md](docs/MODEL_SPEC.es.md): `.glb`, metros, +Y arriba, fachada
-   principal hacia +Z, origen en el suelo en el centro, cimientos unos metros por debajo de 0, dentro de los
-   límites. Herramientas gratuitas: [Blender](https://www.blender.org) (Archivo › Exportar › glTF 2.0,
-   formato *glTF Binary*, «+Y Up» marcado) y [gltf.report](https://gltf.report) para revisar el resultado.
-   O hazlo por código, como los modelos de [`model_sources/`](model_sources/), con [`tools/meshkit.py`](tools/meshkit.py).
-3. Acierta con el tamaño, la posición y la orientación. **El tamaño es el real**, en metros: el contorno de
+2. **Baja el suelo sobre el que está, antes de modelar.** Escribe un primer `meta.json` con `position`,
+   `heading`, `"ground": "keep"` y `ground_at` (el punto del modelo que va en `y = 0`, normalmente su entrada
+   principal) y ejecuta `python tools/terrain.py Q…`: guarda en `terrain.json` el terreno real de la zona (MDT05
+   del IGN en España, 3DEP en EE. UU., SRTM en el resto), el mismo que Offlined pone bajo el modelo. Modela sobre
+   ese suelo, no sobre uno plano.
+3. Haz el modelo según [docs/MODEL_SPEC.es.md](docs/MODEL_SPEC.es.md) (§3.2, *Modelos asentados*): `.glb`,
+   metros, +Y arriba, fachada principal hacia +Z, dentro de los límites.
+   - **Solo lo construido**, más el suelo *de dentro* del recinto (enlosados, patios, jardines). Nada de laderas
+     ni campos alrededor: eso lo dibuja el mapa.
+   - **Cada pieza a su altura real.** Donde el suelo bajo el modelo cae más de ~2 m, haz piezas rígidas a sus
+     propios niveles (terrazas con muros de contención); nunca un edificio inclinado.
+   - **Los muros, hasta el suelo** que tienen debajo.
+
+   Herramientas gratuitas: [Blender](https://www.blender.org) (Archivo › Exportar › glTF 2.0, formato *glTF
+   Binary*, «+Y Up» marcado) y [gltf.report](https://gltf.report) para revisar el resultado. O hazlo por código,
+   como los modelos de [`model_sources/`](model_sources/), con [`tools/meshkit.py`](tools/meshkit.py)
+   (`ground_fill.terrain_height(Q…)` te da la altura de `terrain.json` en cualquier punto).
+4. Acierta con el tamaño, la posición y la orientación. **El tamaño es el real**, en metros: el contorno de
    [openstreetmap.org](https://www.openstreetmap.org), la altura de su etiqueta `height`, de Wikipedia, de una
    ficha de patrimonio o de planos. `python tools/osm.py way 123456 --heading 80 --json out.json` te da el
    contorno, sus patios y sus piezas `building:part` con sus alturas, ya en los ejes del modelo, además del
    centro del contorno (tu `position`) y las dos direcciones a las que miran los lados largos (una suele ser tu
    `heading`). `python tools/osm.py find 40.42 -3.69 "nombre"` encuentra el id del elemento.
-4. Añade `models/<Q…>/model.glb`, `meta.json` y, si puedes, `preview.jpg` (1280 × 720).
+5. Añade `models/<Q…>/model.glb`, `meta.json` y, si puedes, `preview.jpg` (1280 × 720).
    `python tools/wikidata.py Q…` muestra los arquitectos y fechas que conoce Wikidata, para rellenar `rights`.
-5. Míralo y compruébalo: `python tools/render.py models/Q… --top --osm way/123456` dibuja el modelo visto desde
+6. **Asiéntalo**: `python tools/seat.py Q…` (numpy y Pillow). No deforma nunca el modelo; le añade lo que lo une
+   al suelo: suelo donde quede sin cubrir el terreno que oculta, un zócalo donde el modelo quede por encima de su
+   borde y una franja de 8 m alrededor que Offlined apoya en el terreno que dibuja. Después comprueba el
+   resultado. Vuelve a ejecutarlo cada vez que cambies el modelo. Los puentes, presas y muelles no se asientan
+   (`"ground_fit": false`).
+7. Míralo y compruébalo: `python tools/render.py models/Q… --top --osm way/123456` dibuja el modelo visto desde
    arriba con el contorno de OpenStreetMap encima: si no coinciden, está mal el tamaño, `position` o `heading`.
    `python tools/render.py models/Q…` dibuja seis vistas con una figura de 1,8 m para la escala, y `--preview`
-   escribe `preview.jpg` (estas dos necesitan numpy y Pillow). Después ejecuta
-   `python tools/validate.py models/Q…` (Python 3.10+, sin instalar nada) y corrige lo que diga.
-6. Abre un pull request. Se hace la misma comprobación automáticamente y después lo revisa un responsable.
+   escribe `preview.jpg`. Después ejecuta `python tools/validate.py models/Q…` (Python 3.10+, sin instalar nada)
+   y corrige lo que diga.
+8. Abre un pull request. Se hacen las mismas comprobaciones automáticamente (también el asiento de cada modelo
+   que cambies) y después lo revisa un responsable.
 
 Al abrir el pull request confirmas lo que dice [NOTICE.md](NOTICE.md#aviso): trabajo propio (o basado solo en
 obras CC BY 4.0 / CC0 que citas), no sacado de un servicio de mapas ni de un juego, con licencia **CC BY 4.0**
@@ -59,6 +77,7 @@ Cualquiera puede hacer uno mejor. Haz un fork del repositorio y cambia `models/<
 - **Hecho en Blender u otro programa**: sustituye `model.glb` (y `preview.jpg`).
 - En `meta.json`, **mantén a los autores que ya hay y añádete**, y añade tus fuentes. A cada autor de un
   modelo se le cuenta entre sus aportaciones.
+- Vuelve a ejecutar `python tools/seat.py Q…` después de cualquier cambio: el asiento sigue al modelo.
 - En el pull request, explica qué mejora y por qué.
 
 ## Cómo se revisan las aportaciones
