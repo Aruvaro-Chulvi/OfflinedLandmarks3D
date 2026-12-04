@@ -31,8 +31,8 @@ and downloads the files it lists (checking size and SHA-256).
 Each model and far-away version also gets a meshopt copy (Q….mo.glb.gz, Q…-lod.mo.glb.gz; entry "mo" inside the
 model's entry and inside "lod", same fields): quantized and compressed geometry, about a third of the gzipped size
 (tools/meshopt/compress.mjs; needs Node.js and, once, `npm ci` in tools/meshopt). Offlined 4.x downloads "mo";
-older Offlined ignores it. The models with "ground": "keep" get it only for their far-away version: Offlined reads
-their full model in Python to fit the terrain to its underside, and that reader takes plain glTF only.
+older Offlined ignores it. In a seated model (tools/seat.py) the skirt's texture coordinates stay float in the copy:
+they are metres the game reads.
 Without Node the release is built as before, without "mo".
 """
 from __future__ import annotations
@@ -105,9 +105,8 @@ def main():
         tmp.mkdir(exist_ok=True)
         shutil.move(str(lraw), str(tmp / f"{d.name}-lod.glb"))
         mo_jobs.append((m["lod"], tmp / f"{d.name}-lod.glb", out / f"{d.name}-lod.mo.glb.gz"))
-        if meta.get("ground") != "keep":
-            shutil.copy2(d / "model.glb", tmp / f"{d.name}.glb")
-            mo_jobs.append((m, tmp / f"{d.name}.glb", out / f"{d.name}.mo.glb.gz"))
+        shutil.copy2(d / "model.glb", tmp / f"{d.name}.glb")
+        mo_jobs.append((m, tmp / f"{d.name}.glb", out / f"{d.name}.mo.glb.gz"))
         cm = meta.get("collision") or {}
         col = glbtool.collision(scene, voxel=cm.get("voxel"), close=float(cm.get("close", glbtool.CLOSE_M)),
                                 add=cm.get("add", ()), remove=cm.get("remove", ()),

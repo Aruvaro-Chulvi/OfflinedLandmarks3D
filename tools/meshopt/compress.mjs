@@ -6,12 +6,13 @@
 // The models are stored with float geometry; here it is quantized (positions 16 bits over each mesh: about 5 mm on a
 // 300 m tower, so that surfaces 3 cm apart (tools/zfight.py) stay apart; normals 8 bits) and compressed: about a third of the gzipped size, and half the GPU memory. Quantizing
 // moves each mesh's offset and scale into its node (the model looks the same, its numbers do not): Offlined reads the
-// copy only in the browser. The models whose terrain is fitted to their underside ("ground": "keep") keep their plain
-// file — Offlined reads that one in Python — and get only a compressed far-away version (build_release.py decides).
+// copy only in the browser. The models on a slope ("ground": "keep") get a compressed copy of the whole model
+// file too (Offlined 4.x reads the copy; tools/meshopt keeps the skirt's texture coordinates of a seated model float).
 // Each copy is read back and checked: same triangles per mesh, same bounding box (within 0.2 % of its size or 5 cm).
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { meshopt, getBounds } from '@gltf-transform/functions';
+import { getBounds, quantize, reorder } from '@gltf-transform/functions';
+import { EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import fs from 'fs';
 
@@ -43,7 +44,15 @@ for (let i = 0; i < args.length; i += 2) {
   const [inp, out] = [args[i], args[i + 1]];
   const doc = await io.read(inp);
   const a = shape(doc);
-  await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 16 }));
+  // as meshopt() at level 'medium' (reorder, quantize every attribute, EXT_meshopt_compression), except in a seated
+  // model (tools/seat.py): there the skirt's TEXCOORD_0 holds metres (distance from the outline, ground height), which
+  // Offlined reads as numbers, so texture coordinates stay float
+  const seated = doc.getRoot().listMaterials().some(m => m.getName() === 'lm_skirt');
+  const pattern = seated ? /^(?!TEXCOORD)/ : /.*/;
+  await doc.transform(reorder({ encoder: MeshoptEncoder, target: 'size' }),
+    quantize({ quantizePosition: 16, pattern, patternTargets: pattern }));
+  doc.createExtension(EXTMeshoptCompression).setRequired(true)
+    .setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
   const buf = await io.writeBinary(doc);
   const b = shape(await io.readBinary(buf));
   const size = Math.max(...[0, 1, 2].map(k => a.box.max[k] - a.box.min[k])), tol = Math.max(0.05, size * 0.002);
