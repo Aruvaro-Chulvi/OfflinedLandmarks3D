@@ -31,7 +31,8 @@ and downloads the files it lists (checking size and SHA-256).
 Each model and far-away version also gets a meshopt copy (Q….mo.glb.gz, Q…-lod.mo.glb.gz; entry "mo" inside the
 model's entry and inside "lod", same fields): quantized and compressed geometry, about a third of the gzipped size
 (tools/meshopt/compress.mjs; needs Node.js and, once, `npm ci` in tools/meshopt). Offlined 4.x downloads "mo";
-older Offlined ignores it. In a seated model (tools/seat.py) the skirt's texture coordinates stay float in the copy:
+older Offlined ignores it. A whole model is published only as that copy (its entry and "mo" both point to it:
+GitHub takes at most 1000 files per release); its far-away version keeps both. In a seated model (tools/seat.py) the skirt's texture coordinates stay float in the copy:
 they are metres the game reads.
 Without Node the release is built as before, without "mo".
 """
@@ -174,6 +175,12 @@ def add_meshopt(jobs):
         f = src.with_suffix(".mo.glb")
         if f.is_file():                                     # (the tool skips a copy that does not match)
             e["mo"] = packed(f.read_bytes(), dst)
+            # a whole model is published only as its compressed copy (GitHub takes at most 1000 files per release):
+            # its entry points to it too; its far-away version keeps both
+            if not dst.name.endswith("-lod.mo.glb.gz"):
+                (dst.parent / e["file"]).unlink(missing_ok=True)
+                for k in ("file", "size", "sha256", "encoding", "raw_size"):
+                    e[k] = e["mo"][k]
 
 
 if __name__ == "__main__":
