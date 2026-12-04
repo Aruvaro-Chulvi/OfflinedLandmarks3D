@@ -199,8 +199,8 @@ only when you are close, and never more than a few at a time, so a city full of 
 modest laptop. The automatic one drops the pieces that are small next to the whole model and then merges
 vertices, keeping what rises (halls, towers, spires) finer than the rest and never dropping a piece that reaches
 the upper 40 % of the model's height. **It must keep the silhouette**: if it loses more than 10 % of the model's
-height, or comes out more than 10 % lower over more than a tenth of its tall places (where the model rises above
-40 % of its height), `build_release.py` gives it more triangles (up to 40,000) until it does not.
+height, or comes out more than a fifth of the height lower over more than a tenth of its tall places (where the
+model rises above half its height), `build_release.py` gives it more triangles (up to 40,000) until it does not.
 `python tools/validate.py --lod Q…` warns when even that is not enough (it runs on every pull request for the
 models it changes). Such a model may bring its own: `lod.glb` in its folder, same axes and origin, at most
 8,000 triangles and 1 MB, vertex colours (made by its source script, like the model).

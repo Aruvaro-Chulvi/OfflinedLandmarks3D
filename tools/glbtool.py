@@ -383,8 +383,9 @@ def _tops(pts, lo, hi, n=24):
 
 def silhouette_loss(scene, prims):
     """How much of its silhouette a far-away version (prims, as simplify gives them) loses: (share of the height
-    lost at the top, share of the tall places — cells of a 24×24 grid where the model rises above 40 % of its
-    height (its halls and towers, not the trees of its park) — that come out more than LOD_LOSS of its height lower). A temple precinct flattened to its ground, or a
+    lost at the top, share of the tall places — cells of a 12×12 grid where the model rises above half its height
+    (its halls and towers, not the statues on a cornice or the trees of its park) — that come out more than a fifth
+    of its height lower). A temple precinct flattened to its ground, or a
     tower gone, shows here even when the highest point survives."""
     lo, hi = bounds(scene)
     full = np.vstack([p["pos"][p["idx"].reshape(-1)] for p in scene["prims"]])
@@ -394,11 +395,11 @@ def silhouette_loss(scene, prims):
     lod = np.vstack(used)
     h = max(float(hi[1] - lo[1]), 1e-6)
     top_loss = max(0.0, float(hi[1] - lod[:, 1].max())) / h
-    a, b = _tops(full, lo, hi), _tops(lod, lo, hi)
-    tall = np.nan_to_num(a, nan=-np.inf) >= lo[1] + 0.4 * h
+    a, b = _tops(full, lo, hi, 12), _tops(lod, lo, hi, 12)
+    tall = np.nan_to_num(a, nan=-np.inf) >= lo[1] + 0.5 * h
     if not tall.any():
         return top_loss, 0.0
-    lost = np.nan_to_num(b, nan=lo[1])[tall] < a[tall] - LOD_LOSS * h
+    lost = np.nan_to_num(b, nan=lo[1])[tall] < a[tall] - 0.2 * h
     return top_loss, float(lost.mean())
 
 

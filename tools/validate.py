@@ -421,8 +421,8 @@ def check_folder(d: Path, errors: list, warnings: list):
 def check_lod(qids):
     """`validate.py --lod Q… …` (needs numpy): the far-away version Offlined will draw (lod.glb if the model brings
     one, else the one build_release.py makes) must keep its silhouette (MODEL_SPEC §5): a warning when it loses
-    more than 10 % of the model's height, or comes out more than 10 % of it lower over more than a tenth of its
-    tall places (where the model rises above 40 % of its height)."""
+    more than 10 % of the model's height, or comes out more than a fifth of it lower over more than a tenth of its
+    tall places (where the model rises above half its height)."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import glbtool
     n = 0

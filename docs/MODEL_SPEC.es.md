@@ -202,8 +202,8 @@ dibuja el modelo completo de cerca, y nunca más de unos pocos a la vez, así qu
 sigue funcionando en un portátil modesto.
 La automática quita las piezas pequeñas al lado del modelo entero y luego junta vértices, más fino en lo que se
 eleva (pabellones, torres, agujas), y nunca quita una pieza que llegue al 40 % más alto del modelo. **Tiene que
-conservar la silueta**: si pierde más de un 10 % de la altura del modelo, o queda más de un 10 % más baja en más
-de la décima parte de sus sitios altos (donde el modelo pasa del 40 % de su altura), `build_release.py` le da más
+conservar la silueta**: si pierde más de un 10 % de la altura del modelo, o queda más de una quinta parte de la
+altura más baja en más de la décima parte de sus sitios altos (donde el modelo pasa de la mitad de su altura), `build_release.py` le da más
 triángulos (hasta 40.000) hasta que no. `python tools/validate.py --lod Q…` avisa si ni así basta (se ejecuta en
 cada pull request para los modelos que cambia). Un modelo así puede traer la suya: `lod.glb` en su carpeta, mismos ejes y origen, 8.000 triángulos y 1 MB como mucho, colores por
 vértice (hecha por su script, como el modelo).
