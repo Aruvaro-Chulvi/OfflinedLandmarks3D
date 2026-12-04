@@ -48,8 +48,9 @@ las personas que sobrevuelan ese lugar, **con tu nombre en su ficha** y el núme
 6. **Asiéntalo**: `python tools/seat.py Q…` (numpy y Pillow). No deforma nunca el modelo; le añade lo que lo une
    al suelo: suelo donde quede sin cubrir el terreno que oculta, un zócalo donde el modelo quede por encima de su
    borde y una franja de 8 m alrededor que Offlined apoya en el terreno que dibuja. Después comprueba el
-   resultado. Vuelve a ejecutarlo cada vez que cambies el modelo. Los puentes, presas y muelles no se asientan
-   (`"ground_fit": false`).
+   resultado. Vuelve a ejecutarlo cada vez que cambies el modelo. Los puentes, presas y muelles (`"ground_fit": false`)
+   se asientan solo donde se apoyan en el suelo, y solo con un `terrain.json` de suelo desnudo (MODEL_SPEC §3.2,
+   regla 8).
 7. Míralo y compruébalo: `python tools/render.py models/Q… --top --osm way/123456` dibuja el modelo visto desde
    arriba con el contorno de OpenStreetMap encima: si no coinciden, está mal el tamaño, `position` o `heading`.
    `python tools/render.py models/Q…` dibuja seis vistas con una figura de 1,8 m para la escala, y `--preview`

@@ -27,5 +27,11 @@ jobs:
           if ! git cat-file -e "$base^{commit}" 2>/dev/null; then base=$(git rev-list --max-parents=0 HEAD | tail -1); fi
           q=$(git diff --name-only "$base" HEAD -- models | cut -d/ -f2 | sort -u | while read d; do [ -f "models/$d/meta.json" ] && echo "$d"; done)
           if [ -n "$q" ]; then python tools/seat.py --check $q; else echo "no model changed"; fi
+      - name: The far-away version of every model changed keeps its silhouette (MODEL_SPEC 5; warnings only)
+        run: |
+          base="${{ github.event.pull_request.base.sha || github.event.before }}"
+          if ! git cat-file -e "$base^{commit}" 2>/dev/null; then base=$(git rev-list --max-parents=0 HEAD | tail -1); fi
+          q=$(git diff --name-only "$base" HEAD -- models | cut -d/ -f2 | sort -u | while read d; do [ -f "models/$d/meta.json" ] && echo "$d"; done)
+          if [ -n "$q" ]; then python tools/validate.py --lod $q; else echo "no model changed"; fi
       - name: Surfaces of different colour on one plane (they flicker in flight; meshkit fixes them, this lists what is left)
         run: ls models/*/model.glb | xargs -P 4 -n 8 python tools/zfight.py

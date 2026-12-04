@@ -177,18 +177,23 @@ def _components(pos, idx):
     return lab[weld]
 
 
-def _drop_small(m, min_size):
-    """Remove the pieces whose bounding box is smaller than min_size (letters, small ornaments)."""
+def _drop_small(m, min_size, keep_above=np.inf):
+    """Remove the pieces whose bounding box is smaller than min_size (letters, small ornaments), except those that
+    reach keep_above (the finial of a tower, the tip of a spire: they make the silhouette)."""
     lab = _components(m["pos"], m["idx"])
     ids, inv = np.unique(lab, return_inverse=True)
     lo = np.full((len(ids), 3), np.inf); hi = np.full((len(ids), 3), -np.inf)
     np.minimum.at(lo, inv, m["pos"]); np.maximum.at(hi, inv, m["pos"])
-    big = np.linalg.norm(hi - lo, axis=1) >= min_size
+    big = (np.linalg.norm(hi - lo, axis=1) >= min_size) | (hi[:, 1] >= keep_above)
     keep = big[inv[m["idx"][:, 0]]]
     return dict(m, idx=m["idx"][keep])
 
 
-def simplify(scene, target):
+TALL = 0.25      # a piece this share of the model's height or taller is "tall" (simplify keeps it finer)
+TALL_K = 0.35    # its clustering cell, relative to the rest's
+
+
+def simplify(scene, target, tall_k=None):
     """Far-away version. First the small pieces go (their size grows until the count fits or they would be
     more than 4 % of the model); then vertex clustering, with a real vertex of each cell (the one nearest to
     the cell's mean) as its representative so that walls stay on their planes. One primitive per material;
@@ -214,7 +219,7 @@ def simplify(scene, target):
     if triangles(scene) <= target:
         return [_flat(m) for m in merged]
     for frac in (0.006, 0.01, 0.015, 0.02, 0.03, 0.04):         # 1) small pieces out
-        cand = [_drop_small(m, size * frac) for m in merged]
+        cand = [_drop_small(m, size * frac, lo[1] + 0.6 * float(hi[1] - lo[1])) for m in merged]
         n = sum(len(m["idx"]) for m in cand)
         if n <= target * 2 or frac == 0.04:
             merged = cand
@@ -222,6 +227,20 @@ def simplify(scene, target):
     if n <= target:
         return [_flat(m) for m in merged if len(m["idx"])]
     cell = size / 300                                            # 2) clustering
+    # what rises (halls, towers, spires: more than TALL of the model's height above the lowest point around it, in
+    # a grid of size/60) keeps a cell TALL_K as big as the rest: in a precinct of a kilometre the cell that fits the
+    # count flattens it otherwise
+    H = float(hi[1] - lo[1]) or 1.0
+    g = max(size / 60, 5.0)
+    allp = np.vstack([m["pos"] for m in merged])
+    gk = np.floor((allp[:, [0, 2]] - lo[[0, 2]]) / g).astype(np.int64)
+    gid = gk[:, 0] * 1_000_003 + gk[:, 1]
+    u, ginv = np.unique(gid, return_inverse=True)
+    low = np.full(len(u), np.inf); np.minimum.at(low, ginv, allp[:, 1])
+    rise = allp[:, 1] - low[ginv]
+    o = 0
+    for m in merged:
+        n = len(m["pos"]); m["tall"] = rise[o:o + n] >= max(TALL * H, 3.0); o += n
     out = merged
     for _ in range(40):
         out, n = [], 0
@@ -229,7 +248,9 @@ def simplify(scene, target):
             if not len(m["idx"]):                             # a material whose pieces were all dropped
                 continue
             used_v = np.unique(m["idx"])
-            key = np.floor((m["pos"][used_v] - lo) / cell).astype(np.int64)
+            tall = m["tall"][used_v]
+            cv = np.where(tall, cell * (tall_k or TALL_K), cell)[:, None]
+            key = np.hstack([np.floor((m["pos"][used_v] - lo) / cv).astype(np.int64), tall[:, None].astype(np.int64)])
             _, inv, cnt = np.unique(key, axis=0, return_inverse=True, return_counts=True)
             inv = inv.reshape(-1)
             k = len(cnt)
@@ -345,8 +366,62 @@ def write_prims(path, prims, src_gltf, src_bin, generator="Offlined Landmarks 3D
     return int(sum(len(p["idx"]) for p in prims)), total
 
 
+LOD_LOSS = 0.10       # the far-away version may lose at most this share of the model's height (MODEL_SPEC §5)
+LOD_MAX = 40000       # triangles it may grow to, to keep its silhouette
+
+
+def _tops(pts, lo, hi, n=24):
+    """Highest point per cell of an n×n grid over the model seen from above (NaN: nothing there)."""
+    span = np.maximum(hi[[0, 2]] - lo[[0, 2]], 1e-6)
+    ij = np.clip(((pts[:, [0, 2]] - lo[[0, 2]]) / span * n).astype(int), 0, n - 1)
+    top = np.full(n * n, np.nan)
+    k = ij[:, 1] * n + ij[:, 0]
+    order = np.argsort(pts[:, 1])
+    top[k[order]] = pts[order, 1]                           # the last write (the highest) wins
+    return top
+
+
+def silhouette_loss(scene, prims):
+    """How much of its silhouette a far-away version (prims, as simplify gives them) loses: (share of the height
+    lost at the top, share of the tall places — cells of a 24×24 grid where the model rises above 40 % of its
+    height (its halls and towers, not the trees of its park) — that come out more than LOD_LOSS of its height lower). A temple precinct flattened to its ground, or a
+    tower gone, shows here even when the highest point survives."""
+    lo, hi = bounds(scene)
+    full = np.vstack([p["pos"][p["idx"].reshape(-1)] for p in scene["prims"]])
+    used = [m["pos"][m["idx"].reshape(-1)] for m in prims if len(m["idx"])]
+    if not used:
+        return 1.0, 1.0
+    lod = np.vstack(used)
+    h = max(float(hi[1] - lo[1]), 1e-6)
+    top_loss = max(0.0, float(hi[1] - lod[:, 1].max())) / h
+    a, b = _tops(full, lo, hi), _tops(lod, lo, hi)
+    tall = np.nan_to_num(a, nan=-np.inf) >= lo[1] + 0.4 * h
+    if not tall.any():
+        return top_loss, 0.0
+    lost = np.nan_to_num(b, nan=lo[1])[tall] < a[tall] - LOD_LOSS * h
+    return top_loss, float(lost.mean())
+
+
+def lod_prims(scene, target):
+    """The far-away version, with as many triangles as its silhouette needs: target first, then 1.5× more each
+    time (up to LOD_MAX) while it loses more than LOD_LOSS of its height or of its tall places.
+    -> (prims, top_loss, places_lost)"""
+    tall_k = None
+    while True:
+        prims = simplify(scene, target, tall_k)
+        top, places = silhouette_loss(scene, prims)
+        if top <= LOD_LOSS and places <= LOD_LOSS:
+            return prims, top, places
+        if target >= LOD_MAX:
+            if tall_k:                                  # (already tried with its tall parts finer still)
+                return prims, top, places
+            tall_k = TALL_K / 2.5
+            continue
+        target = min(LOD_MAX, int(target * 1.5))
+
+
 def write_lod(scene, path, target):
-    prims = simplify(scene, target)
+    prims, _, _ = lod_prims(scene, target)
     return write_prims(path, prims, scene["gltf"], scene["bin"])
 
 

@@ -99,8 +99,8 @@ Your model cannot rely on the terrain having the right shape; it has to bring th
 ### 3.2 Seated models (the way forward)
 
 The building never bends to fit the ground. Instead, the model is made **on the real ground of its area** and
-`tools/seat.py` adds what takes up any difference left. Seated models are being tested with four landmarks
-(Alhambra, El Escorial, Plaza Mayor, Manzanares el Real); the others still use §3.1 until they are converted.
+`tools/seat.py` adds what takes up any difference left. Every landmark is seated; bridges and dams only where
+they stand on the ground (rule 8).
 
 **How Offlined shows a seated model** (`meta.json` has `"seat"` and `"ground_hole"`):
 - It puts the model's `terrain.json` into its relief, so the ground around the model is the one it was made on.
@@ -112,7 +112,9 @@ The building never bends to fit the ground. Instead, the model is made **on the 
 
 **Rules for making one**
 1. Get the ground first: `python tools/terrain.py Q…` (IGN MDT05 in Spain, 3DEP in the USA, SRTM elsewhere),
-   and build on it. `"ground": "keep"` and `ground_at` in `meta.json`.
+   and build on it. `"ground": "keep"` and `ground_at` in `meta.json`. It must reach past the whole model, its
+   skirt and 200 m more (where Offlined blends it into its own relief): for a model wider than about 2 km set
+   `"terrain_radius"` (metres, default 1200). `seat.py` stops and tells you the value when it falls short.
 2. Model only what is built, plus the ground **inside** the precinct (paving, courtyards, gardens). No hillsides or
    fields around it: that is the map's.
 3. Each part stands at its real height. Where the ground under the model falls more than ~2 m, split it into rigid
@@ -129,7 +131,17 @@ The building never bends to fit the ground. Instead, the model is made **on the 
    of the terrain.
 7. Budget for the seat: 20,000 triangles on top of the model's own limit, or whatever the model leaves up to
    150,000 if that is more. Long outlines get fewer columns automatically.
-8. Bridges, dams and piers: not seated (§3.1, `"ground_fit": false`).
+8. Bridges, dams and piers (`"ground_fit": false`) are seated **only where they stand on the ground**: their
+   abutments, the piers on land, the anchorages, the wings of a dam. `seat.py` takes as outline only what stands
+   within 2.5 m of `terrain.json`, so the deck and the arches over the river or the valley stay out of it and
+   nothing hides the water under them. This needs a bare-earth `terrain.json` (IGN MDT05, USGS 3DEP): terrain
+   tiles and SRTM measure the surface, the deck and the water raised by the piers included, so a bridge or dam
+   on them is left unseated (§3.1). When the map Offlined draws and the real ground do not match around a bridge
+   (the Golden Gate: OpenStreetMap water where 3DEP has the hills of its north end), it may stay unseated with
+   `"seat_skip": "why"` in `meta.json`.
+9. Offlined clears the map around a bridge or dam: every generated building that touches its footprint (not only
+   those whose centre falls inside) and every waterway that runs along it (an aqueduct's channel). A river that
+   only passes under it stays.
 
 ## 4. `meta.json`
 
@@ -185,8 +197,12 @@ Every release also carries a **far-away version** of each model (about 1/8 of it
 made automatically by [`tools/build_release.py`](../tools/build_release.py). Offlined draws the full model
 only when you are close, and never more than a few at a time, so a city full of models still runs on a
 modest laptop. The automatic one drops the pieces that are small next to the whole model and then merges
-vertices; for a very large model (a racecourse of 2 km, whose stands and stables are "small pieces" next to it)
-that leaves little. Such a model may bring its own: `lod.glb` in its folder, same axes and origin, at most
+vertices, keeping what rises (halls, towers, spires) finer than the rest and never dropping a piece that reaches
+the upper 40 % of the model's height. **It must keep the silhouette**: if it loses more than 10 % of the model's
+height, or comes out more than 10 % lower over more than a tenth of its tall places (where the model rises above
+40 % of its height), `build_release.py` gives it more triangles (up to 40,000) until it does not.
+`python tools/validate.py --lod Q…` warns when even that is not enough (it runs on every pull request for the
+models it changes). Such a model may bring its own: `lod.glb` in its folder, same axes and origin, at most
 8,000 triangles and 1 MB, vertex colours (made by its source script, like the model).
 
 The checker in [`tools/validate.py`](../tools/validate.py) runs on every pull request and tells you what is

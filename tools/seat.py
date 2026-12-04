@@ -53,6 +53,7 @@ SKIRT = 8.0         # m: width of the skirt
 STEP = 3.0          # m: skirt and plinth columns along the outline
 ROWS = (-2.0, 0.0, 1.5, 4.0, SKIRT)            # m from the outline (negative: under the model; the inner row
 #                                                 stops short where the model is thinner than that)
+TER_FADE = 200.0    # m: Offlined blends terrain.json into its own relief over its last metres (fs-worker TER_FADE)
 SINK = 0.15         # m: the skirt runs this far under the terrain
 PLINTH_DEPTH = 1.0  # m: the plinth goes this far under the ground at the outline
 FLOOR_DY = 0.04     # m: added floors sit this much above terrain.json
@@ -356,12 +357,28 @@ def skirt_y(d, y_in, Tp):
     return y_in + (Tp - SINK - y_in) * s
 
 
+BARE_EARTH = ("ign", "usgs")      # terrain.json sources that are the bare ground (tools/terrain.py)
+
+
+def bare_earth(qid):
+    """Is the model's terrain.json the bare ground (no bridges, no water surface raised by the piers)?"""
+    p = ROOT / "models" / qid / "terrain.json"
+    return p.is_file() and json.loads(p.read_text("utf-8")).get("source") in BARE_EARTH
+
+
 def seat(qid, write=True, step=STEP):
     global CELL
     d = ROOT / "models" / qid
     meta = json.loads((d / "meta.json").read_text("utf-8"))
-    if meta.get("ground_fit") is False:
-        raise SeatSkip(f"{qid}: a bridge, dam or pier (\"ground_fit\": false) is not seated")
+    # a bridge, a dam or a pier ("ground_fit": false) is seated too, but only where it stands on the ground: its
+    # abutments, piers, anchorages, the wings of a dam. The outline is what stands within NEAR m of terrain.json
+    # (a bare-earth relief: MDT05, 3DEP), so the deck and the arches over the river or the valley stay out of it
+    if meta.get("ground_fit") is False and meta.get("seat_skip"):
+        raise SeatSkip(f"{qid}: not seated (\"seat_skip\": {meta['seat_skip']})")
+    if meta.get("ground_fit") is False and not bare_earth(qid):
+        raise SeatSkip(f"{qid}: a bridge, dam or pier is seated only on a bare-earth terrain.json (IGN MDT05, USGS "
+                       f"3DEP); its terrain comes from terrain tiles, a surface model that has the river, the deck "
+                       f"and the piers in it")
     if meta.get("ground") != "keep":
         # a model made for flat ground: seated like the rest, y = 0 on the ground at ground_at (its origin unless set)
         meta["ground"] = "keep"
@@ -375,13 +392,24 @@ def seat(qid, write=True, step=STEP):
     scene = glbtool.read_glb(src)
     prims = [p for p in scene["prims"] if not p["node"].startswith("seat_")]
     scene["prims"] = prims
+    # terrain.json must reach past the whole model, its skirt and the TER_FADE m where Offlined blends it into its
+    # own relief: beyond, Offlined draws a different ground and the seat would stand on one it never shows
+    half = -float(json.loads((d / "terrain.json").read_text("utf-8"))["x0"])
+    gx, gz = meta.get("ground_at") or [0, 0]
+    need = max(abs(float(v)) for p in prims for v in (p["pos"][:, 0].min() - gx, p["pos"][:, 0].max() - gx,
+                                                     p["pos"][:, 2].min() - gz, p["pos"][:, 2].max() - gz)) + SKIRT + TER_FADE
+    if need > half:
+        raise SystemExit(f"{qid}: terrain.json reaches {half:.0f} m from the model's origin and it needs {need:.0f} m: set "
+                         f"\"terrain_radius\": {math.ceil(need / 100) * 100} in meta.json and run tools/terrain.py {qid} again")
 
     R = Raster(scene, T, pad=SKIRT + HOLE + 4)
     for p in prims:
         R.add(p["pos"], p["idx"], p["col"])
 
     # the outline: what stands on the ground, gaps under CLOSE closed, courtyards inside, small islands out
-    M = erode(dilate(R.near, CLOSE), CLOSE)
+    # (a bridge or a dam: no gap is closed, each pier stands on its own: closed, the space under a low arch would be
+    # inside the outline and the plinth would wall it up from the arch down)
+    M = R.near.copy() if meta.get("ground_fit") is False else erode(dilate(R.near, CLOSE), CLOSE)
     # what the outline closes in: a courtyard (small, or mostly covered by the model) is the model's; a big open
     # precinct (the park inside the walls of the Temple of Heaven, a town inside its walls) stays the map's terrain
     inner = fill_holes(M) & ~M
@@ -450,6 +478,9 @@ def seat(qid, write=True, step=STEP):
         if abs(ring_area(P)) < min_ring:
             continue
         rings.append(resample(P, step))
+    if not rings:
+        raise SeatSkip(f"{qid}: nothing it stands on is wide enough for an outline (each part under "
+                       f"{MIN_AREA:.0f} m²): it stands as it is; add \"seat_skip\" to meta.json")
     # boundary samples (dense, of the outline itself, not the smoothed rings) for distances out of it
     raw = [np.array([(R.x0 + i * CELL, R.z0 + j * CELL) for i, j in loop], float) for loop in contours(M)]
     B = np.vstack([resample(r, 0.5) for r in raw]) if raw else np.zeros((0, 2))
@@ -750,8 +781,10 @@ def _check(qid):
     d = ROOT / "models" / qid
     meta = json.loads((d / "meta.json").read_text("utf-8"))
     errs, notes = [], []
-    if meta.get("ground_fit") is False:
-        return [], [f"{qid}: a bridge, dam or pier, not seated"]
+    if meta.get("ground_fit") is False and meta.get("seat_skip"):
+        return [], [f"{qid}: not seated (\"seat_skip\")"]
+    if meta.get("ground_fit") is False and not bare_earth(qid):
+        return [], [f"{qid}: a bridge, dam or pier on a terrain that is not bare earth: not seated"]
     if "seat" not in meta or not meta.get("ground_hole"):
         return [f"{qid}: not seated (run tools/seat.py {qid})"], notes
     T = terrain_height(qid)

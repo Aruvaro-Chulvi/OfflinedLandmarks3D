@@ -47,7 +47,8 @@ who flies over that place, **with your name on its card** and the number of mode
 6. **Seat it**: `python tools/seat.py Q…` (numpy and Pillow). It never bends the model; it adds what joins it to
    the ground: a floor wherever the ground it hides is uncovered, a plinth wherever the model stays above its
    edge, and an 8 m skirt around it that Offlined lays on the terrain it draws. Then it checks the result. Run it
-   again every time you change the model. Bridges, dams and piers are not seated (`"ground_fit": false`).
+   again every time you change the model. Bridges, dams and piers (`"ground_fit": false`) are seated only where
+   they stand on the ground, and only on a bare-earth `terrain.json` (MODEL_SPEC §3.2, rule 8).
 7. Look at it and check it: `python tools/render.py models/Q… --top --osm way/123456` draws the model from
    above with the OpenStreetMap outline over it — if they do not match, the size, `position` or `heading` is
    wrong. `python tools/render.py models/Q…` draws six views with a 1.8 m figure for scale, `--preview` writes

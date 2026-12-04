@@ -196,12 +196,22 @@ def _triangles(p: Path):
 
 
 def check_seat(d: Path, m: dict, err, warn) -> bool:
-    """The seat (MODEL_SPEC §3.2): every model sits on its terrain with tools/seat.py, except bridges, dams and
-    piers ("ground_fit": false). Here only what needs no numpy; `python tools/seat.py --check Q…` measures it."""
-    if m.get("ground_fit") is False:
+    """The seat (MODEL_SPEC §3.2): every model sits on its terrain with tools/seat.py (bridges, dams and piers,
+    "ground_fit": false, only where they stand on the ground). Here only what needs no numpy;
+    `python tools/seat.py --check Q…` measures it."""
+    if m.get("seat_skip") is not None:
+        if m.get("ground_fit") is not False:
+            err('"seat_skip" is only for a bridge, dam or pier ("ground_fit": false)')
+        elif not isinstance(m["seat_skip"], str) or not m["seat_skip"].strip():
+            err('"seat_skip" must say why the bridge or dam is not seated')
         if "seat" in m:
-            err('"ground_fit": false (a bridge, dam or pier) is never seated: remove "seat" and "ground_hole"')
+            err('"seat_skip" and "seat" together: run tools/seat.py on the original model, or remove "seat_skip"')
         return False
+    if m.get("ground_fit") is False and "seat" not in m:
+        tj = d / "terrain.json"
+        src = json.loads(tj.read_text("utf-8")).get("source") if tj.is_file() else None
+        if src not in ("ign", "usgs"):
+            return False                     # a bridge or dam on a surface model (terrain tiles): left as it is
     if "seat" not in m:
         err("not seated: run `python tools/terrain.py Q…` and `python tools/seat.py Q…` (MODEL_SPEC §3.2)")
         return False
@@ -209,7 +219,8 @@ def check_seat(d: Path, m: dict, err, warn) -> bool:
     if not isinstance(st, dict) or not isinstance(st.get("v"), int) or not all(isinstance(st.get(k), (int, float)) for k in ("skirt", "hole")):
         err('"seat" must be {"v": 1, "skirt": metres, "hole": metres}, as tools/seat.py writes it')
     gh = m.get("ground_hole")
-    ok = isinstance(gh, list) and gh and all(isinstance(r, list) and len(r) >= 3 and all(
+    # (a bridge whose piers are all too small to have an outline: seated with nothing to hide, it stands as it is)
+    ok = isinstance(gh, list) and (gh or m.get("ground_fit") is False) and all(isinstance(r, list) and len(r) >= 3 and all(
         isinstance(q, list) and len(q) == 2 and all(isinstance(v, (int, float)) for v in q) for q in r) for r in gh)
     if not ok:
         err('"ground_hole" must be a list of rings [[x, z], …] (at least 3 points each), as tools/seat.py writes it')
@@ -371,8 +382,7 @@ def check_folder(d: Path, errors: list, warnings: list):
                 err("nothing above y = 1 m: +Y must be up, y = 0 the ground")
             if lo[1] < -60:
                 warn(f"the model goes {-lo[1]:.0f} m below the ground: foundations of a few metres are enough")
-            if not check_seat(d, m, err, warn) and m.get("ground_fit") is False:
-                check_ground(d / "model.glb", m, warn)          # (the seated ones: tools/seat.py --check)
+            check_seat(d, m, err, warn)                         # (measured by tools/seat.py --check)
             if not (lo[0] <= 0 <= hi[0] and lo[2] <= 0 <= hi[2]):
                 err("the origin (0, 0, 0) is outside the model: it must be on the ground, inside it (MODEL_SPEC §3)")
             if "triangles" not in m:
@@ -408,8 +418,37 @@ def check_folder(d: Path, errors: list, warnings: list):
         warn("no preview.jpg (recommended)")
 
 
+def check_lod(qids):
+    """`validate.py --lod Q… …` (needs numpy): the far-away version Offlined will draw (lod.glb if the model brings
+    one, else the one build_release.py makes) must keep its silhouette (MODEL_SPEC §5): a warning when it loses
+    more than 10 % of the model's height, or comes out more than 10 % of it lower over more than a tenth of its
+    tall places (where the model rises above 40 % of its height)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import glbtool
+    n = 0
+    for q in qids:
+        d = ROOT / "models" / q
+        if not (d / "model.glb").is_file():
+            continue
+        scene = glbtool.read_glb(d / "model.glb")
+        if (d / "lod.glb").is_file():
+            prims = glbtool.read_glb(d / "lod.glb")["prims"]
+        else:
+            prims, _, _ = glbtool.lod_prims(scene, max(600, min(8000, glbtool.triangles(scene) // 8)))
+        top, places = glbtool.silhouette_loss(scene, prims)
+        if top > glbtool.LOD_LOSS or places > glbtool.LOD_LOSS:
+            n += 1
+            print(f"warning: {q}: the far-away version loses {top * 100:.0f} % of the height and {places * 100:.0f} % "
+                  f"of the tall places (MODEL_SPEC §5): add a hand-made lod.glb, or give its towers and spires one piece each")
+        else:
+            print(f"{q}: far-away version keeps its silhouette ({top * 100:.0f} % / {places * 100:.0f} %)")
+    print(f"{len(qids)} model(s): {n} warning(s)")
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
+    if len(sys.argv) > 1 and sys.argv[1] == "--lod":
+        return check_lod(sys.argv[2:])
     if len(sys.argv) > 1:
         folders = [Path(a).resolve() for a in sys.argv[1:]]
     else:

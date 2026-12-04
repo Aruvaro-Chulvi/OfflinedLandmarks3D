@@ -101,8 +101,8 @@ buena: tiene que traer él la forma que importa.
 ### 3.2 Modelos asentados (el camino a seguir)
 
 El edificio nunca se deforma para encajar en el suelo. El modelo se hace **sobre el terreno real de su zona**, y
-`tools/seat.py` añade lo que absorbe la diferencia que quede. Se están probando con cuatro monumentos (Alhambra,
-El Escorial, Plaza Mayor, Manzanares el Real); los demás siguen con el §3.1 hasta que se conviertan.
+`tools/seat.py` añade lo que absorbe la diferencia que quede. Todos los monumentos van asentados; los puentes y
+las presas, solo donde se apoyan en el suelo (regla 8).
 
 **Cómo muestra Offlined un modelo asentado** (`meta.json` con `"seat"` y `"ground_hole"`):
 - Pone el `terrain.json` del modelo en su relieve, así que el suelo de alrededor es aquel sobre el que se hizo.
@@ -115,7 +115,9 @@ El Escorial, Plaza Mayor, Manzanares el Real); los demás siguen con el §3.1 ha
 
 **Reglas para hacer uno**
 1. Primero el suelo: `python tools/terrain.py Q…` (MDT05 del IGN en España, 3DEP en EE. UU., SRTM en el resto),
-   y se construye encima. `"ground": "keep"` y `ground_at` en `meta.json`.
+   y se construye encima. `"ground": "keep"` y `ground_at` en `meta.json`. Tiene que llegar más allá de todo el
+   modelo, su franja y 200 m más (donde Offlined lo funde con su relieve): en un modelo de más de unos 2 km, pon
+   `"terrain_radius"` (metros, 1200 por defecto). `seat.py` se para y te dice el valor si se queda corto.
 2. Se modela solo lo construido, más el suelo **de dentro** del recinto (enlosados, patios, jardines). Nada de
    laderas ni campos alrededor: eso es del mapa.
 3. Cada pieza va a su altura real. Donde el suelo bajo el modelo cae más de ~2 m, se parte en piezas rígidas a sus
@@ -132,7 +134,17 @@ El Escorial, Plaza Mayor, Manzanares el Real); los demás siguen con el §3.1 ha
    franja a menos de 0,2 m del terreno.
 7. Presupuesto del asiento: 20.000 triángulos aparte del límite del propio modelo, o lo que le falte al modelo
    para llegar a 150.000 si eso es más. Con contornos largos se usan menos columnas automáticamente.
-8. Puentes, presas y muelles: sin asentar (§3.1, `"ground_fit": false`).
+8. Puentes, presas y muelles (`"ground_fit": false`) se asientan **solo donde se apoyan en el suelo**: estribos,
+   pilas en tierra, anclajes, las alas de una presa. `seat.py` toma como contorno solo lo que queda a menos de
+   2,5 m de `terrain.json`, así que el tablero y los arcos sobre el río o el valle quedan fuera y nada oculta el
+   agua de debajo. Hace falta un `terrain.json` de suelo desnudo (MDT05 del IGN, 3DEP de USGS): las terrain tiles y
+   el SRTM miden la superficie, con el tablero y el agua levantada por las pilas, y un puente o una presa sobre
+   ellos se queda sin asentar (§3.1). Si el mapa que dibuja Offlined y el suelo real no casan alrededor de un
+   puente (el Golden Gate: agua de OpenStreetMap donde el 3DEP tiene los cerros de su extremo norte), puede quedarse
+   sin asentar con `"seat_skip": "por qué"` en `meta.json`.
+9. Offlined despeja el mapa alrededor de un puente o una presa: todo edificio generado que toque su planta (no solo
+   los que tengan el centro dentro) y todo curso de agua que vaya a lo largo de él (el canal de un acueducto). Un
+   río que solo pasa por debajo se queda.
 
 ## 4. `meta.json`
 
@@ -188,9 +200,12 @@ Cada release lleva además una **versión de lejos** de cada modelo (más o meno
 como mucho), hecha automáticamente por [`tools/build_release.py`](../tools/build_release.py). Offlined solo
 dibuja el modelo completo de cerca, y nunca más de unos pocos a la vez, así que una ciudad llena de modelos
 sigue funcionando en un portátil modesto.
-La automática quita las piezas pequeñas al lado del modelo entero y luego junta vértices; en un modelo muy grande
-(un hipódromo de 2 km, cuyas tribunas y cuadras son «piezas pequeñas» a su lado) deja poco. Un modelo así puede
-traer la suya: `lod.glb` en su carpeta, mismos ejes y origen, 8.000 triángulos y 1 MB como mucho, colores por
+La automática quita las piezas pequeñas al lado del modelo entero y luego junta vértices, más fino en lo que se
+eleva (pabellones, torres, agujas), y nunca quita una pieza que llegue al 40 % más alto del modelo. **Tiene que
+conservar la silueta**: si pierde más de un 10 % de la altura del modelo, o queda más de un 10 % más baja en más
+de la décima parte de sus sitios altos (donde el modelo pasa del 40 % de su altura), `build_release.py` le da más
+triángulos (hasta 40.000) hasta que no. `python tools/validate.py --lod Q…` avisa si ni así basta (se ejecuta en
+cada pull request para los modelos que cambia). Un modelo así puede traer la suya: `lod.glb` en su carpeta, mismos ejes y origen, 8.000 triángulos y 1 MB como mucho, colores por
 vértice (hecha por su script, como el modelo).
 
 El comprobador [`tools/validate.py`](../tools/validate.py) se ejecuta en cada pull request y dice qué falla.
