@@ -524,7 +524,7 @@ def _boxes(solid):
     return best
 
 
-# The smallest plane in Wiki Flight has a span of 8 m: no plane gets through a gap narrower than about 6 m (between
+# The smallest plane in 3D Map Flight has a span of 8 m: no plane gets through a gap narrower than about 6 m (between
 # the beams of the Eiffel Tower, a window, a narrow arch), so those are closed — fewer boxes, smaller files.
 CLOSE_M = 6.0
 

@@ -2,7 +2,7 @@
 
 *[Leer en español](CONTRIBUTING.es.md)*
 
-Thank you! Every model you add appears in [Offlined](https://www.offlined.org)'s *Wiki Flight* for everyone
+Thank you! Every model you add appears in [Offlined](https://www.offlined.org)'s *3D Map Flight* for everyone
 who flies over that place, **with your name on its card** and the number of models you have contributed.
 
 ## Without modelling

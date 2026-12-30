@@ -23,7 +23,7 @@ What is modelled:
   of the Plaza de la Reina Victoria Eugenia, and the stone bridge on two arches with the timber deck of the
   drawbridge at the gate.
 - The rock of the spur: a skirt of bare rock round the whole castle falling from the foot of the walls in cliffs and
-  then down to the real ground of the valley slopes (IGN MDT05), so the castle stands on its crag in Wiki Flight.
+  then down to the real ground of the valley slopes (IGN MDT05), so the castle stands on its crag in 3D Map Flight.
 - Not modelled: interiors, the esgrafiado patterns of the walls (only their colour), coats of arms, chimneys, the
   gardens below the prow.
 

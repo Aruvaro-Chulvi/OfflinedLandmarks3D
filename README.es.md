@@ -8,7 +8,7 @@
 su id de Wikidata, a tamaño real, colocado y orientado justo donde está.**
 
 Un proyecto de [Offlined](https://www.offlined.org), la biblioteca sin conexión con Wikipedia, mapas y el
-relieve de todo el planeta. En *Wiki Flight*, dentro de Offlined, vuelas sobre tus propios mapas descargados,
+relieve de todo el planeta. En *Mapas 3D en vuelo*, dentro de Offlined, vuelas sobre tus propios mapas descargados,
 donde cada edificio se dibuja por código a partir de OpenStreetMap: una buena ciudad, pero una ciudad de cajas.
 Con estos modelos, **los monumentos se parecen a sí mismos**: se quita el edificio genérico y en su lugar
 aparece el de verdad. Cruza el anillo de un monumento que tenga modelo y, junto a su artículo de Wikipedia,
@@ -32,7 +32,7 @@ tamaño real con una persona, abre su artículo de Wikipedia, descarga el `.glb`
 1. Offlined descarga la última [release](https://github.com/Aruvaro-Chulvi/OfflinedLandmarks3D/releases/latest):
    su `manifest.json` y los modelos, cada uno comprobado por tamaño y SHA-256. Solo los monumentos que eliges (todo
    el mundo, un país o un autor), comprimidos con gzip: más o menos un quinto de lo que ocupan los `.glb`.
-2. En Wiki Flight, donde hay un modelo, no se dibujan los edificios, árboles ni farolas que el mapa habría
+2. En «Mapas 3D en vuelo», donde hay un modelo, no se dibujan los edificios, árboles ni farolas que el mapa habría
    puesto dentro de su **planta**, y el modelo se apoya en el suelo, girado hacia su orientación real. Va
    **asentado** ([MODEL_SPEC §3.2](docs/MODEL_SPEC.es.md)): hecho sobre el terreno real de su zona, que Offlined
    pone debajo, y nunca deformado. Dentro de su contorno el suelo es del propio modelo, y una franja de 8 m lo une
@@ -83,8 +83,8 @@ Offlined es una app de escritorio que se nutre de varios repositorios abiertos; 
 
 - [Offlined](https://github.com/Aruvaro-Chulvi/OFFLINED) — la propia app de escritorio (README y avisos de problemas).
 - [Offlined Addons](https://github.com/Aruvaro-Chulvi/OfflinedAddons) — addons y su SDK, para el menú **Addons** de la app.
-- [Offlined Guided Tours](https://github.com/Aruvaro-Chulvi/OfflinedTours) — tours guiados para **Wiki Flight**.
-- [Offlined Landmarks 3D](https://github.com/Aruvaro-Chulvi/OfflinedLandmarks3D) (este repositorio) — monumentos en 3D para **Wiki Flight**.
+- [Offlined Guided Tours](https://github.com/Aruvaro-Chulvi/OfflinedTours) — tours guiados para **Mapas 3D en vuelo**.
+- [Offlined Landmarks 3D](https://github.com/Aruvaro-Chulvi/OfflinedLandmarks3D) (este repositorio) — monumentos en 3D para **Mapas 3D en vuelo**.
 - [Offlined Sea 3D Models](https://github.com/Aruvaro-Chulvi/OfflinedSea3DModels) — pecios y arrecifes en 3D para **Wiki Submarino**.
 - [Offlined Sea Charts](https://github.com/Aruvaro-Chulvi/OfflinedSeaCharts) — faros, boyas y balizas de OpenStreetMap para **Mares y Océanos**.
 - [Offlined Seafloor](https://github.com/Aruvaro-Chulvi/OfflinedSeafloor) — relieve del fondo marino de GEBCO para **Mares y Océanos**.

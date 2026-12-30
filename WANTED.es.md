@@ -2,7 +2,7 @@
 
 *[Read in English](WANTED.md)*
 
-Monumentos que nos gustaría ver en Wiki Flight, con los datos para empezar ya buscados. Elige uno,
+Monumentos que nos gustaría ver en «Mapas 3D en vuelo», con los datos para empezar ya buscados. Elige uno,
 **resérvalo** (abre un issue *Pedir un modelo* con «Me gustaría hacerlo yo» marcado, o comenta en el que ya hay)
 y sigue [CONTRIBUTING.es.md](CONTRIBUTING.es.md). Cuando se acepta su modelo, sale de esta lista.
 

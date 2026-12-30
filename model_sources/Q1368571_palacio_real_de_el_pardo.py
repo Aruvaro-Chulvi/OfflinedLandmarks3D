@@ -11,7 +11,7 @@ central body round the Patio Central. Public domain.
 
 What is modelled:
 - The whole palace: the ring of two-storey ranges round the three courtyards (Austrias to the west, Central,
-  Borbones to the east), all three left open with their paved floors, as asked for Wiki Flight (today they are
+  Borbones to the east), all three left open with their paved floors, as asked for 3D Map Flight (today they are
   covered by iron-and-glass roofs of 1983 and 2001–2002); arcades on the ground floor of the two big courtyards.
 - Cream render with white trim (pilaster strips at the corners, string course, cornice, window frames with
   hoods), granite plinth, white shutters or dark glass, iron balconies on the main floor, the window rhythm

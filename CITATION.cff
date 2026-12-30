@@ -4,7 +4,7 @@ type: dataset
 title: "Offlined Landmarks 3D"
 abstract: >-
   Open 3D models of monuments and landmark buildings that have a Wikipedia article, at real size, placed and
-  oriented where they really stand, by their Wikidata id. Made by the community, for Offlined's Wiki Flight and
+  oriented where they really stand, by their Wikidata id. Made by the community, for Offlined's 3D Map Flight and
   for anyone. Models CC BY 4.0 or CC0 1.0, descriptions CC0 1.0, code MIT.
 authors:
   - given-names: "Álvaro"

@@ -30,7 +30,7 @@ Los modelos hechos por código guardan su programa en `model_sources/<Q…>_<nom
   aportados quedan normales y fáciles de abrir). La release añade sola una copia meshopt de cada modelo
   (`tools/build_release.py` con `tools/meshopt/compress.mjs`: «mo» en el manifest), que es la que baja Offlined 4.x.
 - Materiales: PBR metálico-rugosidad (el normal de glTF). Los colores por vértice (`COLOR_0`) son bienvenidos:
-  no cuestan nada y encajan con el estilo ilustrado de Wiki Flight. Sin luces, cámaras ni animaciones.
+  no cuestan nada y encajan con el estilo ilustrado de «Mapas 3D en vuelo». Sin luces, cámaras ni animaciones.
 - Texturas: JPEG, PNG o WebP, **2048 × 2048 px como mucho**, y no más de dos de ese tamaño en total.
 
 ## 3. Escala, ejes y origen
@@ -181,7 +181,7 @@ las presas, solo donde se apoyan en el suelo (regla 8).
 | `terrain_radius` | no | Media anchura (m, 300–5000; por defecto 1200) del relieve de detalle que hace `tools/terrain.py` alrededor del modelo (`terrain.json`). Más grande para un monumento en montaña (Machu Picchu: 2500). |
 | `surround` | no | La vegetación que tiene alrededor aunque el mapa no la traiga: `{"kind": "rainforest" \| "forest" \| "conifer" \| "woodland" \| "palms" \| "garden", "radius": m, "clear"?: m, "density"?: 0–1}`. Offlined pinta el suelo de ese color y planta esos árboles en un círculo de `radius` (pleno hasta la mitad, desvaneciéndose hasta el borde), con un claro de `clear` m junto al modelo; carreteras, edificios y agua los siguen quitando. Solo donde es así de verdad (Machu Picchu en su selva de montaña); no en una ciudad. |
 | `terrain_cut` | no | `false` para no quitar el edificio del relieve de superficie (SRTM) en `tools/terrain.py`: solo en modelos que siguen un cerro sin edificio que quitar. Por defecto `true`. |
-| `collision` | no | Solo para retocar el volumen de choque, que se hace solo a partir del modelo al preparar la release: el modelo convertido en cajas (cubos de 1,5–4 m unidos), lo que un avión puede tocar de verdad — los arcos, el hueco bajo el tablero de un puente y el aire entre torres quedan abiertos, los interiores cerrados son macizos. `{"voxel": metros, "close": metros, "add": [[x0, y0, z0, x1, y1, z1], …], "remove": […]}`: tamaño del cubo, huecos de menos de `close` metros que se cierran (por defecto 6: el avión más pequeño de Wiki Flight mide 8 m de punta a punta, así que ninguno pasa), y cajas en metros del modelo que se hacen macizas o se abren a mano. `"skip": ["ground", "trees", …]` deja fuera esas partes (nombres de nodo glTF): suelo tendido sobre el relieve, césped, árboles, barandillas — ahí ya para al avión el relieve, y como cajas harían más gruesos los cubos del resto. El visor web lo enseña con «Choque». |
+| `collision` | no | Solo para retocar el volumen de choque, que se hace solo a partir del modelo al preparar la release: el modelo convertido en cajas (cubos de 1,5–4 m unidos), lo que un avión puede tocar de verdad — los arcos, el hueco bajo el tablero de un puente y el aire entre torres quedan abiertos, los interiores cerrados son macizos. `{"voxel": metros, "close": metros, "add": [[x0, y0, z0, x1, y1, z1], …], "remove": […]}`: tamaño del cubo, huecos de menos de `close` metros que se cierran (por defecto 6: el avión más pequeño de «Mapas 3D en vuelo» mide 8 m de punta a punta, así que ninguno pasa), y cajas en metros del modelo que se hacen macizas o se abren a mano. `"skip": ["ground", "trees", …]` deja fuera esas partes (nombres de nodo glTF): suelo tendido sobre el relieve, césped, árboles, barandillas — ahí ya para al avión el relieve, y como cajas harían más gruesos los cubos del resto. El visor web lo enseña con «Choque». |
 | `based_on` | no | Si el modelo adapta el trabajo de otra persona: `{ "title", "author", "url", "license" }` — esa licencia también tiene que ser CC-BY-4.0 o CC0-1.0. |
 | `ground_fit` | no | Con `"ground": "keep"`: `false` para puentes, presas y todo lo que está sobre agua o sobre el vacío — Offlined no moldea el terreno al modelo (§3.1). Por defecto `true`. |
 | `country` | no | El país, como código ISO 3166-1 alfa-2 (`ES`, `CN`…). Normalmente no se pone: la release lo toma de Wikidata (el *país* del monumento, P17). Offlined permite descargar solo los monumentos de un país. |
@@ -213,7 +213,7 @@ Puedes ejecutarlo tú: `python tools/validate.py`.
 
 ## 6. Buenas prácticas
 
-- **Sigue el estilo ilustrado** de Wiki Flight: volúmenes limpios, proporciones verdaderas, colores de los
+- **Sigue el estilo ilustrado** de «Mapas 3D en vuelo»: volúmenes limpios, proporciones verdaderas, colores de los
   materiales reales. Un modelo que está bien visto desde 50–300 m vale más que un detalle diminuto que nadie
   verá. Las texturas sacadas de fotos con sombras «horneadas» quedan mal con el sol del juego, que se mueve.
 - Usa medidas reales y cítalas: alzados, fichas de patrimonio, alturas de OpenStreetMap, ortofotos. Toma la

@@ -2,7 +2,7 @@
 
 *[Leer en español](WANTED.es.md)*
 
-Landmarks we would like to see in Wiki Flight, with the data to start already looked up. Pick one, **claim
+Landmarks we would like to see in 3D Map Flight, with the data to start already looked up. Pick one, **claim
 it** (open a *Model request* issue with "I'd like to make it myself" ticked, or comment on the existing one), and
 follow [CONTRIBUTING.md](CONTRIBUTING.md). When its model is merged, it leaves this list.
 
