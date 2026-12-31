@@ -1,0 +1,8 @@
+{
+ "S": 37.38494982909275,
+ "W": -5.994251143114019,
+ "N": 37.386848521369615,
+ "E": -5.992031717520738,
+ "source": "PNOA m\u00e1xima actualidad, \u00a9 Instituto Geogr\u00e1fico Nacional de Espa\u00f1a, CC BY 4.0 (scne.es), WMS https://www.ign.es/wms-inspire/pnoa-ma",
+ "url": "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4326&BBOX=37.38494982909275,-5.994251143114019,37.386848521369615,-5.992031717520738&WIDTH=392&HEIGHT=419&FORMAT=image/jpeg"
+}

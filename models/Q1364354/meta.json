@@ -42,10 +42,18 @@
     {
       "title": "Wikimedia Commons — Torre Espacio, Madrid (category of photos, for reference)",
       "url": "https://commons.wikimedia.org/wiki/Category:Torre_Espacio,_Madrid"
+    },
+    {
+      "title": "IGN relief and PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es) — ground levels and roofs",
+      "url": "https://www.scne.es"
+    },
+    {
+      "title": "Wikimedia Commons — photographs consulted when it was rebuilt in December 2026: «Madrid - CTBA, Torre Espacio 01.JPG», «Madrid - CTBA, Torre Espacio 05.JPG», «Madrid - CTBA, Torre Espacio 09.JPG», «CTBA. Base Torre Espacio.jpg», «Entrada a Torre Espacio - panoramio.jpg», «Cuatro Torres Business Area, una vista de la torre espacio, Madrid, España, 2015.JPG», «Madrid - CTBA, Torre de Cristal y Torre Espacio 05.JPG», «Madrid - CTBA, Torre de Cristal y Torre Espacio 20.jpg»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Torre_Espacio,_Madrid"
     }
   ],
-  "triangles": 33320,
-  "notes": "Built by code (model_sources/Q1364354_torre_emperador_castellana.py, tools/meshkit.py) with AI assistance. The plan follows the OpenStreetMap floor-by-floor outlines: a square at the foot whose two opposite corners are cut away by flat faces that slide across the plan floor by floor, until the top (floors 51–57) is the lens between two quarter-circle façades; built as one smooth loft through the floor plans (the cut positions of each floor read from its OSM outline, linear between floors). Dark grey-blue glass with a lighter floor line at every slab and mullions every 2.4 m on fixed vertical lines. The 16 m high porch on the south-east corner (floors 1–3 cut back to the lens, a corner pier, two low glass boxes of the ground floor) as mapped. Main façade (+Z) = east, where the porch and entrance open towards the ring road of the Cuatro Torres; the Paseo de la Castellana is on the west. Simplified: the small notches at the two sharp corners are left out, the roof is flat with a metal coping and no equipment. Uncertain: the crown (OSM maps floors 51–57 as one block to 230 m), the porch boxes and the exact entrance.",
+  "triangles": 16863,
+  "notes": "Built by code (model_sources/Q1364354_torre_emperador_castellana.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The curved loft floor by floor, from the square foot to the lens at the top, from the OpenStreetMap parts: blue-green glass with floor lines and mullions, the two glazed corner shafts with their dark groove and pale edges, the louvres, the porch with its pier, and the rim and grid of the roof. y = 0 is the street. The signs are left out. Estimated: the roof inside the rim.",
   "ground": "keep",
   "seat": {
     "v": 1,
@@ -203,5 +211,9 @@
         -24.0
       ]
     ]
+  ],
+  "ground_at": [
+    0,
+    32
   ]
 }

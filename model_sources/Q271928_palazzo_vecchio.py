@@ -47,19 +47,21 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from meshkit import Mesh, merge, box, cyl, lathe, tube, triangulate, cap, walls, extrude, offset, _orient, write_glb  # noqa: E402
 
+import archkit as ak  # noqa: E402
+
 rng = np.random.default_rng(1299)
 
 # ── Colours ──────────────────────────────────────────────────────────────────
-PFORTE = np.array((0.67, 0.54, 0.38))      # pietra forte, the brown-ochre stone of the palace
-PFORTE_D = (0.55, 0.44, 0.31)
-REAR = (0.76, 0.66, 0.50)                  # the later wings (stone and ochre plaster)
-SERENA = (0.53, 0.54, 0.52)                # pietra serena, the grey stone of the Uffizi
-PLASTER = (0.88, 0.85, 0.76)
-TILE = (0.70, 0.40, 0.28)
-TILE_D = (0.62, 0.34, 0.24)
+PFORTE = np.array((0.87, 0.795, 0.70))      # pietra forte, the brown-ochre stone of the palace
+PFORTE_D = (0.73, 0.66, 0.58)
+REAR = (0.82, 0.765, 0.68)                  # the later wings (stone and ochre plaster)
+SERENA = (0.68, 0.685, 0.67)                # pietra serena, the grey stone of the Uffizi
+PLASTER = (0.90, 0.88, 0.82)
+TILE = (0.72, 0.47, 0.37)
+TILE_D = (0.66, 0.42, 0.33)
 DARK = (0.12, 0.11, 0.10)                  # openings
 SHADE = (0.30, 0.27, 0.23)                 # deep porticoes
-GLASS = (0.20, 0.23, 0.25)
+GLASS = (0.24, 0.29, 0.34)
 MARBLE = (0.92, 0.91, 0.88)
 BRONZE = (0.24, 0.20, 0.14)
 GOLD = (0.78, 0.62, 0.25)
@@ -233,7 +235,7 @@ def horse_rider(x, z, y0, c, ang):
     """Equestrian statue facing local +x, rotated by ang."""
     p = [sphere(1.0, c, 10, 6).S(1.3, 0.62, 0.55).T(0, 2.0, 0),
          tube([(1.0, 2.2, 0), (1.55, 3.0, 0)], 0.33, c, 6),
-         B(1.4, 2.3, 2.85, 3.3, -0.2, 0.2, c).R(0, 0, -0.5).T(0.3, 0.9, 0)]
+         B(1.4, 2.3, 2.85, 3.3, -0.2, 0.2, c).R(0, 0, -0.5).T(-1.3, 1.25, 0)]
     for lx, raised in ((0.8, True), (-0.8, False)):
         for lz in (-0.3, 0.3):
             if raised and lz > 0:
@@ -247,284 +249,406 @@ def horse_rider(x, z, y0, c, ang):
     return merge(p).R(0, ang, 0).T(x, y0, z)
 
 
+# ── Common pieces ───────────────────────────────────────────────────────────
+WOOD = (0.42, 0.32, 0.24)
+
+
+def emit(ms):
+    """Send plain meshes to the kit, the material chosen by their mean colour."""
+    key = [(MARBLE, "marmol"), (BRONZE, "bronce"), (GOLD, "gilt"), (WATER, "water"), ((0.86, 0.84, 0.80), "marmol"), ((0.70, 0.67, 0.62), "stone"), ((0.80, 0.78, 0.72), "marmol")]
+    K = np.array([k for k, _ in key])
+    for m in ms:
+        ak.mesh(key[int(np.argmin(np.abs(K - np.asarray(m.c).reshape(-1, 3).mean(0)).sum(1)))][1], m)
+
+
+def quads(hx, hz):
+    return [(ak.at(0, 0, hz), hx), (ak.at(90, hx, 0), hz), (ak.at(180, 0, -hz), hx), (ak.at(-90, -hx, 0), hz)]
+
+
+def gallery(h, y0, y1, y2, out, step, cw, c, wins=(), arms=False, ends=True):
+    """A gallery on corbels along a wall of half length h: stepped corbels, the little arches between them (with the
+    painted coats of arms) and the wall above, with its small arched windows."""
+    n = max(2, int(round(2 * h / step)))
+    g = 2 * h / n
+    H, r = y1 - y0, (g - cw) / 2
+    for i in range(n + 1):
+        u = -h + i * g
+        for k in range(3):
+            ak.bx("sillares", u - cw / 2, u + cw / 2, y0 + H * k / 3 * 0.8, y0 + H * (k + 1) / 3 * 0.8 if k < 2 else y1, 0.0, out * (k + 1) / 3 - 0.06, stone(1.03), "xXZy")
+    ops = [ak.op(-h + (i + 0.5) * g, g - cw, y1 - r - 0.55, y1 - 0.25, r) for i in range(n)]
+    ak.wall("sillares", -h - (out if ends else 0), h + (out if ends else 0), y1 - r - 0.55, y1, c, out, ops, n=3)
+    for i, o in enumerate(ops):
+        ak.recess("sillares", o, out, stone(0.9), c, out, pane=False, n=3)
+        if arms:
+            bg, fg = ((WHITE, RED), (WHITE, RED), (RED, WHITE), (WHITE, (0.1, 0.1, 0.1)), (RED, GOLD), (BLUE, GOLD), (WHITE, RED), (BLUE, GOLD), (RED, WHITE))[i % 9]
+            u = o[0]
+            ak.flat("plaster", [(u, y0 + 0.45), (u + 0.42, y0 + 1.0), (u + 0.42, y0 + 2.25), (u - 0.42, y0 + 2.25), (u - 0.42, y0 + 1.0)], bg, 0.04)
+            ak.flat("plaster", [(u, y0 + 0.9), (u + 0.2, y0 + 1.5), (u, y0 + 2.05), (u - 0.2, y0 + 1.5)], fg, 0.08)
+    e = out if ends else 0
+    ak.wall("sillares", -h - e, h + e, y1, y2, c, out, wins, n=3)
+    for o in wins:
+        ak.recess("sillares", o, 0.7, stone(0.95), DARK, out, n=3)
+        ak.band("sillares", o, 0.16, stone(1.08), out + 0.05, n=3)
+    ak.cornice("sillares", -h - e, h + e, y1 + 0.75, 0.32, 0.18, stone(1.08), out)
+
+
+def crown(h, y, hm, wd, gap, c, w, th=0.65, swallow=False):
+    """The parapet walk behind and the merlons (square Guelph ones, or swallow-tailed Ghibelline ones)."""
+    if not swallow:
+        ak.merlons("sillares", -h, h, y, hm, wd, gap, th, c, w)
+        return
+    n = max(1, int(round((2 * h + gap) / (wd + gap)))); g = (2 * h + gap) / n
+    for i in range(n):
+        a = -h + i * g; b = a + g - gap; m = (a + b) / 2
+        ak.slab("sillares", [(a, y), (b, y), (b + 0.08, y + hm), (m, y + hm * 0.66), (a - 0.08, y + hm)], w - th, w, c, skip=(0,))
+
+
+def bifora(u, w, sill, top):
+    """A Gothic window of two lights: the arched frame, the glass, the little column and the pierced head."""
+    o = ak.op(u, w, sill, top, w / 2)
+    b = ak.recess("sillares", o, 0.45, stone(1.05), GLASS, 0.0, 0.92, pmat="glass", n=4)
+    ak.tracery("marmol", b, WHITE, -0.30, 2, 0.17, True, n=3)
+    ak.band("sillares", o, 0.34, stone(1.12), 0.09, n=4)
+    ak.bx("sillares", u - w / 2 - 0.4, u + w / 2 + 0.4, sill - 0.28, sill, 0.0, 0.26, stone(1.1), "xXZYy")
+    return o
+
+
+def bif(u, w, sill, top):
+    return ak.op(u, w, sill, top, w / 2)
+
+
+def framed(mat, u, w, y0, y1, c, frame, d=0.3, fm="stone", hood=False):
+    """A square window with its stone frame, set in an opening of the wall."""
+    o = ak.op(u, w, y0, y1, 0)
+    ak.recess(mat, o, d, c, GLASS, pmat="glass")
+    ak.band(fm, o, 0.24, frame, 0.07, foot=True)
+    ak.rect("madera", u - 0.05, u + 0.05, y0, y1, WHITE, -d + 0.05); ak.rect("madera", u - w / 2, u + w / 2, (y0 + y1) / 2 - 0.05, (y0 + y1) / 2 + 0.05, WHITE, -d + 0.06)
+    if hood:
+        ak.cornice(fm, u - w / 2 - 0.5, u + w / 2 + 0.5, y1 + 0.35, 0.35, 0.35, frame, 0.0, True)
+
+
+def eaves(h, y, d, wood=True):
+    """Deep Florentine eaves: the boarded soffit and its rafters."""
+    ak.add("madera", [(-h - d, y, d), (h + d, y, d), (h, y + 0.35, 0), (-h, y + 0.35, 0)], WOOD, (0, -1, 0))
+    ak.rect("madera", -h - d, h + d, y, y + 0.22, WOOD, d)
+    n = int(2 * h / 1.25)
+    for i in range(n if wood else 0):
+        u = -h + (i + 0.5) * 2 * h / n
+        ak.bx("madera", u - 0.1, u + 0.1, y - 0.18, y + 0.06, 0.0, d - 0.1, (0.34, 0.25, 0.19), "xXZy")
+
+
+def ridge_roof(a, b, width, y, rise, ov=0.9, c=TILE, wall_c=PLASTER, ends=(True, True)):
+    """A pitched roof behind the wall a-b, width deep, the ridge half way."""
+    with ak.side(a, b):
+        h = math.dist(a, b) / 2
+        k = rise / (width / 2)
+        for w0, wn in ((ov, 1), (-width - ov, -1)):
+            ak.add("teja", [(-h - ov * 0.5, y - ov * k, w0), (h + ov * 0.5, y - ov * k, w0), (h + ov * 0.5, y + rise, -width / 2), (-h - ov * 0.5, y + rise, -width / 2)], c, (0, 1, 0.3 * wn))
+        for q, e in zip((-1, 1), ends):
+            if e:
+                ak.add("plaster", [(q * h, y, 0), (q * h, y, -width), (q * h, y + rise, -width / 2)], wall_c, (q, 0, 0))
+
+
 # ── Palazzo Vecchio: the Arnolfo block ──────────────────────────────────────
 Y_GAL0, Y_GAL1, Y_GAL2, Y_MER = 29.0, 33.0, 41.0, 44.0
 GOUT = 1.6                                   # how far the gallery stands out
 
 
-def corbel_gallery(e, s0, s1, y0, y1, out, step, cw, c, arms=False):
-    """Stone corbels with round arches between them carrying a projecting gallery."""
-    parts = []
-    n = max(2, int(round((s1 - s0) / step)))
-    st = (s1 - s0) / n
-    for i in range(n + 1):
-        s = s0 + i * st
-        hh = y1 - y0
-        for k in range(3):                    # stepped corbel, deeper upwards
-            parts.append(e.box(s - cw / 2, s + cw / 2, y0 + hh * k / 3, y0 + hh * (k + 1) / 3, -0.2, out * (k + 1) / 3, stone(1.04)))
-    ra = (st - cw) / 2
-    ys = y1 - ra - 0.15
-    for i in range(n):
-        sa, sb = s0 + i * st + cw / 2, s0 + (i + 1) * st - cw / 2
-        sc = (sa + sb) / 2
-        pts = [(sa, y1), (sa, ys)] + [(sc + ra * math.cos(t), ys + ra * math.sin(t)) for t in np.linspace(math.pi, 0, 7)][1:-1] + [(sb, ys), (sb, y1)]
-        parts.append(e.prism(pts, out - 0.45, out, c))
-        if arms:                              # the painted coats of arms between the corbels
-            cols = [(WHITE, RED), (WHITE, RED), (RED, WHITE), (WHITE, (0.1, 0.1, 0.1)), (RED, GOLD), (BLUE, GOLD), (WHITE, RED), (BLUE, GOLD), (RED, WHITE)]
-            bg, fg = cols[i % len(cols)]
-            parts.append(e.quad(sc, (sb - sa) * 0.62, y0 + 0.35, y0 + 2.2, 0.03, bg))
-            parts.append(e.quad(sc, (sb - sa) * 0.26, y0 + 0.8, y0 + 1.75, 0.05, fg))
-    return parts
-
-
-def merlons(e, s0, s1, y0, h, d0, d1, w, gap, c, swallow=False):
-    parts = []
-    n = max(1, int((s1 - s0 + gap) / (w + gap)))
-    tot = n * w + (n - 1) * gap
-    s = s0 + (s1 - s0 - tot) / 2
-    for i in range(n):
-        if swallow:
-            pts = [(s, y0), (s + w, y0), (s + w + 0.1, y0 + h), (s + w / 2, y0 + h - 0.6), (s - 0.1, y0 + h)]
-            parts.append(e.prism(pts, d0, d1, c))
-        else:
-            parts.append(e.box(s, s + w, y0, y0 + h, d0, d1, c))
-        s += w + gap
-    return parts
+def court_walls(ring, y1, c, rows, step=4.2):
+    """The inner walls of a courtyard, seen from inside it."""
+    for a, b, L in ak.sides(ring):
+        with ak.side(b, a):
+            ak.rect("plaster", -L / 2, L / 2, 0.0, y1, c)
+            n = max(1, int(L / step))
+            for i in range(n):
+                u = -L / 2 + (i + 0.5) * L / n
+                for y, w, h in rows:
+                    ak.rect("stone", u - w / 2 - 0.2, u + w / 2 + 0.2, y - 0.2, y + h + 0.2, SERENA, 0.04)
+                    ak.rect("glass", u - w / 2, u + w / 2, y, y + h, GLASS, 0.08)
+    ak.deck("suelo", ring, 0.02, (0.70, 0.68, 0.64))
 
 
 def palazzo_block():
     ring = TF(BLOCK_EN)
     court = TF(COURTS_EN["michelozzo"])
-    parts = [extrude(ring, FOUND, Y_GAL2, stone(), holes=[court], top=False),
-             cap(ring, Y_GAL2 - 0.6, TILE, holes=[court])]
-    parts.append(cap(court, 0.0, (0.62, 0.60, 0.56)))
-    edges = ring_edges(ring)
-    for e in edges:
-        L = e.L
-        # rusticated courses and the string courses
-        for y in np.arange(1.1, Y_GAL0, 1.15):
-            parts.append(e.quad(L / 2, L, y, y + 0.07, 0.02, PFORTE_D))
-        for y in (9.4, 22.5):
-            parts.append(e.box(0, L, y - 0.3, y, -0.2, 0.25, stone(1.06)))
-        # the gallery
-        parts += corbel_gallery(e, 0.3, L - 0.3, Y_GAL0, Y_GAL1, GOUT, 1.9, 0.72, stone(1.02), arms=True)
-        parts.append(e.box(-GOUT, L + GOUT, Y_GAL1, Y_GAL2, -0.4, GOUT, stone()))
-        for y in np.arange(Y_GAL1 + 0.9, Y_GAL2, 1.15):
-            parts.append(e.quad(L / 2, L + 2 * GOUT, y, y + 0.07, GOUT + 0.02, PFORTE_D))
-        parts.append(e.box(-GOUT - 0.15, L + GOUT + 0.15, Y_GAL1 + 1.0, Y_GAL1 + 1.35, GOUT - 0.1, GOUT + 0.15, stone(1.06)))
-        nw = int(L / 2.6)
-        for i in range(nw):
-            sc = (i + 0.5) * L / nw
-            parts.append(e.arch_win(sc, 0.85, 36.2, 38.4, GOUT + 0.04, DARK))
-        parts.append(e.box(-GOUT, L + GOUT, Y_GAL2, Y_GAL2 + 0.35, GOUT - 0.6, GOUT, stone(1.05)))
-        parts += merlons(e, -GOUT, L + GOUT, Y_GAL2 + 0.35, Y_MER - Y_GAL2 - 0.35, GOUT - 0.6, GOUT, 1.45, 1.25, stone(1.0))
-    return parts, edges
-
-
-def block_windows(edges):
-    """Gothic two-light windows on the two upper floors, small grated windows below, the doors."""
-    parts = []
     north = np.array(tf(0.0, 1.0)) - np.array(tf(0.0, 0.0))
-    W = max(edges, key=lambda e: e.n[1])
-    N = max(edges, key=lambda e: float(np.dot(e.n, north)))
-    S = min(edges, key=lambda e: float(np.dot(e.n, north)))
-    for e, cols in ((W, 7), (N, 5), (S, 4)):
-        if e is None:
-            continue
-        L = e.L
-        for i in range(cols):
-            sc = (i + 0.5) * L / cols
-            for y0, y1 in ((11.3, 14.9), (22.9, 26.4)):
-                parts.append(e.arch_win(sc, 2.5, y0 - 0.2, y1 + 0.35, 0.02, stone(1.12)))      # the pale arch frame
-                parts.append(e.arch_win(sc, 2.0, y0, y1, 0.05, GLASS))
-                parts.append(e.quad(sc, 0.18, y0, y1 - 0.5, 0.08, WHITE))                     # the mullion
-                parts.append(e.box(sc - 1.3, sc + 1.3, y0 - 0.35, y0 - 0.05, 0, 0.3, stone(1.08)))
-            parts.append(e.quad(sc, 0.75, 3.3, 5.0, 0.04, DARK))
-    if W is not None:
-        # the door: on the façade between the David and the Hercules
-        sd = float(np.dot(np.array(tf(-61.0, 2.8)) - W.a, W.u))
-        parts.append(e_door(W, sd))
-        # arengario: the raised terrace along the façade with its steps
-        parts.append(W.box(-0.5, W.L + 0.5, FOUND, 0.75, 0, 4.2, (0.62, 0.58, 0.52)))
-        for k in range(3):
-            parts.append(W.box(-0.5, W.L + 0.5, FOUND, 0.25 * k, 4.2, 4.2 + 0.4 * (3 - k), (0.66, 0.62, 0.56)))
-    if N is not None:
-        parts.append(N.arch_win(N.L * 0.55, 2.6, 0.0, 5.2, 0.05, DARK))                 # Porta di Tramontana
-    return parts, W
-
-
-def e_door(e, sd):
-    out = [e.arch_win(sd, 3.6, 0.75, 6.6, 0.03, stone(1.1)), e.arch_win(sd, 2.9, 0.75, 6.0, 0.06, (0.30, 0.22, 0.14))]
-    # the marble frontispiece with the monogram of Christ over the door
-    out.append(e.box(sd - 2.6, sd + 2.6, 7.0, 7.4, 0, 0.45, MARBLE))
-    out.append(e.prism([(sd - 2.5, 7.4), (sd + 2.5, 7.4), (sd, 9.6)], 0.0, 0.35, MARBLE))
-    out.append(e.poly([(sd - 1.9, 7.6), (sd + 1.9, 7.6), (sd, 9.1)], 0.38, BLUE))
-    return merge(out)
+    W = None
+    for a, b, L in ak.sides(ring):
+        n = np.array([a[1] - b[1], b[0] - a[0]]) / L
+        front, nor = n[1] > 0.7, float(np.dot(n, north)) > 0.6
+        sou = float(np.dot(n, north)) < -0.6
+        h = L / 2
+        cols = 7 if front else 5 if nor else 4 if sou else 0
+        us = [-h + (i + 0.5) * L / cols for i in range(cols)]
+        ops, pane = [], []
+        for i, u in enumerate(us):
+            for y0, y1 in ((11.3, 15.0), (22.7, 26.4)):
+                ops.append(bif(u, 2.1, y0, y1))
+            ops.append(ak.op(u, 0.8, 18.0, 19.1, 0)); pane.append(ops[-1])       # the small square ones between the floors
+            if not (front and i in (3, 4)):
+                ops.append(ak.op(u, 0.95, 3.4, 5.6, 0.475)); pane.append(ops[-1])
+        if nor:
+            ops.append(ak.op(us[2] + 0.001, 2.6, 0.0, 5.4, 1.3)) if False else None
+        with ak.side(a, b):
+            ak.wall("sillares", -h, h, FOUND, Y_GAL0 + 4.0, stone(), 0.0, ops, n=4)
+            for u in us:
+                for y0, y1 in ((11.3, 15.0), (22.7, 26.4)):
+                    bifora(u, 2.1, y0, y1)
+            for o in pane:
+                ak.recess("sillares", o, 0.4, stone(0.95), DARK, n=3)
+            for y in (9.4, 21.4):
+                ak.cornice("sillares", -h, h, y - 0.3, 0.4, 0.28, stone(1.08))
+            nw = int(L / 2.75)
+            gallery(h, Y_GAL0, Y_GAL1, Y_GAL2, GOUT, 1.9, 0.62, stone(1.0), [ak.op(-h + (i + 0.5) * L / nw, 1.0, 36.0, 38.4, 0.5) for i in range(nw)], arms=True)
+            ak.rect("sillares", -h - GOUT + 0.65, h + GOUT - 0.65, Y_GAL2 - 1.0, Y_GAL2 + 0.02, stone(0.9), GOUT - 0.65)
+            with ak.at(180, 0, GOUT - 0.65):
+                ak.rect("sillares", -h - GOUT + 0.65, h + GOUT - 0.65, Y_GAL2 - 1.2, Y_GAL2 + 0.35, stone(0.9), 0.0)
+            ak.bx("sillares", -h - GOUT, h + GOUT, Y_GAL2, Y_GAL2 + 0.35, GOUT - 0.65, GOUT, stone(1.05), "ZY")
+            crown(h + GOUT, Y_GAL2 + 0.35, Y_MER - Y_GAL2 - 0.35, 1.5, 1.3, stone(1.0), GOUT)
+            if front:
+                W = (a, b, L)
+                sd = float(np.dot(np.array(tf(-61.0, 2.8)) - a, (np.array(b) - a) / L)) - h
+                o = ak.op(sd, 2.9, 0.75, 6.0, 1.45)
+                ak.flat("madera", ak.shape(o, 0, 5), (0.36, 0.26, 0.18), 0.05)
+                for q in (-1, 1):
+                    for r in range(5):
+                        ak.rect("madera", sd + q * 0.72 - 0.5, sd + q * 0.72 + 0.5, 1.0 + 0.75 * r, 1.6 + 0.75 * r, (0.29, 0.20, 0.13), 0.1)
+                ak.band("sillares", o, 0.5, stone(1.14), 0.16, n=5)
+                ak.bx("marmol", sd - 2.6, sd + 2.6, 7.0, 7.4, 0, 0.5, MARBLE, "xXZYy")           # the frontispiece
+                ak.slab("marmol", [(sd - 2.6, 7.4), (sd + 2.6, 7.4), (sd, 9.9)], 0.0, 0.4, MARBLE, back=False)
+                ak.flat("plaster", [(sd - 1.9, 7.6), (sd + 1.9, 7.6), (sd, 9.4)], BLUE, 0.44)
+                ak.disc("gilt", sd, 8.25, 0.42, GOLD, 0.48, 12)
+                ak.bx("sillares", -h - 0.5, h + 0.5, FOUND, 0.75, 0, 4.2, (0.74, 0.71, 0.66), "xXZY")   # the arengario
+                for k in range(3):
+                    ak.bx("sillares", -h - 0.5, h + 0.5, FOUND, 0.25 * k + 0.01, 4.2, 4.2 + 0.4 * (3 - k), (0.76, 0.73, 0.68), "xXZY")
+                for q in (-0.35, 0.35):                                          # the balcony with its flags
+                    ak.bar("tela", (0.6 + q * 4, 12.6), (0.6 + q * 5.2, 9.6), 1.0, RED if q < 0 else BLUE, 1.0)
+                ak.bx("sillares", -1.4, 2.6, 10.7, 11.0, 0, 1.3, stone(1.08), "xXZYy")
+                with ak.at(0, 0, 1.3):
+                    ak.balustrade("sillares", -1.4, 2.6, 11.0, 1.0, stone(1.05), 0.0, 0.5)
+            if nor:
+                u = us[2]
+                o = ak.op((us[2] + us[3]) / 2, 2.6, 0.0, 5.2, 1.3)
+                ak.flat("madera", ak.shape(o, 0, 5), (0.34, 0.25, 0.17), 0.05); ak.band("sillares", o, 0.5, stone(1.12), 0.14, n=5)
+    ak.deck("suelo", offset(_orient(ring, True), 0.95), Y_GAL2 - 1.0, (0.72, 0.68, 0.62), holes=[offset(_orient(court, True), 5.0)])
+    # the lean-to tile roofs that fall towards the courtyard
+    R, C = _orient(offset(_orient(court, True), 5.0), True), _orient(court, True)
+    for i in range(4):
+        j = (i + 1) % 4
+        ak.up("teja", [(R[i][0], Y_GAL2 + 0.6, R[i][1]), (R[j][0], Y_GAL2 + 0.6, R[j][1]), (C[j][0], Y_GAL2 - 1.8, C[j][1]), (C[i][0], Y_GAL2 - 1.8, C[i][1])], TILE)
+    for a, b, L in ak.sides(R):
+        with ak.side(a, b):
+            ak.rect("sillares", -L / 2, L / 2, Y_GAL2 - 1.0, Y_GAL2 + 0.6, stone(0.95))
+    court_walls(court, Y_GAL2 - 1.8, (0.88, 0.85, 0.78), ((1.0, 2.4, 4.6), (9.0, 1.3, 2.6), (16.0, 1.4, 3.0), (24.0, 1.4, 3.0), (31.0, 1.2, 2.0)), 3.6)
+    return W
 
 
 def tower(W):
     """The Torre di Arnolfo on the west façade, its front standing out on the gallery."""
-    parts = []
-    a, b = (np.array(p) for p in TF(TOWER_EN))
-    ts0, ts1 = sorted((float(np.dot(a - W.a, W.u)), float(np.dot(b - W.a, W.u))))
-    tw = ts1 - ts0
-    f, bk = GOUT - 0.2, -7.0                          # front and back of the shaft (d)
-    Y0, YG, YW, YM = Y_GAL2 - 2, 63.3, 69.7, 76.0
-    parts.append(W.box(ts0, ts1, Y0, YG, bk, f, stone(0.98)))
-    for y in np.arange(Y0 + 0.6, YG, 1.15):
-        parts.append(W.quad((ts0 + ts1) / 2, tw, y, y + 0.07, f + 0.02, PFORTE_D))
-    # the clock and a few slit windows on the front
-    sc = (ts0 + ts1) / 2
-    cl = cyl(2.6, 2.6, 0.12, WHITE, 24).R(math.pi / 2, 0, 0)
-    ring = tube([(2.7 * math.cos(t), 2.7 * math.sin(t), 0) for t in np.linspace(0, 2 * math.pi, 25)], 0.12, (0.35, 0.30, 0.22), 5)
-    hand = B(-0.06, 0.06, 0, 2.1, -0.05, 0.05, (0.1, 0.1, 0.1)).R(0, 0, -0.9)
-    rot = math.atan2(-W.u[1], W.u[0])
-    for m in (cl, ring, hand):
-        m.R(0, rot, 0)
-        x, z = W.xz(sc, f + 0.12)
-        parts.append(m.T(x, 45.6, z))
-    for y in (52.0, 58.0):
-        parts.append(W.quad(sc, 0.5, y, y + 1.4, f + 0.03, DARK))
-    # the four sides of the tower top: an Edge ring round the shaft
-    corners = [W.xz(ts0, f), W.xz(ts1, f), W.xz(ts1, bk), W.xz(ts0, bk)]
-    for e in ring_edges(corners):
-        L = e.L
-        parts += corbel_gallery(e, 0.2, L - 0.2, YG, YW, 1.2, 1.75, 0.55, stone(1.03))
-        parts.append(e.box(-1.2, L + 1.2, YW, YM, -0.3, 1.2, stone()))
-        for y in np.arange(YW + 0.8, YM, 1.15):
-            parts.append(e.quad(L / 2, L + 2.4, y, y + 0.07, 1.22, PFORTE_D))
-        for i in range(3 if L > 9 else 2):
-            parts.append(e.arch_win(L * (i + 1) / (4 if L > 9 else 3), 0.7, 72.2, 74.3, 1.24, DARK))
-        parts.append(e.box(-1.2, L + 1.2, YM, YM + 0.3, 0.55, 1.2, stone(1.05)))
-        parts += merlons(e, -1.2, L + 1.2, YM + 0.3, 2.1, 0.55, 1.2, 1.0, 0.95, stone(), swallow=True)
-    # the belfry: four columns, arches, a machicolated, crenellated crown
-    bs0, bs1 = sc - 3.7, sc + 3.7
-    dm = (f + bk) / 2
-    bd0, bd1 = dm - 2.6, dm + 2.6
-    parts.append(W.box(ts0 - 1.0, ts1 + 1.0, YM - 0.4, YM, bk - 1.0, f + 1.0, stone(0.95)))       # floor of the gallery
-    for s in (bs0 + 0.6, bs1 - 0.6):
-        for d in (bd0 + 0.6, bd1 - 0.6):
-            x, z = W.xz(s, d)
-            parts.append(cyl(0.6, 0.55, 5.6, stone(1.05), 10).T(x, YM, z))
-            parts.append(B(-0.75, 0.75, 0, 0.5, -0.75, 0.75, stone(1.1)).T(x, YM + 5.6, z))
-    bel = [W.xz(bs0, bd1), W.xz(bs1, bd1), W.xz(bs1, bd0), W.xz(bs0, bd0)]
-    YB = YM + 6.1
-    for e in ring_edges(bel):
-        L = e.L
-        ra = (L - 2.4) / 2
-        pts = [(0, YB + 2.6), (0, YB - 0.1)] + [(L / 2 + ra * math.cos(t), YB - 0.1 + ra * 0.55 * math.sin(t)) for t in np.linspace(math.pi, 0, 9)][1:-1] + [(L, YB - 0.1), (L, YB + 2.6)]
-        parts.append(e.prism(pts, -0.6, 0.0, stone()))
-        parts += corbel_gallery(e, 0.0, L, YB + 2.6, YB + 3.6, 0.6, 1.2, 0.4, stone(1.03))
-        parts.append(e.box(-0.6, L + 0.6, YB + 3.6, YB + 4.4, -0.2, 0.6, stone()))
-        parts += merlons(e, -0.6, L + 0.6, YB + 4.4, 1.9, 0.15, 0.6, 0.8, 0.7, stone(), swallow=True)
-    xb, zb = W.xz(sc, dm)
-    parts.append(B(-3.4, 3.4, YB + 3.4, YB + 3.8, -2.3, 2.3, stone(0.9)).R(0, rot, 0).T(xb, 0, zb))
-    parts.append(lathe([(0.9, 0), (1.0, 0.6), (0.8, 1.0), (0.0, 1.1)], (0.25, 0.20, 0.12), 10).T(xb, YM + 3.2, zb))   # a bell
-    # the cupola, the gilded ball and the Marzocco vane
-    YT = YB + 3.8
-    parts.append(lathe([(1.6, 0), (1.6, 0.9), (1.3, 1.6), (0.8, 2.2), (0.2, 2.6), (0.0, 2.65)], stone(0.95), 12).T(xb, YT, zb))
-    parts.append(sphere(0.45, GOLD, 10, 6).T(xb, YT + 3.05, zb))
-    parts.append(cyl(0.07, 0.07, 5.0, (0.15, 0.13, 0.1), 6).T(xb, YT + 3.0, zb))
-    lion = merge([sphere(0.5, GOLD, 8, 5).S(1.3, 0.8, 0.5).T(0, 0.6, 0), sphere(0.32, GOLD, 8, 5).T(0.55, 1.15, 0),
-                  B(-0.05, 0.05, 0.0, 1.6, -0.03, 0.03, GOLD).T(0.2, 0.9, 0)])
-    parts.append(lion.R(0, rot, 0).T(xb, YT + 5.9, zb))
-    return parts
+    a0, b0, L = W
+    p, q = (np.array(t) for t in TF(TOWER_EN))
+    d = (np.array(b0) - a0) / L
+    s0, s1 = sorted((float(np.dot(p - a0, d)), float(np.dot(q - a0, d))))
+    hx = (s1 - s0) / 2
+    f, bk = GOUT - 0.2, -7.0
+    hz, uc, wc = (f - bk) / 2, (s0 + s1) / 2 - L / 2, (f + bk) / 2
+    YG, YW, YM = 63.3, 69.7, 76.0
+    with ak.side(a0, b0), ak.at(0, uc, wc):
+        for k, (pl, h) in enumerate(quads(hx, hz)):
+            with pl:
+                ops = [ak.op(0.0, 0.7, y, y + 1.6, 0.35) for y in (52.5, 58.0)]
+                ak.wall("sillares", -h, h, Y_GAL2 - 2, YG + 3.0, stone(0.99), 0.0, ops, n=3)
+                for o in ops:
+                    ak.recess("sillares", o, 0.5, stone(0.95), DARK, n=3)
+                gallery(h, YG, YW, YM, 1.2, 1.65, 0.5, stone(), [ak.op(h * t, 0.8, 71.9, 74.2, 0.4) for t in (-0.6, 0.0, 0.6)])
+                ak.bx("sillares", -h - 1.2, h + 1.2, YM, YM + 0.3, 0.55, 1.2, stone(1.05), "ZYz")
+                crown(h + 1.2, YM + 0.3, 2.1, 1.05, 0.95, stone(), 1.2, swallow=True)
+                if k == 0:                                                 # the clock
+                    ak.disc("plaster", 0, 45.8, 2.6, WHITE, 0.14, 24); ak.ring("stone", 0, 45.8, 2.5, 2.95, (0.62, 0.58, 0.50), 0.22, 24)
+                    ak.ring("stone", 0, 45.8, 1.55, 1.68, (0.30, 0.28, 0.26), 0.2, 20)
+                    for i in range(12):
+                        t = math.pi / 6 * i
+                        ak.bar("stone", (1.8 * math.sin(t), 45.8 + 1.8 * math.cos(t)), (2.35 * math.sin(t), 45.8 + 2.35 * math.cos(t)), 0.16, (0.15, 0.14, 0.13), 0.2)
+                    ak.bar("stone", (0, 45.8), (1.7, 47.2), 0.2, (0.12, 0.11, 0.10), 0.26); ak.bar("stone", (0, 45.8), (-0.4, 44.4), 0.24, (0.12, 0.11, 0.10), 0.25)
+        ak.deck("sillares", [(-hx - 1, -hz - 1), (hx + 1, -hz - 1), (hx + 1, hz + 1), (-hx - 1, hz + 1)], YM - 0.05, stone(0.92))
+        # the belfry: four round columns, the arches on them and the second crown of merlons
+        bx_, bz = 3.7, 2.9
+        YB = YM + 5.6
+        for x in (-bx_ + 0.65, bx_ - 0.65):
+            for z in (-bz + 0.65, bz - 0.65):
+                ak.prism("sillares", 0.85, 0.75, YM, YM + 0.45, stone(1.06), 8, x, z)
+                ak.lat("sillares", [(0.62, YM + 0.4), (0.56, YB - 0.7), (0.85, YB)], stone(1.03), 12, x, z)
+        for pl, h in quads(bx_, bz):
+            with pl:
+                w = 2 * h - 2.4
+                o = ak.op(0.0, w, YB, YB + min(w / 2, 2.4), min(w / 2, 2.4))
+                ak.wall("sillares", -h, h, YB, YB + 2.9, stone(), 0.0, [o], n=5)
+                ak.recess("sillares", o, 0.8, stone(0.92), DARK, pane=False, n=5)
+                with ak.at(180, 0, -0.8):
+                    ak.wall("sillares", -h + 0.8, h - 0.8, YB, YB + 2.9, stone(0.9), 0.0, [o], n=5)
+                gallery(h, YB + 2.6, YB + 3.7, YB + 4.5, 0.55, 1.1, 0.34, stone())
+                crown(h + 0.55, YB + 4.5, 1.9, 0.85, 0.7, stone(), 0.55, 0.45, swallow=True)
+        ak.deck("sillares", [(-bx_, -bz), (bx_, -bz), (bx_, bz), (-bx_, bz)], YB + 4.3, stone(0.92))
+        ak.lat("bronce", [(0.9, YM + 3.0), (0.72, YM + 3.7), (0.55, YM + 4.5), (0.0, YM + 4.9)], (0.34, 0.36, 0.30), 12)
+        ak.bx("madera", -bx_ + 0.6, bx_ - 0.6, YM + 4.9, YM + 5.2, -0.15, 0.15, WOOD, "zZYy")
+        YT = YB + 4.3
+        ak.prism("sillares", 1.7, 1.7, YT, YT + 1.6, stone(1.02), 8)
+        ak.spire("pizarra", 0, 0, YT + 1.6, 1.8, 2.7, (0.50, 0.53, 0.52), 8, flare=0.2)
+        ak.lat("gilt", [(0.0, YT + 4.1), (0.45, YT + 4.55), (0.0, YT + 5.0)], GOLD, 10)
+        ak.prism("hierro", 0.07, 0.05, YT + 4.9, YT + 8.6, (0.2, 0.18, 0.16), 6)
+        ak.slab("gilt", [(-0.7, YT + 7.2), (0.5, YT + 7.2), (0.5, YT + 7.9), (0.95, YT + 8.5), (0.4, YT + 8.9), (0.1, YT + 8.1), (-0.75, YT + 7.9), (-1.0, YT + 8.5)], -0.05, 0.05, GOLD)
 
 
 def rear_wings():
     """The later wings east of the Arnolfo block, with their courtyards, and the Salone dei Cinquecento."""
-    parts = []
-    out = OUTER_EN
-    i0 = out.index((-24.77, 30.76)); i1 = out.index((-34.81, -18.78))
-    ring = TF(out[i0:i1 + 1] + [(-32.73, -8.52)])
+    i0 = OUTER_EN.index((-24.77, 30.76)); i1 = OUTER_EN.index((-34.81, -18.78))
+    en = OUTER_EN[i0:i1 + 1] + [(-32.73, -8.52)]
+    ring = TF(en)
     holes = [TF(COURTS_EN[k]) for k in ("dogana", "well_n", "well_s")]
     YR = 26.0
-    parts.append(extrude(ring, FOUND, YR, REAR, holes=holes, top=False))
-    parts.append(cap(ring, YR, TILE, holes=holes))
+    cren = TF([(-24.77, 30.76), (-11.55, 30.57)])
+    ak.deck("teja", ring, YR, TILE, holes=holes)
     for h in holes:
-        parts.append(cap(h, 0.0, (0.62, 0.60, 0.56)))
-    for e in ring_edges(ring):
-        if e.L < 6:
-            continue
-        parts.append(e.box(-0.3, e.L + 0.3, YR - 0.6, YR, -0.2, 0.7, stone(1.0, REAR)))        # eaves cornice
-        n = int(e.L / 4.2)
-        for i in range(n):
-            sc = (i + 0.5) * e.L / n
-            for y0 in (4.5, 11.0, 17.0, 21.8):
-                parts.append(e.quad(sc, 1.3, y0, y0 + (2.6 if y0 < 20 else 1.6), 0.04, (0.28, 0.24, 0.20)))
+        court_walls(h, YR, (0.86, 0.83, 0.76), ((1.2, 1.4, 2.6), (7.0, 1.3, 2.4), (13.0, 1.3, 2.6), (19.5, 1.2, 2.0)))
+    for a, b, L in ak.sides(ring):
+        if math.dist(a, tf(-32.73, -8.52)) < 0.1 or math.dist(b, tf(-32.73, -8.52)) < 0.1:
+            continue                                                        # against the old block
+        h = L / 2
+        x = np.array([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2])
+        front = min(math.dist(x, c) for c in cren) < 7.0 and L > 3 and abs(x[1] - cren[0][1]) < 14 and float(np.dot(np.array(cren[1]) - cren[0], x - cren[0])) > 0 and math.dist(x, cren[1]) < 14 and math.dist(x, cren[0]) < 14
+        with ak.side(a, b):
+            n = max(1, int(L / 4.6))
+            us = [-h + (i + 0.5) * L / n for i in range(n)] if L > 3 else []
+            if front:                                                       # the crenellated piece beside the block
+                ops = [bif(u, 1.9, y0, y0 + 3.4) for u in us for y0 in (11.3, 20.4)]
+                ak.wall("sillares", -h, h, FOUND, YR + 2.0, stone(), 0.0, ops)
+                for o in ops:
+                    bifora(o[0], 1.9, o[2], o[3])
+                for y in (9.4, 18.6):
+                    ak.cornice("sillares", -h, h, y - 0.3, 0.4, 0.25, stone(1.08))
+                crown(h, YR + 2.0, 1.9, 1.4, 1.2, stone(), 0.0)
+                continue
+            ops = [ak.op(u, w, y0, y1, 0) for u in us for w, y0, y1 in ((1.3, 2.2, 3.4), (1.6, 6.3, 8.4), (1.8, 11.8, 15.2), (1.2, 18.0, 19.2), (1.3, 21.6, 24.0))]
+            ak.wall("sillares", -h, h, FOUND, YR, stone(1.0, REAR), 0.0, ops)
+            for o in ops:
+                if o[1] in (1.6, 1.8):
+                    framed("sillares", o[0], o[1], o[2], o[3], stone(1.0, REAR), stone(1.08, REAR), hood=o[1] == 1.8)
+                else:
+                    ak.recess("sillares", o, 0.25, stone(1.0, REAR), DARK if o[1] == 1.3 and o[2] < 5 else GLASS, pmat="glass")
+                    ak.band("stone", o, 0.18, stone(1.08, REAR), 0.05, foot=True)
+            if L > 3:
+                for y in (10.2, 16.6):
+                    ak.cornice("sillares", -h, h, y - 0.2, 0.36, 0.25, stone(1.06, REAR))
+                eaves(h, YR - 0.35, 1.5, L > 8)
+                ak.add("teja", [(-h - 1.5, YR - 0.12, 1.5), (h + 1.5, YR - 0.12, 1.5), (h, YR + 1.0, -2.5), (-h, YR + 1.0, -2.5)], TILE, (0, 1, 0))
     # Salone dei Cinquecento: 23 m wide, 54 m long, along the east side of the Arnolfo block, its roof above the rest
     sw, nw, ne, se = TF(BLOCK_EN)
-    Eb = Edge(se, ne, away=(0.0, 0.0))             # the east wall of the block, south → north, facing east
-    s0, s1 = -4.0, Eb.L + 0.5
-    parts.append(Eb.box(s0, s1, YR - 1, 31.0, 10.5, 33.0, stone(1.0, REAR)))
-    parts.append(Eb.box(s0 - 0.4, s1 + 0.4, 30.4, 31.0, 10.1, 33.4, stone(1.05, REAR)))
-    parts += gable(Eb, s0 - 0.4, s1 + 0.4, 33.0, 22.5, 31.0, 4.6, TILE_D)
-    return parts
+    u = (np.array(ne) - se) / math.dist(ne, se)
+    n = np.array([u[1], -u[0]])
+    if np.dot(n, np.array(se)) > 0 and np.dot(n, np.array(tf(20, 0)) - se) < 0 or np.dot(n, np.array(tf(20, 0)) - np.array(se)) < 0:
+        n = -n
+    P = lambda s, d_: tuple(np.array(se) + u * s + n * d_)                  # noqa: E731
+    s0, s1 = -4.0, math.dist(ne, se) + 0.3
+    box_ = [P(s0, 10.5), P(s0, 33.0), P(s1, 33.0), P(s1, 10.5)]
+    for a, b, L in ak.sides(box_):
+        with ak.side(a, b):
+            h = L / 2
+            end = L < 30
+            ops = [ak.op(t * h, 2.2, 27.2, 30.6, 1.1) for t in ((-0.55, 0.0, 0.55) if end else np.linspace(-0.85, 0.85, 7))]
+            top = (lambda v, h=h: 31.6 + 4.6 * (1 - abs(v) / h)) if end else None
+            ak.wall("sillares", -h, h, YR - 1, 31.6, stone(1.0, REAR), 0.0, ops, top=top)
+            for o in ops:
+                ak.recess("sillares", o, 0.4, stone(1.0, REAR), GLASS, pmat="glass", n=4); ak.band("stone", o, 0.25, stone(1.1, REAR), 0.07)
+    a, b = next((a, b) for a, b, L in ak.sides(box_) if L > 30)
+    ridge_roof(a, b, 22.5, 31.6, 4.6, 0.8, TILE_D, ends=(False, False))
 
 
 def bridge_ninna():
     r = TF(BRIDGE_EN)
-    return [extrude(r, 11.5, 18.5, REAR), cap(r, 18.5, TILE)]
+    for a, b, L in ak.sides(r):
+        if L > 6:
+            with ak.side(a, b):
+                o = [ak.op(t * L, 1.3, 13.2, 16.2, 0) for t in (-0.25, 0.25)]
+                ak.wall("plaster", -L / 2, L / 2, 11.5, 18.5, REAR, 0.0, o)
+                for k in o:
+                    framed("plaster", k[0], k[1], k[2], k[3], REAR, SERENA)
+    ak.deck("teja", r, 18.5, TILE)
+    ak.mesh("plaster", cap(r, 11.5, REAR, up=False))
 
 
 # ── Loggia dei Lanzi ─────────────────────────────────────────────────────────
 def loggia():
     a, b = TF(LOGGIA_FRONT_EN)
-    E = Edge(a, b, toward=tf(-90.0, 30.0))          # front towards the piazza
-    L, D = E.L, 13.0
-    parts = []
-    pier, span = 2.4, (L - 4 * 2.4) / 3
-    r = span / 2
-    YS, YC, YT = 12.5, 19.5, 22.3
-    col = (0.66, 0.55, 0.41)
-    parts.append(E.box(0, L, FOUND, 1.1, -D, 0, (0.64, 0.60, 0.54)))                       # raised floor
-    for k in range(4):
-        parts.append(E.box(0.4, L - 0.4, FOUND, 1.1 - 0.27 * (k + 1), 0, 0.42 * (k + 1), (0.66, 0.62, 0.56)))
-    piers_s = [i * (pier + span) for i in range(4)]
-    for s in piers_s:
-        parts.append(E.box(s, s + pier, 1.1, YS, -2.4, 0, stone(1.0, col)))
-        parts.append(E.box(s - 0.15, s + pier + 0.15, YS - 1.2, YS - 0.4, -2.55, 0.15, stone(1.08, col)))   # capitals
-        parts.append(E.box(s, s + pier, 1.1, YS, -D, -D + 2.4, stone(1.0, col)))              # back piers
-    # front arcade wall with the three arches
-    pts = [(0, YC), (0, YS)]
-    for i in range(3):
-        sa = piers_s[i] + pier; sc = sa + r
-        pts += [(sa, YS)] + [(sc + r * math.cos(t), YS + r * math.sin(t)) for t in np.linspace(math.pi, 0, 13)][1:-1] + [(sa + span, YS)]
-    pts += [(L, YS), (L, YC)]
-    parts.append(E.prism(pts, -2.4, 0.0, stone(1.0, col)))
-    # the side arches (one on each short side)
-    for s_side in (0.0, L):
-        Es = Edge(E.xz(s_side, 0), E.xz(s_side, -D), away=E.xz(L / 2 if s_side == 0 else -L / 2, -D / 2))
-        Es.n = -E.u if s_side == 0 else E.u
-        sp = D - 2 * pier; rr = sp / 2
-        p2 = [(0, YC), (0, YS)] + [(pier + rr + rr * math.cos(t), YS + rr * math.sin(t)) for t in np.linspace(math.pi, 0, 11)] + [(D, YS), (D, YC)]
-        parts.append(Es.prism(p2, -2.4, 0.0, stone(1.0, col)))
-    parts.append(E.box(0, L, 0, YC, -D, -D + 0.8, (0.88, 0.86, 0.80)))                     # back wall
-    parts.append(E.box(0, L, 1.1, 2.0, -D + 0.8, -D + 1.6, (0.55, 0.50, 0.44)))           # bench
-    parts.append(E.box(0.2, L - 0.2, YC - 1.0, YC - 0.9, -D + 0.5, -0.3, (0.85, 0.82, 0.74)))   # vault soffit
-    parts.append(E.box(0, L, YC - 0.9, YC, -D, 0, stone(0.95, col)))
-    # corbel arcade, cornice, parapet with quatrefoils (the Uffizi roof terrace)
-    for i in range(int(L / 1.3)):
-        s = (i + 0.5) * L / int(L / 1.3)
-        parts.append(E.box(s - 0.2, s + 0.2, YC, YC + 1.5, 0, 0.5, stone(1.06, col)))
-    parts.append(E.box(-0.3, L + 0.3, YC, YC + 1.7, -D - 0.3, 0.2, stone(1.0, col)))
-    parts.append(E.box(-0.6, L + 0.6, YC + 1.7, YT, -D - 0.6, 0.7, stone(1.08, col)))
-    parts.append(E.box(-0.4, L + 0.4, YT, YT + 1.6, 0.1, 0.5, stone(1.02, col)))
-    for i in range(int(L / 1.25)):
-        s = (i + 0.5) * L / int(L / 1.25)
-        parts.append(E.quad(s, 0.7, YT + 0.45, YT + 1.15, 0.52, WHITE))
-    parts.append(cap([E.xz(-0.6, 0.7), E.xz(L + 0.6, 0.7), E.xz(L + 0.6, -D - 0.6), E.xz(-0.6, -D - 0.6)], YT + 0.01, (0.70, 0.66, 0.60)))
-    # the four Virtues in their blue trefoils over the piers
-    for s in piers_s:
-        parts.append(E.quad(s + pier / 2, 1.6, 14.3, 16.1, 0.04, BLUE))
-        parts.append(E.quad(s + pier / 2, 0.55, 14.5, 15.9, 0.07, WHITE))
-    # Medici lions at the central steps
-    for s in (piers_s[1] + 0.4, piers_s[2] + pier - 0.4):
-        x, z = E.xz(s + (0.6 if s < L / 2 else -0.6), -0.9)
-        parts.append(B(-0.6, 0.6, 1.1, 2.3, -0.9, 0.9, MARBLE).R(0, math.atan2(-E.u[1], E.u[0]), 0).T(x, 0, z))
-        parts.append(sphere(0.6, MARBLE, 8, 5).S(0.6, 0.6, 1.3).T(x, 2.9, z))
-        parts.append(sphere(0.35, MARBLE, 8, 5).T(x + 0.8 * E.n[0], 3.4, z + 0.8 * E.n[1]))
-    return parts, E
+    E = Edge(a, b, toward=tf(-90.0, 30.0))          # front towards the piazza (used to place the statues)
+    if np.cross(E.u, E.n) < 0:                      # left to right seen from the piazza
+        a, b = b, a
+    L, D = math.dist(a, b), 13.0
+    pier = 2.4; span = (L - 4 * pier) / 3
+    YS, YC, YT = 12.0, 19.6, 22.0
+    col = (0.82, 0.76, 0.675); lt = (0.86, 0.805, 0.72)
+    with ak.side(a, b), ak.at(0, 0, -D / 2):
+        hx, hz = L / 2, D / 2
+        ak.bx("sillares", -hx, hx, FOUND, 1.1, -hz, hz, (0.76, 0.73, 0.68), "xXzZY")
+        for k in range(4):
+            ak.bx("sillares", -hx + 0.4, hx - 0.4, FOUND, 1.1 - 0.27 * (k + 1), hz, hz + 0.42 * (k + 1), (0.78, 0.75, 0.70), "xXZY")
+        for k, (pl, h) in enumerate(quads(hx, hz)):
+            with pl:
+                if k == 2:
+                    ak.rect("plaster", -h, h, FOUND, YC + 2, (0.86, 0.83, 0.77)); continue
+                if k == 0:
+                    ops = [ak.op((i - 1) * (pier + span), span, 1.1, YS + span / 2, span / 2) for i in range(3)]
+                else:
+                    ops = [ak.op(0.0, D - 2 * pier, 1.1, YS + (D - 2 * pier) / 2, (D - 2 * pier) / 2)]
+                ak.wall("sillares", -h, h, 1.1, YC, col, 0.0, ops, n=7)
+                with ak.at(180, 0, -pier):
+                    ak.wall("sillares", -h + pier, h - pier, 1.1, YC, col, 0.0, [(-o[0],) + o[1:] for o in ops], n=7)
+                for o in ops:
+                    ak.recess("sillares", o, pier, stone(0.95, col), DARK, pane=False, n=7)
+                    ak.band("sillares", o, 0.55, lt, 0.12, n=7); ak.band("sillares", ak.op(o[0], o[1] + 1.1, 1.1, o[3] + 0.55, o[4] + 0.55), 0.18, stone(0.9, col), 0.2, n=7)
+                # the piers with their clustered shafts and leafy capitals
+                pu = [(i - 1.5) * (pier + span) for i in range(4)] if k == 0 else [-h + pier / 2, h - pier / 2]
+                for u in pu:
+                    for q in (-0.85, -0.3, 0.3, 0.85):
+                        ak.bx("sillares", u + q - 0.17, u + q + 0.17, 2.2, YS - 1.3, 0.0, 0.2, lt, "xXZ")
+                    ak.bx("sillares", u - pier / 2 - 0.2, u + pier / 2 + 0.2, 1.1, 2.2, 0.0, 0.32, lt, "xXZY")
+                    ak.add("sillares", [(u - pier / 2, YS - 1.3, 0.12), (u + pier / 2, YS - 1.3, 0.12), (u + pier / 2 + 0.35, YS, 0.5), (u - pier / 2 - 0.35, YS, 0.5)], stone(1.08, lt), (0, -0.4, 1))
+                    ak.bx("sillares", u - pier / 2 - 0.4, u + pier / 2 + 0.4, YS, YS + 0.3, 0.0, 0.55, lt, "xXZYy")
+                    if k == 0:                                             # the Virtues in their blue trefoils
+                        ak.disc("plaster", u, 15.6, 1.05, BLUE, 0.06, 12); ak.ring("marmol", u, 15.6, 0.95, 1.2, lt, 0.14, 12)
+                        ak.flat("marmol", [(u - 0.4, 14.8), (u + 0.4, 14.8), (u + 0.3, 16.0), (u, 16.45), (u - 0.3, 16.0)], WHITE, 0.16)
+                n = int(2 * h / 1.25)                                      # corbels and little arches, cornice, pierced parapet
+                g = 2 * h / n
+                oo = [ak.op(-h + (i + 0.5) * g, g * 0.62, YC + 0.75, YC + 1.35, g * 0.31) for i in range(n)]
+                ak.rect("sillares", -h, h, YC, YC + 1.7, stone(0.86, col), 0.0)
+                ak.wall("sillares", -h - 0.55, h + 0.55, YC + 0.75, YC + 1.75, lt, 0.55, oo, n=2)
+                for i in range(n + 1):
+                    u = -h + i * g
+                    ak.bx("sillares", u - 0.19 * g, u + 0.19 * g, YC + 0.1, YC + 0.75, 0.0, 0.5, lt, "xXZy")
+                ak.cornice("sillares", -h - 0.55, h + 0.55, YC + 1.75, 0.65, 0.35, lt, 0.55)
+                ak.balustrade("sillares", -h - 0.7, h + 0.7, YT + 0.4, 1.3, lt, 0.75, 0.75)
+                if k != 2:
+                    with ak.at(180, 0, -0.05):
+                        pass
+        ak.deck("suelo", [(-hx - 0.7, -hz - 0.7), (hx + 0.7, -hz - 0.7), (hx + 0.7, hz + 0.7), (-hx - 0.7, hz + 0.7)], YT + 0.35, (0.74, 0.71, 0.66))
+        ak.rect("plaster", -hx + 0.1, hx - 0.1, 1.1, YC, (0.90, 0.88, 0.83), -hz + 0.6)               # the back wall inside
+        for i in range(3):                                                 # the ribbed vaults
+            u0 = (i - 1.5) * (pier + span) + pier / 2 - 0.6; u1 = u0 + span + 1.2
+            c0 = ((u0 + u1) / 2, 0.0)
+            zz = (-hz + 0.6, hz - pier + 0.6)
+            Q = [(u0, zz[0]), (u1, zz[0]), (u1, zz[1]), (u0, zz[1])]
+            cy, cx, cz = YC - 0.5, (u0 + u1) / 2, sum(zz) / 2
+            for j in range(4):
+                p, r = Q[j], Q[(j + 1) % 4]
+                m = ((p[0] + r[0]) / 2, (p[1] + r[1]) / 2)
+                for s_ in (p, r):
+                    ak.add("plaster", [(s_[0], YS, s_[1]), (m[0], YC - 0.7, m[1]), (cx, cy, cz)], (0.88, 0.85, 0.79), (0, -1, 0))
+        for q in (-1, 1):                                                  # the Medici lions on the steps
+            with ak.at(0, q * (span / 2 + 0.7), hz + 0.7):
+                ak.bx("marmol", -0.6, 0.6, 0.3, 2.3, -1.1, 0.7, (0.84, 0.82, 0.78), "xXzZY")
+                ak.mesh("marmol", merge([sphere(0.6, MARBLE, 8, 5).S(0.62, 0.62, 1.4).T(0, 2.85, -0.2), sphere(0.42, MARBLE, 8, 5).T(0, 3.35, 0.65)]))
+                for x in (-0.25, 0.25):
+                    ak.bx("marmol", x - 0.12, x + 0.12, 2.3, 2.9, 0.3, 0.55, MARBLE, "xXzZ")
+    return E
 
 
 def statues(E_loggia, W):
@@ -573,130 +697,127 @@ YU_E, YU_R = 24.0, 4.0
 FOUND_U = -15.0          # the Uffizi walls go deep: the coarse terrain falls towards the Arno under the river wing
 
 
-def uffizi_inner(e, s0, s1, ends=True):
-    """The Vasari façade on the Piazzale: portico on Doric columns, mezzanine, piano nobile, glazed gallery."""
-    p = []
-    L = s1 - s0
-    p.append(e.quad((s0 + s1) / 2, L, 0.0, 8.2, 0.03, SHADE))
-    n = int(L / 3.3)
-    st = L / n
-    for i in range(n + 1):
-        s = s0 + i * st
-        if i % 4 == 0:
-            p.append(e.box(s - 0.7, s + 0.7, 0, 8.2, -0.1, 0.9, stone(1.0, SERENA)))
-        else:
-            x, z = e.xz(s, 0.55)
-            p.append(cyl(0.42, 0.36, 7.0, stone(1.0, SERENA), 8).T(x, 0, z))
-            p.append(B(-0.55, 0.55, 7.0, 7.5, -0.55, 0.55, stone(1.05, SERENA)).T(x, 0, z))
-    p.append(e.box(s0, s1, 7.5, 8.9, -0.1, 1.0, stone(1.0, SERENA)))
-    p.append(e.box(s0, s1, 8.9, 9.3, -0.1, 1.35, stone(1.05, SERENA)))                         # balcony ledge
-    p.append(e.quad((s0 + s1) / 2, L, 9.3, 19.0, 0.02, PLASTER))
-    for i in range(n):
-        sc = s0 + (i + 0.5) * st
-        p.append(e.quad(sc, 1.0, 9.9, 11.3, 0.05, DARK))
-        p.append(e.quad(sc, 1.9, 12.9, 17.2, 0.05, stone(1.0, SERENA)))
-        p.append(e.quad(sc, 1.3, 13.2, 16.6, 0.08, GLASS))
-        p.append(e.prism([(sc - 1.1, 17.25), (sc + 1.1, 17.25), (sc, 17.95)], 0.0, 0.3, stone(1.05, SERENA)))
-        p.append(e.box(sc - 1.1, sc + 1.1, 12.6, 12.85, 0.0, 0.45, stone(1.05, SERENA)))
-    for y0, y1 in ((12.1, 12.5), (18.4, 19.0)):
-        p.append(e.box(s0, s1, y0, y1, -0.1, 0.35, stone(1.0, SERENA)))
-    p.append(e.quad((s0 + s1) / 2, L, 19.0, 23.2, 0.02, GLASS))
-    for i in range(n + 1):
-        s = s0 + i * st
-        p.append(e.box(s - 0.3, s + 0.3, 19.0, 23.2, -0.1, 0.25, stone(1.0, SERENA)))
-    p.append(e.box(s0, s1, 23.2, YU_E, -0.1, 1.1, stone(1.05, SERENA)))
-    return p
+def uffizi_inner(a, b, L):
+    """The Vasari façade on the Piazzale: a real portico on Doric columns, mezzanine, piano nobile, glazed gallery."""
+    G, GL = stone(1.0, SERENA), stone(1.07, SERENA)
+    with ak.side(a, b):
+        h = L / 2
+        n = max(1, int(round(L / 3.4))); g = L / n
+        ak.rect("plaster", -h, h, 0.0, 8.2, (0.80, 0.77, 0.71), -5.5)
+        ak.add("plaster", [(-h, 8.0, -5.5), (h, 8.0, -5.5), (h, 8.0, 0), (-h, 8.0, 0)], (0.84, 0.82, 0.77), (0, -1, 0))
+        ak.up("suelo", [(-h, 0.05, -5.5), (h, 0.05, -5.5), (h, 0.05, 0.3), (-h, 0.05, 0.3)], (0.70, 0.69, 0.66))
+        for i in range(n + 1):
+            u = -h + i * g
+            if i % 3 == 0:
+                ak.bx("stone", u - 0.65, u + 0.65, 0, 7.5, -0.9, 0.25, G, "xXzZ")
+                ak.rect("plaster", u - 0.33, u + 0.33, 1.6, 4.2, (0.58, 0.58, 0.56), 0.27)              # the niches
+            else:
+                ak.lat("stone", [(0.52, 0.0), (0.44, 0.5), (0.37, 6.9), (0.58, 7.2)], G, 8, u, -0.35)
+                ak.bx("stone", u - 0.6, u + 0.6, 7.2, 7.5, -0.95, 0.25, GL, "xXZy")
+        for i in range(n):
+            ak.rect("madera", -h + (i + 0.5) * g - 0.8, -h + (i + 0.5) * g + 0.8, 0.05, 3.6, (0.30, 0.26, 0.22), -5.44)
+        ak.rect("stone", -h, h, 7.5, 8.9, G, 0.1)
+        ak.cornice("stone", -h, h, 8.7, 0.6, 0.55, GL, 0.1)
+        ops = []
+        for i in range(n):
+            u = -h + (i + 0.5) * g
+            ops += [ak.op(u, 1.0, 9.8, 11.2, 0), ak.op(u, 1.35, 13.0, 16.6, 0)]
+        ak.wall("plaster", -h, h, 9.3, 19.0, PLASTER, 0.0, ops)
+        for i, o in enumerate(ops):
+            ak.recess("stone", o, 0.3, G, GLASS, pmat="glass"); ak.band("stone", o, 0.26, G, 0.1, foot=True)
+            if i % 2:
+                u = o[0]
+                ak.bx("stone", u - 1.1, u + 1.1, 12.5, 12.75, 0, 0.45, GL, "xXZYy")
+                if (i // 2) % 3 == 1:
+                    ak.flat("stone", ak.shape(ak.op(u, 2.2, 17.05, 17.75, 0.7)), GL, 0.32); ak.bx("stone", u - 1.15, u + 1.15, 16.9, 17.1, 0, 0.36, GL, "xXZYy")
+                else:
+                    ak.slab("stone", [(u - 1.15, 16.95), (u + 1.15, 16.95), (u, 17.85)], 0.0, 0.32, GL, back=False)
+        for y in (11.9, 18.5):
+            ak.cornice("stone", -h, h, y, 0.5, 0.35, GL)
+        ak.rect("glass", -h, h, 19.0, 23.2, GLASS, -0.35)
+        for i in range(2 * n + 1):
+            u = -h + i * g / 2
+            r = 0.34 if i % 2 == 0 else 0.13
+            ak.bx("stone", u - r, u + r, 19.0, 23.2, -0.35, 0.1 if i % 2 == 0 else -0.12, G, "xXZ")
+        ak.bx("stone", -h, h, 21.2, 21.4, -0.35, -0.12, G, "ZYy")
+        ak.rect("stone", -h, h, 23.2, 23.6, G, 0.1); ak.cornice("stone", -h, h, 23.4, 0.6, 0.9, GL, 0.1)
+
+
+def uffizi_outer(a, b, L, river):
+    """The plain outer walls, and the river front with the Serliana."""
+    G, GL = stone(1.0, SERENA), stone(1.07, SERENA)
+    with ak.side(a, b):
+        h = L / 2
+        ak.rect("plaster", -h, h, FOUND_U, YU_E, PLASTER)
+        if L < 3:
+            return
+        sc = river
+        n = int(L / 4.2)
+        for i in range(n):
+            u = -h + (i + 0.5) * L / n
+            if sc is not None and abs(u - sc) < 9.6:
+                continue
+            for y0, y1 in ((3.0, 5.4), (9.5, 11.9), (14.0, 16.8), (20.0, 22.0)):
+                ak.rect("stone", u - 0.86, u + 0.86, y0 - 0.24, y1 + 0.24, G, 0.06); ak.rect("glass", u - 0.6, u + 0.6, y0, y1, GLASS, 0.1)
+                if y0 == 14.0:
+                    ak.bx("stone", u - 1.05, u + 1.05, y1 + 0.3, y1 + 0.55, 0, 0.35, GL, "xXZYy")
+        ak.cornice("stone", -h, h, 18.4, 0.5, 0.3, GL); ak.cornice("stone", -h, h, YU_E - 0.7, 0.7, 0.9, GL)
+        if sc is None:
+            return
+        o = ak.op(sc, 6.0, 0.0, 10.6, 3.0)                                 # the Serliana and the loggia over it
+        ak.flat("plaster", ak.shape(o, 0, 6), SHADE, 0.05); ak.band("stone", o, 0.6, G, 0.2, n=6)
+        for k in (-1, 1):
+            ak.rect("plaster", sc + k * 5.6 - 1.8, sc + k * 5.6 + 1.8, 0.0, 7.4, SHADE, 0.05)
+            for cc in (3.4, 7.6):
+                ak.lat("stone", [(0.5, 0.0), (0.42, 6.9), (0.62, 7.3)], G, 8, sc + k * cc, 0.55)
+            ak.bx("stone", min(sc + k * 2.9, sc + k * 8.1), max(sc + k * 2.9, sc + k * 8.1), 7.3, 8.1, 0, 1.1, G, "xXZYy")
+        ak.cornice("stone", sc - 8.6, sc + 8.6, 11.3, 0.6, 0.6, GL)
+        for k in (-1, 0, 1):
+            w = ak.op(sc + k * 4.6, 1.9, 12.9, 17.2, 0.95)
+            ak.flat("glass", ak.shape(w), GLASS, 0.07); ak.band("stone", w, 0.35, G, 0.16, foot=True)
+        ak.rect("glass", sc - 8.5, sc + 8.5, 19.2, 23.0, GLASS, 0.06)
+        for k in range(-3, 4):
+            ak.bx("stone", sc + k * 2.6 - 0.3, sc + k * 2.6 + 0.3, 19.0, 23.2, 0, 0.3, G, "xXZ")
 
 
 def uffizi():
     ring = TF(UFFIZI_EN)
-    parts = [extrude(ring, FOUND_U, YU_E, PLASTER, top=False), cap(ring, YU_E - 0.05, TILE)]
-    parts.append(cap(TF(UFFIZI_EN[18:25]), 0.02, (0.60, 0.59, 0.56)))           # the paved Piazzale
-    U = {k: tf(*UFFIZI_EN[i]) for k, i in (("e_n", 18), ("e_s", 20), ("w_n", 24), ("w_s", 22), ("r_w", 1), ("r_e", 4))}
-    mid = tf(-95.0, -80.0)                         # a point in the Piazzale
-    Ee = Edge(U["e_n"], U["e_s"], toward=mid)
-    Ew = Edge(U["w_n"], U["w_s"], toward=mid)
-    Er = Edge(U["w_s"], U["e_s"], toward=mid)      # the end of the Piazzale, the inner face of the river wing
-    parts += uffizi_inner(Ee, 0.0, Ee.L)
-    parts += uffizi_inner(Ew, 0.0, Ew.L)
-    # river wing, inner face: the Serliana passes through
-    parts += uffizi_inner(Er, 0.0, Er.L)
-    # roofs: pitched over the three Vasari wings
-    parts += gable(Ee, -1.0, Ee.L + 1.0, 0.0, 17.0, YU_E, YU_R)
-    parts += gable(Ew, -1.0, Ew.L + 1.0, 0.0, 16.0, YU_E, YU_R)
-    Riv = Edge(U["r_w"], U["r_e"], away=mid)       # the river front, facing the Arno
-    depth = abs(float(np.dot(np.array(U["w_s"]) - Riv.a, Riv.n)))
-    parts += gable(Riv, 0.0, Riv.L, 0.0, depth, YU_E, YU_R * 0.9)
-    # the river front: the Serliana loggia and the upper floors
-    cpt = (np.array(U["w_s"]) + np.array(U["e_s"])) / 2
-    sc = float(np.dot(cpt - Riv.a, Riv.u))
-    R = Riv
-    R_parts = []
-    R_parts.append(R.arch_win(sc, 6.0, 0.0, 10.5, 0.04, SHADE))
-    for k in (-1, 1):
-        R_parts.append(R.quad(sc + k * 5.6, 3.6, 0.0, 7.4, 0.04, SHADE))
-        for cc in (sc + k * 3.3, sc + k * 7.6):
-            x, z = R.xz(cc, 0.5)
-            R_parts.append(cyl(0.45, 0.4, 7.2, stone(1.0, SERENA), 8).T(x, 0, z))
-        R_parts.append(R.box(sc + k * 3.0 - 0.5 * k, sc + k * 7.9, 7.2, 7.9, -0.1, 0.9, stone(1.0, SERENA)))
-    R_parts.append(R.box(sc - 8.5, sc + 8.5, 10.8, 11.3, -0.1, 0.8, stone(1.0, SERENA)))
-    for k in (-1, 0, 1):
-        R_parts.append(R.arch_win(sc + k * 4.6, 1.5, 12.8, 16.9, 0.05, GLASS))
-        R_parts.append(R.box(sc + k * 4.6 - 1.0, sc + k * 4.6 + 1.0, 12.5, 12.8, 0, 0.5, stone(1.05, SERENA)))
-    R_parts.append(R.box(-0.3, R.L + 0.3, 18.4, 19.0, -0.1, 0.4, stone(1.0, SERENA)))
-    R_parts.append(R.quad(sc, 17.0, 19.2, 23.0, 0.03, GLASS))
-    for k in range(-3, 4):
-        R_parts.append(R.box(sc + k * 2.6 - 0.3, sc + k * 2.6 + 0.3, 19.0, 23.2, -0.1, 0.25, stone(1.0, SERENA)))
-    R_parts.append(R.box(-0.3, R.L + 0.3, 23.2, YU_E, -0.1, 1.1, stone(1.05, SERENA)))
-    for s in list(np.arange(2.5, sc - 9.5, 4.0)) + list(np.arange(sc + 11.5, R.L - 1.5, 4.0)):
-        for y0 in (3.0, 9.5, 14.0):
-            R_parts.append(R.quad(s, 1.2, y0, y0 + 2.4, 0.04, (0.30, 0.27, 0.22)))
-    parts += R_parts
-    # the other outer faces: rows of windows (the long ones only)
-    for e in ring_edges(ring):
-        if e.L < 9:
-            continue
-        mids = [Ee, Ew, Er, Riv]
-        if any(abs(np.dot(e.u, m.u)) > 0.995 and abs(np.dot(e.a - m.a, m.n)) < 1.0 for m in mids):
-            continue
-        parts.append(e.box(-0.2, e.L + 0.2, YU_E - 0.8, YU_E, -0.1, 0.9, stone(1.0, SERENA)))
-        n = int(e.L / 4.0)
-        for i in range(n):
-            s = (i + 0.5) * e.L / n
-            for y0 in (3.0, 9.5, 14.0, 19.5):
-                p_ = e.quad(s, 1.2, y0, y0 + (2.4 if y0 < 19 else 2.0), 0.04, (0.30, 0.27, 0.22))
-                parts.append(p_)
+    ak.deck("teja", ring, YU_E - 0.05, TILE)
+    ak.deck("suelo", TF(UFFIZI_EN[18:25]), 0.03, (0.72, 0.71, 0.68))           # the paved Piazzale
+    ins = [tf(*UFFIZI_EN[i]) for i in range(18, 25)]
+    is_in = lambda p: any(math.dist(p, q) < 0.05 for q in ins)                 # noqa: E731
+    rw, re_ = tf(*UFFIZI_EN[1]), tf(*UFFIZI_EN[4])
+    cpt = (np.array(tf(*UFFIZI_EN[22])) + tf(*UFFIZI_EN[20])) / 2
+    for a, b, L in ak.sides(ring):
+        if is_in(a) and is_in(b) and L > 3:
+            uffizi_inner(a, b, L)
+        else:
+            d = (np.array(b) - a) / L
+            on = [abs(np.cross(np.array(re_) - rw, np.array(p) - rw)) / math.dist(rw, re_) < 1.2 for p in (a, b)]
+            t = float(np.dot(cpt - a, d)) - L / 2
+            uffizi_outer(a, b, L, t if all(on) and abs(t) < L / 2 else None)
+    k = lambda i: tf(*UFFIZI_EN[i])                                            # noqa: E731
+    out = lambda a, b, m: (a, b) if (b[0] - a[0]) * (m[1] - a[1]) - (b[1] - a[1]) * (m[0] - a[0]) > 0 else (b, a)     # noqa: E731
+    mid = tf(-95.0, -80.0)
+    far = tuple(2 * np.array(mid) - 0)                                         # noqa: F841
+    for i, j, w in ((18, 20, 17.0), (24, 22, 16.0)):
+        ridge_roof(*out(k(i), k(j), mid), w, YU_E, YU_R, 1.0)
+    u = (np.array(re_) - rw) / math.dist(rw, re_)
+    nn = np.array([u[1], -u[0]])
+    depth = abs(float(np.dot(np.array(k(22)) - rw, nn)))
+    away = np.array(rw) + nn * (50 if np.dot(nn, np.array(mid) - rw) < 0 else -50)
+    ridge_roof(*out(rw, re_, tuple(away)), depth, YU_E, YU_R * 0.9, 1.0)
     # the Tribuna: octagonal lantern roof on the east wing
-    tr = TF(TRIBUNA_EN)
-    tc = np.mean(np.array(tr), axis=0)
-    parts.append(extrude(tr, YU_E - 1, YU_E + 4.5, PLASTER))
-    top = [(float(tc[0] + (p[0] - tc[0]) * 0.25), float(tc[1] + (p[1] - tc[1]) * 0.25)) for p in tr]
-    V = [(p[0], YU_E + 4.5, p[1]) for p in tr] + [(p[0], YU_E + 7.0, p[1]) for p in top]
-    F = []
-    for i in range(8):
-        j = (i + 1) % 8
-        F += [(i, j, 8 + j), (i, 8 + j, 8 + i)]
-    parts.append(Mesh(V, F, TILE_D))
-    parts.append(cap(top, YU_E + 7.0, TILE_D))
-    parts.append(cyl(0.9, 0.9, 1.6, WHITE, 8).T(float(tc[0]), YU_E + 7.0, float(tc[1])))
-    parts.append(lathe([(1.1, 0), (0.9, 0.6), (0.0, 1.0)], TILE_D, 8).T(float(tc[0]), YU_E + 8.6, float(tc[1])))
-    return parts
-
-
-def build():
-    parts = []
-    pb, edges = palazzo_block()
-    parts += pb
-    bw, W = block_windows(edges)
-    parts += bw
-    parts += tower(W)
-    parts += rear_wings()
-    parts += bridge_ninna()
-    lg, EL = loggia()
-    parts += lg
-    parts += statues(EL, W)
-    parts += uffizi()
-    return merge(parts)
+    tr = TF(TRIBUNA_EN); tc = np.mean(np.array(tr), axis=0)
+    r = float(np.mean([math.dist(p, tc) for p in tr])) * math.cos(math.pi / 8)
+    ang = math.degrees(math.atan2(tr[0][0] - tc[0], tr[0][1] - tc[1])) + 22.5
+    with ak.at(ang, float(tc[0]), float(tc[1])):
+        ak.prism("plaster", r, r, YU_E - 1, YU_E + 4.5, PLASTER, 8, caps="")
+        ak.prism("teja", r + 0.6, 1.4, YU_E + 4.4, YU_E + 7.4, TILE_D, 8, caps="")
+        ak.prism("plaster", 1.3, 1.3, YU_E + 7.2, YU_E + 8.8, WHITE, 8); ak.prism("teja", 1.6, 0.0, YU_E + 8.8, YU_E + 9.9, TILE_D, 8)
+        for i in range(8):
+            with ak.at(45 * i + 22.5, 0, 0):
+                ak.rect("glass", -0.9, 0.9, YU_E + 1.6, YU_E + 3.6, GLASS, r + 0.05)
 
 
 def footprint():
@@ -712,15 +833,15 @@ def footprint():
 
 
 def main():
-    out = ROOT / "models" / "Q271928"
-    out.mkdir(parents=True, exist_ok=True)
-    m = build()
-    tris, size = write_glb(out / "model.glb", [("palazzo_vecchio", m)], roughness=0.9)
-    lo, hi = m.v.min(0), m.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.1f}..{hi[0]:.1f}, "
-          f"y {lo[1]:.1f}..{hi[1]:.1f}, z {lo[2]:.1f}..{hi[2]:.1f}")
-    if "--footprint" in sys.argv:
-        print(json.dumps(footprint()))
+    W = palazzo_block()
+    tower(W)
+    rear_wings()
+    bridge_ninna()
+    E = loggia()
+    a, b, L = W
+    emit(statues(E, Edge(a, b, toward=(0, 200))))
+    uffizi()
+    ak.save("Q271928", footprint(), vary=0.10, freq=0.08)
 
 
 if __name__ == "__main__":

@@ -36,20 +36,20 @@
       "url": "https://es.wikipedia.org/wiki/El_Ba%C3%B1uelo"
     },
     {
-      "title": "Wikimedia Commons — interior photos «El Bañuelo Granada 01–05.jpg», «Granada, El Bañuelo (1)–(9).jpg» (vaults, skylights, arcades: sizes and heights estimated on them), «Granada el bañuelo.jpg» (the house on the street), «El Bañuelo.JPG» (the courtyard and its basin)",
-      "url": "https://commons.wikimedia.org/wiki/Category:El_Ba%C3%B1uelo"
-    },
-    {
-      "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 (the lime-covered vaults, the courtyard, the tiled roof of the house); terrain: MDT05, © IGN, CC BY 4.0 (tools/terrain.py)",
-      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
-    },
-    {
       "title": "Wikidata Q97603021",
       "url": "https://www.wikidata.org/wiki/Q97603021"
+    },
+    {
+      "title": "IGN/CNIG (Spain) — terrain model MDT and lidar surface MDS: ground levels and heights, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es)",
+      "url": "https://centrodedescargas.cnig.es/CentroDescargas/"
+    },
+    {
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: Aa albaicin facade down el banuelo granada arab baths.jpg; Banuelo DSCF2135.jpg; El Bañuelo 01.JPG; El Bañuelo entrada 2017-1.jpg; Granada, El Bañuelo (1).jpg; Granada-El Bañuelo (Baños árabes)-1.JPG; El Bañuelo Granada 01.jpg; Granada el bañuelo.jpg",
+      "url": "https://commons.wikimedia.org/wiki/Category:El_Ba%C3%B1uelo"
     }
   ],
-  "triangles": 5865,
-  "notes": "Built by code (model_sources/Q97603021_el_banuelo.py, tools/meshkit.py) with AI assistance. What is seen from above is modelled: the flat lime roof of the baths with the humps of the vaults — the cold room and the hot room (barrel vaults across the building, the hot room with its two end alcoves), the warm room with its front and side galleries and the higher central vault on a square drum — all dotted with the star and octagon skylights (glass covers in lime collars); the lower boiler with its chimney at the back; the open courtyard with its pebble floor, the square basin with its marble kerb, brick pilasters and plants; the small rooms on its west side; the two-storey house on the Carrera del Darro (brick bands, whitewash, tiled gabled roof). The interiors are not modelled (solid volumes). Estimated (±): the division of the rooms and the positions of the skylights (from the interior photos and the plan in Wikipedia, ±0.5 m), vault and roof heights ±0.5 m. The terrain falls about 5 m from the back of the baths to the street (MDT05): keep, with y = 0 on the street in front of the house (the floor of the courtyard and baths); the baths are partly set into the hillside.",
+  "triangles": 3740,
+  "notes": "Built by code (model_sources/Q97603021_el_banuelo.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The street house with its tiled roof, the courtyard, and the bath behind it with its lime vaults and star skylights. Uncertain: the shape of the vaults seen from above and the height of the bath roof.",
   "seat": {
     "v": 1,
     "skirt": 8.0,
@@ -107,56 +107,106 @@
       ],
       [
         8.0,
-        17.0
+        15.2
+      ],
+      [
+        8.0,
+        9.8
       ],
       [
         8.2,
-        14.0
+        7.0
       ],
       [
         8.8,
-        14.0
+        7.0
+      ],
+      [
+        9.0,
+        3.2
       ],
       [
         9.2,
-        -5.0
+        -8.0
       ],
       [
         9.8,
-        -5.0
+        -8.0
       ],
       [
         10.0,
-        -7.2
+        -9.2
       ],
       [
         9.8,
-        -14.0
+        -13.0
       ],
       [
         9.2,
-        -14.0
+        -13.0
       ],
       [
-        8.2,
-        -15.5
+        7.5,
+        -15.0
       ],
       [
-        5.5,
-        -16.0
+        6.0,
+        -15.2
       ],
       [
-        -2.0,
+        6.0,
+        -15.8
+      ],
+      [
+        -5.0,
         -16.2
-      ],
-      [
-        -2.0,
-        -16.8
-      ],
-      [
-        -2.8,
-        -17.0
       ]
+    ]
+  ],
+  "footprint": [
+    [
+      -5.8,
+      17.4
+    ],
+    [
+      5.4,
+      17.4
+    ],
+    [
+      5.5,
+      13.4
+    ],
+    [
+      5.9,
+      5.6
+    ],
+    [
+      6.3,
+      5.6
+    ],
+    [
+      6.4,
+      4.1
+    ],
+    [
+      7.5,
+      -12.3
+    ],
+    [
+      5.8,
+      -12.3
+    ],
+    [
+      5.8,
+      -13.4
+    ],
+    [
+      -5.8,
+      -14.2
+    ],
+    [
+      -5.6,
+      5.4
     ]
   ]
 }

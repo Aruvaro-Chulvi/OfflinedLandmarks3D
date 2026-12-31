@@ -6,21 +6,16 @@ The monument: Francisco Moradillo (died 1776), sculpture by Juan Domingo Olivier
 public domain. Dismantled stone by stone in 1991 and set up again on a traffic island near its first place.
 
 Measurements (see meta.json for the sources):
-- OpenStreetMap way 568626354: outline 22.18 × 3.78 m, long axis at 67.7°, so the south façade (towards Madrid)
-  faces 157.7° and the north one (towards the Monte de El Pardo) 337.7°.
-- Heights and widths measured on a near-orthographic photo of the south façade (Wikimedia Commons,
-  «Puerta de Hierro (Madrid) 03.jpg», scaled by the 22.18 m of the outline, ±3–5 %): central body 11.7 m wide,
-  arch 3.7 m wide with its crown at 7.0 m, entablature 7.6–9.4 m, pediment apex 11.2 m, the royal arms with
-  its crown and cross up to 14.7 m; the two loose end piers 1.6 m wide, 5.6 m to their cornice and 7.4 m to
-  the top of their flaming vases; iron railings about 2.5 m high between them and the central body.
-- Both façades are alike: fluted Tuscan pilasters beside the arch, hunting and military trophies in relief on
-  the side panels, curved buttresses (scrolls) against the upper body, a triangular pediment with a relief in
-  the tympanum, two reclining sphinxes on pedestals, and the royal arms of Fernando VI between flags on top.
-White Colmenar limestone for the body, grey granite for the plinths, black wrought iron for the gates.
-Sculpture is stylised (volumes and silhouettes, as seen from a few dozen metres up).
+- OpenStreetMap way 568626354: outline 22.18 × 3.78 m, long axis at 67.7°; the south face looks to 157.7°.
+- Heights and widths measured on the frontal photo «Puerta de Hierro (Madrid) 03.jpg», scaled by the 22.18 m of the
+  outline (±3 %): central body 11.7 m wide, arch 3.7 m wide with its crown at 7.2 m, cornice 9.0–9.7 m, apex of the
+  pediment 11.5 m, crown of the royal arms 14.4 m, cross 14.9 m; end piers to 5.8 m, their urns to 7.7 m; gate leaves
+  3.9 m and its crest 5.8 m; side railings 2.6 m.
+- The walls are grey granite; pilasters, archivolt, cornices, corner stones and sculpture are white limestone.
+Both faces are alike. Sculpture is stylised.
 
-Axes (docs/MODEL_SPEC.md): +Y up, the south façade faces +Z, the gate runs along X (+X to the east-north-east),
-origin on the ground in the middle of the arch.
+Axes (docs/MODEL_SPEC.md): +Y up, the south face faces +Z, +X to the east-north-east, origin on the ground in the
+middle of the arch.
 
     python model_sources/Q962107_puerta_de_hierro.py   -> models/Q962107/model.glb
 """
@@ -32,321 +27,236 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, lathe, tube, triangulate, write_glb  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from archkit import (at, ball, band, bx, curve, lat, limb, mould, op, person, recess, rect, ring, save, slab, strip, wall)  # noqa: E402
 
-rng = np.random.default_rng(1753)
-
-STONE = np.array((0.87, 0.855, 0.81))   # Colmenar limestone
-GRANITE = (0.62, 0.61, 0.585)
-CARVE = (0.93, 0.92, 0.885)             # sculpture
-IRON = (0.10, 0.10, 0.11)
-GILT = (0.55, 0.47, 0.25)               # the gilded tips of the gate
-FOUND = -2.5
+G = np.array((0.80, 0.785, 0.755))        # grey granite
+S = np.array((0.94, 0.925, 0.885))        # white limestone
+M = np.array((0.96, 0.95, 0.915))         # sculpture
+IRON = (0.13, 0.13, 0.14)
+FND = -2.5
+R, YS, AP = 1.84, 5.35, 7.19              # the arch: half width, springing, crown
+DL, DU = 1.25, 1.05                       # half depths of the lower and the upper body
 
 
-def stone(k=1.0):
-    return tuple(np.clip(STONE * k * (1 + rng.normal(0, 0.015)), 0, 1))
+def cone(x, y, z, r, h, mat="marmol", c=M, seg=5):
+    lat(mat, [(r, 0), (0.0, h)], c, seg, x, z, y)
 
 
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
+def urn(x, y):
+    """Urn with rams' heads and a flame."""
+    lat("marmol", [(0.36, 0), (0.36, 0.1), (0.14, 0.25), (0.13, 0.4), (0.3, 0.6), (0.4, 0.9), (0.28, 0.98), (0.27, 1.12), (0.45, 1.2),
+                   (0.3, 1.32), (0.1, 1.42), (0.17, 1.58), (0.11, 1.78), (0.0, 1.95)], M, 10, x, 0, y)
+    for q in (-1, 1):
+        ball("marmol", x + q * 0.4, y + 0.85, 0, 0.12, M, 5)
 
 
-def mirror_x(m):
-    n = m.copy(); n.v[:, 0] *= -1; n.f = n.f[:, ::-1]; return n
+def quoins(x0, x1, z, y0, y1, n):
+    """Courses of white limestone with a shadow line between them, all round a pier."""
+    h = (y1 - y0) / n
+    for k in range(n):
+        bx("marmol", x0, x1, y0 + k * h, y0 + (k + 1) * h - 0.035, -z, z, S * (1 - 0.025 * (k % 2)), "xXzZ")
 
 
-def mirror_z(m):
-    n = m.copy(); n.v[:, 2] *= -1; n.f = n.f[:, ::-1]; return n
+def pier(x0, x1, z, top, n):
+    bx("sillares", x0 - 0.04, x1 + 0.04, FND, 1.7, -z - 0.04, z + 0.04, G, "xXzZY")
+    bx("sillares", x0 + 0.03, x1 - 0.03, 1.7, top, -z + 0.03, z - 0.03, G * 0.72, "xXzZ")
+    quoins(x0, x1, z, 1.7, top, n)
+    Q = [(x0, -z), (x1, -z), (x1, z), (x0, z)]
+    mould("marmol", Q, [(0.0, top), (0.05, top + 0.06), (0.14, top + 0.16), (0.14, top + 0.28), (0.0, top + 0.32)], S)
+    mould("sillares", Q, [(-0.02, top + 0.28), (-0.06, top + 0.42), (-0.28, top + 0.62)], G, top=G)
 
 
-def both_x(ms):
-    ms = [m for m in ms if m is not None]
-    return ms + [mirror_x(m) for m in ms]
+def trophy(u, w):
+    """A hanging trophy of the hunt: straps, shield, quiver, horn and game, in relief on its white panel."""
+    bx("marmol", u - 0.42, u + 0.42, 1.75, 5.05, w, w + 0.05, S * 0.97, "xXZYy")
+    z = w + 0.09
+    for a in (-0.24, 0.0, 0.24):
+        limb("marmol", (u + a * 0.4, 3.9, z), (u + a * 1.4, 4.85, z), 0.05, 0.03, M, 4)
+    ring("marmol", u, 3.62, 0.0, 0.31, M, w + 0.16, 12); ring("marmol", u, 3.62, 0.31, 0.38, M * 0.9, w + 0.10, 12)
+    limb("marmol", (u - 0.33, 3.1, z), (u + 0.3, 4.3, z), 0.07, 0.06, M, 5); limb("marmol", (u + 0.33, 2.95, z), (u - 0.3, 4.2, z), 0.05, 0.05, M, 4)
+    for v, d, r in ((3.0, 0.14, 0.17), (2.72, -0.12, 0.19), (2.42, 0.1, 0.16), (2.12, -0.06, 0.13)):
+        ball("marmol", u + d, v, z, r, M, 6, (1, 1.2, 0.55))
+    limb("marmol", (u, 3.2, z), (u, 1.95, z), 0.05, 0.03, M, 4)
 
 
-def both_z(ms):
-    ms = [m for m in ms if m is not None]
-    return ms + [mirror_z(m) for m in ms]
-
-
-def sphere(r, c, seg=12, rings=7):
-    prof = [(r * math.sin(t), -r * math.cos(t)) for t in np.linspace(0, math.pi, rings + 1)]
-    return lathe(prof, c, seg)
-
-
-def prism_xy(poly, z0, z1, c):
-    """A prism from an outline drawn in the (x, y) plane (a façade outline), from z0 to z1."""
-    pts, tris = triangulate([(x, y) for x, y in poly])
-    n = len(pts)
-    # triangulate() orients counter-clockwise in its own (first, second) axes; make the side walls face outwards
-    ring = [tuple(p) for p in pts]
-    area = sum(ring[i][0] * ring[(i + 1) % n][1] - ring[(i + 1) % n][0] * ring[i][1] for i in range(n))
-    side = []
-    for i in range(n):
-        j = (i + 1) % n
-        (xa, ya), (xb, yb) = ring[i], ring[j]
-        q = [(xa, ya, z0), (xb, yb, z0), (xb, yb, z1), (xa, ya, z1)]
-        f = [(0, 1, 2), (0, 2, 3)] if area > 0 else [(0, 2, 1), (0, 3, 2)]
-        side.append(Mesh(q, f, c))
-    # the caps: the z1 cap must face +z, the z0 cap −z
-    cap0 = Mesh([(x, y, z0) for x, y in pts], tris if area > 0 else tris[:, ::-1], c)
-    cap1 = Mesh([(x, y, z1) for x, y in pts], tris[:, ::-1] if area > 0 else tris, c)
-    return merge(side + [cap0, cap1])
-
-
-# ── Arch ─────────────────────────────────────────────────────────────────────
-def arch_block(x0, x1, ys, ytop, z0, z1, c, seg=24):
-    """The wall over a semicircular arch: both faces (rectangle minus the half circle) and the soffit."""
-    r, xc = (x1 - x0) / 2, (x0 + x1) / 2
-    arc = [(xc + r * math.cos(a), ys + r * math.sin(a)) for a in np.linspace(math.pi, 0, seg + 1)]
-    out = []
-    for z, flip in ((z0, True), (z1, False)):
-        V = [(x, y, z) for x, y in arc] + [(x0, ytop, z), (x1, ytop, z)]
-        TL, TR, h = seg + 1, seg + 2, seg // 2
-        F = [(TL, i, i + 1) for i in range(h)] + [(TL, h, TR)] + [(TR, i, i + 1) for i in range(h, seg)]
-        F = np.array(F)
-        out.append(Mesh(V, F if not flip else F[:, ::-1], c))
-    V, F = [], []
-    for x, y in arc:
-        V += [(x, y, z0), (x, y, z1)]
-    for i in range(seg):
-        a = 2 * i; F += [(a, a + 3, a + 1), (a, a + 2, a + 3)]
-    out.append(Mesh(V, F, c))
-    return merge(out)
-
-
-# ── Ornament ─────────────────────────────────────────────────────────────────
-def vase(x, y, z, s=1.0):
-    """The urn with a flaming plume that crowns each pier."""
-    prof = [(0.0, 0), (0.30, 0), (0.30, 0.12), (0.16, 0.22), (0.14, 0.38), (0.34, 0.62), (0.40, 0.85), (0.32, 1.05),
-            (0.20, 1.15), (0.24, 1.22), (0.10, 1.30), (0.16, 1.42), (0.12, 1.62), (0.05, 1.80), (0.0, 1.88)]
-    return lathe([(r * s, h * s) for r, h in prof], CARVE, 14).T(x, y, z)
-
-
-def trophy_relief(xc, yc, zf, side, w=0.95, h=2.9):
-    """Hunting / military trophy in low relief on a side panel: crossed staffs, a helmet, a shield, a horn."""
-    out = [B(xc - w / 2 - 0.08, xc + w / 2 + 0.08, yc - h / 2 - 0.08, yc + h / 2 + 0.08,
-             *sorted((zf, zf + 0.06 * side)), stone(0.96))]
-    zr = zf + 0.08 * side
-    for s in (-1, 1):
-        out.append(tube([(xc - s * 0.35, yc - 1.25, zr), (xc + s * 0.35, yc + 1.1, zr)], 0.05, CARVE, 6))
-    out.append(sphere(0.22, CARVE, 10, 6).S(1, 1.15, 0.45).T(xc, yc + 0.95, zr))           # helmet
-    out.append(cyl(0.07, 0.0, 0.4, CARVE, 6).T(xc, yc + 1.15, zr))                          # its plume
-    out.append(cyl(0.32, 0.32, 0.1, CARVE, 14).R(math.pi / 2, 0, 0).S(1, 1.2, 1).T(xc, yc + 0.15, zr - 0.04 * side + (0.1 if side > 0 else 0)))
-    out.append(tube([(xc - 0.3 + 0.6 * t, yc - 0.65 - 0.25 * math.sin(math.pi * t), zr) for t in np.linspace(0, 1, 7)], 0.07, CARVE, 6))
-    out.append(tube([(xc + 0.3 * math.cos(a), yc - 1.05 + 0.18 * math.sin(a), zr) for a in np.linspace(0, math.pi, 7)], 0.04, CARVE, 6))
-    return out
-
-
-def sphinx(x, y, z, out_dir):
-    """A reclining sphinx lying along x, its head towards the outside of the gate."""
-    s = out_dir
-    body = sphere(0.5, CARVE, 12, 7).S(1.35, 0.5, 0.42).T(x - 0.1 * s, y + 0.3, z)
-    chest = sphere(0.36, CARVE, 10, 6).S(0.8, 1.0, 0.75).T(x + 0.45 * s, y + 0.55, z)
-    head = sphere(0.2, CARVE, 10, 6).T(x + 0.6 * s, y + 0.98, z)
-    headdress = cyl(0.24, 0.16, 0.35, CARVE, 10).T(x + 0.57 * s, y + 0.68, z)
-    paws = [B(min(x + 0.5 * s, x + 1.0 * s), max(x + 0.5 * s, x + 1.0 * s), y, y + 0.16, z + dz - 0.08, z + dz + 0.08, CARVE)
-            for dz in (-0.15, 0.15)]
-    tail = tube([(x - 0.7 * s, y + 0.2, z + 0.1), (x - 0.9 * s, y + 0.1, z + 0.25), (x - 0.75 * s, y + 0.05, z + 0.35)], 0.05, CARVE, 6)
-    return [body, chest, head, headdress, tail] + paws
-
-
-def flags(xc, y0, z, side):
-    """A fan of furled flags and staffs beside the royal arms."""
-    out = []
-    for k, a in enumerate((0.35, 0.65, 0.95)):
-        tip = (xc + side * math.sin(a) * 2.2, y0 + math.cos(a) * 2.2)
-        out.append(tube([(xc, y0, z), (tip[0], tip[1], z)], 0.045, CARVE, 6))
-        mx, my = xc + side * math.sin(a) * 1.5, y0 + math.cos(a) * 1.5
-        cloth = merge([B(-0.04, 0.42, -0.55, 0.45, -0.06, 0.06, CARVE),                 # a flag hanging from its staff
-                       B(0.05, 0.5, -0.75, -0.5, -0.05, 0.05, CARVE).R(0, 0, 0.35)])
-        out.append(cloth.S(side, 1, 1).R(0, 0, -side * a).T(mx, my, z + 0.08 * (k - 1)))
-        if cloth.f is not None and side < 0:
-            out[-1].f = out[-1].f[:, ::-1]
-    out.append(sphere(0.22, CARVE, 8, 5).T(xc + side * 0.55, y0 - 0.1, z + 0.2))          # a drum / cannonball heap
-    return out
-
-
-def royal_arms(y0):
-    """The royal arms of Fernando VI on the apex of the pediment, with its crown, cross and flags."""
-    out = [B(-1.0, 1.0, y0 - 0.55, y0 + 0.25, -0.65, 0.65, stone(1.02)),                       # pedestal
-           B(-1.15, 1.15, y0 + 0.25, y0 + 0.42, -0.75, 0.75, stone(1.05))]
-    yc = y0 + 1.5
-    shield = cyl(0.62, 0.62, 0.5, CARVE, 20).R(math.pi / 2, 0, 0).S(1, 1.38, 1).T(0, yc, -0.25)
-    rim = tube([(0.66 * math.cos(a), yc + 0.9 * math.sin(a), 0.0) for a in np.linspace(0, 2 * math.pi, 25)], 0.09, CARVE, 6)
-    cartouche = [tube([(sx * (0.62 + 0.18 * math.sin(t * 3)), yc - 0.9 + 1.8 * t, 0.0) for t in np.linspace(0, 1, 9)], 0.1, CARVE, 6)
-                 for sx in (-1, 1)]
-    crown = [cyl(0.48, 0.55, 0.25, CARVE, 16).T(0, yc + 0.95, 0),
-             lathe([(0.55, 0), (0.42, 0.18), (0.18, 0.32), (0, 0.36)], CARVE, 12).T(0, yc + 1.2, 0),
-             sphere(0.08, CARVE, 8, 5).T(0, yc + 1.6, 0)]
-    cross = [B(-0.04, 0.04, yc + 1.62, yc + 1.95, -0.04, 0.04, CARVE), B(-0.13, 0.13, yc + 1.78, yc + 1.85, -0.04, 0.04, CARVE)]
-    out += [shield, rim] + cartouche + crown + cross
-    for side in (-1, 1):
-        out += flags(side * 0.75, y0 + 0.45, 0.0, side)
-    return out
-
-
-# ── Iron work ────────────────────────────────────────────────────────────────
-def railing(x0, x1, h, z=0.0, pitch=0.13):
-    """Wrought-iron railing on a low stone curb: bars with spear tips, two rails."""
-    out = [B(x0, x1, FOUND, 0.3, z - 0.28, z + 0.28, GRANITE)]
-    n = max(2, int((x1 - x0) / pitch))
-    for i in range(n + 1):
-        x = x0 + (x1 - x0) * i / n
-        out.append(B(x - 0.015, x + 0.015, 0.3, h, z - 0.015, z + 0.015, IRON))
-        out.append(cyl(0.035, 0.0, 0.14, IRON, 4).T(x, h, z))
-    for y in (0.45, h - 0.25):
-        out.append(B(x0, x1, y, y + 0.06, z - 0.03, z + 0.03, IRON))
-    return out
-
-
-def arch_gate(r, ys, z=0.0):
-    """The double gate in the arch: two leaves with bars, rails, and a scrolled crest with gilded tips."""
-    out = []
-    top = ys - 0.95                                    # the leaves end with a low arc under the crest
-    xs = np.linspace(-r + 0.06, r - 0.06, 27)
-    for x in xs:
-        yt = top + 0.25 * math.cos(x / r * math.pi / 2)
-        out.append(B(x - 0.018, x + 0.018, 0.0, yt, z - 0.018, z + 0.018, IRON))
-    for y in (0.3, 1.1, top - 0.35):
-        out.append(B(-r, r, y, y + 0.07, z - 0.035, z + 0.035, IRON))
-    out.append(tube([(x, top + 0.25 * math.cos(x / r * math.pi / 2) + 0.05, z) for x in np.linspace(-r, r, 13)], 0.05, IRON, 6))
-    for x in (-r + 0.04, -0.03, 0.03, r - 0.04):       # the frames of the leaves
-        out.append(B(x - 0.04, x + 0.04, 0.0, top + 0.1, z - 0.04, z + 0.04, IRON))
-    # crest: scrolls rising to a central finial, filling the arch up to about 1.4 m above the springing
-    for s in (-1, 1):
-        for k in range(3):
-            cx, cy, rr = s * (0.45 + 0.5 * k), top + 0.6 - 0.12 * k, 0.28 - 0.04 * k
-            out.append(tube([(cx + rr * math.cos(a) * s, cy + rr * math.sin(a), z) for a in np.linspace(-0.3, 2 * math.pi - 0.6, 14)], 0.03, IRON, 5))
-        out.append(tube([(s * 1.6, top + 0.35, z), (s * 0.9, top + 0.95, z), (s * 0.25, top + 1.45, z), (0, top + 1.95, z)], 0.035, IRON, 5))
-    out.append(B(-0.03, 0.03, top, top + 2.3, z - 0.03, z + 0.03, IRON))
-    out.append(sphere(0.12, GILT, 8, 5).T(0, top + 2.38, z))
-    out.append(sphere(0.25, IRON, 10, 6).S(1, 1, 0.25).T(0, top + 1.65, z))           # the crowned cipher in the middle
-    return out
-
-
-# ── The gate ─────────────────────────────────────────────────────────────────
-def gate():
-    parts = []
-    R, YS = 1.85, 5.17                    # arch radius and springing: crown at 7.02 m
-    DL, DU = 1.30, 1.10                   # half-depths of the lower and the upper body
-    half = []
-
-    # Lower body (x 1.85–4.65) and its end pier (4.65–5.85) with the vase
-    half.append(B(R, 4.65, FOUND, 5.4, -DL, DL, stone()))
-    half.append(B(R - 0.02, 4.67, 0.0, 0.55, -DL - 0.08, DL + 0.08, GRANITE))           # granite plinth course
-    half.append(B(4.65, 5.85, FOUND, 5.5, -DL - 0.15, DL + 0.15, stone(1.02)))
-    half.append(B(4.6, 5.9, 0.0, 0.6, -DL - 0.22, DL + 0.22, GRANITE))
-    half.append(B(4.55, 5.95, 5.35, 5.7, -DL - 0.25, DL + 0.25, stone(1.05)))            # cornice of the pier
-    half.append(B(4.75, 5.75, 5.7, 5.95, -0.5, 0.5, stone()))                             # vase plinth
-    half.append(vase(5.25, 5.95, 0.0, 0.85))
-    half.append(B(R, 4.7, 5.15, 5.42, -DL - 0.1, DL + 0.1, stone(1.06)))                 # impost band
-    for k in range(9):                                                                     # rustication joints (light grooves)
-        y = 0.55 + k * 0.54
-        for s in (-1, 1):
-            half.append(B(4.65, 5.85, y, y + 0.03, *sorted((s * (DL + 0.15), s * (DL + 0.17))), stone(0.86)))
-
-    # Upper body (x 1.85–3.95) and the curved buttress (scroll) leaning on it
-    half.append(B(R, 3.95, 5.4, 7.6, -DU, DU, stone()))
-    scroll = [(3.95, 7.6), (3.95, 5.4), (4.65, 5.4)] + [
-        (3.95 + 0.7 * (1 - t) ** 1.8, 5.4 + 2.2 * t) for t in np.linspace(0.1, 0.9, 7)]
-    half.append(prism_xy(scroll, -DU + 0.1, DU - 0.1, stone(0.98)))
-    for s in (-1, 1):
-        zf = s * (DU - 0.1)
-        half.append(tube([(3.95 + 0.7 * (1 - t) ** 1.8 + 0.04, 5.4 + 2.2 * t, zf) for t in np.linspace(0, 1, 9)], 0.07, stone(1.05), 6))
-        half.append(sphere(0.17, stone(1.05), 8, 5).S(1, 1, 0.5).T(4.6, 5.55, zf))
-
-    for s in (-1, 1):
-        zL, zU = s * DL, s * DU
-        # fluted Tuscan pilaster beside the arch (x 2.2–3.35), on its pedestal, up to the architrave
-        half.append(B(2.15, 3.4, 0.0, 1.3, *sorted((zL, zL + 0.24 * s)), stone(1.03)))
-        half.append(B(2.1, 3.45, 1.2, 1.35, *sorted((zL, zL + 0.3 * s)), stone(1.06)))
-        half.append(B(2.25, 3.3, 1.35, 7.35, *sorted((zL, zL + 0.2 * s)), stone(1.04)))
+def face():
+    o = op(0, 2 * R, FND, AP, R)
+    # lower body beside the arch (granite) with its trophies, up to the string at the springing
+    for q in (-1, 1):
+        a, b = sorted((q * 3.9, q * 4.75))
+        rect("sillares", a, b, FND, 5.3, G, DL)
+        trophy(q * 4.18, DL)
+    wall("sillares", -3.9, 3.9, FND, 8.3, G, DL - 0.0, [o], n=10)
+    # archivolt with its beads, imposts, mask on the keystone
+    for r0, r1, w, c in ((0.0, 0.2, DL + 0.06, S), (0.2, 0.42, DL + 0.12, S * 1.02)):
+        strip("marmol", curve(2 * (R + r0), AP + r0, R + r0, 0, 10), curve(2 * (R + r1), AP + r1, R + r1, 0, 10), c, w)
+    for k in range(15):
+        t = math.pi * (0.04 + 0.92 * k / 14)
+        ball("marmol", (R + 0.48) * math.cos(t), YS + (R + 0.48) * math.sin(t), DL + 0.08, 0.085, M, 5)
+    ball("marmol", 0, AP + 0.42, DL + 0.2, 0.3, M, 8, (1, 0.95, 0.7)); ball("marmol", 0, AP + 0.32, DL + 0.38, 0.11, M, 5)
+    for q in (-1, 1):
+        ball("marmol", q * 0.3, AP + 0.52, DL + 0.15, 0.13, M, 5)
+        bx("marmol", *sorted((q * 1.78, q * 2.26)), 5.05, 5.36, DL - 0.6, DL + 0.13, S, "xXZYy")
+        # fluted pilaster on its pedestal
+        x0, x1 = sorted((q * 2.27, q * 3.15)); m = (x0 + x1) / 2
+        bx("sillares", x0 - 0.15, x1 + 0.15, FND, 1.62, DL, DL + 0.38, G, "xXZY"); bx("marmol", x0 - 0.17, x1 + 0.17, 1.62, 1.88, DL, DL + 0.42, S, "xXZYy")
+        bx("marmol", x0, x1, 1.88, 7.55, DL, DL + 0.24, S, "xXZ")
         for k in range(5):
-            x = 2.4 + k * 0.19
-            half.append(B(x - 0.045, x + 0.045, 1.6, 7.0, *sorted((zL + 0.2 * s, zL + 0.205 * s)), stone(0.82)))
-        half.append(B(2.15, 3.4, 7.3, 7.6, *sorted((zL, zL + 0.3 * s)), stone(1.07)))     # capital
-        if abs(zU) < abs(zL):                                                               # carry it up the upper body face
-            half.append(B(2.25, 3.3, 5.4, 7.35, *sorted((zU, zL + 0.2 * s)), stone(1.0)))
-        # trophy panel between pilaster and pier
-        half += trophy_relief(4.05, 3.1, zL, s)
-        # archivolt
-        half.append(tube([(R * 1.08 * math.cos(a), YS + R * 1.08 * math.sin(a), zL + 0.06 * s)
-                          for a in np.linspace(math.pi / 2, 0, 9)], 0.12, stone(1.07), 6))
-    parts += both_x(half)
-
-    # The arch itself through both bodies
-    parts.append(arch_block(-R, R, YS, 7.6, -DL, DL, stone()))
-    for s in (-1, 1):
-        zL = s * DL
-        lo, hi = sorted((zL, zL + 0.25 * s))
-        parts.append(B(-0.3, 0.3, YS + R - 0.15, YS + R + 0.6, lo, hi, stone(1.08)))      # keystone
-        parts.append(sphere(0.32, CARVE, 10, 6).S(1.2, 0.9, 0.5).T(0, YS + R + 0.45, zL + 0.25 * s))   # its shell
-
-    # Entablature: architrave, frieze with triglyphs, cornice (widening upwards)
-    parts.append(B(-4.0, 4.0, 7.6, 7.95, -DL - 0.05, DL + 0.05, stone(1.03)))
-    parts.append(B(-4.05, 4.05, 7.95, 8.65, -DL - 0.02, DL + 0.02, stone()))
-    for s in (-1, 1):
-        for k in range(-7, 8):
-            x = k * 0.55
-            parts.append(B(x - 0.13, x + 0.13, 8.0, 8.6, *sorted((s * (DL + 0.02), s * (DL + 0.08))), stone(1.07)))
-    parts.append(B(-4.35, 4.35, 8.65, 8.95, -DL - 0.3, DL + 0.3, stone(1.05)))
-    parts.append(B(-4.75, 4.75, 8.95, 9.4, -1.9, 1.9, stone(1.08)))
-
-    # Pediment: tympanum, raking cornices, relief, and the roof slab
-    PA, PH = 4.05, 1.8                                    # half span and height above 9.4 (apex 11.2)
-    parts.append(prism_xy([(-PA + 0.25, 9.4), (PA - 0.25, 9.4), (0.0, 9.4 + PH - 0.25)], -DL + 0.1, DL - 0.1, stone()))
-    roof = []
-    for s in (-1, 1):
-        roof.append(prism_xy([(0, 9.4 + PH), (s * PA, 9.4), (s * (PA - 0.55), 9.4), (0, 9.4 + PH - 0.4)], -1.55, 1.55, stone(1.07)))
-    parts += roof
-    for s in (-1, 1):                                     # tympanum relief: a radiating trophy of arms
-        zf = s * (DL - 0.1)
-        for a in np.linspace(-1.2, 1.2, 7):
-            parts.append(tube([(0, 9.55, zf + 0.05 * s), (1.3 * math.sin(a), 9.55 + 1.05 * math.cos(a), zf + 0.05 * s)], 0.05, CARVE, 5))
-        parts.append(sphere(0.33, CARVE, 10, 6).S(1, 0.9, 0.4).T(0, 9.95, zf))
-
-    # Pedestals of the sphinxes over the ends of the cornice, and the sphinxes
-    for sx in (-1, 1):
-        parts.append(B(min(sx * 2.3, sx * 3.85), max(sx * 2.3, sx * 3.85), 9.4, 10.35, -0.95, 0.95, stone()))
-        parts.append(B(min(sx * 2.25, sx * 3.9), max(sx * 2.25, sx * 3.9), 10.3, 10.45, -1.0, 1.0, stone(1.06)))
-        parts += sphinx(sx * 3.05, 10.45, 0.0, sx)
-
-    # The royal arms on the apex
-    parts += royal_arms(9.4 + PH + 0.05)
-
-    # Iron: the gate in the arch, and the railings between the central body and the end piers
-    parts += arch_gate(R, YS)
-    for sx in (-1, 1):
-        rail = railing(5.85, 9.3, 2.5)
-        parts += rail if sx > 0 else [mirror_x(m) for m in rail]
-
-    # The two loose end piers (x 9.3–10.9 shaft), with their flaming vases
-    pier = [B(9.2, 11.05, FOUND, 0.7, -0.95, 0.95, GRANITE),
-            B(9.3, 10.9, 0.7, 5.25, -0.8, 0.8, stone(1.02)),
-            B(9.2, 11.0, 5.2, 5.6, -0.9, 0.9, stone(1.06)),
-            B(9.55, 10.65, 5.6, 5.85, -0.55, 0.55, stone()),
-            vase(10.1, 5.85, 0.0, 0.85)]
-    for k in range(8):
-        y = 0.7 + k * 0.57
-        for s in (-1, 1):
-            pier.append(B(9.3, 10.9, y, y + 0.03, *sorted((s * 0.8, s * 0.82)), stone(0.86)))
-    parts += both_x(pier)
-    return merge(parts)
+            u = m + (k - 2) * 0.155
+            rect("marmol", u - 0.035, u + 0.035, 2.15, 7.3, S * 0.74, DL + 0.245)
+        bx("marmol", x0 - 0.06, x1 + 0.06, 7.5, 7.62, DL, DL + 0.31, S, "xXZYy"); bx("marmol", x0 - 0.12, x1 + 0.12, 7.62, 7.85, DL, DL + 0.38, S, "xXZYy")
+        # string over the trophies
+        bx("marmol", *sorted((q * 3.16, q * 4.75)), 5.28, 5.6, DL - 0.1, DL + 0.12, S, "xXZYy")
+        # triglyphs and mutules on the wings of the entablature
+    for k in range(-5, 6):
+        u = k * 0.79
+        if abs(k) == 5:
+            u = math.copysign(3.72, k)
+        for d in (-0.13, 0.0, 0.13):
+            bx("marmol", u + d - 0.05, u + d + 0.05, 8.36, 8.98, DL + 0.12, DL + 0.2, S, "xXZ")
+        bx("marmol", u - 0.24, u + 0.24, 9.03, 9.2, DL + 0.12, DL + 0.62, S, "xXZy")
+    # tympanum with flags, drums and a helmet; raking cornice
+    slab("sillares", [(-3.6, 9.6), (3.6, 9.6), (0, 11.2)], 0.2, DL + 0.02, G * 0.95, back=False)
+    w = DL + 0.08
+    ball("marmol", 0, 10.05, w, 0.3, M, 8, (1, 1.1, 0.6))
+    for q in (-1, 1):
+        for a, L in ((20, 0.85), (48, 1.15), (68, 1.6), (80, 2.0)):
+            s, c = math.sin(math.radians(a)) * q, math.cos(math.radians(a))
+            limb("marmol", (0, 9.85, w), (s * L, 9.85 + c * L * 0.85, w), 0.05, 0.09, M, 4)
+        for x, r in ((0.75, 0.2), (1.35, 0.17), (1.9, 0.12)):
+            ball("marmol", q * x, 9.72 + r, w, r, M, 6, (1.2, 1, 0.6))
+        for t0, t1, h, d in ((0.0, 0.0, 0.24, 0.62), (0.24, 0.24, 0.16, 0.78)):
+            P = [(q * 4.68, 9.42 + t0), (0, 11.18 + t0), (0, 11.18 + t0 + h), (q * 4.68, 9.42 + t0 + h)]
+            slab("marmol", P if q > 0 else P[::-1], 0.0, DL + d, S, back=False)
+        for k in range(1, 5):                                # mutules under the raking cornice
+            x = k * 0.82; y = 11.18 - x * 1.76 / 4.68
+            slab("marmol", [(q * x - 0.2, y - 0.2 - 0.07 * q), (q * x + 0.2, y - 0.2 - 0.07 * -q - 0.14 * q), (q * x + 0.2, y + 0.02), (q * x - 0.2, y + 0.02)], DL, DL + 0.5, S, back=False)
 
 
-def main():
-    out = ROOT / "models" / "Q962107"
-    out.mkdir(parents=True, exist_ok=True)
-    m = gate()
-    tris, size = write_glb(out / "model.glb", [("puerta_de_hierro", m)], roughness=0.9)
-    lo, hi = m.v.min(0), m.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
+def body():
+    recess("sillares", op(0, 2 * R, FND, AP, R), 2 * DL, G * 0.95, G, DL, 1.0, False, n=10)
+    for q in (-1, 1):
+        # end stones of the lower body, with their urns
+        pier(*sorted((q * 4.75, q * 5.85)), DL + 0.12, 5.3, 9)
+        urn(q * 5.3, 5.92)
+        # the shoulder curving up to the upper body, and the flank of this
+        C = [(3.88 + 1.05 * (1 - math.sin(t)), 5.6 + 2.15 * (1 - math.cos(t))) for t in np.linspace(0, math.pi / 2, 9)]
+        P = [(3.8, 5.55), (4.93, 5.55)] + C + [(3.8, 7.75)]
+        P = [(q * x, y) for x, y in P]
+        slab("sillares", P if q > 0 else P[::-1], -DU, DU, G)
+        with at(90 * q, q * 3.9):
+            rect("sillares", -DL, DL, 5.5, 8.3, G)
+        E = [(q * x + q * 0.02, y) for x, y in C]
+        for (xa, ya), (xb, yb) in zip(E, E[1:]):
+            limb("marmol", (xa, ya, 0), (xb, yb, 0), 0.09, 0.09, S, 4)
+        # loose end piers, with the buttress on their outer side
+        pier(*sorted((q * 9.55, q * 10.95)), 0.75, 5.25, 9)
+        urn(q * 10.25, 5.87)
+        a, b = sorted((q * 10.95, q * 11.55)); bx("sillares", a, b, FND, 3.4, -0.45, 0.45, G, "xXzZ"); bx("marmol", min(a, b) - 0.06, max(a, b) + 0.06, 3.4, 3.62, -0.55, 0.55, S)
+        Q = [(q * 10.95, 3.62), (q * 11.45, 3.62), (q * 11.1, 3.9), (q * 10.95, 4.5)]
+        slab("sillares", Q if q > 0 else Q[::-1], -0.4, 0.4, G)
+        railing(q)
+    Q = [(-3.92, -DL - 0.02), (3.92, -DL - 0.02), (3.92, DL + 0.02), (-3.92, DL + 0.02)]
+    mould("marmol", Q, [(0.0, 7.85), (0.1, 7.86), (0.1, 8.05), (0.16, 8.07), (0.16, 8.25), (0.24, 8.3), (0.24, 8.36), (0.1, 8.36)], S)
+    mould("sillares", Q, [(0.1, 8.36), (0.1, 9.0)], G)
+    mould("marmol", Q, [(0.1, 8.98), (0.2, 9.03), (0.2, 9.2), (0.62, 9.2), (0.62, 9.42), (0.72, 9.46), (0.78, 9.64), (0.3, 9.68)], S, top=G)
+    # roof between the pediments
+    from archkit import add
+    for q in (-1, 1):
+        n = np.array((q * 1.76, 4.68, 0)); n = n / np.linalg.norm(n)
+        add("lead", [(0, 11.59, -DL - 0.76), (0, 11.59, DL + 0.76), (q * 4.68, 9.83, DL + 0.76), (q * 4.68, 9.83, -DL - 0.76)], (0.62, 0.62, 0.61), n)
 
 
-if __name__ == "__main__":
-    main()
+def railing(q):
+    a, b = sorted((q * 5.95, q * 9.5))
+    bx("sillares", a, b, FND, 0.12, -0.2, 0.2, G * 0.95, "zZY")
+    for y in (0.35, 0.95, 2.4):
+        bx("hierro", a, b, y, y + 0.07, -0.03, 0.03, IRON, "zZYy")
+    for k in range(23):
+        x = a + (b - a) * (k + 0.5) / 23
+        bx("hierro", x - 0.018, x + 0.018, 0.12, 2.58, -0.018, 0.018, IRON, "xXzZ")
+    for x in (a + 0.05, b - 0.05):
+        bx("hierro", x - 0.05, x + 0.05, 0, 2.7, -0.05, 0.05, IRON)
+
+
+def scroll(cx, cy, r, a0, a1, n=9):
+    P = [(cx + r * (1 - 0.55 * k / n) * math.cos(a0 + (a1 - a0) * k / n), cy + r * (1 - 0.55 * k / n) * math.sin(a0 + (a1 - a0) * k / n), 0) for k in range(n + 1)]
+    for p, s in zip(P, P[1:]):
+        limb("hierro", p, s, 0.035, 0.035, IRON, 4)
+
+
+def gate():
+    """Two leaves under an arched rail, with a crest of scrolls round the royal cypher."""
+    top = lambda x: 3.85 + (0.62 * math.cos(min(abs(x) / 1.05, 1) * math.pi / 2) if abs(x) < 1.05 else 0.0)  # noqa: E731
+    X = np.linspace(-R + 0.05, R - 0.05, 25)
+    for x in X:
+        bx("hierro", x - 0.02, x + 0.02, 0.05, top(x), -0.02, 0.02, IRON, "xXzZ")
+    for y in (0.1, 0.85, 1.05):
+        bx("hierro", -R, R, y, y + 0.07, -0.035, 0.035, IRON, "zZYy")
+    for a, b in zip(X, X[1:]):
+        limb("hierro", (a, top(a), 0), (b, top(b), 0), 0.06, 0.06, IRON, 4)
+    for x in (-R + 0.05, 0, R - 0.05):
+        bx("hierro", x - 0.05, x + 0.05, 0.0, top(x), -0.05, 0.05, IRON)
+    for q in (-1, 1):
+        P = [(q * 0.88, 4.35), (q * 0.7, 4.75), (q * 0.42, 4.95), (q * 0.5, 5.35), (q * 0.2, 5.5), (0, 5.72)]
+        for a, b in zip(P, P[1:]):
+            limb("hierro", (*a, 0), (*b, 0), 0.04, 0.04, IRON, 4)
+        scroll(q * 1.35, 4.12, 0.24, 0 if q > 0 else math.pi, (7.0 if q > 0 else math.pi - 7.0)); scroll(q * 0.55, 5.2, 0.17, 0, q * 6.5); scroll(q * 0.3, 4.72, 0.18, 0, -q * 6.5)
+        ball("hierro", q * 1.75, 4.45, 0, 0.08, IRON, 5); limb("hierro", (q * 1.75, 3.9, 0), (q * 1.75, 4.45, 0), 0.03, 0.03, IRON, 4)
+    ring("hierro", 0, 5.18, 0.14, 0.2, IRON, 0.0, 10)
+    with at(180):
+        ring("hierro", 0, 5.18, 0.14, 0.2, IRON, 0.0, 10)
+    limb("hierro", (0, 4.4, 0), (0, 5.95, 0), 0.03, 0.02, IRON, 4); ball("hierro", 0, 5.78, 0, 0.09, IRON, 5)
+
+
+def sphinx(q):
+    """A sphinx lying on her stepped granite base, looking outwards."""
+    x, y = q * 2.95, 10.62
+    a = lambda u: x + q * u  # noqa: E731
+    for u0, u1, y0, y1, z in ((-1.0, 1.0, 9.6, 10.3, 1.0), (-0.8, 0.95, 10.3, 10.62, 0.85)):
+        bx("sillares", *sorted((a(u0), a(u1))), y0, y1, -z, z, G * 0.94)
+    ball("marmol", a(-0.45), y + 0.24, 0, 0.27, M, 8, (1.2, 0.95, 1.15)); limb("marmol", (a(-0.5), y + 0.25, 0), (a(0.45), y + 0.3, 0), 0.23, 0.22, M, 7)
+    for z in (-0.17, 0.17):
+        limb("marmol", (a(0.3), y + 0.1, z), (a(0.92), y + 0.07, z), 0.1, 0.08, M, 5); limb("marmol", (a(-0.55), y + 0.12, z * 1.6), (a(-0.1), y + 0.08, z * 1.7), 0.12, 0.08, M, 5)
+    limb("marmol", (a(0.4), y + 0.2, 0), (a(0.52), y + 0.72, 0), 0.25, 0.17, M, 7); ball("marmol", a(0.55), y + 0.88, 0, 0.16, M, 8, (1, 1.2, 1))
+    lat("marmol", [(0.25, 0), (0.23, 0.22), (0.14, 0.4), (0.0, 0.46)], M, 8, a(0.49), 0, y + 0.66)
+    limb("marmol", (a(-0.7), y + 0.2, 0.1), (a(-0.3), y + 0.42, 0.3), 0.05, 0.03, M, 4)
+
+
+def arms():
+    """The royal arms with crown and cross on a pedestal, among flags, lances, drums and cannon."""
+    bx("sillares", -0.72, 0.72, 11.2, 12.45, -0.62, 0.62, G)
+    for s in (0, 180):
+        with at(s):
+            bx("marmol", -0.45, 0.45, 11.65, 12.15, 0.62, 0.72, S, "xXZYy")
+            for q in (-1, 1):
+                ball("marmol", q * 0.45, 12.1, 0.68, 0.14, M, 5)
+            H = [(0.5 * math.cos(t) * (1 + 0.12 * math.cos(2 * t)), 13.05 + 0.72 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 17)[:-1]]
+            slab("marmol", H, 0.0, 0.26, M, back=False)
+            I = [(x * 0.72, 13.05 + (y - 13.05) * 0.74) for x, y in H]
+            slab("marmol", I, 0.26, 0.32, M * 0.9, back=False)
+            for q in (-1, 1):
+                for v in (12.5, 13.55):
+                    ball("marmol", q * 0.44, v, 0.12, 0.14, M, 5)
+    lat("marmol", [(0.3, 0), (0.46, 0.08), (0.44, 0.24), (0.54, 0.44), (0.4, 0.52), (0.2, 0.62), (0.0, 0.66)], M, 10, 0, 0, 13.78)
+    ball("marmol", 0, 14.5, 0, 0.14, M, 7)
+    bx("hierro", -0.025, 0.025, 14.6, 15.0, -0.025, 0.025, IRON); bx("hierro", -0.14, 0.14, 14.8, 14.85, -0.025, 0.025, IRON)
+    for q in (-1, 1):
+        for a, L, z in ((20, 1.75, 0.0), (33, 1.75, 0.3), (33, 1.7, -0.3), (48, 1.75, 0.0), (62, 1.6, 0.25), (62, 1.6, -0.25)):
+            s, c = q * math.sin(math.radians(a)), math.cos(math.radians(a))
+            p = (q * 0.35, 11.45, z); e = (p[0] + s * L, p[1] + c * L, z)
+            limb("marmol", p, e, 0.05, 0.03, M, 4); cone(e[0], e[1] - 0.02, z, 0.06, 0.2, "hierro", IRON, 4)
+            f = lambda t: (p[0] + s * L * t, p[1] + c * L * t, z)  # noqa: E731
+            limb("marmol", f(0.25), f(0.88), 0.27, 0.12, M * (0.96 if z else 1.0), 5)          # the furled cloth
+        for x, y, z, r in ((0.95, 11.5, 0.42, 0.24), (0.95, 11.5, -0.42, 0.24), (1.45, 11.28, 0.2, 0.2), (1.45, 11.28, -0.25, 0.2)):
+            ball("marmol", q * x, y, z, r, M, 6)
+        limb("marmol", (q * 0.9, 11.4, 0.1), (q * 1.85, 11.25, 0.15), 0.15, 0.12, M, 6)
+
+
+face()
+with at(180):
+    face()
+body(); gate(); arms(); sphinx(1); sphinx(-1)
+bx("empedrado", -2.6, 2.6, FND, 0.02, -2.6, 2.6, (0.80, 0.79, 0.76))
+save("Q962107")

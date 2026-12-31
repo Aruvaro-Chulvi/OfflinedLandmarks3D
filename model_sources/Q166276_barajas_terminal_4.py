@@ -1,48 +1,22 @@
 """
-Madrid-Barajas Airport, Terminal 4 (T4) — the main building (processor + pier), built by code.
+Madrid-Barajas Airport, Terminal 4 (T4) — processor, pier and forecourt canopy, built by code.
 
-Wikidata: the T4 building has its own item (Q63229912, «Aeropuerto de Madrid-Barajas T4»), but it has no
-Wikipedia article in any language (only a Commons category), so the model is filed under the airport,
-Q166276 (Aeropuerto Adolfo Suárez Madrid-Barajas), whose articles describe the T4.
-
+Filed under the airport (Q166276): the building's own item, Q63229912, has no Wikipedia article.
 Author: Álvaro C. Chulvi (with AI assistance). Licence of the resulting model: CC BY 4.0.
-The building: Richard Rogers Partnership (now Rogers Stirk Harbour + Partners; Richard Rogers 1933–2021) and
-Estudio Lamela (Antonio Lamela 1926–2017, Carlos Lamela), competition 1997, opened 5 February 2006
-(Stirling Prize 2006) -> protected.
-
-What is modelled (what identifies it from the air):
-- The roof: one continuous field of 9 m wide steel «wings» clad in aluminium, laid side by side along the
-  whole building. Across the building they run in bays of ~72 m (RSHP: grid 18 × 9 m, 72 m long beams); each
-  wing rises from the light lines to a crown and, on the outer façades, ends in a rounded tip that gives the
-  saw-toothed eaves. Underneath, the bamboo-strip soffit (laminated Chinese bamboo) hangs down in a pillow.
-- The light: the big oval roof lights over the three «canyons» of the processor building (one per wing) and
-  the two small round roof lights on every wing (counted on the PNOA orthophoto).
-- The Y-shaped steel props on the outer façades, holding the deep overhangs, painted in the rainbow
-  gradient of the building: blue at the north end, yellow in the middle, red at the south end (Aena).
-- The recessed glass façades under the overhangs, a concrete plinth, and the fixed glass link-bridges
-  («fingers», the T-shaped stubs of the OSM outline) to the aircraft stands, raised on legs.
-- Not modelled: the movable jet bridges, the aircraft, the apron, the roads, the car park (its roof is a flat
-  planted deck, not wavy), the low annexes at both ends of the processor (not in the OSM outline), the control
-  tower, and the satellite T4S (2.5 km away, a separate building with no Wikidata item with articles).
+The building: Richard Rogers Partnership and Estudio Lamela, opened 2006. Protected. The satellite T4S, the control towers
+and the car parks are not included.
 
 Measurements (see meta.json for the sources):
-- Plan: OpenStreetMap way 8031397 (aeroway=terminal, building=transportation, «Terminal 4»), area 158,296 m²:
-  the pier (dique) 67.1 m wide (z −94.6 … −27.5) and 1,168 m long (x −578 … +590), the processor building
-  (x −178 … +194, west to z +118) and the forecourt canopy bay (x −123 … +142, to z +188.7). The building is
-  aligned with true north (the pier sides are constant in east–west to a few cm), so heading 270.
-- Bays and light lines measured on the PNOA orthophoto (IGN, 0.25 m/px): roof-light rows at z = +117.5,
-  +45.5 and −26 (every ~72 m), wings 9 m wide, small roof lights at 37 % and 63 % of each bay, ~3 m across;
-  oval roof lights ~7.5 × 9 m.
-- Heights: not published; estimated from photographs against A320 tails (11.8 m): eaves ~16.5 m on the pier,
-  crowns ~20.5 m (pier) and ~22.5 m (processor), light lines at ~18 m (±2 m).
-- Ground: EU-DEM 25 m gives ~613–617 m on the apron east of the pier and ~620–622 m on the landside to the
-  west, a fall of 5–8 m: "ground": "keep" with y = 0 at the apron by the east façade; the whole footprint is
-  a flat platform (a paved slab under the overhangs and the bridges, so the terrain is not raised to them).
+- OpenStreetMap way 8031397: the outline, 1,190 × 377 m; aligned with true north.
+- IGN lidar surface: every bay of the roof is a double wave: 19 m at the eaves and 18.5 m along the light lines, two crests
+  at 26 m, 18 m apart, and a dip to 23 m between them.
+- PNOA orthophoto: wings 9 m wide, a round light on each crest of each wing, a big oval one on every light line
+  (z = −27, 45.5, 118), the last four at both ends open; tips on the joints between wings and a scallop between them.
+- Photographs (Wikimedia Commons): one Y-shaped prop every two wings, its arms reaching the tips; the colour runs from blue in
+  the north through yellow to red in the south (Aena); bamboo underside; leaning glass front with horizontal lines.
 
-Axes (docs/MODEL_SPEC.md): +Y up, +Z faces west (heading 270°, the landside / forecourt façade), +X points
-south. Origin at the centroid of the OSM outline (40.4913798, −3.5915745), y = 0 at apron level.
-
-    python model_sources/Q166276_barajas_terminal_4.py   -> models/Q166276/model.glb
+Axes (docs/MODEL_SPEC.md): +Y up, +Z faces west (270°, the forecourt), +X points south. Origin at the centroid of the
+outline, y = 0 the apron; the forecourt road lies 4.7 m lower.
 """
 from __future__ import annotations
 
@@ -52,330 +26,199 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cap, walls, offset, tube, write_glb, GLASS  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from archkit import add, at, bx, deck, limb, mesh, rect, save, side, sides  # noqa: E402
+from meshkit import Mesh, offset  # noqa: E402
 
-# ── OSM way 8031397, heading 270 (x = south, z = west), origin at its centroid ──────────────────────────
 OUTLINE = [(141.9, 187.7), (140.0, 119.2), (194.5, 119.2), (192.9, -27.8), (274.8, -27.5), (275.1, -8.6), (268.0, -8.6), (267.9, -5.0), (286.8, -5.1), (286.8, -8.6), (279.3, -8.6), (279.3, -27.5), (304.9, -27.5), (305.2, -8.8), (297.9, -8.8), (297.9, -5.1), (316.6, -5.2), (316.6, -8.8), (309.3, -8.9), (309.1, -27.5), (350.1, -27.5), (350.2, -9.0), (342.8, -9.1), (342.8, -5.5), (361.5, -5.4), (361.5, -9.0), (354.4, -9.0), (354.2, -27.5), (392.0, -27.5), (392.2, -9.2), (384.9, -9.1), (385.0, -5.4), (403.6, -5.6), (403.6, -9.2), (396.3, -9.2), (396.4, -27.5), (439.8, -27.5), (440.0, -9.2), (432.8, -9.2), (432.9, -5.8), (451.4, -5.9), (451.4, -9.3), (444.4, -9.2), (444.2, -27.5), (481.8, -27.5), (482.1, -9.6), (474.8, -9.5), (474.8, -5.9), (493.8, -6.0), (493.6, -9.7), (486.4, -9.7), (486.4, -27.5), (526.9, -27.5), (527.0, -9.7), (519.9, -9.6), (519.8, -6.1), (538.8, -6.3), (538.8, -9.7), (531.2, -9.8), (531.2, -27.5), (568.8, -27.5), (569.0, -9.8), (561.9, -9.8), (561.8, -6.2), (580.5, -6.3), (580.5, -9.9), (573.6, -9.8), (573.3, -27.5), (589.7, -27.5), (589.7, -94.6), (534.0, -94.6), (534.0, -115.4), (541.2, -115.3), (541.2, -118.8), (522.4, -118.8), (522.4, -115.6), (529.6, -115.5), (529.4, -94.6), (417.0, -94.6), (417.0, -115.1), (424.1, -115.1), (424.0, -118.7), (405.4, -118.7), (405.3, -115.1), (412.2, -115.2), (412.2, -94.6), (360.3, -94.6), (360.1, -114.6), (367.5, -114.8), (367.4, -118.6), (348.4, -118.6), (348.4, -114.7), (355.5, -114.6), (355.6, -94.6), (314.9, -94.6), (314.9, -114.7), (322.3, -114.7), (322.3, -118.5), (303.4, -118.5), (303.4, -114.7), (310.5, -114.7), (310.5, -94.6), (234.2, -94.6), (234.0, -114.3), (241.2, -114.4), (241.3, -117.9), (222.4, -117.7), (222.4, -114.3), (229.6, -114.3), (229.6, -94.6), (176.9, -94.6), (177.1, -114.0), (184.2, -114.1), (184.3, -117.7), (165.5, -117.5), (165.5, -113.9), (172.5, -113.9), (172.7, -94.6), (135.3, -94.6), (134.9, -113.9), (142.4, -114.0), (142.5, -117.4), (123.5, -117.2), (123.5, -113.8), (130.6, -113.8), (130.7, -94.6), (90.1, -94.6), (90.1, -113.7), (97.6, -113.8), (97.5, -117.4), (78.4, -117.2), (78.5, -113.7), (85.6, -113.6), (85.7, -94.6), (48.1, -94.6), (48.0, -113.3), (50.2, -113.5), (55.0, -113.4), (55.0, -117.0), (36.3, -116.9), (36.4, -113.3), (43.5, -113.3), (43.5, -94.6), (-38.8, -94.6), (-39.0, -112.8), (-31.7, -112.9), (-31.7, -116.3), (-50.6, -116.2), (-50.6, -112.9), (-43.3, -112.9), (-43.3, -94.6), (-75.0, -94.6), (-75.1, -112.8), (-67.6, -112.8), (-67.6, -116.2), (-86.6, -116.1), (-86.4, -112.7), (-79.4, -112.8), (-79.4, -94.6), (-116.7, -94.6), (-117.1, -112.6), (-109.9, -112.7), (-109.9, -116.1), (-128.7, -116.1), (-128.7, -112.8), (-121.4, -112.7), (-121.4, -94.6), (-161.8, -94.6), (-162.1, -112.3), (-154.7, -112.5), (-154.7, -116.0), (-173.7, -116.0), (-173.7, -112.4), (-166.4, -112.3), (-166.3, -94.6), (-204.0, -94.6), (-204.0, -112.1), (-196.7, -112.3), (-196.6, -115.9), (-215.6, -115.9), (-215.5, -112.2), (-208.3, -112.2), (-208.5, -94.6), (-276.0, -94.6), (-276.1, -111.9), (-268.7, -111.9), (-268.7, -115.7), (-287.7, -115.7), (-287.7, -111.9), (-280.4, -111.9), (-280.4, -94.6), (-312.1, -94.6), (-312.2, -111.7), (-304.7, -111.8), (-304.8, -115.2), (-323.6, -115.2), (-323.6, -111.7), (-316.3, -111.7), (-316.3, -94.6), (-363.1, -94.6), (-363.1, -111.7), (-355.8, -111.7), (-355.7, -115.0), (-374.5, -114.7), (-374.4, -111.5), (-367.3, -111.6), (-367.1, -94.6), (-423.0, -94.7), (-423.1, -111.3), (-415.6, -111.4), (-415.6, -114.8), (-434.5, -114.7), (-434.5, -111.4), (-427.5, -111.3), (-427.4, -94.7), (-489.2, -94.7), (-488.9, -110.9), (-481.9, -111.0), (-481.9, -114.5), (-500.6, -114.4), (-500.7, -111.1), (-493.4, -111.0), (-493.4, -94.7), (-528.1, -94.7), (-528.1, -110.9), (-520.4, -110.8), (-520.4, -114.6), (-539.6, -114.4), (-539.5, -110.8), (-532.4, -110.8), (-532.3, -94.7), (-578.1, -94.7), (-578.1, -84.1), (-591.7, -84.3), (-592.4, -188.2), (-599.8, -188.2), (-599.4, -76.5), (-593.6, -76.7), (-593.7, -80.2), (-578.1, -80.0), (-578.1, -35.1), (-593.5, -35.1), (-593.5, -39.1), (-599.3, -39.2), (-599.2, 12.0), (-591.3, 11.9), (-591.6, -31.1), (-578.1, -30.9), (-578.1, -23.0), (-270.3, -23.0), (-178.4, -24.3), (-178.2, 117.8), (-123.4, 117.5), (-122.9, 188.7)]
-
-# the building without the bridges (the roof outline)
-MAIN = [(-578.1, -94.7), (589.7, -94.6), (589.7, -27.5), (193.7, -27.6), (194.5, 119.2), (140.0, 119.2),
-        (141.9, 187.7), (-122.9, 188.7), (-123.4, 117.5), (-178.2, 117.8), (-178.4, -24.3), (-578.1, -23.0)]
-# the glazed building under the roof: the forecourt bay (z > 117.8) is an open canopy over the drop-off road
-BODY = [(-578.1, -94.7), (589.7, -94.6), (589.7, -27.5), (193.7, -27.6), (194.5, 125.8),
-        (-178.2, 125.8), (-178.4, -24.3), (-578.1, -23.0)]
-X_N, X_S = -578.1, 589.7                  # north and south ends of the pier
-Z_E = -94.6                               # east face of the pier (airside)
-Z_C0, Z_C1, Z_C2 = -26.0, 45.5, 117.8     # the three light lines (canyons) of the processor
-Z_W = 188.2                               # west edge of the forecourt canopy
-X_P0, X_P1 = -178.3, 194.0                # processor, north and south faces
-X_F0, X_F1 = -123.2, 141.0                # forecourt canopy bay
-
-Y_OUT, Y_CAN = 16.5, 18.0                 # eaves tip, light lines
-WING = 9.0                                # width of a roof wing
-
-ALU = (0.83, 0.84, 0.85)
-ALU_D = (0.66, 0.67, 0.69)
-BAMBOO = (0.74, 0.52, 0.31)
-GLAZE = (0.20, 0.25, 0.29)
-SKY = (0.33, 0.42, 0.48)
-CONC = (0.66, 0.65, 0.62)
-PAVE = (0.58, 0.58, 0.56)
-BRIDGE_C = (0.42, 0.50, 0.55)
-STEEL = (0.45, 0.47, 0.50)
-
-RAINBOW = [(0.00, (0.13, 0.30, 0.72)), (0.18, (0.10, 0.52, 0.78)), (0.36, (0.20, 0.62, 0.35)),
-           (0.50, (0.96, 0.80, 0.12)), (0.68, (0.96, 0.55, 0.12)), (0.84, (0.90, 0.32, 0.12)),
-           (1.00, (0.78, 0.13, 0.12))]
+BODY = [(-578.1, -94.7), (589.7, -94.6), (589.7, -27.5), (193.7, -27.6), (194.5, 119.0), (141.0, 119.0), (141.0, 126.0),
+        (-123.2, 126.0), (-123.2, 118.0), (-178.2, 118.0), (-178.4, -24.3), (-578.1, -23.0)]
+ALU = np.array((0.84, 0.835, 0.82))
+BAM = np.array((0.60, 0.35, 0.20))
+GL = np.array((0.30, 0.345, 0.37))
+SKY = np.array((0.24, 0.32, 0.36))
+CON = np.array((0.66, 0.645, 0.61))
+PAVE = np.array((0.60, 0.59, 0.57))
+DK = np.array((0.13, 0.13, 0.14))
+RB = [(0.0, (0.12, 0.26, 0.60)), (0.18, (0.10, 0.45, 0.62)), (0.36, (0.22, 0.52, 0.28)), (0.50, (0.88, 0.70, 0.10)),
+      (0.68, (0.86, 0.47, 0.10)), (0.84, (0.80, 0.27, 0.10)), (1.0, (0.66, 0.12, 0.10))]
+X0, X1 = -578.1, 589.7
+# half of the double wave: distance from the middle of the bay, height of the roof
+PRF = [(0, 23.0), (5, 24.6), (9.0, 26.1), (13, 24.7), (17.5, 22.0), (22, 19.6), (26.5, 18.6), (36, 18.8)]
+rng = np.random.default_rng(2006)
 
 
 def rainbow(x):
-    """Colour of the Y props at x: blue at the north end of the pier, yellow in the middle, red in the south."""
-    t = float(np.clip((x - X_N) / (X_S - X_N), 0, 1))
-    for (t0, c0), (t1, c1) in zip(RAINBOW, RAINBOW[1:]):
-        if t <= t1:
-            s = (t - t0) / (t1 - t0)
-            return tuple(a + s * (b - a) for a, b in zip(c0, c1))
-    return RAINBOW[-1][1]
+    t = (x - X0) / (X1 - X0)
+    return np.array([np.interp(t, [a for a, _ in RB], [c[i] for _, c in RB]) for i in range(3)])
 
 
-# ── Roof ─────────────────────────────────────────────────────────────────────────────────────────────
-class Bay:
-    """A row of wings across the building from z0 to z1 (z1 > z0), for x0 … x1; each edge is 'out' (a façade
-    with an overhang and pointed tips) or 'can' (a light line shared with the next bay)."""
-
-    def __init__(self, x0, x1, z0, z1, e0, e1, crown, lights=(0.37, 0.63), nu=16):
-        self.x0, self.x1, self.z0, self.z1, self.e0, self.e1 = x0, x1, z0, z1, e0, e1
-        self.crown, self.lights, self.nu = crown, lights, nu
-        n = max(1, round((x1 - x0) / WING))
-        self.w = (x1 - x0) / n
-        self.n = n
-
-    def y(self, u):
-        """Height of the crest line of a wing at the fraction u across the bay."""
-        u = np.asarray(u, float)
-        y0 = Y_OUT if self.e0 == "out" else Y_CAN
-        y1 = Y_OUT if self.e1 == "out" else Y_CAN
-        base = y0 + (y1 - y0) * u
-        mid = self.crown - 0.5 * (y0 + y1)
-        h = base + mid * np.sin(np.pi * u) ** 0.8
-        if self.e0 == "out":                                   # the tips curl up a little (gull wing)
-            h = h + 0.9 * np.clip(1 - u / 0.1, 0, 1) ** 2
-        if self.e1 == "out":
-            h = h + 0.9 * np.clip(1 - (1 - u) / 0.1, 0, 1) ** 2
-        return h
-
-    def thick(self, u):
-        u = np.asarray(u, float)
-        t = 0.45 + 2.6 * np.sin(np.pi * u) ** 0.6
-        return t
-
-    def top(self, x, z):
-        u = (z - self.z0) / (self.z1 - self.z0)
-        v = ((x - self.x0) / self.w) % 1.0
-        return float(self.y(u) + bump(v))
+def crest(d):
+    return np.interp(np.abs(d), [a for a, _ in PRF], [b for _, b in PRF])
 
 
-def bump(v):
-    return 0.7 * np.sin(np.pi * np.clip(v, 0, 1))
+def grid(P, C, up):
+    """Faces of a grid of points (i, j, 3) with one colour per point."""
+    n, m = P.shape[:2]
+    i, j = np.meshgrid(np.arange(n - 1), np.arange(m - 1), indexing="ij")
+    a = (i * m + j).ravel()
+    F = np.concatenate([np.stack([a, a + 1, a + m + 1], 1), np.stack([a, a + m + 1, a + m], 1)])
+    V = P.reshape(-1, 3)
+    ny = np.cross(V[F[0, 1]] - V[F[0, 0]], V[F[0, 2]] - V[F[0, 0]])[1]
+    return Mesh(V, F if (ny > 0) == up else F[:, ::-1], np.broadcast_to(C, P.shape).reshape(-1, 3).copy())
 
 
-def wings(bay):
-    """Top (aluminium), underside (bamboo) and tips of every wing of a bay."""
-    nu = bay.nu
-    us = np.linspace(0, 1, nu + 1)
-    vs = np.array([0.0, 0.5, 1.0])
-    ms = []
-    for k in range(bay.n):
-        xa = bay.x0 + k * bay.w
-        X = np.zeros((nu + 1, 3)); Z = np.zeros((nu + 1, 3))
-        for i, u in enumerate(us):
-            for j, v in enumerate(vs):
-                pinch = 0.0
-                if (i == 0 and bay.e0 == "out") or (i == nu and bay.e1 == "out"):
-                    pinch = 0.32                                  # pointed tip of the wing at the eaves
-                elif (i == 1 and bay.e0 == "out") or (i == nu - 1 and bay.e1 == "out"):
-                    pinch = 0.06
-                vv = 0.5 + (v - 0.5) * (1 - 2 * pinch)
-                X[i, j] = xa + vv * bay.w
-                Z[i, j] = bay.z0 + u * (bay.z1 - bay.z0)
-        tipk = np.ones(nu + 1)                                   # the wings thin out to a lip at the eaves
-        if bay.e0 == "out":
-            tipk[0], tipk[1] = 0.3, 0.75
-        if bay.e1 == "out":
-            tipk[nu], tipk[nu - 1] = 0.3, 0.75
-        Yt = bay.y(us)[:, None] + bump(vs)[None, :] * tipk[:, None]
-        Yb = (bay.y(us) - bay.thick(us))[:, None] - 0.7 * bump(vs)[None, :] * tipk[:, None]
-        tone = ALU if k % 2 else (0.80, 0.81, 0.82)
-        for Y, col, up in ((Yt, tone, True), (Yb, BAMBOO, False)):
-            v = np.stack([X.ravel(), Y.ravel(), Z.ravel()], 1)
-            f = []
-            for i in range(nu):
+def bay(x0, x1, z0, z1, e0, e1, zc, ends=(True, True)):
+    """A row of wings from z0 to z1, waves centred on zc. e0, e1: True where the edge is an eaves with tips."""
+    n = round((x1 - x0) / 9.0)
+    w = (x1 - x0) / n
+    zs = np.array(sorted([z0, z1] + [zc + s * d for d, _ in PRF[1:-1] for s in (-1, 1)] + [zc]))
+    zs = zs[(zs >= z0) & (zs <= z1)]
+    vt, vb = np.linspace(0, 1, 5), np.linspace(0, 1, 3)
+    for k in range(n):
+        xa = x0 + k * w
+        tone = ALU * rng.uniform(0.95, 1.03)
+        for vs, top in ((vt, True), (vb, False)):
+            Z, Vv = np.meshgrid(zs, vs, indexing="ij")
+            b = np.sin(np.pi * Vv)
+            Y = crest(Z - zc) + (1.0 * b if top else 0)
+            back = np.zeros_like(Z)
+            for z, e, s in ((z0, e0, 1), (z1, e1, -1)):
+                if e:                                                # the scallop between two tips
+                    back += s * 4.2 * b * np.clip(1 - np.abs(Z - z) / 14, 0, 1)
+            if not top:
+                din = np.minimum(np.where(e0, Z - z0, 14), np.where(e1, z1 - Z, 14))
+                Y = Y - 0.45 - 1.9 * np.clip(din / 14, 0, 1) - 1.0 * b * np.clip(0.25 + din / 14, 0, 1)
+            P = np.stack([xa + Vv * w, Y, Z + back], -1)
+            c = tone * np.where((Vv < 0.01) | (Vv > 0.99), 0.80, 1.0)[..., None] if top else BAM * np.where(b > 0.5, 1.08, 0.8)[..., None]
+            mesh("steel" if top else "madera", grid(P, c, top))
+            if top:
+                PT = P
+            else:
+                PB = P
+        for i, e, s in ((0, e0, -1), (-1, e1, 1)):                   # the edge of the eaves
+            if e:
+                t, bt = PT[i][::2], PB[i]
                 for j in range(2):
-                    a = i * 3 + j
-                    q = (a, a + 1, a + 4, a + 3)
-                    f += [(q[0], q[1], q[2]), (q[0], q[2], q[3])] if up else [(q[0], q[2], q[1]), (q[0], q[3], q[2])]
-            m = Mesh(v, f, col)
-            nn = np.cross(m.v[m.f[:, 1]] - m.v[m.f[:, 0]], m.v[m.f[:, 2]] - m.v[m.f[:, 0]])[:, 1].sum()
-            if (nn > 0) != up:
-                m.f = m.f[:, ::-1]
-            if up:                                               # darker joints between the wings
-                c = np.tile(np.array(col, float), (len(v), 1))
-                c[np.isclose(np.tile(vs, nu + 1), 0) | np.isclose(np.tile(vs, nu + 1), 1)] = ALU_D
-                m.c = c
-            ms.append(m)
-        # the edge band round each wing at the eaves tips and at the two ends of a bay row
-        for i, e in ((0, bay.e0), (nu, bay.e1)):
-            if e != "out":
-                continue
-            P = [(X[i, j], Yb[i, j], Z[i, j]) for j in range(3)] + [(X[i, j], Yt[i, j], Z[i, j]) for j in (2, 1, 0)]
-            v = np.array(P)
-            f = [(0, 1, 4), (0, 4, 5), (1, 2, 3), (1, 3, 4)]
-            ms.append(Mesh(v, f, ALU))
-        for j, xs in ((0, None), (2, None)):
-            if not ((k == 0 and j == 0) or (k == bay.n - 1 and j == 2)):
-                continue
-            v = np.vstack([np.stack([X[:, j], Yb[:, j], Z[:, j]], 1), np.stack([X[:, j], Yt[:, j], Z[:, j]], 1)])
-            f = []
-            for i in range(nu):
-                f += [(i, i + 1, nu + 2 + i), (i, nu + 2 + i, nu + 1 + i)]
-            ms.append(Mesh(v, f, ALU_D))
-    return merge(ms)
+                    add("steel", [bt[j], bt[j + 1], t[j + 1], t[j]], ALU * 1.02, (0, 0, s))
+                    add("steel", [t[j], PT[i][2 * j + 1], t[j + 1]], ALU * 0.9, (0, -0.2, s))
+        for hit, j, s in ((k == 0 and ends[0], 0, -1), (k == n - 1 and ends[1], -1, 1)):
+            if hit:
+                for i in range(len(zs) - 1):
+                    add("steel", [PB[i, j], PB[i + 1, j], PT[i + 1, j], PT[i, j]], ALU * 0.85, (s, 0, 0))
+        for d in (-9.0, 9.0):                                        # round lights on the crests
+            lens(xa + w / 2, zc + d, 2.2, 2.6, lambda x, z: crest(z - zc) + math.sin(math.pi * (x - xa) / w), 10, SKY)
+    return n, w
 
 
-def lens(bay, cx, cz, rx, rz, seg=10):
-    """A glass roof light lying on the wing (rim on the surface, a low dome)."""
+def lens(cx, cz, rx, rz, f, seg, c):
+    """A roof light lying on the surface f, with its rim."""
     a = np.linspace(0, 2 * math.pi, seg, endpoint=False)
-    rim = [(cx + rx * math.cos(t), bay.top(cx + rx * math.cos(t), np.clip(cz + rz * math.sin(t), bay.z0, bay.z1)) + 0.12,
-            cz + rz * math.sin(t)) for t in a]
-    v = np.array(rim + [(cx, bay.top(cx, cz) + 0.35, cz)])
-    f = [(seg, (i + 1) % seg, i) for i in range(seg)]
-    m = Mesh(v, f, SKY)
-    nn = np.cross(m.v[m.f[:, 1]] - m.v[m.f[:, 0]], m.v[m.f[:, 2]] - m.v[m.f[:, 0]])[:, 1].sum()
-    if nn < 0:
-        m.f = m.f[:, ::-1]
-    return m
+    R = [(cx + rx * math.cos(t), f(cx + rx * math.cos(t), cz + rz * math.sin(t)) + 0.22, cz + rz * math.sin(t)) for t in a]
+    m = (cx, f(cx, cz) + 0.42, cz)
+    for p, q in zip(R, R[1:] + R[:1]):
+        add("glass", [m, p, q], c, (0, 1, 0))
 
 
-def roof_lights(bays):
-    ms = []
-    for b in bays:
-        for k in range(b.n):
-            cx = b.x0 + (k + 0.5) * b.w
-            for u in b.lights:
-                cz = b.z0 + u * (b.z1 - b.z0)
-                ms.append(lens(b, cx, cz, 1.5, 1.5, 8))
-    return merge(ms)
-
-
-def canyon_lights(bays_by_line):
-    """The big oval roof lights over the canyons: one per wing, on the light line, across both bays."""
-    ms = []
-    for zc, b_lo, b_hi, x0, x1 in bays_by_line:
-        n = max(1, round((x1 - x0) / WING))
-        w = (x1 - x0) / n
-        for k in range(n):
-            cx = x0 + (k + 0.5) * w
-            a = np.linspace(0, 2 * math.pi, 12, endpoint=False)
-            rim = []
-            for t in a:
-                px, pz = cx + 3.7 * math.cos(t), zc + 4.6 * math.sin(t)
-                b = b_lo if pz < zc else b_hi
-                rim.append((px, b.top(px, float(np.clip(pz, b.z0, b.z1))) + 0.15, pz))
-            v = np.array(rim + [(cx, b_hi.top(cx, zc) + 0.6, zc)])
-            f = [(12, (i + 1) % 12, i) for i in range(12)]
-            m = Mesh(v, f, SKY)
-            nn = np.cross(m.v[m.f[:, 1]] - m.v[m.f[:, 0]], m.v[m.f[:, 2]] - m.v[m.f[:, 0]])[:, 1].sum()
-            if nn < 0:
-                m.f = m.f[:, ::-1]
-            ms.append(m)
-    return merge(ms)
-
-
-# ── Props ────────────────────────────────────────────────────────────────────────────────────────────
-def yprop(x, z_edge, inward, bay, h_node=8.0):
-    """A canted Y prop at an eaves: the trunk leans out from inside the glass line, two arms up to the
-    underside of the wings on either side of the joint at x. inward = +1 if the building is towards +z."""
+def yprop(x, z, s, zc, w, foot, x0, x1):
+    """A Y prop in the middle of a wing: twin trunk and two arms to the tips. s: outwards."""
     c = rainbow(x)
-    foot = (x, 0.0, z_edge + inward * 6.5)
-    node = (x, h_node, z_edge + inward * 4.2)
-    ms = [tube([(foot[0], -0.5, foot[2]), foot, node], 0.55, c, seg=6)]
-    for s in (-1, 1):
-        ax = x + s * 0.5 * WING * 0.85
-        az = z_edge + inward * 1.6
-        u = (az - bay.z0) / (bay.z1 - bay.z0)
-        ay = float(bay.y(u) - bay.thick(u)) - 0.2
-        mid = (x + s * 1.2, h_node + 1.6, z_edge + inward * 3.4)
-        ms.append(tube([node, mid, (ax, ay, az)], 0.4, c, seg=6))
-    return merge(ms)
+    zi = z - s * 5.0
+    for e in (-1, 1):
+        limb("metal", (x + e * 0.38, foot, zi - s * 1.6), (x + e * 0.38, 9.4, zi), 0.30, 0.30, c, 4)
+        limb("metal", (x + e * 0.38, 9.4, zi), (x + e * 1.5, 11.4, zi + s * 0.7), 0.34, 0.34, c, 4)
+        limb("metal", (x + e * 1.5, 11.4, zi + s * 0.7), (x + e * w / 2, 18.3, z - s * 0.7), 0.34, 0.24, c, 4)
+    zz = zi + s * 0.1
+    add("metal", [(x - 0.5, 9.2, zz), (x + 0.5, 9.2, zz), (x + 1.4, 11.2, zz + s * 0.6), (x - 1.4, 11.2, zz + s * 0.6)], c * 1.05, (0, 0, s))
 
 
-def props(bays_out):
-    ms = []
-    for bay, side in bays_out:
-        z_edge = bay.z0 if side == 0 else bay.z1
-        inward = 1 if side == 0 else -1
-        for k in range(0, bay.n + 1, 2):
-            x = bay.x0 + k * bay.w
-            if x - bay.x0 < 4 or bay.x1 - x < 4:
-                continue
-            ms.append(yprop(x, z_edge, inward, bay))
-    return merge(ms)
+# ── The roof ───────────────────────────────────────────────────────────────────────────────────────────────────────
+ZA, ZB, ZC, ZD, ZE = -95.0, -27.0, 45.5, 118.0, 188.7
+B = [(X0, -178.3, ZA, -23.4, True, True, -61.5, (True, False)), (-178.3, 194.0, ZA, ZB, True, False, -61.5, (False, False)),
+     (194.0, X1, ZA, -27.5, True, True, -61.5, (False, True)), (-178.3, 194.0, ZB, ZC, False, False, 9.0, (True, True)),
+     (-178.3, 194.0, ZC, ZD, False, False, 81.0, (True, True)), (-123.2, 141.0, ZD, ZE, False, True, 152.5, (True, True))]
+for x0, x1, z0, z1, e0, e1, zc, ends in B:
+    n, w = bay(x0, x1, z0, z1, e0, e1, zc, ends)
+    for z, e, s in ((z0, e0, -1), (z1, e1, 1)):
+        if e:
+            for k in range(0, n, 2):
+                yprop(x0 + (k + 0.5) * w, z, s, zc, w, -4.8 if z1 == ZE else 0.0, x0, x1)
+# the eaves of the processor beside the forecourt canopy: tips only
+for zl, x0, x1, opened in ((ZB, -178.3, 194.0, 4), (ZC, -178.3, 194.0, 4), (ZD, -123.2, 141.0, 1)):
+    n = round((x1 - x0) / 9.0)
+    w = (x1 - x0) / n
+    for k in range(n):
+        xa = x0 + k * w
+        c = DK if k < opened or k >= n - opened else SKY * (1.06 if k % 2 else 0.96)
+        lens(xa + w / 2, zl, 3.9, 6.3, lambda x, z: 18.75 + math.sin(math.pi * (x - xa) / w), 14, c)
+
+# ── The glazed building under it ───────────────────────────────────────────────────────────────────────────────────
+LV = [(0.0, 4.3, 9.6, 9.6, CON * 0.9, "hormigon"), (4.3, 5.0, 9.4, 9.4, ALU * 0.85, "steel"), (5.0, 8.2, 9.2, 8.9, GL * 0.75, "glass"),
+      (8.2, 8.8, 8.8, 8.8, ALU * 0.85, "steel"), (8.8, 13.0, 8.7, 8.3, GL, "glass"), (13.0, 13.2, 8.2, 8.2, ALU * 0.7, "steel"),
+      (13.2, 17.6, 8.2, 7.8, GL * 1.08, "glass")]
+for y0, y1, d0, d1, c, mat in LV:
+    for a, b, L in sides(offset(BODY, -d0)):
+        m = max(1, round(L / 36)) if mat == "glass" else 1
+        with side(a, b):
+            for i in range(m):
+                u0, u1 = -L / 2 + L * i / m, -L / 2 + L * (i + 1) / m
+                add(mat, [(u0, y0, 0), (u1, y0, 0), (u1, y1, d0 - d1), (u0, y1, d0 - d1)], c * rng.uniform(0.95, 1.06), (0, 0, 1))
+            if y0 == 0.0:
+                for u in np.arange(-L / 2 + 6, L / 2 - 5, 12.0):     # doors and bays of the ground floor
+                    rect("hierro", u - 2.2, u + 2.2, 0.3, 3.6, DK, 0.05)
+# the glass goes on up to the waves on the walls that run across them
+for a, b, L in sides(offset(BODY, -7.8)):
+    if abs(a[0] - b[0]) > 3 or L < 20:
+        continue
+    n = max(2, round(L / 4.5))
+    for i in range(n):
+        p, q = [np.array(a) + (np.array(b) - a) * t for t in (i / n, (i + 1) / n)]
+        h = [max(17.65, float(crest(min(abs(z - zc) for zc in (-61.5, 9.0, 81.0, 152.5)))) - 1.4) for z in (p[1], q[1])]
+        add("glass", [(p[0], 17.6, p[1]), (q[0], 17.6, q[1]), (q[0], h[1], q[1]), (p[0], h[0], p[1])], GL * 1.05, (1 if a[0] > 0 else -1, 0, 0))
+# ── The floor: apron slab, the forecourt road level with it and the lower road ─────────────────────────────────────
+LOW = 166.0
+ring = [(x, min(z, LOW)) for x, z in OUTLINE]
+deck("suelo", ring, 0.05, PAVE)
+for a, b, L in sides(ring):
+    with side(a, b):
+        rect("hormigon", -L / 2, L / 2, -7.0 if min(a[1], b[1]) > 100 else -1.5, 0.05, CON)
+deck("suelo", [(-122.9, LOW), (141.6, LOW), (141.9, ZE - 1), (-122.9, ZE - 1)], -4.65, PAVE * 0.9)
+bx("hormigon", -122.9, 141.8, 0.0, 1.0, LOW - 0.3, LOW, CON * 1.1, "ZzYxX")
+for a, b in (((-122.9, LOW), (-122.9, ZE - 1)), ((141.8, LOW), (141.8, ZE - 1)), ((-122.9, ZE - 1), (141.8, ZE - 1))):
+    v = (0, 0, 1) if a[1] == b[1] else (np.sign(a[0]), 0, 0)
+    add("hormigon", [(a[0], -7, a[1]), (b[0], -7, b[1]), (b[0], -4.65, b[1]), (a[0], -4.65, a[1])], CON, v)
 
 
-# ── Body, plinth, slab, bridges ──────────────────────────────────────────────────────────────────────
-def body():
-    inner = offset(BODY, -8.0)
-    ms = [walls(inner, 1.2, 16.0, GLAZE), walls(inner, -0.3, 1.2, CONC)]
-    # mullions: a light line every 9 m is too fine to see; a band at the departures floor instead
-    ms.append(walls(offset(BODY, -7.9), 7.4, 8.0, ALU_D))
-    return merge(ms)
-
-
-def slab():
-    """The paved platform under the whole outline (overhangs and bridges included), so that Offlined fits
-    the terrain to the floor and not to the underside of the roof."""
-    return merge([cap(OUTLINE, 0.05, PAVE), cap(OUTLINE, -0.3, PAVE, up=False), walls(OUTLINE, -0.3, 0.05, PAVE)])
-
-
-def stubs():
-    """The fixed glass link-bridges (T-shaped in the OSM outline): a corridor from the façade and a head
-    across it, raised on legs."""
-    ms = []
-    P = OUTLINE
-    groups, cur = [], []
-    for p in P + P[:1]:
-        x, z = p
-        side = None
-        if z > -27.4 and x > 200:
-            side = "w"
-        elif x > X_N + 0.5 and z < -94.8:
-            side = "e"
-        if side:
-            cur.append((x, z, side))
-        elif cur:
-            groups.append(cur); cur = []
-    for g in groups:
-        side = g[0][2]
-        xs = [p[0] for p in g]; zs = [p[1] for p in g]
-        face = -27.5 if side == "w" else -94.6
-        far = max(zs) if side == "w" else min(zs)
-        s = 1 if side == "w" else -1
-        hx0, hx1 = min(xs), max(xs)
-        sx0, sx1 = sorted((g[0][0], g[-1][0]))
-        head_z0 = far - s * 3.6
-        ms += corridor(sx0, sx1, face - s * 8.0, head_z0)            # from the glass line, under the eaves
-        ms += corridor(hx0, hx1, head_z0, far)
-        for lx in (hx0 + 1.5, hx1 - 1.5):
-            ms.append(box(0.6, 4.2, 0.6, STEEL).T(lx, 0, 0.5 * (head_z0 + far)))
-        ms.append(box(0.6, 4.2, 0.6, STEEL).T(0.5 * (sx0 + sx1), 0, 0.5 * (face + head_z0)))
-    # the transverse link at the north end of the pier (two arms with their links to the pier)
-    for (x0, x1, z0, z1) in ((-599.8, -591.7, -188.2, -76.6), (-599.3, -591.4, -39.1, 12.0),
-                             (-593.7, X_N - 8, -80.2, -76.7), (-593.5, X_N - 8, -39.1, -35.1)):
-        ms += corridor(x0, x1, z0, z1)
-    for z in np.arange(-180.0, 12.0, 14.0):
-        if -76 < z < -40:
-            continue
-        ms.append(box(0.6, 4.2, 0.6, STEEL).T(-595.6, 0, z))
-    return merge(ms)
-
-
-def corridor(x0, x1, z0, z1, y0=4.2, y1=8.4):
+# ── The fixed glass bridges ────────────────────────────────────────────────────────────────────────────────────────
+def corridor(x0, x1, z0, z1):
     x0, x1 = sorted((x0, x1)); z0, z1 = sorted((z0, z1))
-    w, d = x1 - x0, z1 - z0
-    if w < 0.3 or d < 0.3:
-        return []
-    return [box(w, y1 - y0, d, BRIDGE_C).T(0.5 * (x0 + x1), y0, 0.5 * (z0 + z1)),
-            box(w + 0.3, 0.35, d + 0.3, ALU_D).T(0.5 * (x0 + x1), y1, 0.5 * (z0 + z1))]
+    bx("glass", x0, x1, 4.4, 7.6, z0, z1, GL * 0.95, "xXzZ")
+    bx("steel", x0 - 0.15, x1 + 0.15, 7.6, 8.0, z0 - 0.15, z1 + 0.15, ALU * 0.95, "xXzZY")
+    bx("steel", x0 - 0.1, x1 + 0.1, 4.0, 4.4, z0 - 0.1, z1 + 0.1, ALU * 0.75, "xXzZy")
 
 
-def main():
-    out = ROOT / "models" / "Q166276"
-    out.mkdir(parents=True, exist_ok=True)
-    # bays: the pier in three runs, the two inner bays of the processor and the forecourt canopy
-    D_N = Bay(X_N, X_P0, Z_E, -23.0, "out", "out", 20.5, (0.40, 0.67))
-    D_M = Bay(X_P0, X_P1, Z_E, Z_C0, "out", "can", 20.5, (0.40, 0.67))
-    D_S = Bay(X_P1, X_S, Z_E, -27.5, "out", "out", 20.5, (0.40, 0.67))
-    P1 = Bay(X_P0, X_P1, Z_C0, Z_C1, "can", "can", 22.5)
-    P2 = Bay(X_P0, X_P1, Z_C1, Z_C2, "can", "can", 22.5)
-    P3 = Bay(X_F0, X_F1, Z_C2, Z_W, "can", "out", 20.5)
-    bays = [D_N, D_M, D_S, P1, P2, P3]
-    roof = merge([wings(b) for b in bays])
-    lights = merge([roof_lights(bays),
-                    canyon_lights([(Z_C0, D_M, P1, X_P0, X_P1), (Z_C1, P1, P2, X_P0, X_P1), (Z_C2, P2, P3, X_F0, X_F1)])])
-    yp = props([(D_N, 0), (D_M, 0), (D_S, 0), (D_N, 1), (D_S, 1), (P3, 1)])
-    base = merge([body(), slab(), stubs()])
-    parts = [("roof", roof, {"material": "alu"}), ("roof_lights", lights, {"material": "glass"}),
-             ("props", yp, {"material": "paint"}), ("building", base)]
-    tris, size = write_glb(out / "model.glb", parts, roughness=0.85,
-                           materials={"alu": {"metallic": 0.35, "roughness": 0.45}, "glass": GLASS,
-                                      "paint": {"metallic": 0.1, "roughness": 0.5}})
-    allv = np.vstack([p[1].v for p in parts])
-    lo, hi = allv.min(0), allv.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.1f}..{hi[0]:.1f}, "
-          f"y {lo[1]:.1f}..{hi[1]:.1f}, z {lo[2]:.1f}..{hi[2]:.1f}")
+def legs(P):
+    for x, z in P:
+        bx("steel", x - 0.35, x + 0.35, 0, 4.0, z - 0.35, z + 0.35, ALU * 0.6, "xXzZ")
 
 
-if __name__ == "__main__":
-    main()
+cur, groups = [], []
+for x, z in OUTLINE + OUTLINE[:1]:
+    sd = 1 if z > -27.4 and x > 200 else -1 if x > X0 + 0.5 and z < -94.8 else 0
+    if sd:
+        cur.append((x, z, sd))
+    elif cur:
+        groups.append(cur); cur = []
+for g in groups:
+    sd = g[0][2]
+    xs, zs = [p[0] for p in g], [p[1] for p in g]
+    face, far = (-27.5, max(zs)) if sd > 0 else (-94.6, min(zs))
+    sx0, sx1 = sorted((g[0][0], g[-1][0]))
+    head = far - sd * 3.6
+    corridor(sx0, sx1, face - sd * 8.6, head)
+    corridor(min(xs), max(xs), head, far)
+    legs([(min(xs) + 1.5, (head + far) / 2), (max(xs) - 1.5, (head + far) / 2), ((sx0 + sx1) / 2, (face + head) / 2)])
+for q in ((-599.8, -591.7, -188.2, -76.6), (-599.3, -591.4, -39.1, 12.0), (-593.7, X0 + 8, -80.2, -76.7), (-593.5, X0 + 8, -39.1, -35.1)):
+    corridor(*q)
+legs([(-595.6, z) for z in np.arange(-180.0, 12.0, 14.0) if not -76 < z < -40])
+save("Q166276", vary=0.05, freq=0.02, look={"steel": {"metallic": 0.1, "roughness": 0.55}, "glass": {"roughness": 0.25}})

@@ -73,7 +73,7 @@ def packed(raw: bytes, path: Path) -> dict:
 
 
 def main():
-    if len(sys.argv) < 2:
+    if len(sys.argv) != 2 or sys.argv[1].startswith("-"):      # (--help too: from here on dist/ is emptied)
         sys.exit(__doc__)
     tag = sys.argv[1]
     out = ROOT / "dist"

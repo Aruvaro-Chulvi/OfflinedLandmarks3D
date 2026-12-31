@@ -1,280 +1,280 @@
 """
-Aeródromo de Cuatro Vientos (Q1431985), Madrid — its two historic buildings, built by code.
+Aeródromo de Cuatro Vientos (Q1431985), Madrid — its landmark buildings, built by code.
 
 Author: Álvaro C. Chulvi (with AI assistance). Licence of the resulting model: CC BY 4.0.
-The aerodrome (1911, the oldest in Spain) has no single building with its own Wikidata item, so the model
-carries the two historic pieces that identify it, at their real places (1.2 km apart), and nothing else:
-1. The hangar of the Real Aero Club de España (1949), engineer Eduardo Torroja Miret (died 1961), steelwork by
-   OMES: 54 × 45 m, 6.5 m clear height, a vault of crossing three-hinged steel arches of variable depth (a
-   lamella-like triangulated vault) springing from brackets on the side columns, with lean-tos along both
-   sides. Today it houses the air unit of the Policía Nacional (OSM way 394043499), next to the Real Aero Club.
-   The model origin is its centre.
-2. The Torre de Señales (signal tower, 1919–1920), «the first aerodrome control tower in the world»: a white
-   reinforced-concrete tower like a lighthouse, by the Army engineer Leopoldo Jiménez García, its precast
-   pieces made in Enrique Sierra's workshop; Bien de Interés Cultural since 2021. A square base (basement and
-   main floor) and a tower of five stages, 16.86 m above the ground: octagonal at the foot, then cylindrical,
-   an observation terrace and a glazed dome. It stands in the Air Force base, north-west of the runway
-   (OSM node 13654243055).
-Rights: protected (Torroja's hangar until the end of 2041, 80 years after 1961 for authors who died before 1987).
-Not modelled: runways, taxiways, aprons, the other hangars and buildings, the 1982 and 2005 control towers.
+The aerodrome (1911, the oldest in Spain) has no building with its own Wikidata item; the model carries the four that tell it
+from the air, each at its real place, and nothing else (runways and the other buildings come from the map):
+1. The hangar of the Real Aero Club (1949), by the engineer Eduardo Torroja; today the air unit of the Policía Nacional.
+2. The terminal with its yellow control tower, and 3. the white control tower that replaced it.
+4. The Torre de Señales (1920), 1.2 km to the north-west, by Leopoldo Jiménez García and Enrique Sierra.
 
 Measurements (see meta.json for the sources):
-- Hangar: the OSM outline (way 394043499) 60.0 × 46.0 m, its long side facing 28.3° (the apron and the runway):
-  the door front. CEDEX/CEHOPU archive ETM-346-002: «Hangar de 54 × 45 × 6,50 metros para el Aero Club, en
-  Cuatro Vientos» (1949) -> the vault spans 54 m across the door front, 45 m deep, 6.5 m clear under the door
-  beam, and the lean-tos fill the OSM outline to 60 m (3 m each side). IETcc (CSIC), «Hangares»: arches of
-  variable depth that cross to form a rigid triangulated beam, resting on brackets of the side columns. The
-  vault is seen in the PNOA orthophoto (looked at only) as a smooth barrel with its axis square to the door
-  front. Its rise is NOT published in the sources found: springing at 7.5 m and crown at 16 m are estimates
-  from the archive photo of the interior (rise ≈ 1/6 of the span).
-  (The brief mentioned arches of ~115 m span; the archive records give 54 m, and the IETcc poster puts a 115 m
-  figure under another structure, so 54 m is used.)
-- Tower: 16.86 m high, square base, five stages, octagonal foot, glass dome, «Mediterranean white» (ACAMI,
-  J. A. Toledano, 2025). Plan and orientation from the PNOA orthophoto: base terrace ≈ 11 × 9 m with its sides
-  at 61°/151°, the tower on its north-west half; the stage heights are estimates (±1 m).
+- OpenStreetMap ways 394043499 (hangar) and 23680708 (terminal), nodes 13660627930/31 (control towers), 13654243055 (Torre de
+  Señales). PNOA orthophoto: the hangar really stands between x = −24 and 30 (54 m, the span given by the Torroja archive),
+  with a hipped back and a row of skylights; base and terrace of the 1920 tower.
+- IGN lidar surface: hangar 14 m at the ridge, 6.5 m at the eaves; yellow tower 19 m; white tower 27 m, 31 m with its aerials;
+  terminal 7–8 m, its wing 4 m. Torre de Señales: 16.86 m (published).
+- Wikimedia Commons photographs of the towers and the terminal; the 1935 one for the Torre de Señales.
 
-Axes (docs/MODEL_SPEC.md): +Y up, the hangar doors face +Z, heading 28.3°; +X points to 298.3°. Origin = centre
-of the hangar (centroid of OSM way 394043499), y = 0 = the apron at the doors.
-
-    python model_sources/Q1431985_aerodromo_de_cuatro_vientos.py   -> models/Q1431985/model.glb   (--footprint)
+Axes (docs/MODEL_SPEC.md): +Y up, the hangar doors face +Z (28.3°), +X points to 298.3°. Origin = centre of OSM way 394043499,
+y = 0 the apron.
 """
 from __future__ import annotations
 
-import json
 import math
 import sys
 from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, lathe, quad, triangulate, write_glb, GLASS  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from archkit import add, at, bx, deck, limb, loop, prism, rect, save, sides, side  # noqa: E402
 
-HEADING = 28.3
-ORIGIN = (40.3678143, -3.7781218)              # centroid of OSM way 394043499
-TOWER_LL = (40.3753633, -3.7884384)            # OSM node 13654243055, Torre de Señales
-TOWER_FRONT = 151.0                            # bearing the front of the tower base faces (orthophoto)
-
-SPAN, DEPTH = 54.0, 45.6                       # vault span (across the doors) and depth (OSM 46 m)
-LEAN = 3.0                                     # lean-tos on both sides (OSM 60 m overall)
-Y_SPRING, Y_CROWN = 7.5, 16.0
-Y_DOOR = 6.5
-FOUND = -3.0
-
-ROOF = (0.80, 0.81, 0.80)
-ROOF_D = (0.74, 0.75, 0.74)
-WALL = (0.86, 0.85, 0.81)
-WALL_D = (0.70, 0.69, 0.66)
-DOOR = (0.62, 0.64, 0.66)
-DOOR_L = (0.45, 0.47, 0.50)
-GLAZE = (0.22, 0.27, 0.31)
-FRAME = (0.30, 0.31, 0.32)
-LEAN_ROOF = (0.66, 0.67, 0.66)
-WHITE = (0.95, 0.94, 0.90)
-TERRACE = (0.66, 0.44, 0.36)
-DOME = (0.30, 0.42, 0.44)
-IRON = (0.25, 0.26, 0.27)
+FND = -2.5
+SH = np.array((0.80, 0.80, 0.79))
+WL = np.array((0.88, 0.86, 0.82))
+YL = np.array((0.80, 0.665, 0.43))
+RD = np.array((0.56, 0.13, 0.12))
+WH = np.array((0.90, 0.885, 0.86))
+GL = np.array((0.22, 0.29, 0.31))
+GR = np.array((0.42, 0.43, 0.43))
+IR = np.array((0.24, 0.24, 0.25))
+FP = []
 
 
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
+def note(P):
+    """Corners of a box in the frame in use, for the footprint."""
+    from archkit import put
+    FP.append([(p[0], p[2]) for p in put(np.array([(x, 0, z) for x, z in P]))])
 
 
-def local_xz(lat, lon):
-    """lat/lon -> model x/z (metres) around ORIGIN, heading HEADING."""
-    n = (lat - ORIGIN[0]) * 111320.0
-    e = (lon - ORIGIN[1]) * 111320.0 * math.cos(math.radians(ORIGIN[0]))
-    h = math.radians(HEADING)
-    z = e * math.sin(h) + n * math.cos(h)
-    x = e * math.sin(h - math.pi / 2) + n * math.cos(h - math.pi / 2)
-    return x, z
+def rail(P, y, h=1.0, c=RD, closed=True):
+    """A light railing along the plan P."""
+    P = [np.array(p, float) for p in P]
+    for a, b in zip(P, P[1:] + (P[:1] if closed else [])):
+        d = b - a
+        L = np.hypot(*d)
+        n = max(1, round(L / 1.6))
+        v = np.array((d[1], -d[0])) / L
+        for yy, t in ((y + h - 0.08, 0.08), (y + h * 0.5, 0.05)):
+            for s in (-1, 1):
+                add("hierro", [(a[0], yy, a[1]), (b[0], yy, b[1]), (b[0], yy + t, b[1]), (a[0], yy + t, a[1])], c, (s * v[0], 0, s * v[1]))
+        for i in range(n):
+            p = a + d * i / n
+            bx("hierro", p[0] - 0.04, p[0] + 0.04, y, y + h, p[1] - 0.04, p[1] + 0.04, c, "xXzZ")
 
 
-# ── The hangar ────────────────────────────────────────────────────────────────────────────────────
-R_V = (SPAN / 2) ** 2 / (2 * (Y_CROWN - Y_SPRING)) + (Y_CROWN - Y_SPRING) / 2     # radius of the vault
-Y_C0 = Y_CROWN - R_V                                                              # centre of the circle
+def sq(r, z=0.0):
+    return [(-r, z - r), (r, z - r), (r, z + r), (-r, z + r)]
 
 
-def vault_y(x):
-    return Y_C0 + np.sqrt(np.maximum(R_V ** 2 - np.asarray(x, float) ** 2, 0))
+def poly(r, n=8, x=0.0, z=0.0, turn=0.5):
+    return [(x + r * math.sin(2 * math.pi * (k + turn) / n), z + r * math.cos(2 * math.pi * (k + turn) / n)) for k in range(n)]
 
 
-def hangar():
-    ms = []
-    hd = DEPTH / 2
-    nx = 36
-    xs = np.linspace(-SPAN / 2, SPAN / 2, nx + 1)
-    # the vault: strips of roof sheeting along the depth (flat-shaded facets, a slightly polyhedral look)
-    v, f, c = [], [], []
-    for k in range(nx):
-        x0, x1 = xs[k], xs[k + 1]
-        y0, y1 = float(vault_y(x0)), float(vault_y(x1))
-        o = len(v)
-        v += [(x0, y0, -hd - 0.4), (x1, y1, -hd - 0.4), (x1, y1, hd + 0.4), (x0, y0, hd + 0.4)]
-        c += [ROOF if k % 2 else ROOF_D] * 4
-        f += [(o, o + 2, o + 1), (o, o + 3, o + 2)]
-    m = Mesh(np.array(v), np.array(f), np.array(c, float))
-    nn = np.cross(m.v[m.f[:, 1]] - m.v[m.f[:, 0]], m.v[m.f[:, 2]] - m.v[m.f[:, 0]])
-    flip = nn[:, 1] < 0
-    m.f[flip] = m.f[flip][:, ::-1]
-    ms.append(m)
-    # eaves: a thin edge strip along both sides
-    for sx in (-1, 1):
-        ms.append(B(sx * SPAN / 2 - 0.4, sx * SPAN / 2 + 0.4, Y_SPRING - 0.6, Y_SPRING + 0.05, -hd - 0.4, hd + 0.4, WALL_D))
-    # side walls under the springing, and the lean-tos
-    for sx in (-1, 1):
-        xa = sx * SPAN / 2
-        ms.append(B(min(xa, xa - sx * 0.4), max(xa, xa - sx * 0.4), FOUND, Y_SPRING - 0.6, -hd, hd, WALL))
-        xl0, xl1 = sorted((xa, xa + sx * LEAN))
-        ms.append(B(xl0, xl1, FOUND, 4.2, -hd + 0.6, hd - 0.6, WALL))
-        ms.append(B(xl0 - 0.15, xl1 + 0.15, 4.2, 4.45, -hd + 0.45, hd - 0.45, LEAN_ROOF))
-        for zz in np.arange(-hd + 4.0, hd - 3.0, 5.0):           # windows of the lean-tos
-            ms.append(quad(xa + sx * LEAN, 2.4, zz, 2.4, 1.2, "+x" if sx > 0 else "-x", GLAZE))
-    # the two gables: wall up to the door beam, then the glazed tympanum under the vault
-    for sz in (-1, 1):
-        zf = sz * hd
-        nrm = "+z" if sz > 0 else "-z"
-        ms.append(gable(zf, sz))
-        if sz > 0:
-            # sliding doors: almost the whole span, in leaves of ~4.9 m
-            nleaf = 10
-            w = (SPAN - 2.0) / nleaf
-            for k in range(nleaf):
-                xc = -SPAN / 2 + 1.0 + (k + 0.5) * w
-                ms.append(quad(xc, Y_DOOR / 2, zf, w - 0.12, Y_DOOR, nrm, DOOR if k % 2 else DOOR_L, eps=0.08))
-            ms.append(quad(0, Y_DOOR + 0.5, zf, SPAN, 1.0, nrm, WALL_D, eps=0.1))           # the door beam
-        else:
-            for k in range(8):
-                ms.append(quad(-SPAN / 2 + 3.4 + k * 6.75, 3.0, zf, 2.6, 1.6, nrm, GLAZE, eps=0.06))
-        ms.append(tympanum(zf, sz))
-    # floor slab edge / plinth
-    ms.append(B(-SPAN / 2 - LEAN - 0.2, SPAN / 2 + LEAN + 0.2, FOUND, 0.15, -hd - 0.2, hd + 0.2, WALL_D))
-    return merge(ms)
+# ── 1. The hangar ──────────────────────────────────────────────────────────────────────────────────────────────────
+XA, XB, ZA, ZB, ZH = -24.2, 30.2, -23.5, 22.6, -18.0
+XC = (XA + XB) / 2
+PR = [(-27.2, 6.5), (-22, 8.6), (-16.5, 11.0), (-11, 12.7), (-5.5, 13.7), (0, 14.0)]
+PR = PR + [(-x, y) for x, y in PR[-2::-1]]
+with at(0, XC, 0):
+    note([(-28, ZA - 0.6), (28, ZA - 0.6), (28, ZB + 0.8), (-28, ZB + 0.8)])
+    bx("plaster", -27.2, 27.2, FND, 6.5, ZA, ZB, WL, "xX")
+    for i, ((x0, y0), (x1, y1)) in enumerate(zip(PR, PR[1:])):
+        m = 4
+        for k in range(m):
+            z0, z1 = ZH + (ZB + 0.5 - ZH) * k / m, ZH + (ZB + 0.5 - ZH) * (k + 1) / m
+            add("steel", [(x0, y0, z0), (x1, y1, z0), (x1, y1, z1), (x0, y0, z1)], SH * (1.02 if i % 2 else 0.99), (0, 1, 0))
+        h0, h1 = min(y0, 11.6), min(y1, 11.6)                        # the hip at the back
+        add("steel", [(x0, 6.5, ZA), (x1, 6.5, ZA), (x1, h1, ZH), (x0, h0, ZH)], SH * 0.94, (0, 1, -0.3))
+        if y0 > 11.6 or y1 > 11.6:
+            add("glass", [(x0, h0, ZH - 0.02), (x1, h1, ZH - 0.02), (x1, y1, ZH - 0.02), (x0, y0, ZH - 0.02)], GL, (0, 0, -1))
+        add("plaster", [(x0, 5.9, ZB), (x1, 5.9, ZB), (x1, y1, ZB), (x0, y0, ZB)], WL, (0, 0, 1))
+        add("steel", [(x0, y0 - 0.45, ZB + 0.5), (x1, y1 - 0.45, ZB + 0.5), (x1, y1, ZB + 0.5), (x0, y0, ZB + 0.5)], SH * 0.85, (0, 0, 1))
+        n = 3                                                        # glazed tympanum between slim posts
+        for k in range(n):
+            a, b = x0 + (x1 - x0) * (k + 0.06) / n, x0 + (x1 - x0) * (k + 0.94) / n
+            ya, yb = (np.interp(t, [x0, x1], [y0, y1]) - 0.9 for t in (a, b))
+            if min(ya, yb) > 7.6:
+                add("glass", [(a, 7.2, ZB + 0.06), (b, 7.2, ZB + 0.06), (b, yb, ZB + 0.06), (a, ya, ZB + 0.06)], GL * 1.05, (0, 0, 1))
+    bx("plaster", -27.2, 27.2, FND, 6.5, ZA, ZA + 0.1, WL * 0.96, "z")
+    bx("steel", -27.2, 27.2, 5.9, 6.6, ZB, ZB + 0.35, SH * 0.75, "xXZyY")
+    for s in (-1, 1):                                                # corner posts beside the doors
+        bx("plaster", s * 26.8 - 0.45, s * 26.8 + 0.45, FND, 6.5, ZB - 0.6, ZB + 0.4, WL, "xXzZ")
+    n = 10
+    for k in range(n):                                               # sliding leaves on two rails
+        u0 = -26.4 + 52.8 * k / n
+        w = 0.24 if k % 2 else 0.08
+        rect("steel", u0, u0 + 5.28, 0, 5.9, SH * (0.80 if k % 2 else 0.88), ZB + w)
+        rect("glass", u0 + 0.6, u0 + 4.68, 3.6, 5.2, GL, ZB + w + 0.04)
+        rect("steel", u0 + 2.6, u0 + 2.68, 0, 5.9, SH * 0.6, ZB + w + 0.05)
+    for z in np.arange(ZA + 4, ZB - 2, 5.2):
+        for s in (-1, 1):
+            add("glass", [(s * 27.25, 3.0, z - 1.3), (s * 27.25, 3.0, z + 1.3), (s * 27.25, 4.8, z + 1.3), (s * 27.25, 4.8, z - 1.3)], GL, (s, 0, 0))
+        for s in (-1, 1):
+            bx("plaster", s * 27.2 - 0.3, s * 27.2 + 0.3, FND, 6.5, z + 2.3, z + 2.9, WL * 0.93, "xXzZ")
+
+# ── 2. The terminal and its yellow tower ───────────────────────────────────────────────────────────────────────────
+A24 = 24.2
+with at(A24, 236.3, -26.4):
+    note([(-56, -24), (44, -15), (44, 1.5), (4.8, 4.8), (-56, 4.8)])
+
+    def block(u0, u1, w0, w1, h, c, roof, over=0.4):
+        bx("plaster", u0, u1, FND, h, w0, w1, c, "xXzZ")
+        bx("lead", u0 - over, u1 + over, h, h + 0.35, w0 - over, w1 + over, roof, "xXzZYy")
+    block(-55, -24, -17, 0.7, 6.8, WL * 0.95, SH * 0.92)             # the hall on the left
+    block(-55, -24, -23, -17, 4.8, WL * 0.9, SH, 0.1)
+    for u in np.arange(-52.5, -25, 5.0):
+        rect("steel", u - 1.9, u + 1.9, 0, 4.4, SH * 0.72, 0.74)
+        rect("glass", u - 1.9, u + 1.9, 4.8, 6.0, GL, 0.74)
+    block(-23.6, -3.4, -17, -6, 7.0, YL * 0.95, GR, 0.2)
+    block(-22, -3.4, -6, 3.0, 7.1, YL, np.array((0.60, 0.28, 0.22)))
+    for y0, y1 in ((0.9, 3.0), (4.3, 6.4)):                          # two glazed floors in red frames
+        rect("glass", -21.4, -4.0, y0, y1, GL * 1.25, 3.05)
+        for u in np.linspace(-21.4, -4.0, 9):
+            bx("metal", u - 0.09, u + 0.09, y0, y1, 3.0, 3.16, RD, "xXZ")
+        for y in (y0, (y0 + y1) / 2 + 0.3, y1):
+            bx("metal", -21.4, -4.0, y - 0.07, y + 0.07, 3.0, 3.18, RD, "ZyY")
+    bx("metal", -22, -3.4, 3.35, 3.95, 3.0, 3.2, RD, "ZyYxX")
+    block(3.4, 11.5, -8, -0.6, 3.6, YL * 0.9, np.array((0.60, 0.28, 0.22)))
+    block(11.5, 42.6, -7, -0.6, 3.7, WL * 0.93, np.array((0.50, 0.57, 0.56)))
+    block(8, 23, -14.5, -7, 4.2, WL * 0.88, GR, 0.2)
+    for u in np.arange(13.4, 41.5, 3.6):
+        rect("glass", u - 1.4, u + 1.4, 1.0, 3.0, GL * 1.2, -0.55)
+    rect("glass", 4.2, 10.8, 0.6, 2.9, GL * 0.8, -0.55)
+    # the tower
+    b = 3.3
+    bx("plaster", -b, b, FND, 15.2, -b, b, YL, "xXzZ")
+    for x in (-b, b):
+        for z in (-b, b):
+            bx("plaster", x - 0.42, x + 0.42, FND, 9.0, z - 0.42, z + 0.42, RD * 0.75, "xXzZ")
+    for k in range(4):
+        with at(k * 90.0):
+            for y in (1.4, 4.4, 7.2, 10.6, 13.3):
+                rect("steel", -0.95, 0.95, y - 0.12, y + 1.22, WH, b + 0.03)
+                rect("glass", -0.8, 0.8, y, y + 1.1, GL, b + 0.06)
+    for y, r in ((9.1, 4.35), (15.2, 4.0)):                          # balconies
+        loop("plaster", sq(r), y, sq(r), y + 0.35, YL * 0.75, "out")
+        deck("plaster", sq(r), y + 0.35, WL * 0.8)
+        loop("plaster", sq(b), y, sq(r), y, YL * 0.55, "down")
+        rail(sq(r - 0.05), y + 0.35)
+    loop("plaster", sq(2.9), 15.55, sq(2.9), 16.2, WH * 0.9, "out")
+    loop("glass", sq(2.9), 16.2, sq(3.35), 18.0, GL * 1.1, "out")
+    for k in range(4):
+        with at(k * 90.0):
+            for t in (-1, -0.34, 0.34, 1):
+                limb("steel", (t * 2.9, 16.2, 2.92), (t * 3.35, 18.0, 3.37), 0.07, 0.07, IR, 4)
+    loop("plaster", sq(3.6), 18.0, sq(3.6), 18.95, WH, "out")
+    loop("plaster", sq(3.3), 18.0, sq(3.6), 18.0, WH * 0.7, "down")
+    deck("plaster", sq(3.6), 18.95, WL * 0.8)
+    rail(sq(3.5), 18.95)
+    limb("hierro", (0, 18.9, 0), (0, 22.6, 0), 0.12, 0.05, RD, 5)
+    limb("hierro", (3.2, 18.9, -3.0), (3.2, 24.5, -3.0), 0.06, 0.03, IR, 4)
+    for s in (-0.3, 0.3):                                            # ladder on the side
+        bx("hierro", b + 0.35, b + 0.42, 0.5, 18.9, s - 0.03, s + 0.03, RD, "xXzZ")
+    for y in np.arange(1, 18.9, 0.9):
+        bx("hierro", b + 0.36, b + 0.41, y, y + 0.05, -0.3, 0.3, RD, "XY")
+
+# ── 3. The white tower ─────────────────────────────────────────────────────────────────────────────────────────────
+with at(22.0, 291.0, -79.0):
+    note([(-11.5, -9.3), (11.5, -9.3), (11.5, 9.3), (-11.5, 9.3)])
+    B0 = [(-10.6, -8.3), (10.6, -8.3), (10.6, 8.3), (-10.6, 8.3)]
+    loop("plaster", B0, FND, B0, 9.0, WH, "out")
+    deck("plaster", B0, 8.6, WL * 0.78)
+    loop("plaster", [(x * 0.975, z * 0.97) for x, z in B0], 8.6, [(x * 0.975, z * 0.97) for x, z in B0], 9.0, WH * 0.9, "in")
+    loop("plaster", [(x * 0.975, z * 0.97) for x, z in B0], 9.0, B0, 9.0, WH, "up")
+    rail([(x * 0.985, z * 0.98) for x, z in B0], 9.0)
+    for a, b_, L in sides(B0):
+        with side(a, b_):
+            for u in np.arange(-L / 2 + 2.2, L / 2 - 1.5, 2.9):
+                for y in (1.4, 5.4):
+                    rect("glass", u - 0.55, u + 0.55, y, y + 1.3, GL, 0.04)
+                    rect("steel", u - 0.65, u + 0.65, y - 0.12, y, WH * 0.8, 0.06)
+    with at(0, -0.5, -2.2):
+        prism("plaster", 3.3, 3.3, 8.6, 15.6, WH, 8, 0, 0, caps="")
+        for k in range(8):                                           # ribs and red strips of the shaft
+            with at(k * 45.0):
+                bx("plaster", -0.95, 0.95, 8.6, 15.6, 3.0, 3.75, WH, "xXZ")
+                rect("metal", -0.22, 0.22, 9.4, 15.0, RD, 3.79)
+        for r0, r1, y0, y1, m, c in ((3.4, 6.3, 15.0, 15.7, "plaster", WH * 0.75), (6.3, 6.3, 15.7, 16.9, "plaster", WH), (6.05, 6.05, 16.9, 18.0, "glass", GL * 0.8),
+                                     (6.3, 6.3, 18.0, 19.6, "plaster", WH), (4.7, 4.7, 19.6, 21.6, "plaster", WH), (5.1, 5.1, 21.6, 22.1, "plaster", WH),
+                                     (4.2, 4.9, 22.1, 25.3, "glass", GL), (5.2, 5.0, 25.3, 27.0, "metal", RD * 1.15)):
+            loop(m, poly(r0), y0, poly(r1), y1, c, "out")
+        for r0, r1, y, n in ((6.3, 6.05, 16.9, "up"), (6.05, 6.3, 18.0, "down"), (6.3, 4.6, 19.6, "up"), (4.7, 5.1, 21.6, "down"), (5.1, 4.1, 22.1, "up"), (4.8, 5.2, 25.3, "down")):
+            loop("plaster", poly(r0), y, poly(r1), y, WH * (0.9 if n == "up" else 0.55), n)
+        deck("plaster", poly(5.0), 26.8, WL * 0.8)
+        for x, z in poly(1.0):
+            limb("steel", (x * 4.22, 22.1, z * 4.22), (x * 4.92, 25.3, z * 4.92), 0.09, 0.09, WH, 4)
+        rail(poly(5.0), 22.1)
+        for k in range(8):
+            a = k * math.pi / 4
+            limb("hierro", (4.5 * math.sin(a), 26.8, 4.5 * math.cos(a)), (4.5 * math.sin(a), 29.0, 4.5 * math.cos(a)), 0.05, 0.03, WH, 4)
+        limb("hierro", (0, 26.8, 0), (0, 31.0, 0), 0.13, 0.05, RD, 5)
+
+# ── 4. The Torre de Señales of 1920 ────────────────────────────────────────────────────────────────────────────────
+G4 = 3.6                                                          # the ground there
+with at(-(151.0 - 28.3), 1167.8, 323.2, G4):
+    def base(d, z1=0.0):
+        return [(-6.8 - d, -5.6 - d), (5.4 + d, -5.6 - d), (5.4 + d, 7.0 + d - 1.2), (4.2 + d, 7.0 + d), (-4.6 - d, 7.0 + d), (-6.8 - d, 4.8 + d)]
+    note([(-8.2, -7), (6.8, -7), (6.8, 8.4), (-8.2, 8.4)])
+    loop("stone", base(0.25), -2.5, base(0.25), 0.6, WH * 0.88, "out")
+    loop("stone", base(0.25), 0.6, base(0), 0.7, WH * 0.95, "up")
+    loop("stone", base(-0.06), 0.7, base(-0.06), 3.18, WH * 0.6, "out")
+    for k in range(4):                                               # rusticated courses
+        loop("stone", base(0.0), 0.7 + k * 0.62, base(0.0), 1.24 + k * 0.62, WH, "out")
+    loop("stone", base(0.2), 3.18, base(0.2), 3.42, WH, "out")
+    loop("stone", base(0.0), 3.18, base(0.2), 3.18, WH * 0.6, "down")
+    deck("teja", base(0.2), 3.42, (0.62, 0.44, 0.37))
+    for a, b_, L in sides(base(0.1)):
+        with side(a, b_):
+            n = max(3, round(L / 0.42))
+            for i in range(n):
+                u = -L / 2 + L * (i + 0.5) / n
+                if i % 7 == 0:
+                    bx("stone", u - 0.18, u + 0.18, 3.42, 4.4, -0.3, 0.04, WH, "xXzZ")
+                else:
+                    bx("stone", u - 0.08, u + 0.08, 3.6, 4.2, -0.22, -0.06, WH, "xXzZ")
+            bx("stone", -L / 2, L / 2, 4.2, 4.38, -0.32, 0.06, WH, "zZYy")
+            bx("stone", -L / 2, L / 2, 3.42, 3.6, -0.3, 0.02, WH, "zZY")
+            for u in np.arange(-L / 2 + 2, L / 2 - 1.5, 2.8):
+                rect("glass", u - 0.45, u + 0.45, 1.3, 2.7, GL, 0.0)
+    prism("stone", 2.9, 2.7, 3.42, 6.0, WH, 8, 0, 0, caps="")
+    loop("stone", poly(3.3), 6.0, poly(3.3), 6.3, WH, "out")
+    loop("stone", poly(2.7), 6.0, poly(3.3), 6.0, WH * 0.6, "down")
+    loop("stone", poly(3.3), 6.3, poly(1.3), 6.8, WH * 0.95, "up")
+    for k in range(4):
+        with at(k * 90.0):
+            rect("hierro", -0.5, 0.5, 3.5, 5.5, IR, 2.72)
+    S16 = lambda r: poly(r, 16)  # noqa: E731
+    for y0, y1 in ((6.6, 8.15), (8.27, 9.85), (9.97, 11.55), (11.67, 12.7)):
+        loop("stone", S16(1.12), y0, S16(1.08), y1, WH, "out")
+        loop("stone", S16(1.2), y1, S16(1.2), y1 + 0.12, WH * 0.8, "out")
+        loop("stone", S16(1.2), y1 + 0.12, S16(1.05), y1 + 0.12, WH, "up")
+    rect("hierro", -0.16, 0.16, 7.0, 7.7, IR, 1.16)
+    loop("stone", S16(1.1), 12.6, S16(1.75), 13.1, WH * 0.8, "down")
+    loop("stone", S16(1.75), 13.1, S16(1.75), 13.3, WH, "out")
+    loop("stone", S16(1.75), 13.3, S16(0.8), 13.3, WH * 0.85, "up")
+    rail(poly(1.72, 12), 13.3, 1.0, IR)
+    loop("glass", poly(0.85), 13.3, poly(0.85), 15.0, GL * 1.2, "out")
+    for x, z in poly(0.88):
+        bx("steel", x - 0.05, x + 0.05, 13.3, 15.0, z - 0.05, z + 0.05, WH, "xXzZ")
+    for (r0, y0), (r1, y1) in zip([(1.05, 15.0), (0.95, 15.5), (0.65, 16.2), (0.2, 16.7)], [(0.95, 15.5), (0.65, 16.2), (0.2, 16.7), (0.02, 16.86)]):
+        loop("lead", S16(r0), y0, S16(r1), y1, (0.50, 0.53, 0.54), "up")
+    limb("hierro", (0, 16.8, 0), (0, 19.0, 0), 0.05, 0.03, IR, 5)
+    limb("tela", (0.1, 18.7, 0), (1.1, 18.5, 0.3), 0.2, 0.1, (0.86, 0.45, 0.22), 6)
 
 
-def gable(zf, sz):
-    """The end wall from the ground to the vault, as one flat shape (its upper edge follows the arch)."""
-    pts = [(-SPAN / 2, FOUND), (SPAN / 2, FOUND)]
-    for x in np.linspace(SPAN / 2, -SPAN / 2, 37):
-        pts.append((float(x), float(vault_y(x))))
-    P, T = triangulate(pts)
-    v = np.stack([P[:, 0], P[:, 1], np.full(len(P), zf)], 1)
-    m = Mesh(v, T, WALL)
-    nn = np.cross(v[m.f[:, 1]] - v[m.f[:, 0]], v[m.f[:, 2]] - v[m.f[:, 0]])
-    flip = nn[:, 2] * sz < 0
-    m.f[flip] = m.f[flip][:, ::-1]
-    return m
+def ccw(P):
+    a = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(P, P[1:] + P[:1]))
+    return P if a > 0 else P[::-1]
 
 
-def tympanum(zf, sz):
-    """The glazed band under the arch of each gable, with mullions."""
-    ms = []
-    x_lim = SPAN / 2 - 2.0
-    y_bot = Y_DOOR + 1.0 if sz > 0 else Y_SPRING
-    n = 24
-    xs = np.linspace(-x_lim, x_lim, n + 1)
-    for k in range(n):
-        xa, xb = xs[k], xs[k + 1]
-        ya, yb = float(vault_y(xa)) - 1.0, float(vault_y(xb)) - 1.0
-        if min(ya, yb) <= y_bot + 0.3:
-            continue
-        pts = [(xa, y_bot), (xb, y_bot), (xb, yb), (xa, ya)]
-        P, T = triangulate(pts)
-        v = np.stack([P[:, 0], P[:, 1], np.full(len(P), zf + sz * 0.07)], 1)
-        m = Mesh(v, T, GLAZE)
-        nn = np.cross(v[m.f[:, 1]] - v[m.f[:, 0]], v[m.f[:, 2]] - v[m.f[:, 0]])
-        flip = nn[:, 2] * sz < 0
-        m.f[flip] = m.f[flip][:, ::-1]
-        ms.append(m)
-        ms.append(B(xb - 0.07, xb + 0.07, y_bot, yb, zf + sz * 0.05 - 0.05, zf + sz * 0.05 + 0.05, FRAME))
-    ms.append(B(-x_lim, x_lim, y_bot + 2.4, y_bot + 2.55, zf + sz * 0.05 - 0.05, zf + sz * 0.05 + 0.05, FRAME))
-    return merge(ms)
-
-
-# ── The Torre de Señales ──────────────────────────────────────────────────────────────────────────────
-def tower():
-    """Built facing +Z at the origin; placed and turned in main()."""
-    ms = []
-    # the square base: basement (half out of the ground) and main floor, a flat terrace with a parapet
-    bw, bd, bh = 10.6, 8.6, 4.6
-    ms.append(B(-bw / 2, bw / 2, -8.0, bh, -bd / 2, bd / 2, WHITE))
-    ms.append(B(-bw / 2 - 0.1, bw / 2 + 0.1, bh, bh + 0.08, -bd / 2 - 0.1, bd / 2 + 0.1, TERRACE))
-    for (x0, x1, z0, z1) in ((-bw / 2, bw / 2, bd / 2 - 0.3, bd / 2), (-bw / 2, bw / 2, -bd / 2, -bd / 2 + 0.3),
-                             (-bw / 2, -bw / 2 + 0.3, -bd / 2, bd / 2), (bw / 2 - 0.3, bw / 2, -bd / 2, bd / 2)):
-        ms.append(B(x0, x1, bh, bh + 0.9, z0, z1, WHITE))
-    # door and windows of the main floor on the front, windows round the other sides
-    ms.append(quad(0, 1.6, bd / 2, 1.6, 2.6, "+z", (0.32, 0.25, 0.20)))
-    for x in (-3.4, 3.4):
-        ms.append(quad(x, 2.3, bd / 2, 1.2, 1.6, "+z", GLAZE))
-    for z in (-2.2, 2.2):
-        ms.append(quad(bw / 2, 2.3, z, 1.2, 1.6, "+x", GLAZE))
-        ms.append(quad(-bw / 2, 2.3, z, 1.2, 1.6, "-x", GLAZE))
-    for x in (-3.0, 0.0, 3.0):
-        ms.append(quad(x, 2.3, -bd / 2, 1.2, 1.6, "-z", GLAZE))
-    # the tower on the back half: octagonal foot, cylinder, a second narrower cylinder, terrace, glass dome
-    tz = -1.8
-    oct_ = cyl(2.05, 1.9, 8.2 - bh, WHITE, seg=8).R(0, math.pi / 8, 0).T(0, bh, tz)
-    ms.append(oct_)
-    ms.append(cyl(2.05, 2.05, 0.35, WHITE, seg=8).R(0, math.pi / 8, 0).T(0, 8.2, tz))           # cornice
-    ms.append(cyl(1.55, 1.5, 11.6 - 8.55, WHITE, seg=20).T(0, 8.55, tz))
-    ms.append(cyl(1.75, 1.75, 0.3, WHITE, seg=20).T(0, 11.6, tz))
-    ms.append(cyl(1.3, 1.25, 13.4 - 11.9, WHITE, seg=20).T(0, 11.9, tz))
-    ms.append(cyl(2.1, 2.1, 0.25, WHITE, seg=24).T(0, 13.4, tz))                              # observation terrace
-    ring = []
-    for k in range(24):
-        a = 2 * math.pi * k / 24
-        ring.append(B(2.0 * math.cos(a) - 0.04, 2.0 * math.cos(a) + 0.04, 13.65, 14.65, 2.0 * math.sin(a) - 0.04,
-                      2.0 * math.sin(a) + 0.04, IRON).T(0, 0, tz))
-    ms += ring
-    ms.append(lathe([(2.02, 14.6), (2.02, 14.68)], IRON, seg=24).T(0, 0, tz))
-    ms.append(cyl(1.0, 1.0, 15.4 - 13.65, DOME, seg=16).T(0, 13.65, tz))                      # glazed lantern
-    dome = [(1.08, 15.4)] + [(1.08 * math.cos(t), 15.4 + 1.46 * math.sin(t)) for t in np.linspace(0.2, math.pi / 2, 7)]
-    dome[-1] = (0.0, 16.86)
-    ms.append(lathe(dome, DOME, seg=16).T(0, 0, tz))
-    ms.append(cyl(0.05, 0.03, 1.6, IRON, seg=6).T(0, 16.8, tz))                              # windsock mast
-    return merge(ms)
-
-
-def footprints(tx, tz, ry):
-    """Hangar outline + 1 m and the tower base + 1.2 m, joined by a 0.1 m slit (two separate clearings)."""
-    hx, hz = SPAN / 2 + LEAN + 1.0, DEPTH / 2 + 1.0
-    c, s = math.cos(ry), math.sin(ry)
-    # tower base corners (local, around the tower piece's centre) -> model, counter-clockwise in (x, z)
-    cx, cz = tx + 1.8 * s, tz + 1.8 * c
-    loc = [(-6.5, -5.5), (6.5, -5.5), (6.5, 5.5), (-6.5, 5.5)]
-    tw = [(cx + x * c + z * s, cz - x * s + z * c) for x, z in loc]
-    area = 0.5 * sum(tw[i - 1][0] * tw[i][1] - tw[i][0] * tw[i - 1][1] for i in range(4))
-    if area < 0:
-        tw = tw[::-1]
-    a = math.atan2(cz, cx)                      # direction from the hangar to the tower
-    k = min(range(4), key=lambda i: math.hypot(tw[i][0], tw[i][1]))
-    t_ring = tw[k:] + tw[:k]                    # starts at the corner nearest the hangar
-    ux, uz = -math.sin(a) * 0.05, math.cos(a) * 0.05      # half-width of the slit, square to it
-    hang = [(-hx, -hz), (hx, -hz), (hx, hz), (-hx, hz)]   # counter-clockwise in (x, z)
-    ring = hang[:2] + [(hx, -0.05), (t_ring[0][0] - ux, t_ring[0][1] - uz)] + t_ring[1:] +         [(t_ring[0][0] + ux, t_ring[0][1] + uz), (hx, 0.05)] + hang[2:]
-    return [[round(x, 2), round(z, 2)] for x, z in ring]
-
-
-def main():
-    out = ROOT / "models" / "Q1431985"
-    out.mkdir(parents=True, exist_ok=True)
-    h = hangar()
-    tx, tz = local_xz(*TOWER_LL)
-    ry = -math.radians(TOWER_FRONT - HEADING)
-    t = tower().R(0, ry, 0)
-    t.T(tx, 0, tz)
-    # the tower OSM node marks the tower itself: move the piece so the tower (at local z = -1.8) sits on it
-    t.T(1.8 * math.sin(ry), 0, 1.8 * math.cos(ry))
-    parts = [("hangar", h, {"material": "zinc"}), ("torre_de_senales", t)]
-    tris, size = write_glb(out / "model.glb", parts, roughness=0.9, materials={"zinc": {"metallic": 0.35, "roughness": 0.55}})
-    allv = np.vstack([h.v, t.v])
-    lo, hi = allv.min(0), allv.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}; tower at x {tx:.1f}, z {tz:.1f}")
-    if "--footprint" in sys.argv:
-        print(json.dumps(footprints(tx, tz, ry)))
-
-
-if __name__ == "__main__":
-    main()
+# one ring round the four pieces, joined by slits 0.1 m wide
+F = [ccw([tuple(map(float, p)) for p in f]) for f in FP]
+ring = F[0]
+for f in F[1:]:
+    i, j = min(((i, j) for i in range(len(ring)) for j in range(len(f))), key=lambda t: math.dist(ring[t[0]], f[t[1]]))
+    a, b = np.array(ring[i]), np.array(f[j])
+    v = np.array((-(b - a)[1], (b - a)[0])) / np.linalg.norm(b - a) * 0.05
+    ring = ring[:i] + [tuple(a - v), tuple(b - v)] + f[j + 1:] + f[:j] + [tuple(b + v), tuple(a + v)] + ring[i + 1:]
+save("Q1431985", footprint=ring, vary=0.06, look={"steel": {"metallic": 0.1, "roughness": 0.6}})

@@ -40,19 +40,19 @@
       "url": "https://es.wikipedia.org/wiki/Capilla_Real_de_Granada"
     },
     {
-      "title": "Wikimedia Commons — «Royal Chapel, Granada, 18 July 2016.JPG», «Capilla Real de Granada.JPG», «La capilla real de granada por fuera.jpg», «Capilla Real de Granada 1.jpg», «Granada calle oficios.jpg» (heights measured ±10 %)",
-      "url": "https://commons.wikimedia.org/wiki/Category:Capilla_Real_de_Granada"
-    },
-    {
       "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 — roofs, courtyards and the plan of the block",
       "url": "https://www.ign.es/wms-inspire/pnoa-ma"
     },
     {
-      "title": "Terrain and ground levels: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py)",
-      "url": "https://centrodedescargas.cnig.es"
+      "title": "IGN/CNIG (Spain) — terrain model MDT and lidar surface MDS: ground levels and heights, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es)",
+      "url": "https://centrodedescargas.cnig.es/CentroDescargas/"
+    },
+    {
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: 0 Capilla Real 1- Granada - Esp.JPG; 0 Capilla Real 3- Granada - Esp.JPG; Capilla Real de Granada, 18 July 2016.JPG; Capilla Real de Granada. Portada norte.jpg; Capilla Real from Alhambra.JPG; CAPILLA REAL FACHADA 2.jpg; Lateral de la Capilla Real.jpg; Parte trasera de la catedral de Granada - Fotos granada 11114.jpg; Capilla Real de Granada 2.jpg; Exterior de día de la Capilla Real de Granada.jpg; Fachada derecha de la capilla real de Granada.jpg; Capilla Real-2018.jpg",
+      "url": "https://commons.wikimedia.org/wiki/Category:Capilla_Real_de_Granada"
     }
   ],
-  "notes": "Built by code (model_sources/Q429192_capilla_real_de_granada.py, tools/meshkit.py) with AI assistance. The origin is the stop of the guided tour (37.17630, -3.59862), inside the nave. Includes the nave and head with the two arms of the transept, the pinnacled buttresses, the pointed windows, the openwork cresting and the tiled hipped roofs; the lower side chapels along the forecourt with their cresting and the Gothic portal (frontispiece with statues, arms and its little tiled canopy); the old sacristy (museum) on Calle Oficios with its buttresses and the stair turret with its tall pinnacle; the little patio. The Lonja (1518) is a separate building in OpenStreetMap (way 1524283511), so it is not part of this model. Uncertain: the heights (±10 %, from photographs), the bay rhythm and the place of the portal on the forecourt wall; the cresting is a simplified openwork band, sculpture is reduced to simple figures. Built to fit its neighbours in the same block: the Catedral de Granada (Q5419362), the Capilla Real (Q429192) and the Madraza (Q4115057) use the same OpenStreetMap nodes for their shared walls, nothing of one model enters the outline of another, and all three have their ground_elev measured on the same IGN MDT05 (they were rendered together to check it).",
+  "notes": "Built by code (model_sources/Q429192_capilla_real_de_granada.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The nave, transept, side chapels and sacristy with their traceried windows, buttresses, crocketed pinnacles and openwork cresting, and the portal with its statues under the tiled gable. Uncertain: the sides against the cathedral; the statues and the letters of the cresting are simplified.",
   "ground": "keep",
   "ground_at": [
     -11,
@@ -62,91 +62,91 @@
   "ground_elev": 684.26,
   "footprint": [
     [
-      -28.85,
-      5.97
+      -28.9,
+      6.0
     ],
     [
-      -29.02,
-      -13.11
+      -29.0,
+      -13.1
     ],
     [
-      -1.17,
-      -13.23
+      -1.2,
+      -13.2
     ],
     [
-      -1.21,
-      -17.07
+      -1.2,
+      -17.1
     ],
     [
       9.7,
-      -17.21
+      -17.2
     ],
     [
       10.8,
-      -16.37
+      -16.4
     ],
     [
-      10.76,
-      -14.56
+      10.8,
+      -14.6
     ],
     [
-      18.02,
-      -14.74
+      18.0,
+      -14.7
     ],
     [
-      20.16,
+      20.2,
       -13.3
     ],
     [
-      20.84,
-      -10.22
+      20.8,
+      -10.2
     ],
     [
-      21.39,
-      0.66
+      21.4,
+      0.7
     ],
     [
-      21.37,
-      21.14
+      21.4,
+      21.1
     ],
     [
       -2.4,
-      21.04
+      21.0
     ],
     [
-      -2.39,
-      19.42
+      -2.4,
+      19.4
     ],
     [
-      -4.74,
-      19.48
+      -4.7,
+      19.5
     ],
     [
       -4.8,
-      17.17
+      17.2
     ],
     [
-      -2.37,
-      17.11
+      -2.4,
+      17.1
     ],
     [
-      -2.66,
-      8.78
+      -2.7,
+      8.8
     ],
     [
-      -19.25,
-      9.05
+      -19.2,
+      9.1
     ],
     [
-      -19.34,
+      -19.3,
       5.8
     ],
     [
-      -22.53,
-      5.91
+      -22.5,
+      5.9
     ]
   ],
-  "triangles": 17398,
+  "triangles": 32290,
   "seat": {
     "v": 1,
     "skirt": 8.0,
@@ -155,60 +155,24 @@
   "ground_hole": [
     [
       [
-        -1.2,
-        -20.0
+        -28.2,
+        -1.0
       ],
       [
-        -1.8,
-        -20.0
+        -28.8,
+        -1.0
       ],
       [
-        -2.0,
-        -19.2
+        -29.0,
+        -0.2
       ],
       [
-        -3.5,
-        -18.2
+        -30.5,
+        0.8
       ],
       [
-        -4.0,
-        -17.5
-      ],
-      [
-        -4.0,
-        -16.5
-      ],
-      [
-        -10.5,
-        -16.0
-      ],
-      [
-        -30.0,
-        -15.8
-      ],
-      [
-        -30.0,
-        -15.2
-      ],
-      [
-        -31.5,
-        -14.2
-      ],
-      [
-        -32.0,
-        -13.2
-      ],
-      [
-        -32.0,
-        -11.8
-      ],
-      [
-        -31.8,
-        -11.0
-      ],
-      [
-        -31.2,
-        -11.0
+        -31.0,
+        2.2
       ],
       [
         -30.8,
@@ -255,24 +219,32 @@
         12.0
       ],
       [
-        -11.0,
-        12.2
+        -13.2,
+        12.0
       ],
       [
-        -11.0,
-        12.8
+        -10.8,
+        12.5
       ],
       [
-        -6.5,
-        13.0
+        -10.2,
+        13.5
+      ],
+      [
+        -8.8,
+        14.0
+      ],
+      [
+        -6.2,
+        14.0
       ],
       [
         -5.0,
-        13.8
+        14.5
       ],
       [
         -5.0,
-        15.2
+        15.5
       ],
       [
         -5.5,
@@ -299,60 +271,160 @@
         20.0
       ],
       [
-        -6.0,
-        20.8
+        -5.8,
+        23.0
       ],
       [
         -5.2,
-        21.0
-      ],
-      [
-        -5.0,
-        21.8
+        23.0
       ],
       [
         -4.2,
-        22.0
+        24.5
       ],
       [
         -3.2,
-        23.5
+        25.0
       ],
       [
-        3.2,
+        -1.8,
+        25.0
+      ],
+      [
+        -1.0,
+        24.8
+      ],
+      [
+        -1.0,
+        24.2
+      ],
+      [
+        0.0,
         24.0
       ],
       [
-        22.0,
-        23.8
+        3.0,
+        24.2
       ],
       [
-        22.0,
+        3.0,
+        24.8
+      ],
+      [
+        3.5,
+        25.0
+      ],
+      [
+        4.5,
+        25.0
+      ],
+      [
+        5.0,
+        24.8
+      ],
+      [
+        5.0,
+        24.2
+      ],
+      [
+        6.0,
+        24.0
+      ],
+      [
+        9.0,
+        24.2
+      ],
+      [
+        9.0,
+        24.8
+      ],
+      [
+        9.5,
+        25.0
+      ],
+      [
+        10.5,
+        25.0
+      ],
+      [
+        11.0,
+        24.8
+      ],
+      [
+        11.0,
+        24.2
+      ],
+      [
+        11.8,
+        24.0
+      ],
+      [
+        13.2,
+        24.0
+      ],
+      [
+        14.0,
+        24.2
+      ],
+      [
+        14.0,
+        24.8
+      ],
+      [
+        20.0,
+        24.2
+      ],
+      [
+        20.0,
+        24.8
+      ],
+      [
+        22.2,
+        25.0
+      ],
+      [
+        23.0,
+        24.8
+      ],
+      [
+        23.0,
+        24.2
+      ],
+      [
+        24.5,
         23.2
       ],
       [
-        23.5,
+        25.0,
         22.2
       ],
       [
-        24.0,
-        20.8
+        24.8,
+        20.0
       ],
       [
         24.2,
-        17.0
+        20.0
+      ],
+      [
+        24.0,
+        19.5
+      ],
+      [
+        24.0,
+        18.5
+      ],
+      [
+        24.2,
+        18.0
       ],
       [
         24.8,
-        17.0
+        18.0
       ],
       [
         25.0,
-        16.5
-      ],
-      [
-        25.0,
-        15.5
+        17.2
       ],
       [
         24.8,
@@ -364,27 +436,27 @@
       ],
       [
         24.0,
-        14.2
+        14.5
       ],
       [
         24.0,
-        12.8
+        13.5
       ],
       [
         24.2,
-        12.0
+        13.0
       ],
       [
         24.8,
-        12.0
+        13.0
       ],
       [
         25.0,
-        11.5
+        12.2
       ],
       [
         25.0,
-        10.5
+        10.8
       ],
       [
         24.8,
@@ -396,51 +468,71 @@
       ],
       [
         23.8,
-        -7.0
+        1.0
       ],
       [
         23.2,
-        -7.0
-      ],
-      [
-        22.8,
-        -14.0
+        1.0
       ],
       [
         22.2,
-        -14.0
+        -0.5
       ],
       [
-        20.5,
-        -16.0
+        19.8,
+        -1.0
       ],
       [
-        19.0,
-        -16.2
+        13.0,
+        -0.8
       ],
       [
-        19.0,
-        -16.8
+        13.0,
+        -0.2
       ],
       [
-        12.0,
-        -17.2
+        11.5,
+        0.8
       ],
       [
-        12.0,
-        -17.8
+        11.0,
+        1.5
       ],
       [
-        11.2,
-        -18.0
+        11.0,
+        2.5
       ],
       [
-        10.2,
-        -19.5
+        10.0,
+        3.2
       ],
       [
-        7.2,
-        -20.0
+        10.0,
+        3.8
+      ],
+      [
+        2.5,
+        4.0
+      ],
+      [
+        0.0,
+        3.2
+      ],
+      [
+        -0.2,
+        1.0
+      ],
+      [
+        -0.8,
+        1.0
+      ],
+      [
+        -1.8,
+        -0.5
+      ],
+      [
+        -8.5,
+        -1.0
       ]
     ]
   ]

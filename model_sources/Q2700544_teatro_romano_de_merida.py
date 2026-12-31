@@ -8,35 +8,21 @@ of the late 1st century AD (Flavian / Trajanic), reformed again in 333–337 AD 
 José Menéndez-Pidal. The model shows the theatre as it stands today, with the restored frons. Public domain.
 
 Measurements (see meta.json for the sources):
-- Plan from OpenStreetMap relation 1316310 (outer way 37858767, inner way 89067888): a circle fitted to the outer
-  arc of the cavea gives a radius of 42.8 m (diameter 85.6 m; published «about 86 m»), centre 38.915363, −6.338658
-  (the origin). The line of the scaenae frons runs at 46°, so the frons faces 136° (south-east), towards the cavea.
-  The orchestra (radius 13.5 m to the steps of the proedria) shares the centre. Scaena building 63 m long (OSM
-  63.3 m; published 63 m), 10.5 m deep behind the frons; the pulpitum 60 × 7.5 m (published 60 × 7 m) with its
-  front of alternating rectangular and semicircular niches.
-- Cavea (Wikipedia es/en): three marble seats of honour (proedria) behind a marble parapet; the ima cavea with
-  22 rows in five cunei divided by six stairways (rows 0.65 m deep, 0.36 m high: 31.7 m at the top, where OSM
-  way 261488525 draws the praecinctio at r = 31.0 m); a balteus with the vomitoria; the media cavea with five rows;
-  a second balteus; the summa cavea, ruined: seven masses of Roman concrete split by the vomitoria, the
-  «Siete Sillas», behind which the outer wall stands only a few metres above the street (the hillside of San Albín
-  carries more than half of the cavea). Heights checked against the IGN MDT05: the orchestra is the lowest point,
-  the ground round the top of the cavea is 10–12 m above it.
-- Scaenae frons, measured on near-frontal photos scaled by the 60 m of the pulpitum (±5 %): pulpitum 1.2 m above
-  the orchestra; podium 2.0 m; lower Corinthian order 6.4 m; entablature 1.4 m; pedestal 1.0 m; upper order 4.9 m;
-  entablature 1.3 m: 17 m above the stage (published 17.5 m). Shafts of blue-grey veined marble, white bases,
-  capitals and entablatures; statues (Ceres, Pluto, Proserpina, togati and thoracati) between the lower columns.
-  The central exedra (semicircular) with the valva regia, two rectangular recesses with the valvae hospitales.
-  Today the upper order is complete only in parts: on the north-east half the masonry of the frons stands behind
-  it, with a broken pediment; on the south-west end the upper columns stand free, without entablature.
-- Behind the scaena: the porticus post scaenam, a garden (layout of beds, hedges and the round basin from OSM
-  ways 260417182–260417187 and 260417193 and the PNOA orthophoto) with the stumps of its double colonnade of
-  stuccoed granite columns, the stretch rebuilt with a roof on the north-east side, and the small hall of the
-  imperial cult on the axis at the far end.
-Colours: granite and grey-brown stone of the seats and walls, Roman concrete of the ruined summa cavea, white and
-blue-veined Macael marble of the frons, white and bluish marble slabs of the orchestra.
+- Plan from OpenStreetMap relation 1316310 and way 1569394850 (the scaenae frons, 63 m) and the PNOA orthophoto (IGN,
+  CC BY 4.0) in the model's axes: the edges of the seats, their openings, the ring of the upper cavea, the garden of
+  the porticus with its hedges and its lattice roof (OSM ways 260417182–260417187, 260417193).
+- Cavea (Wikipedia es/en): the seats of honour, the ima cavea with 22 rows, the media cavea with five and the ruined
+  summa cavea. Heights checked against the IGN MDT05: the ground round the top is 8–11 m above the orchestra.
+- Scaenae frons: every column placed from a frontal photograph (Wikimedia Commons, «Mérida 2024-08-20 - Teatro Romano
+  03») scaled by the length of the frons: podium 2 m, lower order 6.5 m, upper order 5.4 m, 18 m above the stage
+  (published 17.5 m). The two wings curve back to the exedra of the royal door (valva regia), whose two columns stand
+  on their own pedestals; so do those of the side doors (valvae hospitales).
+- What stands today: on the north-east half (+X) both orders with the masonry behind, the broken pediment and the
+  light beams of the end bay; on the south-west half (−X) the upper order of the wing with its entablature, two
+  columns with capitals and four bare shafts, open to the sky.
 
 Axes (docs/MODEL_SPEC.md): +Y up, the scaenae frons faces +Z (heading 136°, towards the cavea), +X to the
-north-east (46°). Origin at the centre of the orchestra, y = 0 on its marble floor. Walls go down to −3 m.
+north-east (46°). Origin at the centre of the orchestra, y = 0 on its marble floor.
 
     python model_sources/Q2700544_teatro_romano_de_merida.py   -> models/Q2700544/model.glb
 """
@@ -50,473 +36,517 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, lathe, tube, extrude, triangulate, crumple, noise3, fbm, write_glb  # noqa: E402
-from meshkit import _orient  # noqa: E402
+import archkit as A  # noqa: E402
+import toledokit as T  # noqa: E402
+import villakit as V  # noqa: E402
+from ground_fill import terrain_height  # noqa: E402
 
+QID = "Q2700544"
 rng = np.random.default_rng(1615)
+arr = np.array
+SEAT = arr((0.905, 0.86, 0.775))       # granite seats
+GRAN = arr((0.885, 0.83, 0.735))
+RUB = arr((0.84, 0.77, 0.665))         # the masonry of dark and golden stones
+CONC = arr((0.80, 0.74, 0.645))        # the ruined concrete of the top
+WHITE = arr((0.95, 0.925, 0.875))      # white marble
+BLUE = arr((0.83, 0.85, 0.875))        # the veined marble of the shafts
+STAT = arr((0.93, 0.89, 0.82))
+STAGE = arr((0.86, 0.755, 0.635))
+SAND = arr((0.89, 0.815, 0.69))
+EARTH = arr((0.79, 0.715, 0.61))
+BRK = arr((0.84, 0.64, 0.52))
+DARK = arr((0.12, 0.11, 0.10))
+IRON = arr((0.18, 0.18, 0.18))
+HEDGE = arr((0.30, 0.40, 0.21))
+LAWN = arr((0.46, 0.54, 0.31))
+S_, D_, M_, W_ = "sillares", "arenisca", "mamposter", "marmol"
 
-# ── Colours ──────────────────────────────────────────────────────────────────
-SEAT = (0.79, 0.75, 0.67)          # granite seats (many restored)
-SEAT_D = (0.70, 0.66, 0.58)
-STAIR = (0.84, 0.81, 0.74)
-STONE = (0.62, 0.55, 0.45)         # grey-brown masonry of the walls (diorite, granite, opus incertum)
-STONE_D = (0.52, 0.46, 0.38)
-CONC = (0.60, 0.53, 0.43)          # opus caementicium of the summa cavea
-MARBLE = (0.93, 0.92, 0.88)        # white marble: bases, capitals, entablature
-VEIN = (0.66, 0.70, 0.74)          # blue-grey veined marble of the shafts
-STATUE = (0.88, 0.86, 0.80)
-ORCH_A = (0.90, 0.89, 0.86)
-ORCH_B = (0.66, 0.69, 0.72)
-STAGE = (0.71, 0.60, 0.47)         # stage floor (earth over the pulpitum)
-SAND = (0.78, 0.69, 0.55)          # paths and open ground
-GRASS = (0.42, 0.52, 0.28)
-HEDGE = (0.22, 0.36, 0.18)
-LEAF = (0.23, 0.36, 0.18)
-WOOD = (0.40, 0.31, 0.22)
-BRICK = (0.70, 0.45, 0.33)
-DARK = (0.16, 0.14, 0.12)          # openings seen in shadow
-WATER = (0.22, 0.30, 0.30)
-ROOF_G = (0.40, 0.48, 0.27)        # planted roof of the rebuilt portico
-
-FOUND = -3.0
-R_ORCH = 13.5
-Z_PAR = 5.5                        # the cavea ends at z = 5.5 m; the parodoi run between it and the pulpitum
-Z_PULP = 1.0                       # front of the pulpitum
-Z_FRONS = -6.5                     # face of the frons wall
-Z_POD = -4.2                       # front of the frons podium
-Z_BACK = -17.0                     # back wall of the scaena building
-X_SCAENA = 31.6
-Y_STAGE = 1.2
+TH = terrain_height(QID)
 
 
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
+def gy(x, z):
+    return float(np.asarray(TH(x, z)).ravel()[0])
 
 
-def mirror_x(m):
-    n = m.copy(); n.v[:, 0] *= -1; n.f = n.f[:, ::-1]; return n
+def ccw(r):
+    return list(r) if A.ring_area(r) > 0 else list(r)[::-1]
 
 
-def both_x(ms):
-    ms = [m for m in ms if m is not None]
-    return ms + [mirror_x(m) for m in ms]
+def quad(mat, P, c, n):
+    A.add(mat, P, c, n)
 
 
-def tint(m, amp=0.08, freq=0.35, seed=0):
-    """Vary the colour a little (stone is never flat)."""
-    k = 1 + amp * (2 * fbm(m.v, freq, seed, 2) - 1)
-    m.c = np.clip(m.c * k[:, None], 0, 1)
-    return m
+# ── The seats ────────────────────────────────────────────────────────────────
+ZE = 3.4                               # the seats end on this line, over the side entrances
+R_O = 8.6                              # the orchestra
+PRO = [(8.6, 0.25), (9.6, 0.55), (10.6, 0.85)]              # the three wide steps of honour
+R_I0, DR, DY, N_I = 13.2, 0.80, 0.375, 22
+Y_I0 = 0.95
+R_I1, Y_I1 = R_I0 + N_I * DR, Y_I0 + N_I * DY                # 30.8, 9.2
+R_M0, Y_M0, N_M, DRM, DYM = 33.2, 10.7, 5, 0.86, 0.43
+R_M1, Y_M1 = R_M0 + N_M * DRM, Y_M0 + N_M * DYM              # 37.5, 12.85
+R_S = 42.6                                                   # outer face
+# openings among the seats: angle, half width (m), first and last row
+HOLES = [(90, 3.3, 1, 4), (157, 0.75, 14, 17), (23, 0.75, 14, 17), (128, 0.75, 14, 17), (50, 0.75, 14, 17), (101.5, 0.75, 14, 17),
+         (78.5, 0.75, 14, 17)]
+STAIR = [22, 48, 76, 104, 132, 158]
 
 
-def sphere(r, c, seg=10, rings=6):
-    prof = [(r * math.sin(t), -r * math.cos(t)) for t in np.linspace(0, math.pi, rings + 1)]
-    return lathe(prof, c, seg)
-
-
-def prism_xy(poly, z0, z1, c):
-    """A polygon in the (x, y) plane extruded from z0 to z1."""
-    pts, tris = triangulate(poly)
-    n = len(pts)
-    V = [(p[0], p[1], z1) for p in pts] + [(p[0], p[1], z0) for p in pts]
-    F = [tuple(t) for t in tris] + [(n + t[0], n + t[2], n + t[1]) for t in tris]
-    ms = [Mesh(V, F, c)]
-    R = _orient(poly, True)
-    sv, sf = [], []
-    for i in range(len(R)):
-        (u0, y0), (u1, y1) = R[i], R[(i + 1) % len(R)]
-        o = len(sv)
-        sv += [(u0, y0, z0), (u1, y1, z0), (u1, y1, z1), (u0, y0, z1)]
-        sf += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-    ms.append(Mesh(sv, sf, c))
-    return merge(ms)
-
-
-# ── Polar pieces of the cavea ───────────────────────────────────────────────
 def a_end(r):
-    """Angle where the circle of radius r meets the end line z = Z_PAR."""
-    return math.asin(min(Z_PAR / r, 0.99))
+    return math.asin(min(ZE / r, 0.99))
 
 
-def ang(r, u):
+def breaks(r):
     a0 = a_end(r)
-    return a0 + u * (math.pi - 2 * a0)
-
-
-def P(r, u, y):
-    a = ang(r, u)
-    return (r * math.cos(a), y, r * math.sin(a))
-
-
-def strip(r0, r1, y, c, n=96, u0=0.0, u1=1.0):
-    """Horizontal annulus between r0 and r1 at height y (u along the cavea, 0 = +x end, 1 = −x end)."""
-    us = np.linspace(u0, u1, n + 1)
-    V = [P(r0, u, y) for u in us] + [P(r1, u, y) for u in us]
-    F = []
-    for i in range(n):
-        F += [(i, i + 1, n + 2 + i), (i, n + 2 + i, n + 1 + i)]
-    return Mesh(V, F, c)
-
-
-def riser(r, y0, y1, c, n=96, u0=0.0, u1=1.0):
-    """Vertical cylindrical face at radius r (facing the orchestra)."""
-    us = np.linspace(u0, u1, n + 1)
-    V = [P(r, u, y0) for u in us] + [P(r, u, y1) for u in us]
-    F = []
-    for i in range(n):
-        F += [(i, n + 2 + i, i + 1), (i, n + 1 + i, n + 2 + i)]
-    return Mesh(V, F, c)
-
-
-def block(r0, r1, y0, y1, c, n=96, u0=0.0, u1=1.0):
-    """A closed annular block (walls, parapets)."""
-    ms = [strip(r0, r1, y1, c, n, u0, u1), riser(r0, y0, y1, c, n, u0, u1),
-          riser(r1, y0, y1, c, n, u0, u1)]
-    for u in (u0, u1):
-        p = [P(r0, u, y0), P(r1, u, y0), P(r1, u, y1), P(r0, u, y1)]
-        ms.append(Mesh(p, [(0, 1, 2), (0, 2, 3)], c))
-    return merge(ms)
-
-
-def seg_block(r0, r1, a0, a1, y0, y1, c, n=6):
-    """An annular block between two plain angles (radians), for ruins and vomitoria."""
-    def p(r, a, y):
-        return (r * math.cos(a), y, r * math.sin(a))
-    As = np.linspace(a0, a1, n + 1)
-    V, F = [], []
-    top = [p(r0, a, y1) for a in As] + [p(r1, a, y1) for a in As]
-    o = 0
-    V += top
-    for i in range(n):
-        F += [(i, i + 1, n + 2 + i), (i, n + 2 + i, n + 1 + i)]
-    for r in (r0, r1):
-        o = len(V)
-        V += [p(r, a, y0) for a in As] + [p(r, a, y1) for a in As]
-        for i in range(n):
-            F += [(o + i, o + n + 2 + i, o + i + 1), (o + i, o + n + 1 + i, o + n + 2 + i)]
-    for a in (a0, a1):
-        o = len(V)
-        V += [p(r0, a, y0), p(r1, a, y0), p(r1, a, y1), p(r0, a, y1)]
-        F += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-    return Mesh(V, F, c)
-
-
-# ── Cavea ────────────────────────────────────────────────────────────────────
-IMA_R0, IMA_DR, IMA_DY, IMA_N, IMA_Y0 = 17.4, 0.65, 0.36, 22, 0.75
-IMA_TOP = IMA_Y0 + IMA_N * IMA_DY                     # 8.67
-R_PRAEC = IMA_R0 + IMA_N * IMA_DR                     # 31.7
-R_BALT, Y_BALT = 33.0, 10.0
-MED_R0, MED_DR, MED_DY, MED_N = 33.4, 0.72, 0.42, 5
-MED_TOP = Y_BALT + MED_N * MED_DY                     # 12.1
-R_BALT2, Y_BALT2 = MED_R0 + MED_N * MED_DR, 13.1      # 37.0
-R_SUM0, R_SUM1, R_OUT = 37.4, 40.6, 42.8
-STAIRS_IMA = [0.07, 0.25, 0.42, 0.58, 0.75, 0.93]       # six stairways: five cunei
-VOMIT = [k / 7 for k in range(1, 7)]                   # six vomitoria: the seven «sillas»
-
-
-def cavea():
-    seats, light, stone, conc, dark = [], [], [], [], []
-    # proedria: three wide marble steps, the parapet and the walkway
-    for k in range(3):
-        r0 = R_ORCH + 0.8 * k
-        y = 0.25 * (k + 1)
-        light.append(riser(r0, y - 0.25, y, MARBLE))
-        light.append(strip(r0, r0 + 0.8, y, MARBLE))
-    light.append(block(15.9, 16.2, 0.0, 1.75, MARBLE))
-    seats.append(strip(16.2, IMA_R0, IMA_Y0, SEAT_D))
-    seats.append(riser(16.2, FOUND, IMA_Y0, SEAT_D))
-    # ima cavea: 22 rows
-    y = IMA_Y0
-    for k in range(IMA_N):
-        r0 = IMA_R0 + k * IMA_DR
-        c = SEAT if k % 2 == 0 else tuple(np.array(SEAT) * 0.97)
-        seats.append(riser(r0, y, y + IMA_DY, SEAT_D))
-        y += IMA_DY
-        seats.append(strip(r0, r0 + IMA_DR, y, c))
-        for u in STAIRS_IMA:                      # half steps of the stairways
-            a = ang(r0, u); w = 0.55 / r0
-            seg = seg_block(r0, r0 + IMA_DR / 2, a - w, a + w, y - IMA_DY, y - IMA_DY / 2 + 0.02, STAIR, n=1)
-            light.append(seg)
-    # praecinctio, balteus with the vomitoria of the ima cavea
-    seats.append(strip(R_PRAEC, R_BALT, IMA_TOP, SEAT_D))
-    stone.append(riser(R_BALT, IMA_TOP, Y_BALT, STONE))
-    for u in (0.1, 0.3, 0.5, 0.7, 0.9):
-        a = ang(R_BALT, u); w = 1.1 / R_BALT
-        dark.append(seg_block(R_BALT - 0.05, R_BALT + 0.3, a - w, a + w, IMA_TOP, Y_BALT - 0.05, DARK, n=2))
-    # media cavea: 5 rows
-    y = Y_BALT
-    seats.append(strip(R_BALT, MED_R0, Y_BALT, SEAT_D))
-    for k in range(MED_N):
-        r0 = MED_R0 + k * MED_DR
-        seats.append(riser(r0, y, y + MED_DY, SEAT_D))
-        y += MED_DY
-        seats.append(strip(r0, r0 + MED_DR, y, SEAT))
-    stone.append(riser(R_BALT2, MED_TOP, Y_BALT2, STONE))
-    seats.append(strip(R_BALT2, R_SUM0, Y_BALT2, SEAT_D))
-    # summa cavea: seven ruined masses of concrete between the vomitoria (the «Siete Sillas»)
-    edges = [0.0] + VOMIT + [1.0]
-    for i in range(7):
-        u0 = edges[i] + (0.012 if i else 0.0)
-        u1 = edges[i + 1] - (0.012 if i < 6 else 0.0)
-        nn = 10
-        us = np.linspace(u0, u1, nn + 1)
-        for j in range(nn):
-            a0, a1 = ang(R_SUM0, us[j]), ang(R_SUM0, us[j + 1])
-            top = 13.6 + 1.4 * fbm(np.array([[us[j] * 40, 0.0, i * 3.0]]), 0.5, 7, 2)[0] + rng.uniform(-0.3, 0.3)
-            mid = Y_BALT2 + 0.4 + (top - Y_BALT2) * 0.55
-            conc.append(seg_block(R_SUM0, R_SUM0 + 1.4, a0, a1, FOUND, mid, CONC, n=1))
-            conc.append(seg_block(R_SUM0 + 1.4, R_SUM1, a0, a1, FOUND, top, CONC, n=1))
-    for u in VOMIT:                                   # the passages of the vomitoria: floor and dark mouths
-        a = ang(R_SUM0, u); w = 1.0 / R_SUM0
-        seats.append(seg_block(R_SUM0, R_SUM1 + 0.3, a - w, a + w, FOUND, Y_BALT2, SEAT_D, n=1))
-        dark.append(seg_block(R_BALT2 - 0.05, R_BALT2 + 0.05, a - w, a + w, MED_TOP, Y_BALT2 - 0.05, DARK, n=1))
-    # outer wall, standing a few metres above the street, broken top
-    nn = 60
-    us = np.linspace(0, 1, nn + 1)
-    for j in range(nn):
-        um = (us[j] + us[j + 1]) / 2
-        if any(abs(um - v) < 0.012 for v in VOMIT):
-            top = Y_BALT2 + 3.2                        # the lintel over the outer door of a vomitorium
-            dark.append(seg_block(R_OUT - 0.02, R_OUT + 0.02, ang(R_OUT, us[j]), ang(R_OUT, us[j + 1]),
-                                  Y_BALT2, Y_BALT2 + 2.4, DARK, n=1))
-        else:
-            top = 14.2 + 1.2 * math.sin(um * 23.0) * 0.5 + rng.uniform(-0.6, 0.6)
-        stone.append(seg_block(R_SUM1, R_OUT, ang(R_OUT, us[j]), ang(R_OUT, us[j + 1]), FOUND, top, STONE, n=1))
-    # the ends of the cavea (analemmata) on the line z = Z_PAR, from the orchestra to the outer wall
-    prof = [(math.sqrt(R_ORCH ** 2 - Z_PAR ** 2), 0.0)]
-    steps = [(R_ORCH + 0.8 * k, 0.25 * (k + 1)) for k in range(3)] + [(16.2, IMA_Y0)]
-    steps += [(IMA_R0 + k * IMA_DR, IMA_Y0 + (k + 1) * IMA_DY) for k in range(IMA_N)]
-    steps += [(R_BALT, Y_BALT)] + [(MED_R0 + k * MED_DR, Y_BALT + (k + 1) * MED_DY) for k in range(MED_N)]
-    steps += [(R_BALT2, Y_BALT2), (R_SUM0, Y_BALT2 + 1.0), (R_SUM1, 14.0)]
-    yprev = 0.0
-    for r, yv in steps:
-        x = math.sqrt(r * r - Z_PAR ** 2)
-        prof += [(x, yprev), (x, yv)]
-        yprev = yv
-    xo = math.sqrt(R_OUT ** 2 - Z_PAR ** 2)
-    prof += [(xo, yprev), (xo, FOUND), (prof[0][0], FOUND)]
-    end = prism_xy(prof, Z_PAR - 1.2, Z_PAR, STONE)
-    stone += both_x([end])
-    # parodoi: the floors between the pulpitum and the cavea ends, their outer gates and the inscribed lintel doors
-    for sx in (1, -1):
-        x0, x1 = sorted((sx * 13.0, sx * (xo + 1.0)))
-        seats.append(B(x0, x1, FOUND, 0.0, Z_PULP, Z_PAR - 1.2, SEAT_D))
-        for k in range(6):                     # steps up from the gate to the street, raised in late Roman times
-            xa = sx * (xo + 0.2 + 0.6 * k)
-            x0, x1 = sorted((xa, xa + sx * 0.6))
-            seats.append(B(x0, x1, FOUND, 0.4 * (k + 1), Z_PULP - 0.3, Z_PAR - 0.9, SEAT_D))
-        xg = sx * (xo - 0.4)
-        arch = [(-2.9, 0.0), (-1.6, 0.0), (-1.6, 3.4)] + \
-            [(1.6 * math.cos(t), 3.4 + 1.6 * math.sin(t)) for t in np.linspace(math.pi, 0, 9)[1:-1]] + \
-            [(1.6, 3.4), (1.6, 0.0), (2.9, 0.0), (2.9, 6.6), (-2.9, 6.6)]
-        g = prism_xy(arch, -0.6, 0.6, STONE).R(0, math.pi / 2, 0).T(xg, 0, (Z_PULP + Z_PAR) / 2 - 0.3)
-        stone.append(g)
-        stone.append(B(min(xg, xg + sx * 0.1), max(xg, xg + sx * 0.1), 6.6, 7.4, Z_PULP - 0.5, Z_PAR, STONE_D))
-    ms = [tint(merge(seats), 0.06, 0.4, 1), tint(merge(light), 0.04, 0.4, 2), tint(merge(stone), 0.1, 0.3, 3),
-          tint(merge(conc), 0.12, 0.25, 4), merge(dark)]
-    return merge(ms)
-
-
-# ── Orchestra ────────────────────────────────────────────────────────────────
-def orchestra():
-    ms = []
-    # the solid floor below the paving
-    a0 = math.asin(Z_PULP / R_ORCH)
-    ring = [(R_ORCH * math.cos(a), R_ORCH * math.sin(a)) for a in np.linspace(a0, math.pi - a0, 40)]
-    ms.append(extrude(ring, FOUND, -0.02, SAND))
-    # marble slabs, white and bluish, laid in rows parallel to the stage
-    tw, td = 1.5, 1.0
-    for iz in range(int(R_ORCH / td) + 1):
-        z0 = Z_PULP + iz * td
-        off = (iz % 2) * tw / 2
-        for ix in range(-12, 12):
-            x0 = ix * tw + off
-            cx, cz = x0 + tw / 2, z0 + td / 2
-            if math.hypot(cx, cz) > R_ORCH - 0.4 or cz < Z_PULP:
-                continue
-            c = ORCH_A if rng.random() < 0.62 else ORCH_B
-            c = tuple(np.clip(np.array(c) * (0.95 + 0.08 * rng.random()), 0, 1))
-            ms.append(B(x0 + 0.03, x0 + tw - 0.03, -0.02, 0.0, z0 + 0.03, z0 + td - 0.03, c))
-    return merge(ms)
-
-
-# ── Pulpitum and scaenae frons ───────────────────────────────────────────────
-def pulpitum():
-    ms = []
-    # plan of the front with its niches (centre part), as an outline in (x, z)
-    front = [(-30.0, Z_PULP)]
-    xs = [-13.0, -9.6, -6.4, -3.2, 3.2, 6.4, 9.6, 13.0]
-    kinds = ["rect", "semi", "rect", "semi", "rect", "semi", "rect"]
-    for (xa, xb), kd in zip(zip(xs[:-1], xs[1:]), kinds):
-        w = xb - xa
-        m = (xa + xb) / 2
-        if kd == "rect":
-            hw = min(1.2, w / 2 - 0.4)
-            front += [(m - hw, Z_PULP), (m - hw, Z_PULP - 0.8), (m + hw, Z_PULP - 0.8), (m + hw, Z_PULP)]
-        else:
-            r = min(1.1, w / 2 - 0.35)
-            front += [(m - r * math.cos(t), Z_PULP - r * math.sin(t)) for t in np.linspace(0, math.pi, 9)]
-    front += [(30.0, Z_PULP), (30.0, Z_FRONS), (-30.0, Z_FRONS)]
-    outline = front
-    ms.append(tint(extrude(outline, FOUND, Y_STAGE, STONE, top_c=STAGE), 0.08, 0.3, 5))
-    ms.append(B(-30.0, 30.0, Y_STAGE - 0.25, Y_STAGE, Z_PULP - 0.02, Z_PULP + 0.15, MARBLE))     # marble cornice
-    # small stairs at both ends from the orchestra to the stage
-    for sx in (1, -1):
-        for k in range(4):
-            x0 = sx * 13.4
-            ms.append(B(min(x0, x0 + sx * 1.2), max(x0, x0 + sx * 1.2), 0.0, Y_STAGE * (k + 1) / 4,
-                        Z_PULP + 0.9 - k * 0.3, Z_PULP + 1.2 - k * 0.3, SEAT))
-    return merge(ms)
-
-
-def column(x, z, y0, h, r, cap=0.7, base=0.4):
-    """Corinthian column: white base, blue-veined shaft, white capital with its abacus."""
-    out = [cyl(r * 1.35, r * 1.25, base, MARBLE, seg=10).T(x, y0, z)]
-    out.append(cyl(r, r * 0.86, h - base - cap, VEIN, seg=10).T(x, y0 + base, z))
-    out.append(cyl(r * 0.88, r * 1.35, cap - 0.14, MARBLE, seg=10).T(x, y0 + h - cap, z))
-    out.append(B(x - r * 1.45, x + r * 1.45, y0 + h - 0.14, y0 + h, z - r * 1.45, z + r * 1.45, MARBLE))
+    q = {a0, math.pi - a0}
+    for a, w, k0, k1 in HOLES:
+        t, h = math.radians(a), w / (R_I0 + DR * (k0 + k1 + 1) / 2)
+        q |= {t - h, t + h}
+    for a in STAIR:
+        t = math.radians(a)
+        q |= {t - 0.026, t + 0.026}
+    q = sorted(v for v in q if a0 - 1e-9 <= v <= math.pi - a0 + 1e-9)
+    out = [q[0]]
+    for v in q[1:]:
+        if v - out[-1] < 0.004 and v < math.pi - a0 - 1e-6:
+            continue
+        n = max(1, round((v - out[-1]) * 24 / 2.3))
+        b = out[-1]
+        out += [b + (v - b) * (i + 1) / n for i in range(n)]
     return out
 
 
-def statue(x, z, y, s=1.0, seed=0):
-    rr = np.random.default_rng(seed)
-    prof = [(0.0, 0.0), (0.30, 0.0), (0.33, 0.25), (0.27, 0.9), (0.30, 1.30), (0.24, 1.50), (0.10, 1.56),
-            (0.0, 1.57)]
-    m = [B(x - 0.4, x + 0.4, y, y + 0.55, z - 0.35, z + 0.35, MARBLE)]
-    body = lathe(prof, STATUE, 10).S(s, s, s * 0.75).T(x, y + 0.55, z)
-    m.append(body)
-    if rr.random() < 0.7:                                   # some are headless
-        m.append(sphere(0.13 * s, STATUE).T(x, y + 0.55 + 1.70 * s, z))
-    return m
+def p(r, a, y):
+    a = min(max(a, a_end(r)), math.pi - a_end(r))
+    return r * math.cos(a), y, r * math.sin(a)
 
 
-LOW_X = [2.4, 4.6, 7.0, 9.4, 11.8, 14.2, 16.0, 19.0, 21.4, 23.8, 26.2, 28.6]
-Y_POD = Y_STAGE + 2.0
-Y_LOWTOP = Y_POD + 6.4
-Y_ENT1 = Y_LOWTOP + 1.4
-Y_PED = Y_ENT1 + 1.0
-Y_UPTOP = Y_PED + 4.9
-Y_ENT2 = Y_UPTOP + 1.3
+def riser(mat, r, a, b, y0, y1, c, inward=True):
+    m = (a + b) / 2
+    k = -1 if inward else 1
+    quad(mat, [p(r, a, y0), p(r, b, y0), p(r, b, y1), p(r, a, y1)], c, (k * math.cos(m), 0, k * math.sin(m)))
+
+
+def tread(mat, r0, r1, a, b, y, c, y1=None):
+    y1 = y if y1 is None else y1
+    quad(mat, [p(r0, a, y), p(r0, b, y), p(r1, b, y1), p(r1, a, y1)], c, (0, 1, 0))
+
+
+def in_hole(t, k):
+    for a, w, k0, k1 in HOLES:
+        if k0 <= k <= k1 and abs(t - math.radians(a)) < w / (R_I0 + DR * (k0 + k1 + 1) / 2):
+            return a, w, k0, k1
+    return None
+
+
+def cavea():
+    B = breaks(R_I1)
+    y = 0.0
+    for r, yk in PRO:                                                                  # the seats of honour
+        for a, b in zip(B, B[1:]):
+            riser(W_, r, a, b, y, yk, WHITE * 0.97)
+            tread(W_, r, r + 1.0, a, b, yk, WHITE * rng.uniform(0.94, 1.0))
+        y = yk
+    for a, b in zip(B, B[1:]):                                                         # what is left of their parapet, the walk
+        if rng.random() < 0.3:
+            riser(W_, 11.6, a, b, 0.85, 1.65, WHITE); riser(W_, 11.8, a, b, 0.85, 1.65, WHITE, False)
+            tread(W_, 11.6, 11.8, a, b, 1.65, WHITE)
+        tread("losas", 11.6, R_I0, a, b, 0.85, GRAN)
+    for k in range(N_I):
+        r, y = R_I0 + k * DR, Y_I0 + k * DY
+        for a, b in zip(B, B[1:]):
+            t = (a + b) / 2
+            if b <= a_end(r) + 1e-6 or a >= math.pi - a_end(r) - 1e-6:
+                continue
+            h = in_hole(t, k)
+            c = SEAT * rng.uniform(0.95, 1.05)
+            if h:
+                y0 = Y_I0 + h[2] * DY - 0.1
+                tread("losas", r, r + DR, a, b, y0, GRAN * 0.95)
+                if k == h[3]:                                                          # the mouth of the passage under the seats
+                    riser(D_, r + DR, a, b, y0, y + DY, GRAN)
+                    if h[1] < 1:
+                        riser("vidrio", r + DR - 0.03, a + 0.006, b - 0.006, y0, min(y + DY - 0.1, y0 + 1.9), DARK)
+                for e, s in ((math.radians(h[0]) - h[1] / (R_I0 + DR * (h[2] + h[3] + 1) / 2), 1), (math.radians(h[0]) + h[1] / (R_I0 + DR * (h[2] + h[3] + 1) / 2), -1)):
+                    if abs((a if s > 0 else b) - e) < 1e-6:
+                        quad(D_, [p(r, e, y0), p(r + DR, e, y0), p(r + DR, e, y + DY + 0.12), p(r, e, y + DY + 0.12)], GRAN, (-s * math.sin(e), 0, s * math.cos(e)))
+                continue
+            if any(abs(t - math.radians(q)) < 0.02 for q in STAIR):                    # the stairs: two steps for each row
+                c = GRAN * 1.04
+                riser(D_, r, a, b, y - 0.02, y + DY / 2, c); tread(D_, r, r + DR / 2, a, b, y + DY / 2, c)
+                riser(D_, r + DR / 2, a, b, y + DY / 2, y + DY, c); tread(D_, r + DR / 2, r + DR, a, b, y + DY, c)
+                continue
+            d = rng.uniform(-0.02, 0.02)
+            riser(D_, r, a, b, y - 0.03, y + DY + d, c * 0.97)
+            tread(D_, r, r + DR, a, b, y + DY + d, c)
+    # the walk, the wall behind it with its small arches, the five rows of the middle seats
+    for a, b in zip(B, B[1:]):
+        tread("losas", R_I1, R_M0, a, b, Y_I1, GRAN)
+    n = 24
+    a0 = a_end(R_M0)
+    E = [a0 + (math.pi - 2 * a0) * i / n for i in range(n + 1)]
+    for i, (a, b) in enumerate(zip(E, E[1:])):
+        P, Q = p(R_M0, a, 0), p(R_M0, b, 0)
+        L = math.dist((P[0], P[2]), (Q[0], Q[2]))
+        with A.side((Q[0], Q[2]), (P[0], P[2])):
+            o = T.op("round", 0, 1.0, Y_I1 + 0.02, Y_I1 + 1.3, 5)
+            ops = [o] if i % 4 == 2 else []
+            T.wall(-L / 2, L / 2, Y_I1 - 0.1, Y_M0, GRAN * rng.uniform(0.96, 1.04), None, ops, course=0, mat=S_)
+            for q in ops:
+                T.reveal(D_, q, 0.6, GRAN * 0.9, DARK, pmat="vidrio")
+                T.arch(D_, q, 0.2, GRAN * 1.05, 0.03, edge=0.03)
+    for k in range(N_M):
+        r, y = R_M0 + k * DRM, Y_M0 + k * DYM
+        for a, b in zip(B, B[1:]):
+            bad = rng.random() < 0.14
+            c, mat = (SEAT * rng.uniform(0.93, 1.03), D_) if not bad else (CONC, M_)
+            d = 0 if not bad else -rng.uniform(0.05, 0.3)
+            if k:
+                riser(mat, r, a, b, y - 0.35, y + DYM + d, c * 0.97)
+            tread(mat, r, r + DRM, a, b, y + (DYM if k else 0) + d, c)
+    # the ends of the seats over the side entrances, with their stepped coping
+    prof = [(r, r + 1.0, y) for r, y in PRO] + [(11.6, R_I0, 0.85)] + [(R_I0 + k * DR, R_I0 + (k + 1) * DR, Y_I0 + (k + 1) * DY) for k in range(N_I)]
+    prof += [(R_I1, R_M0, Y_I1)] + [(R_M0 + k * DRM, R_M0 + (k + 1) * DRM, Y_M0 + (DYM * (k + 1) if k else 0)) for k in range(N_M)]
+    for s in (1, -1):
+        for r0, r1, y in prof:
+            x0, x1 = (s * math.sqrt(max(r * r - ZE * ZE, 0)) for r in (r0, r1))
+            h = y + (0.12 if y > 1 else 0.0)
+            quad(S_, [(x0, -1.5, ZE), (x1, -1.5, ZE), (x1, h, ZE), (x0, h, ZE)], GRAN * rng.uniform(0.95, 1.04), (0, 0, -1))
+
+
+def summa():
+    """The top of the cavea: seven masses of old concrete between their passages, and the outer wall."""
+    cuts = [math.radians(q) for q in (28, 48, 69, 90, 111, 132, 152)]
+    a0 = a_end(R_S)
+    S = [R_M1, 38.7, 40.0, 41.4, R_S]
+    n = 66
+    E = [a0 + (math.pi - 2 * a0) * i / n for i in range(n + 1)]
+    top = np.zeros((5, n + 1))
+    base = [Y_M1 + 0.5, Y_M1 + 1.0, Y_M1 + 1.6, Y_M1 + 1.7, Y_M1 + 0.8]
+    for i, a in enumerate(E):
+        d = min(abs(a - q) for q in cuts)
+        side = math.degrees(a)
+        for k in range(5):
+            y = base[k] + 0.7 * math.sin(5.3 * a + 1.1 * k) + 0.45 * math.sin(23 * a + 2 * k) + rng.uniform(-0.25, 0.25)
+            if side > 128:
+                y -= 0.9
+            if d < 0.026:                                                              # the passages
+                y = Y_M1 - 0.1
+            top[k, i] = max(y, Y_M1 - 0.1)
+    for i in range(n):
+        a, b = E[i], E[i + 1]
+        quad(M_, [p(R_M1, a, Y_M1 - 1), p(R_M1, b, Y_M1 - 1), p(R_M1, b, top[0, i + 1]), p(R_M1, a, top[0, i])], CONC * rng.uniform(0.95, 1.05),
+             (-math.cos((a + b) / 2), 0, -math.sin((a + b) / 2)))
+        for k in range(4):
+            c = CONC * rng.uniform(0.94, 1.06)
+            P, Q, R, U = p(S[k], a, top[k, i]), p(S[k], b, top[k, i + 1]), p(S[k + 1], b, top[k + 1, i + 1]), p(S[k + 1], a, top[k + 1, i])
+            A.up(M_, [P, Q, R], c); A.up(M_, [P, R, U], c * 0.98)
+        P, Q = p(R_S, a, 0), p(R_S, b, 0)
+        lo = min(gy(P[0], P[2]), gy(Q[0], Q[2]), gy(P[0] * 1.06, P[2] * 1.06)) - 2.2
+        L = math.dist((P[0], P[2]), (Q[0], Q[2]))
+        deg = math.degrees((a + b) / 2)
+        g = max(gy(P[0] * 1.03, P[2] * 1.03), gy(Q[0] * 1.03, Q[2] * 1.03))
+        with A.side((P[0], P[2]), (Q[0], Q[2])):                                       # outside: ashlar below, broken rubble on top
+            y1 = min(top[4, i], top[4, i + 1])
+            ys = min(y1 - 0.4, g + 5.4)
+            A.rect(S_, -L / 2, L / 2, lo, ys, GRAN * rng.uniform(0.94, 1.04))
+            A.add(M_, [(-L / 2, ys, 0), (L / 2, ys, 0), (L / 2, top[4, i + 1], 0), (-L / 2, top[4, i], 0)], CONC * 1.03, (0, 0, 1))
+            if i % 9 == 4 and y1 - g > 3.6:                                             # its doors
+                o = T.op("round", 0, 1.35, g - 0.3, g + 2.5, 7)
+                T.arch(D_, o, 0.32, GRAN * 1.05, 0.10, edge=0.1)
+                A.flat("vidrio", T.outline(o), DARK, 0.04)
+        if rng.random() < 0.8:
+            r, t = rng.uniform(38.4, 42.0), a + rng.uniform(0, 1) * (b - a)
+            if min(abs(t - q) for q in cuts) > 0.035:
+                P = p(r, t, 0)
+                k = 1 if r < 39.3 else 2 if r < 41 else 3
+                A.boulder(M_, P[0], top[k, i], P[2], rng.uniform(0.5, 1.25), CONC * rng.uniform(0.95, 1.1), int(rng.integers(9999)), 7, (1, rng.uniform(0.6, 1.0), 1))
+    for s in (1, -1):                                                                  # its ends
+        E_ = [(s * math.sqrt(r * r - ZE * ZE), top[k, 0 if s > 0 else n]) for k, r in enumerate(S)]
+        for (x0, y0), (x1, y1) in zip(E_, E_[1:]):
+            quad(M_, [(x0, -1.5, ZE), (x1, -1.5, ZE), (x1, y1, ZE), (x0, y0, ZE)], RUB, (0, 0, -1))
+
+
+def parodoi():
+    """The two side entrances: paved passages, still vaulted under the top of the seats."""
+    for s in (1, -1):
+        x0, x1, xo = 8.6, 24.5, 41.5
+        g = gy(s * 44, 1.6)
+        n = 10
+        for i in range(n):
+            a, b = x0 + (xo + 1.5 - x0) * i / n, x0 + (xo + 1.5 - x0) * (i + 1) / n
+            f = lambda x: 0.02 + max(0, x - 22) / (xo - 22) * max(0.3, min(g, 5.0))    # noqa: E731
+            quad("losas", [(s * a, f(a), Z_P), (s * b, f(b), Z_P), (s * b, f(b), ZE), (s * a, f(a), ZE)], GRAN * rng.uniform(0.95, 1.03), (0, 1, 0))
+        # the vaulted stretch
+        w = (ZE - Z_P) / 2
+        zc = (ZE + Z_P) / 2
+        for xa, xb, h in ((x1, 31.0, 5.6), (36.0, xo, 7.4)):
+            yf = f(xa)
+            o = T.op("round", 0, 2 * w - 0.7, yf - 0.4, yf + 3.9, 9)
+            for x, d in ((xa, -90), (xb, 90)):
+                with A.at(d * s, s * x, zc):
+                    T.wall(-w, w, yf - 0.4, max(h, yf + 4.5), RUB, None, [o], course=0, mat=M_)
+                    T.arch(D_, o, 0.42, GRAN * 1.05, 0.06, foot=2.0, edge=0.06)
+                    T.reveal(M_, o, (xb - xa) / 2 + 0.05, RUB * 0.75)
+            A.up(M_, [(s * xa, max(h, yf + 4.5), Z_P), (s * xb, max(h, yf + 4.5), Z_P), (s * xb, max(h, yf + 4.5), ZE), (s * xa, max(h, yf + 4.5), ZE)], CONC)
+            quad(M_, [(s * xa, 0, Z_P), (s * xb, 0, Z_P), (s * xb, max(h, yf + 4.5), Z_P), (s * xa, max(h, yf + 4.5), Z_P)], RUB, (0, 0, -1))
+            for q in range(3):
+                A.boulder(M_, s * rng.uniform(xa + 0.8, xb - 0.8), max(h, yf + 4.5), rng.uniform(Z_P + 0.6, ZE - 0.5), rng.uniform(0.5, 0.9), CONC, 60 + q)
+        for a, b in ((x1, 31.0), (31.0, 36.0), (36.0, xo)):                             # the wall on the side of the stage building
+            A.bx(M_, *sorted((s * a, s * b)), -1.5, f(b) + 1.0 if a == 31.0 else f(b) + 1.6, Z_P - 0.9, Z_P, RUB, "xXzZY")
+
+
+# ── Orchestra and stage ──────────────────────────────────────────────────────────
+Z_P, YS = 0.0, 1.2                     # front of the stage (pulpitum) and its floor
+
+
+def orchestra():
+    n = 40
+    ring = [(12.0, ZE), (12.0, Z_P), (-12.0, Z_P), (-12.0, ZE)]
+    a0 = a_end(R_O)
+    ring = [(R_O * math.cos(a), R_O * math.sin(a)) for a in np.linspace(a0, math.pi - a0, n)] + [(-8.6, Z_P - 1.2), (8.6, Z_P - 1.2)]
+    A.deck("losas", ccw(ring), -0.03, SAND)
+    tw, td = 1.25, 0.85
+    for i in range(12):                                                                # white and bluish marble slabs
+        z = Z_P + 0.05 + i * td
+        for k in range(-9, 9):
+            x = k * tw + (tw / 2 if i % 2 else 0)
+            if max(math.hypot(x, z + td), math.hypot(x + tw, z + td)) > R_O and z + td > ZE - 1 or abs(x) > 8.4 or x + tw > 8.4:
+                continue
+            c = WHITE * 0.97 if rng.random() < 0.6 else arr((0.76, 0.77, 0.785))
+            A.add(W_, [(x + 0.02, 0.005, z + 0.02), (x + tw - 0.02, 0.005, z + 0.02), (x + tw - 0.02, 0.005, z + td - 0.02), (x + 0.02, 0.005, z + td - 0.02)],
+                  c * rng.uniform(0.95, 1.03), (0, 1, 0))
+    front = [(-30.4, Z_P)]                                                              # the front of the stage with its niches
+    for x, k in ((-14.4, 1), (-11.0, 0), (-7.4, 1), (-3.7, 0), (0, 1), (3.7, 0), (7.4, 1), (11.0, 0), (14.4, 1)):
+        if k:
+            front += [(x - 1.15 * math.cos(t), Z_P - 1.15 * math.sin(t)) for t in np.linspace(0, math.pi, 9)]
+        else:
+            front += [(x - 1.1, Z_P), (x - 1.1, Z_P - 0.85), (x + 1.1, Z_P - 0.85), (x + 1.1, Z_P)]
+    front += [(30.4, Z_P), (30.4, -7.6), (9.0, -7.6), (4.0, -11.6), (-4.0, -11.6), (-9.0, -7.6), (-30.4, -7.6)]
+    ring = ccw(front)
+    A.deck("suelo", ring, YS, STAGE)
+    for a, b, L in A.sides(ring):
+        if a[1] < -3 or b[1] < -3:
+            continue
+        with A.side(a, b):
+            A.rect(D_, -L / 2, L / 2, -0.8, YS, GRAN * rng.uniform(0.95, 1.04))
+            A.bx(D_, -L / 2, L / 2, YS - 0.16, YS + 0.05, -0.35, 0.06, GRAN * 1.06, "xXZYy")
+    for s in (1, -1):
+        for k in range(4):
+            A.bx(D_, *sorted((s * 5.05, s * 6.0)), 0.0, YS * (k + 1) / 5, Z_P + 0.05, Z_P + 1.3 - 0.32 * k, SEAT, "xXZY")
+
+
+# ── The scaenae frons ────────────────────────────────────────────────────────────
+ZC, ZW = -4.5, -7.1                    # axis of the front columns; face of the wall
+Y0 = YS + 2.0                          # top of the podium
+Y1 = Y0 + 6.5                          # capitals of the lower order
+Y2 = Y1 + 1.4                          # its entablature
+Y3 = Y2 + 1.3                          # the pedestal of the upper order
+Y4 = Y3 + 5.4
+Y5 = Y4 + 1.4
+EC = (3.6, ZC)                         # the quarter ellipse of the wings towards the royal door
+
+
+def el(ax, az, deg):
+    t = math.radians(deg)
+    return EC[0] + ax * math.cos(t), EC[1] - az * math.sin(t)
+
+
+WING = [el(4.65, 4.1, d) for d in range(78, -1, -13)] + [(16.7, ZC), (16.7, ZW - 0.3), (9.9, ZW - 0.3)] + [el(6.85, 6.5, d) for d in (25, 40, 55, 70, 80)]
+WCOL = [el(4.65, 4.1, 69), el(4.65, 4.1, 44), (8.25, ZC), (11.15, ZC), (13.95, ZC), (16.7, ZC), (16.7, -6.45)]
+DOOR = [(18.9, ZC + 0.1), (22.1, ZC + 0.1)]
+END = [(24.5, ZC), (29.4, ZC), (29.4, ZW - 0.3), (24.5, ZW - 0.3)]
+ECOL = [(24.5, ZC), (26.95, ZC), (29.4, ZC), (24.5, -6.45)]
+WALL = [(31.6, ZW), (9.9, ZW)] + [el(6.85, 6.5, d) for d in (25, 40, 55, 70, 88)] + [(1.75, -11.0)]
+
+
+def mir(r, s):
+    return [(s * x, z) for x, z in r]
+
+
+def ringed(mat, r, prof, c, soffit=True, top=None):
+    """A band with a profile round a plan ring, with its soffit."""
+    r = ccw(r)
+    A.mould(mat, r, prof, c, top)
+    if soffit:
+        A.mesh(mat, A.cap(ccw(A.grow(r, prof[0][0])), prof[0][1], c * 0.75, up=False))
+
+
+def dentils(r, y, h, out, c):
+    for a, b, L in A.sides(ccw(A.grow(ccw(r), out - 0.18))):
+        if L < 1.0 and abs(a[1] - ZW) < 1 or min(a[1], b[1]) < -10.4 and L > 3:
+            continue
+        with A.side(a, b):
+            n = max(1, int(L / 0.42))
+            for i in range(n):
+                u = -L / 2 + L * (i + 0.5) / n
+                A.bx(W_, u - 0.09, u + 0.09, y, y + h, -0.1, 0.16, c, "xXZy")
+
+
+def entablature(r, y, h, c=None, fine=True):
+    c = WHITE if c is None else c
+    e = 0.36
+    ringed(W_, r, [(e, y), (e, y + 0.2 * h), (e + 0.04, y + 0.2 * h), (e + 0.04, y + 0.4 * h), (e + 0.09, y + 0.4 * h), (e + 0.09, y + 0.45 * h)], c)
+    ringed(D_, r, [(e, y + 0.45 * h), (e, y + 0.72 * h)], GRAN * 1.05, False)
+    ringed(W_, r, [(e + 0.1, y + 0.72 * h), (e + 0.1, y + 0.84 * h), (e + 0.46, y + 0.84 * h), (e + 0.5, y + 0.92 * h), (e + 0.56, y + h)], c * 0.99, False, c * 0.97)
+    if fine:
+        dentils(r, y + 0.72 * h, 0.12 * h, e + 0.42, c * 0.95)
+
+
+def podium(r):
+    e = 0.62
+    ringed(W_, r, [(e + 0.2, YS), (e + 0.2, YS + 0.22), (e + 0.1, YS + 0.34)], WHITE * 0.95, False, WHITE * 0.95)
+    ringed(D_, r, [(e, YS + 0.3), (e, Y0 - 0.24)], GRAN, False)
+    ringed(W_, r, [(e + 0.02, Y0 - 0.26), (e + 0.2, Y0 - 0.14), (e + 0.2, Y0)], GRAN * 1.05, False, GRAN * 1.02)
+
+
+def col(x, z, y0, y1, r, cap=True):
+    b = BLUE * rng.uniform(0.95, 1.05) if rng.random() < 0.75 else WHITE * 0.97
+    if cap:
+        A.column(W_, x, z, y0, y1, r, b, "corinthian", 12, None, WHITE)
+    else:                                                                              # a bare shaft on its base
+        A.bx(W_, x - 1.4 * r, x + 1.4 * r, y0, y0 + 0.3 * r, z - 1.4 * r, z + 1.4 * r, WHITE, "xXzZY")
+        A.lat(W_, [(1.38 * r, y0 + 0.3 * r), (1.38 * r, y0 + 0.55 * r), (1.1 * r, y0 + 0.75 * r), (r, y0 + 0.76 * r), (0.88 * r, y1), (0.0, y1 + 0.02)], b, 12, x, z)
 
 
 def frons():
-    wall, white, cols, dark, stat = [], [], [], [], []
-    # the frons wall, in pieces between the doors; the central exedra and the two rectangular recesses
-    for sx in (1, -1):
-        def X(a, b):
-            return sorted((sx * a, sx * b))
-        # ruined top of the masonry: high on the north-east half (+x), low on the south-west end
-        hi = Y_ENT2 + 0.6 if sx > 0 else Y_ENT1 + 1.2
-        for xa, xb, top in ((4.4, 16.2, Y_ENT2 + 0.9 if sx > 0 else Y_ENT1 + 2.5),
-                            (18.8, 31.6, hi)):
-            n = max(2, int((xb - xa) / 2.0))
-            for k in range(n):
-                a, b = xa + (xb - xa) * k / n, xa + (xb - xa) * (k + 1) / n
-                t = top + rng.uniform(-0.8, 0.5)
-                x0, x1 = X(a, b)
-                wall.append(B(x0, x1, FOUND, t, Z_FRONS - 2.2, Z_FRONS, STONE))
-        # recess of the valva hospitalis: deeper wall, the door, the lintel
-        x0, x1 = X(16.2, 18.8)
-        wall.append(B(x0, x1, FOUND, Y_ENT1, Z_FRONS - 3.2, Z_FRONS - 2.2, STONE))
-        dark.append(B(x0 + 0.6, x1 - 0.6, Y_STAGE, Y_STAGE + 4.2, Z_FRONS - 2.25, Z_FRONS - 2.15, DARK))
-        wall.append(B(x0, x1, Y_STAGE + 4.2, hi - 1.0, Z_FRONS - 2.2, Z_FRONS - 1.4, STONE))
-        # the exedra: curved wall from x = ±4.4 back to the valva regia
-    for k in range(12):
-        a0, a1 = math.pi * k / 12, math.pi * (k + 1) / 12
-        if 5 <= k <= 6:
-            continue                                         # the valva regia
-        top = Y_ENT2 + rng.uniform(-0.5, 0.6) if k < 6 else Y_ENT1 + 3.5 + rng.uniform(-0.6, 0.4)
-        seg = seg_block(4.4, 6.6, a0 + math.pi, a1 + math.pi, FOUND, top, STONE, n=1)
-        seg.v[:, 2] = seg.v[:, 2] * 0.75 + Z_FRONS
-        wall.append(seg)
-    dark.append(B(-1.5, 1.5, Y_STAGE, Y_STAGE + 5.4, Z_FRONS - 3.4, Z_FRONS - 3.3, DARK))
-    wall.append(B(-1.9, 1.9, Y_STAGE + 5.4, Y_ENT1 + 1.5, Z_FRONS - 5.0, Z_FRONS - 3.3, STONE))
-    # podium of the columns (with marble base and cornice), cut at the three doors
-    for sx in (1, -1):
-        for xa, xb in ((2.0, 15.6), (19.4, 30.0)):
-            x0, x1 = sorted((sx * xa, sx * xb))
-            wall.append(B(x0, x1, Y_STAGE, Y_POD - 0.25, Z_FRONS, Z_POD, STONE_D))
-            white.append(B(x0, x1, Y_STAGE, Y_STAGE + 0.3, Z_FRONS, Z_POD + 0.1, MARBLE))
-            white.append(B(x0, x1, Y_POD - 0.25, Y_POD, Z_FRONS, Z_POD + 0.12, MARBLE))
-        # steps up to the hospitalia doors
-        for k in range(3):
-            x0, x1 = sorted((sx * 15.8, sx * 19.2))
-            wall.append(B(x0, x1, Y_STAGE, Y_STAGE + 0.25 * (k + 1), Z_FRONS - 2.2 + 0.0,
-                          Z_POD - 0.6 * k, STONE_D))
-    for k in range(3):                                        # steps up to the valva regia
-        wall.append(B(-2.0, 2.0, Y_STAGE, Y_STAGE + 0.25 * (k + 1), Z_FRONS - 3.3, Z_POD - 0.6 * k, STONE_D))
-    # lower order: front row on the podium and pilasters against the wall
-    for sx in (1, -1):
-        for x in LOW_X:
-            cols += column(sx * x, Z_POD - 0.6, Y_POD, 6.4, 0.38)
-            white.append(B(sx * x - 0.35, sx * x + 0.35, Y_POD, Y_LOWTOP, Z_FRONS - 0.02, Z_FRONS + 0.25, MARBLE))
-        # entablature of the lower order, over the columns and back to the wall
-        for xa, xb in ((1.9, 15.7), (15.7, 19.3), (19.3, 29.2)):
-            x0, x1 = sorted((sx * xa, sx * xb))
-            zf = Z_POD - 0.1 if xa != 15.7 else Z_FRONS + 0.2
-            white.append(B(x0, x1, Y_LOWTOP, Y_ENT1 - 0.45, Z_FRONS, zf, MARBLE))
-            white.append(B(x0, x1, Y_ENT1 - 0.45, Y_ENT1, Z_FRONS, zf + 0.35, MARBLE))
-        # statues between the lower columns
-        for x in (3.5, 8.2, 13.0, 20.2, 25.0):
-            stat += statue(sx * x, Z_POD - 0.9, Y_POD, 1.15, seed=int(500 + sx * x * 3))
-    white.append(B(-1.9, 1.9, Y_LOWTOP, Y_ENT1, Z_FRONS - 3.3, Z_FRONS, MARBLE))      # lintel over the regia
-    # upper order
-    for sx in (1, -1):
-        for x in LOW_X:
-            if x < 4.0:
+    for s in (1, -1):
+        w, e = mir(WING, s), mir(END, s)
+        d = mir([(18.25, ZC + 0.1), (22.75, ZC + 0.1), (22.75, ZW - 0.3), (18.25, ZW - 0.3)], s)
+        for r in (w, e):
+            podium(r)
+            entablature(r, Y1, Y2 - Y1)
+        entablature(d, Y1, Y2 - Y1)
+        for r in (w, e, d):                                                            # the marble pedestal of the upper order
+            ringed(W_, r, [(0.42, Y2), (0.42, Y2 + 0.16), (0.32, Y2 + 0.2), (0.32, Y3 - 0.22), (0.42, Y3 - 0.16), (0.42, Y3)], WHITE * 0.98, False, WHITE * 0.95)
+        for x, z in WCOL + ECOL:
+            col(s * x, z, Y0, Y1, 0.37)
+        for x, z in DOOR + [(3.05, ZC - 0.25)]:                                        # columns on their own pedestals
+            h, q = (0.72, 0.42) if x < 4 else (0.62, 0.38)
+            A.bx(W_, s * x - h - 0.12, s * x + h + 0.12, YS, YS + 0.3, z - h - 0.12, z + h + 0.12, WHITE * 0.95, "xXzZY")
+            A.bx(D_, s * x - h, s * x + h, YS + 0.3, Y0 - 0.2, z - h, z + h, GRAN, "xXzZ")
+            A.bx(W_, s * x - h - 0.12, s * x + h + 0.12, Y0 - 0.2, Y0, z - h - 0.12, z + h + 0.12, GRAN * 1.05, "xXzZYy")
+            col(s * x, z, Y0, Y1 + (0.25 if x < 4 else 0), q)
+        # the beam from the column of the royal door back to the wall
+        x = s * 3.05
+        A.bx(W_, x - 0.4, x + 0.4, Y1 + 0.25, Y1 + 0.95, -10.9, ZC + 0.25, WHITE, "xXzZYy")
+        A.bx(W_, x - 0.52, x + 0.52, Y1 + 0.95, Y1 + 1.15, -10.9, ZC + 0.37, WHITE, "xXzZYy")
+        # upper order
+        for x, z in WCOL:
+            col(s * x, z, Y3, Y4, 0.30)
+        entablature(w, Y4, Y5 - Y4, WHITE * 0.99)
+        for a, b, L in A.sides(ccw(A.grow(ccw(w), 0.85))):                              # its worn top
+            if L > 2.0 and max(a[1], b[1]) > -4:
+                with A.side(a, b):
+                    for u in np.arange(-L / 2 + 0.3, L / 2 - 0.3, 0.55):
+                        if rng.random() < 0.7:
+                            A.bx(D_, u - 0.24, u + 0.24, Y5 - 0.02, Y5 + rng.uniform(0.08, 0.24), -0.5, -0.04, GRAN * rng.uniform(0.95, 1.08), "xXzZY")
+        if s > 0:
+            for x, z in DOOR:
+                col(x, z, Y3, Y4, 0.30)
+            for x in (18.9, 22.1):                                                      # light beams back to the wall, the broken pediment
+                A.bx(W_, x - 0.3, x + 0.3, Y4, Y4 + 0.55, ZW, ZC + 0.4, WHITE, "xXzZYy")
+            A.bx(W_, 18.35, 22.65, Y4, Y4 + 0.5, ZC - 0.25, ZC + 0.45, WHITE, "xXzZYy")
+            A.bx(D_, 18.4, 22.6, Y4 + 0.5, Y4 + 0.85, ZC - 0.25, ZC + 0.42, GRAN * 1.05, "xXzZ")
+            A.bx(W_, 17.95, 23.05, Y4 + 0.85, Y4 + 1.12, ZC - 0.25, ZC + 0.85, WHITE, "xXzZYy")
+            for u in np.arange(18.2, 22.9, 0.42):
+                A.bx(W_, u - 0.08, u + 0.08, Y4 + 0.7, Y4 + 0.86, ZC + 0.4, ZC + 0.72, WHITE * 0.95, "xXZy")
+            with A.at(0, 20.5, ZC):
+                yb = Y4 + 1.12
+                for q in (-1, 1):
+                    A.slab(D_, [(q * 0.45, yb), (q * 2.1, yb), (q * 1.55, yb + 0.55), (q * 0.45, yb + 1.05)], -0.2, 0.38, GRAN * 1.06)
+                    pts = [(2.5 * math.sin(t), yb - 1.2 + 2.62 * math.cos(t)) for t in np.linspace(0.16, 1.02, 6)]
+                    for (u0, v0), (u1, v1) in zip(pts, pts[1:]):                        # the curved cornice, open at the middle
+                        A.slab(W_, [(q * u0, v0), (q * u1, v1), (q * u1 * 1.1, v1 + 0.3), (q * u0 * 1.1, v0 + 0.3)], -0.25, 0.85, WHITE)
+            for x, z in ECOL:
+                col(x, z, Y3, Y4 - 0.6, 0.29)
+            yb = Y4 - 0.6
+            for q in ((24.2, 29.7, ZC - 0.25, ZC + 0.28), (24.2, 24.75, ZW, ZC - 0.25), (29.15, 29.7, ZW, ZC - 0.25)):
+                A.bx(W_, q[0], q[1], yb, yb + 0.55, q[2], q[3], WHITE, "xXzZYy")
+        else:
+            for x, z in DOOR:
+                col(-x, z, Y3, Y4, 0.30)
+            for (x, z), h in zip(ECOL, (4.6, 4.3, 3.3, 4.0)):
+                col(-x, z, Y3, Y3 + h, 0.29, False)
+        # statues between the columns, on the podium
+        for k, (x, z) in enumerate(((9.7, -5.6), (12.5, -5.6), (15.3, -5.7), (28.1, -5.6))):
+            if (k == 2 and s > 0) or (k == 3 and s < 0):
                 continue
-            free = sx < 0 and x > 16.5                       # south-west end: shafts without entablature
-            yb = Y_PED
-            white.append(B(sx * x - 0.45, sx * x + 0.45, Y_ENT1, Y_PED, Z_POD - 1.05, Z_POD - 0.15, MARBLE))
-            cols += column(sx * x, Z_POD - 0.6, yb, 4.9 if not free else 4.9 - (0.0 if x % 2 < 1 else 0.9), 0.31,
-                           cap=0.55, base=0.3)
-        # pedestal course
-        for xa, xb in ((4.0, 15.7), (16.2, 29.2)):
-            x0, x1 = sorted((sx * xa, sx * xb))
-            white.append(B(x0, x1, Y_ENT1, Y_PED - 0.2, Z_FRONS, Z_POD - 1.1, MARBLE))
-        spans = [(3.9, 15.7)] if sx < 0 else [(3.9, 15.7), (15.7, 21.6), (21.6, 29.0)]
-        for xa, xb in spans:
-            x0, x1 = sorted((sx * xa, sx * xb))
-            yt = Y_ENT2 if xa != 21.6 else Y_ENT2 - 0.2
-            white.append(B(x0, x1, Y_UPTOP, yt - 0.4, Z_FRONS, Z_POD - 0.2, MARBLE))
-            white.append(B(x0, x1, yt - 0.4, yt, Z_FRONS, Z_POD + 0.1, MARBLE))
-        if sx > 0:                                           # the broken pediment over the north-east bay
-            for side in (-1, 1):
-                xm = 18.65
-                p = [(0.5, 0.0), (2.9, 0.0), (0.9, 1.3), (0.5, 1.3)]
-                pm = prism_xy([(xm + side * a, Y_ENT2 + b) for a, b in p] if side > 0 else
-                              [(xm - a, Y_ENT2 + b) for a, b in p[::-1]], Z_POD - 1.0, Z_POD + 0.1, MARBLE)
-                white.append(pm)
-    # balcony rail over the valva regia (the stage lights rail of the festival is left out)
-    white.append(B(-3.9, 3.9, Y_ENT1, Y_ENT1 + 0.25, Z_FRONS - 1.0, Z_POD - 0.2, MARBLE))
-    return merge([tint(merge(wall), 0.12, 0.3, 11), tint(merge(white), 0.03, 0.5, 12),
-                  tint(merge(cols), 0.04, 0.6, 13), merge(dark), merge(stat)])
+            A.bx(W_, s * x - 0.36, s * x + 0.36, Y0, Y0 + 0.22, z - 0.3, z + 0.3, STAT, "xXzZY")
+            A.person(W_, s * x, Y0 + 0.22, z, 2.15, STAT * rng.uniform(0.96, 1.04), rng.uniform(-12, 12), "stand", k % 2)
+        wall(s)
+    # the royal door: its jambs and lintel with the seated goddess on it
+    with A.at(0, 0, -11.0):
+        A.bx(M_, -4.0, -1.75, YS - 1, Y1 + 1.1, -1.7, 0.0, RUB, "xXzZY")
+        A.bx(M_, 1.75, 4.0, YS - 1, Y1 + 2.6, -1.7, 0.0, RUB, "xXzZY")
+        A.bx(D_, -1.95, 1.95, YS + 5.7, YS + 6.55, -1.5, 0.12, GRAN * 1.04, "xXzZYy")
+        for s in (-1, 1):
+            A.bx(D_, *sorted((s * 1.55, s * 1.95)), YS, YS + 5.7, -1.5, 0.12, GRAN * 1.04, "xXzZ")
+        for k in range(4):
+            A.bx("losas", -2.4, 2.4, YS - 0.05, YS + 0.18 * (k + 1), -1.6, 1.9 - 0.38 * k, GRAN, "xXZY")
+        A.bx(W_, -0.55, 0.55, YS + 6.55, YS + 7.35, -1.1, -0.2, STAT, "xXzZY")
+        A.person(W_, 0, YS + 6.7, -0.5, 2.5, STAT, 0, "sit", 0)
 
 
-def scaena_building():
-    ms = []
-    # floor of the postscaenium and the passage to the garden
-    ms.append(B(-X_SCAENA, X_SCAENA, FOUND, 0.6, Z_BACK, Z_FRONS - 2.2, SAND))
-    # back wall with the central door, end walls and the cross walls of the rooms, ruined to different heights
-    for sx in (1, -1):
-        for xa, xb in ((2.2, 10.0), (10.0, 20.0), (20.0, X_SCAENA)):
-            x0, x1 = sorted((sx * xa, sx * xb))
-            ms.append(B(x0, x1, FOUND, 0.6 + rng.uniform(4.0, 7.5), Z_BACK, Z_BACK + 1.4, STONE))
-        x0, x1 = sorted((sx * (X_SCAENA - 1.4), sx * X_SCAENA))
-        ms.append(B(x0, x1, FOUND, 9.0, Z_BACK, Z_FRONS - 2.2, STONE))
-        for x in (7.0, 13.0, 24.0):
-            x0, x1 = sorted((sx * x - 0.45, sx * x + 0.45))
-            ms.append(B(x0, x1, 0.6, 0.6 + rng.uniform(2.5, 5.0), Z_BACK + 1.4, Z_FRONS - 2.2, STONE_D))
-        # the side wings reach the cavea ends (versurae)
-        x0, x1 = sorted((sx * 30.0, sx * X_SCAENA))
-        ms.append(B(x0, x1, FOUND, Y_STAGE + 3.0, Z_FRONS - 2.2, Z_PULP - 1.0, STONE))
-    ms.append(B(-2.2, 2.2, FOUND, 0.6, Z_BACK, Z_BACK + 1.4, SAND))
-    ms.append(B(-2.2, 2.2, 5.0, 7.2, Z_BACK, Z_BACK + 1.4, STONE))
-    return tint(merge(ms), 0.1, 0.3, 21)
+def wall(s):
+    """The masonry behind the columns: complete to the top on the north-east half, broken at the first floor on the other."""
+    W = mir(WALL, s)
+    if s < 0:
+        W = W[::-1]
+    # from the end towards the royal door (s > 0) or the other way
+    tall = lambda x: (Y5 + 0.4 if 6 < x < 19.5 else Y5 + 0.4 - (x - 19.5) * 0.55 if x >= 19.5 else Y3 + 0.4 + (x - 1.7) * 2.0) if s > 0 else (  # noqa: E731
+        Y2 + 0.7 if x > 9 else Y2 + 1.8 if x > 4 else Y2 - 0.2)
+    for a, b in zip(W, W[1:]):
+        L = math.dist(a, b)
+        n = max(1, round(L / 1.45))
+        q = (arr(b) - arr(a)) / L
+        nrm = arr((-q[1], q[0]))
+        if nrm[1] < 0:
+            nrm = -nrm
+        for i in range(n):
+            P, Q = arr(a) + q * L * i / n, arr(a) + q * L * (i + 1) / n
+            m = abs((P[0] + Q[0]) / 2)
+            y0, y1 = (tall(abs(t[0])) + 0.55 * math.sin(3.1 * t[0]) + 0.3 * math.sin(7.7 * t[0] + 1) for t in (P, Q))
+            c = RUB * rng.uniform(0.95, 1.05)
+            door = 19.7 < m < 21.3
+            yb = YS + 3.9 if door else -1.5
+            B_ = [tuple(P - nrm * 1.7), tuple(Q - nrm * 1.7)]
+            quad(M_, [(P[0], yb, P[1]), (Q[0], yb, Q[1]), (Q[0], y1, Q[1]), (P[0], y0, P[1])], c, (nrm[0], 0, nrm[1]))
+            quad(M_, [(B_[0][0], yb, B_[0][1]), (B_[1][0], yb, B_[1][1]), (B_[1][0], y1, B_[1][1]), (B_[0][0], y0, B_[0][1])], c, (-nrm[0], 0, -nrm[1]))
+            A.up(M_, [(P[0], y0, P[1]), (Q[0], y1, Q[1]), (B_[1][0], y1, B_[1][1]), (B_[0][0], y0, B_[0][1])], CONC)
+            if door:
+                quad("vidrio", [(P[0], YS, P[1] - 0.9), (Q[0], YS, Q[1] - 0.9), (Q[0], yb, Q[1] - 0.9), (P[0], yb, P[1] - 0.9)], DARK, (0, 0, 1))
+                A.up(M_, [(P[0], yb, P[1]), (Q[0], yb, Q[1]), (B_[1][0], yb, B_[1][1]), (B_[0][0], yb, B_[0][1])], RUB * 0.7)
+    x = s * 20.5
+    for q in (-1, 1):                                                                  # the side door: jambs, lintel, steps
+        A.bx(D_, *sorted((x + q * 0.72, x + q * 1.1)), YS, YS + 3.9, ZW - 0.9, ZW + 0.12, GRAN, "xXzZ")
+    A.bx(D_, x - 1.1, x + 1.1, YS + 3.6, YS + 4.2, ZW - 0.9, ZW + 0.14, GRAN * 1.04, "xXzZYy")
+    for k in range(3):
+        A.bx("losas", x - 1.15, x + 1.15, YS, YS + 0.2 * (k + 1), ZW, ZC + 0.4 - 0.5 * k, GRAN, "xXZY")
+    # marble pilasters still standing against the wall, some to the top
+    for x_ in (10.6, 12.6, 15.0, 17.3, 23.6, 25.7, 28.2):
+        h = rng.choice([1.0, 1.0, 0.75, 0.5])
+        A.bx(D_, s * x_ - 0.24, s * x_ + 0.24, Y0 if 8 < x_ < 17 or x_ > 24 else YS, Y0 + (Y1 - Y0) * h, ZW - 0.1, ZW + 0.16, GRAN * 1.05, "xXZY")
+        if s > 0 and x_ < 20:
+            A.bx(D_, x_ - 0.22, x_ + 0.22, Y3, Y3 + (Y4 - Y3) * rng.uniform(0.7, 1.0), ZW - 0.1, ZW + 0.14, GRAN * 1.05, "xXZY")
+    for x_ in (11.6, 14.2, 26.6):                                                      # slabs of the old facing
+        for k in range(4):
+            if rng.random() < 0.7:
+                y = Y0 + 2.2 + k * 1.05
+                with A.at(0, s * x_, ZW):
+                    A.flat(W_, [(-0.3, y), (0.24, y - 0.1), (0.33, y + 0.55), (-0.1, y + 0.7)], WHITE * 0.92, 0.09)
+    # the end wall and the piers of the rear
+    X = s * 31.6
+    A.bx(M_, *sorted((X, X - s * 1.5)), -1.5, Y2 + (0.6 if s < 0 else 2.6), -9.0, ZW + 3.6, RUB, "xXzZY")
+    for k, x_ in enumerate((6.2, 10.6, 15.0, 18.4, 22.8, 27.2, 30.8)):
+        t = tall(x_) - rng.uniform(0.3, 1.4)
+        z = -8.7 if x_ > 9 else -11.8
+        A.bx(M_, s * x_ - 0.75, s * x_ + 0.75, -1.5, t, z - 1.9, z + 0.3, RUB * rng.uniform(0.96, 1.05), "xXzZY")
+        A.bx(D_, s * x_ - 0.8, s * x_ + 0.8, -1.5, YG + 2.2, z - 1.97, z - 1.5, GRAN, "xXzZY")
 
 
-# ── Porticus post scaenam ────────────────────────────────────────────────────
-Y_G = 0.6
+# ── Behind the stage: the rooms and the garden of the porticus ───────────────────
+YG = 1.0
 GARDEN = {   # OSM ways, in model metres (x, z)
     "bed_w_out": [(-3.6, -58.9), (-3.4, -56.5), (-24.5, -56.2), (-24.6, -26.3), (-28.1, -26.4), (-27.8, -59.0)],
     "bed_e_out": [(26.5, -27.7), (25.8, -59.1), (3.6, -58.8), (3.3, -56.5), (23.0, -56.5), (24.0, -27.6)],
@@ -532,82 +562,109 @@ GARDEN = {   # OSM ways, in model metres (x, z)
                (-5.7, -35.7), (-7.2, -36.6), (-8.1, -38.6), (-7.9, -40.5), (-7.2, -42.3), (-6.3, -43.2),
                (-4.7, -43.4), (-3.7, -43.4)],
 }
-GX0, GX1, GZ0, GZ1 = -37.0, 37.0, -69.4, Z_BACK       # the open ground of the porticus
 
 
-def tree(x, z, y, h, crown, seed):
-    rr = np.random.default_rng(seed)
-    out = [tube([(x, y - 0.5, z), (x + rr.uniform(-0.3, 0.3), y + h * 0.5, z + rr.uniform(-0.3, 0.3))],
-                0.22, WOOD, 6)]
-    for k in range(4):
-        cx = x + rr.uniform(-0.35, 0.35) * crown
-        cz = z + rr.uniform(-0.35, 0.35) * crown
-        cy = y + h * rr.uniform(0.55, 0.8)
-        m = sphere(crown * rr.uniform(0.45, 0.6), LEAF, 9, 5).S(1, 0.85, 1)
-        crumple(m, crown * 0.12, 1.2 / crown, seed + k)
-        m.T(cx, cy, cz)
-        out.append(tint(m, 0.15, 0.6, seed + k))
-    return out
+def ruin(x0, x1, z0, z1, y0, h, c=None, amp=0.35):
+    c = RUB if c is None else c
+    along = abs(x1 - x0) > abs(z1 - z0)
+    n = max(1, round(max(abs(x1 - x0), abs(z1 - z0)) / 1.5))
+    t = 0.0
+    for i in range(n):
+        a, b = i / n, (i + 1) / n
+        q = (x0 + (x1 - x0) * a, x0 + (x1 - x0) * b, z0, z1) if along else (x0, x1, z0 + (z1 - z0) * a, z0 + (z1 - z0) * b)
+        t = 0.6 * t + rng.normal(0, amp)
+        A.bx(M_, *sorted(q[:2]), y0, y0 + max(0.4, h + t), *sorted(q[2:]), c * rng.uniform(0.95, 1.05), "xXzZY")
 
 
-def porticus():
-    ground, green, stone, white, other = [], [], [], [], []
-    ground.append(B(GX0, GX1, FOUND, Y_G, GZ0, GZ1, SAND))
-    for k in ("bed_w_out", "bed_e_out", "bed_w_in", "bed_e_in"):
-        green.append(extrude(GARDEN[k], Y_G, Y_G + 0.9, HEDGE))
+def rear():
+    ring = ccw([(-37.0, -8.0), (37.0, -8.0), (37.0, -70.0), (-37.0, -70.0)])
+    A.deck("suelo", ring, YG, SAND)
+    for a, b, L in A.sides(ring):
+        with A.side(a, b):
+            A.rect(M_, -L / 2, L / 2, -2.5, YG, RUB)
+    for s in (1, -1):                                                                  # the rooms
+        for xa, xb, h in ((2.4, 9.0, 3.4), (10.6, 19.0, 2.2), (21.0, 31.0, 1.6)):
+            ruin(s * xa, s * xb, -17.6, -16.5, YG - 0.5, h)
+        for x in (2.4, 9.8, 20.0, 31.0):
+            ruin(s * x - 0.45, s * x + 0.45, -16.5, -11.0, YG - 0.5, 1.8)
+    for k in ("bed_w_out", "bed_e_out", "bed_w_in", "bed_e_in"):                       # hedges
+        r = ccw(GARDEN[k])
+        A.deck("jardin", r, YG + 0.75, HEDGE)
+        for a, b, L in A.sides(r):
+            with A.side(a, b):
+                A.rect("jardin", -L / 2, L / 2, YG - 0.1, YG + 0.75, HEDGE * 0.85)
     for k in ("lawn_e", "lawn_w"):
-        green.append(extrude(GARDEN[k], Y_G, Y_G + 0.08, GRASS))
-    # the round basin in the middle (OSM way 260417193)
-    other.append(cyl(3.05, 3.05, 0.55, SEAT, seg=24).T(0, Y_G, -40.0))
-    other.append(cyl(2.7, 2.7, 0.02, WATER, seg=24, caps=True).T(0, Y_G + 0.55, -40.0))
-    # the double colonnade: stumps of stuccoed granite columns (some keep their brick-coloured stucco)
-    def stump(x, z, h):
-        c = BRICK if rng.random() < 0.35 else SEAT
-        return [B(x - 0.45, x + 0.45, Y_G, Y_G + 0.3, z - 0.45, z + 0.45, SEAT_D),
-                cyl(0.3, 0.28, h, c, seg=8).T(x, Y_G + 0.3, z)]
+        A.deck("jardin", ccw(GARDEN[k]), YG + 0.05, LAWN)
+    A.lat(D_, [(3.0, YG), (3.0, YG + 0.5), (2.65, YG + 0.5), (2.65, YG + 0.35)], SEAT, 24, 0, -40.0)
+    A.lat("water", [(2.65, YG + 0.36), (0.0, YG + 0.361)], (0.24, 0.31, 0.30), 24, 0, -40.0)
+    A.lat(D_, [(0.35, YG + 0.36), (0.22, YG + 0.8), (0.5, YG + 1.0), (0.0, YG + 0.95)], SEAT, 10, 0, -40.0)
+    # the double colonnade round the garden: stumps, some still with their red stucco
     rows = []
-    for d in (0.0, 4.0):
-        xe, ze = 30.5 + d, -63.0 - d
-        for z in np.arange(-26.0, ze, -3.6):
+    for d in (0.0, 4.2):
+        xe, ze = 30.4 + d, -63.0 - d
+        for z in np.arange(-24.5, ze, -3.7):
             rows.append((-xe, z))
-        for x in np.arange(-xe, 27.5, 3.6):
-            if d == 0 or abs(x) > 6.0:
+            if z > -38.0:
+                rows.append((xe - 2.6, z))
+        for x in np.arange(-xe, 27.5, 3.7):
+            if abs(x) > 4.0:
                 rows.append((x, ze))
+    for x in np.arange(-28.0, 27.0, 3.7):
+        rows.append((x, -21.6))
     for x, z in rows:
-        h = float(rng.choice([0.5, 0.9, 1.4, 2.0, 2.6, 3.6], p=[0.2, 0.25, 0.2, 0.15, 0.12, 0.08]))
-        stone += stump(x, z, h)
-    # the rebuilt stretch on the north-east side, with its planted roof
-    for z in np.arange(-27.5, -62.0, -3.6):
-        for x in (29.0, 33.0):
-            white.append(B(x - 0.45, x + 0.45, Y_G, Y_G + 0.3, z - 0.45, z + 0.45, SEAT_D))
-            stone.append(cyl(0.3, 0.27, 3.6, SEAT, seg=8).T(x, Y_G + 0.3, z))
-    other.append(B(28.2, 33.8, Y_G + 3.9, Y_G + 4.3, -62.6, -26.6, STONE_D))
-    other.append(B(28.4, 33.6, Y_G + 4.3, Y_G + 4.45, -62.4, -26.8, ROOF_G))
-    # the back wall of the precinct, retaining the higher ground behind the excavation, and the hall of the
-    # imperial cult on the axis
-    for xa, xb in ((-37.0, -5.5), (5.5, 37.0)):
-        stone.append(B(xa, xb, FOUND, Y_G + rng.uniform(3.2, 3.8), -70.2, -69.4, STONE))
-    for x0, x1, z0, z1, h in ((-5.5, -4.6, -76.0, -69.4, 3.8), (4.6, 5.5, -76.0, -69.4, 3.6),
-                              (-5.5, 5.5, -76.0, -75.1, 4.0)):
-        stone.append(B(x0, x1, FOUND, Y_G + h, z0, z1, STONE))
-    ground.append(B(-4.6, 4.6, FOUND, Y_G + 0.15, -75.1, -69.4, SEAT_D))
-    # trees in the garden (the ones seen in the orthophoto)
-    for i, (x, z, h, c) in enumerate(((-9.0, -46.0, 7.0, 4.5), (-14.0, -33.0, 6.5, 4.0), (10.0, -47.0, 7.5, 4.5),
-                                      (13.5, -36.0, 6.0, 3.8), (-1.0, -55.0, 5.5, 3.2), (6.0, -55.5, 5.5, 3.0),
-                                      (-22.5, -46.0, 6.0, 3.5), (22.0, -40.0, 6.0, 3.5))):
-        other += tree(x, z, Y_G, h, c, 300 + 17 * i)
-    return merge([tint(merge(ground), 0.06, 0.2, 31), tint(merge(green), 0.12, 0.6, 32),
-                  tint(merge(stone), 0.1, 0.5, 33), merge(white), merge(other)])
+        h = float(rng.choice([0.6, 1.0, 1.6, 2.4, 3.7], p=[0.22, 0.26, 0.2, 0.18, 0.14]))
+        c = BRK if rng.random() < 0.3 else GRAN
+        A.bx(D_, x - 0.42, x + 0.42, YG, YG + 0.22, z - 0.42, z + 0.42, GRAN, "xXzZY")
+        if h > 3:
+            A.column(D_, x, z, YG + 0.2, YG + 3.9, 0.29, GRAN, "tuscan", 10)
+        else:
+            A.lat(D_, [(0.36, YG + 0.22), (0.36, YG + 0.36), (0.3, YG + 0.42), (0.28, YG + 0.2 + h), (0.0, YG + 0.22 + h)], c * rng.uniform(0.94, 1.05), 10, x, z)
+    # the stretch under its modern lattice roof, on the north-east side
+    for z in np.arange(-39.4, -61.5, -3.6):
+        for x in (27.0, 34.4):
+            A.column(D_, x, z, YG, YG + 3.9, 0.29, GRAN, "tuscan", 10)
+    for x in np.arange(26.4, 35.2, 0.95):
+        A.bx("madera", x - 0.09, x + 0.09, YG + 4.0, YG + 4.25, -60.6, -38.6, (0.80, 0.76, 0.69), "xXzZYy")
+    for z in np.arange(-60.4, -38.4, 1.0):
+        A.bx("madera", 26.0, 35.4, YG + 4.25, YG + 4.42, z - 0.08, z + 0.08, (0.86, 0.82, 0.75), "xXzZYy")
+    for x in (27.0, 34.4):
+        A.bx("madera", x - 0.2, x + 0.2, YG + 3.88, YG + 4.02, -60.8, -38.4, (0.72, 0.66, 0.58), "xXzZYy")
+    # the wall of the far end with the hall of the imperial cult on the axis
+    ruin(-37.0, -5.2, -70.2, -69.3, YG - 1.0, 3.4)
+    ruin(5.2, 37.0, -70.2, -69.3, YG - 1.0, 3.4)
+    for q in ((-5.2, -4.4, -76.5, -69.3), (4.4, 5.2, -76.5, -69.3), (-5.2, 5.2, -77.3, -76.5)):
+        ruin(*q, YG - 2.0, 4.6)
+    A.deck(W_, ccw([(-4.4, -76.5), (4.4, -76.5), (4.4, -70.0), (-4.4, -70.0)]), YG + 0.15, WHITE * 0.95)
+    A.bx(W_, -3.4, 3.4, YG, YG + 0.9, -76.4, -75.2, WHITE * 0.93, "xXzZY")
+    for x in (-2.2, 0.0, 2.2):
+        A.person(W_, x, YG + 0.9, -75.8, 1.9, STAT, 0, "stand", 0)
+    LEAF = arr((0.34, 0.42, 0.24))
+    for i, (x, z, h, r) in enumerate(((-9.0, -53.4, 5.5, 1.9), (-14.2, -53.2, 4.0, 1.2), (-16.0, -34.0, 6.0, 3.6), (-9.0, -34.5, 5.0, 2.6), (6.5, -35.0, 5.5, 3.0),
+                                      (13.0, -45.0, 6.5, 3.4), (12.0, -36.0, 6.0, 3.2), (9.0, -53.4, 4.5, 1.8), (14.4, -53.4, 5.0, 1.8), (20.2, -33.8, 4.5, 2.0),
+                                      (-26.4, -47.4, 6.0, 2.6), (-20.2, -47.0, 4.5, 1.7), (-26.5, -33.5, 5.0, 1.8))):
+        A.leafy(x, z, YG, h, r, LEAF * rng.uniform(0.92, 1.1), 300 + i, 12)
+
+
+def rails():
+    for r, y in ((R_M0 - 2.0, Y_I1),):
+        o = None
+        for t in np.linspace(0.16, math.pi - 0.16, 48):
+            q = p(r, t, y)
+            A.bx("hierro", q[0] - 0.025, q[0] + 0.025, y, y + 1.0, q[2] - 0.025, q[2] + 0.025, IRON, "xXzZY")
+            if o:
+                A.limb("hierro", (o[0], y + 1.0, o[2]), (q[0], y + 1.0, q[2]), 0.025, 0.025, IRON, 4)
+            o = q
 
 
 def main():
-    out = ROOT / "models" / "Q2700544"
-    out.mkdir(parents=True, exist_ok=True)
-    m = merge([cavea(), orchestra(), pulpitum(), frons(), scaena_building(), porticus()])
-    tris, size = write_glb(out / "model.glb", [("teatro_romano_de_merida", m)], roughness=0.9)
-    lo, hi = m.v.min(0), m.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
+    cavea()
+    summa()
+    parodoi()
+    orchestra()
+    frons()
+    rear()
+    rails()
+    A.save(QID, vary=0.09, freq=0.25)
 
 
 if __name__ == "__main__":

@@ -61,7 +61,7 @@
     }
   ],
   "notes": "Built by code (model_sources/Q459608_bent_pyramid.py, tools/meshkit.py) with AI assistance. The pyramid is a true square of 188.6 m on the centre of the OSM building parts, 54°27′ up to the bend at 47.04 m and 43°22′ above, cut flat at 101.1 m (the apex is lost). The smooth casing is a shell 1.8 m thick over a stepped core of courses (~1.15 m below the bend, ~0.85 m above — fewer and more regular than the real ones); where it is missing the core shows: a 3–6 m band at the foot, the great gouges at the four corners of the lower part (22–30 m wide at the foot, closing near the bend) and a 2–7 m strip along the upper corner edges, and the top ~15 m. Their exact shapes are drawn from photographs (±20 %); the brown weathering is procedural. The north entrance with its modern wooden stair and the west entrance are only openings. The satellite pyramid is a stepped core with a ruined top at ~18 m; the chapel, the enclosure wall (low rubble banks along the OSM necropolis outline), the causeway (OSM track, ~665 m, 6 m wide with low side walls) and the valley temple (26.2 × 47.16 m, its inner plan schematic, walls 1–3 m) are low ruins whose heights are estimates (±50 %). The court inside the enclosure is levelled at y = 0 (≈ 57 m a.s.l.); the causeway follows SRTM down to the valley temple at y = −26.5. The Red Pyramid (~2 km north) is a separate model.",
-  "triangles": 39362,
+  "triangles": 39316,
   "footprint": [
     [
       158.0,

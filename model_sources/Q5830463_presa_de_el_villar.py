@@ -43,6 +43,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import archkit as A  # noqa: E402
+import damkit as K  # noqa: E402
 from meshkit import Mesh, merge, box, cyl, triangulate, extrude, fbm, noise3, write_glb  # noqa: E402
 
 OUT = ROOT / "models" / "Q5830463"
@@ -52,11 +54,12 @@ E0 = 860.0                      # the pool below the dam = y 0
 Y_C = 906.0 - E0                # the crest road (46 m)
 Y_LIP = 904.0 - E0              # the fixed lip of the spillway (normal water level)
 
-FACE = np.array((0.74, 0.70, 0.62))     # ashlar of the downstream face
-UPC = np.array((0.66, 0.64, 0.59))      # upstream face
+FACE = np.array((0.81, 0.77, 0.685))     # ashlar of the downstream face
+UPC = np.array((0.62, 0.60, 0.55))      # upstream face
 CREST = np.array((0.80, 0.77, 0.70))    # stone of the parapets and cornices
 CONC = np.array((0.70, 0.69, 0.65))     # concrete of the spillway
 ROAD = (0.31, 0.31, 0.32)
+rng = np.random.default_rng(1882)
 DARK = (0.08, 0.08, 0.08)
 WHITE = (0.88, 0.88, 0.86)
 STEEL = (0.35, 0.38, 0.40)
@@ -228,7 +231,7 @@ def svals(a, b, step):
     return np.linspace(a, b, n + 1)
 
 
-def arch_open(sc, y0, y1, w, d, col=DARK, seg=7, out=1):
+def arch_open(sc, y0, y1, w, d, col=(0.30, 0.285, 0.26), seg=7, out=1):
     """A round-headed opening (a dark patch) on a face at d, local coordinates."""
     arc = [(sc + w * math.cos(t), y1 + w * math.sin(t)) for t in np.linspace(0, math.pi, seg)]
     V = [(sc - w, y0, d), (sc + w, y0, d)] + [(x, y, d) for x, y in arc]
@@ -237,15 +240,15 @@ def arch_open(sc, y0, y1, w, d, col=DARK, seg=7, out=1):
 
 
 # ── The dam body ─────────────────────────────────────────────────────────────────────────────────────
-def body(s0, s1, step=2.5, dy=2.0):
+def body(s0, s1, step=1.7, dy=1.6):
     ss = svals(s0, s1, step)
     yb = ybot(ss)
     lv = np.arange(math.floor(yb.min()), Y_C, dy)
     lv = np.unique(np.append(lv, [Y_D, Y_C]))
     Y = np.clip(np.maximum(lv[None, :], yb[:, None]), None, Y_C)
     S = np.repeat(ss[:, None], len(lv), 1)
-    up = sheet(np.stack([S, Y, d_up(Y)], -1), (0, 0, -1)).paint(tone(UPC, 0.08, 3, 0.05))
-    dn = sheet(np.stack([S, Y, d_dn(Y)], -1), (0, 0, 1)).paint(ashlar(FACE, 11))
+    up = sheet(np.stack([S, Y, d_up(Y)], -1), (0, 0, -1)).paint(K.weathered(UPC, 3, Y_C, 0.9, 0.5, 0.4, 9))
+    dn = sheet(np.stack([S, Y, d_dn(Y)], -1), (0, 0, 1)).paint(K.weathered(FACE, 11, Y_D, 0.9, 0.8, 0.25, 17, wet=2.0))
     top = sheet(np.stack([np.stack([ss, ss], 1), np.full((len(ss), 2), Y_C),
                           np.stack([np.full(len(ss), float(d_up(Y_C))), np.full(len(ss), float(d_dn(Y_C)))], 1)], -1),
                 (0, 1, 0)).paint(tone(CREST, 0.05, 4))
@@ -276,7 +279,11 @@ def crest_furniture(s0, s1):
         sc = s0 + (i + 0.5) * pitch
         out.append(B(sc - 0.16, sc + 0.16, Y_C - 3.1, Y_C - 2.4, D0 - 0.2, zf - 0.1, CREST * 0.85))   # corbel
         out.append(arch_open(sc, Y_C - 1.6, Y_C - 0.4, 0.45, zf + 0.02))                            # small arch
-        out.append(B(sc - 0.1, sc + 0.1, Y_C + 0.3, Y_C + 0.9, -0.21, -0.19, DARK))                  # upstream joints
+        # the same frieze on the water side
+        out.append(B(sc - 0.16, sc + 0.16, Y_C - 2.5, Y_C - 1.8, -0.6, 0.0, CREST * 0.8))
+        out.append(arch_open(sc, Y_C - 1.5, Y_C - 0.9, 0.45, -0.72, out=-1))
+    out += strip(s0, s1, Y_C - 1.8, Y_C - 1.4, -0.75, 0.0, CREST * 0.85)
+    out += strip(s0, s1, Y_C - 1.4, Y_C + 1.0, -0.7, -0.1, CREST * 0.92)
     return out
 
 
@@ -304,6 +311,22 @@ def half_tower():
     out += ring(r + 0.35, Y_C - 2.4, Y_C - 1.9, CREST * 0.92)
     out += [m.paint(tone(CREST, 0.05, 23)) for m in ring(r + 0.05, Y_C - 1.9, Y_C + 1.0, CREST)]
     out += ring(r + 0.2, Y_C + 1.0, Y_C + 1.2, CREST * 1.03)
+    hut = ring(4.6, Y_C + 1.0, Y_C + 5.0, WHITE) + ring(4.9, Y_C + 5.0, Y_C + 5.3, WHITE) + ring(4.6, Y_C + 5.3, Y_C + 5.9, WHITE)
+    for y0, y1, r1 in ((Y_C + 1.0, Y_C + 5.9, 4.6),):                                       # the white watch house on it
+        hut.append(orient(Mesh([(sc - r1, y0, 0.0), (sc + r1, y0, 0.0), (sc + r1, y1, 0.0), (sc - r1, y1, 0.0)], [(0, 1, 2), (0, 2, 3)], WHITE), (0, 0, 1)))
+    for m in hut:
+        m.mat = "plaster"
+    out += hut
+    for t in (0.45, 1.05, 1.57, 2.09, 2.69):                                                # its round-headed windows
+        w = arch_open(0.0, Y_C + 2.0, Y_C + 3.4, 0.42, 0.0, (0.13, 0.14, 0.15))
+        a_ = math.atan2(math.cos(t), -math.sin(t))
+        out.append(w.R(0, a_, 0).T(sc + 4.56 * math.cos(t), 0, -4.56 * math.sin(t)))
+    for w0 in (-2.6, 2.6):
+        out.append(arch_open(sc + w0, Y_C + 2.0, Y_C + 3.4, 0.42, 0.03, (0.13, 0.14, 0.15)))
+    out.append(arch_open(sc, Y_C + 1.05, Y_C + 3.2, 0.6, 0.03, (0.22, 0.25, 0.24)))
+    for t in np.linspace(0.12, math.pi - 0.12, 11):                                         # the frieze round the tower
+        c_ = box(0.32, 0.7, 0.55, CREST * 0.8).R(0, math.atan2(math.cos(t), -math.sin(t)), 0)
+        out.append(c_.T(sc + (r + 0.15) * math.cos(t), Y_C - 3.1, -(r + 0.15) * math.sin(t)))
     for y in np.arange(Y_C - 6.0, 2.0, -4.2):              # slit windows in a column, three across
         for t in (math.pi / 2 - 0.55, math.pi / 2, math.pi / 2 + 0.55):
             x, z = sc + (r + 0.03) * math.cos(t), -(r + 0.03) * math.sin(t)
@@ -369,7 +392,16 @@ def spillway():
     # the sloping apron between the road and the reservoir
     APRON = [(-58.5, 58.0), (-62.0, 46.0), (-62.6, 34.0), (-61.0, 22.5), (-57.0, 15.5), (-50.0, 10.0),
              (-38.0, 8.6), (-26.0, 10.0), (-35.0, 34.0), (-44.0, 58.0)]
-    out.append(poly_world(APRON, Y_LIP - 4.0, Y_LIP - 0.1, CONC * 0.92, CONC))
+    ap = poly_world(APRON, Y_LIP - 6.0, Y_LIP - 0.1, CONC * 0.92, CONC)
+    e, n = -ap.v[:, 0] * math.cos(_h) + ap.v[:, 2] * math.sin(_h), ap.v[:, 0] * math.sin(_h) + ap.v[:, 2] * math.cos(_h)
+    low = (e > -46) & (ap.v[:, 1] > Y_LIP - 1)                                      # it falls towards the water
+    ap.v[low, 1] -= 1.6
+    out.append(ap.paint(tone(CONC, 0.08, 91, 0.1)))
+    for k in range(46):                                                                  # the boulders of its shore
+        t = k / 45
+        p = np.array((-25.0, 9.5)) * (1 - t) + np.array((-43.0, 60.0)) * t + rng.uniform(-1.6, 1.8, 2)
+        x, z = to_model(*p)
+        A.ball("rock", float(x), Y_LIP - 1.7, float(z), rng.uniform(0.8, 1.9), CREST * rng.uniform(0.72, 0.95), 6, (1, 0.7, 1))
     # the basin west of the road, cut into the hillside, with its retaining wall
     BASIN = [(-62.5, 58.0), (-70.5, 32.0), (-87.0, 2.0), (-87.5, -6.5), (-51.4, 2.8), (-46.0, 1.0), (-52.0, 6.0),
              (-58.0, 11.0), (-62.0, 17.0), (-68.0, 29.0), (-68.6, 36.0), (-67.0, 45.0)]
@@ -380,24 +412,36 @@ def spillway():
     return out
 
 
+def g_xz(x, z):
+    return float(TW(-x * math.cos(_h) + z * math.sin(_h), x * math.sin(_h) + z * math.cos(_h))) - E0
+
+
 def cascade():
-    """The stepped walls of the spillway down the right bank, next to the dam (photos, orthophoto)."""
-    out = []
-    # the steps: platforms in the gorge side, each a few metres below the one before (orthophoto + MDT05)
-    steps = [((-50.0, 1.0), (-33.0, 4.0), 41.0), ((-46.0, -6.0), (-31.0, -3.0), 36.0),
-             ((-44.0, -14.0), (-29.0, -11.0), 30.5), ((-42.0, -22.0), (-27.0, -19.5), 25.0),
-             ((-40.0, -30.0), (-25.5, -28.0), 19.0)]
-    for (a, b, ytop) in steps:
-        (e0, n0), (e1, n1) = a, b
-        ring = [(e0, n0), (e1, n1), (e1 + 1.0, n1 - 8.2), (e0 + 1.0, n0 - 8.2)]
-        g = float(np.nanmin([TW(e, n) for e, n in ring])) - E0
-        out.append(poly_world(ring, min(g - 3.0, ytop - 4.0), ytop, CREST * 0.86, CONC * 0.9))
-        out.append(seg_box((e0, n0), (e1, n1), 0.8, ytop, ytop + 1.0, CREST * 0.9))           # its wall
-    # the long side wall along the gorge
-    for p, q in (((-32.5, 2.0), (-29.0, -25.0)), ((-29.0, -25.0), (-25.0, -50.0))):
-        g = float(np.nanmin([TW(*p), TW(*q)])) - E0
-        out.append(seg_box(p, q, 1.2, g - 3.0, float(TW(*p) + TW(*q)) / 2 - E0 + 2.5, CREST * 0.85))
-    return out
+    """The walls that climb the rock of the right bank beside the dam, and the platforms with railings (orthophoto, photographs)."""
+    c = CREST * 0.86
+    line = [(-31.0, 5.0), (-28.5, 20.0), (-26.5, 39.0), (-14.0, 56.0), (1.0, 65.0), (9.0, 75.0)]
+    for p, q in zip(line[:-1], line[1:]):
+        n = max(1, int(math.dist(p, q) / 3.2))
+        for k in range(n):
+            a = np.add(p, np.subtract(q, p) * (k / n)); b = np.add(p, np.subtract(q, p) * ((k + 1) / n))
+            y0, y1 = sorted((g_xz(*a), g_xz(*b)))
+            with A.side(a, b):
+                L = math.dist(a, b) / 2
+                A.bx("mamposter", -L - 0.02, L + 0.02, y0 - 3, y1 + 1.5, -0.45, 0.45, c * rng.uniform(0.94, 1.04))
+                A.bx("mamposter", -L - 0.05, L + 0.05, y1 + 1.5, y1 + 1.7, -0.55, 0.55, c * 1.1, "xXzZY")
+    for x0, x1, z0, z1 in ((-23.0, -14.0, 5.0, 11.0), (-15.0, -7.0, 10.5, 17.0), (-7.0, 0.5, 16.5, 23.0), (-3.5, 3.5, 23.5, 30.0)):
+        g = [g_xz(x, z) for x in (x0, x1) for z in (z0, z1)]
+        y = float(np.mean(g)) + 1.2
+        A.bx("mamposter", x0, x1, min(g) - 3.0, y, z0, z1, c, "xXzZ")
+        A.deck("suelo", [(x0, z0), (x1, z0), (x1, z1), (x0, z1)], y, CONC * 0.95)
+        for p, q in (((x0, z1), (x1, z1)), ((x1, z1), (x1, z0))):
+            with A.side(p, q):
+                L = math.dist(p, q) / 2
+                for h in (0.5, 1.0):
+                    A.bx("hierro", -L, L, y + h - 0.03, y + h + 0.03, -0.1, -0.04, STEEL, "zZY")
+                for u in np.linspace(-L, L, 5):
+                    A.bx("hierro", u - 0.03, u + 0.03, y, y + 1.0, -0.1, -0.04, STEEL, "xXzZ")
+    return []
 
 
 def square_tower():
@@ -409,12 +453,12 @@ def square_tower():
     out[-1].paint(ashlar(FACE * 0.97, 31, 1.0))
     sq2 = [tuple(c + np.asarray(v) * 1.06) for v in ((-hw, -hw), (hw, -hw), (hw, hw), (-hw, hw))]
     out.append(poly_world(sq2, Y_C + 0.5, Y_C + 0.9, CREST * 1.03))
-    h2 = 2.8
-    hut = [tuple(c + v) for v in ((-h2, -h2), (h2, -h2), (h2, h2), (-h2, h2))]
-    out.append(poly_world(hut, Y_C + 0.9, Y_C + 3.6, WHITE))
-    roof = [tuple(c + v) for v in ((-3.3, -3.3), (3.3, -3.3), (3.3, 3.3), (-3.3, 3.3))]
-    out.append(poly_world(roof, Y_C + 3.6, Y_C + 3.9, WHITE))
-    out.append(seg_box((72.0, 3.0), (72.6, 9.5), 0.06, Y_C + 1.4, Y_C + 2.8, DARK))           # window
+    for k in range(4):                                                                       # its railing
+        p, q = sq2[k], sq2[(k + 1) % 4]
+        for h in (0.5, 1.0):
+            out.append(seg_box(p, q, 0.06, Y_C + 0.9 + h - 0.05, Y_C + 0.9 + h, STEEL))
+    for m in out[2:]:
+        m.mat = "hierro"
     return out
 
 
@@ -427,7 +471,7 @@ def round_tower():
            cyl(6.6, 6.6, 0.6, CREST, seg=24).T(x, Y_C + 0.5, z),
            cyl(6.3, 6.3, 3.4, (0.82, 0.81, 0.78), seg=24).T(x, Y_C + 1.1, z),
            cyl(6.7, 6.7, 0.5, CREST, seg=24).T(x, Y_C + 4.5, z),
-           cyl(6.4, 1.5, 1.6, (0.55, 0.57, 0.58), seg=24).T(x, Y_C + 5.0, z)]
+           cyl(6.5, 0.6, 1.1, (0.62, 0.63, 0.62), seg=24).T(x, Y_C + 5.0, z)]
     for k in range(12):                                                  # the band of windows
         a = 2 * math.pi * k / 12
         m = box(1.1, 1.6, 0.08, DARK).T(0, Y_C + 2.0, 0).R(0, -a + math.pi / 2, 0)
@@ -463,18 +507,21 @@ def footprint():
 
 
 def main():
-    OUT.mkdir(parents=True, exist_ok=True)
-    local = body(S_W, S_E) + crest_furniture(S_W, S_E) + half_tower() + outlets()
-    dam = [place(m) for m in local]
-    world = spillway() + cascade() + square_tower() + round_tower()
-    allm = merge(dam + world)
-    tris, size = write_glb(OUT / "model.glb", [("presa_de_el_villar", allm)], roughness=0.9)
-    lo, hi = allm.v.min(0), allm.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
-    print(f"heading {HEADING}, arc s {S_W:.1f}..{S_E:.1f} ({S_E - S_W:.1f} m), origin local {local_of(0.0, 0.0)}")
-    print("pool point (ground_at):", [round(float(v), 1) for v in to_model(12.0, -50.0)], TW(12.0, -50.0))
-    print("footprint:", json.dumps(footprint()))
+    def go(ms, mat):
+        for m in ms:
+            K.put(getattr(m, "mat", mat), m)
+    b = [place(m) for m in body(S_W, S_E)]
+    go(b[:2] + b[3:], "arenisca")
+    go(b[2:3], "suelo")
+    n = len(strip(S_W, S_E, 0, 1, 0, 1, ROAD))
+    c = [place(m) for m in crest_furniture(S_W, S_E)]
+    go(c[:n], "suelo")
+    go(c[n:], "arenisca")
+    go([place(m) for m in half_tower() + outlets()], "arenisca")
+    go(spillway() + round_tower(), "hormigon")
+    cascade()
+    go(square_tower(), "arenisca")
+    A.save("Q5830463", footprint=footprint(), vary=0.05, freq=0.05)
 
 
 if __name__ == "__main__":

@@ -41,12 +41,17 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import archkit as A  # noqa: E402
+import damkit as K  # noqa: E402
+import toledokit as T  # noqa: E402
+from ground_fill import terrain_height  # noqa: E402
 from meshkit import Mesh, merge, box, cyl, lathe, extrude, triangulate, fbm, normals, offset, write_glb  # noqa: E402
 
-GRANITE = np.array((0.75, 0.70, 0.61))     # ashlar of arches, piers, parapets
-SPANDREL = np.array((0.72, 0.66, 0.55))
-TOWER = np.array((0.71, 0.65, 0.55))       # granite ashlar and rubble of the towers
-PLASTER = np.array((0.80, 0.70, 0.57))
+GRANITE = np.array((0.87, 0.82, 0.73))
+SPANDREL = np.array((0.86, 0.80, 0.70))
+TOWER = np.array((0.84, 0.785, 0.69))
+PLASTER = np.array((0.83, 0.755, 0.64))
+COURSE = np.array((0.84, 0.725, 0.60))
 TILE = np.array((0.60, 0.35, 0.25))
 LIGHT = np.array((0.84, 0.81, 0.74))
 PAVING = np.array((0.62, 0.61, 0.59))
@@ -278,6 +283,17 @@ def curved_wall(pts, y0, y1, t, c):
 
 
 # ── The bridge body ──────────────────────────────────────────────────────────
+def ring_cap(P, y, tip, c):
+    """The sloping stones on top of a cutwater: from its plan at y to one point."""
+    V, F = [], []
+    for a, b in zip(P, P[1:] + P[:1]):
+        o = len(V)
+        V += [(a[0], y, a[1]), (b[0], y, b[1]), tip]
+        n = np.cross(np.subtract(V[o + 1], V[o]), np.subtract(V[o + 2], V[o]))
+        F.append((o, o + 1, o + 2) if n[1] > 0 else (o, o + 2, o + 1))
+    return Mesh(V, F, c)
+
+
 def body():
     parts = []
     top = [(x, deck(x)) for x in np.linspace(X_NE, X_SW, 32)]
@@ -338,11 +354,14 @@ def body():
     parts.append(paint(curved_wall(half_ellipse(ZC + W, 3.05, ax - 0.25, 18), yd, yd + 1.0, 0.45, GRANITE * 1.02),
                        GRANITE * 1.02, 23))
     parts.append(paint(extrude(half_ellipse(ZC + W, 3.55, ax + 0.25), yd - 0.9, yd - 0.4, GRANITE * 1.06), GRANITE * 1.06, 24))
-    for k in range(8):                                                     # the steps of the upstream buttress
-        y1 = 1.5 + 2.4 * k
-        g = (8 - k) * 0.42
-        parts.append(paint(extrude(half_ellipse(ZC - W, -(4.2 + g), ax + g * 0.5), -3.0, y1, GRANITE * (0.95 + 0.01 * (k % 2))),
-                           GRANITE * 0.96, 30 + k))
+    zs = ZC - W                                                           # the great stepped cutwater, upstream (orthophoto, photographs)
+    for k in range(9):
+        y1, f = 3.6 + 2.15 * k, 1 - k / 9.5
+        g = [(-20.45, zs + 0.3), (-20.45, zs - 4.0 - 6.0 * f), (-21.6, zs - 5.0 - 9.0 * f), (-26.0 - 4.0 * f, zs - 3.0 - 3.6 * f), (-27.5 - 5.3 * f, zs + 0.3)]
+        parts.append(paint(extrude(g, -3.0 if k == 0 else y1 - 2.3, y1, GRANITE * (0.94 + 0.03 * (k % 2))), GRANITE * 0.96, 30 + k))
+    toe = [(-33.2, ZC + W - 0.3), (-30.2, ZC + W + 9.0), (-29.0, ZC + W + 9.0), (-20.6, ZC + W - 0.3)]      # and the pointed one downstream
+    parts.append(paint(extrude(toe, -3.0, 9.0, GRANITE * 0.96), GRANITE * 0.96, 39))
+    parts.append(paint(ring_cap(toe, 9.0, (-28.0, 15.5, ZC + W + 1.0), GRANITE), GRANITE, 39))
     parts.append(paint(extrude(half_ellipse(ZC - W, -4.2), -3.0, yd, GRANITE, top_c=PAVING), GRANITE, 40))
     parts.append(paint(curved_wall(half_ellipse(ZC - W, -3.95, ax - 0.25, 18), yd, yd + 1.0, 0.45, GRANITE * 1.02),
                        GRANITE * 1.02, 41))
@@ -387,116 +406,236 @@ def body():
     return parts
 
 
-# ── The outer (south-west) gate-tower ───────────────────────────────────────
+# ── The gate-towers ───────────────────────────────────────────────────────────────
+def slit(u, y, h=1.2, w=0.18):
+    return T.op("flat", u, w, y, y + h)
+
+
+def slits(i, a, b, L, *ys):
+    return [slit((0.0 if k % 2 else L * 0.18), y) for k, y in enumerate(ys)] if L > 3.4 else []
+
+
+def jambs(ring, ops, c):
+    for i, (a, b, L) in enumerate(A.sides(ring)):
+        with A.side(a, b):
+            for o in ops(i, a, b, L):
+                if o["P"][0][1] < 0.5:
+                    T.reveal("arenisca", o, 0.7, c * 0.8, DARK)
+
+
+def tower_foot(ring, base, D, out=0.35):
+    g = A.grow(ring, out)
+    for a, b, L in A.sides(g):
+        with A.side(a, b):
+            T.wall(-L / 2, L / 2, base, D - 0.4, TOWER * 0.93, None, (), mat="mamposter", course=0)
+    A.mould("arenisca", ring, [(out, D - 0.4), (0.0, D)], GRANITE)
+
+
 SW_PLAN = [(X_SW, -8.6), (72.4, -9.1), (73.8, -7.8), (73.8, 2.6), (69.0, 7.6), (X_SW, 7.9)]
 SW_BASTION = [(73.8, -7.8), (77.2, -4.6), (77.0, -1.5), (73.8, -1.7)]
 
 
 def sw_tower():
-    parts = []
-    D = deck(X_SW)
-    HEAD = D + 14.9                        # wall head; pyramid-capped merlons to about D + 16.2
-    base = ground(X_SW) - 3.0
-    zlo, zhi = ZC - 1.5, ZC + 1.5
-    parts.append(paint(extrude(offset(SW_PLAN, 0.35), base, D - 0.3, TOWER * 0.93), TOWER * 0.93, 50))
-    parts.append(paint(extrude(SW_BASTION, base, D + 1.0, TOWER * 0.95), TOWER * 0.95, 51))
-    ps, (x0, x1) = passage_block(SW_PLAN, D, HEAD, zlo, zhi, D + 3.0, TOWER, 52)
-    parts += ps
-    parts += merlons_ring(SW_PLAN, HEAD, TOWER)
-    # string course at D + 8.8 all round
-    parts.append(parapet_ring(offset(SW_PLAN, 0.12), D + 8.7, D + 8.95, 0.3, GRANITE * 1.05))
-    # bridge face (x = X_SW, facing −x): the great pointed horseshoe arch, with the statue niche and the gate
-    xf, sg = X_SW, -1
-    gate = (3.0, 4.5, "round")
-    parts.append(x_plate(xf, sg, ZC, D, 3.9, 8.2, GRANITE * 1.08, 0.2, "pointed", hole=(3.3, 7.8, "pointed")))
-    parts.append(x_plate(xf, sg, ZC, D, 3.3, 7.8, TOWER * 1.04, 0.08, "pointed", hole=gate))
-    parts.append(x_plate(xf, sg, ZC, D, 3.7, 4.9, GRANITE * 1.06, 0.14, "round", hole=gate))
-    parts.append(x_plate(xf, sg, ZC, D + 4.9, 0.9, 1.7, DARK * 2.0, 0.24, "round"))          # niche
-    parts.append(cyl(0.22, 0.18, 1.1, LIGHT, 8).T(xf - 0.3, D + 5.0, ZC))                     # San Ildefonso
-    parts.append(sphere(0.16, LIGHT, 8, 5).T(xf - 0.3, D + 6.25, ZC))
-    parts.append(x_plate(xf, sg, ZC, D + 6.9, 1.6, 0.45, LIGHT * 0.95, 0.24, "flat"))
-    parts.append(x_plate(xf, sg, ZC, D + 9.0, 3.4, 1.5, LIGHT * 0.95, 0.12, "round"))          # carved tympanum
-    for z in (ZC - 1.9, ZC + 1.9):
-        parts.append(B(xf - 0.3, xf, D + 8.4, D + 10.6, z - 0.15, z + 0.15, LIGHT))           # its little pinnacles
-    for k in range(7):                                                                        # the gallery
-        z = ZC - 4.8 + k * 1.6
-        parts.append(x_plate(xf, sg, z, D + 11.0, 0.75, 1.3, DARK, 0.05, "round"))
-        parts.append(x_plate(xf, sg, z, D + 10.9, 1.05, 1.55, TOWER * 1.12, 0.03, "round"))
-    # outer face (+x, towards the road): pointed arch and the arms of Toledo
-    xo = 73.8
-    parts.append(x_plate(xo, 1, ZC, D, 3.9, 7.2, GRANITE * 1.08, 0.16, "pointed", hole=gate))
-    parts.append(x_plate(xo, 1, ZC, D + 8.0, 1.6, 2.0, LIGHT, 0.15, "round"))
-    for k in range(5):
-        z = ZC - 3.2 + k * 1.6
-        parts.append(x_plate(xo, 1, z, D + 11.0, 0.75, 1.3, DARK, 0.05, "round"))
-    # arrow slits on the side faces
-    for zf, sgn in ((-8.6, -1), (7.9, 1)):
-        for xx in (64.0, 70.0):
-            for yy in (D + 4.0, D + 9.5):
-                parts.append(B(xx - 0.1, xx + 0.1, yy, yy + 1.0, zf + sgn * 0.02 - 0.03, zf + sgn * 0.02 + 0.03, DARK))
-    return parts
+    """The outer tower: ashlar up to the string course, rubble and brick above, with the gallery of seven little arches; the great
+    pointed horseshoe arch towards the bridge with St Ildephonsus's niche in it, the gate, the arms under their hood."""
+    D, base = deck(X_SW), ground(X_SW) - 3.0
+    MID, HEAD = D + 9.2, D + 14.9
+    P = SW_PLAN
+    tower_foot(P, base, D)
+    faces = {}
+
+    def low(i, a, b, L):
+        m = np.add(a, b) / 2
+        if abs(a[0] - b[0]) < 0.1 and L > 8:
+            sg = 1 if a[1] > b[1] else -1
+            u = sg * (m[1] - ZC)
+            river = m[0] < 65
+            o = T.op("pshoe", u, 3.75, D, D + 8.3, 7) if river else T.op("pointed", u, 3.7, D, D + 7.2, 7)
+            faces[river] = (a, b, L, u, o)
+            return [o, slit(u + 5.0 * (1 if river else -1), D + 3.9)] if river else [o]
+        return slits(i, a, b, L, D + 4.0)
+
+    def high(i, a, b, L):
+        m = np.add(a, b) / 2
+        if abs(a[0] - b[0]) < 0.1 and L > 8:
+            u = (1 if a[1] > b[1] else -1) * (m[1] - ZC)
+            n = 7 if m[0] < 65 else 5
+            return [T.op("round", u + (k - (n - 1) / 2) * 1.62, 0.8, D + 11.0, D + 12.35, 4) for k in range(n) if abs(u + (k - (n - 1) / 2) * 1.62) < L / 2 - 0.8]
+        return slits(i, a, b, L, D + 10.6)
+    T.tower(P, D, MID, TOWER * 1.03, None, low, mat="arenisca", course=0)
+    A.mould("arenisca", P, [(0.0, MID - 0.25), (0.16, MID - 0.1), (0.16, MID + 0.05), (0.0, MID + 0.12)], GRANITE * 0.92)
+    T.tower(P, MID, HEAD, TOWER, COURSE, high, step=0.9, course=0.18, quoin=0.0)
+    T.crown(P, HEAD, COURSE, h=1.15, wd=0.85, gap=0.75)
+    jambs(P, low, TOWER)
+    for i, (a, b, L) in enumerate(A.sides(P)):
+        with A.side(a, b):
+            for o in high(i, a, b, L):
+                if o["P"][0][1] > 0.3:
+                    T.reveal("ladrill", o, 0.9, COURSE * 0.85, TOWER * 0.33)
+                    T.arch("ladrill", o, 0.22, COURSE * 1.05, 0.03)
+                else:
+                    T.reveal("ladrill", o, 0.6, COURSE * 0.8, DARK)
+    # the bridge face: the recess of the great arch closed by the wall with the horseshoe gate
+    a, b, L, u, o = faces[True]
+    with A.side(a, b):
+        T.reveal("arenisca", o, 1.1, GRANITE * 0.95, None, sill=PAVING)
+        T.arch("arenisca", o, 0.62, GRANITE * 1.05, 0.05, edge=0.05)
+        g = T.op("shoe", u, 2.75, D, D + 4.75, 8)
+        T.wall(u - 2.25, u + 2.25, D, D + 8.4, TOWER * 1.03, None, [g], w=-1.1, mat="arenisca", course=0)
+        T.arch("arenisca", g, 0.5, GRANITE * 1.04, -1.05, edge=0.05)
+        T.reveal("arenisca", g, 5.4, GRANITE * 0.9, None, w=-1.1, sill=PAVING)
+        for k in (-1, 1):                                                                       # imposts of both arches
+            A.bx("arenisca", *sorted((u + k * 1.55, u + k * 2.35)), D + 4.95, D + 5.3, -1.0, 0.12, GRANITE, "xXZYy")
+        with A.at(0, u, 0.0, 0.0):                                                              # the niche of the saint
+            y = D + 5.35
+            A.bx("arenisca", -0.75, 0.75, y, y + 2.75, -1.1, -0.85, GRANITE * 1.06, "xXZYy")
+            A.flat("arenisca", T.outline(T.op("round", 0.0, 0.72, y + 0.35, y + 1.75)), GRANITE * 0.62, -0.84)
+            for k in (-1, 1):
+                A.bx("arenisca", k * 0.55 - 0.09, k * 0.55 + 0.09, y + 0.25, y + 1.95, -0.85, -0.68, GRANITE * 1.08, "xXZ")
+            A.bx("arenisca", -0.85, 0.85, y + 1.95, y + 2.15, -0.85, -0.58, GRANITE * 1.08, "xXZYy")
+            A.bx("arenisca", -0.8, 0.8, y + 0.1, y + 0.3, -0.85, -0.55, GRANITE * 1.08, "xXZYy")
+            A.person("arenisca", 0.0, y + 0.3, -0.72, 1.25, np.array((0.78, 0.66, 0.50)))
+        # the arms of Toledo under a round hood, between two little candelabra
+        y = D + 9.35
+        t = np.linspace(math.pi, 0, 11)
+        A.flat("arenisca", [(u + 1.75 * math.cos(q), y + 0.05 + 1.5 * math.sin(q)) for q in t], TOWER * 1.12, 0.1)
+        A.strip("arenisca", [(u + 1.75 * math.cos(q), y + 0.05 + 1.5 * math.sin(q)) for q in t], [(u + 2.05 * math.cos(q), y + 0.05 + 1.8 * math.sin(q)) for q in t], GRANITE * 1.04, 0.26)
+        for k0, k1 in zip(t, t[1:]):
+            A.add("arenisca", [(u + 2.05 * math.cos(q), y + 0.05 + 1.8 * math.sin(q), w) for q, w in ((k0, 0.26), (k1, 0.26), (k1, 0.0), (k0, 0.0))], GRANITE, (math.cos((k0 + k1) / 2), math.sin((k0 + k1) / 2), 0))
+        A.bx("arenisca", u - 2.3, u + 2.3, y - 0.3, y + 0.05, 0.0, 0.3, GRANITE * 1.05, "xXZYy")
+        A.flat("arenisca", [(u - 0.4, y + 1.2), (u - 0.4, y + 0.5), (u, y + 0.2), (u + 0.4, y + 0.5), (u + 0.4, y + 1.2)], LIGHT, 0.22)
+        for k in (-1, 1):
+            A.person("arenisca", u + k * 0.95, y + 0.08, 0.2, 0.95, LIGHT * 0.93, 0.0, "sit")
+            A.lat("arenisca", [(0.0, y - 1.5), (0.16, y - 1.2), (0.16, y - 0.35), (0.22, y - 0.3), (0.22, y + 0.1), (0.12, y + 0.3), (0.2, y + 0.8), (0.1, y + 1.2), (0.17, y + 1.5), (0.0, y + 1.7)], GRANITE * 1.05, 8, u + k * 2.3, 0.2)
+    # the side of the road: the pointed arch and the arms
+    a, b, L, u, o = faces[False]
+    with A.side(a, b):
+        T.reveal("arenisca", o, 1.0, GRANITE * 0.95, None, sill=PAVING)
+        T.arch("arenisca", o, 0.55, GRANITE * 1.05, 0.05, edge=0.05)
+        g = T.op("round", u, 2.75, D, D + 4.6, 8)
+        T.wall(u - 1.95, u + 1.95, D, D + 7.3, TOWER * 1.03, None, [g], w=-1.0, mat="arenisca", course=0)
+        T.reveal("arenisca", g, 5.6, GRANITE * 0.9, None, w=-1.0, sill=PAVING)
+        A.bx("arenisca", u - 0.9, u + 0.9, D + 7.55, D + 9.0, 0.0, 0.15, LIGHT * 0.95, "xXZYy")
+        A.flat("arenisca", [(u - 0.45, D + 8.8), (u - 0.45, D + 8.1), (u, D + 7.75), (u + 0.45, D + 8.1), (u + 0.45, D + 8.8)], LIGHT, 0.25)
+    for a, b, L in A.sides(SW_BASTION):
+        if min(a[0], b[0]) > 74 or abs(a[0] - b[0]) > 0.5:
+            with A.side(a, b):
+                T.wall(-L / 2, L / 2, base, D + 1.0, TOWER * 0.97, COURSE)
+    T.crown(SW_BASTION, D + 1.0, COURSE, h=0.9, drop=0.9, skip=[i for i, (a, b, L) in enumerate(A.sides(SW_BASTION)) if max(a[0], b[0]) < 74])
 
 
-# ── The city (north-east) gate-tower: the polygonal keep and the gate house ─
 NE_KEEP = [(-65.3, -2.4), (-70.6, -0.1), (-78.2, 1.4), (-79.5, -5.4), (-76.6, -8.8), (-69.7, -10.0), (-66.7, -7.9)]
 NE_GATE = [(-65.3, -2.4), (-64.7, 1.0), (-64.8, 3.9), (-65.2, 5.1), (-69.0, 7.1), (-70.0, 2.8), (-70.6, -0.1)]
+HOUSE = [(-64.7, -2.7), (-64.7, 5.1), (-69.4, 5.1), (-69.4, -1.0)]
 
 
 def ne_tower():
-    parts = []
-    D = deck(X_NE)
-    base = ground(X_NE) - 3.0
-    HEAD = D + 20.6
-    keep = NE_KEEP[::-1]
-    parts.append(paint(extrude(offset(NE_KEEP, 0.4), base, D - 2.0, TOWER * 0.92), TOWER * 0.92, 60))
-    parts.append(paint(extrude(NE_KEEP, D - 2.0, HEAD, TOWER), TOWER, 61))
-    parts.append(paint(parapet_ring(offset(NE_KEEP, 0.15), D + 13.0, D + 13.3, 0.3, GRANITE * 1.05), GRANITE * 1.05, 62))
-    parts += merlons_ring(NE_KEEP, HEAD, TOWER, w=0.8, h=1.2)
-    # arrow slits and a cross-shaped loophole on the keep's faces
-    for i in range(len(NE_KEEP)):
-        p0, p1 = NE_KEEP[i], NE_KEEP[(i + 1) % len(NE_KEEP)]
-        if math.dist(p0, p1) < 3.0 or i == 0:
-            continue
-        for yy in (D + 6.0, D + 15.0):
-            parts.append(edge_box(p0, p1, 0.47, 0.53, yy, yy + 1.2, -0.03, 0.03, DARK))
-        parts.append(edge_box(p0, p1, 0.44, 0.56, D + 16.0, D + 16.15, -0.03, 0.03, DARK))
-    # the gate house on the bridge axis, pierced by the passage, under a hipped tiled roof
-    EAVES = D + 13.5
-    parts.append(paint(extrude(offset(NE_GATE, 0.3), base, D - 0.3, TOWER * 0.92), TOWER * 0.92, 64))
-    ps, (x0, x1) = passage_block(NE_GATE, D, EAVES, ZC - 1.5, ZC + 1.5, D + 3.3, PLASTER, 65)
-    parts += ps
-    parts.append(paint(hip_roof(NE_GATE, EAVES, 2.3, TILE), TILE, 66, 0.08))
-    parts.append(parapet_ring(offset(NE_GATE, 0.2), EAVES - 0.3, EAVES, 0.5, GRANITE * 1.05))
-    # its bridge face: ashlar frame, arch, Charles V's eagle between two seated kings, two tablets
-    xf, sg = -64.7, 1
-    parts.append(paint(B(xf - 0.2, xf + 0.15, D + 5.4, D + 9.0, ZC - 3.0, ZC + 3.2, TOWER * 1.03), TOWER * 1.03, 67))
-    parts.append(x_plate(xf, sg, ZC, D, 4.2, 5.6, GRANITE * 1.1, 0.25, "round", hole=(3.0, 4.8, "round")))
-    parts.append(x_plate(xf + 0.15, sg, ZC, D + 5.8, 1.9, 2.6, LIGHT, 0.22, "round"))         # the eagle
-    parts.append(sphere(0.7, LIGHT, 10, 6).S(0.3, 0.9, 1.5).T(xf + 0.45, D + 7.2, ZC))
-    parts.append(cyl(0.3, 0.36, 0.4, LIGHT, 10).T(xf + 0.4, D + 8.3, ZC))
-    for z in (ZC - 1.9, ZC + 1.9):
-        parts.append(x_plate(xf + 0.15, sg, z, D + 6.6, 1.0, 1.6, LIGHT * 0.95, 0.16, "round"))   # the kings
-        parts.append(cyl(0.28, 0.2, 0.9, LIGHT, 8).T(xf + 0.42, D + 6.75, z))
-        parts.append(sphere(0.15, LIGHT, 8, 5).T(xf + 0.42, D + 7.8, z))
-        parts.append(x_plate(xf + 0.15, sg, z, D + 5.0, 1.15, 1.45, LIGHT * 1.05, 0.12, "flat"))  # tablets
-    # its north-west face: the window and the open loggia over the street (seen from the city)
-    p0, p1 = NE_GATE[4], NE_GATE[3]
-    parts.append(edge_box(p0, p1, 0.3, 0.7, D + 9.6, D + 11.6, -0.04, 0.04, DARK))
-    parts.append(edge_box(p0, p1, 0.2, 0.8, D + 5.6, D + 8.4, -0.05, 0.05, DARK * 1.4))
-    parts.append(edge_box(p0, p1, 0.15, 0.85, D + 5.4, D + 5.6, -0.5, 0.05, GRANITE))
-    parts.append(edge_box(p0, p1, 0.15, 0.85, D + 9.2, D + 9.4, -0.3, 0.05, GRANITE))
-    return parts
+    """The city tower: the hexagonal keep of rubble, and against it the gate house with the Emperor's arms, the kings and the tablets,
+    the balcony window and the tiled eaves; the stretch of the city wall that goes up from it."""
+    D, base = deck(X_NE), ground(X_NE) - 3.0
+    HEAD = D + 19.0
+    tower_foot(NE_KEEP, base, D - 1.5)
+
+    def ops(i, a, b, L):
+        return [slit(0.0, D + 6.0), slit(L * 0.15, D + 12.0)] + [slit(k * 0.45, D + 16.0, 0.9, 0.3) for k in (-1, 1)] if L > 3.4 and a[0] < 90 else []
+    T.tower(NE_KEEP, D - 1.5, HEAD, TOWER * 1.02, COURSE, ops, step=2.1, course=0.16, mat="sillares", quoin=0.0, bmat="mamposter")
+    T.crown(NE_KEEP, HEAD, COURSE * 1.02, h=1.35, wd=0.9, gap=0.85, th=0.6, cap_h=0.5)
+    jambs(NE_KEEP, ops, TOWER)
+    # the gate house
+    EAVES, MID = D + 13.0, D + 9.4
+    g = A.grow(HOUSE, 0.3)
+    for a, b, L in A.sides(g):
+        with A.side(a, b):
+            T.wall(-L / 2, L / 2, base, D, TOWER * 0.93, None, (), course=0)
+    for a, b, L in A.sides(HOUSE):
+        m = np.add(a, b) / 2
+        with A.side(a, b):
+            O, W_ = [], []
+            if abs(a[0] - b[0]) < 0.1:
+                sg = 1 if a[1] > b[1] else -1
+                u = sg * (m[1] - ZC)
+                O = [T.op("round", u, 2.8, D, D + 4.7, 8)]
+                if sg > 0:
+                    W_ = [T.op("flat", u - 0.2, 1.35, MID + 0.75, MID + 2.75)]
+            elif m[1] > 3:
+                O = [T.op("round", 0.0, 1.9, D + 5.3, D + 8.3, 6)]
+                W_ = [T.op("flat", 0.0, 1.3, MID + 0.8, MID + 2.7)]
+            T.wall(-L / 2, L / 2, D, MID, TOWER * 1.04, None, O, mat="arenisca", course=0)
+            T.wall(-L / 2, L / 2, MID, EAVES, PLASTER, None, W_, mat="stucco", course=0)
+            for o in O:
+                if o["P"][0][0] < D + 1:
+                    T.reveal("arenisca", o, 2.6, GRANITE * 0.9, None, sill=PAVING)
+                    T.arch("arenisca", o, 0.5, GRANITE * 1.05, 0.06, edge=0.06)
+                else:
+                    T.reveal("arenisca", o, 1.2, PLASTER * 0.9, TOWER * 0.4)
+                    A.bx("arenisca", -1.4, 1.4, D + 5.0, D + 5.25, 0.0, 0.5, GRANITE, "xXZYy")
+                    for q in np.linspace(-1.3, 1.3, 14):
+                        A.bx("hierro", q - 0.02, q + 0.02, D + 5.25, D + 6.2, 0.42, 0.46, IRON, "xXzZ")
+                    A.bx("hierro", -1.35, 1.35, D + 6.2, D + 6.26, 0.4, 0.48, IRON, "zZYy")
+            for o in W_:
+                T.reveal("madera", o, 0.3, (0.36, 0.22, 0.16), (0.14, 0.15, 0.16))
+                q, y = o["u"], o["P"][0][0]
+                for x0, x1 in ((q - 0.68, q - 0.56), (q - 0.05, q + 0.05), (q + 0.56, q + 0.68)):
+                    A.bx("madera", x0, x1, y, y + 2.0, -0.3, -0.18, (0.40, 0.24, 0.17), "xXZ")
+                A.bx("arenisca", q - 0.9, q + 0.9, y - 0.15, y, 0.0, 0.25, GRANITE, "xXZYy")
+                for t in np.linspace(-0.8, 0.8, 9):
+                    A.bx("hierro", q + t - 0.018, q + t + 0.018, y, y + 0.75, 0.16, 0.2, IRON, "xXzZ")
+                A.bx("hierro", q - 0.85, q + 0.85, y + 0.75, y + 0.8, 0.14, 0.22, IRON, "zZYy")
+            A.bx("arenisca", -L / 2 - 0.08, L / 2 + 0.08, MID - 0.12, MID + 0.1, 0.0, 0.14, GRANITE, "xXZYy")
+            if abs(a[0] - b[0]) < 0.1 and a[1] > b[1]:                                      # Charles V's arms towards the bridge
+                y = D + 5.45
+                with A.at(0, u, 0.0, 0.0):
+                    A.flat("arenisca", T.outline(T.op("round", 0.0, 2.3, y, y + 3.6, 7)), TOWER * 1.1, 0.06)
+                    for k in (-1, 1):
+                        A.flat("arenisca", [(k * 0.2, y + 0.8), (k * 0.65, y + 0.5), (k * 1.0, y + 1.0), (k * 1.05, y + 2.1), (k * 0.6, y + 2.4), (k * 0.25, y + 2.1)][::k], LIGHT * 0.93, 0.18)
+                        A.ball("arenisca", k * 0.22, y + 2.55, 0.15, 0.2, LIGHT, 8, (1, 1, 0.6))
+                        A.rect("arenisca", k * 2.45 - 0.62, k * 2.45 + 0.62, y - 1.75, y - 0.3, LIGHT * 1.04, 0.08)
+                        A.bx("arenisca", k * 2.45 - 0.6, k * 2.45 + 0.6, y + 0.15, y + 0.35, 0.0, 0.3, GRANITE * 1.05, "xXZYy")
+                        A.flat("arenisca", T.outline(T.op("round", k * 2.45, 1.0, y + 0.35, y + 2.0, 5)), TOWER * 0.68, 0.05)
+                        A.person("arenisca", k * 2.45, y + 0.35, 0.18, 1.5, LIGHT * 0.94, 0.0, "sit")
+                    A.flat("arenisca", [(-0.5, y + 1.95), (-0.5, y + 1.0), (0.0, y + 0.45), (0.5, y + 1.0), (0.5, y + 1.95)], LIGHT, 0.27)
+                    A.bx("arenisca", -0.4, 0.4, y + 2.75, y + 3.15, 0.05, 0.28, LIGHT, "xXZYy")
+    A.mould("arenisca", HOUSE, [(0.0, EAVES - 0.3), (0.2, EAVES - 0.15), (0.2, EAVES)], GRANITE)
+    r = A.grow(HOUSE, 0.65)
+    A.hip("teja", [(-64.05, 5.75), (-70.0, 5.75), (-70.0, -3.2), (-64.05, -3.2)][1:] + [(-64.05, 5.75)], EAVES, 1.9, TILE, (2.6, 0.0), 0.3)
+    # the city wall up the hill (its line on the orthophoto) and the tower where it turns
+    TH = terrain_height("Q1518670")
+    gy = lambda x, z: float(np.asarray(TH(x, z)).ravel()[0])  # noqa: E731
+    a, b = np.array((-75.6, -9.4)), np.array((-78.2, -27.5))
+    n = 6
+    e = (b - a) / np.linalg.norm(b - a)
+    nn = np.array((e[1], -e[0]))                                                           # towards the river (+x)
+    nn = nn if nn[0] > 0 else -nn
+    for k in range(n):
+        p, q = a + (b - a) * k / n, a + (b - a) * (k + 1) / n
+        h = [gy(*(v + nn * s)) for v in (p, q) for s in (-1.0, 0.0, 1.0)]
+        top, lo = max(h) + 6.3, min(h) - 2.0
+        R_ = [tuple(p + nn), tuple(q + nn), tuple(q - nn), tuple(p - nn)]
+        for i, (u, v, L) in enumerate(A.sides(R_)):
+            with A.side(u, v):
+                T.wall(-L / 2, L / 2, lo, top, TOWER, COURSE, step=1.6, course=0.16, bmat="mamposter")
+                if L > 2.2:
+                    A.merlons("mamposter", -L / 2, L / 2, top, 0.95, 0.75, 0.7, 0.45, TOWER * 1.02, 0.0, 0.35)
+        A.deck("suelo", R_, top, TOWER * 0.8)
+    c = b + e * 2.2
+    R_ = [tuple(c + e * i * 2.9 + nn * j * 2.9) for i, j in ((-1, -1), (-1, 1), (1, 1), (1, -1))]
+    h = [gy(*v) for v in R_]
+    T.tower(R_, min(h) - 2.0, max(h) + 8.5, TOWER, COURSE, None, step=1.4, course=0.16)
+    T.crown(R_, max(h) + 8.5, COURSE, h=1.0)
 
 
 def main():
-    out = ROOT / "models" / "Q1518670"
-    out.mkdir(parents=True, exist_ok=True)
-    parts = body() + sw_tower() + ne_tower()
-    m = merge(parts)
-    tris, size = write_glb(out / "model.glb", [("puente_de_san_martin", m)], roughness=0.9)
-    lo, hi = m.v.min(0), m.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
+    b = body()
+    pave = ("losas", PAVING * 1.12)
+    T.solid("sillares", b[0], K.weathered(SPANDREL, 3, 24.4, 0.0, 0.6, 0.3, 9, wet=1.8), 5.5, pave)
+    for m in b[1:]:
+        c = np.asarray(m.c).mean(0)
+        k = "hierro" if c.max() < 0.2 else "arenisca"
+        big = k == "arenisca" and np.ptp(m.v, axis=0).max() > 6 and len(m.f) < 400
+        T.solid(k, m, K.weathered(c, 5, 24.4, 0.0, 0.5, 0.3, 8, wet=1.8) if big else None, 6.5 if big else 0, pave if big and m.v[:, 1].max() > 21 and np.ptp(m.v[:, 1]) > 5 else None)
+    sw_tower()
+    ne_tower()
+    A.save("Q1518670", vary=0.06, freq=0.12)
 
 
 if __name__ == "__main__":

@@ -50,10 +50,18 @@
     {
       "title": "Wikimedia Commons — photos of the towers after the reform («Torres de Colon - Plaza de Colon 2 - Madrid 01.jpg», «Torres de Colón - Madrid - 001/013/015.jpg»; proportions measured on them)",
       "url": "https://commons.wikimedia.org/wiki/File:Torres_de_Colon_-_Plaza_de_Colon_2_-_Madrid_01.jpg"
+    },
+    {
+      "title": "IGN relief and PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es) — ground levels and roofs",
+      "url": "https://www.scne.es"
+    },
+    {
+      "title": "Wikimedia Commons — photographs consulted when it was rebuilt in December 2026: «Madrid - Torres de Colón (2024).jpg», «Torres de Colón - Madrid - 001.jpg», «Torres de Colón - Madrid - 004.jpg», «Torres de Colón - Madrid - 007.jpg», «Torres de Colón - Madrid - 010.jpg», «Torres de Colón - Madrid - 014.jpg», «Torres de Colón, Madrid, 2024..jpg», «Palacio de Comunicaciones view 3.jpg»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Torres_de_Colón"
     }
   ],
-  "triangles": 2342,
-  "notes": "Built by code (model_sources/Q2919969_torres_de_colon.py, tools/meshkit.py) with AI assistance. The towers as they are after Luis Vidal's 2020–2024 reform (the green 1990s crown is gone). Plan from OpenStreetMap: two hung towers of 17.5 × 19.4 m, one turned 90° to the other, 7 m apart and 9.6 m out of line, each with 18 concrete hangers standing proud of the light blue-green glass (5 on the long faces, 4 on the short ones, 3.6 m apart), a dark glass link between them, and the podium over the whole plot. At the top of each tower the head slab (coffered underside, frosted glass parapet of the terrace), a dark recessed floor and a four-storey cube of dark blue glass; a lower glass link joins the two cubes. Main façade (+Z) = the Calle de Génova side, where the towers stand side by side; the Paseo de la Castellana and the Plaza de Colón are on +X. Heights measured on 2025–2026 photos (±5 %) and fitted to the published 116–117 m: podium 13 m, hung shafts 14–86 m (the 86 m structural height), terrace parapet to 92.5 m, cubes 96.5–116.5 m. Uncertain: the podium height (OSM, mapped before the reform, says 9 m), the exact size and overhang of the cubes, the height of the link between them, the floor count of the shafts (drawn with 21 floor lines). Simplified: the chamfered corner bays of the shafts, the rooftop plant and antennas.",
+  "triangles": 7720,
+  "notes": "Built by code (model_sources/Q2919969_torres_de_colon.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The towers after the reform of 2020-2024: the hung floors of blue glass with cut corners and their hangers, the coffered head with its frosted parapet, the open gap and the two glass volumes on top. Plan from OpenStreetMap; proportions from photographs. The signs are left out. Uncertain: the floors inside the glass volumes.",
   "ground": "keep",
   "seat": {
     "v": 1,
@@ -64,35 +72,39 @@
     [
       [
         -12.2,
-        -22.0
+        -23.0
       ],
       [
         -12.8,
-        -22.0
+        -23.0
       ],
       [
         -13.0,
-        -21.2
+        -22.2
       ],
       [
         -14.5,
-        -20.2
+        -21.2
       ],
       [
         -15.0,
-        -19.0
+        -20.0
+      ],
+      [
+        -15.0,
+        -18.0
       ],
       [
         -15.2,
-        -16.0
+        -17.0
       ],
       [
         -15.8,
-        -16.0
+        -17.0
       ],
       [
         -16.0,
-        -13.8
+        -14.0
       ],
       [
         -16.2,
@@ -103,36 +115,40 @@
         -13.0
       ],
       [
+        -17.0,
+        -12.2
+      ],
+      [
+        -17.2,
+        -10.0
+      ],
+      [
         -17.8,
+        -10.0
+      ],
+      [
+        -18.0,
         -7.0
       ],
       [
-        -18.5,
-        -5.2
-      ],
-      [
-        -20.0,
-        -5.8
-      ],
-      [
-        -20.0,
-        -5.2
-      ],
-      [
-        -20.8,
-        -5.0
+        -18.8,
+        -6.0
       ],
       [
         -21.0,
-        -4.2
+        -5.8
+      ],
+      [
+        -21.0,
+        -5.2
       ],
       [
         -22.5,
-        -3.2
+        -4.2
       ],
       [
         -23.0,
-        -2.0
+        -2.8
       ],
       [
         -23.2,
@@ -143,16 +159,24 @@
         1.0
       ],
       [
-        -24.0,
-        3.2
-      ],
-      [
         -24.2,
         4.0
       ],
       [
         -24.8,
         4.0
+      ],
+      [
+        -25.0,
+        5.5
+      ],
+      [
+        -25.2,
+        6.0
+      ],
+      [
+        -25.8,
+        6.0
       ],
       [
         -25.2,
@@ -164,71 +188,239 @@
       ],
       [
         -26.0,
-        10.2
+        9.5
       ],
       [
         -26.2,
-        11.0
+        10.0
       ],
       [
         -26.8,
-        11.0
+        10.0
       ],
       [
         -27.0,
-        12.0
+        12.2
       ],
       [
         -27.2,
-        15.0
+        13.0
       ],
       [
         -27.8,
-        15.0
+        13.0
       ],
       [
         -28.0,
-        15.8
+        14.0
       ],
       [
-        -27.8,
-        18.0
+        -28.2,
+        17.0
+      ],
+      [
+        -28.8,
+        17.0
+      ],
+      [
+        -29.0,
+        17.5
+      ],
+      [
+        -28.8,
+        19.0
+      ],
+      [
+        -28.2,
+        19.0
       ],
       [
         -27.2,
-        18.0
+        20.5
       ],
       [
-        -26.2,
-        19.5
+        -26.5,
+        21.0
       ],
       [
-        -18.5,
+        -25.5,
+        21.0
+      ],
+      [
+        -25.0,
+        20.8
+      ],
+      [
+        -25.0,
+        20.2
+      ],
+      [
+        -22.8,
         20.0
       ],
       [
-        4.0,
+        -22.0,
+        20.2
+      ],
+      [
+        -21.8,
+        21.0
+      ],
+      [
+        -21.2,
+        21.0
+      ],
+      [
+        -21.0,
+        20.2
+      ],
+      [
+        -18.8,
+        20.0
+      ],
+      [
+        -18.0,
+        20.2
+      ],
+      [
+        -17.8,
+        21.0
+      ],
+      [
+        -17.2,
+        21.0
+      ],
+      [
+        -17.0,
+        20.2
+      ],
+      [
+        -14.8,
+        20.0
+      ],
+      [
+        -14.0,
+        20.2
+      ],
+      [
+        -13.8,
+        21.0
+      ],
+      [
+        -13.2,
+        21.0
+      ],
+      [
+        -13.0,
+        20.2
+      ],
+      [
+        -10.8,
+        20.0
+      ],
+      [
+        -10.0,
+        20.2
+      ],
+      [
+        -10.0,
+        20.8
+      ],
+      [
+        -9.5,
+        21.0
+      ],
+      [
+        -8.5,
+        21.0
+      ],
+      [
+        -8.0,
+        20.8
+      ],
+      [
+        -8.0,
+        20.2
+      ],
+      [
+        -6.5,
+        20.0
+      ],
+      [
+        -6.0,
+        20.2
+      ],
+      [
+        -6.0,
+        20.8
+      ],
+      [
+        -4.5,
+        21.0
+      ],
+      [
+        -4.0,
+        20.8
+      ],
+      [
+        -4.0,
+        20.2
+      ],
+      [
+        -2.5,
+        20.0
+      ],
+      [
+        -2.0,
+        20.2
+      ],
+      [
+        -2.0,
+        20.8
+      ],
+      [
+        2.0,
+        20.2
+      ],
+      [
+        2.0,
+        20.8
+      ],
+      [
+        3.5,
+        21.0
+      ],
+      [
+        4.5,
         19.8
       ],
       [
-        4.0,
+        5.5,
         19.2
       ],
       [
-        5.5,
-        18.2
+        6.0,
+        17.8
       ],
       [
         6.0,
-        16.8
+        15.2
       ],
       [
-        6.0,
-        14.2
+        6.5,
+        14.0
       ],
       [
-        9.5,
-        13.0
+        7.5,
+        14.0
+      ],
+      [
+        8.0,
+        13.8
+      ],
+      [
+        8.0,
+        13.2
       ],
       [
         20.0,
@@ -239,20 +431,36 @@
         12.2
       ],
       [
-        24.0,
-        11.8
+        20.8,
+        12.0
+      ],
+      [
+        22.2,
+        12.0
+      ],
+      [
+        23.0,
+        12.2
+      ],
+      [
+        23.2,
+        13.0
+      ],
+      [
+        23.8,
+        13.0
       ],
       [
         24.0,
-        11.2
+        12.2
       ],
       [
         25.5,
-        10.2
+        11.2
       ],
       [
         26.0,
-        3.8
+        4.5
       ],
       [
         25.8,
@@ -267,32 +475,24 @@
         -16.5
       ],
       [
-        22.5,
+        23.0,
         -17.0
       ],
       [
-        18.0,
+        20.0,
         -17.2
       ],
       [
-        18.0,
+        20.0,
         -17.8
       ],
       [
-        16.5,
-        -18.0
-      ],
-      [
-        12.0,
+        14.0,
         -18.2
       ],
       [
-        12.0,
+        14.0,
         -18.8
-      ],
-      [
-        10.5,
-        -19.0
       ],
       [
         6.0,
@@ -303,20 +503,36 @@
         -19.8
       ],
       [
-        4.5,
+        3.0,
         -20.0
       ],
       [
-        0.0,
+        2.0,
         -20.2
       ],
       [
-        0.0,
+        2.0,
         -20.8
       ],
       [
-        -3.0,
+        -7.0,
         -21.2
+      ],
+      [
+        -7.0,
+        -21.8
+      ],
+      [
+        -10.0,
+        -22.0
+      ],
+      [
+        -11.0,
+        -22.2
+      ],
+      [
+        -11.2,
+        -23.0
       ]
     ]
   ]

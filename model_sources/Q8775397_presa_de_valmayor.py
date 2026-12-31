@@ -39,6 +39,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import archkit as A  # noqa: E402
+import damkit as DK  # noqa: E402
 from meshkit import Mesh, merge, box, cyl, triangulate, fbm, noise3, write_glb  # noqa: E402
 
 OUT = ROOT / "models" / "Q8775397"
@@ -55,8 +57,8 @@ CW_UP = 14.0                    # crest: from the road axis to the upstream edge
 CW_DN = 8.0                     # … to the downstream edge
 BERMS = [(818.0 - E0, 4.0), (808.0 - E0, 4.0)]
 
-FACING = np.array((0.58, 0.58, 0.56))
-ROCK = np.array((0.55, 0.56, 0.57))
+FACING = np.array((0.66, 0.65, 0.62))
+ROCK = np.array((0.66, 0.645, 0.61))
 CREST = np.array((0.74, 0.73, 0.70))
 PLAT = np.array((0.66, 0.65, 0.62))
 ROAD = (0.28, 0.28, 0.29)
@@ -129,12 +131,15 @@ def tone(base, amp=0.08, seed=5, freq=0.2):
 
 
 def rubble(base, seed):
-    """Rockfill: big blotches and a fine grain of blocks."""
+    """Rockfill: big blotches, tracks of the tipping down the slope, a fine grain of blocks, some scrub."""
     base = np.asarray(base, float)
 
     def fn(v):
-        k = 1 + 0.22 * (fbm(v, 0.06, seed, 3) - 0.5) + 0.16 * (noise3(v, 0.9, seed + 3) - 0.5)
-        return np.clip(np.outer(k, base), 0, 1)
+        q = np.stack([v[:, 0], v[:, 1] * 0.1, v[:, 2]], 1)
+        k = 1 + 0.24 * (fbm(v, 0.045, seed, 3) - 0.5) + 0.26 * (noise3(v, 0.9, seed + 3) - 0.5) + 0.16 * (fbm(q, 0.12, seed + 5, 2) - 0.5)
+        c = np.outer(k, base)
+        g = (np.clip((fbm(v, 0.05, seed + 9, 3) - 0.56) * 5, 0, 1) * 0.35)[:, None]
+        return np.clip(c * (1 - g) + np.array((0.47, 0.46, 0.33)) * g, 0, 1)
     return fn
 
 
@@ -149,6 +154,35 @@ def place_en(m):
     m.v = np.stack([x, m.v[:, 1], z], 1)
     m.f = m.f[:, ::-1]
     return m
+
+
+def M(mat, m):
+    """Name the material of a mesh."""
+    m.mat = mat
+    return m
+
+
+def rockfill(sw, sec, s0, s1, n, seed, col):
+    """The biggest blocks of the rockfill, showing on the downstream face, and its scrub."""
+    r_ = np.random.default_rng(seed)
+    for _ in range(n):
+        s = r_.uniform(s0, s1)
+        t = sec.toe(sw, s, 1)
+        if sec.yc - t < 5:
+            continue
+        y = r_.uniform(t, sec.yc - 1.5)
+        x, z = sw.xz(s, float(sec.d_dn(y)))
+        if r_.random() < 0.8:
+            r = r_.uniform(0.5, 1.3)
+            A.ball("mamposter", float(x), y, float(z), r, np.clip(np.asarray(col) * r_.uniform(0.95, 1.25), 0, 1), 5, (1, 0.75, 1))
+        else:
+            r = r_.uniform(0.7, 1.4)
+            A.clump(float(x), y + r * 0.3, float(z), r, np.array((0.36, 0.38, 0.22)), int(r_.integers(1e6)), 3, 0.7)
+
+
+def emit(parts, mat="hormigon"):
+    for m in parts:
+        DK.put(getattr(m, "mat", mat), m)
 
 
 class Frame:
@@ -296,7 +330,7 @@ def embankment(sw, sec, s0, s1, step=4.0, caps=(True, True), seed=1):
     fr = np.linspace(0, 1, K + 1)
     Yu = sec.yc + (tu[:, None] - sec.yc) * fr[None, :]
     m = grid_mesh(sw, np.repeat(ss[:, None], K + 1, 1), sec.d_up(Yu), Yu, None, sec.up_col)[0]
-    out.append(orient(m, (-nn[0], 0.6, -nn[1])).paint(tone(sec.up_col, 0.07, seed, 0.05)))
+    out.append(orient(m, (-nn[0], 0.6, -nn[1])).paint(DK.weathered(sec.up_col, seed, None, 0, 0.35, 0.4)))
     # the joints between the slabs of the facing: thin dark strips down the face every 15 m
     for k, s in enumerate(np.arange(s0 + 7.5, s1 - 2.0, 15.0)):
         yb = float(np.interp(s, ss, tu))
@@ -320,7 +354,7 @@ def embankment(sw, sec, s0, s1, step=4.0, caps=(True, True), seed=1):
         D = sec.d_dn(Y, after_berm=True)
         # the top row of a sheet below a berm starts after the berm
         m = grid_mesh(sw, np.repeat(ss[:, None], n_r, 1), D, Y, None, sec.dn_col)[0]
-        out.append(orient(m, (nn[0], 0.6, nn[1])).paint(rubble(sec.dn_col, seed + 7 + k)))
+        out.append(M("mamposter", orient(m, (nn[0], 0.6, nn[1])).paint(rubble(sec.dn_col, seed + 7 + k))))
     for yb, bw in sec.berms:
         ok = td < yb
         idx = np.where(ok)[0]
@@ -330,12 +364,12 @@ def embankment(sw, sec, s0, s1, step=4.0, caps=(True, True), seed=1):
             S = np.repeat(ss[run][:, None], 2, 1)
             D = np.stack([np.full(len(run), float(sec.d_dn(yb, False))), np.full(len(run), float(sec.d_dn(yb, True)))], 1)
             m = grid_mesh(sw, S, D, np.full(S.shape, yb + 0.02), None, TRACK)[0]
-            out.append(orient(m, (0, 1, 0)).paint(tone(TRACK, 0.06, seed + 9, 0.1)))
+            out.append(M("suelo", orient(m, (0, 1, 0)).paint(tone(TRACK, 0.06, seed + 9, 0.1))))
     # the crest
     S = np.repeat(ss[:, None], 2, 1)
     D = np.stack([np.full(len(ss), -sec.cu), np.full(len(ss), sec.cd)], 1)
     m = grid_mesh(sw, S, D, np.full(S.shape, sec.yc), None, sec.top_col)[0]
-    out.append(orient(m, (0, 1, 0)).paint(tone(sec.top_col, 0.05, seed + 4)))
+    out.append(M("suelo", orient(m, (0, 1, 0)).paint(tone(sec.top_col, 0.05, seed + 4))))
     # end caps: the section at s0 / s1
     for k, (s, a, b) in enumerate(((ss[0], tu[0], td[0]), (ss[-1], tu[-1], td[-1]))):
         if not caps[k]:
@@ -558,23 +592,18 @@ def footprint():
 
 
 def main():
-    OUT.mkdir(parents=True, exist_ok=True)
-    parts = the_dam() + intake_tower() + footbridge() + spillway() + valve_house() + outlet_house()
-    dam = merge(parts)
-    tris, size = write_glb(OUT / "model.glb", [("presa_de_valmayor", dam)], roughness=0.9)
-    lo, hi = dam.v.min(0), dam.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
-    ga = to_model(*GA_EN)
-    print(f"ground_at {ga[0]:.1f}, {ga[1]:.1f}: MDT {float(T(*ga)):.2f} (E0 {E0})")
-    s0, d0 = s_d(0.0, 0.0)
-    print(f"axis {AXIS.L:.1f} m; origin at s {s0:.1f}, {d0:.1f} m downstream of the crest axis; "
-          f"ground there {float(gnd(0, 0)):.2f} m; the face of the model there {float(Y_C - (d0 - CW_DN) / SD):.2f} m")
-    for s in svals(0, AXIS.L, 60):
-        print(f"  s {s:6.1f}: toe up {SEC.toe(AXIS, s, -1):6.1f}, toe dn {SEC.toe(AXIS, s, 1):6.1f}, "
-              f"MDT on the axis {float(AXIS.g(s, 0)):6.1f}, at d 20/40/60: "
-              f"{float(AXIS.g(s, 20)):6.1f} {float(AXIS.g(s, 40)):6.1f} {float(AXIS.g(s, 60)):6.1f}")
-    print("footprint:", json.dumps(footprint()))
+    emit(embankment(AXIS, SEC, 0.0, AXIS.L, step=5.0, caps=(True, True), seed=1))
+    f = crest_furniture(AXIS, 0.0, AXIS.L)
+    emit([M("suelo", m) for m in f[:3]] + f[3:4] + [M("suelo", f[4])] + [M("hierro", m) for m in f[5:]])
+    rockfill(AXIS, SEC, 6.0, AXIS.L - 6.0, 420, 77, ROCK)
+    emit(intake_tower() + footbridge() + spillway())
+    emit(valve_house() + outlet_house(), "plaster")
+    for s in np.arange(12.0, AXIS.L - 6, 28.0):                          # the lamps of the crest road
+        x, z = map(float, AXIS.xz(s, -8.2))
+        A.limb("hierro", (x, Y_C, z), (x, Y_C + 7.5, z), 0.09, 0.05, (0.50, 0.52, 0.52), 5)
+        x2, z2 = map(float, AXIS.xz(s, -6.4))
+        A.limb("hierro", (x, Y_C + 7.5, z), (x2, Y_C + 7.8, z2), 0.05, 0.05, (0.50, 0.52, 0.52), 4)
+    A.save("Q8775397", footprint=footprint(), vary=0.05, freq=0.03)
 
 
 if __name__ == "__main__":

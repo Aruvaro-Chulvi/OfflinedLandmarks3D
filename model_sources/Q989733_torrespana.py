@@ -6,22 +6,13 @@ The building: Emilio Fernández Martínez de Velasco (1940–2014), built 1981�
 opened 7 June 1982. Protected.
 
 Measurements (see meta.json for the sources):
-- Height 231–232 m to the tip of the antenna (es/en.wikipedia; 220 m without it); antenna mast about 45 m
-  (es.wikipedia); shaft about 120 m with the main platform «at 120 m» (es.wikipedia, tourist guides).
-- The head, measured on a straight-on telephoto (Wikimedia Commons «Torrespaña - 2008.jpg») and checked on
-  «Torrespaña (Madrid) 01.jpg» and «Torrespana-Tower-Madrid.jpg», scaled so that the tip is at 231 m: a concrete
-  bowl from 125 to 129.8 m, the open gallery with the dish antennas (129.8–134.8 m), a recessed band, the dark
-  metal-clad drum of the control centre (138–145.3 m, Ø 31.7 m, a strip of windows), a light grey shallow dome,
-  four antenna platforms (155.6, 162.1, 168.8, 173.2 m) and a ring at 150.6 m round the core, a cylinder in a lattice
-  cage to 184 m and the red-and-white lattice mast to 231 m. Shaft Ø 12 m at the foot, 8.4 m under the bowl.
-  OpenStreetMap way 309746187 has the same parts but every height and width about 20–25 % smaller (drum Ø 24 m,
-  tip at 200 m): the published heights were preferred, and the photos fix the proportions.
-- Plan: round; OSM way 309746187 gives the centre.
+- Shaft 120 m and 220 m in all (es.wikipedia; the «232 m» also quoted there do not agree with the following).
+- IGN lidar surface (MDS 2.5 m): gallery and dishes 131–135 m, drum roof 138–140 m, first antenna platform about 145 m,
+  drum about 28 m across. The shadow in the IGN orthophoto agrees: head about 28 m across at that height.
+- Everything between, from telephotos on Wikimedia Commons, scaled to those heights.
+- Plan: round; OpenStreetMap way 309746187 gives the centre.
 
-Heading: the tower is round; +Z faces south (heading 180), towards the RTVE studios.
-Axes (docs/MODEL_SPEC.md): +Y up, origin on the ground at the axis of the shaft.
-
-    python model_sources/Q989733_torrespana.py   -> models/Q989733/model.glb
+Heading: +Z faces south (180). Axes (docs/MODEL_SPEC.md): +Y up, origin on the ground at the axis of the shaft.
 """
 from __future__ import annotations
 
@@ -29,135 +20,157 @@ import math
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import merge, box, cyl, lathe, tube, write_glb, METAL  # noqa: E402
+import numpy as np
 
-FOUND = -4.0
-CONCRETE = (0.70, 0.69, 0.66)
-CONCRETE_D = (0.60, 0.59, 0.56)
-DRUM = (0.24, 0.21, 0.20)            # dark brown metal cladding of the control centre
-DRUM_LOW = (0.30, 0.27, 0.25)
-WINDOW = (0.72, 0.78, 0.80)
-DOME = (0.78, 0.78, 0.76)
-RAIL = (0.45, 0.20, 0.16)            # red-brown steel of the gallery and railings
-DISH = (0.92, 0.92, 0.90)
-STEEL = (0.62, 0.63, 0.64)
-RED = (0.78, 0.13, 0.12)
-WHITE = (0.93, 0.93, 0.92)
-H_TIP = 231.0
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from archkit import add, at, bx, disc, lat, limb, prism, rect, save  # noqa: E402
+
+CON = np.array((0.74, 0.72, 0.67))        # board-marked concrete
+CD = CON * 0.86
+BR = np.array((0.33, 0.25, 0.215))        # brown steel panels of the drum
+RD = np.array((0.46, 0.17, 0.14))         # red-brown steel of the gallery
+RED, WHT = np.array((0.80, 0.13, 0.11)), np.array((0.90, 0.90, 0.88))
+ST = np.array((0.60, 0.61, 0.61))
+FND = -5.0
+rng = np.random.default_rng(1982)
 
 
-def ring_of(n, r, y, make, phase=0.0):
-    """n copies of make() (built facing +z at the origin) set round a circle of radius r at height y."""
-    out = []
-    for k in range(n):
-        a = phase + 2 * math.pi * k / n
-        m = make().R(0, a, 0)
-        out.append(m.T(r * math.sin(a), y, r * math.cos(a)))
-    return out
+def ringq(mat, r0, y0, r1, y1, c, n, up_):
+    """An open band between two circles, seen from below (up_ < 0) or from above (up_ > 0)."""
+    k = 1 / math.cos(math.pi / n)
+    t = [2 * math.pi * (i + 0.5) / n for i in range(n + 1)]
+    for a, b in zip(t, t[1:]):
+        add(mat, [(r * k * math.sin(q), y, r * k * math.cos(q)) for r, y, q in ((r0, y0, a), (r0, y0, b), (r1, y1, b), (r1, y1, a))], c, (0, up_, 0))
 
 
-def dish(rad):
-    """A dish antenna facing out (+z): a shallow white bowl with a dark back."""
-    m = lathe([(0.0, -0.1), (rad * 0.6, 0.05), (rad, 0.25), (rad * 0.98, 0.32)], DISH, seg=10, axis="z")
-    back = cyl(rad * 0.3, rad * 0.3, 0.5, STEEL, seg=6).R(math.pi / 2, 0, 0).T(0, 0, -0.5)
-    return merge([m, back])
+def dish(ang, r, y, d, c=WHT, tilt=0.0):
+    """A drum antenna of diameter d facing out at the radius r, on its post."""
+    n, R, T = 10, d / 2, 0.32 * d
+    with at(ang, 0, 0, y):
+        t = [2 * math.pi * i / n for i in range(n + 1)]
+        for a, b in zip(t, t[1:]):
+            m = (a + b) / 2
+            add("plaster", [(R * math.cos(a), R * math.sin(a), r), (R * math.cos(b), R * math.sin(b), r), (R * math.cos(b), R * math.sin(b), r + T),
+                            (R * math.cos(a), R * math.sin(a), r + T)], c * 0.9, (math.cos(m), math.sin(m), 0))
+        disc("plaster", 0, 0, R, c, r + T, n)
+        with at(180):
+            disc("steel", 0, 0, R, ST * 0.7, -r, n)
+        bx("steel", -0.09, 0.09, -R - 0.7, 0.0, r - 0.25, r - 0.02, ST * 0.6, "xXzZ")
 
 
-def shaft():
-    prof = [(6.0, FOUND), (6.0, 0.0), (5.6, 30.0), (5.1, 70.0), (4.6, 105.0), (4.2, 125.0)]
-    s = lathe(prof, CONCRETE, seg=32)
-    # the bowl under the head
-    bowl = lathe([(4.2, 125.0), (5.4, 126.4), (7.2, 128.2), (9.1, 129.8)], CONCRETE_D, seg=32)
-    door = box(3.0, 3.2, 0.3, (0.25, 0.26, 0.27)).T(0, 0, 5.92)
-    return merge([s, bowl, door])
+# the round slab at the foot, the shaft with its casting joints, the ladder and the door
+prism("hormigon", 10.0, 10.0, FND, 0.45, CD, 28)
+prism("hormigon", 6.6, 6.6, 0.45, 1.3, CD * 0.9, 24)
+P = [(5.45, 0.45), (5.05, 28.0), (4.6, 66.0), (4.15, 98.0), (3.8, 120.4)]
+R = lambda y: float(np.interp(y, [p[1] for p in P], [p[0] for p in P]))  # noqa: E731
+ys = np.linspace(1.3, 120.4, 19)
+for i, (a, b) in enumerate(zip(ys, ys[1:])):
+    prism("hormigon", R(a), R(b), a, b, CON * (0.97 + 0.05 * (i % 2) + 0.02 * rng.random()), 24, caps="")
+for y in range(12, 120, 12):
+    for k in range(3):
+        with at(k * 120 + 15, 0, 0, 0):
+            rect("hierro", -0.28, 0.28, y, y + 0.7, (0.12, 0.12, 0.12), R(y) + 0.06)
+with at(7.5):                                                        # the caged ladder follows the taper
+    for a, b in zip(ys, ys[1:]):
+        for u in (-0.3, 0.3):
+            limb("steel", (u, a, R(a) + 0.28), (u, b, R(b) + 0.28), 0.05, 0.05, ST * 0.8, 3)
+    bx("hierro", -1.3, 1.3, 1.3, 4.0, R(1) - 0.3, R(1) + 0.15, (0.2, 0.21, 0.22), "xXZY")
 
+# the bowl
+for i, (a, b) in enumerate(zip([(3.8, 120.4), (5.4, 121.5), (7.5, 123.2)], [(5.4, 121.5), (7.5, 123.2), (9.6, 125.0)])):
+    ringq("hormigon", *a, *b, CON * (1.16 - 0.03 * i), 32, -1)
+# the steel gallery hung round its rim: grating, two rails and the bracing between
+G0, G1 = 125.0, 127.2
+ringq("hierro", 9.6, G0, 12.9, G0 + 0.1, (0.24, 0.17, 0.15), 32, -1)
+ringq("hierro", 9.6, G0 + 0.25, 12.9, G0 + 0.25, (0.27, 0.2, 0.18), 32, 1)
+prism("hierro", 10.4, 10.9, G0 + 0.25, 129.4, BR * 0.62, 32, caps="")
+n = 32
+for r, y in ((12.9, G0), (12.9, G1)):
+    prism("metal", r, r, y, y + 0.32, RD, n, caps="")
+    ringq("metal", r - 0.35, y + 0.32, r, y + 0.32, RD, n, 1)
+    prism("metal", r - 0.35, r - 0.35, y, y + 0.32, RD * 0.7, n, caps="")
+for k in range(n):
+    with at(360 * (k + 0.5) / n):
+        bx("metal", -0.12, 0.12, G0 + 0.32, G1, 12.75, 13.0, RD, "xXZz")
+        limb("metal", (0, G1, 12.8), (0, 129.5, 11.2), 0.1, 0.1, RD * 0.9, 3)
+    with at(360 * k / n):
+        h = 12.9 * math.tan(math.pi / n)
+        s = 1 if k % 2 else -1
+        limb("metal", (-h * s, G0 + 0.3, 12.85), (h * s, G1, 12.85), 0.07, 0.07, RD * 1.1, 3)
+# underside of the drum, the set-back band with its louvres, the drum and its windows
+ringq("metal", 10.9, 129.4, 12.0, 129.4, BR * 0.6, 36, -1)
+prism("metal", 12.0, 12.2, 129.4, 132.3, BR * 0.92, 36, caps="")
+ringq("metal", 12.2, 132.3, 14.0, 132.6, BR * 0.55, 36, -1)
+for a, b, r0, r1, f in ((132.6, 135.0, 14.0, 14.3, 0.92), (135.0, 136.6, 14.3, 14.3, 1.0), (136.6, 139.5, 14.3, 14.1, 1.07)):
+    prism("metal", r0, r1, a, b, BR * f, 36, caps="")
+w = 14.3 * math.tan(math.pi / 36)
+for k in range(36):
+    with at(10 * k):
+        rect("glass", -w * 0.68, w * 0.68, 135.35, 136.3, (0.62, 0.72, 0.74), 14.36)
+        rect("hierro", -0.6, 0.6, 130.4, 131.4, BR * 0.45, 12.16)
+        for u in (-0.5, 0.5):
+            rect("metal", u * w - 0.05, u * w + 0.05, 132.8, 135.0, BR * 0.72, 14.36)
+            rect("metal", u * w - 0.05, u * w + 0.05, 136.7, 139.4, BR * 0.8, 14.36)
+ringq("metal", 13.4, 139.5, 14.1, 139.5, BR * 1.1, 36, 1)
+prism("lead", 13.4, 5.0, 139.4, 141.2, (0.74, 0.74, 0.72), 36, caps="t")
+prism("lead", 9.2, 9.2, 140.2, 141.9, (0.80, 0.80, 0.78), 28)
 
-def head():
-    solid, metal, white = [], [], []
-    # gallery floor and the open steel gallery with the dish antennas
-    solid.append(cyl(9.1, 15.2, 0.6, CONCRETE_D, seg=32).T(0, 129.8, 0))
-    solid.append(cyl(12.4, 12.4, 5.0, (0.33, 0.30, 0.28), seg=32, caps=False).T(0, 130.4, 0))     # inner wall
-    metal.append(cyl(15.0, 15.0, 1.3, RAIL, seg=32, caps=False).T(0, 130.4, 0))                  # parapet
-    for k in range(24):                                                                         # posts
-        a = 2 * math.pi * k / 24
-        metal.append(box(0.25, 4.4, 0.25, RAIL).T(14.9 * math.sin(a), 130.4, 14.9 * math.cos(a)))
-    white += ring_of(14, 15.6, 132.2, lambda: dish(1.25), phase=0.2)
-    white += ring_of(9, 15.4, 130.9, lambda: dish(0.8), phase=0.5)
-    # recessed band and the drum of the control centre with its strip of windows
-    solid.append(cyl(13.2, 13.2, 3.3, DRUM_LOW, seg=32).T(0, 134.7, 0))
-    solid.append(cyl(15.3, 15.85, 0.6, DRUM, seg=36).T(0, 138.0, 0))
-    solid.append(cyl(15.85, 15.85, 6.7, DRUM, seg=36).T(0, 138.6, 0))
-    white += ring_of(40, 15.9, 141.0, lambda: box(1.7, 0.85, 0.08, WINDOW), phase=0.04)
-    # the shallow light-grey dome
-    solid.append(lathe([(15.4, 145.3), (14.4, 146.6), (12.6, 148.4), (9.6, 149.7), (5.0, 150.3), (0.0, 150.4)],
-                       DOME, seg=36))
-    # the core and the antenna platforms
-    solid.append(cyl(2.8, 2.8, 34.0, (0.42, 0.42, 0.42), seg=16).T(0, 150.0, 0))
-    solid.append(cyl(4.6, 4.6, 24.5, (0.30, 0.30, 0.31), seg=16).T(0, 150.4, 0))                 # equipment rooms
-    for y, r in ((150.6, 10.5), (155.6, 8.9), (162.1, 8.8), (168.8, 7.6), (173.2, 7.3)):
-        solid.append(cyl(r - 1.2, r, 0.8, CONCRETE_D, seg=28).T(0, y - 0.8, 0))
-        metal.append(tube([(r * math.sin(a), y + 1.0, r * math.cos(a)) for a in
-                           [2 * math.pi * k / 28 for k in range(29)]], 0.06, RAIL, seg=4))
-        n = int(r * 1.3)
-        white += ring_of(n, r - 1.4, y + 1.2, lambda: dish(0.75), phase=y)
-        white += ring_of(max(4, n // 2), r - 1.6, y + 2.8, lambda: dish(1.05), phase=y * 0.7)
-    # the cylinder in its lattice cage, the red cap
-    solid.append(cyl(3.2, 3.2, 9.6, (0.46, 0.46, 0.47), seg=16).T(0, 174.4, 0))
-    for k in range(8):
-        a = 2 * math.pi * k / 8
-        metal.append(tube([(4.4 * math.sin(a), 174.0, 4.4 * math.cos(a)), (4.4 * math.sin(a), 184.0, 4.4 * math.cos(a))],
-                          0.08, STEEL, seg=4))
-    for y in (176.5, 179.5, 182.5):
-        metal.append(tube([(4.4 * math.sin(a), y, 4.4 * math.cos(a)) for a in
-                           [2 * math.pi * k / 16 for k in range(17)]], 0.06, STEEL, seg=4))
-    metal.append(cyl(3.3, 2.6, 1.2, RED, seg=16).T(0, 184.0, 0))
-    return merge(solid), merge(metal), merge(white)
+# the core and the four antenna platforms, with their railings
+prism("hormigon", 3.6, 3.6, 141.0, 166.0, (0.40, 0.385, 0.36), 16, caps="")
+PL = ((149.2, 8.1), (155.3, 7.9), (161.6, 7.1), (165.7, 6.5))
+for y, r in PL:
+    ringq("hormigon", 3.6, y - 1.5, r, y - 0.5, CON * 1.05, 28, -1)
+    prism("hormigon", r, r, y - 0.5, y, CON * 0.95, 28)
+    for h in (0.55, 1.1):
+        prism("steel", r - 0.08, r - 0.08, y + h - 0.04, y + h + 0.04, ST * 0.8, 28, caps="")
+    for k in range(14):
+        with at(360 * k / 14):
+            bx("steel", -0.04, 0.04, y, y + 1.1, r - 0.14, r - 0.06, ST * 0.8, "xXZ")
+CREAM = np.array((0.84, 0.78, 0.64))
+for ang, r, y, d in ((8, 13.1, 127.8, 3.8), (-38, 13.1, 127.0, 3.2), (-62, 13.0, 126.0, 3.4), (-88, 13.1, 124.6, 2.8), (50, 13.1, 126.3, 1.9), (74, 13.1, 125.2, 2.6),
+                     (100, 13.0, 124.4, 3.4), (128, 13.1, 127.0, 2.4), (152, 13.1, 125.6, 3.2), (180, 13.1, 126.8, 2.0), (205, 13.0, 126.2, 3.6), (236, 13.1, 124.8, 2.6)):
+    dish(ang, r, y, d, CREAM if d > 3.5 else WHT)
+for j, (y, r) in enumerate(PL):
+    for k in range((8, 7, 6, 6)[j]):
+        d = (1.5, 2.9, 2.6, 1.4)[j] * rng.uniform(0.7, 1.1)
+        dish(360 * k / (8, 7, 6, 6)[j] + 31 * j + rng.uniform(-9, 9), r - 1.1, y + d / 2 + 0.7, d, CREAM if d > 2.8 else WHT)
+for k in range(13):
+    dish(360 * k / 13 + 9, 9.4, 140.9 + 1.1, rng.uniform(0.8, 1.3))
 
-
-def mast():
-    """The lattice mast, 185–231 m: four legs tapering, X bracing, painted in red and white sections; a solid red
-    section (the antenna panels) 209.6–219 m and a thin top whip."""
-    ms = []
-    y0, y1 = 185.2, 209.6
-    w0, w1 = 1.5, 0.8
-    n = 12
-    for i in range(n):
-        ya, yb = y0 + (y1 - y0) * i / n, y0 + (y1 - y0) * (i + 1) / n
-        wa, wb = w0 + (w1 - w0) * i / n, w0 + (w1 - w0) * (i + 1) / n
-        c = RED if (i // 2) % 2 == 0 else WHITE
-        P = lambda sx, sz, y, w: (sx * w, y, sz * w)  # noqa: E731
-        corners = [(1, 1), (-1, 1), (-1, -1), (1, -1)]
-        for k, (sx, sz) in enumerate(corners):
-            tx, tz = corners[(k + 1) % 4]
-            ms.append(tube([P(sx, sz, ya, wa), P(sx, sz, yb, wb)], 0.18, c, seg=4))
-            ms.append(tube([P(sx, sz, ya, wa), P(tx, tz, yb, wb)], 0.05, STEEL, seg=3))
-        # side antennas sticking out of the lattice (thin horizontal bars)
-        if i % 2 == 1:
-            for sx, sz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                ms.append(tube([(sx * wb, yb, sz * wb), (sx * (wb + 1.6), yb, sz * (wb + 1.6))], 0.05, STEEL, seg=3))
-    ms.append(cyl(0.55, 0.4, y1 - y0, (0.70, 0.70, 0.70), seg=6).T(0, y0, 0))     # feeders inside the lattice
-    ms.append(box(1.6, 9.4, 1.6, RED).T(0, 209.6, 0))
-    for k, (ya, yb) in enumerate(((219.0, 222.0), (222.0, 225.0), (225.0, 228.0), (228.0, H_TIP))):
-        ms.append(cyl(0.45 - 0.07 * k, 0.4 - 0.07 * k, yb - ya, WHITE if k % 2 else RED, seg=8).T(0, ya, 0))
-    return merge(ms)
-
-
-def main():
-    out = ROOT / "models" / "Q989733"
-    out.mkdir(parents=True, exist_ok=True)
-    s = shaft()
-    h, m, w = head()
-    a = mast()
-    tris, size = write_glb(out / "model.glb", [("shaft", s), ("head", h), ("steel", merge([m, a]), {"material": "metal"}),
-                                                ("antennas", w)],
-                           materials={"metal": METAL}, roughness=0.85)
-    allm = merge([s, h, m, w, a])
-    lo, hi = allm.v.min(0), allm.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
-
-
-if __name__ == "__main__":
-    main()
+# the drum above the platforms inside its cage of aerials, and the red cone
+prism("hormigon", 3.0, 3.0, 165.7, 175.0, (0.50, 0.49, 0.47), 16)
+for y in (168.5, 171.0, 173.5):
+    prism("steel", 4.0, 4.0, y, y + 0.14, ST * 0.75, 14, caps="")
+for k in range(14):
+    with at(360 * (k + 0.5) / 14):
+        limb("steel", (0, 165.8, 4.12), (0, 175.4 + (k % 3) * 0.7, 4.12), 0.06, 0.05, ST * 0.8, 3)
+        for y in (167.6, 170.1, 172.6):
+            limb("steel", (0, y, 4.0), (0, y, 5.0), 0.04, 0.04, ST * 0.8, 3)
+    if k % 5 == 0:
+        with at(360 * k / 14):
+            bx("metal", -0.25, 0.25, 166.6, 170.4, 5.3, 5.7, RED, "xXzZY")
+prism("metal", 2.9, 1.7, 175.0, 176.6, RED, 12)
+# the lattice mast with its aerials, the red panels and the white top
+Y0, Y1, W0, W1, N = 176.6, 199.9, 1.35, 0.85, 9
+for i in range(N):
+    a, b = Y0 + (Y1 - Y0) * i / N, Y0 + (Y1 - Y0) * (i + 1) / N
+    p, q = W0 + (W1 - W0) * i / N, W0 + (W1 - W0) * (i + 1) / N
+    c = RED if i % 2 == 0 else WHT
+    for k in range(4):
+        with at(90 * k):
+            limb("metal", (p, a, p), (q, b, q), 0.13, 0.13, c, 4)
+            s = 1 if (i + k) % 2 else -1
+            limb("metal", (-p * s, a, p), (q * s, b, q), 0.06, 0.06, c * 0.9, 3)
+            bx("metal", -q, q, b - 0.1, b, q - 0.06, q + 0.06, c, "yYzZ")
+            for y in (a + 0.7, a + 2.0):
+                limb("steel", (q * 0.6, y, q), (q * 0.6, y, q + 1.3), 0.045, 0.045, ST * 0.85, 3)
+bx("steel", -0.35, 0.35, Y0, Y1, -0.35, 0.35, ST * 0.8, "xXzZ")
+for k in range(4):
+    with at(90 * k):
+        bx("metal", -0.75, 0.75, 199.9, 208.6, 0.35, 1.0, RED, "xXZyY")
+        for y in (202.0, 204.2, 206.4):
+            rect("metal", -0.75, 0.75, y, y + 0.14, RED * 0.55, 1.03)
+prism("metal", 0.3, 0.3, 208.6, 210.4, ST, 6)
+prism("metal", 0.62, 0.62, 210.4, 217.6, (0.86, 0.80, 0.62), 8, caps="tb")
+limb("metal", (0, 217.6, 0), (0, 220.0, 0), 0.12, 0.05, RED, 4)
+save("Q989733", vary=0.05, look={"glass": {"roughness": 0.25}})

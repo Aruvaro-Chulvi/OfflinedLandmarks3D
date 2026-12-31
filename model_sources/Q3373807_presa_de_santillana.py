@@ -42,6 +42,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import archkit as A  # noqa: E402
+import damkit as DK  # noqa: E402
 from meshkit import Mesh, merge, box, cyl, triangulate, fbm, noise3, write_glb  # noqa: E402
 
 OUT = ROOT / "models" / "Q3373807"
@@ -60,12 +62,12 @@ Y_BERM = Y_C - 12.0             # the berm on the downstream face
 BW = 4.0
 
 ASPH = np.array((0.29, 0.29, 0.30))
-ROCK = np.array((0.62, 0.60, 0.56))
+ROCK = np.array((0.74, 0.715, 0.66))
 CREST = np.array((0.74, 0.73, 0.69))
 ROAD = (0.30, 0.30, 0.31)
-TRACK = np.array((0.58, 0.53, 0.45))
-OLD = np.array((0.66, 0.61, 0.52))
-STONE = np.array((0.64, 0.58, 0.49))
+TRACK = np.array((0.66, 0.565, 0.47))
+OLD = np.array((0.74, 0.68, 0.575))
+STONE = np.array((0.82, 0.755, 0.64))
 CONC = np.array((0.71, 0.70, 0.66))
 STEEL = (0.30, 0.34, 0.36)
 DARK = (0.07, 0.07, 0.08)
@@ -132,12 +134,15 @@ def tone(base, amp=0.08, seed=5, freq=0.2):
 
 
 def rubble(base, seed):
-    """Rockfill: big blotches and a fine grain of blocks."""
+    """Rockfill: big blotches, tracks of the tipping down the slope, a fine grain of blocks, some scrub."""
     base = np.asarray(base, float)
 
     def fn(v):
-        k = 1 + 0.22 * (fbm(v, 0.06, seed, 3) - 0.5) + 0.16 * (noise3(v, 0.9, seed + 3) - 0.5)
-        return np.clip(np.outer(k, base), 0, 1)
+        q = np.stack([v[:, 0], v[:, 1] * 0.1, v[:, 2]], 1)
+        k = 1 + 0.24 * (fbm(v, 0.045, seed, 3) - 0.5) + 0.26 * (noise3(v, 0.9, seed + 3) - 0.5) + 0.16 * (fbm(q, 0.12, seed + 5, 2) - 0.5)
+        c = np.outer(k, base)
+        g = (np.clip((fbm(v, 0.05, seed + 9, 3) - 0.56) * 5, 0, 1) * 0.35)[:, None]
+        return np.clip(c * (1 - g) + np.array((0.47, 0.46, 0.33)) * g, 0, 1)
     return fn
 
 
@@ -152,6 +157,35 @@ def place_en(m):
     m.v = np.stack([x, m.v[:, 1], z], 1)
     m.f = m.f[:, ::-1]
     return m
+
+
+def M(mat, m):
+    """Name the material of a mesh."""
+    m.mat = mat
+    return m
+
+
+def rockfill(sw, sec, s0, s1, n, seed, col):
+    """The biggest blocks of the rockfill, showing on the downstream face, and its scrub."""
+    r_ = np.random.default_rng(seed)
+    for _ in range(n):
+        s = r_.uniform(s0, s1)
+        t = sec.toe(sw, s, 1)
+        if sec.yc - t < 5:
+            continue
+        y = r_.uniform(t, sec.yc - 1.5)
+        x, z = sw.xz(s, float(sec.d_dn(y)))
+        if r_.random() < 0.8:
+            r = r_.uniform(0.5, 1.3)
+            A.ball("mamposter", float(x), y, float(z), r, np.clip(np.asarray(col) * r_.uniform(0.95, 1.25), 0, 1), 5, (1, 0.75, 1))
+        else:
+            r = r_.uniform(0.7, 1.4)
+            A.clump(float(x), y + r * 0.3, float(z), r, np.array((0.36, 0.38, 0.22)), int(r_.integers(1e6)), 3, 0.7)
+
+
+def emit(parts, mat="hormigon"):
+    for m in parts:
+        DK.put(getattr(m, "mat", mat), m)
 
 
 class Frame:
@@ -301,7 +335,7 @@ def embankment(sw, sec, s0, s1, step=4.0, caps=(True, True), seed=1):
     Su = np.repeat(ss[:, None], K + 1, 1)
     m = clean(grid_mesh(sw, Su, sec.d_up(Yu), Yu, None, sec.up_col)[0])
     sc = float(ss[len(ss) // 2]); nn = np.array(sw.xz(sc, 1.0)) - np.array(sw.xz(sc, 0.0))
-    out.append(orient(m, (-nn[0], 0.6, -nn[1])).paint(tone(sec.up_col, 0.07, seed, 0.05)))
+    out.append(orient(m, (-nn[0], 0.6, -nn[1])).paint(DK.weathered(sec.up_col, seed, None, 0, 0.3, 0.3)))
     # downstream face: crest to berm, the berm, berm to the toe
     if sec.berm:
         yb = sec.berm[0]
@@ -314,7 +348,7 @@ def embankment(sw, sec, s0, s1, step=4.0, caps=(True, True), seed=1):
         for Y, D in ((Y1, D1), (Y2, D2)):
             S = np.repeat(ss[:, None], Y.shape[1], 1)
             m = clean(grid_mesh(sw, S, D, Y, None, sec.dn_col)[0])
-            out.append(orient(m, (nn[0], 0.6, nn[1])).paint(rubble(sec.dn_col, seed + 7)))
+            out.append(M("mamposter", orient(m, (nn[0], 0.6, nn[1])).paint(rubble(sec.dn_col, seed + 7))))
         # the berm: a flat track
         S = np.repeat(ss[:, None], 2, 1)
         D = np.stack([sec.d_dn(np.full(len(ss), yb), False), sec.d_dn(np.full(len(ss), yb), True)], 1)
@@ -326,17 +360,17 @@ def embankment(sw, sec, s0, s1, step=4.0, caps=(True, True), seed=1):
                 if len(run) < 2:
                     continue
                 m = clean(grid_mesh(sw, S[run], D[run], np.full((len(run), 2), yb + 0.02), None, TRACK)[0])
-                out.append(orient(m, (0, 1, 0)).paint(tone(TRACK, 0.06, seed + 9, 0.1)))
+                out.append(M("suelo", orient(m, (0, 1, 0)).paint(tone(TRACK, 0.06, seed + 9, 0.1))))
     else:
         Y = sec.yc + (td[:, None] - sec.yc) * fr[None, :]
         S = np.repeat(ss[:, None], K + 1, 1)
         m = clean(grid_mesh(sw, S, sec.d_dn(Y), Y, None, sec.dn_col)[0])
-        out.append(orient(m, (nn[0], 0.6, nn[1])).paint(rubble(sec.dn_col, seed + 7)))
+        out.append(M("mamposter", orient(m, (nn[0], 0.6, nn[1])).paint(rubble(sec.dn_col, seed + 7))))
     # the crest
     S = np.repeat(ss[:, None], 2, 1)
     D = np.stack([np.full(len(ss), -sec.cu), np.full(len(ss), sec.cd)], 1)
     m = clean(grid_mesh(sw, S, D, np.full(S.shape, sec.yc), None, sec.top_col)[0])
-    out.append(orient(m, (0, 1, 0)).paint(tone(sec.top_col, 0.05, seed + 4)))
+    out.append(M("suelo", orient(m, (0, 1, 0)).paint(tone(sec.top_col, 0.05, seed + 4))))
     # end caps: the section at s0 / s1
     for k, (s, a, b) in enumerate(((ss[0], tu[0], td[0]), (ss[-1], tu[-1], td[-1]))):
         if not caps[k]:
@@ -414,58 +448,129 @@ def old_dam(sw, seed):
     # the row of posts along the upstream edge, linked by a low wall
     out.append(sweep_prism(sw, ss, [(-2.75, Y_OLD), (-2.25, Y_OLD), (-2.25, Y_OLD + 0.45), (-2.75, Y_OLD + 0.45)][::-1],
                            OLD * 0.95))
-    for s in np.arange(3.0, sw.L - 2.0, 7.5):
-        x, z = sw.xz(s, -2.5)
+    r_ = np.random.default_rng(seed)
+    s = 2.0
+    while s < sw.L - 2:                                  # the old parapet: tall and low blocks, some lost (photograph)
+        if r_.random() < 0.86:
+            h = r_.choice((0.7, 1.5, 1.7, 1.9))
+            x, z = sw.xz(s, -2.5)
+            t = sw.tangent(s)
+            out.append(box(r_.uniform(0.7, 1.1), h, 0.75, OLD * r_.uniform(0.94, 1.08)).R(0, -math.atan2(t[1], t[0]), 0).T(float(x), Y_OLD + 0.4, float(z)))
+        s += r_.uniform(1.9, 3.4)
+    if sw.L > 300:                                       # the bastion half way along it
+        s = sw.L * 0.55
+        x, z = map(float, sw.xz(s, 0.0))
         t = sw.tangent(s)
-        ang = math.atan2(t[1], t[0])
-        p = box(0.75, 1.05, 0.75, OLD * 1.02).R(0, -ang, 0).T(float(x), Y_OLD, float(z))
-        out.append(p)
+        with A.at(-math.degrees(math.atan2(t[1], t[0])), x, z):
+            A.bx("arenisca", -5, 5, Y_OLD_BASE, Y_OLD + 0.6, -4.2, 4.2, OLD)
+            for w, a in ((4.2, 0), (4.2, 180)):
+                with A.at(a):
+                    A.merlons("arenisca", -5, 5, Y_OLD + 0.6, 1.1, 1.1, 0.9, 0.7, OLD * 1.03, w)
+            for a in (90, -90):
+                with A.at(a):
+                    A.merlons("arenisca", -4.2, 4.2, Y_OLD + 0.6, 1.1, 1.1, 0.9, 0.7, OLD * 1.03, 5)
     return out
 
 
-def castle_tower(cx, cn, w, dn, y0, ytop, turrets, seed, windows=3):
-    """A square tower of the old dam (east x north, metres), corner turrets, machicolated crown, merlons."""
-    out = [B(cx - w / 2, cx + w / 2, y0, ytop, cn - dn / 2, cn + dn / 2, STONE).paint(tone(STONE, 0.06, seed, 0.25))]
-    out.append(B(cx - w / 2 - 0.5, cx + w / 2 + 0.5, ytop - 1.2, ytop, cn - dn / 2 - 0.5, cn + dn / 2 + 0.5,
-                 STONE * 1.04))
-    for k in range(int(w // 1.6)):
-        for side in (-1, 1):
-            x = cx - w / 2 + 0.6 + k * 1.6
-            out.append(B(x, x + 0.8, ytop, ytop + 1.0, cn + side * (dn / 2 + 0.5) - 0.3, cn + side * (dn / 2 + 0.5) + 0.3,
-                         STONE * 1.02))
-    for k in range(int(dn // 1.6)):
-        for side in (-1, 1):
-            z = cn - dn / 2 + 0.6 + k * 1.6
-            out.append(B(cx + side * (w / 2 + 0.5) - 0.3, cx + side * (w / 2 + 0.5) + 0.3, ytop, ytop + 1.0, z, z + 0.8,
-                         STONE * 1.02))
-    for (tx, tz, r) in turrets:
-        out.append(cyl(r, r, ytop - y0 + 0.8, STONE * 0.98, seg=12).T(tx, y0, tz))
-        out.append(cyl(r + 0.4, r + 0.4, 1.2, STONE * 1.04, seg=12).T(tx, ytop - 0.4, tz))
-        for a in np.linspace(0, 2 * math.pi, 7)[:-1]:
-            out.append(B(tx + (r + 0.2) * math.cos(a) - 0.35, tx + (r + 0.2) * math.cos(a) + 0.35, ytop + 0.8, ytop + 1.7,
-                         tz + (r + 0.2) * math.sin(a) - 0.35, tz + (r + 0.2) * math.sin(a) + 0.35, STONE * 1.02))
-    # windows: dark slits on the four faces, one per floor
-    ys = np.linspace(y0 + 4.0, ytop - 3.0, windows)
-    for y in ys:
-        for k in (-1, 1):
-            out.append(B(cx + k * w / 4 - 0.45, cx + k * w / 4 + 0.45, y, y + 1.8, cn - dn / 2 - 0.05, cn + dn / 2 + 0.05,
-                         DARK))
-            out.append(B(cx - w / 2 - 0.05, cx + w / 2 + 0.05, y, y + 1.8, cn + k * dn / 4 - 0.45, cn + k * dn / 4 + 0.45,
-                         DARK))
-    return out
+DARKW = np.array((0.10, 0.10, 0.10))
+
+
+def ring_wall(hw, hd, fn):
+    """fn(half width) on each of the four faces of a block 2hw × 2hd."""
+    for a, u, w in ((0, hw, hd), (90, hd, hw), (180, hw, hd), (270, hd, hw)):
+        with A.at(a):
+            fn(u, w)
+
+
+def round_turret(x, z, r, y0, y1, c, tip=True, seg=12):
+    """A corbelled round turret with a ring of pointed merlons."""
+    if tip:
+        A.lat("arenisca", [(0.15, y0 - 2.2), (r * 0.55, y0 - 1.3), (r * 0.6, y0 - 1.1), (r * 0.85, y0 - 0.5), (r + 0.12, y0 - 0.1), (r + 0.12, y0 + 0.2), (r, y0 + 0.3)], c * 0.96, seg, x, z)
+    A.lat("arenisca", [(r, y0), (r, y1 - 1.5), (r + 0.3, y1 - 1.1), (r + 0.3, y1), (r - 0.4, y1), (0, y1 - 0.2)], c, seg, x, z)
+    for k in range(8):
+        a = 45.0 * k
+        with A.at(a, x, z):
+            A.bx("arenisca", -0.12, 0.12, y1 - 1.7, y1 - 1.1, r - 0.1, r + 0.28, c * 0.9, "xXzZy")
+            A.merlons("arenisca", -0.36, 0.36, y1, 1.0, 0.72, 0.2, 0.42, c * 1.03, r + 0.3, 0.75)
+
+
+def twin(u, w, y0, y1, c, wd=2.0):
+    """A pointed opening with a mullion and two lights, set deep in the wall."""
+    A.band("arenisca", A.op(u, wd, y0, y1), 0.22, c * 1.06, w + 0.12, foot=True, n=5, drop=0.12)
+    A.flat("arenisca", A.shape(A.op(u, wd, y0, y1)), DARKW, w + 0.015)
+    A.bx("arenisca", u - 0.09, u + 0.09, y0, y1 - wd * 0.42, w, w + 0.09, c * 1.04, "xXZ")
+    for k in (-1, 1):
+        A.ring("arenisca", u + k * wd * 0.25, y1 - wd * 0.62, wd * 0.17, wd * 0.25, c * 1.04, w + 0.08, 8)
 
 
 def towers():
-    out = []
-    # the main tower on the old dam, at the angle of the new one (OSM way 599418082)
-    cx, cn, w = 102.5, 13.5, 11.0
-    out += castle_tower(cx, cn, w, w, Y_OLD_BASE, 917.0 - E0, [(cx + k * w / 2, cn + j * w / 2, 2.1)
-                                                                for k in (-1, 1) for j in (-1, 1)], 41, windows=4)
-    out.append(B(cx - w / 2 - 2, cx + w / 2 + 2, Y_OLD_BASE, Y_OLD, cn - w / 2 - 2, cn + w / 2 + 2, OLD))
-    # the east tower (way 1242506681): a lower block with two turrets towards the east
-    out += castle_tower(346.5, 58.6, 8.0, 15.0, Y_OLD_BASE, 901.5 - E0, [(351.4, 53.6, 2.6), (352.4, 63.4, 2.6)], 43,
-                        windows=1)
-    return [place_en(m) for m in out]
+    """The neo-Gothic intake tower of 1908 at the angle of the old dam, and the gatehouse at its east end (photographs)."""
+    c = STONE
+    r_ = np.random.default_rng(41)
+    # ── the main tower (OSM way 599418082)
+    with A.at(HEADING + 180, *map(float, to_model(102.5, 13.5))):
+        hw, yb, y1, y2 = 5.0, Y_OLD, Y_OLD + 14.6, Y_OLD + 21.0
+        ring_wall(7.4, 7.4, lambda u, w: A.flat("arenisca", [(-u, Y_OLD_BASE), (u, Y_OLD_BASE), (u, yb + 0.6), (-u, yb + 0.6)], OLD, w))
+        A.deck("suelo", [(-7.4, -7.4), (7.4, -7.4), (7.4, 7.4), (-7.4, 7.4)], yb + 0.6, OLD * 1.02)
+        A.lat("arenisca", [(4.6, Y_OLD_BASE), (4.4, yb + 2.4), (4.7, yb + 2.5), (4.7, yb + 2.9), (0, yb + 3.0)], OLD * 1.03, 16, -4.5, 6.5)      # the round bastion at its foot
+
+        def shaft(u, w):
+            al = [A.op(k * 2.9, 0.62, yb + h, yb + h + 1.75) for k in (-1, 0, 1) for h in (4.2, 8.8)]
+            A.wall("arenisca", -u, u, yb, y1, c, w, al, 3)
+            for o in al:
+                A.recess("arenisca", o, 0.4, c * 0.85, DARKW, w, 1.0, n=3)
+                A.band("arenisca", o, 0.16, c * 1.06, w + 0.05, n=3)
+            A.bx("arenisca", -u - 0.15, u + 0.15, yb, yb + 1.3, w - 0.1, w + 0.2, c * 0.95, "xXZY")
+            for h in np.arange(2.4, 13.4, 1.25):                                # the through stones that stand out in rows
+                for k in np.arange(-u + 0.7, u - 0.4, 1.3):
+                    k = k + 0.65 * (int(h / 1.25) % 2)
+                    if k < u - 0.4 and not any(abs(k - a[0]) < 0.6 and a[2] - 0.4 < yb + h < a[3] + 0.4 for a in al):
+                        A.bx("arenisca", k - 0.14, k + 0.14, yb + h, yb + h + 0.24, w, w + 0.17, c * r_.uniform(0.84, 0.95), "xXZYy")
+            for k in np.arange(-u + 0.9, u - 0.5, 0.95):                          # the corbels of the upper storey
+                A.bx("arenisca", k - 0.17, k + 0.17, y1 - 1.0, y1 - 0.1, w, w + 0.55, c * 0.9, "xXZy")
+
+        def upper(u, w):
+            A.flat("arenisca", [(-u, y1 - 0.1), (u, y1 - 0.1), (u, y2), (-u, y2)], c, w)
+            A.bx("arenisca", -u, u, y1 - 0.1, y1 + 0.25, w - 0.2, w + 0.12, c * 1.05, "xXZYy")
+            for k in (-1.7, 1.7):
+                twin(k, w, y1 + 1.2, y1 + 4.5, c)
+            for k in np.arange(-2.6, 2.7, 0.87):                                # machicolations
+                A.bx("arenisca", k - 0.15, k + 0.15, y2 - 1.35, y2 - 0.6, w, w + 0.5, c * 0.9, "xXZy")
+            A.bx("arenisca", -3.6, 3.6, y2 - 0.6, y2 + 0.6, w - 0.3, w + 0.55, c * 1.02)
+            A.merlons("arenisca", -2.9, 2.9, y2 + 0.6, 1.15, 1.0, 0.75, 0.5, c * 1.03, w + 0.55, 0.85)
+        ring_wall(hw, hw, shaft)
+        ring_wall(hw + 0.55, hw + 0.55, upper)
+        A.deck("suelo", [(-5.6, -5.6), (5.6, -5.6), (5.6, 5.6), (-5.6, 5.6)], y2 - 0.1, c * 0.8)
+        for i in (-1, 1):
+            for j in (-1, 1):
+                round_turret(i * 5.3, j * 5.3, 1.45, y1, y2 + 1.6, c)
+                with A.at(math.degrees(math.atan2(i, j)), i * 5.3, j * 5.3):
+                    for a in (-55, 0, 55):
+                        with A.at(a):
+                            A.flat("arenisca", A.shape(A.op(0, 0.5, y1 + 1.4, y1 + 3.8)), DARKW, 1.45)
+    # ── the gatehouse at the east end (way 1242506681)
+    with A.at(HEADING + 180, *map(float, to_model(346.5, 58.6))):
+        yt = Y_OLD + 8.2
+
+        def house(u, w):
+            A.flat("arenisca", [(-u, Y_OLD_BASE), (u, Y_OLD_BASE), (u, yt), (-u, yt)], c, w)
+            for k in ((-2.4, 2.4) if u < 5 else (-4.8, -1.6, 1.6, 4.8)):
+                o = A.op(k, 0.9, Y_OLD + 3.4, Y_OLD + 5.6)
+                A.flat("arenisca", A.shape(o), DARKW, w + 0.02)
+                A.band("arenisca", o, 0.2, c * 1.06, w + 0.09, n=4)
+            for k in np.arange(-u + 0.5, u - 0.3, 0.95):
+                A.bx("arenisca", k - 0.16, k + 0.16, yt - 1.4, yt - 0.7, w, w + 0.5, c * 0.9, "xXZy")
+            A.bx("arenisca", -u - 0.55, u + 0.55, yt - 0.7, yt + 0.4, w - 0.3, w + 0.55, c * 1.02)
+            A.merlons("arenisca", -u - 0.5, u + 0.5, yt + 0.4, 1.1, 1.0, 0.8, 0.5, c * 1.03, w + 0.55)
+        ring_wall(4.0, 7.5, house)
+        A.deck("suelo", [(-4, -7.5), (4, -7.5), (4, 7.5), (-4, 7.5)], yt + 0.3, c * 0.8)
+        o = A.op(0, 2.0, Y_OLD + 1.6, Y_OLD + 4.9)                               # the door towards the dam
+        A.flat("madera", A.shape(o), np.array((0.27, 0.20, 0.14)), 7.54)
+        A.band("arenisca", o, 0.35, c * 1.08, 7.65, n=5)
+        for x, z in ((4.9, 5.0), (5.9, -4.8)):
+            A.lat("arenisca", [(2.6, Y_OLD_BASE), (2.6, yt)], c * 0.98, 14, x, z)
+            round_turret(x, z, 2.6, yt - 1.0, yt + 1.3, c, tip=False, seg=14)
+    return []
 
 
 def footbridge(a_en, b_en, y, seed, piers=True):
@@ -595,28 +700,17 @@ def footprint():
 
 
 def main():
-    OUT.mkdir(parents=True, exist_ok=True)
-    parts = main_dam() + dikes()
-    parts += old_dam(OLD_W, 51) + old_dam(OLD_E, 53) + towers()
-    parts += footbridge((80.1, -25.2), (86.7, 10.6), Y_C - 0.3, 1) + footbridge((86.7, 10.6), (97.0, 13.3), Y_C - 0.3, 2)
-    parts += footbridge((351.9, 30.6), (346.6, 51.1), Y_C - 0.3, 3)
-    parts += spillway() + outlet_house()
-    dam = merge(parts)
-    tris, size = write_glb(OUT / "model.glb", [("presa_de_santillana", dam)], roughness=0.9)
-    lo, hi = dam.v.min(0), dam.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
-    ga = to_model(*GA_EN)
-    print(f"ground_at {ga[0]:.1f}, {ga[1]:.1f}: MDT {float(T(*ga)):.2f} (E0 {E0})")
-    print(f"main axis {MAIN.L:.1f} m; west dike {WEST_DIKE.L:.1f} m; east dike {EAST_DIKE.L:.1f} m; "
-          f"spillway {SP_L:.1f} m at {SP_BRG:.1f}°")
-    # how far the origin is from the crest road (perpendicular to the axis)
-    k = int(np.argmin(np.hypot(MAIN.Q[:, 0], MAIN.Q[:, 1])))
-    print(f"origin: {float(np.hypot(*MAIN.Q[k])):.1f} m from the crest axis; ground there {float(gnd(0, 0)):.2f} m")
-    for s in svals(0, MAIN.L, 50):
-        print(f"  s {s:6.1f}: toe up {SEC.toe(MAIN, s, -1):6.1f}, toe dn {SEC.toe(MAIN, s, 1):6.1f}, "
-              f"MDT on the axis {float(MAIN.g(s, 0)):6.1f}")
-    print("footprint:", json.dumps(footprint()))
+    emit(embankment(MAIN, SEC, 0.0, MAIN.L, step=4.0, caps=(True, True), seed=1)[0])
+    f = crest_furniture(MAIN, 0.0, MAIN.L)
+    emit([M("suelo", f[0])] + f[1:])
+    emit(dikes())
+    rockfill(MAIN, SEC, 6.0, MAIN.L - 6.0, 420, 77, ROCK)
+    emit(old_dam(OLD_W, 51) + old_dam(OLD_E, 53), "arenisca")
+    towers()
+    emit(footbridge((80.1, -25.2), (86.7, 10.6), Y_C - 0.3, 1) + footbridge((86.7, 10.6), (97.0, 13.3), Y_C - 0.3, 2)
+         + footbridge((351.9, 30.6), (346.6, 51.1), Y_C - 0.3, 3) + spillway())
+    emit(outlet_house(), "plaster")
+    A.save("Q3373807", footprint=footprint(), vary=0.05, freq=0.03)
 
 
 if __name__ == "__main__":

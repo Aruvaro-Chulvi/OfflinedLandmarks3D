@@ -37,6 +37,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from meshkit import Mesh, merge, box, cyl, lathe, tube, quad, extrude, offset, crumple, noise3, write_glb  # noqa: E402
+import archkit as A  # noqa: E402
+from archkit import add, at, ball, bx, disc, flat, limb as rod, op, prism, rect, recess, ring, side, sides, up, wall  # noqa: E402
 
 rng = np.random.default_rng(1771)
 
@@ -107,204 +109,272 @@ PLAN = [(-XW, -ZW), (-XC, -ZW), (-XC, -ZC), (XC, -ZC), (XC, -ZW), (XW, -ZW),
         (XW, ZW), (XC, ZW), (XC, ZC), (-XC, ZC), (-XC, ZW), (-XW, ZW)]
 
 
-# ── Openings ─────────────────────────────────────────────────────────────────
-def window(x, y0, y1, zf, side, w=1.15, lintel=True, axis="z"):
-    """A window with white louvred shutters closed, a granite frame and sill, and a cornice lintel."""
-    out = []
-    n = ("+z" if side > 0 else "-z") if axis == "z" else ("+x" if side > 0 else "-x")
-    h = y1 - y0
-
-    def Q(cx, cy, ww, hh, c, eps):
-        if axis == "z":
-            return quad(cx, cy, zf, ww, hh, n, c, eps=eps)
-        return quad(zf, cy, cx, ww, hh, n, c, eps=eps)
-
-    def BX(a0, a1, b0, b1, d0, d1, c):            # a box in "along the façade, up, out of it" coordinates
-        o0, o1 = sorted((zf + d0 * side, zf + d1 * side))
-        if axis == "z":
-            return B(a0, a1, b0, b1, o0, o1, c)
-        return B(o0, o1, b0, b1, a0, a1, c)
-
-    out.append(BX(x - w / 2 - 0.16, x + w / 2 + 0.16, y0 - 0.12, y1 + 0.12, 0, 0.06, granite(1.04)))   # frame
-    out.append(Q(x, (y0 + y1) / 2, w, h, SHUTTER, 0.08))
-    for k in range(1, 12):                                                            # louvres
-        out.append(Q(x, y0 + h * k / 12, w * 0.98, 0.025, (0.72, 0.72, 0.70), 0.09))
-    out.append(Q(x, (y0 + y1) / 2, 0.03, h, (0.6, 0.6, 0.58), 0.095))
-    out.append(BX(x - w / 2 - 0.25, x + w / 2 + 0.25, y0 - 0.2, y0 - 0.05, 0, 0.18, granite(1.06)))  # sill
-    if lintel:
-        out.append(BX(x - w / 2 - 0.35, x + w / 2 + 0.35, y1 + 0.3, y1 + 0.5, 0, 0.2, granite(1.06)))
-        out.append(BX(x - w / 2 - 0.2, x + w / 2 + 0.2, y1 + 0.12, y1 + 0.3, 0, 0.1, granite(1.02)))
-    return out
+# ── The house (from photographs of its four sides; y = 0 is the terrace) ─────────────────────────────────────────
+GN, PK, LD = np.array((0.70, 0.66, 0.58)), np.array((0.90, 0.79, 0.70)), np.array((0.47, 0.41, 0.40))
+LB, WH, GS = np.array((0.42, 0.44, 0.48)), np.array((0.92, 0.92, 0.90)), np.array((0.15, 0.17, 0.19))
+E, AT, SL1, UC, TOP = 5.0, 6.2, 7.3, 7.65, 8.55           # eaves, attic, foot and cornice of the upper tier, its ridge
+UX, UZ = 3.45, 3.3                                       # the upper tier
+hr = np.random.default_rng(1771)
 
 
-def arched_door(x, y0, w, h, zf, side, c=DOOR, glazed=False):
-    """A door with a round head: the leaf (rectangle + half disc) and a granite frame."""
-    r = w / 2
-    n = "+z" if side > 0 else "-z"
-    out = [quad(x, y0 + (h - r) / 2, zf, w, h - r, n, c, eps=0.06)]
-    seg = 12
-    V = [(x, y0 + h - r, zf + 0.06 * side)] + [(x + r * math.cos(a), y0 + h - r + r * math.sin(a), zf + 0.06 * side)
-                                              for a in np.linspace(0, math.pi, seg + 1)]
-    F = [(0, i + 1, i + 2) for i in range(seg)]
-    m = Mesh(V, F, GLASS if glazed else c)
-    if side < 0:
-        m.f = m.f[:, ::-1]
-    out.append(m)
-    out.append(tube([(x + (r + 0.1) * math.cos(a), y0 + h - r + (r + 0.1) * math.sin(a), zf + 0.04 * side)
-                     for a in np.linspace(0, math.pi, 10)], 0.1, granite(1.06), 6))
-    for s in (-1, 1):
-        lo, hi = sorted((zf, zf + 0.08 * side))
-        out.append(B(x + s * (r + 0.02) - 0.1, x + s * (r + 0.02) + 0.1, y0, y0 + h - r, lo, hi, granite(1.06)))
-    if glazed:
-        out.append(quad(x, y0 + (h - r) / 2, zf, w * 0.75, (h - r) * 0.8, n, GLASS, eps=0.07))
-    return out
+def louvres(u, w, y, h, d=-0.12, head=0.0):
+    """Two white louvred leaves at the back of an opening."""
+    for t in (-1, 1):
+        a, b = sorted((u + t * 0.02, u + t * w / 2))
+        rect("madera", a, b, y, y + h, WH * 0.80, d)
+        for x0, x1 in ((a, a + 0.07), (b - 0.07, b)):
+            bx("madera", x0, x1, y, y + h, d, d + 0.05, WH, "xXZ")
+        n = max(6, int(h / 0.14))
+        for k in range(n):
+            q = y + 0.06 + (h - 0.12) * k / n
+            add("madera", [(a + 0.07, q, d + 0.045), (b - 0.07, q, d + 0.045), (b - 0.07, q + 0.09, d + 0.005), (a + 0.07, q + 0.09, d + 0.005)], WH, (0, 0.4, 1))
+
+
+def win(u, y, w, h, hood=False, fr=0.22):
+    o = op(u, w, y, y + h, 0)
+    recess("arenisca", o, 0.14, GN * 0.95, GS)
+    louvres(u, w, y, h)
+    for a, b in ((u - w / 2 - fr, u - w / 2), (u + w / 2, u + w / 2 + fr)):
+        bx("arenisca", a, b, y - 0.1, y + h + fr, 0, 0.05, GN * 1.03, "xXZY")
+    bx("arenisca", u - w / 2, u + w / 2, y + h, y + h + fr, 0, 0.05, GN * 1.03, "ZyY")
+    bx("arenisca", u - w / 2 - fr - 0.1, u + w / 2 + fr + 0.1, y - 0.24, y - 0.05, 0, 0.17, GN * 1.05, "xXZYy")
+    if hood:
+        bx("arenisca", u - w / 2 - fr, u + w / 2 + fr, y + h + fr, y + h + 0.52, 0, 0.09, GN, "xXZ")
+        bx("arenisca", u - w / 2 - 0.42, u + w / 2 + 0.42, y + h + 0.52, y + h + 0.66, 0, 0.28, GN * 1.06, "xXZYy")
+        bx("arenisca", u - w / 2 - 0.5, u + w / 2 + 0.5, y + h + 0.66, y + h + 0.76, 0, 0.36, GN * 1.08, "xXZYy")
+    return o
+
+
+def lantern_(u, y):
+    bx("hierro", u - 0.13, u + 0.13, y, y + 0.32, 0.1, 0.34, LB * 0.7, "xXZ")
+    add("hierro", [(u - 0.17, y + 0.32, 0.38), (u + 0.17, y + 0.32, 0.38), (u, y + 0.52, 0.22)], LB * 0.6, (0, 1, 1))
+
+
+def courses(*a, **k):
+    """The game draws the joints of the ashlar."""
+
+
+def pink(L, al, corners=(True, True)):
+    """A rendered wall between granite plinth, corners and frieze."""
+    wall("plaster", -L / 2, L / 2, 0.85, 3.95, PK, 0, al, n=6)
+    bx("arenisca", -L / 2, L / 2, FOUND, 0.85, 0, 0.09, GN * 0.93, "xXZY")
+    for s_, on in zip((-1, 1), corners):
+        if on:
+            a, b = sorted((s_ * L / 2, s_ * (L / 2 - 0.72)))
+            bx("arenisca", a, b, 0.85, 3.95, 0, 0.05, GN, "xXZ")
+
+
+def octagon(w, h):
+    """The lead dormer with its big round pane, on the axis of the upper tier."""
+    out = [(-w, 0), (w, 0), (w * 0.98, h * 0.28), (w * 0.78, h * 0.55)] + [(w * 0.62 * math.cos(t), h * 0.55 + h * 0.45 * math.sin(t)) for t in np.linspace(0.35, math.pi - 0.35, 7)] + [(-w * 0.78, h * 0.55), (-w * 0.98, h * 0.28)]
+    A.slab("lead", out, -0.9, 0.0, LB * 1.12)
+    disc("glass", 0, h * 0.52, 0.42, GS * 1.6, 0.05, 18)
+    ring("lead", 0, h * 0.52, 0.42, 0.54, LB * 1.35, 0.06, 18)
+    for t in np.linspace(0, 2 * math.pi, 9)[:-1]:
+        A.bar("lead", (0.54 * math.cos(t), h * 0.52 + 0.54 * math.sin(t)), (0.74 * math.cos(t), h * 0.52 + 0.74 * math.sin(t)), 0.03, LB * 0.75, 0.02)
+
+
+def seams(P, Q, n, c, mat="lead"):
+    """The standing seams of a lead slope between its lower edge P and its upper edge Q."""
+    P, Q = np.array(P, float), np.array(Q, float)
+    for k in range(1, n):
+        a, b = P[0] + (P[1] - P[0]) * k / n, Q[0] + (Q[1] - Q[0]) * k / n
+        rod(mat, a + (0, 0.02, 0), b + (0, 0.02, 0), 0.028, 0.028, c, 3)
+
+
+def slope4(x0, z0, y0, x1, z1, y1, c, n=(10, 8), mat="lead", skip=()):
+    R0 = [(-x0, z0), (x0, z0), (x0, -z0), (-x0, -z0)]; R1 = [(-x1, z1), (x1, z1), (x1, -z1), (-x1, -z1)]
+    for i, nn in enumerate(((0, 1, 1), (1, 1, 0), (0, 1, -1), (-1, 1, 0))):
+        if i in skip:
+            continue
+        j = (i + 1) % 4
+        a, b, e, f = (R0[i][0], y0, R0[i][1]), (R0[j][0], y0, R0[j][1]), (R1[j][0], y1, R1[j][1]), (R1[i][0], y1, R1[i][1])
+        m = n[i % 2]
+        for k in range(m):                                          # sheets of slightly different tone
+            L_ = lambda p, q, t: np.array(p) + (np.array(q) - np.array(p)) * t  # noqa: E731
+            add(mat, [L_(a, b, k / m), L_(a, b, (k + 1) / m), L_(f, e, (k + 1) / m), L_(f, e, k / m)], c * hr.uniform(0.92, 1.08), nn)
+        seams((a, b), (f, e), m, c * 0.8, mat)
 
 
 def sphinx(x, y, z):
-    """A seated Egyptian-style sphinx facing +z: lion body, upright chest and a head with its nemes."""
-    c = SCULPT
-    out = [sphere(0.5, c, 12, 7).S(0.55, 0.55, 1.0).T(x, y + 0.3, z - 0.1),                   # body
-           sphere(0.3, c, 10, 6).S(1.0, 1.4, 0.8).T(x, y + 0.6, z + 0.3),                      # chest
-           sphere(0.2, c, 10, 6).S(1.0, 1.15, 1.0).T(x, y + 1.1, z + 0.35),                    # head
-           lathe([(0.32, 0), (0.28, 0.3), (0.16, 0.5), (0, 0.55)], c, 10).S(1.0, 1.0, 0.6).T(x, y + 0.8, z + 0.28)]  # nemes
-    for s in (-1, 1):
-        out.append(B(x + s * 0.13 - 0.08, x + s * 0.13 + 0.08, y, y + 0.14, z + 0.2, z + 0.62, c))  # forepaws
-    return out
+    c = GN * 1.02
+    ball("stone", x, y + 0.34, z - 0.12, 0.3, c, 8, (0.9, 0.95, 1.7))
+    prism("stone", 0.24, 0.17, y, y + 0.72, c, 6, x, z + 0.22)
+    ball("stone", x, y + 0.98, z + 0.24, 0.17, c * 1.04, 8, (1, 1.2, 1))
+    A.lat("stone", [(0.30, y + 0.62), (0.27, y + 0.95), (0.17, y + 1.16), (0, y + 1.2)], c * 0.95, 8, x, z + 0.16)
+    for s_ in (-1, 1):
+        bx("stone", x + s_ * 0.15 - 0.07, x + s_ * 0.15 + 0.07, y, y + 0.15, z + 0.2, z + 0.62, c, "xXZY")
 
 
-def dormer(x, z0, side, yb=5.55):
-    """A small dormer on the mansard, its front face at z0 (side +1 faces +z)."""
-    w, d, h = 1.05, 0.9, 0.85
-    zb = z0 - d * side
-    lo, hi = sorted((z0, zb))
-    out = [B(x - w / 2, x + w / 2, yb, yb + h, lo, hi, LEAD)]
-    roof = frustum(w / 2 + 0.1, d / 2 + 0.05, 0.0, w / 2 + 0.1, 0.0, 0.32, LEAD).T(x, yb + h, (z0 + zb) / 2 + 0.05 * side)
-    out.append(roof)
-    out.append(quad(x, yb + h / 2, z0, 0.6, 0.5, "+z" if side > 0 else "-z", GLASS, eps=0.02))
-    out.append(quad(x, yb + h / 2, z0, 0.72, 0.62, "+z" if side > 0 else "-z", SHUTTER, eps=0.01))
-    return out
-
-
-# ── The house ────────────────────────────────────────────────────────────────
 def house():
-    parts = []
-    # Walls: rendered side bodies, granite central bodies, granite plinth, corners, frieze.
-    # The square block is one prism; the central bodies are granite boxes in front of it (the entrance one
-    # built round its porch).
-    core = rect_ring(XW, ZW)
-    parts.append(extrude(core, FOUND, EAVE - 0.4, STUCCO))
-    parts.append(extrude(offset(core, 0.06), FOUND, FLOOR + 0.25, granite(0.96)))                # plinth
-    for s in (-1, 1):
-        lo, hi = sorted((s * (ZW - 0.1), s * ZC))
-        if s < 0:
-            parts.append(B(-XC, XC, FOUND, EAVE - 0.4, lo, hi, granite()))
-        else:
-            parts.append(B(-XC, -1.3, FOUND, EAVE - 0.4, lo, hi, granite()))
-            parts.append(B(1.3, XC, FOUND, EAVE - 0.4, lo, hi, granite()))
-            parts.append(B(-1.3, 1.3, 4.3, EAVE - 0.4, lo, hi, granite()))
-            parts.append(B(-1.3, 1.3, FOUND, FLOOR - 0.05, lo, hi, granite()))
-        for k in range(1, 9):                                                                 # ashlar joints
-            y = FLOOR + 0.25 + k * 0.42
-            if y > 4.3:
-                break
-            for x0, x1 in (((-XC - 0.02, XC + 0.02),) if s < 0 else ((-XC - 0.02, -1.3), (1.3, XC + 0.02))):
-                parts.append(B(x0, x1, y, y + 0.025, *sorted((s * ZC, s * (ZC + 0.02))), granite(0.86)))
-    parts.append(extrude(offset(PLAN, 0.04), 4.35, EAVE - 0.4, granite()))                        # frieze
-    parts.append(extrude(offset(PLAN, 0.2), EAVE - 0.4, EAVE - 0.2, granite(1.06)))              # cornice, two steps
-    parts.append(extrude(offset(PLAN, 0.36), EAVE - 0.2, EAVE, granite(1.08)))
-    for s in (-1, 1):                                                                          # granite corners
-        for sx in (-1, 1):
-            parts.append(B(*sorted((sx * (XW - 0.6), sx * (XW + 0.05))), FLOOR + 0.25, 4.35, *sorted((s * (ZW - 0.6), s * (ZW + 0.05))), granite(1.02)))
-            parts.append(B(*sorted((sx * XC, sx * (XC + 0.55))), FLOOR + 0.25, 4.35, *sorted((s * (ZW - 0.1), s * (ZW + 0.05))), granite(1.02)))
-
-    # Entrance façade (+z): the porch, the doors, the windows, the steps and the sphinxes
-    zf = ZC
-    parts.append(B(-1.32, 1.32, FLOOR - 0.05, FLOOR, ZC - 0.95, ZC + 0.04, granite(1.05)))      # its floor
-    parts.append(quad(0, (FLOOR + 4.3) / 2, ZC - 0.94, 2.6, 4.3 - FLOOR, "+z", (0.42, 0.40, 0.37), eps=0.0))
-    for k in range(13):                                                                       # the grille
-        x = -0.75 + 1.5 * k / 12
-        parts.append(B(x - 0.02, x + 0.02, FLOOR, 4.25, ZC - 0.62, ZC - 0.58, IRON))
-    for y in (FLOOR + 0.3, 2.1, 3.0, 4.15):
-        parts.append(B(-0.78, 0.78, y, y + 0.05, ZC - 0.63, ZC - 0.57, IRON))
-    for x in (-0.98, 0.98):                                                                   # two columns
-        parts.append(cyl(0.27, 0.27, 0.25, granite(1.06), 14).T(x, FLOOR, ZC - 0.25))
-        parts.append(cyl(0.21, 0.18, 4.3 - FLOOR - 0.6, granite(1.04), 14, caps=False).T(x, FLOOR + 0.25, ZC - 0.25))
-        parts.append(cyl(0.2, 0.26, 0.2, granite(1.06), 14).T(x, 3.95, ZC - 0.25))
-        parts.append(B(x - 0.3, x + 0.3, 4.15, 4.3, ZC - 0.55, ZC + 0.05, granite(1.06)))
-        for sx in (-1, 1):
-            parts.append(cyl(0.08, 0.08, 0.5, granite(1.08), 8).R(math.pi / 2, 0, 0).T(x + sx * 0.24, 4.05, ZC - 0.5))
-    parts.append(B(-1.45, 1.45, 4.3, 4.45, ZC - 0.02, ZC + 0.08, granite(1.08)))             # lintel band of the porch
-    for sx in (-1, 1):
-        parts += arched_door(sx * 2.48, FLOOR, 1.0, 2.6, zf, +1)
-        parts.append(B(sx * 2.48 - 0.45, sx * 2.48 + 0.45, 3.65, 4.2, zf, zf + 0.08, granite(1.08)))   # framed panel
-        parts.append(B(sx * 2.48 - 0.12, sx * 2.48 + 0.12, 3.75, 4.05, zf + 0.08, zf + 0.22, (0.25, 0.22, 0.18)))  # lantern
-        parts += window(sx * 6.0, 1.45, 3.3, ZW, +1)
-    # steps up to the porch, and the sphinxes on their pedestals
+    LS = XW - XC                                                      # the rendered side bays of the long fronts
+    for sg in (1, -1):
+        for t in (-1, 1):
+            with at(0 if sg > 0 else 180, t * (XC + LS / 2) * 1, sg * ZW):
+                tt = t * sg
+                u0 = tt * 0.0
+                pink(LS, [win(u0, 1.45, 1.2, 1.75, True)], (tt < 0, tt > 0))
+                bx("arenisca", *sorted((-tt * LS / 2, -tt * (LS / 2 - 0.12))), 0.85, 3.95, 0, 0.05, GN, "xXZ")
+    for sx in (-1, 1):                                                # the short fronts: a door between four windows
+        with at(90 * sx, sx * XW, 0):
+            d = op(0, 1.35, 0.35, 3.1, 0)
+            pink(2 * ZW, [win(u, 1.45, 0.85, 1.4) for u in (-5.4, -2.6, 2.6, 5.4)] + [(d[0], d[1], 0.85, d[3], 0)])
+            recess("arenisca", (0, 1.35, 0.85, 3.1, 0), 0.14, GN * 0.95, GS)
+            louvres(0, 1.35, 0.85, 2.25)
+            rect("madera", -0.67, 0.67, 0.3, 0.86, WH, 0.1)
+            for a, b in ((-1.0, -0.675), (0.675, 1.0)):
+                bx("arenisca", a, b, 0.3, 3.4, 0, 0.12, GN * 1.03, "xXZY")
+            bx("arenisca", -0.675, 0.675, 3.1, 3.4, 0, 0.12, GN * 1.03, "Zy")
+            bx("arenisca", -1.1, 1.1, 3.4, 3.6, 0, 0.2, GN, "xXZ")
+            bx("arenisca", -1.35, 1.35, 3.6, 3.78, 0, 0.42, GN * 1.07, "xXZYy")
+            for u in (-4.0, 4.0):
+                lantern_(u, 2.75)
+            for k in range(2):
+                bx("arenisca", -1.7, 1.7, FOUND, 0.3 - 0.15 * k, 0.09, 0.45 + 0.35 * k, GN * 1.05, "xXZY")
+            for t in (-1, 1):
+                bx("arenisca", t * 2.05 - 0.32, t * 2.05 + 0.32, FOUND, 0.55, 0.1, 0.9, GN, "xXZY")
+                A.lat("stone", [(0.13, 0.55), (0.1, 0.65), (0.27, 0.95), (0.28, 1.12), (0.16, 1.2), (0.24, 1.3), (0.0, 1.32)], GN * 0.9, 9, t * 2.05, 0.5)
+    # the central bodies: the garden front
+    with at(180, 0, -ZC):
+        o = op(0, 1.4, 0.18, 2.95, 0.7)
+        al = [o] + [win(u, 1.4, 0.95, 1.5) for u in (-2.35, 2.35)]
+        wall("arenisca", -XC, XC, 0.18, 3.95, GN, 0, al, n=6)
+        recess("arenisca", o, 0.35, GN, GS, n=6)
+        for t in (-1, 1):                                            # glazed leaves inside, louvred ones folded open
+            rect("madera", *sorted((t * 0.03, t * 0.66)), 0.2, 0.95, WH, -0.28)
+            for a, b in ((0.03, 0.13), (0.56, 0.68)):
+                rect("madera", *sorted((t * a, t * b)), 0.95, 2.2, WH, -0.28)
+            rect("madera", *sorted((t * 0.03, t * 0.68)), 2.1, 2.28, WH, -0.27)
+            add("madera", [(t * 0.72, 0.2, 0.04), (t * 1.38, 0.2, 0.3), (t * 1.38, 2.2, 0.3), (t * 1.2, 2.65, 0.23), (t * 0.72, 2.9, 0.04)], WH, (-t * 0.3, 0, 1))
+            add("madera", [(t * 0.72, 0.2, 0.03), (t * 1.38, 0.2, 0.29), (t * 1.38, 2.2, 0.29), (t * 1.2, 2.65, 0.22), (t * 0.72, 2.9, 0.03)], WH * 0.8, (t * 0.3, 0, -1))
+            bx("arenisca", t * 0.92 - 0.1, t * 0.92 + 0.1, 3.0, 3.35, 0, 0.3, GN * 0.98, "xXZy")
+        A.band("arenisca", o, 0.14, GN * 1.05, 0.04, n=6)
+        bx("arenisca", -1.25, 1.25, 3.33, 3.47, 0, 0.42, GN * 1.07, "xXZYy")     # the small pediment
+        flat("arenisca", [(-1.1, 3.47), (1.1, 3.47), (0, 3.92)], GN * 0.95, 0.2)
+        for t in (-1, 1):
+            q = [(t * 1.28, 3.45), (0, 3.98), (0, 4.13), (t * 1.36, 3.58)]
+            add("arenisca", [(a, b, 0.45) for a, b in q], GN * 1.05, (0, 0, 1))
+            add("arenisca", [(q[3][0], q[3][1], 0.45), (0, 4.13, 0.45), (0, 4.13, 0), (q[3][0], q[3][1], 0)], GN * 1.08, (t, 2, 0))
+            lantern_(t * 1.92, 3.25)
+        courses(-XC, XC, 0.18, 3.95, gaps=[(-1.4, 1.4, 0, 4.2)] + [(u - 0.72, u + 0.72, 1.1, 3.2) for u in (-2.35, 2.35)])
+        bx("arenisca", -XC, XC, FOUND, 0.18, 0, 0.06, GN * 0.9, "xXZY")
+        bx("arenisca", -1.6, 1.6, FOUND, 0.14, 0, 0.6, GN * 1.05, "xXZY")
+    # the entrance front: two granite blocks and the porch between them
+    PW, FL = 1.28, 0.55
+    with at(0, 0, ZC):
+        for t in (-1, 1):
+            c0, hw = t * (PW + XC) / 2, (XC - PW) / 2
+            d = op(c0, 1.05, FL + 0.12, 2.75, 0.525)
+            wall("arenisca", c0 - hw, c0 + hw, FL, 3.95, GN, 0, [d], n=6)
+            recess("arenisca", d, 0.16, GN, WH * 0.85, pmat="madera", n=6)
+            louvres(c0, 1.05, FL + 0.45, 1.6, -0.13)
+            bx("arenisca", c0 - hw, c0 + hw, FOUND, FL + 0.02, 0, 0.05, GN * 0.9, "xXZY")
+            courses(c0 - hw, c0 + hw, FL, 3.95, gaps=[(c0 - 0.56, c0 + 0.56, 0, 2.9)])
+            bx("arenisca", c0 - 0.5, c0 + 0.5, 2.98, 3.8, 0, 0.035, GN * 1.06, "xXZYy")
+            lantern_(c0, 3.15)
+            add("arenisca", [(t * PW, FL, 0), (t * PW, 3.95, 0), (t * PW, 3.95, -1.1), (t * PW, FL, -1.1)], GN * 0.95, (-t, 0, 0))
+            A.column("arenisca", t * 0.98, -0.32, FL, 3.95, 0.21, GN * 1.05, order="ionic", seg=12)
+        rect("plaster", -PW, PW, FL, 3.95, PK * 0.75, -1.1)
+        rect("madera", -0.62, 0.62, FL, 2.9, WH * 0.85, -1.06)
+        up("losas", [(-PW, FL, 0), (PW, FL, 0), (PW, FL, -1.1), (-PW, FL, -1.1)], GN * 1.05)
+        add("arenisca", [(-PW, 3.95, 0), (PW, 3.95, 0), (PW, 3.95, -1.1), (-PW, 3.95, -1.1)], GN * 0.8, (0, -1, 0))
+        for k in range(13):                                          # the white iron grille
+            x = -0.72 + 1.44 * k / 12
+            q = 0.035 if k % 4 == 0 else 0.017
+            bx("hierro", x - q, x + q, FL, 3.9, -0.5, -0.46, WH * 0.96, "xXZz")
+        for y in (FL + 0.06, 1.35, 2.75, 3.84):
+            bx("hierro", -0.75, 0.75, y, y + 0.06, -0.51, -0.45, WH * 0.96, "yYZz")
+        bx("arenisca", -XC + 0.0, XC, FOUND, FL - 0.02, 0.05, 1.5, GN * 1.02, "xXY")
+        for k in range(3):                                           # the landing and its steps
+            bx("arenisca", -XC, XC, FOUND, FL - 0.02 - 0.17 * k, 1.5, 1.5 + 0.36 * (k + 1), GN * (1.0 + 0.03 * k), "xXZY")
+        for t in (-1, 1):
+            bx("arenisca", t * 4.35 - 0.5, t * 4.35 + 0.5, FOUND, 1.2, 1.5, 2.5, GN * 0.96, "xXzZY")
+            bx("arenisca", t * 4.35 - 0.56, t * 4.35 + 0.56, 1.2, 1.36, 1.44, 2.56, GN * 1.06, "xXzZYy")
+            sphinx(t * 4.35, 1.36, 1.95)
+    for t in (-1, 1):                                                 # the returns of the central bodies
+        for sg in (1, -1):
+            rect_ = [(t * XC, FOUND, sg * ZW), (t * XC, FOUND, sg * ZC), (t * XC, 3.95, sg * ZC), (t * XC, 3.95, sg * ZW)]
+            add("arenisca", rect_, GN * 0.97, (t, 0, 0))
+    A.mould("arenisca", PLAN, [(0.0, 3.95), (0.05, 3.95), (0.05, 4.2), (0.1, 4.2), (0.1, 4.28), (0.04, 4.28), (0.04, 4.62), (0.16, 4.68), (0.16, 4.74), (0.38, 4.84), (0.42, 5.0)], GN * 1.02, top=LD)
+    # roofs: the bell-shaped skirt, the slope, the tier with its four round panes
+    x_, z_ = XW + 0.4, ZW + 0.4
+    slope4(x_, z_, E, x_ - 0.42, z_ - 0.42, E + 0.3, LB * 0.9 + LD * 0.25, (34, 28))
+    slope4(x_ - 0.42, z_ - 0.42, E + 0.3, x_ - 0.8, z_ - 0.8, E + 0.95, LB * 0.85 + LD * 0.2, (34, 28))
+    slope4(x_ - 0.65, z_ - 0.65, E + 1.02, UX, UZ, SL1, LD, (20, 17))
+    A.mould("lead", rect_ring(x_ - 0.8, z_ - 0.8), [(0, E + 0.9), (0.16, E + 0.95), (0.16, E + 1.04), (0.0, E + 1.06)], LB * 1.05)
+    A.mould("arenisca", rect_ring(UX - 0.1, UZ - 0.1), [(0, SL1 - 0.1), (0, UC - 0.18), (0.14, UC - 0.12), (0.2, UC)], GN * 1.02, top=LD)
+    slope4(UX + 0.12, UZ + 0.12, UC, 0.5, 0.5, TOP, LD, (9, 9))
+    up("lead", [(-0.5, TOP, -0.5), (0.5, TOP, -0.5), (0.5, TOP, 0.5), (-0.5, TOP, 0.5)], LB)
     for k in range(4):
-        parts.append(B(-3.5, 3.5, FOUND, FLOOR - k * 0.2, ZC, ZC + 0.3 * (k + 1), granite(1.0 + 0.02 * k)))
+        with at(90 * k, *((0, UZ - 0.25), (UX - 0.25, 0), (0, -UZ + 0.25), (-UX + 0.25, 0))[k], UC):
+            octagon(0.95, 1.45)
+    A.lat("lead", [(0.62, TOP - 0.1), (0.6, TOP + 0.25), (0.42, TOP + 0.5), (0.0, TOP + 0.6)], np.array((0.62, 0.50, 0.40)), 12)
+    rod("hierro", (0, TOP + 0.5, 0), (0, TOP + 1.7, 0), 0.03, 0.02, GS, 4)
+    for a, b in (((-0.3, TOP + 1.25, 0), (0.3, TOP + 1.25, 0)), ((0, TOP + 1.05, -0.25), (0, TOP + 1.05, 0.25))):
+        rod("hierro", a, b, 0.02, 0.02, GS, 3)
+    for n in ((0, 0, 1), (0, 0, -1)):
+        add("hierro", [(0.0, TOP + 1.5, 0), (0.42, TOP + 1.48, 0), (0.32, TOP + 1.62, 0), (0.0, TOP + 1.58, 0)], GS, n)
+    for sg in (1, -1):                                                # small lead dormers of the skirt
+        for u in (-5.9, 5.9):
+            with at(0 if sg > 0 else 180, u, sg * (z_ - 0.42)):
+                dorm()
     for sx in (-1, 1):
-        parts.append(B(sx * 4.3 - 0.5, sx * 4.3 + 0.5, FOUND, 1.4, ZC + 0.2, ZC + 1.2, granite()))
-        parts.append(B(sx * 4.3 - 0.58, sx * 4.3 + 0.58, 1.4, 1.55, ZC + 0.12, ZC + 1.28, granite(1.07)))
-        parts += sphinx(sx * 4.3, 1.55, ZC + 0.65)
+        with at(90 * sx, sx * (x_ - 0.42), 0):
+            dorm()
+    # the granite attics
+    with at(180, 0, -ZC + 0.12):
+        al = [op(u, 0.72, E + 0.3, E + 0.78, 0) for u in (-2.35, 0, 2.35)]
+        wall("arenisca", -XC, XC, E, AT, GN, 0, al)
+        for o in al:
+            recess("arenisca", o, 0.14, GN, GS)
+            for a, b in ((-0.34, -0.27), (-0.035, 0.035), (0.27, 0.34)):
+                bx("madera", o[0] + a, o[0] + b, E + 0.3, E + 0.78, -0.12, -0.06, WH if o[0] == 0 else GN * 0.9, "Z")
+            A.band("arenisca", o, 0.12, GN * 1.05, 0.03, True)
+        bx("arenisca", -XC - 0.08, XC + 0.08, AT - 0.1, AT, -0.3, 0.14, GN * 1.07, "xXZYy")
+    with at(0, 0, ZC - 0.12):
+        rect("arenisca", -XC, XC, E, AT, GN, 0)
+        for t in (-1, 1):
+            bx("arenisca", t * 2.55 - 0.7, t * 2.55 + 0.7, E + 0.3, AT - 0.35, 0, 0.03, GN * 1.05, "xXZYy")
+            bx("arenisca", *sorted((t * 1.4, t * XC)), E, AT, 0, 0.08, GN, "xXZ")
+        disc("stone", 0, (E + AT) / 2, 0.44, GN * 1.22, 0.06, 20)
+        ring("arenisca", 0, (E + AT) / 2, 0.44, 0.5, GN * 0.9, 0.065, 20)
+        bx("arenisca", -XC - 0.08, XC + 0.08, AT - 0.1, AT, -0.3, 0.2, GN * 1.07, "xXZYy")
+        for t in (-1, 1):                                            # the rendered upper storey: wings and a set-back middle
+            c0, hw = t * 2.6, 1.15
+            o = op(c0, 0.62, AT + 0.12, AT + 0.8, 0.31)
+            wall("plaster", c0 - hw, c0 + hw, AT, SL1 - 0.05, PK, -0.7, [o], n=5)
+            recess("plaster", o, 0.12, PK, GS, -0.7, n=5)
+            A.band("plaster", o, 0.12, PK * 1.06, -0.67, n=5)
+            for e, n in ((c0 - hw, -1), (c0 + hw, 1)):
+                add("plaster", [(e, AT, -0.7), (e, SL1 - 0.05, -0.7), (e, SL1 - 0.05, -4.9), (e, AT, -4.9)], PK * 0.95, (n, 0, 0))
+            bx("arenisca", c0 - hw - 0.1, c0 + hw + 0.1, SL1 - 0.05, SL1 + 0.07, -4.9, -0.55, GN * 1.05, "xXZy")
+            up("lead", [(c0 - hw - 0.1, SL1 + 0.07, -0.55), (c0 + hw + 0.1, SL1 + 0.07, -0.55), (c0 + hw + 0.1, SL1 + 0.3, -4.9), (c0 - hw - 0.1, SL1 + 0.3, -4.9)], LB * 1.1)
+        rect("plaster", -1.5, 1.5, AT, SL1 + 0.1, PK, -1.7)
+        up("lead", [(-1.5, SL1 + 0.1, -1.6), (1.5, SL1 + 0.1, -1.6), (1.5, SL1 + 0.3, -4.9), (-1.5, SL1 + 0.3, -4.9)], LB)
+        up("lead", [(-XC, AT, -0.3), (XC, AT, -0.3), (XC, AT, -1.75), (-XC, AT, -1.75)], LB)
+        with at(0, 0, -1.7):
+            lantern_(0, AT + 0.35)
+    # the garden side: the long lead slope of the central body
+    a, b, e, f = (-XC, AT, -ZC + 0.05), (XC, AT, -ZC + 0.05), (UX + 0.25, SL1 + 0.05, -UZ), (-UX - 0.25, SL1 + 0.05, -UZ)
+    for k in range(9):
+        L_ = lambda p, q, t: np.array(p) + (np.array(q) - np.array(p)) * t  # noqa: E731
+        add("lead", [L_(a, b, k / 9), L_(a, b, (k + 1) / 9), L_(f, e, (k + 1) / 9), L_(f, e, k / 9)], LD * hr.uniform(0.93, 1.07), (0, 1, -1))
+    seams((a, b), (f, e), 9, LD * 0.8)
+    for t in (-1, 1):
+        add("arenisca", [(t * XC, E, -ZC + 0.12), (t * XC, AT, -ZC + 0.12), (t * (UX + 0.25), SL1, -UZ), (t * XC, E + 0.9, -UZ)], GN * 0.95, (t, 0, 0))
+        add("arenisca", [(t * XC, E, ZC - 0.12), (t * XC, AT, ZC - 0.12), (t * XC, AT, UZ), (t * XC, E + 0.9, UZ)], GN * 0.95, (t, 0, 0))
 
-    # Garden façade (−z)
-    zg = -ZC
-    gs = [arched_door(0.0, FLOOR, 1.35, 2.75, zg, -1, c=SHUTTER, glazed=True)]
-    for p in gs:
-        parts += p
-    ped = [(-1.2, 3.75), (1.2, 3.75), (0.0, 4.25)]                                            # small pediment
-    for a, b in ((0, 1), (1, 2), (2, 0)):
-        parts.append(tube([(ped[a][0], ped[a][1], zg - 0.12), (ped[b][0], ped[b][1], zg - 0.12)], 0.09, granite(1.08), 6))
-    parts.append(B(-1.2, 1.2, 3.62, 3.75, zg - 0.22, zg, granite(1.08)))
-    for k in range(2):
-        parts.append(B(-1.4, 1.4, FOUND, FLOOR - 0.4 * k, -ZC - 0.5 * (k + 1), -ZC, granite(1.02)))
-    for sx in (-1, 1):
-        parts += window(sx * 2.3, 1.45, 3.1, zg, -1, w=1.0, lintel=False)
-        parts += window(sx * 5.75, 1.45, 3.1, -ZW, -1)
-    # Side façades (±x): two windows each
-    for sx in (-1, 1):
-        for z in (-3.6, 3.6):
-            parts += window(z, 1.45, 3.1, sx * XW, sx, axis="x")
 
-    # Roofs: mansard of the whole block, then the low hip over it
-    parts.append(frustum(XW + 0.2, ZW + 0.2, EAVE, XW - 0.85, ZW - 0.85, EAVE + 1.25, SLATE, top=False))
-    parts.append(frustum(XW - 0.85, ZW - 0.85, EAVE + 1.25, 3.0, 2.0, EAVE + 1.85, LEAD))
-    for s in (-1, 1):
-        for sx in (-1, 1):
-            parts += dormer(sx * 5.9, s * (ZW - 0.05), s)
-        for z in (0.0,):
-            m = dormer(0.0, 0.0, 1)
-            for d in m:
-                d.R(0, s * math.pi / 2, 0).T(s * (XW - 0.05), 0, z)
-            parts += m
-    # Granite attic of the central body, across the whole depth, with its small windows and cornice
-    parts.append(B(-XC + 0.1, XC - 0.1, EAVE, ATTIC, -ZC + 0.25, ZC - 0.25, granite()))
-    parts.append(B(-XC - 0.05, XC + 0.05, ATTIC - 0.18, ATTIC, -ZC + 0.08, ZC - 0.08, granite(1.08)))
-    for s in (-1, 1):
-        zf = s * (ZC - 0.25)
-        if s < 0:
-            for x in (-2.4, 0.0, 2.4):
-                parts.append(quad(x, 6.0, zf, 0.75, 0.48, "-z", GLASS, eps=0.02))
-                parts.append(B(x - 0.48, x + 0.48, 5.68, 6.33, *sorted((zf, zf - 0.05)), granite(1.07)))
-        else:
-            parts.append(cyl(0.48, 0.48, 0.08, granite(1.1), 20).R(math.pi / 2, 0, 0).T(0, 6.0, zf))   # round plaque
-            parts.append(B(-2.9, -1.5, 5.75, 6.3, zf, zf + 0.05, granite(1.05)))
-            parts.append(B(1.5, 2.9, 5.75, 6.3, zf, zf + 0.05, granite(1.05)))
-    # hipped roof of the central body
-    parts.append(frustum(XC + 0.1, ZC - 0.1, ATTIC, 1.4, 2.3, 7.8, LEAD).T(0, 0, 0))
-    # the lantern with its oculus, lead cap, ball and weather vane
-    parts.append(B(-0.95, 0.95, 7.3, 8.6, -0.95, 0.95, LEAD))
-    for s in (-1, 1):
-        parts.append(cyl(0.45, 0.45, 0.05, GLASS, 18).R(math.pi / 2, 0, 0).T(0, 7.95, s * 0.95 - (0.0 if s > 0 else 0.05)))
-        parts.append(tube([(0.55 * math.cos(a), 7.95 + 0.55 * math.sin(a), s * 0.98) for a in np.linspace(0, 2 * math.pi, 21)], 0.07, granite(1.1), 6))
-    cap = lathe([(1.05, 0), (0.95, 0.2), (0.6, 0.42), (0.2, 0.52), (0, 0.55)], LEAD, 16).T(0, 8.6, 0)
-    parts.append(cap)
-    parts.append(sphere(0.12, (0.5, 0.45, 0.3), 8, 5).T(0, 9.25, 0))
-    parts.append(B(-0.02, 0.02, 9.25, 10.2, -0.02, 0.02, IRON))
-    parts.append(B(-0.35, 0.35, 9.85, 9.88, -0.015, 0.015, IRON))
-    parts.append(B(-0.02, 0.02, 9.6, 9.63, -0.25, 0.25, IRON))
-    parts.append(Mesh([(0.05, 10.0, 0), (0.45, 10.05, 0), (0.05, 10.15, 0)], [(0, 1, 2), (0, 2, 1)], IRON))  # the vane
-    return merge(parts)
+def dorm():
+    """A little lead dormer with a white two-leaf window."""
+    y, w, h = E + 0.32, 0.8, 0.62
+    bx("lead", -w / 2 - 0.12, w / 2 + 0.12, y - 0.05, y + h + 0.1, -1.0, 0.1, LB, "xXZ")
+    rect("glass", -w / 2 + 0.08, w / 2 - 0.08, y + 0.08, y + h - 0.04, GS, 0.13)
+    for a, b in ((-w / 2, -w / 2 + 0.1), (-0.05, 0.05), (w / 2 - 0.1, w / 2)):
+        bx("madera", a, b, y, y + h, 0.1, 0.16, WH, "xXZ")
+    for q in (y, y + h - 0.08):
+        bx("madera", -w / 2, w / 2, q, q + 0.1, 0.1, 0.16, WH, "ZyY")
+    up("lead", [(-w / 2 - 0.2, y + h + 0.1, 0.24), (w / 2 + 0.2, y + h + 0.1, 0.24), (w / 2 + 0.2, y + h + 0.22, -1.1), (-w / 2 - 0.2, y + h + 0.22, -1.1)], LB * 1.15)
 
 
 # ── The gardens ──────────────────────────────────────────────────────────────
@@ -353,26 +423,31 @@ def chamfer_rect(x0, x1, z0, z1, ch=(1.6, 1.6, 1.6, 1.6)):
 
 def notched_rect(x0, x1, z0, z1, ncx, ncz, nr, ch=1.4):
     """A rectangle whose +x edge has a round notch around the plaza centred at (ncx, ncz), radius nr."""
-    t0 = math.acos(min(1.0, (ncx - x1) / nr))
+    hz = (z1 - z0) / 2
+    cut_ = hz < math.sqrt(max(0.0, nr * nr - (ncx - x1) ** 2))      # the notch reaches the long sides before the short one
+    t0 = math.asin(hz / nr) if cut_ else math.acos(min(1.0, (ncx - x1) / nr))
     arc = [(ncx - nr * math.cos(t), ncz + nr * math.sin(t)) for t in np.linspace(-t0, t0, 11)]
-    return [(x0, z0 + ch), (x0 + ch, z0), (x1, z0)] + arc + [(x1, z1), (x0 + ch, z1), (x0, z1 - ch)]
+    return [(x0, z0 + ch), (x0 + ch, z0)] + ([] if cut_ else [(x1, z0)]) + arc + ([] if cut_ else [(x1, z1)]) + [(x0 + ch, z1), (x0, z1 - ch)]
 
 
-def hedge_ring(ring, y, h=0.55, w=0.45, c=BOX):
+def hedge_ring(ring, y, h=0.85, w=0.75, c=BOX):
     return extrude(ring, y - 0.05, y + h, c, holes=[offset(ring, -w)])
 
 
 def parterre(ring, y, kind=0, seed=0):
-    """A boxwood parterre: an outer hedge, an inner hedge 0.9 m inside, grass in the middle and a pattern."""
+    """A boxwood parterre: an outer hedge, an inner one behind a strip of sand, grass in the middle and a pattern.
+    ring: the outline, or a function giving it drawn in by d metres."""
     r = np.random.default_rng(seed)
-    out = [hedge_ring(ring, y), hedge_ring(offset(ring, -1.35), y, h=0.4, w=0.35, c=BOX_D)]
-    inner = offset(ring, -1.7)
+    at_ = ring if callable(ring) else (lambda d: offset(ring, -d) if d else ring)
+    out = [extrude(at_(0), y - 0.05, y + 0.85, BOX, holes=[at_(0.75)]),
+           extrude(at_(1.45), y - 0.05, y + 0.6, BOX_D, holes=[at_(1.95)])]
+    inner = at_(1.95)
     out.append(extrude(inner, y - 0.05, y + 0.06, GRASS))
     xs = [p[0] for p in inner]; zs = [p[1] for p in inner]
     cx, cz = (min(xs) + max(xs)) / 2, (min(zs) + max(zs)) / 2
     w, d = (max(xs) - min(xs)) / 2, (max(zs) - min(zs)) / 2
     if kind == 0:                                   # a clipped yew in the middle
-        out.append(lathe([(0.0, 0), (0.9, 0.3), (1.1, 1.2), (0.8, 2.2), (0.3, 2.9), (0, 3.1)], BOX_D, 10).T(cx, y, cz))
+        bush(cx, cz, y, 1.5, (0.26, 0.38, 0.18), seed)
     elif kind == 1:                                 # four little hedge knots (the cross pattern)
         for sx in (-1, 1):
             for sz in (-1, 1):
@@ -389,15 +464,17 @@ def parterre(ring, y, kind=0, seed=0):
     return out
 
 
-def fountain(cx, cz, y, r, bowl=True, pave=0.0):
+def fountain(cx, cz, y, r, bowl=True, pave=0.0, diamond=False):
+    """A round basin (or, on the side terraces, a square one set diagonally) with its gadrooned bowl and a small jet."""
     out = []
+    P = (lambda q: [(cx + q * 1.2, cz), (cx, cz + q * 1.2), (cx - q * 1.2, cz), (cx, cz - q * 1.2)]) if diamond else (lambda q: ngon(cx, cz, q, 24))
     if pave:
         out.append(extrude(ngon(cx, cz, pave, 28), y - 0.05, y + 0.02, PAVE))
-    out.append(extrude(ngon(cx, cz, r, 24), y, y + 0.5, granite(1.05), holes=[ngon(cx, cz, r - 0.3, 24)]))
-    out.append(extrude(ngon(cx, cz, r - 0.3, 24), y - 0.05, y + 0.32, WATER))
+    out.append(extrude(P(r), y, y + 0.5, granite(0.98), holes=[P(r - 0.35)]))
+    out.append(extrude(P(r - 0.35), y - 0.05, y + 0.32, WATER))
     if bowl:
-        out.append(lathe([(0.35, 0), (0.25, 0.8), (0.3, 1.0), (1.0, 1.15), (1.05, 1.3), (0.0, 1.3)], granite(1.06), 16).T(cx, y + 0.3, cz))
-        out.append(cyl(0.12, 0.05, 0.6, granite(1.08), 8).T(cx, y + 1.6, cz))
+        out.append(lathe([(0.42, 0), (0.33, 0.25), (0.30, 0.85), (0.42, 1.0), (1.0, 1.2), (1.18, 1.38), (1.2, 1.5), (1.06, 1.52), (1.0, 1.44), (0.0, 1.44)], granite(0.92), 18).T(cx, y + 0.1, cz))
+        out.append(cyl(0.05, 0.02, 0.9, (0.86, 0.91, 0.94), 5).T(cx, y + 1.5, cz))
     return out
 
 
@@ -432,153 +509,64 @@ def railing(pts, y, h=1.2, c=IRON):
 # ── Trees (positions, heights and crowns from OpenStreetMap) ────────────────
 # Each crown is built from many irregular clumps of foliage (spheres dented with 3D noise), darker underneath
 # and lighter on top, carried by visible boughs, with the habit of each species.
-def blob(cx, cy, cz, r, flat, col, seed, seg=9, rings=5):
-    m = sphere(r, col, seg, rings).S(1, flat, 1)
-    crumple(m, r * 0.32, 1.3 / r, seed)
-    m.T(cx, cy, cz)
-    c = np.asarray(col, float)
-    lo = cy - r * flat
-
-    def tint(v):
-        t = np.clip((v[:, 1] - lo) / (2 * r * flat + 1e-6), 0, 1)
-        k = 0.66 + 0.44 * t + 0.16 * (noise3(v, 0.9, seed) - 0.5)
-        return np.clip(np.outer(k, c), 0, 1)
-    return m.paint(tint)
-
-
-def limb(p0, p1, r0, r1, col, seg=6, bend=0.0, n=3):
-    """A bough or trunk from p0 to p1, tapering from r0 to r1, with a slight bend upwards."""
-    p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
-    out = []
-    pts = [p0 + (p1 - p0) * t + np.array([0, bend * math.sin(math.pi * t), 0]) for t in np.linspace(0, 1, n + 1)]
-    for k in range(n):
-        r = r0 + (r1 - r0) * (k + 0.5) / n
-        out.append(tube([pts[k], pts[k + 1]], r, col, seg))
-    return out
-
-
-def bark(col, seed):
-    rr = np.random.default_rng(seed)
-    return tuple(np.clip(np.asarray(col) * (0.92 + 0.16 * rr.random()), 0, 1))
+def bush(x, z, y, r, c, seed):
+    for k, (dx, dz, hh, q) in enumerate(((0, 0, 0.5, 0.9), (0.4, 0.2, 0.9, 0.6), (-0.35, -0.2, 1.05, 0.6), (0, 0.1, 1.5, 0.45))):
+        A.clump(x + dx * r, y + hh * r, z + dz * r, r * q, c, seed + k, 7)
 
 
 def sequoia(x, z, y, h, crown, seed):
-    """Coast redwood: a straight red trunk with a flared foot, short drooping boughs all the way up, a narrow
-    irregular spire."""
-    rr = np.random.default_rng(seed)
-    BK = bark((0.50, 0.28, 0.18), seed)
-    out = [cyl(1.6, 1.05, 2.2, BK, 10).T(x, y, z)]
-    out += limb((x, y + 2.0, z), (x, y + h * 0.97, z), 1.05, 0.15, BK, 8, n=4)
-    FOL = (0.15, 0.27, 0.13)
-    for k in range(100):
-        t = 0.12 + 0.86 * rr.random() ** 0.85
-        R = crown / 2 * (1 - t) ** 0.7 + 0.7
-        yb = y + h * t
-        a = rr.uniform(0, 2 * math.pi)
-        d = R * (0.3 + 0.55 * rr.random())
-        tip = (x + d * math.cos(a), yb - 0.4 - 0.6 * rr.random(), z + d * math.sin(a))
-        if k % 2 == 0:
-            out += limb((x, yb + 0.4, z), tip, 0.14, 0.07, BK, 4, bend=0.25, n=1)
-        out.append(blob(tip[0], tip[1], tip[2], max(0.8, R * (0.45 + 0.25 * rr.random())), 0.75, FOL, seed + k, seg=8, rings=5))
-    out.append(blob(x, y + h * 0.985, z, 0.7, 1.4, FOL, seed + 999))
-    return out
+    """Giant sequoia: a straight red trunk with a flared foot, short drooping boughs and a narrow spire."""
+    prism("madera", 1.5, 0.8, y - 0.2, y + 2.4, (0.50, 0.29, 0.19), 9, x, z)
+    A.fir(x, z, y, h, crown * 0.5, (0.22, 0.33, 0.18), seed, 20, 8, 0.12, 0.62, 0.55, (0.50, 0.29, 0.19))
 
 
 def cedar(x, z, y, h, crown, seed):
-    """Lebanon cedar: a massive trunk that splits into great ascending limbs, carrying wide, flat, separate
-    tables of blue-green foliage."""
-    rr = np.random.default_rng(seed)
-    BK = bark((0.38, 0.33, 0.29), seed)
-    FOL = (0.19, 0.29, 0.25)
-    out = [cyl(1.8, 1.3, 1.5, BK, 10).T(x, y, z)]
-    fork = (x, y + h * 0.28, z)
-    out += limb((x, y + 1.4, z), fork, 1.3, 1.1, BK, 8, n=2)
-    tops = []
-    for j in range(5):
-        a = j * 2 * math.pi / 5 + rr.normal(0, 0.3)
-        d = crown * (0.16 + 0.08 * rr.random())
-        top = (x + d * math.cos(a), y + h * (0.55 + 0.25 * rr.random()), z + d * math.sin(a))
-        out += limb(fork, top, 0.75, 0.35, BK, 7, n=3)
-        tops.append(top)
-    out += limb(fork, (x, y + h * 0.9, z), 0.7, 0.25, BK, 7, n=3)
-    tops.append((x, y + h * 0.9, z))
-    tiers = [(0.30, 7, 0.46), (0.42, 7, 0.44), (0.54, 6, 0.40), (0.65, 6, 0.34), (0.76, 5, 0.27), (0.86, 4, 0.2), (0.95, 2, 0.1)]
-    for ti, (t, npad, rad) in enumerate(tiers):
-        for j in range(npad):
-            a = j * 2 * math.pi / npad + ti * 0.7 + rr.normal(0, 0.25)
-            d = crown * rad * (0.55 + 0.45 * rr.random())
-            py = y + h * t + rr.normal(0, 0.5)
-            px, pz = x + d * math.cos(a), z + d * math.sin(a)
-            src = min(tops, key=lambda p: (p[0] - px) ** 2 + (p[2] - pz) ** 2 + 0.3 * (p[1] - py) ** 2)
-            base = (src[0] + (x - src[0]) * 0.3, min(src[1], py - 0.5), src[2] + (z - src[2]) * 0.3)
-            out += limb(base, (px, py - 0.4, pz), 0.32, 0.12, BK, 5, n=1)
-            pr = crown * (0.11 + 0.04 * rr.random()) * (1 - 0.35 * t)
-            for b in range(3):                                   # each table is a few flat clumps
-                ba = rr.uniform(0, 2 * math.pi); bd = pr * 0.6 * rr.random()
-                out.append(blob(px + bd * math.cos(ba), py + rr.normal(0, 0.15), pz + bd * math.sin(ba),
-                                pr * (0.75 + 0.3 * rr.random()), 0.26, FOL, seed + ti * 31 + j * 5 + b))
-    return out
+    """Lebanon cedar: a massive trunk, great ascending limbs and wide flat tables of blue-green foliage."""
+    r = np.random.default_rng(seed)
+    bk = np.array((0.40, 0.34, 0.29))
+    fork = (x, y + h * 0.2, z)
+    rod("madera", (x, y - 0.3, z), fork, 1.25, 1.0, bk, 9)
+    rod("madera", fork, (x, y + h * 0.92, z), 0.85, 0.15, bk, 7)
+    for t, n, R in ((0.27, 7, 0.40), (0.38, 7, 0.38), (0.50, 7, 0.34), (0.61, 6, 0.29), (0.72, 5, 0.22), (0.83, 4, 0.14), (0.93, 2, 0.05)):
+        for j in range(n):
+            a = j * 2 * math.pi / n + t * 9 + r.normal(0, 0.2)
+            d = crown * R * r.uniform(0.75, 1.1)
+            p = np.array((x + d * math.cos(a), y + h * t + r.normal(0, 0.45), z + d * math.sin(a)))
+            rod("madera", (x, y + h * (t - 0.09), z), p, 0.3 * (1.2 - t), 0.07, bk, 4)
+            for q, w in ((1.0, 0.105), (0.72, 0.1), (0.42, 0.09)):
+                A.pad(x + (p[0] - x) * q, p[1] + 0.25 - (1 - q) * 0.8, z + (p[2] - z) * q, crown * w * r.uniform(0.85, 1.15) * (1.15 - 0.45 * t), (0.26, 0.36, 0.29), int(r.integers(1 << 30)), 15, 0.13, 0.06, core=0.8)
 
 
 def pine(x, z, y, h, crown, seed, kind="jeffrey"):
-    """Pines. Jeffrey: a straight red-brown trunk with whorls of boughs and an open, irregular cone of tufts.
-    Sabine (grey pine): a trunk that forks into leaning stems and a thin, open, grey-green crown."""
-    rr = np.random.default_rng(seed)
-    if kind == "sabine":
-        BK = bark((0.36, 0.33, 0.30), seed); FOL = (0.36, 0.43, 0.32)
-        fork = (x + rr.normal(0, 0.4), y + h * 0.38, z + rr.normal(0, 0.4))
-        out = limb((x, y, z), fork, 0.65, 0.5, BK, 8, n=3)
-        stems = []
-        for j in range(3):
-            a = j * 2.1 + rr.normal(0, 0.3)
-            lean = crown * (0.12 + 0.08 * rr.random())
-            top = (x + lean * math.cos(a), y + h * (0.82 + 0.15 * rr.random()), z + lean * math.sin(a))
-            out += limb(fork, top, 0.42, 0.12, BK, 6, n=3)
-            stems.append(top)
-        for k in range(34):
-            s = stems[k % 3]
-            t = 0.45 + 0.55 * rr.random()
-            sp = (fork[0] + (s[0] - fork[0]) * t, fork[1] + (s[1] - fork[1]) * t, fork[2] + (s[2] - fork[2]) * t)
-            a = rr.uniform(0, 2 * math.pi); d = crown * (0.1 + 0.3 * rr.random())
-            tip = (sp[0] + d * math.cos(a), sp[1] + rr.uniform(-0.5, 1.5), sp[2] + d * math.sin(a))
-            out += limb(sp, tip, 0.12, 0.05, BK, 4, n=1)
-            out.append(blob(*tip, crown * (0.08 + 0.05 * rr.random()), 0.6, FOL, seed + k))
-        return out
-    BK = bark((0.47, 0.30, 0.21), seed); FOL = (0.20, 0.32, 0.18)
-    out = limb((x, y, z), (x + rr.normal(0, 0.3), y + h * 0.97, z + rr.normal(0, 0.3)), 0.55, 0.12, BK, 8, n=4)
-    n = 9
+    r = np.random.default_rng(seed)
+    sab = kind == "sabine"
+    bk, c = (np.array((0.38, 0.34, 0.30)), (0.40, 0.46, 0.33)) if sab else (np.array((0.48, 0.32, 0.23)), (0.27, 0.38, 0.21))
+    st = [((x, y - 0.3, z), (x, y + h * 0.95, z))]
+    if sab:
+        f = (x, y + h * 0.35, z)
+        rod("madera", (x, y - 0.3, z), f, 0.6, 0.45, bk, 7)
+        st = [(f, (x + crown * 0.18 * math.cos(k * 2.1 + 0.4), y + h * 0.93, z + crown * 0.18 * math.sin(k * 2.1 + 0.4))) for k in range(3)]
+    for a, b in st:
+        rod("madera", a, b, 0.42, 0.08, bk, 6)
+    n = 30
     for k in range(n):
-        t = 0.38 + 0.58 * k / (n - 1)
-        R = crown / 2 * (1.05 - t) / 0.65 * (0.75 + 0.4 * rr.random())
-        yb = y + h * t
-        for j in range(3):
-            a = k * 1.9 + j * 2.09 + rr.normal(0, 0.3)
-            tip = (x + R * math.cos(a), yb + 0.4 + 0.3 * rr.random(), z + R * math.sin(a))
-            out += limb((x, yb, z), tip, 0.18, 0.07, BK, 5, bend=0.4, n=1)
-            out.append(blob(*tip, max(0.8, R * 0.5), 0.6, FOL, seed + k * 5 + j))
-    out.append(blob(x, y + h * 0.97, z, 1.0, 1.1, FOL, seed + 77))
-    return out
+        t = 0.36 + 0.62 * k / n
+        a, b = np.array(st[k % len(st)])
+        v = min(1.0, max(0.0, (t * h + y - a[1]) / (b[1] - a[1])))
+        o = a + (b - a) * v
+        d = crown * 0.5 * (1.12 - t) * r.uniform(0.75, 1.25)
+        g = k * 2.4
+        p = o + (d * math.cos(g), d * 0.12, d * math.sin(g))
+        rod("madera", o, p, 0.1, 0.04, bk, 3)
+        A.pad(*p, crown * r.uniform(0.11, 0.17) * (1.25 - 0.5 * t), c, int(r.integers(1 << 30)), 8, 0.45, 0.3, core=0.62)
 
 
 def sabine(x, z, y, h, crown, seed):
-    return pine(x, z, y, h, crown, seed, "sabine")
+    pine(x, z, y, h, crown, seed, "sabine")
 
 
 def conifer(x, z, y, h, crown, seed):
-    """A big needle-leaved tree of unrecorded species (an old cedar or pine on the orthophoto): a short trunk
-    and a broad, dense, rounded crown of clumps."""
-    rr = np.random.default_rng(seed)
-    BK = bark((0.38, 0.30, 0.24), seed); FOL = (0.17, 0.29, 0.17)
-    out = limb((x, y, z), (x, y + h * 0.75, z), 0.7, 0.25, BK, 8, n=3)
-    cy, ry, rxz = y + h * 0.58, h * 0.4, crown / 2
-    for k in range(34):
-        u = rr.normal(size=3); u /= np.linalg.norm(u)
-        u[1] = abs(u[1]) * 0.9 - 0.3 if rr.random() < 0.8 else u[1]
-        f = 0.7 + 0.3 * rr.random()
-        p = (x + u[0] * rxz * f, cy + u[1] * ry * f, z + u[2] * rxz * f)
-        out += limb((x, min(p[1], y + h * 0.7), z), p, 0.2, 0.08, BK, 4, n=1)
-        out.append(blob(*p, crown * (0.14 + 0.06 * rr.random()), 0.7, FOL, seed + k))
-    return out
+    A.fir(x, z, y, h, crown * 0.52, (0.21, 0.32, 0.20), seed, 15, 10, 0.1, 0.75, 0.35)
 
 
 TREES = [  # (x, z, kind, height, crown)  — OSM nodes
@@ -620,15 +608,22 @@ def garden():
         parts += stairs(sx * 30.7 - 1.5, sx * 30.7 + 1.5, -40.0, -42.0, -1.0, -2.0, "z")
 
     # Central terrace: the fountain plaza in front of the garden door, the upper fountain, six parterres
-    parts += fountain(0.0, -16.5, 0.0, 2.6, pave=4.3)
+    parts.append(extrude(ngon(0.0, -16.5, 4.3, 28), -0.05, 0.02, PAVE))      # a bowl on a foot, four stone seats round it
+    parts.append(lathe([(0.55, 0), (0.42, 0.2), (0.36, 0.7), (1.05, 0.9), (1.15, 1.02), (1.0, 1.04), (0.0, 0.98)], granite(0.88), 18).T(0, 0, -16.5))
+    for k in range(4):
+        a0 = math.pi / 4 + k * math.pi / 2
+        parts.append(lathe([(0.42, 0), (0.34, 0.15), (0.34, 0.5), (0.5, 0.62), (0.5, 0.72), (0, 0.72)], granite(0.9), 8).T(1.55 * math.cos(a0), 0, -16.5 + 1.55 * math.sin(a0)))
     parts += fountain(0.0, -36.7, 0.0, 2.2, bowl=False, pave=3.0)
     parts.append(cyl(0.1, 0.05, 1.2, granite(1.08), 8).T(0, 0.3, -36.7))
     for sx in (-1, 1):
-        rings = (notched_rect(-14.6, -2.0, -21.6, -11.6, 0.0, -16.5, 5.0),
+        rings = (lambda d: notched_rect(-14.6 + d, -2.0 - d, -21.6 + d, -11.6 - d, 0.0, -16.5, 5.0 + d),
                  chamfer_rect(-14.6, -2.0, -35.2, -24.6, (1.4, 3.6, 1.4, 1.4)),
                  chamfer_rect(-14.6, -2.0, -50.5, -40.8))
         for k, ring in enumerate(rings):
-            rg = ring if sx < 0 else [(-x, z) for x, z in ring]
+            if callable(ring):
+                rg = lambda d, sx=sx, ring=ring: [(-sx * x, z) for x, z in ring(d)]  # noqa: E731
+            else:
+                rg = ring if sx < 0 else [(-x, z) for x, z in ring]
             parts += parterre(rg, 0.0, kind=(0, 0, 2)[k], seed=k + 10 * (sx + 1))
     # Side terraces: two columns of three parterres each side, round fountains and hedge rings at the crossings
     for sx in (-1, 1):
@@ -640,8 +635,8 @@ def garden():
                 ring = chamfer_rect(x0, x1, za, zb, (2.2, 2.2, 2.2, 2.2))
                 parts += parterre(ring, -1.0, kind=1 if (ci + ri) % 2 == 0 else 2, seed=100 + ci * 7 + ri * 3 + sx)
         cx = sx * 30.7
-        parts += fountain(cx, -0.5, -1.0, 2.1, bowl=True, pave=3.2)
-        parts += fountain(cx, -36.7, -1.0, 2.1, bowl=True, pave=3.0)
+        parts += fountain(cx, -0.5, -1.0, 1.9, bowl=True, pave=3.0, diamond=True)
+        parts += fountain(cx, -36.7, -1.0, 1.9, bowl=True, pave=3.0, diamond=True)
         parts.append(hedge_ring(ngon(cx, -18.1, 2.4, 16), -1.0, h=0.6, w=0.45))
         parts.append(extrude(ngon(cx, -18.1, 1.95, 16), -1.05, -0.7, FLOWER))
         # upper terraces: a large lawn parterre each side, under the big trees
@@ -673,18 +668,31 @@ def garden():
             parts += railing([(x0, z0), (x1, z0)], lv + 0.4)
     # Trees
     for i, (x, z, kind, h, crown) in enumerate(TREES):
-        parts += kind(x, z, level_at(x, z), h, crown, 500 + 37 * i)
+        kind(x, z, level_at(x, z), h, crown, 500 + 37 * i)
     return merge(parts)
 
 
+MATS = [("jardin", BOX), ("jardin", BOX_D), ("jardin", GRASS), ("jardin", FLOWER), ("suelo", SAND), ("losas", PAVE), ("water", WATER), ("hierro", IRON), ("arenisca", tuple(granite()))]
+
+
+def lay(m):
+    """Share the faces of the garden out among the materials, by their colour."""
+    c = m.c[m.f].mean(1)
+    green = (c[:, 1] > c[:, 0] * 1.05) & (c[:, 1] > c[:, 2] * 1.05)
+    d = np.stack([np.abs(c - np.array(q)).sum(1) for _, q in MATS], 1)
+    k = np.array([n for n, _ in MATS], object)[d.argmin(1)]
+    brown = (c[:, 0] > c[:, 2] * 1.25) & (c.sum(1) < 1.35)
+    k[green | brown | (d.min(1) > 0.6)] = "jardin"
+    for n in set(k):
+        f = m.f[k == n]
+        u, inv = np.unique(f, return_inverse=True)
+        A.mesh(n, Mesh(m.v[u], inv.reshape(-1, 3), m.c[u]))
+
+
 def main():
-    out = ROOT / "models" / "Q953919"
-    out.mkdir(parents=True, exist_ok=True)
-    m = merge([house(), garden()])
-    tris, size = write_glb(out / "model.glb", [("casita_del_infante", m)], roughness=0.9)
-    lo, hi = m.v.min(0), m.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
+    house()
+    lay(garden())
+    A.save("Q953919", vary=0.1)
 
 
 if __name__ == "__main__":

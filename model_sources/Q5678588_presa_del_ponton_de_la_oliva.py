@@ -51,6 +51,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import archkit as A  # noqa: E402
+import damkit as K  # noqa: E402
 from meshkit import Mesh, merge, box, cyl, lathe, triangulate, crumple, noise3, fbm, write_glb  # noqa: E402
 
 OUT = ROOT / "models" / "Q5678588"
@@ -67,19 +69,20 @@ ZU_TOP = ZD_TOP - 6.72        # upstream edge of the 6.72 m crest
 # the cross-section (z, y), from the downstream foot over the crest to the upstream foot
 PROFILE = [(ZD_TOP + BATTER * (YC - YF), YF), (ZD_TOP, YC),                     # downstream face
            (ZU_TOP, YC),                                                         # crest
-           (ZU_TOP - 0.45, 18.0),                                                # upright upper upstream wall
+           ] + [q for i in range(7) for q in ((ZU_TOP - 0.32 * i, YC - 9.0 * (i + 1) / 7),
+                                              (ZU_TOP - 0.32 * (i + 1), YC - 9.0 * (i + 1) / 7))] + [   # upper wall, in narrow steps
            (-9.5, 7.5),                                                          # slope of rubble masonry
            (-11.5, 7.5),                                                         # berm
            (-11.5, 6.2), (-13.0, 6.2), (-13.0, 4.9), (-14.5, 4.9), (-14.5, 3.6), (-16.1, 3.6),   # three steps
            (-16.1, YF)]
-KIND = ["down", "crest", "wall", "slope", "berm", "step", "tread", "step", "tread", "step", "tread", "found"]
+KIND = ["down", "crest"] + ["wall", "ledge"] * 7 + ["slope", "berm", "step", "tread", "step", "tread", "step", "tread", "found"]
 
 TOWER = (-44.4, -6.0)         # the intake tower (OSM way 1533207225)
 TUNNEL = (-37.5, -11.3)       # mouth of the culvert of the Lozoya (OSM way 1533207209)
 TURRET = (44.0, 15.2)         # the round turret at the east end, downstream
 
-ASHLAR = np.array((0.80, 0.77, 0.69))    # light limestone ashlar
-UPW = np.array((0.60, 0.58, 0.54))       # upstream upper wall, weathered
+ASHLAR = np.array((0.86, 0.82, 0.735))    # light limestone ashlar
+UPW = np.array((0.50, 0.485, 0.45))       # upstream upper wall, weathered
 RUBBLE = np.array((0.47, 0.46, 0.43))    # rubble masonry of the upstream slope
 STEP = np.array((0.70, 0.68, 0.63))      # the big steps and the berm
 CREST = np.array((0.74, 0.71, 0.64))
@@ -229,29 +232,30 @@ def earth(base, seed, green=0.0):
 
 # ── The dam ──────────────────────────────────────────────────────────────────
 def dam_body():
-    ms = []
-    bands = ((5.6, 6.6), (12.4, 13.3), (19.2, 20.0))
+    face = K.weathered(ASHLAR, 11, YC, 0.9, 0.55, 0.3, 13, wet=2.5)
+
+    def down(v):
+        c = face(v)
+        for y0, y1 in ((4.6, 6.6), (11.6, 13.3), (18.6, 20.0)):           # the dark bands under the string courses
+            t = np.clip(np.minimum(v[:, 1] - y0, y1 - v[:, 1]) * 1.2, 0, 1) * (0.55 + 0.45 * noise3(v, 0.3, 9))
+            c = c * (1 - 0.42 * t)[:, None]
+        return c
     for k, (p, q) in enumerate(zip(PROFILE[:-1], PROFILE[1:])):
         kind = KIND[k]
-        m = loft(p, q, X0, X1, step_x=1.6 if kind == "down" else 2.0, step_s=1.0 if kind == "down" else 1.5)
+        big = kind in ("down", "slope")
+        m = loft(p, q, X0, X1, step_x=1.6 if big else 3.0, step_s=1.0 if big else 1.5)
         if kind == "down":
-            m.paint(ashlar(ASHLAR, 11, bands=bands))
+            K.put("arenisca", m.paint(down))
         elif kind == "crest":
-            m.paint(earth(CREST, 12))
-        elif kind == "wall":
-            m.paint(ashlar(UPW, 13, course=1.1))
+            K.put("losas", m.paint(K.weathered(CREST * 0.93, 12, None, 0, 0, 0.5)))
+        elif kind in ("wall", "ledge"):
+            K.put("arenisca", m.paint(K.weathered(UPW * (1.12 if kind == "ledge" else 1), 13, YC, 0, 0.5, 0.25, 9)))
         elif kind == "slope":
-            m.paint(rubble(RUBBLE, 14))
-        elif kind in ("berm", "tread"):
-            m.paint(earth(STEP, 15 + k))
-        elif kind == "step":
-            m.paint(ashlar(STEP * 0.95, 20 + k, course=1.3))
+            K.put("mamposter", m.paint(rubble(np.array((0.60, 0.585, 0.54)), 14)))
         else:
-            m.paint(ashlar(STEP * 0.8, 30))
-        ms.append(m)
+            K.put("sillares", m.paint(K.weathered(STEP * (1 if kind in ("berm", "tread") else 0.86), 15 + k, None, 0, 0.3, 0.5)))
     for x, s in ((X0, -1), (X1, 1)):                     # the ends, inside the rock
-        ms.append(poly_x(PROFILE, x, s, ROCK).paint(earth(ROCK, 31)))
-    return ms
+        K.put("mamposter", poly_x(PROFILE, x, s, ROCK).paint(earth(ROCK, 31)))
 
 
 def crest_works():
@@ -259,9 +263,6 @@ def crest_works():
     ms = []
     lite = tuple(np.clip(ASHLAR * 1.05, 0, 1))
     ms.append(B(X0, X1, YC - 0.9, YC - 0.45, ZD_TOP - 0.2, ZD_TOP + 0.3, lite))           # cornice
-    ms.append(B(X0, X1, YC, YC + 0.95, ZD_TOP - 0.6, ZD_TOP + 0.05, tuple(ASHLAR * 0.98)))  # parapet
-    ms.append(B(X0, X1, YC + 0.95, YC + 1.1, ZD_TOP - 0.7, ZD_TOP + 0.15, lite))           # its coping
-    ms.append(B(X0, X1, YC - 0.1, YC + 0.25, ZU_TOP - 0.1, ZU_TOP + 0.45, lite))           # kerb upstream
     for y in (6.6, 13.3, 20.0):                                                             # string courses
         z = ZD_TOP + BATTER * (YC - y)
         ms.append(B(X0, X1, y - 0.3, y, z - 0.2, z + 0.12, tuple(ASHLAR * 0.9)))
@@ -307,104 +308,46 @@ def tunnel_mouth():
     return ms
 
 
+def railing(pts, y, c=(0.20, 0.20, 0.20)):
+    """An iron railing along points (x, z)."""
+    for p, q in zip(pts[:-1], pts[1:]):
+        with A.side(p, q):
+            L = math.dist(p, q) / 2
+            for h in (0.5, 1.0):
+                A.bx("hierro", -L, L, y + h - 0.025, y + h + 0.025, -0.025, 0.025, c, "zZY")
+            A.bx("hierro", -L - 0.03, -L + 0.03, y, y + 1.0, -0.03, 0.03, c, "xXzZ")
+
+
 def turret():
-    """The round turret at the east end of the downstream face."""
-    x, z = TURRET
-    ms = [cyl(3.0, 2.8, YC + 1.6 - YF, tuple(ASHLAR), seg=14).T(x, YF, z).paint(ashlar(ASHLAR, 51, bands=((5.6, 6.6),)))]
-    ms.append(cyl(3.25, 3.25, 0.45, tuple(np.clip(ASHLAR * 1.05, 0, 1)), seg=14).T(x, YC + 1.6, z))
-    return ms
+    """The round turrets at both ends of the downstream face; the west one is a balcony with a railing (photographs)."""
+    col = K.weathered(ASHLAR * 0.98, 51, YC + 1.5, 0.8, 0.5, 0.3, 11, wet=2.5)
+    lite = np.clip(ASHLAR * 1.05, 0, 1)
+    for x, z, r, h in ((-41.5, 13.6, 3.2, 1.1), (34.5, 15.0, 2.7, 3.0)):
+        K.put("arenisca", lathe([(r + 0.25, YF), (r, 10.0), (r, YC + h)], (1, 1, 1), 18).T(x, 0, z).paint(col))
+        A.lat("arenisca", [(r, YC + h - 1.5), (r + 0.3, YC + h - 1.3), (r + 0.3, YC + h - 1.0), (r, YC + h - 0.9)], lite, 18, x, z)
+        A.lat("arenisca", [(r, YC + h), (r + 0.25, YC + h + 0.05), (r + 0.25, YC + h + 0.4), (0.0, YC + h + 0.45)], lite, 18, x, z)
+        t = np.linspace(-2.4, 2.4, 13)
+        railing([(x + (r + 0.05) * math.sin(a), z + (r + 0.05) * math.cos(a)) for a in t], YC + h + 0.42)
+    # the platform behind the east turret, over the rock (orthophoto), with its parapet
+    ring = [(31.0, 2.0), (47.0, 3.0), (48.0, 16.5), (31.0, 16.0)]
+    for a, b, L in A.sides(ring):
+        with A.side(a, b):
+            A.flat("mamposter", [(-L / 2, YC - 9), (L / 2, YC - 9), (L / 2, YC + 0.7), (-L / 2, YC + 0.7)], ASHLAR * 0.9, 0)
+            A.bx("arenisca", -L / 2, L / 2, YC + 0.7, YC + 1.6, -0.45, 0.05, ASHLAR * 0.97)
+    A.deck("losas", ring, YC + 0.7, CREST)
 
 
 # ── Trees in the gorge below ─────────────────────────────────────────────────
-def sphere(r, c, seg=10, rings=6):
-    prof = [(r * math.sin(t), -r * math.cos(t)) for t in np.linspace(0, math.pi, rings + 1)]
-    return lathe(prof, c, seg)
-
-
-def blob(cx, cy, cz, r, flat, col, seed):
-    m = sphere(r, col).S(1, flat, 1)
-    crumple(m, r * 0.3, 1.3 / r, seed)
-    m.T(cx, cy, cz)
-    c = np.asarray(col, float)
-    lo = cy - r * flat
-
-    def tint(v):
-        t = np.clip((v[:, 1] - lo) / (2 * r * flat + 1e-6), 0, 1)
-        k = 0.66 + 0.44 * t + 0.16 * (noise3(v, 0.9, seed) - 0.5)
-        return np.clip(np.outer(k, c), 0, 1)
-    return m.paint(tint)
-
-
-def tree(x, y, z, r, h, seed):
-    ms = [B(x - 0.25, x + 0.25, y - 0.5, y + h * 0.55, z - 0.25, z + 0.25, (0.32, 0.27, 0.21))]
-    ms.append(blob(x, y + h * 0.7, z, r, h / (2.2 * r), LEAF, seed))
-    ms.append(blob(x + r * 0.4, y + h * 0.55, z - r * 0.3, r * 0.65, 0.9, LEAF, seed + 1))
-    return ms
-
-
 def trees():
-    ms = []
-    spots = [(-8, 30), (4, 36), (14, 33), (-14, 44), (8, 50), (22, 42), (-30, -34), (-18, -40), (10, -38), (26, -32)]
-    for i, (x, z) in enumerate(spots):
-        y = float(ground(x, z))
-        ms += tree(x + rng.uniform(-1, 1), y, z + rng.uniform(-1, 1), rng.uniform(2.2, 3.4), rng.uniform(6, 10), 700 + i)
-    return ms
-
-
-# ── The gorge (rock skirt) ───────────────────────────────────────────────────
-def gorge():
-    xs = xs_between(-96, 96, 4.0)
-    zs = xs_between(-60, 64, 4.0)
-    X, Z = np.meshgrid(xs, zs, indexing="ij")
-    G = ground(X, Z)
-    P0 = np.stack([X, G, Z], -1).reshape(-1, 3)
-    rough = (fbm(P0, 0.09, 101, 3) - 0.5).reshape(X.shape)
-    Y = G + 0.5 + 2.0 * rough
-    P = np.stack([X, Y, Z], -1)
-    nu, nv = X.shape[0] - 1, X.shape[1] - 1
-    idx = np.arange(X.size).reshape(X.shape)
-
-    def wanted(i, j):                                    # only the gorge round the dam
-        g = G[i:i + 2, j:j + 2].mean()
-        return g < YC + 14
-    faces, used, edge = [], np.zeros(X.shape, bool), np.zeros(X.shape, bool)
-    for i in range(nu):
-        for j in range(nv):
-            if not wanted(i, j):
-                edge[i:i + 2, j:j + 2] = True
-                continue
-            used[i:i + 2, j:j + 2] = True                # kept under the dam too: it closes the bottom
-            a, b, c, d = idx[i, j], idx[i + 1, j], idx[i + 1, j + 1], idx[i, j + 1]
-            faces += [(a, b, c), (a, c, d)]
-    edge[0, :] = edge[-1, :] = edge[:, 0] = edge[:, -1] = True
-    rim = used & edge
-    P[..., 1] = np.where(rim, P[..., 1] - 14.0, P[..., 1])   # the rim dips under the ground (a rock skirt)
-    m = Mesh(P.reshape(-1, 3), np.array(faces), ROCK)
-    m = orient(m, (0, 1, 0))
-    n = np.zeros_like(m.v)
-    fa, fb, fc = m.v[m.f[:, 0]], m.v[m.f[:, 1]], m.v[m.f[:, 2]]
-    fn = np.cross(fb - fa, fc - fa)
-    for k in range(3):
-        np.add.at(n, m.f[:, k], fn)
-    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
-
-    def paint(v):
-        steep = np.clip((0.9 - n[:, 1]) / 0.35, 0, 1)                    # bare limestone on the steep sides
-        slab = np.clip((fbm(v, 0.05, 107, 3) - 0.45) * 3, 0, 1)
-        r = np.clip(steep + 0.6 * slab, 0, 1)[:, None]
-        c = SOIL * (1 - r) + ROCK * r
-        c = c * (1 + 0.22 * (fbm(v, 0.2, 109, 2) - 0.5))[:, None]
-        sc = np.clip((fbm(v, 0.07, 113, 3) - 0.5) * 3.5, 0, 1)[:, None] * (1 - 0.6 * r)
-        c = c * (1 - sc) + SCRUB * sc
-        bed = np.clip(1 - (np.abs(v[:, 0] + 2 - 0.25 * (v[:, 2] - 18)) - 4) / 5, 0, 1)
-        bed = (bed * (v[:, 1] < 2.5) * (v[:, 2] > 17))[:, None]          # the stony river bed below the dam
-        c = c * (1 - bed * 0.5) + np.array((0.62, 0.60, 0.55)) * bed * 0.5
-        return np.clip(c, 0, 1)
-    m.paint(paint)
-    keep = np.unique(m.f)                                 # drop the vertices no face uses
-    remap = np.full(len(m.v), -1)
-    remap[keep] = np.arange(len(keep))
-    return [Mesh(m.v[keep], remap[m.f], m.c[keep])]
+    """Willows and poplars of the river bed under the dam, holm oaks and scrub on the slopes (orthophoto)."""
+    for i in range(44):
+        x, z = rng.uniform(-40, 42), rng.uniform(22, 74)
+        if (-24 < x < -8 and z < 36) or (-14 < x < 22 and 44 < z and rng.random() < 0.8):
+            continue
+        r = rng.uniform(1.6, 3.4)
+        tall = z < 45
+        A.leafy(x, z, float(ground(x, z)) - 0.2, r * (2.6 if tall else 1.9), r, np.array((0.33, 0.42, 0.20) if tall else (0.26, 0.33, 0.18)), 100 + i, 9, 0.25,
+                bark=(0.33, 0.28, 0.23))
 
 
 def footprint():
@@ -415,20 +358,13 @@ def footprint():
 
 
 def main():
-    OUT.mkdir(parents=True, exist_ok=True)
-    dam = merge(dam_body() + crest_works() + tower() + tunnel_mouth() + turret())
-    tr = merge(trees())
-    rock = merge(gorge())
-    tris, size = write_glb(OUT / "model.glb", [("presa_del_ponton_de_la_oliva", dam), ("arboles", tr), ("roca", rock)],
-                           roughness=0.92)
-    allv = np.vstack([dam.v, tr.v, rock.v])
-    lo, hi = allv.min(0), allv.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
-    print("dam:", dam.tris, "trees:", tr.tris, "rock:", rock.tris)
-    print("footprint:", json.dumps(footprint()))
-    print("ground below the dam (0, 24):", float(ground(0.0, 24.0)) + E0)
-    print("ends: ground at x=±50:", [round(float(ground(s * 50.0, z)), 1) for s in (-1, 1) for z in (-14, 0, 14)])
+    dam_body()
+    K.put("arenisca", crest_works() + tower())
+    K.put("sillares", tunnel_mouth())
+    railing([(-37.5, 7.2), (-37.5, 2.5), (-43.0, 0.5)], YC + 0.1)
+    turret()
+    trees()
+    A.save("Q5678588", footprint=footprint(), vary=0.05, freq=0.05)
 
 
 if __name__ == "__main__":

@@ -6,19 +6,14 @@ The building: Skidmore, Owings & Merrill (Adrian Smith, design partner; William 
 George J. Efstathiou; Marshall Strabala), 2004–2010, for Emaar Properties — protected (modern work).
 
 What is modelled:
-- The tower: the Y-shaped «Hymenocallis» plan — three wings at 120° round a buttressed hexagonal core — built
-  parametrically: every wing is a straight arm about 18–25 m wide with a rounded, slightly pointed end, and
-  between the wings the faces of the core. Each wing steps back in a spiral as it rises (clockwise seen from
-  above: the north-west wing first, then the north-east one, then the south one), the 27 setbacks at the
-  heights mapped in OpenStreetMap; above the last wing setbacks (520 m) the six-lobed core goes on stepping back
-  in the same spiral, and from the last office/maintenance tiers the slender steel spire rises to 828 m.
-- The cladding: silver-blue reflective glass with the vertical stainless-steel fins (as light vertical stripes,
-  one every 1.6 m), the darker louvred bands of the mechanical floors (17–18, 40–42, 73–75, 109–111, 136–138,
-  155, 160–163), the observation levels (At the Top, floors 124–125 at 452 m; At the Top Sky, floor 148 at
-  555 m), light grey setback terraces. Above the last occupied floor (585.4 m) the stepped crown and spire are
-  steel and stainless cladding (material METAL); below, the curtain wall is GLASS.
-- The podium at the foot: the three low glass pavilions that prolong the wings to their points (the Armani
-  Hotel, residential and corporate entrances, 15 m high per OSM) and the small pieces between the wings.
+- The tower: the Y-shaped «Hymenocallis» plan — three wings at 120° round a buttressed hexagonal core. Every wing
+  ends in three rounded bays (a nose between two shorter ones) and steps back in a spiral as it rises (clockwise
+  seen from above), the 27 setbacks at the heights mapped in OpenStreetMap; above 520 m the core lobes go on in the
+  same spiral, and from 760 m the telescopic steel pinnacle rises to 828 m.
+- The cladding: silver-blue reflective glass with projecting stainless-steel fins (one every 3 m, simplified),
+  the spandrels as a light band every third floor, the recessed louvred bands of the mechanical floors, the
+  observation levels (floors 124–125 and 148), terraces with their glass parapets at every setback.
+- The podium at the foot: the three glass entrance pavilions with their mullions and oversailing roofs.
 - Not modelled: the Dubai Fountain, the Burj Khalifa Lake and the reflecting pools of the Burj Park (they lie
   80–300 m away to the south-east, part of the plaza, irregular shapes; left to the map), the Dubai Mall, the
   interiors, the window-cleaning machines.
@@ -57,7 +52,6 @@ Axes (docs/MODEL_SPEC.md): +Y up, the south wing points to +Z (heading 185.7°),
 """
 from __future__ import annotations
 
-import json
 import math
 import sys
 from pathlib import Path
@@ -66,7 +60,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, lathe, cyl, cap, walls, offset, write_glb, GLASS, METAL  # noqa: E402
+from archkit import *  # noqa: E402,F403
+from meshkit import offset, GLASS  # noqa: E402
 
 HEADING = 185.7
 FOUND = -3.0
@@ -76,7 +71,8 @@ GLASS_C = (0.54, 0.63, 0.71)          # reflective silver-blue glass
 FIN_C = (0.78, 0.80, 0.82)            # stainless-steel fins
 MECH_C = (0.45, 0.49, 0.53)           # louvred mechanical floors
 DECK_C = (0.33, 0.42, 0.52)           # observation levels (clear glass, darker)
-TERRACE_C = (0.70, 0.70, 0.68)        # setback terraces
+TERRACE_C = (0.72, 0.71, 0.68)        # setback terraces
+SPAN_C = (0.70, 0.74, 0.78)           # spandrels
 CROWN_C = (0.66, 0.71, 0.76)          # crown panels above the last floor
 CROWN_FIN = (0.86, 0.87, 0.89)
 CROWN_MECH = (0.56, 0.59, 0.62)      # louvres of the maintenance floors in the crown
@@ -118,6 +114,17 @@ def lobe_poly(rel, R, b, a, p, n=10):
     d = direction(rel)
     perp = np.array([d[1], -d[0]])
     return loc[:, :1] * d + loc[:, 1:] * perp
+
+
+def bay_poly(rel, R, s, b, n=5):
+    """A side bay of a wing: from 0.12 b on the far side of the axis to b on its own, with a rounded end."""
+    w0, w1 = -0.12 * b, b
+    c, h = 0.60 * b, 0.40 * b
+    pts = [(-2.0, w0), (R - h, w0), (R - 0.35 * h, 0.22 * b)] + [(R - h + h * math.cos(t), c + h * math.sin(t)) for t in np.linspace(-0.9, math.pi / 2, n + 1)] + [(-2.0, w1)]
+    d = direction(rel)
+    perp = np.array([d[1], -d[0]]) * s
+    P = np.array([u * d + w * perp for u, w in pts])
+    return P if s > 0 else P[::-1]
 
 
 def wing_shape(R):
@@ -219,7 +226,12 @@ def plan(y1):
         R = radius_at(sched, y1)
         if R:
             b, a = wing_shape(R)
-            polys.append(lobe_poly(rel, R, b, a, 0.8))
+            if R > 20:                                     # the nose and the two side bays, 4 m shorter
+                polys.append(lobe_poly(rel, R, 0.50 * b, 0.42 * b, 0.55, 5))
+                for s in (-1, 1):
+                    polys.append(bay_poly(rel, R - 4.2, s, b, 5))
+            else:
+                polys.append(lobe_poly(rel, R, b, a, 0.8, 7))
     for rel, sched in LOBES:
         R = radius_at(sched, y1)
         if R:
@@ -245,100 +257,78 @@ def floor_y(n):
 
 MECH = [(17, 18), (40, 42), (73, 75), (109, 111), (136, 138), (155, 155), (160, 163)]
 DECKS = [(124, 125), (148, 148)]
-BANDS = sorted([(floor_y(a), floor_y(b + 1), MECH_C) for a, b in MECH] +
-               [(floor_y(a), floor_y(b + 1), DECK_C) for a, b in DECKS])
+BANDS = sorted([(floor_y(a), floor_y(b + 1), 0) for a, b in MECH] + [(floor_y(a), floor_y(b + 1), 1) for a, b in DECKS])
+SPAN = [floor_y(n) for n in range(3, 154, 3)]
+FIN_D = 0.42                                                # how far the fins stand out
 
 
-def band_colour(y0, y1):
-    m = (y0 + y1) / 2
-    for a, b, c in BANDS:
-        if a <= m < b:
-            return c
-    return None
-
-
-def facade(ring, y0, y1, crown=False, fin_step=1.6, fin_w=0.32):
-    """The curtain wall of one tier: glass panels with a stainless fin every fin_step metres, cut by the bands."""
+def curtain(ring, y0, y1, crown):
+    """The wall of one tier: glass, projecting fins, spandrel bands, and the recessed louvres of the plant floors."""
+    mat, gc = ("metal", CROWN_C) if crown else ("glass", GLASS_C)
+    step = 1.9 if crown else 3.0
     cuts = sorted({y0, y1} | {y for a, b, _ in BANDS for y in (a, b) if y0 < y < y1})
-    pts = []                     # subdivided ring with a flag: True where the segment that starts here is a fin
-    n = len(ring)
-    for i in range(n):
-        p, q = np.array(ring[i]), np.array(ring[(i + 1) % n])
-        L = float(np.linalg.norm(q - p))
-        k = max(1, int(round(L / fin_step)))
-        if L < 2 * fin_w + 0.3:
-            pts.append((p, False)); continue
-        for j in range(k):
-            t0 = j / k
-            t1 = (j + 1) / k - fin_w / L
-            pts.append((p + (q - p) * t0, False))
-            pts.append((p + (q - p) * t1, True))
-    glass_c, fin_c = (CROWN_C, CROWN_FIN) if crown else (GLASS_C, FIN_C)
-    V, F, C = [], [], []
     for ya, yb in zip(cuts, cuts[1:]):
-        bc = band_colour(ya, yb)
-        for i in range(len(pts)):
-            (p, fin), (q, _) = pts[i], pts[(i + 1) % len(pts)]
-            o = len(V)
-            V += [(p[0], ya, p[1]), (q[0], ya, q[1]), (q[0], yb, q[1]), (p[0], yb, p[1])]
-            if bc is not None and crown:
-                bc = CROWN_MECH
-            col = bc if bc is not None else (fin_c if fin else glass_c)
-            C += [col] * 4
-            F += [(o, o + 1, o + 2), (o, o + 2, o + 3)]       # the ring runs clockwise in (x, z): faces out
-    return Mesh(V, F, np.array(C))
+        kind = next((k for a, b, k in BANDS if a <= (ya + yb) / 2 < b), None)
+        for a, b, L in sides(ring):
+            with side(a, b):
+                h = L / 2
+                if kind == 0:
+                    rect("metal", -h, h, ya, yb, CROWN_MECH if crown else MECH_C, 0.0)
+                    for y in (ya, yb - 0.5):
+                        bx("metal", -h, h, y, y + 0.5, 0.0, 0.5, FIN_C, "ZYy")
+                    continue
+                rect(mat, -h, h, ya, yb, DECK_C if kind == 1 else gc)
+                n = max(1, int(round(L / step)))
+                for i in range(n if L > 0.9 else 0):
+                    u = -h + (i + 0.5) * L / n
+                    for s in (-1, 1):
+                        add("metal", [(u + s * 0.24, ya, 0), (u, ya, FIN_D), (u, yb, FIN_D), (u + s * 0.24, yb, 0)], CROWN_FIN if crown else FIN_C, (s, 0, 0.5))
+                if not crown and kind is None:
+                    for y in SPAN:
+                        if ya + 1.2 < y < yb - 1.2:
+                            rect("metal", -h, h, y - 0.45, y + 0.45, SPAN_C, 0.14)
 
 
-def fan_cap(ring, y, c):
-    """A flat top over a star-shaped ring, as a fan from the axis."""
-    V = [(0.0, y, 0.0)] + [(x, y, z) for x, z in ring]
-    n = len(ring)
-    F = [(0, 1 + (i + 1) % n, 1 + i) for i in range(n)]
-    m = Mesh(V, F, c)
-    # make it face up
-    a, b, d = m.v[m.f[0]]
-    if np.cross(b - a, d - a)[1] < 0:
-        m.f = m.f[:, ::-1]
-    return m
+def clockless(ring):
+    return ring if ring_area(ring) > 0 else ring[::-1]
+
+
+def tier_top(ring, y, crown):
+    """The terrace of a setback, sunk behind its parapet."""
+    inn = offset(ring, -0.55)
+    for a, b, L in sides(ring):
+        with side(a, b):
+            bx("metal", -L / 2, L / 2, y - 0.35, y, -0.55, 0.22, CROWN_FIN if crown else FIN_C, "ZYyz")
+    deck("metal" if crown else "terrace", inn, y - 0.9, CROWN_C if crown else TERRACE_C)
+    for a, b, L in sides(inn):
+        with side(b, a):
+            rect("metal", -L / 2, L / 2, y - 0.9, y - 0.3, CROWN_MECH, 0.0)
 
 
 def tower():
     tops = sorted({t for _, s in WINGS + LOBES for _, t in s} | {t for _, t in CORE})
-    glass, crown, terr = [], [], []
     y0 = FOUND
     for y1 in tops:
-        ring = plan(y1)
-        if ring_area_xz(ring) > 0:          # facade() wants the ring clockwise in (x, z)
-            ring = ring[::-1]
+        ring = clockless(plan(y1))
         if y0 < TOP_FLOOR < y1:
-            glass.append(facade(ring, y0, TOP_FLOOR))
-            crown.append(facade(ring, TOP_FLOOR, y1, crown=True))
-        elif y1 <= TOP_FLOOR:
-            glass.append(facade(ring, y0, y1))
+            curtain(ring, y0, TOP_FLOOR, False)
+            curtain(ring, TOP_FLOOR, y1, True)
         else:
-            crown.append(facade(ring, y0, y1, crown=True, fin_step=1.2))
-        if y1 < TOP_FLOOR:
-            terr.append(fan_cap(ring, y1, TERRACE_C))
-        else:
-            crown.append(fan_cap(ring, y1, CROWN_FIN))
-        y0 = y1
-    return merge(glass), merge(crown), merge(terr)
+            curtain(ring, y0, y1, y1 > TOP_FLOOR)
+        tier_top(ring, y1, y1 > TOP_FLOOR)
+        y0 = y1 - 0.9
 
 
-def ring_area_xz(P):
-    P = np.asarray(P)
-    return 0.5 * float(np.sum(P[:, 0] * np.roll(P[:, 1], -1) - np.roll(P[:, 0], -1) * P[:, 1]))
-
-
-def spire():
-    """The steel pinnacle from the top of the core tiers to 828 m, with a few collars."""
-    h = SPIRE_TOP - SPIRE_FOOT
-    prof = [(2.5, 0.0), (2.2, 8.0), (1.7, 22.0), (1.2, 38.0), (0.8, 52.0), (0.45, 62.0), (0.25, h)]
-    ms = [lathe(prof, SPIRE_C, seg=16).T(0, SPIRE_FOOT, 0),
-          cyl(0.08, 0.02, 1.8, SPIRE_C, seg=6).T(0, SPIRE_TOP, 0)]
-    for y, r in ((8.0, 2.45), (22.0, 1.95), (38.0, 1.45)):
-        ms.append(cyl(r, r, 0.8, CROWN_FIN, seg=16).T(0, SPIRE_FOOT + y - 0.4, 0))
-    return merge(ms)
+def pinnacle_pipe():
+    """The telescopic pinnacle: a sheaf of pipes round the central one, then three thinner lengths."""
+    y = SPIRE_FOOT - 1.0
+    for r0, r1, a, b in ((2.5, 2.3, 0, 13), (1.75, 1.6, 13, 27), (1.2, 1.05, 27, 43), (0.75, 0.6, 43, 57), (0.38, 0.16, 57, 69)):
+        prism("metal", r0, r1, y + a, y + b, SPIRE_C, 10)
+        prism("metal", r0 + 0.28, r0 + 0.28, y + b - 0.8, y + b, CROWN_FIN, 10, caps="tb")
+    for k in range(6):
+        t = math.radians(60 * k)
+        prism("metal", 0.42, 0.36, y - 6, y + 9.5 + 3.2 * (k % 3), CROWN_FIN, 6, 2.75 * math.sin(t), 2.75 * math.cos(t))
+    prism("metal", 0.08, 0.03, SPIRE_TOP, SPIRE_TOP + 1.8, SPIRE_C, 6)
 
 
 # ── Podium (OpenStreetMap building:parts of 15 m, heading 185.7, origin on the spire axis) ─────────
@@ -353,39 +343,30 @@ PODIUM = [
 ]
 
 
+
 def podium():
-    w, r = [], []
-    for _, ring in PODIUM:
-        w.append(walls(ring, FOUND, 15.0, PODIUM_C))
-        r.append(cap(ring, 15.0, PODIUM_ROOF))
-        w.append(walls(offset(ring, -0.6), 15.0, 15.9, PODIUM_ROOF))     # parapet (outer face)
-    return merge(w), merge(r)
-
-
-FOOTPRINT = offset(OUTLINE, 1.5)
+    for _, P in PODIUM:
+        P = clockless(P)
+        for a, b, L in sides(P):
+            with side(a, b):
+                h = L / 2
+                rect("glass", -h, h, FOUND, 14.2, PODIUM_C)
+                for y in (0.0, 4.6, 9.4):
+                    bx("metal", -h, h, y, y + 0.35, 0, 0.18, FIN_C, "ZYy")
+                n = int(L / 3.0)
+                for i in range(n):
+                    u = -h + (i + 0.5) * L / n
+                    bx("metal", u - 0.12, u + 0.12, 0, 14.2, 0, 0.3, FIN_C, "xXZ")
+                bx("terrace", -h, h, 14.2, 15.0, -0.4, 0.9, PODIUM_ROOF, "ZYyz")
+        deck("terrace", P, 14.55, PODIUM_ROOF)
 
 
 def main():
-    out = ROOT / "models" / "Q12495"
-    out.mkdir(parents=True, exist_ok=True)
-    g, c, t = tower()
-    s = spire()
-    pw, pr = podium()
-    parts = [("tower_glass", g, {"material": "glass"}), ("crown", c, {"material": "metal"}),
-             ("spire", s, {"material": "metal"}), ("terraces", t),
-             ("podium_glass", pw, {"material": "glass"}), ("podium_roofs", pr)]
-    tris, size = write_glb(out / "model.glb", parts, materials={"glass": GLASS, "metal": METAL},
-                           roughness=0.7, metallic=0.1)
-    m = merge([p[1] for p in parts])
-    lo, hi = m.v.min(0), m.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.1f}..{hi[0]:.1f}, "
-          f"y {lo[1]:.1f}..{hi[1]:.1f}, z {lo[2]:.1f}..{hi[2]:.1f}")
-    meta = out / "meta.json"
-    if meta.exists():
-        mj = json.loads(meta.read_text(encoding="utf-8"))
-        mj["triangles"] = tris
-        mj["footprint"] = [[round(x, 1), round(z, 1)] for x, z in FOOTPRINT]
-        meta.write_bytes((json.dumps(mj, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+    tower()
+    pinnacle_pipe()
+    podium()
+    save("Q12495", offset(OUTLINE, 1.5), vary=0.03, freq=0.01, plain=("glass", "metal"),
+         look={"glass": GLASS, "metal": METAL, "terrace": {"roughness": 0.8}})
 
 
 if __name__ == "__main__":

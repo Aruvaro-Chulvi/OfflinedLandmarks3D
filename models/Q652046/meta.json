@@ -58,7 +58,7 @@
     }
   ],
   "notes": "Built by code (model_sources/Q652046_mosque_of_muhammad_ali.py, tools/meshkit.py) with AI assistance. Plan from the OpenStreetMap outline and its building:parts (heading 312.7°: the courtyard front with the clock tower faces north-west, towards the city; origin at the centre of the central dome). Modelled: the prayer hall (49.6 × 49.7 m) in two tones (alabaster below 11 m, buff limestone above) with three rows of windows, the projecting corner bases, the two corner turrets of the qibla side, the mihrab apse with its half-dome; the side porticos with columns, arches and small domes; the four corner domes, the four semi-domes on window rings, the square base of the dome with four domed turrets, the drum with 24 windows, the central dome (lead with ribs, apex 50.8 m, gilded finial to 54.6 m); the two pencil minarets (fluted shafts, two balconies, lead cones to 82 m, finials to 83.7 m); the courtyard with its arcades on columns, a small dome over every bay, the side gates, the marble pavement, the ablution fountain under its wooden canopy and lead cupola, and Louis-Philippe's cast-iron clock tower on the north-west arcade; around it the upper terrace of the southern enclosure (paved, palms, lion fountain), the lower garden terrace on the north-east with the OSM lawns, the ruins of the Qasr al-Ablaq on the slope below the north-west front (a sheet of ruin stone 3 m above the terrain), the south-west and west curtain wall of the Citadel above the cliff (≈ 400 m of way 1475401194) with merlons and six round towers, and the rock of the escarpment below it. Estimated (±10–20 %) from photos: the hall cornice (21 m), the levels of the drums and shells (corner domes to 28 m, semi-domes to 34 m, central drum 31–39 m), the turrets, the arcades (9.4 m + domes), the minaret balconies (52 and 64 m), the fountain (12.5 m) and the clock tower (≈ 29 m); the wall heights (7 m above the inner ground, a 1.3 m parapet along the terrace) and the towers; the Ablaq ruins are only suggested. Left out: the interiors, Muhammad Ali's tomb, the Gawhara Palace, the museums, the northern enclosure with its walls and towers (Burj al-Wastani, Bab al-Qulla, Burj al-Muqattam), the streets. ground: keep — SRTM puts the plateau within ±4 m of the hall floor, the north-east garden 4–10 m lower (modelled at −4 m), the Ablaq slope 10–20 m lower and the city at the foot of the south-west wall 40–55 m lower; y = 0 is the floor of the hall, the courtyard and the upper terrace (ground_at on the paved terrace south of the mosque, where SRTM matches best); every wall goes down below the terrain. footprint: the terraces, the Ablaq ruins and the strip of the wall next to the terrace.",
-  "triangles": 38817,
+  "triangles": 38699,
   "footprint": [
     [
       -96.0,
@@ -3817,5 +3817,6 @@
         -217.0
       ]
     ]
-  ]
+  ],
+  "terrain_source": "tiles"
 }

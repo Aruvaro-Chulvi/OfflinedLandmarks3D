@@ -125,7 +125,7 @@
       11.8
     ]
   ],
-  "triangles": 103510,
+  "triangles": 103440,
   "notes": "Built by code (model_sources/Q129846_saint_basils_cathedral.py, tools/meshkit.py) with AI assistance. The cathedral is the star: the central tent-roofed church of the Intercession (octagon, three and a half tiers of keel kokoshniks, drum, tent with white lozenges and ribs, lantern, gilded onion, cross at 66.7 m), the four large octagonal axial churches (west — Entry into Jerusalem — the tallest, cross at 46 m; the others at 43 m) and the four small diagonal churches, each with its own painted onion dome (built band by band so that the spirals, stripes and chevrons have sharp edges; the faceted «pineapple» dome has raised knobs), the chapel of St Basil (green dome with gold studs), the bell tower with its open belfry and green tiled tent, the galleries and podklet in red brick with white-stone bands and arched windows, the metal gallery roofs, the apses, the two covered stairs on the west front with their tent-roofed porches on jug pillars. Plan and heights from the detailed OpenStreetMap 3D mapping of the cathedral (relation 3030568), simplified into lathes and prisms (±0.3 m). Which pattern and colours belong to which dome follows photographs only approximately (stylised). Also included, as part of what a flight over Red Square sees: the Kremlin wall from the Spasskaya to the Nabatnaya tower (12 m, swallowtail merlons), the Spasskaya Tower with its forward gate, white-stone tiers, four clock dials, open octagon, green tent and ruby star (71 m), the small Tsarskaya tower on the wall and the Nabatnaya tower; the tiers of these towers are estimated from photographs scaled to the OSM heights (±10 %). Not modelled: the Kremlin interior, the wall beyond these towers, Lenin's Mausoleum, GUM, Lobnoye Mesto, the Minin and Pozharsky monument, the square and the terrain. Ground: Red Square is nearly level here and the terrain data cannot resolve its small slope, so the ground is kept as it is and every wall goes down to y = −5. footprint: the convex outline of the cathedral and the wall with its towers, +1 m (only open square lies between them).",
   "seat": {
     "v": 1,
@@ -1093,5 +1093,6 @@
         -27.0
       ]
     ]
-  ]
+  ],
+  "terrain_source": "tiles"
 }

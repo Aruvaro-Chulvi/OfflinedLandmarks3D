@@ -40,12 +40,12 @@
       "url": "https://es.wikipedia.org/wiki/Plaza_de_Espa%C3%B1a_(Sevilla)"
     },
     {
-      "title": "Wikimedia Commons — «PlazaEspanaDesdeAire.jpg» (roofs, wings, Puerta), «Plaza de España (Sevilla) - Canal, fountain and tower from above.jpg», «Sevilla - Torre Norte de la Plaza de España K01.jpg» (stages of the tower measured, ±5 %), «Parque de María Luisa - Seville - Plaza de España - Edificio Central (14541169789).jpg» (the loggia)",
-      "url": "https://commons.wikimedia.org/wiki/Category:Plaza_de_Espa%C3%B1a_(Seville)"
+      "title": "IGN/CNIG (Spain) — terrain model MDT and lidar surface MDS: ground levels and heights, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es)",
+      "url": "https://centrodedescargas.cnig.es/CentroDescargas/"
     },
     {
-      "title": "Terrain: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py) — the square about 1 m above the lowest ground around it",
-      "url": "https://centrodedescargas.cnig.es"
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: PlazaEspanaDesdeAire.JPG; PlazaEspanaDesdeAire2.JPG; Plaza de españa.jpg; North-Tower-Pavilion-Plaza-de-Espana-Seville-February-2011.jpg; Plaza de España (Sevilla) - Torre Sur.jpg; Bridge - Plaza de España - Seville.JPG; Plaza de España, Seville 2.jpg; 20191105 Seville Plaza de Espana.jpg; Détail bâtiment central Place d'Espagne Séville.JPG; Plaza de España - Seville (3).JPG; PdE Sevilla 1 Torre norte desde torre sur 2.jpg; Plaza de Espana Seville Spain.JPG; 9. Mai 1929, an diesem Tag wurde die Iberoamerikanische Ausstellung in Sevilla eröffnet. 05.jpg; Edificio de la Antigua Capitanía General de Sevilla 2.jpg; PlazaEspanaDesdeAire.jpg; Sevilla-Plaza de Espana-02.jpg; View of Seville.JPG; Plaza de espana.jpg; 016-Edificio de la Antigua Capitanía General(RI-51-0003936).jpg; Overzicht op het Spaanse Plein in Sevilla.jpg",
+      "url": "https://commons.wikimedia.org/wiki/Category:Plaza_de_Espa%C3%B1a%2C_Seville"
     }
   ],
   "footprint": [
@@ -187,8 +187,8 @@
     ]
   ],
   "terrain_radius": 1200,
-  "triangles": 108110,
-  "notes": "Built by code (model_sources/Q956018_plaza_de_espana_sevilla.py, tools/meshkit.py) with AI assistance. Plan from OpenStreetMap: the wings are half ellipses fitted to the outline (±1.3 m) and made exactly symmetric about the axis (the OSM towers are symmetric to 0.2 m). Wings: arcade on paired white marble columns over a 1.5 m plinth, the upper floor with its windows, cornice at 12 m and roofs of grey tiles with blue and white glazed stripes to 15.5 m, dormers, outer brick façade with two rows of windows; the wings are taller than their OSM 14 m, measured on photographs. The 48 tiled benches of the provinces (four runs of 12, with a Seville panel at both ends of each run) are simplified to their picture panel, coat of arms, bookcases, seat and map. Puertas de Aragón and Navarra with their porch, pyramidal turrets and hipped roofs; the central building (side blocks, front body with the portal, the loggia between the two central bridges, the hall and the octagon with pyramidal roofs, domed turrets); the towers (74 m, from OSM) with their block, domed corner turrets, white-columned belfry, octagonal and round stages, ceramic dome, lantern and spire; the end buildings with domed corner turrets. The canal (ellipses fitted to OSM) with the four humpbacked ceramic bridges, red marble balustrades inside the square and ceramic ones along the front. The fountain is a simple round basin with jets. The square (paving at +1.3 m, canal water at +0.1 m) stands about 1 m above the lowest ground of the footprint (MDT05), so the water stays above the levelled terrain; this puts it some 0.3–0.5 m higher than in reality. A moderate ring of trees of the Parque de María Luisa (about 60 broadleaves and 8 palms, placed by hand, not the real individual trees) stands outside the footprint. Left out: the 52 medallions, the coffered ceilings, the lampposts along the canal (only those of the bridges), the paving patterns and the boats. Window rhythms and the ornament of the façades and towers are stylised; heights of the wings, Puertas and central blocks are uncertain by ±1.5 m.",
+  "triangles": 145038,
+  "notes": "Built by code (model_sources/Q956018_plaza_de_espana_sevilla.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The curved wings with the terrace over their gallery, the upper arcade, tiled roofs and the 48 benches, the Puertas, the two towers, the end buildings, the central building with its portal and turrets, the canal, bridges, lamps and fountain. Heights corrected with the IGN surface model. Uncertain: the pictures on the benches, the paving pattern, the inner courtyards and the rear windows.",
   "ground": "keep",
   "seat": {
     "v": 1,
@@ -198,28 +198,36 @@
   "ground_hole": [
     [
       [
-        -16.2,
+        -12.2,
         -175.0
       ],
       [
-        -16.8,
+        -12.8,
         -175.0
       ],
       [
-        -17.0,
+        -13.0,
         -174.2
       ],
       [
-        -18.5,
+        -17.0,
+        -173.8
+      ],
+      [
+        -17.0,
         -173.2
       ],
       [
-        -19.0,
-        -165.5
+        -18.5,
+        -172.2
       ],
       [
         -19.0,
-        -150.5
+        -164.8
+      ],
+      [
+        -19.0,
+        -150.2
       ],
       [
         -24.5,
@@ -354,6 +362,10 @@
         -101.2
       ],
       [
+        -83.0,
+        -100.2
+      ],
+      [
         -84.2,
         -99.5
       ],
@@ -378,10 +390,6 @@
         -97.2
       ],
       [
-        -90.0,
-        -96.2
-      ],
-      [
         -91.2,
         -95.5
       ],
@@ -396,14 +404,6 @@
       [
         -93.5,
         -94.0
-      ],
-      [
-        -94.2,
-        -93.5
-      ],
-      [
-        -94.8,
-        -92.5
       ],
       [
         -95.5,
@@ -426,12 +426,20 @@
         -90.2
       ],
       [
+        -99.5,
+        -90.0
+      ],
+      [
         -100.2,
         -89.5
       ],
       [
         -100.8,
         -88.5
+      ],
+      [
+        -102.0,
+        -87.8
       ],
       [
         -105.0,
@@ -458,52 +466,40 @@
         -83.5
       ],
       [
-        -110.0,
-        -82.8
+        -108.5,
+        -83.0
       ],
       [
-        -110.0,
-        -82.2
+        -109.5,
+        -83.0
       ],
       [
-        -110.8,
-        -82.0
-      ],
-      [
-        -111.0,
-        -81.2
-      ],
-      [
-        -111.8,
+        -111.5,
         -81.0
       ],
       [
-        -112.0,
-        -80.2
-      ],
-      [
-        -112.8,
-        -80.0
+        -113.0,
+        -80.8
       ],
       [
         -113.0,
-        -79.2
+        -80.2
       ],
       [
-        -113.8,
-        -79.0
+        -115.0,
+        -78.5
       ],
       [
-        -114.0,
-        -78.2
-      ],
-      [
-        -114.8,
-        -78.0
+        -115.2,
+        -77.0
       ],
       [
         -115.8,
-        -76.5
+        -77.0
+      ],
+      [
+        -116.5,
+        -76.0
       ],
       [
         -118.0,
@@ -602,56 +598,64 @@
         -63.2
       ],
       [
+        -133.0,
+        -62.5
+      ],
+      [
+        -133.0,
+        -61.5
+      ],
+      [
+        -133.5,
+        -60.8
+      ],
+      [
         -134.5,
-        -58.8
+        -60.2
       ],
       [
         -135.5,
-        -58.2
-      ],
-      [
-        -136.0,
-        -57.5
-      ],
-      [
-        -136.0,
-        -56.5
+        -57.8
       ],
       [
         -136.5,
-        -55.8
+        -57.2
       ],
       [
-        -137.5,
-        -55.2
+        -137.2,
+        -56.0
+      ],
+      [
+        -137.8,
+        -54.0
+      ],
+      [
+        -138.5,
+        -52.8
       ],
       [
         -139.5,
-        -50.8
+        -52.2
       ],
       [
-        -140.5,
-        -50.2
+        -140.2,
+        -51.0
       ],
       [
-        -141.0,
-        -49.5
+        -140.8,
+        -49.0
       ],
       [
-        -141.2,
-        -48.0
+        -141.5,
+        -47.8
       ],
       [
-        -141.8,
-        -48.0
-      ],
-      [
-        -142.0,
+        -142.5,
         -47.2
       ],
       [
-        -142.8,
-        -47.0
+        -143.0,
+        -46.5
       ],
       [
         -143.0,
@@ -692,14 +696,6 @@
       [
         -149.8,
         -34.0
-      ],
-      [
-        -150.5,
-        -32.8
-      ],
-      [
-        -151.5,
-        -32.2
       ],
       [
         -152.0,
@@ -831,27 +827,27 @@
       ],
       [
         -165.0,
-        31.5
+        30.8
       ],
       [
         -166.5,
-        38.0
+        37.0
       ],
       [
         -171.0,
-        38.2
+        37.2
       ],
       [
         -171.0,
-        38.8
+        37.8
       ],
       [
         -172.5,
-        39.8
+        38.8
       ],
       [
         -173.0,
-        47.0
+        46.2
       ],
       [
         -172.8,
@@ -866,7 +862,295 @@
         69.5
       ],
       [
-        -85.5,
+        -146.0,
+        70.0
+      ],
+      [
+        -71.0,
+        70.2
+      ],
+      [
+        -71.0,
+        70.8
+      ],
+      [
+        -70.2,
+        71.0
+      ],
+      [
+        -68.5,
+        73.0
+      ],
+      [
+        -67.0,
+        72.8
+      ],
+      [
+        -67.0,
+        72.2
+      ],
+      [
+        -66.2,
+        72.0
+      ],
+      [
+        -65.2,
+        70.5
+      ],
+      [
+        -63.2,
+        70.0
+      ],
+      [
+        -58.0,
+        70.2
+      ],
+      [
+        -58.0,
+        70.8
+      ],
+      [
+        -57.5,
+        71.0
+      ],
+      [
+        -56.5,
+        71.0
+      ],
+      [
+        -56.0,
+        70.8
+      ],
+      [
+        -56.0,
+        70.2
+      ],
+      [
+        -50.0,
+        70.0
+      ],
+      [
+        -47.8,
+        70.5
+      ],
+      [
+        -47.2,
+        71.5
+      ],
+      [
+        -46.5,
+        72.0
+      ],
+      [
+        -45.5,
+        72.0
+      ],
+      [
+        -44.8,
+        71.5
+      ],
+      [
+        -44.2,
+        70.5
+      ],
+      [
+        -42.2,
+        70.0
+      ],
+      [
+        -37.0,
+        70.2
+      ],
+      [
+        -37.0,
+        70.8
+      ],
+      [
+        -36.5,
+        71.0
+      ],
+      [
+        -35.5,
+        71.0
+      ],
+      [
+        -35.0,
+        70.8
+      ],
+      [
+        -35.0,
+        70.2
+      ],
+      [
+        -30.5,
+        70.0
+      ],
+      [
+        -28.8,
+        70.5
+      ],
+      [
+        -28.2,
+        71.5
+      ],
+      [
+        -27.5,
+        72.0
+      ],
+      [
+        -26.5,
+        72.0
+      ],
+      [
+        -25.8,
+        71.5
+      ],
+      [
+        -25.2,
+        70.5
+      ],
+      [
+        -14.8,
+        70.0
+      ],
+      [
+        5.8,
+        70.0
+      ],
+      [
+        16.2,
+        70.5
+      ],
+      [
+        16.8,
+        71.5
+      ],
+      [
+        17.5,
+        72.0
+      ],
+      [
+        18.5,
+        72.0
+      ],
+      [
+        19.2,
+        71.5
+      ],
+      [
+        19.8,
+        70.5
+      ],
+      [
+        22.2,
+        70.0
+      ],
+      [
+        26.8,
+        70.0
+      ],
+      [
+        29.0,
+        70.2
+      ],
+      [
+        29.0,
+        70.8
+      ],
+      [
+        29.8,
+        71.0
+      ],
+      [
+        31.5,
+        73.0
+      ],
+      [
+        33.0,
+        72.8
+      ],
+      [
+        33.0,
+        72.2
+      ],
+      [
+        33.8,
+        72.0
+      ],
+      [
+        34.8,
+        70.5
+      ],
+      [
+        43.0,
+        70.0
+      ],
+      [
+        67.0,
+        70.2
+      ],
+      [
+        67.0,
+        70.8
+      ],
+      [
+        67.5,
+        71.0
+      ],
+      [
+        68.5,
+        71.0
+      ],
+      [
+        69.0,
+        70.8
+      ],
+      [
+        69.0,
+        70.2
+      ],
+      [
+        84.0,
+        70.0
+      ],
+      [
+        89.0,
+        70.2
+      ],
+      [
+        89.0,
+        70.8
+      ],
+      [
+        89.8,
+        71.0
+      ],
+      [
+        90.8,
+        72.5
+      ],
+      [
+        91.5,
+        73.0
+      ],
+      [
+        92.5,
+        73.0
+      ],
+      [
+        93.2,
+        72.0
+      ],
+      [
+        94.2,
+        71.5
+      ],
+      [
+        94.8,
+        70.5
+      ],
+      [
+        114.0,
         70.0
       ],
       [
@@ -883,31 +1167,31 @@
       ],
       [
         173.0,
-        61.0
+        60.8
       ],
       [
         172.8,
-        40.0
+        39.0
       ],
       [
         172.2,
-        40.0
+        39.0
       ],
       [
         171.2,
-        38.5
+        37.5
       ],
       [
         169.5,
-        38.0
+        37.0
       ],
       [
         166.5,
-        38.0
+        37.0
       ],
       [
         165.0,
-        31.5
+        30.8
       ],
       [
         164.8,
@@ -1050,10 +1334,6 @@
         -35.0
       ],
       [
-        148.2,
-        -38.0
-      ],
-      [
         147.5,
         -39.2
       ],
@@ -1062,44 +1342,52 @@
         -39.8
       ],
       [
-        144.5,
-        -44.2
+        145.8,
+        -41.0
       ],
       [
-        143.5,
+        144.8,
+        -44.0
+      ],
+      [
+        144.2,
+        -44.0
+      ],
+      [
+        144.0,
         -44.8
       ],
       [
+        143.2,
+        -45.0
+      ],
+      [
         143.0,
-        -45.5
+        -46.5
       ],
       [
-        142.8,
-        -47.0
+        142.5,
+        -47.2
       ],
       [
-        142.2,
-        -47.0
-      ],
-      [
-        142.0,
+        141.5,
         -47.8
       ],
       [
-        141.2,
-        -48.0
-      ],
-      [
-        141.0,
-        -49.5
-      ],
-      [
-        140.5,
-        -50.2
-      ],
-      [
         139.5,
-        -50.8
+        -52.2
+      ],
+      [
+        138.5,
+        -52.8
+      ],
+      [
+        138.0,
+        -53.5
+      ],
+      [
+        138.0,
+        -54.5
       ],
       [
         137.8,
@@ -1111,23 +1399,27 @@
       ],
       [
         137.0,
-        -55.8
+        -56.5
       ],
       [
-        136.2,
-        -56.0
-      ],
-      [
-        136.0,
-        -57.5
+        136.5,
+        -57.2
       ],
       [
         135.5,
-        -58.2
+        -57.8
       ],
       [
-        134.5,
-        -58.8
+        135.0,
+        -58.5
+      ],
+      [
+        135.0,
+        -59.5
+      ],
+      [
+        133.0,
+        -61.5
       ],
       [
         132.8,
@@ -1510,32 +1802,40 @@
         -142.5
       ],
       [
-        36.5,
+        36.2,
         -143.0
       ],
       [
-        25.5,
+        24.8,
         -143.0
       ],
       [
-        20.0,
-        -150.5
+        19.0,
+        -150.2
       ],
       [
-        19.8,
-        -173.0
-      ],
-      [
-        19.2,
-        -173.0
+        18.8,
+        -172.0
       ],
       [
         18.2,
-        -174.5
+        -172.0
       ],
       [
-        9.5,
-        -175.0
+        17.2,
+        -173.5
+      ],
+      [
+        16.0,
+        -174.0
+      ],
+      [
+        13.0,
+        -174.2
+      ],
+      [
+        13.0,
+        -174.8
       ]
     ]
   ]

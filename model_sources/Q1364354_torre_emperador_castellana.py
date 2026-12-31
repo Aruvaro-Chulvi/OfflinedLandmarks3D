@@ -1,31 +1,19 @@
 """
-Torre Emperador Castellana (ex Torre Espacio; Q1364354), Cuatro Torres Business Area, Madrid — built by code.
+Torre Emperador Castellana (Q1364354, former Torre Espacio), Cuatro Torres Business Area, Madrid — built by code.
 
 Author: Álvaro C. Chulvi (with AI assistance). Licence of the resulting model: CC BY 4.0.
-The building: Pei Cobb Freed & Partners, design partner Henry N. Cobb (1926–2020), 2004–2008 — protected.
+The building: Henry N. Cobb (1926–2020, Pei Cobb Freed & Partners) with Reid Fenwick, 2004–2007 — protected.
 
 Measurements (see meta.json for the sources):
-- OpenStreetMap way 98280735 (outline, 42.7 × 42.3 m) and its building:part ways, one per floor: ground floor
-  0–4 m, floors 1–3 to 16 m, 4–5 to 24 m, then every floor 4 m high up to floor 50 (204 m) and the top part,
-  floors 51–57, to 230 m (Wikipedia: 230 m, 57 floors). Read together, the floors show the rule of the plan:
-  a square at the foot whose two opposite corners are cut away, floor by floor, by flat faces that slide across
-  the plan until only the lens between two quarter-circle façades is left at the top («a square that turns into
-  the intersection of two curves», es.wikipedia); the two other corners stay sharp all the way up.
-  The tower is built as one smooth loft through those floor plans: the square, the lens (the plan of floors
-  51–57) and, for every floor, where the two cut faces stand (taken from its OSM outline), joined linearly
-  between floors.
-- The porch: floors 1–3 are cut back to the lens on the south-east corner, a 16 m high porch held by
-  a corner pier (way 307857391), with two low glass boxes of the ground floor in it.
-- Dark grey-blue glass curtain wall with vertical mullions (every 2.4 m on fixed vertical lines, so they stay
-  vertical where the plan changes) and a lighter floor line at every slab.
-Simplified: the small notches at the two sharp corners are left out; the roof is flat with a metal coping (no
-roof equipment); the porch boxes are the ground floor outline as mapped.
+- OpenStreetMap way 98280735 and its building:part ways, one per floor: a square of 42.3 × 42.7 m at the foot whose two opposite
+  corners are cut by flat faces that slide across the plan floor by floor, until the top is the lens between two quarter-circle
+  façades; 230 m (Wikipedia, OSM), floors of 4 m; a porch 16 m high in the south-east corner and its pier.
+- Photographs: blue-green glass with a light line at every floor and spandrels; the two sharp corners are glazed stair shafts set
+  apart by a dark groove with a pale metal edge; a band of louvres over the porch level and a slot of louvres near the top.
+  PNOA orthophoto: a wide pale rim round the roof, with a glazed grid and machinery inside.
+Estimated: the roof inside the rim. Left out: the signs.
 
-Heading: the porch where the ground floor is set back for the entrance opens to the east and south-east, towards
-the ring road of the Cuatro Torres, so the main façade (+Z) is the east face: heading 101.5° (OSM long axis
-101.5°). The Paseo de la Castellana is behind it (west).
-
-Axes (docs/MODEL_SPEC.md): +Y up, the east face looks +Z, +X points north-north-east (11.5°);
+Axes (docs/MODEL_SPEC.md): +Y up, the entrance (Paseo de la Castellana, heading 101.5°) faces +Z, +X points north-north-east;
 origin = centroid of the OSM outline.
 
     python model_sources/Q1364354_torre_emperador_castellana.py   -> models/Q1364354/model.glb
@@ -38,22 +26,26 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, cap, extrude, offset, write_glb, GLASS, METAL, _orient  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from archkit import add, at, bx, deck, grow, rect, save, side, sides, up  # noqa: E402
+from meshkit import ring_area  # noqa: E402
 
-FOUND = -3.0
-H_TOP = 230.0
-GLASS_C = (0.21, 0.26, 0.31)          # dark grey-blue glass
-BAND_C = (0.34, 0.38, 0.42)           # floor lines
-MULLION_C = (0.36, 0.40, 0.44)
-LOBBY_C = (0.34, 0.41, 0.46)          # the clearer glass of the ground floor
-ROOF_C = (0.30, 0.31, 0.33)
-COPING_C = (0.62, 0.64, 0.66)
-STONE_C = (0.70, 0.69, 0.66)          # the corner pier of the porch
-BAND_H = 0.55
-MULLION_STEP = 2.4
+FND, H_TOP = -6.0, 230.0
+GL = np.array((0.28, 0.44, 0.44))          # blue-green glass
+SP = np.array((0.21, 0.32, 0.33))          # spandrels
+LN = np.array((0.68, 0.75, 0.77))
+MU = np.array((0.38, 0.50, 0.55))
+LV = np.array((0.27, 0.27, 0.27))          # louvres
+WH = np.array((0.84, 0.85, 0.85))
+rng = np.random.default_rng(57)
 
+
+def orient(ring):
+    """Counter-clockwise in x/z."""
+    return list(ring) if ring_area(ring) > 0 else list(ring)[::-1]
+
+
+STEP_M = 1.5
 # (floor bottom, top, number of storeys, outline in model x/z) — OSM building:parts of way 98280735, heading 101.5
 FLOORS = [
     (0, 4, 1, [(-21.13, -15.63), (-21.14, 5.08), (-14.82, 5.02), (-13.02, 7.47), (-10.55, 10.26), (-9.55, 11.24), (-7.54, 13.02), (-4.92, 14.97), (-5.04, 21.32), (15.59, 21.36), (15.59, 20.14), (16.81, 21.37), (21.13, 21.37), (21.14, 16.82), (20.04, 15.72), (21.14, 15.70), (21.14, -21.29), (-15.42, -21.36), (-15.41, -20.15), (-16.45, -21.36), (-21.13, -21.38), (-21.14, -16.72), (-19.82, -15.66)]),   # planta baja, way/969487917
@@ -110,28 +102,6 @@ PIER = [(-21.15, 21.29), (-21.14, 16.65), (-16.47, 16.66), (-16.47, 21.30)]     
 PIER_TOP = 16.0
 
 
-def fan(poly, c):
-    if len(poly) < 3:
-        return None
-    return Mesh(poly, [(0, i, i + 1) for i in range(1, len(poly) - 1)], c)
-
-
-def storey_walls(ring, y0, y1, n, cg):
-    """Walls of a part of n storeys: a floor line at the foot of each storey, glass above it."""
-    P = _orient(ring, True)
-    ms = []
-    h = (y1 - y0) / n
-    for k in range(n):
-        a = y0 + k * h
-        for ya, yb, c in ((a, a + BAND_H, BAND_C), (a + BAND_H, a + h, cg)):
-            if k == 0 and y0 <= 0.0:                     # the ground floor goes down into the foundations
-                ya = FOUND if ya == a else ya
-            for i in range(len(P)):
-                (x0, z0), (x1, z1) = P[i], P[(i + 1) % len(P)]
-                ms.append(fan([(x0, ya, z0), (x0, yb, z0), (x1, yb, z1), (x1, ya, z1)], c))
-    return merge(ms)
-
-
 # ── the plan as a function of height ─────────────────────────────────────────
 # Read from the OSM floors: the plan is the square S (±X0, ±Z0) with two opposite corners removed outside the lens
 # L (the plan of floors 51–57: two quarter-circle arcs between the corners (+X0, +Z0) and (−X0, −Z0)). The corner
@@ -143,7 +113,7 @@ T1, T2 = (X0, Z0), (-X0, -Z0)
 
 def lens():
     """The top plan without the small notches at the two sharp corners, counter-clockwise, starting at T1."""
-    P = _orient(FLOORS[-1][3], True)
+    P = orient(FLOORS[-1][3])
     P = [p for p in P if not (abs(p[0]) < X0 - 0.2 and abs(p[1]) < Z0 - 0.2
                               and min(math.dist(p, T1), math.dist(p, T2)) < 7.0)]
     k = min(range(len(P)), key=lambda i: math.dist(P[i], T1))
@@ -205,7 +175,7 @@ def xl_xr(y):
     return min(max(xl, -X0 + 0.002), XM_TOP), max(min(xr, X0 - 0.002), XM_BOT)
 
 
-N1, N2, N3 = 8, 6, 40                                    # points on the flat edge, on the cut face, on the arc
+N1, N2, N3 = 2, 2, 17                                    # points on the flat edge, on the cut face, on the arc
 
 
 def ring_at(y):
@@ -230,7 +200,7 @@ def mullion_marks(y):
     s2, z2 = lens_cross(xr, False)
     out = {}
     for k in range(-20, 21):
-        g = k * MULLION_STEP
+        g = k * STEP_M
         if xl + 0.4 < g < X0 - 0.4:
             out[("e", k)] = (g, Z0, 0.0, 1.0)
         if -X0 + 0.4 < g < xr - 0.4:
@@ -239,8 +209,8 @@ def mullion_marks(y):
             out[("cl", k)] = (xl, g, -1.0, 0.0)
         if -Z0 + 0.4 < g < z2 - 0.4:
             out[("cr", k)] = (xr, g, 1.0, 0.0)
-    for k in range(int(S_ACC[-1] / MULLION_STEP)):
-        s = k * MULLION_STEP
+    for k in range(int(S_ACC[-1] / STEP_M)):
+        s = k * STEP_M
         if s1 + 0.4 < s < S_T2 - 0.4 or s2 + 0.4 < s < S_ACC[-1] - 0.4:
             p, q = lens_point(s), lens_point(s + 0.2)
             t = (q - p) / (np.linalg.norm(q - p) or 1)
@@ -248,60 +218,147 @@ def mullion_marks(y):
     return out
 
 
+def quad(mat, P, c, n):
+    if np.linalg.norm(np.cross(np.subtract(P[1], P[0]), np.subtract(P[2], P[0]))) > 1e-5 or np.linalg.norm(np.cross(np.subtract(P[2], P[0]), np.subtract(P[3], P[0]))) > 1e-5:
+        add(mat, P, c, n)
+
+
+def skin(mat, y0, y1, col, w=0.0, tone=None):
+    """The curtain wall between two heights, w metres out of the glass."""
+    ys = [y0] + [float(y) for y in KY if y0 < y < y1] + [y1]
+    for a, b in zip(ys, ys[1:]):
+        R0, R1 = ring_at(a), ring_at(b)
+        N = len(R0)
+        for j in range(N):
+            k = (j + 1) % N
+            e = np.array((R1[k][0] - R1[j][0], R1[k][2] - R1[j][2]))
+            if np.hypot(*e) < 0.02:
+                e = np.array((R0[k][0] - R0[j][0], R0[k][2] - R0[j][2]))
+                if np.hypot(*e) < 0.02:
+                    continue
+            n = np.array((-e[1], 0.0, e[0])) / np.hypot(*e)
+            m = np.mean([R0[j], R0[k]], axis=0)
+            if n[0] * (m[0] - 0.3 * m[2] * 0) + n[2] * m[2] < 0 and abs(n[0] * m[0] + n[2] * m[2]) > 1:
+                n = -n
+            d = np.hypot(R1[j][0] - R0[j][0], R1[j][2] - R0[j][2]) + np.hypot(R1[k][0] - R0[k][0], R1[k][2] - R0[k][2])
+            nn = (0, -1, 0) if b - a < 0.05 and d > 1 else n                # the soffit of the porch
+            o = np.array(n) * w
+            quad(mat, [np.add(R0[j], o), np.add(R0[k], o), np.add(R1[k], o), np.add(R1[j], o)], WH * 0.9 if nn[1] else col * (tone(j, a) if tone else 1), nn)
+
+
 def tower():
-    """Above the ground floor: one loft through the plans of every floor, a floor line at every storey,
-    mullions on fixed vertical lines (on a cut face they follow it as it slides)."""
-    levels = []
-    for y0, y1, n, r in FLOORS[1:]:
-        levels += [y0 + (y1 - y0) * k / n for k in range(n)]
-    levels.append(H_TOP)
-    glass, metal = [], []
-    for a, b in zip(levels, levels[1:]):
-        for ya, yb, c in ((a, a + BAND_H, BAND_C), (a + BAND_H, b, GLASS_C)):
-            ys = [ya] + [float(y) for y in KY if ya < y < yb] + [yb]          # keep the steps of the plan exact
-            V, F = [], []
-            for y_lo, y_hi in zip(ys, ys[1:]):
-                R0, R1 = ring_at(y_lo), ring_at(y_hi)
-                N = len(R0)
-                for j in range(N):
-                    k = (j + 1) % N
-                    o = len(V)
-                    V += [R0[j], R1[j], R1[k], R0[k]]
-                    F += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-            glass.append(Mesh(V, F, c))
-        ya, yb = a + BAND_H, b
-        m0, m1 = mullion_marks(ya), mullion_marks(yb)
-        for key in m0.keys() & m1.keys():
-            (x0, z0, nx, nz), (x1, z1, _, _) = m0[key], m1[key]
-            w, o = np.array([-nz, nx]) * 0.13, np.array([nx, nz]) * 0.04
-            p0, p1 = np.array([x0, z0]) + o, np.array([x1, z1]) + o
-            quad = [(p0 - w, ya), (p1 - w, yb), (p1 + w, yb), (p0 + w, ya)]
-            metal.append(fan([(float(p[0]), y, float(p[1])) for p, y in quad], MULLION_C))
-    top = [(p[0], p[2]) for p in ring_at(H_TOP)]
-    bot = [(p[0], p[2]) for p in ring_at(levels[0])]
-    glass.append(cap(top, H_TOP, ROOF_C))
-    glass.append(cap(bot, levels[0], BAND_C, up=False))                     # soffit over the porch
-    metal.append(extrude(offset(top, 0.06), H_TOP, H_TOP + 0.6, COPING_C, holes=[offset(top, -0.6)]))
-    # ground floor (exact OSM outline, set back for the porch) and the corner pier
-    y0, y1, n, ring = FLOORS[0]
-    glass.append(storey_walls(ring, y0, y1, n, LOBBY_C))
-    glass.append(cap(ring, y1 - 0.04, ROOF_C))                               # roof of the glass boxes in the porch
-    glass.append(extrude(PIER, FOUND, PIER_TOP - 0.02, STONE_C, top=False))
-    return merge(glass), merge(metal)
+    L = [y for f in FLOORS[1:] for y in np.linspace(f[0], f[1], f[2], endpoint=False)] + [H_TOP]
+    ph = rng.uniform(0, 6, 3)
+    for i, (a, b) in enumerate(zip(L, L[1:])):
+        def tone(j, y):
+            return 1 + 0.12 * math.sin(y / 21 + ph[0] + j * 0.35) + 0.07 * math.sin(y / 8 - j * 0.6 + ph[1]) + rng.choice((-0.10, 0, 0, 0, 0.16))
+        skin("glass", a + 1.25, b, GL, 0, tone)
+        skin("glass", a, a + 1.25, SP, 0)
+        skin("steel", a + 0.06, a + 0.36, LN, 0.07)
+    # mullions: one long strip on each fixed line, short ones on the two faces that slide
+    marks = [(y, mullion_marks(y)) for y in [4.0, 15.98, 16.02] + list(np.arange(24.0, H_TOP, 8.0)) + [H_TOP]]
+    run = {}
+    for (y0, m0), (y1, m1) in zip(marks, marks[1:]):
+        if y1 - y0 < 0.1:
+            for k in list(run):
+                strip(run.pop(k), y0)
+            continue
+        for k in m0:
+            if k in m1:
+                if k[0] in ("cl", "cr"):
+                    slab_(m0[k], y0, m1[k], y1)
+                elif k not in run:
+                    run[k] = (m0[k], y0)
+        for k in list(run):
+            if k not in m1:
+                strip(run.pop(k), y0)
+    for k in list(run):
+        strip(run.pop(k), H_TOP)
 
 
-def main():
-    out = ROOT / "models" / "Q1364354"
-    out.mkdir(parents=True, exist_ok=True)
-    g, m = tower()
-    tris, size = write_glb(out / "model.glb", [("curtain_wall", g, {"material": "glass"}),
-                                                ("mullions", m, {"material": "metal"})],
-                           materials={"glass": GLASS, "metal": METAL}, roughness=0.85)
-    a = merge([g, m])
-    lo, hi = a.v.min(0), a.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
+def slab_(p, y0, q, y1):
+    (x0, z0, nx, nz), (x1, z1, _, _) = p, q
+    t, o = np.array((-nz, nx)) * 0.06, np.array((nx, nz)) * 0.05
+    A, B = np.array((x0, z0)) + o, np.array((x1, z1)) + o
+    add("steel", [(*(A - t)[:1], y0, (A - t)[1]), (*(A + t)[:1], y0, (A + t)[1]), (*(B + t)[:1], y1, (B + t)[1]), (*(B - t)[:1], y1, (B - t)[1])], MU, (nx, 0, nz))
 
 
-if __name__ == "__main__":
-    main()
+def strip(r, y1):
+    if y1 - r[1] > 1:
+        slab_(r[0], r[1], r[0], y1)
+
+
+def corners():
+    """The two glazed shafts at the sharp corners: a dark groove with a pale edge on each side."""
+    for s in (1, -1):
+        for t, u, w in ((0 if s > 0 else 180, 16.2, Z0), (90 if s > 0 else -90, -16.2, X0)):
+            with at(t):
+                rect("hierro", u - 0.6, u + 0.6, FND, H_TOP - 0.6, (0.10, 0.13, 0.15), w + 0.12)
+                k = 1 if u > 0 else -1
+                for v, h in ((u + k * 0.75, 0.55), (u - k * 0.7, 0.28)):
+                    bx("steel", v - h / 2, v + h / 2, FND, H_TOP + 0.3, w - 0.05, w + 0.45, WH * 0.96, "xXZY")
+
+
+def louvres():
+    for t, w in ((0, Z0), (90, X0), (180, Z0), (-90, X0)):
+        with at(t):
+            u0, u1 = -14.6, 13.0
+            if t in (90, -90):
+                u0, u1 = -13.0, 14.6
+            rect("hierro", u0, u1, 20.4, 23.9, LV, w + 0.14)
+            for k in range(1, 14):
+                u = u0 + (u1 - u0) * k / 14
+                rect("hierro", u - 0.05, u + 0.05, 20.4, 23.9, LV * 1.7, w + 0.18)
+    for a0, a1 in ((0.30 * S_T2, 0.86 * S_T2), (S_T2 + 0.30 * (S_ACC[-1] - S_T2), S_T2 + 0.86 * (S_ACC[-1] - S_T2))):
+        P = [lens_point(q) for q in np.linspace(a0, a1, 12)]
+        for p, q in zip(P, P[1:]):
+            L = math.dist(p, q)
+            with side(q, p):
+                rect("hierro", -L / 2, L / 2, 219.0, 222.4, LV * 0.8, 0.12)
+            with side(p, q):
+                rect("hierro", -L / 2, L / 2, 219.0, 222.4, LV * 0.8, 0.12)
+
+
+def roof():
+    T = [(p[0], p[2]) for p in ring_at(H_TOP)]
+    T = [p for i, p in enumerate(T) if math.dist(p, T[i - 1]) > 0.05]
+    inn = [tuple(p) for p in grow(T, -2.0)][:: 1 if ring_area(T) < 0 else -1]
+    out = [tuple(p) for p in grow(T, 0.1)][:: 1 if ring_area(T) < 0 else -1]
+    cen = np.mean(T, axis=0)
+    ins = [tuple(cen + (np.array(p) - cen) * 0.90) for p in T]
+    for i in range(len(T)):
+        j = (i + 1) % len(T)
+        add("lead", [(T[i][0], H_TOP + 0.3, T[i][1]), (T[j][0], H_TOP + 0.3, T[j][1]), (ins[j][0], H_TOP + 0.3, ins[j][1]), (ins[i][0], H_TOP + 0.3, ins[i][1])], WH * 0.95, (0, 1, 0))
+        m = np.array(T[i]) + np.array(T[j]) - 2 * cen
+        e = np.array(T[j]) - np.array(T[i]); n = np.array((-e[1], e[0])); n = n * np.sign(n @ m)
+        add("steel", [(T[i][0], H_TOP - 0.4, T[i][1]), (T[j][0], H_TOP - 0.4, T[j][1]), (T[j][0], H_TOP + 0.3, T[j][1]), (T[i][0], H_TOP + 0.3, T[i][1])], WH, (n[0], 0, n[1]))
+        add("lead", [(ins[i][0], 226.6, ins[i][1]), (ins[j][0], 226.6, ins[j][1]), (ins[j][0], H_TOP + 0.3, ins[j][1]), (ins[i][0], H_TOP + 0.3, ins[i][1])], WH * 0.7, (-n[0], 0, -n[1]))
+    deck("lead", ins, 226.6, (0.33, 0.36, 0.39))
+    with at(-45):                                             # local x runs along the lens
+        bx("glass", -19, 3, 226.6, 228.6, -7, 7, (0.24, 0.33, 0.42), "xXzZY")
+        for k in range(12):
+            bx("steel", -19 + k * 2 - 0.15, -19 + k * 2 + 0.15, 228.6, 228.8, -7, 7, WH, "xXY")
+        for k in range(8):
+            bx("steel", -19, 3, 228.6, 228.82, -7 + k * 2 - 0.12, -7 + k * 2 + 0.12, WH, "zZY")
+        bx("lead", 5, 14, 226.6, 229.2, -5, 5, (0.55, 0.56, 0.56), "xXzZY")
+        bx("lead", -23, -20.5, 226.6, 229.0, -2.5, 2.5, (0.55, 0.56, 0.56), "xXzZY")
+
+
+def foot():
+    """The ground floor on its mapped plan, the porch pier and the canopy over the entrance."""
+    y1, ring = FLOORS[0][1], FLOORS[0][3]
+    for a, b, L in sides(ring):
+        with side(a, b):
+            rect("glass", -L / 2, L / 2, FND, y1, (0.15, 0.24, 0.26))
+            rect("steel", -L / 2, L / 2, y1 - 0.35, y1, LN, 0.07)
+    deck("lead", ring, y1 - 0.02, WH * 0.8)
+    for a, b, L in sides(PIER):
+        with side(a, b):
+            rect("glass", -L / 2, L / 2, FND, PIER_TOP, SP * 0.8)
+            for k in range(5):
+                rect("steel", -L / 2, L / 2, k * 4 - 0.3, k * 4, LN, 0.05)
+    bx("steel", -13, 14, 3.7, 4.1, Z0 - 0.5, Z0 + 1.8, WH, "xXzZyY")
+
+
+tower(); corners(); louvres(); roof(); foot()
+save("Q1364354", vary=0.05, look={"glass": {"roughness": 0.18}, "steel": {"roughness": 0.5}})

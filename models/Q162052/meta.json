@@ -385,7 +385,7 @@
       8.5
     ]
   ],
-  "triangles": 62962,
+  "triangles": 62916,
   "seat": {
     "v": 1,
     "skirt": 8.0,
@@ -2904,5 +2904,6 @@
         -182.0
       ]
     ]
-  ]
+  ],
+  "terrain_source": "tiles"
 }

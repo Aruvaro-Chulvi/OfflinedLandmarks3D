@@ -14,17 +14,16 @@ Measurements (see meta.json for the sources), in the model axes (origin on the c
   outer face a = 163.0, b = 145.2 m, both centred 27.75 m in front of the fountain. Central building x ±44,
   z −84 … −173; the Puertas de Aragón and Navarra half way along each wing; the towers on the 20 × 20 m blocks at
   the ends, and the end buildings (the old Museums) 30 × 27 m beyond them.
-- Heights: OSM building:part heights (towers 74 m with their stages at 30, 40, 60, 68 m; central building 20–27 m;
-  Puertas 20–21 m; end buildings 14–20 m), checked on photographs (Wikimedia Commons) for the wings, which come out
-  taller than their OSM 14 m: arcade on a 1.5 m plinth with arches to 7.9 m, upper floor to the cornice at 12 m and
-  the ridge of the glazed tile roof at 15.5 m.
+- Heights: digital surface model of the IGN (MDS05, lidar), above the square: terrace over the gallery 10 m, eaves of
+  the wings 15.6 m towards the square and 13 m outside, ridge 21.3 m, Puertas 24–30 m, end buildings 23.4 m with a
+  sunken courtyard, central building 18–23 m, portal 25.3 m, back body 19.6 m with its octagon to 27.6 m. Towers 74 m
+  (OSM), their stages in proportion to photographs. Roofs (terraces, tiles, flat red roofs) from the orthophoto.
 - The canal (OSM way 40670356, water=basin): 15 m wide, its edges fitted by ellipses (outer a = 107.3, b = 87.8;
   inner a = 93.5, b = 73.0, centres 26 and 25 m in front of the fountain), with its two straight arms along the open
   side; the four humpbacked bridges from OSM (ways 670452050/51/58/61), 8.2–8.8 m wide, 15 steps up each side.
-- The Traver fountain (OSM way 1269126342): a round basin 23 m across.
-Brick, white marble columns, blue, yellow and white ceramic, roofs of grey tiles with stripes of blue and white
-glazed tiles. The 48 tiled benches of the provinces (four runs of 12) stand in front of the arcade, with a panel of
-Seville at the start of each run. Around it, a moderate ring of trees of the Parque de María Luisa.
+- The Traver fountain (OSM way 1269126342): 23 m across, basin of 15 m.
+Brick and terracotta, white marble columns, blue, yellow and white ceramic, grey glazed tiles. The 48 tiled benches of
+the provinces (four runs of 12) stand in front of the arcade, with a panel of Seville at the ends of each run.
 
 Axes (docs/MODEL_SPEC.md): +Y up, the square opens to +Z (heading 244.3°), +X to 154.3°; origin on the ground at
 the centre of the fountain.
@@ -39,196 +38,32 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import (Mesh, merge, box, cyl, lathe, tube, quad, cap, walls, extrude, offset, crumple, noise3,  # noqa: E402
-                     triangulate, normals, write_glb)
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+import archkit as A  # noqa: E402
+import granadakit as G  # noqa: E402
+import toledokit as T  # noqa: E402
+from granadakit import BRICK, COBBLE, DARK, IRON, TILE, WATER, WHITE, WOOD, arr, rect_ring  # noqa: E402
+
+from meshkit import offset, walls  # noqa: E402
 
 rng = np.random.default_rng(1929)
-
-BRICK = np.array((0.76, 0.52, 0.40))
-BRICK_D = (0.60, 0.40, 0.31)
-DARK = (0.17, 0.13, 0.11)
-SHADE = (0.42, 0.30, 0.24)
-MARBLE = (0.92, 0.90, 0.86)
-STONE = (0.86, 0.80, 0.70)
-BLUE = (0.22, 0.36, 0.62)
-YELLOW = (0.86, 0.68, 0.26)
-WHITE_T = (0.90, 0.89, 0.84)
-TILE = (0.55, 0.49, 0.45)
-TILE_B = (0.34, 0.43, 0.62)
-TILE_W = (0.70, 0.70, 0.68)
-PAVE = (0.71, 0.53, 0.45)
-PAVE_IN = (0.80, 0.76, 0.69)
-WATER = (0.22, 0.37, 0.37)
-PINK = (0.88, 0.76, 0.71)
-GREEN_DOME = (0.42, 0.55, 0.50)
-IRON = (0.12, 0.12, 0.13)
+IRON = arr(IRON)
+PAVE = (0.80, 0.645, 0.545)
 FOUND = -3.8
 PL = 1.3                         # the square stands this much above the lowest ground of the footprint (MDT05)
-
 CB = 27.75                       # centre of the building ellipses (z)
 IN_A, IN_B = 136.1, 119.5        # inner face of the wings (arcade)
 OUT_A, OUT_B = 163.0, 145.2      # outer face
 CO_A, CO_B, CO_C = 107.3, 87.8, 26.0   # canal, edge on the building side
 CI_A, CI_B, CI_C = 93.5, 73.0, 25.0    # canal, edge on the square side
-EAVE, RIDGE = 12.0, 15.5
 PLINTH = 1.5
+FOOT = [[172.0, 68.0], [172.0, 39.0], [163.4, 40.0], [163.8, 19.8], [161.0, -0.2], [155.2, -19.4], [146.7, -37.5], 
+        [135.9, -54.1], [123.1, -68.8], [108.7, -81.7], [93.2, -92.6], [76.7, -101.5], [59.6, -108.5], [42.0, -113.6], 
+        [42.0, -141.3], [18.0, -141.3], [18.0, -173.5], [-18.0, -173.5], [-18.0, -141.3], [-42.0, -141.3], [-42.0, -113.6], 
+        [-59.6, -108.5], [-76.7, -101.5], [-93.2, -92.6], [-108.7, -81.7], [-123.1, -68.8], [-135.9, -54.1], [-146.7, -37.5], 
+        [-155.2, -19.4], [-161.0, -0.2], [-163.8, 19.8], [-163.4, 40.0], [-172.0, 39.0], [-172.0, 68.0]]
 
 
-def brick(k=1.0):
-    return tuple(np.clip(BRICK * k * (1 + rng.normal(0, 0.025)), 0, 1))
-
-
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
-
-
-def mirror_x(m):
-    n = m.copy(); n.v[:, 0] *= -1; n.f = n.f[:, ::-1]; return n
-
-
-def both_x(ms):
-    ms = [m for m in ms if m is not None and len(m.v)]
-    return ms + [mirror_x(m) for m in ms]
-
-
-def sphere(r, c, seg=12, rings=7):
-    prof = [(r * math.sin(t), -r * math.cos(t)) for t in np.linspace(0, math.pi, rings + 1)]
-    return lathe(prof, c, seg)
-
-
-def frustum(ax, az, y0, bx, bz, y1, c, top=True):
-    """A roof from a rectangle ±ax × ±az at y0 up to ±bx × ±bz at y1 (bx or bz may be 0: a ridge)."""
-    lo = [(-ax, y0, -az), (ax, y0, -az), (ax, y0, az), (-ax, y0, az)]
-    hi = [(-bx, y1, -bz), (bx, y1, -bz), (bx, y1, bz), (-bx, y1, bz)]
-    V = lo + hi
-    F = []
-    for i in range(4):
-        j = (i + 1) % 4
-        F += [(i, 4 + j, j), (i, 4 + i, 4 + j)]
-    if top and bx > 0 and bz > 0:
-        F += [(4, 6, 5), (4, 7, 6)]
-    return Mesh(V, F, c)
-
-
-def quad4(P, c, want):
-    """A quad from four 3D points, turned so that its normal points along want."""
-    P = np.asarray(P, float)
-    m = Mesh(P, [(0, 1, 2), (0, 2, 3)], c)
-    n = np.cross(P[1] - P[0], P[2] - P[0])
-    if np.dot(n, want) < 0:
-        m.f = m.f[:, ::-1]
-    return m
-
-
-def poly_v(P, c, want):
-    """A convex planar polygon (fan) from 3D points, facing want."""
-    P = np.asarray(P, float)
-    F = [(0, i, i + 1) for i in range(1, len(P) - 1)]
-    m = Mesh(P, F, c)
-    n = np.cross(P[1] - P[0], P[2] - P[0])
-    if np.dot(n, want) < 0:
-        m.f = m.f[:, ::-1]
-    return m
-
-
-def place(m, ox, oz, U, W, oy=0.0):
-    """Local (u, y, w) -> world: x/z = o + u·U + w·W (U, W unit vectors in the ground plane)."""
-    v = m.v
-    X = ox + v[:, 0] * U[0] + v[:, 2] * W[0]
-    Z = oz + v[:, 0] * U[1] + v[:, 2] * W[1]
-    n = Mesh(np.stack([X, v[:, 1] + oy, Z], 1), m.f.copy(), m.c.copy())
-    if U[0] * W[1] - W[0] * U[1] < 0:
-        n.f = n.f[:, ::-1]
-    return n
-
-
-def placeall(ms, ox, oz, U, W, oy=0.0):
-    return [place(m, ox, oz, U, W, oy) for m in ms if m is not None and len(m.v)]
-
-
-def prism_xy(poly, z0, z1, c):
-    """A prism from an outline drawn in the (x, y) plane, from z0 to z1."""
-    pts, tris = triangulate([(x, y) for x, y in poly])
-    n = len(pts)
-    ring = [tuple(p) for p in pts]
-    area = sum(ring[i][0] * ring[(i + 1) % n][1] - ring[(i + 1) % n][0] * ring[i][1] for i in range(n))
-    side = []
-    for i in range(n):
-        j = (i + 1) % n
-        (xa, ya), (xb, yb) = ring[i], ring[j]
-        q = [(xa, ya, z0), (xb, yb, z0), (xb, yb, z1), (xa, ya, z1)]
-        f = [(0, 1, 2), (0, 2, 3)] if area > 0 else [(0, 2, 1), (0, 3, 2)]
-        side.append(Mesh(q, f, c))
-    cap0 = Mesh([(x, y, z0) for x, y in pts], tris if area > 0 else tris[:, ::-1], c)
-    cap1 = Mesh([(x, y, z1) for x, y in pts], tris[:, ::-1] if area > 0 else tris, c)
-    return merge(side + [cap0, cap1])
-
-
-def arch_block(x0, x1, ys, ytop, z0, z1, c, seg=10):
-    """The wall over a semicircular arch: both faces (rectangle minus the half circle) and the soffit."""
-    r, xc = (x1 - x0) / 2, (x0 + x1) / 2
-    arc = [(xc + r * math.cos(a), ys + r * math.sin(a)) for a in np.linspace(math.pi, 0, seg + 1)]
-    out = []
-    for z, flip in ((z0, True), (z1, False)):
-        V = [(x, y, z) for x, y in arc] + [(x0, ytop, z), (x1, ytop, z)]
-        TL, TR, h = seg + 1, seg + 2, seg // 2
-        F = [(TL, i, i + 1) for i in range(h)] + [(TL, h, TR)] + [(TR, i, i + 1) for i in range(h, seg)]
-        F = np.array(F)
-        out.append(Mesh(V, F if not flip else F[:, ::-1], c))
-    V, F = [], []
-    for x, y in arc:
-        V += [(x, y, z0), (x, y, z1)]
-    for i in range(seg):
-        a = 2 * i; F += [(a, a + 3, a + 1), (a, a + 2, a + 3)]
-    out.append(Mesh(V, F, SHADE))
-    return merge(out)
-
-
-def fq(cu, cy, zf, w, h, nrm, c):
-    """A flat rectangle on an axis-aligned face: cu along the face, zf the plane of the face (x for '±x', z for '±z')."""
-    if nrm in ("+x", "-x"):
-        return quad(zf, cy, cu, w, h, nrm, c)
-    return quad(cu, cy, zf, w, h, nrm, c)
-
-
-def arch_win(cx, y0, w, h, zf, nrm, c=DARK, seg=6):
-    """A dark round-headed opening on an axis-aligned face ('+x', '-x', '+z', '-z'): a rectangle and a half disc."""
-    hr = h - w / 2
-    out = [fq(cx, y0 + hr / 2, zf, w, hr, nrm, c)]
-    s = {"+x": (1, 0), "-x": (-1, 0), "+z": (0, 1), "-z": (0, -1)}[nrm]
-    eps = 0.04
-    pts = [(w / 2 * math.cos(a), y0 + hr + w / 2 * math.sin(a)) for a in np.linspace(0, math.pi, seg + 1)]
-    if nrm in ("+z", "-z"):
-        P = [(cx, y0 + hr, zf + s[1] * eps)] + [(cx + u, y, zf + s[1] * eps) for u, y in pts]
-        want = (0, 0, s[1])
-    else:
-        P = [(zf + s[0] * eps, y0 + hr, cx)] + [(zf + s[0] * eps, y, cx + u) for u, y in pts]
-        want = (s[0], 0, 0)
-    out.append(poly_v(P, c, want))
-    return out
-
-
-def win_row(x0, x1, n, y0, w, h, zf, nrm, arched=True, c=DARK):
-    out = []
-    for k in range(n):
-        cx = x0 + (x1 - x0) * (k + 0.5) / n
-        out += arch_win(cx, y0, w, h, zf, nrm, c) if arched else [fq(cx, y0 + h / 2, zf, w, h, nrm, c)]
-    return out
-
-
-def dome(r, h, c, seg=12):
-    prof = [(r * math.cos(t), h * math.sin(t)) for t in np.linspace(0, math.pi / 2, 6)]
-    prof[-1] = (0.0, h)
-    return lathe(prof, c, seg)
-
-
-def finial(y, h, c=STONE):
-    return lathe([(0.0, 0), (0.18, 0), (0.12, h * 0.3), (0.22, h * 0.5), (0.05, h * 0.85), (0.0, h)], c, 6).T(0, y, 0)
-
-
-# ── Ellipses ─────────────────────────────────────────────────────────────────
 def r_ell(phi, a, b):
     return a * b / math.hypot(b * math.cos(phi), a * math.sin(phi))
 
@@ -264,7 +99,6 @@ def arc(a, b, c, p0, p1, n):
     return [tuple(P_ell(p, a, b, c)) for p in np.linspace(p0, p1, n)]
 
 
-# ── The ground: paving, canal, inner square ─────────────────────────────────
 def canal_outer_pts(n=90):
     pts = arc(CO_A, CO_B, CO_C, 0.0, math.pi, n)
     return [(x, max(z, -60.4)) for x, z in pts]
@@ -303,76 +137,6 @@ def base_poly():
     left = [(-x, z) for x, z in reversed(P)]
     return P + left
 
-
-def ground():
-    out = []
-    bp = base_poly()
-    out.append(cap(bp, 0.0, PAVE, holes=[canal_region()]))
-    out.append(walls(bp, FOUND, 0.0, STONE))
-    out.append(cap(inner_square(), 0.0, PAVE_IN))
-    cp = canal_poly()
-    out.append(cap(cp, -1.2, WATER))
-    out.append(walls(cp, -1.9, 0.0, (0.66, 0.60, 0.53), hole=True))
-    # a ceramic edge along the water (the coping stone)
-    return out
-
-
-# ── Balustrades ──────────────────────────────────────────────────────────────
-def seg_prism(p, q, y0, y1, w, c):
-    """A thin straight bar from p to q (x/z), w wide, from y0 to y1 — four faces, no ends."""
-    p, q = np.asarray(p, float), np.asarray(q, float)
-    d = q - p
-    L = np.linalg.norm(d)
-    if L < 1e-6:
-        return None
-    u = d / L; n = np.array([-u[1], u[0]]) * w / 2
-    a, b, cc, dd = p - n, p + n, q + n, q - n
-    V = [(a[0], y0, a[1]), (b[0], y0, b[1]), (cc[0], y0, cc[1]), (dd[0], y0, dd[1]),
-         (a[0], y1, a[1]), (b[0], y1, b[1]), (cc[0], y1, cc[1]), (dd[0], y1, dd[1])]
-    F = [(0, 4, 7), (0, 7, 3), (1, 2, 6), (1, 6, 5), (4, 5, 6), (4, 6, 7), (0, 1, 5), (0, 5, 4), (3, 7, 6), (3, 6, 2)]
-    m = Mesh(V, F, c)
-    return m
-
-
-def post(x, z, y0, y1, w, c, cap_c=None):
-    out = [B(x - w / 2, x + w / 2, y0, y1, z - w / 2, z + w / 2, c)]
-    out.append(B(x - w / 2 - 0.06, x + w / 2 + 0.06, y1, y1 + 0.1, z - w / 2 - 0.06, z + w / 2 + 0.06, cap_c or c))
-    return out
-
-
-def balustrade(pts, c, post_c=None, h=1.0, post_every=4.5, bal_every=1.1, y0=0.0):
-    """Along a polyline [(x, z), …]: base and top rails, posts and balusters."""
-    out = []
-    pts = [np.asarray(p, float) for p in pts]
-    acc_p, acc_b = 0.0, 0.0
-    out += post(pts[0][0], pts[0][1], y0, y0 + h + 0.1, 0.42, post_c or c)
-    for k in range(len(pts) - 1):
-        p, q = pts[k], pts[k + 1]
-        L = float(np.linalg.norm(q - p))
-        if L < 1e-6:
-            continue
-        out.append(seg_prism(p, q, y0, y0 + 0.2, 0.36, c))
-        out.append(seg_prism(p, q, y0 + h - 0.14, y0 + h, 0.3, c))
-        s = 0.0
-        while True:
-            nb = bal_every - acc_b
-            np_ = post_every - acc_p
-            step = min(nb, np_)
-            if s + step > L:
-                acc_b += L - s; acc_p += L - s
-                break
-            s += step; acc_b += step; acc_p += step
-            x, z = p + (q - p) * s / L
-            if acc_p >= post_every - 1e-6:
-                out += post(x, z, y0, y0 + h + 0.1, 0.42, post_c or c)
-                acc_p = 0.0; acc_b = 0.0
-            elif acc_b >= bal_every - 1e-6:
-                out.append(B(x - 0.09, x + 0.09, y0 + 0.2, y0 + h - 0.14, z - 0.09, z + 0.09, c))
-                acc_b = 0.0
-    out += post(pts[-1][0], pts[-1][1], y0, y0 + h + 0.1, 0.42, post_c or c)
-    return [m for m in out if m is not None]
-
-
 BRIDGES = [  # centre x, z, axis (unit, from the building side to the square), length, width
     (12.35, -52.9, (0.0, 1.0), 19.0, 8.2),
     (-12.35, -52.9, (0.0, 1.0), 19.0, 8.2),
@@ -404,7 +168,7 @@ def densify(P, step=2.5, closed=True):
     return out
 
 
-def canal_balustrades():
+def canal_runs():
     ring = offset(canal_poly(), 0.45)
     pts = densify(ring, 2.5)
     keep = [not in_bridge(x, z) and not (abs(x) < 9.2 and z < -58.5) for x, z in pts]
@@ -423,561 +187,811 @@ def canal_balustrades():
             runs.append((cur, cur_f)); cur = []; cur_f = None
     if cur:
         runs.append((cur, cur_f))
-    out = []
-    for r, front in runs:
-        if len(r) < 2:
-            continue
-        if front:                          # the outer, front balustrades kept their ceramic (restored 2009)
-            out += balustrade(r, WHITE_T, BLUE)
-        else:                              # the ones inside the square: red marble since 1946
-            out += balustrade(r, PINK, (0.80, 0.62, 0.57))
-    return out
+    return [(r, f) for r, f in runs if len(r) > 1]
 
 
-# ── Bridges ──────────────────────────────────────────────────────────────────
-def bridge(bx, bz, axis, L, W):
-    H, S = 2.3, 10.0
-    top = [(s, H * (1 - (2 * s / L) ** 2)) for s in np.linspace(-L / 2, L / 2, 17)]
-    archp = [(S / 2 * math.cos(a), -1.9 + 3.3 * math.sin(a)) for a in np.linspace(0, math.pi, 13)]
-    poly = top + [(L / 2, -1.9), (S / 2 + 0.01, -1.9)] + archp[1:-1] + [(-S / 2 - 0.01, -1.9), (-L / 2, -1.9)]
-    body = prism_xy(poly, -W / 2, W / 2, YELLOW)
-    nn = normals(body)
-    cols = np.where(nn[:, 1:2] > 0.45, np.array(PAVE), np.where(np.abs(nn[:, 2:3]) > 0.7, np.array(YELLOW),
-                                                                 np.array(SHADE)))
-    body.c = cols
-    out = [body]
-    # blue ceramic band and white archivolt on both faces
-    for side in (-1, 1):
-        zf = side * (W / 2 + 0.03)
-        band = [(s, y - 0.55) for s, y in top]
-        V = [(s, y, zf) for s, y in top] + [(s, y, zf) for s, y in band]
-        n = len(top)
-        F = []
-        for i in range(n - 1):
-            F += [(i, i + 1, n + i + 1), (i, n + i + 1, n + i)]
-        m = Mesh(V, F, BLUE)
-        if side < 0:
-            m.f = m.f[:, ::-1]
-        out.append(m)
-        ring = [(s * 1.12, -1.9 + (y + 1.9) * 1.1) for s, y in archp]
-        V = [(s, y, zf) for s, y in archp] + [(s, y, zf) for s, y in ring]
-        n = len(archp)
-        F = []
-        for i in range(n - 1):
-            F += [(i, n + i, n + i + 1), (i, n + i + 1, i + 1)]
-        m = Mesh(V, F, WHITE_T)
-        if side > 0:
-            m.f = m.f[:, ::-1]
-        out.append(m)
-        # the balustrade on the deck, following its curve
-        rail = [(s, y) for s, y in top]
-        for i in range(len(rail) - 1):
-            (s0, y0), (s1, y1) = rail[i], rail[i + 1]
-            for yy, hh in ((0.0, 0.18), (0.88, 0.12)):
-                V = [(s0, y0 + yy, zf - side * 0.4), (s1, y1 + yy, zf - side * 0.4), (s1, y1 + yy + hh, zf - side * 0.4),
-                     (s0, y0 + yy + hh, zf - side * 0.4)]
-                out.append(quad4(V, WHITE_T, (0, 0, side)))
-                V2 = [(s0, y0 + yy + hh, zf - side * 0.4), (s1, y1 + yy + hh, zf - side * 0.4),
-                      (s1, y1 + yy + hh, zf - side * 0.75), (s0, y0 + yy + hh, zf - side * 0.75)]
-                out.append(quad4(V2, WHITE_T, (0, 1, 0)))
-            for t in np.linspace(0.15, 0.85, 3):
-                s = s0 + (s1 - s0) * t; y = y0 + (y1 - y0) * t
-                out.append(B(s - 0.08, s + 0.08, y + 0.18, y + 0.88, zf - side * 0.65 - 0.08, zf - side * 0.65 + 0.08,
-                             WHITE_T))
-        for s, y in (rail[0], rail[4], rail[8], rail[12], rail[16]):
-            z0 = zf - side * 0.58
-            out.append(B(s - 0.24, s + 0.24, y, y + 1.12, z0 - 0.24, z0 + 0.24, BLUE))
-            out.append(B(s - 0.3, s + 0.3, y + 1.12, y + 1.22, z0 - 0.3, z0 + 0.3, WHITE_T))
-        for s in (-L / 2, L / 2):                              # lamp posts at the ends of the bridge
-            z0 = zf - side * 0.58
-            out.append(cyl(0.09, 0.07, 4.6, IRON, 6).T(s, 0.0, z0))
-            out.append(cyl(0.28, 0.12, 0.6, IRON, 6).T(s, 4.6, z0))
-    # local (s along the axis, y, w across) -> world: U = axis, W = the axis turned
-    ax, az = axis
-    U = (ax, az); Wv = (-az, ax)
-    # in prism_xy the first coordinate is s (local x) and the third the width (local z)
-    return placeall(out, bx, bz, U, Wv)
+# ── Architecture ─────────────────────────────────────────────────────────────
+at, side, sides = A.at, A.side, A.sides
+BR = arr((0.94, 0.78, 0.645))                               # the pinkish-golden brick
+BL = arr((0.95, 0.835, 0.705))                                # carved brick and terracotta trim
+BD = arr((0.79, 0.635, 0.52))
+MA = arr((0.93, 0.915, 0.87))
+AZ = arr((0.36, 0.47, 0.64))
+AZG = arr((0.42, 0.55, 0.56))
+TE = arr((0.62, 0.56, 0.485))
+TER = arr((0.84, 0.63, 0.49))
+RED = arr((0.70, 0.44, 0.37))
+GL = arr((0.16, 0.15, 0.16))
+TERR, EAVE_F, RIDGE, EAVE_O = 9.4, 15.6, 21.3, 13.0          # gallery terrace, eaves and ridge of the wings
 
 
-# ── Fountain (Vicente Traver) ────────────────────────────────────────────────
-def fountain():
-    out = []
-    R = 11.4
-    out.append(lathe([(R - 0.6, 0.0), (R, 0.0), (R + 0.15, 0.25), (R, 0.75), (R - 0.6, 0.75), (R - 0.6, 0.35)],
-                     BLUE, 48))
-    out.append(lathe([(R - 0.62, 0.8), (R + 0.02, 0.8), (R + 0.02, 0.9), (R - 0.62, 0.9)], WHITE_T, 48))
-    out.append(cyl(R - 0.6, R - 0.6, 0.35, (0.30, 0.48, 0.50), 48))
-    # the central island with its steps and the bowls
-    out.append(lathe([(0.0, 0.3), (5.2, 0.3), (5.2, 0.7), (4.4, 0.7), (4.4, 1.1), (3.6, 1.1), (3.6, 1.5), (0.0, 1.5)],
-                     STONE, 32))
-    out.append(lathe([(0.0, 1.5), (2.7, 1.5), (3.0, 1.75), (2.95, 2.0), (2.6, 2.0), (2.6, 1.85), (0.0, 1.85)],
-                     YELLOW, 24))
-    out.append(cyl(0.6, 0.45, 1.8, STONE, 10).T(0, 1.85, 0))
-    out.append(lathe([(0.0, 3.6), (1.6, 3.65), (1.75, 3.95), (1.5, 4.05), (0.0, 3.95)], BLUE, 16))
-    out.append(cyl(0.25, 0.18, 1.0, STONE, 8).T(0, 4.0, 0))
-    out.append(sphere(0.35, YELLOW, 8, 5).T(0, 5.2, 0))
-    # jets: a ring of arcs and the central plume (white water)
-    JET = (0.90, 0.94, 0.96)
-    for k in range(16):
-        a = k * 2 * math.pi / 16
-        p0 = np.array([5.6 * math.cos(a), 0.35, 5.6 * math.sin(a)])
-        pts = [p0 + np.array([-2.0 * t * math.cos(a), 3.2 * t * (1 - t) * 1.6, -2.0 * t * math.sin(a)]) for t in np.linspace(0, 1, 5)]
-        out.append(tube(pts, 0.12, JET, 4))
-    out.append(cyl(0.35, 0.05, 3.2, JET, 8).T(0, 5.4, 0))
-    return out
+def win(u, y, w, h, arched=True, w0=0.0, fr=0.2, c=BR, bal=False, fc=BL):
+    o = A.op(u, w, y, y + h, w / 2 if arched else 0)
+    A.flat("arenisca", A.shape(o, fr, 3, fr), fc, w0 + 0.05)
+    A.flat("stone", A.shape(o, 0, 3), GL, w0 + 0.1)
+    if bal:
+        A.bx("hierro", u - w / 2 - 0.3, u + w / 2 + 0.3, y - 0.12, y, w0, w0 + 0.6, IRON * 1.5, "xXZYy")
+        A.rect("hierro", u - w / 2 - 0.3, u + w / 2 + 0.3, y + 0.85, y + 0.95, IRON * 1.5, w0 + 0.6)
+        for k in np.linspace(-w / 2 - 0.25, w / 2 + 0.25, 4):
+            A.rect("hierro", u + k - 0.03, u + k + 0.03, y, y + 0.9, IRON * 1.5, w0 + 0.6)
 
 
-# ── Wings ────────────────────────────────────────────────────────────────────
-def bench(L, seville=False):
-    """A tiled bench of a province in front of the plinth (local: u along the façade from 0 to L, w towards the
-    square): the picture panel with the coat of arms, two ceramic bookcases, the seat and the tiled map."""
-    out = []
-    c0 = L / 2
-    pal = [(0.30, 0.45, 0.70), (0.86, 0.70, 0.30), (0.40, 0.58, 0.45), (0.80, 0.50, 0.32), (0.88, 0.86, 0.78)]
-    col = pal[int(rng.integers(0, len(pal)))]
-    out.append(B(c0 - 2.1, c0 + 2.1, 0.0, 1.4, 0.0, 0.3, WHITE_T))                           # dado
-    out.append(B(c0 - 1.8, c0 + 1.8, 1.4, 2.6, 0.0, 0.2, col))                               # picture panel
-    out.append(B(c0 - 0.45, c0 + 0.45, 2.6, 3.3, 0.0, 0.25, YELLOW))                         # coat of arms
+def col(u, w, y0, y1, r=0.17, seg=6):
+    """A white marble column with its capital."""
+    h = y1 - y0
+    A.prism("marmol", r * 1.35, r * 1.1, y0, y0 + 0.18, MA, 4, u, w, "")
+    A.prism("marmol", r, r * 0.86, y0 + 0.18, y1 - 0.42, MA, seg, u, w, "")
+    A.prism("marmol", r * 0.9, r * 1.7, y1 - 0.42, y1, MA, 4, u, w, "")
+
+
+def vase(x, z, y, h=1.5, c=None, mat="arenisca", seg=5):
+    A.lat(mat, [(0.24, 0), (0.12, h * 0.25), (0.34, h * 0.52), (0.07, h * 0.78), (0.0, h)], BL if c is None else c, seg, x, z, y)
+
+
+def crown(L, y, w=0.0, h=0.55, d=0.45, blue=True, u=0.0):
+    A.cornice("arenisca", u - L / 2, u + L / 2, y - h, h, d, BL, w, ends=True)
+    if blue:
+        A.rect("azulejo", u - L / 2, u + L / 2, y - h - 0.5, y - h - 0.12, AZ, w + 0.04)
+
+
+def block(x0, x1, z0, z1, y1, faces, roof=None, y0=None, c=None):
+    """The walls of a rectangular body; faces = {angle: function(L)} to dress each side."""
+    y0 = FOUND if y0 is None else y0
+    c = BR * rng.uniform(0.98, 1.02) if c is None else c
+    cx, cz, w, d = (x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0
+    for a in (0, 90, 180, -90):
+        L, off = (w, d / 2) if a in (0, 180) else (d, w / 2)
+        with at(a, cx + (off if a == 90 else -off if a == -90 else 0), cz + (off if a == 0 else -off if a == 180 else 0)):
+            A.rect("ladrill", -L / 2, L / 2, y0, y1, c)
+            if a in faces and faces[a]:
+                faces[a](L)
+    if roof is not None:
+        A.deck("hormigon_claro" if roof is RED else "suelo", [(x0, z1), (x1, z1), (x1, z0), (x0, z0)], y1 - 0.02, roof)
+
+
+def parapet(L, y, step=4.0, h=1.0, vases=True, w=0.0):
+    """An open parapet with its piers and vases."""
+    crown(L, y, w)
+    A.balustrade("arenisca", -L / 2, L / 2, y, h, BL, w - 0.05, step=1.0, th=0.2)
+    n = max(1, round(L / step))
+    for k in range(n + 1):
+        u = -L / 2 + 0.25 + k * (L - 0.5) / n
+        A.bx("ladrill", u - 0.28, u + 0.28, y, y + h + 0.12, w - 0.45, w + 0.1, BR, "xXzZY")
+        if vases:
+            vase(u, w - 0.17, y + h + 0.1, 1.4)
+
+
+def arcade(L, n, y0, ys, top, d=0.9, pier=0.62, twin=True, bal=True, col_r=0.17, wall_c=None):
+    """n round arches on marble columns; ys = springing."""
+    g = L / n
+    c = BR if wall_c is None else wall_c
+    w = g - 2 * pier
+    for k in range(n):
+        u = -L / 2 + (k + 0.5) * g
+        o = A.op(u, w, ys - 0.35, ys + w / 2, w / 2)
+        A.wall("ladrill", u - g / 2, u + g / 2, ys - 0.35, top, c, 0, [o], n=5)
+        A.recess("ladrill", o, d, c, GL, pane=False, n=5)
+        A.band("arenisca", o, 0.3, BL, 0.1, n=5)
+        A.add("arenisca", [(u - g / 2, ys - 0.35, 0), (u - g / 2, ys - 0.35, -d), (u - w / 2, ys - 0.35, -d), (u - w / 2, ys - 0.35, 0)], BL, (0, -1, 0))
+        A.add("arenisca", [(u + g / 2, ys - 0.35, 0), (u + g / 2, ys - 0.35, -d), (u + w / 2, ys - 0.35, -d), (u + w / 2, ys - 0.35, 0)], BL, (0, -1, 0))
+        for q in ((-0.3, 0.3) if twin else (0,)):
+            col(u - g / 2 + q, -d / 2, y0, ys - 0.35, col_r)
+        A.flat("azulejo", [(u - g / 2, ys + w * 0.25), (u - g / 2 + 0.42, ys + w * 0.25 + 0.62), (u - g / 2, ys + w * 0.25 + 1.25), (u - g / 2 - 0.42, ys + w * 0.25 + 0.62)], AZ, 0.05)
+        if bal:
+            A.balustrade("arenisca", u - g / 2 + 0.5, u + g / 2 - 0.5, y0, 0.95, BL, -d / 2 + 0.1, step=0.8, th=0.16)
+    for q in ((-0.3, 0.3) if twin else (0,)):
+        col(L / 2 + q, -d / 2, y0, ys - 0.35, col_r)
+
+
+# ── Wings ──
+PANELS = [(0.42, 0.53, 0.66), (0.78, 0.68, 0.42), (0.50, 0.60, 0.50), (0.74, 0.56, 0.42), (0.80, 0.77, 0.68), (0.45, 0.56, 0.60)]
+
+
+def bench(k, seville=False):
+    """The tiled bench of a province: dado, picture with its frame, bookcases, seat and the map on the floor."""
+    c = arr(PANELS[k % len(PANELS)])
+    A.bx("azulejo", -1.9, 1.9, 0, 2.3, 0.02, 0.16, (0.80, 0.78, 0.70), "xXZY")
+    A.rect("azulejo", -1.55, 1.55, 0.95, 2.1, c, 0.2)
+    A.flat("azulejo", [(-0.5, 2.3), (0.5, 2.3), (0.42, 2.85), (0, 3.15), (-0.42, 2.85)], (0.80, 0.66, 0.38), 0.12)
     if seville:
-        return out
+        return
     for s in (-1, 1):
-        out.append(B(c0 + s * 2.1 - 0.35, c0 + s * 2.1 + 0.35, 0.0, 1.35, 0.0, 2.5, BLUE))   # bookcases
-    out.append(B(c0 - 1.75, c0 + 1.75, 0.0, 0.48, 0.3, 0.85, WHITE_T))                       # seat
-    out.append(B(c0 - 1.75, c0 + 1.75, 0.0, 0.03, 0.85, 2.5, (0.55, 0.62, 0.70)))           # map on the floor
-    return out
+        A.bx("azulejo", s * 2.0 - 0.22, s * 2.0 + 0.22, 0, 1.0, 0.16, 2.4, AZ * 1.1, "xXZY")
+        A.prism("azulejo", 0.26, 0.26, 1.0, 1.75, (0.80, 0.77, 0.66), 4, s * 2.0, 2.1)
+        A.prism("azulejo", 0.28, 0.0, 1.75, 2.2, AZ, 4, s * 2.0, 2.1, "")
+    A.bx("azulejo", -1.75, 1.75, 0, 0.5, 0.16, 0.75, (0.80, 0.77, 0.66), "ZY")
+    A.up("azulejo", [(-1.75, 0.07, 0.75), (-1.75, 0.07, 2.4), (1.75, 0.07, 2.4), (1.75, 0.07, 0.75)], c * 0.9)
 
 
-def wing_section(pin0, pin1, pout0, pout1, nb, benches=True, first_cap=True, last_cap=True):
-    """A curved stretch of the wing, nb bays: an arcade on white paired columns over a plinth, the upper floor with
-    its windows, a gabled roof of glazed tiles, the outer brick façade with two rows of windows."""
-    out = []
-    pin = np.linspace(pin0, pin1, nb + 1)
-    pout = np.linspace(pout0, pout1, nb + 1)
-    P = [P_ell(p, IN_A, IN_B) for p in pin]
-    Q = [P_ell(p, OUT_A, OUT_B) for p in pout]
+def wing(pin0, pin1, pout0, pout1, nb):
+    P = [P_ell(p, IN_A, IN_B) for p in np.linspace(pin0, pin1, nb + 1)]
+    Q = [P_ell(p, OUT_A, OUT_B) for p in np.linspace(pout0, pout1, nb + 1)]
+    lerp = lambda a, b, d: a + (b - a) * d / np.linalg.norm(b - a)
+    S = [lerp(p, q, 5.6) for p, q in zip(P, Q)]              # the wall of the upper floor
+    E = [lerp(p, q, 5.0) for p, q in zip(P, Q)]
+    R_ = [(s + q) / 2 for s, q in zip(S, Q)]
+    X = [lerp(q, p, -0.6) for p, q in zip(P, Q)]
+    pt = lambda p, y: (p[0], y, p[1])
     for i in range(nb):
-        p0, p1, q0, q1 = P[i], P[i + 1], Q[i], Q[i + 1]
-        d = p1 - p0; L = float(np.linalg.norm(d)); U = d / L
-        Wv = np.array([-U[1], U[0]])
-        if np.dot(Wv, np.array([0.0, CB]) - (p0 + p1) / 2) < 0:
-            Wv = -Wv
-        loc = []
-        bc = brick()
-        loc.append(B(0, L, FOUND, PLINTH, -0.9, 0.0, BRICK_D))                    # plinth
-        loc.append(quad(L / 2, 0.85, 0.0, L - 0.4, 0.5, "+z", BLUE))               # ceramic band on the plinth
-        loc.append(B(0, L, PLINTH - 0.01, PLINTH, -5.5, -0.9, (0.72, 0.62, 0.55))) # gallery floor
-        loc.append(B(0, L, PLINTH, 7.8, -5.9, -5.5, SHADE))                       # back wall of the gallery
-        loc += arch_win(L / 2, PLINTH, 1.6, 3.6, -5.5, "+z")                       # door
-        loc.append(quad(L / 2, 7.79, -3.2, L, 4.6, "+y", SHADE).R(0, 0, 0))
-        loc[-1].f = loc[-1].f[:, ::-1]                                             # gallery ceiling, facing down
-        for u in (-0.27, 0.27):                                                    # paired marble columns
-            loc.append(B(u - 0.19, u + 0.19, PLINTH, 5.3, -0.65, -0.27, MARBLE))
-        loc.append(B(-0.65, 0.65, 5.3, 8.4, -0.9, 0.0, bc))                        # pier above the capitals
-        loc.append(arch_block(0.65, L - 0.65, 5.7, 8.4, -0.9, 0.0, bc))
-        loc.append(B(0.65, L - 0.65, 5.3, 5.7, -0.9, -0.1, MARBLE))               # imposts / lintel band
-        loc.append(B(0, L, 8.4, EAVE, -0.6, 0.0, bc))                               # upper floor
-        loc.append(quad(L / 2, 8.65, 0.0, L, 0.35, "+z", BLUE))
-        loc.append(quad(0.0, 7.6, 0.0, 0.9, 0.9, "+z", BLUE))                     # medallion in the spandrel
-        loc += arch_win(L * 0.3, 9.2, 0.8, 1.9, 0.0, "+z") + arch_win(L * 0.7, 9.2, 0.8, 1.9, 0.0, "+z")
-        loc.append(B(-0.05, L + 0.05, EAVE, EAVE + 0.45, -0.6, 0.45, STONE))       # cornice
-        if benches:
-            loc += bench(L, seville=(i == 0 or i == nb - 1))
-        out += placeall(loc, p0[0], p0[1], U, Wv)
-        # outer façade, roof (world coordinates)
-        Wq = Wv
-        out.append(quad4([(q0[0], FOUND, q0[1]), (q1[0], FOUND, q1[1]), (q1[0], EAVE, q1[1]), (q0[0], EAVE, q0[1])],
-                         bc, (-Wq[0], 0, -Wq[1])))
-        for f0, f1 in ((0.2, 0.42), (0.58, 0.8)):
-            for y0, y1, c in ((2.4, 5.2, DARK), (7.6, 10.2, DARK)):
-                a, b = q0 + (q1 - q0) * f0 - Wq * 0.05, q0 + (q1 - q0) * f1 - Wq * 0.05
-                out.append(quad4([(a[0], y0, a[1]), (b[0], y0, b[1]), (b[0], y1, b[1]), (a[0], y1, a[1])], c,
-                                 (-Wq[0], 0, -Wq[1])))
-        out.append(quad4([(q0[0], 6.2, q0[1]), (q1[0], 6.2, q1[1]), (q1[0], 6.6, q1[1]), (q0[0], 6.6, q0[1])],
-                         BLUE, (-Wq[0], 0, -Wq[1])) .T(-Wq[0] * 0.04, 0, -Wq[1] * 0.04))
-        out.append(quad4([(q0[0] - Wq[0] * 0.4, EAVE, q0[1] - Wq[1] * 0.4), (q1[0] - Wq[0] * 0.4, EAVE, q1[1] - Wq[1] * 0.4),
-                          (q1[0] - Wq[0] * 0.4, EAVE + 0.45, q1[1] - Wq[1] * 0.4),
-                          (q0[0] - Wq[0] * 0.4, EAVE + 0.45, q0[1] - Wq[1] * 0.4)], STONE, (-Wq[0], 0, -Wq[1])))
-        m0, m1 = (p0 + q0) / 2, (p1 + q1) / 2
-        e0, e1 = p0 + Wv * 0.45, p1 + Wv * 0.45
-        o0, o1 = q0 - Wq * 0.45, q1 - Wq * 0.45
-        for f0, f1, c in ((0.0, 0.44, TILE), (0.44, 0.5, TILE_B), (0.5, 0.56, TILE_W), (0.56, 1.0, TILE)):
-            for A0, A1, want in ((e0, e1, (Wv[0], 1, Wv[1])), (o0, o1, (-Wq[0], 1, -Wq[1]))):
-                a0 = A0 + (A1 - A0) * f0; a1 = A0 + (A1 - A0) * f1
-                b0 = m0 + (m1 - m0) * f0; b1 = m0 + (m1 - m0) * f1
-                out.append(quad4([(a0[0], EAVE + 0.45, a0[1]), (a1[0], EAVE + 0.45, a1[1]), (b1[0], RIDGE, b1[1]),
-                                  (b0[0], RIDGE, b0[1])], c, want))
-        if i % 3 == 1:                                     # dormer on the outer slope
-            t = 0.5
-            c_ = q0 + (q1 - q0) * t; m_ = m0 + (m1 - m0) * t
-            dpos = c_ + (m_ - c_) * 0.3
-            Ud = U
-            dm = [B(-0.9, 0.9, 12.5, 14.4, -1.2, 1.2, bc), frustum(1.05, 1.3, 14.4, 0.0, 1.3, 15.2, TILE).T(0, 0, 0),
-                  quad(0.0, 13.4, -1.2, 0.7, 1.1, "-z", DARK)]
-            out += placeall(dm, dpos[0], dpos[1], Ud, Wv)
-    # the end walls of the stretch
-    for k, cap_on in ((0, first_cap), (nb, last_cap)):
-        if not cap_on:
-            continue
-        p, q = P[k], Q[k]
-        m = (p + q) / 2
-        d = (P[1] - P[0]) if k == 0 else (P[nb] - P[nb - 1])
-        want = (-d[0], 0, -d[1]) if k == 0 else (d[0], 0, d[1])
-        out.append(poly_v([(p[0], FOUND, p[1]), (q[0], FOUND, q[1]), (q[0], EAVE, q[1]), (m[0], RIDGE, m[1]),
-                           (p[0], EAVE, p[1])], brick(0.95), want))
-    # the last pair of columns at the end of the stretch
-    p0, p1 = P[nb - 1], P[nb]
-    d = p1 - p0; L = float(np.linalg.norm(d)); U = d / L
-    Wv = np.array([-U[1], U[0]])
-    if np.dot(Wv, np.array([0.0, CB]) - (p0 + p1) / 2) < 0:
-        Wv = -Wv
-    loc = [B(L + u - 0.19, L + u + 0.19, PLINTH, 5.3, -0.65, -0.27, MARBLE) for u in (-0.27, 0.27)]
-    loc.append(B(L - 0.65, L + 0.65, 5.3, 8.4, -0.9, 0.0, brick()))
-    out += placeall(loc, p0[0], p0[1], U, Wv)
-    return out
+        a, b = P[i], P[i + 1]
+        L = float(np.linalg.norm(b - a))
+        c = BR * rng.uniform(0.97, 1.03)
+        with side(a, b):
+            A.rect("ladrill", -L / 2, L / 2, FOUND, PLINTH, BD)
+            A.rect("azulejo", -L / 2, L / 2, 0.05, PLINTH - 0.25, (0.62, 0.66, 0.66), 0.015)
+            A.bx("arenisca", -L / 2, L / 2, PLINTH - 0.2, PLINTH, 0, 0.15, BL, "ZYy")
+            bench(i + int(pin0 * 10), i in (0, nb - 1))
+            arcade(L, 1, PLINTH, 5.6, TERR, wall_c=c)
+            crown(L, TERR, d=0.5)
+            A.bx("arenisca", -L / 2, L / 2, TERR, TERR + 0.75, -0.3, 0.1, BL, "zZY")
+            A.bx("ladrill", -L / 2 - 0.25, -L / 2 + 0.25, TERR, TERR + 0.95, -0.4, 0.18, BR, "xXzZY")
+            vase(-L / 2, -0.1, TERR + 0.9, 1.35)
+        A.up("suelo", [pt(a, TERR), pt(b, TERR), pt(S[i + 1], TERR), pt(S[i], TERR)], TER)
+        A.up("losas", [pt(a, PLINTH), pt(b, PLINTH), pt(S[i + 1], PLINTH), pt(S[i], PLINTH)], PAVE)
+        A.add("madera", [pt(a, TERR - 0.8), pt(b, TERR - 0.8), pt(S[i + 1], TERR - 0.8), pt(S[i], TERR - 0.8)], (0.42, 0.33, 0.26), (0, -1, 0))
+        with side(S[i], S[i + 1]):
+            l = float(np.linalg.norm(S[i + 1] - S[i]))
+            A.rect("ladrill", -l / 2, l / 2, PLINTH, TERR - 0.8, c * 0.86)
+            A.rect("azulejo", -l / 2, l / 2, PLINTH, PLINTH + 1.3, AZG * 1.1, 0.03)
+            win(0, PLINTH + (0 if i % 3 == 1 else 1.4), 1.5, 3.6 if i % 3 == 1 else 2.2, i % 3 == 1, 0.03)
+            A.rect("ladrill", -l / 2, l / 2, TERR, EAVE_F, c)
+            A.bx("arenisca", -l / 2, l / 2, TERR + 1.9, TERR + 2.1, 0, 0.16, BL, "ZYy")
+            for k in range(4):                               # the little arcade under the eave
+                u = -l / 2 + (k + 0.5) * l / 4
+                win(u, TERR + 2.3, 0.7, 2.3, True, fr=0.13)
+                A.prism("marmol", 0.09, 0.09, TERR + 2.2, TERR + 4.0, MA, 4, u - l / 8, 0.12, "")
+            crown(l, EAVE_F, h=0.45, d=0.55)
+        for u_, y_, v_, z_, n_ in ((E, EAVE_F, R_, RIDGE, 1), (X, EAVE_O, R_, RIDGE, 1)):
+            A.up("teja", [pt(u_[i], y_), pt(u_[i + 1], y_), pt(v_[i + 1], z_), pt(v_[i], z_)], TE * rng.uniform(0.98, 1.02))
+        A.limb("teja", pt(R_[i], RIDGE + 0.02), pt(R_[i + 1], RIDGE + 0.02), 0.17, 0.17, (0.78, 0.75, 0.68), 4)
+        m = E[i] + (R_[i] - E[i]) * 0.1                      # brick stubs along the eave
+        A.prism("ladrill", 0.32, 0.32, EAVE_F, EAVE_F + 1.5, BR, 4, *m, "")
+        A.prism("arenisca", 0.42, 0.0, EAVE_F + 1.5, EAVE_F + 2.4, BL, 4, *m, "")
+        with side(Q[i + 1], Q[i]):
+            l = float(np.linalg.norm(Q[i + 1] - Q[i]))
+            A.rect("ladrill", -l / 2, l / 2, FOUND, EAVE_O, c)
+            for k in (-1, 1):
+                win(k * l / 4, 1.6, 1.3, 2.8, False)
+                win(k * l / 4, 6.2, 1.2, 2.6, False)
+            for k in range(5):
+                win(-l / 2 + (k + 0.5) * l / 5, 10.3, 0.6, 1.5, True, fr=0.1)
+            for y in (5.4, 9.7):
+                A.bx("arenisca", -l / 2, l / 2, y, y + 0.25, 0, 0.14, BL, "ZYy")
+            crown(l, EAVE_O, h=0.4, d=0.5, blue=False)
+            if i % 3 == 1:                                   # dormer on the outer slope
+                D_ = float(np.linalg.norm(R_[i] - X[i]))
+                k = (RIDGE - EAVE_O) / D_
+                y0, w0 = EAVE_O + 2.6 * k, -2.0
+                A.bx("ladrill", -0.95, 0.95, y0 - 0.4, y0 + 1.9, w0 - 2.4, w0, BR, "xXZ")
+                A.slab("ladrill", [(-0.95, y0 + 1.9), (0.95, y0 + 1.9), (0, y0 + 2.7)], w0 - 2.4, w0, BR, back=False)
+                for s in (-1, 1):
+                    A.add("teja", [(0, y0 + 2.8, w0 + 0.2), (s * 1.15, y0 + 1.8, w0 + 0.2), (s * 1.15, y0 + 1.8, w0 - 2.6), (0, y0 + 2.8, w0 - 4.4)], TE, (s, 1, 0))
+                with at(0, 0, w0):
+                    win(0, y0 + 0.3, 0.75, 1.3)
+    for k, s in ((0, -1), (nb, 1)):                          # the ends
+        p, q, sw = P[k], Q[k], S[k]
+        n = (P[1] - P[0]) * -1 if k == 0 else P[nb] - P[nb - 1]
+        A.add("ladrill", [pt(sw, FOUND), pt(q, FOUND), pt(q, EAVE_O), pt(R_[k], RIDGE), pt(sw, EAVE_F)], BR, (n[0], 0, n[1]))
+        A.add("ladrill", [pt(p, TERR - 0.8), pt(sw, TERR - 0.8), pt(sw, TERR), pt(p, TERR)], BR, (n[0], 0, n[1]))
 
 
-# ── Puertas de Aragón and Navarra ────────────────────────────────────────────
-PHI_P = math.radians(31.7)       # the right one (Puerta de Navarra on the south side); mirrored for the other
+# ── Puertas de Aragón and Navarra ──
+PHI_P = math.radians(31.7)
 DPHI_P = math.radians(3.9)
 
 
+def turret(x, z, y, r=1.0, h=4.4):
+    """A small open turret: brick base, white columns, ball and spike."""
+    A.bx("ladrill", x - r, x + r, y, y + 0.9, z - r, z + r, BR, "xXzZY")
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            A.prism("marmol", 0.17, 0.15, y + 0.9, y + 0.62 * h, MA, 5, x + sx * r * 0.68, z + sz * r * 0.68, "")
+    A.prism("ladrill", r * 0.5, r * 0.5, y + 0.9, y + 0.62 * h, BD, 4, x, z, "")
+    A.bx("arenisca", x - r, x + r, y + 0.62 * h, y + 0.74 * h, z - r, z + r, BL, "xXzZYy")
+    A.lat("azulejo", [(r * 0.75, 0), (r * 0.7, h * 0.12), (r * 0.3, h * 0.26), (0.1, h * 0.32), (0.22, h * 0.4), (0, h * 0.62)], AZG, 8, x, z, y + 0.74 * h)
+
+
 def puerta():
-    r_in = r_ell(PHI_P, IN_A, IN_B)
-    R = np.array([math.cos(PHI_P), -math.sin(PHI_P)])           # outwards from the centre of the square
-    T = np.array([R[1], -R[0]])
-    o = np.array([0.0, CB]) + R * r_in
-    Wv = -R                                                     # local w towards the square
-    U = np.array([-Wv[1], Wv[0]])
-    loc = []
-    bc = brick()
-    # porch with the monumental stair arch
-    loc.append(B(-7.8, 7.8, FOUND, 14.0, -6.0, 0.0, bc))
-    loc.append(B(-8.1, 8.1, 13.6, 14.2, -6.3, 0.3, STONE))
-    loc += [m.T(0, 0, 0) for m in balustrade([(-7.6, 0.1), (7.6, 0.1)], STONE, None, 1.0, 3.0, 0.6, 14.2)]
-    loc += arch_win(0.0, 0.0, 6.0, 10.5, 0.0, "+z")
-    loc.append(quad(0.0, 12.3, 0.0, 7.5, 1.6, "+z", BLUE))
-    loc.append(quad(0.0, 12.3, 0.02, 1.6, 1.6, "+z", YELLOW))
-    # corner turrets (pyramidal roofs, 21–22 m)
-    for s in (-1, 1):
-        loc.append(B(s * 7.8 - 2.0, s * 7.8 + 2.0, FOUND, 18.0, -3.5, 0.5, brick(1.02)))
-        loc.append(B(s * 7.8 - 2.2, s * 7.8 + 2.2, 17.6, 18.2, -3.7, 0.7, STONE))
-        loc.append(frustum(2.2, 2.2, 18.2, 0.0, 0.0, 22.0, TILE_B).T(s * 7.8, 0, -1.5))
-        loc.append(finial(22.0, 1.0).T(s * 7.8, 0, -1.5))
-        loc += arch_win(s * 7.8, 14.6, 1.0, 2.2, 0.5, "+z")
-    # main body, hipped roof
-    loc.append(B(-9.8, 9.8, FOUND, 17.5, -21.4, -6.0, bc))
-    loc.append(B(-10.1, 10.1, 17.2, 17.8, -21.7, -5.7, STONE))
-    loc.append(frustum(10.2, 8.0, 17.8, 5.0, 0.0, 21.5, TILE).T(0, 0, -13.7))
-    loc += win_row(-8.0, 8.0, 4, 14.8, 1.1, 2.0, -6.0, "+z")
-    for s, nrm in ((-1, "-x"), (1, "+x")):
-        loc += [m for m in win_row(-20.0, -7.0, 3, 13.5, 1.1, 2.4, s * 9.8, nrm)]
-    # back part
-    loc.append(B(-9.8, 9.8, FOUND, 14.0, -27.2, -21.4, bc))
-    loc.append(frustum(10.0, 3.1, 14.0, 9.0, 0.0, 15.5, TILE).T(0, 0, -24.3))
-    loc += win_row(-8.0, 8.0, 4, 3.0, 1.2, 2.6, -27.2, "-z") + win_row(-8.0, 8.0, 4, 8.5, 1.2, 2.6, -27.2, "-z")
-    return placeall(loc, o[0], o[1], U, Wv)
+    u = np.array([math.cos(PHI_P), -math.sin(PHI_P)])
+    o = np.array([0.0, CB]) + u * r_ell(PHI_P, IN_A, IN_B)
+    T_ = np.array([-u[1], u[0]])
+    a, b = o - T_ * 5, o + T_ * 5
+    if a[0] > b[0]:
+        a, b = b, a
+    with side(a, b):
+        def front(L):
+            A.rect("arenisca", -L / 2, L / 2, 0, 1.2, BL, 0.05)
+            for k in (-1, 0, 1):
+                q = A.op(k * 4.4, 3.2, 0.6, 8.2, 1.6)
+                A.flat("ladrill", A.shape(q, 0, 6), GL, 0.03); A.band("arenisca", q, 0.35, BL, 0.12, n=6)
+                for s in (-1, 1):
+                    col(k * 4.4 + s * 1.35, 0.25, 0.6, 6.4, 0.16)
+                q = A.op(k * 4.4, 3.0, 10.2, 15.8, 1.5)
+                A.flat("ladrill", A.shape(q, 0, 6), GL, 0.03); A.band("arenisca", q, 0.3, BL, 0.12, n=6)
+                for s in (-1, 1):
+                    col(k * 4.4 + s * 1.25, 0.25, 10.2, 14.1, 0.15)
+                for s in (-1, 0, 1):
+                    win(k * 4.4 + s * 1.05, 18.6, 0.75, 2.9, True, fr=0.14)
+                    col(k * 4.4 + s * 1.05 + 0.52, 0.16, 18.6, 21.0, 0.1, 5)
+            A.bx("arenisca", -L / 2, L / 2, 9.4, 9.9, 0, 1.1, BL, "xXZYy")
+            A.balustrade("arenisca", -L / 2, L / 2, 9.9, 0.95, BL, 0.95, step=0.7, th=0.18)
+            for y in (16.8, 17.9):
+                A.bx("arenisca", -L / 2, L / 2, y, y + 0.35, 0, 0.3, BL, "ZYy")
+            A.rect("azulejo", -L / 2, L / 2, 17.15, 17.9, AZ, 0.05)
+            for s in (-1, 1):
+                for x in (s * 2.2, s * 6.6):
+                    A.pilaster("arenisca", x, 10.4, 16.8, 0.5, 0.2, BL, 0, "tuscan"); A.pilaster("arenisca", x, 18.2, 23.4, 0.5, 0.2, BL, 0, "tuscan")
+            parapet(L, 24.4, 4.4, 0.9)
+
+        def flank(L):
+            for y, h in ((3, 3.4), (10.6, 4.4), (18.8, 2.8)):
+                win(0, y, 1.5, h)
+            crown(L, 24.4)
+        block(-8.6, 8.6, -6.0, 0.4, 24.4, {0: front, 90: flank, -90: flank}, RED)
+        for s in (-1, 1):
+            block(s * 8.4 - 1.7, s * 8.4 + 1.7, -3.2, 0.9, 25.0, {k: (lambda L: (win(0, 3, 1.1, 3), win(0, 11, 1.1, 3.4), win(0, 19, 0.9, 2.6), crown(L, 25.0, d=0.35), [A.bx("arenisca", -L / 2, L / 2, y, y + 0.3, 0, 0.18, BL, "ZYy") for y in (9.4, 17.4)])) for k in (0, 90, -90)}, RED)
+            turret(s * 8.4, -1.1, 25.0, 1.25, 6.0)
+
+        def flank2(L):
+            for k in range(3):
+                for y, h in ((14.8, 2.2), (19.6, 2.4)):
+                    win((k - 1) * L / 3.2, y, 1.2, h)
+            for y in (18.0,):
+                A.bx("arenisca", -L / 2, L / 2, y, y + 0.3, 0, 0.18, BL, "ZYy")
+            crown(L, 24.0)
+        block(-10, 10, -21.5, -6.0, 24.0, {0: lambda L: crown(L, 24.0), 90: flank2, 180: flank2, -90: flank2})
+        A.hip("teja", [(-10.7, -22.2), (10.7, -22.2), (10.7, -5.3), (-10.7, -5.3)], 24.0, 5.8, TE, inset=(7.5, 7.5))
+        for x in (-2.8, 2.8):
+            vase(x, -13.75, 29.6, 2.0)
+
+        def back(L):
+            for k in range(5):
+                for y, h in ((2.2, 2.8), (6.6, 2.8), (11.6, 3.0)):
+                    win((k - 2) * L / 5.4, y, 1.3, h, y > 11)
+            for y in (5.7, 10.4):
+                A.bx("arenisca", -L / 2, L / 2, y, y + 0.3, 0, 0.18, BL, "ZYy")
+            crown(L, 16.0)
+        block(-10, 10, -27.3, -21.5, 16.0, {180: back, 90: lambda L: crown(L, 16.0), -90: lambda L: crown(L, 16.0)}, RED)
 
 
-# ── The ends: tower, its block, the end building ─────────────────────────────
+# ── The towers, 74 m ──
 TX, TZ = 122.25, 53.3
 
 
+def balus4(h, y, c=None, step=0.8, H=0.9):
+    for k in range(4):
+        with at(90 * k, (0, h, 0, -h)[k], (h, 0, -h, 0)[k]):
+            A.balustrade("arenisca", -h, h, y, H, BL, 0, step=step, th=0.2)
+            A.bx("ladrill", -h - 0.25, -h + 0.25, y, y + H + 0.15, -0.25, 0.25, BR, "xXzZY")
+            vase(-h, 0, y + H + 0.1, 1.5)
+
+
 def tower():
-    out = []
-    bc = brick()
-    # the block 19.5 × 20.4 m up to 20.5 m
-    out.append(B(-9.75, 9.75, FOUND, 20.5, -10.2, 10.2, bc))
-    out.append(B(-10.15, 10.15, 20.0, 20.8, -10.6, 10.6, STONE))
-    for nrm, zf, along in (("-x", -9.75, "z"), ("+z", 10.2, "x"), ("-z", -10.2, "x"), ("+x", 9.75, "z")):
-        out += arch_win(0.0, 0.0, 4.2, 8.5, zf, nrm)
-        out += win_row(-7.5, 7.5, 3, 11.0, 1.3, 3.0, zf, nrm)
-        out += win_row(-7.5, 7.5, 3, 15.8, 1.0, 2.2, zf, nrm)
-        out.append(fq(0.0, 9.6, zf, 16.0, 0.4, nrm, BLUE))
-    for (x0, z0, x1, z1) in ((-9.9, -10.3, 9.9, -10.3), (9.9, -10.3, 9.9, 10.3), (9.9, 10.3, -9.9, 10.3),
-                             (-9.9, 10.3, -9.9, -10.3)):
-        out += balustrade([(x0, z0), (x1, z1)], STONE, None, 0.9, 3.3, 0.7, 20.8)
-    # the square shaft 11.2 m with its four domed corner turrets, 20.5–35.5 m
-    out.append(B(-5.6, 5.6, 20.5, 35.2, -5.6, 5.6, brick(1.03)))
-    for nrm, zf in (("-x", -5.6), ("+x", 5.6), ("-z", -5.6), ("+z", 5.6)):
-        out += arch_win(0.0, 27.5, 1.6, 4.0, zf, nrm)
-        out.append(fq(0.0, 24.0, zf, 2.4, 2.4, nrm, BLUE))
-        out += arch_win(0.0, 31.6, 1.2, 2.4, zf, nrm)
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            x, z = sx * 5.6, sz * 5.6
-            out.append(cyl(1.75, 1.75, 6.5, brick(0.98), 8).T(x, 20.5, z))
-            out.append(cyl(1.95, 1.95, 0.4, STONE, 8).T(x, 27.0, z))
-            out.append(dome(1.7, 1.9, TILE_B, 8).T(x, 27.4, z))
-            out.append(finial(29.3, 1.3).T(x, 0, z))
-    out.append(B(-6.1, 6.1, 35.0, 35.8, -6.1, 6.1, STONE))
-    for (x0, z0, x1, z1) in ((-5.9, -5.9, 5.9, -5.9), (5.9, -5.9, 5.9, 5.9), (5.9, 5.9, -5.9, 5.9), (-5.9, 5.9, -5.9, -5.9)):
-        out += balustrade([(x0, z0), (x1, z1)], STONE, None, 0.8, 3.0, 0.6, 35.8)
-    # belfry with white columns, 35.8–43.5 m
-    out.append(B(-3.3, 3.3, 35.8, 42.6, -3.3, 3.3, DARK))
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            out.append(B(sx * 4.3 - 0.55, sx * 4.3 + 0.55, 35.8, 42.6, sz * 4.3 - 0.55, sz * 4.3 + 0.55, bc))
-    for u in (-1.6, 1.6):
-        for x, z in ((u, -4.1), (u, 4.1), (-4.1, u), (4.1, u)):
-            out.append(B(x - 0.22, x + 0.22, 35.8, 42.6, z - 0.22, z + 0.22, MARBLE))
-    out.append(B(-4.9, 4.9, 42.6, 43.6, -4.9, 4.9, STONE))
-    # upper stage with pinnacles, 43.6–47 m
-    out.append(B(-3.6, 3.6, 43.6, 47.0, -3.6, 3.6, brick(1.04)))
-    for nrm, zf in (("-x", -3.6), ("+x", 3.6), ("-z", -3.6), ("+z", 3.6)):
-        out.append(fq(0.0, 45.3, zf, 1.6, 1.6, nrm, BLUE))
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            out.append(finial(43.6, 2.6, STONE).T(sx * 4.4, 0, sz * 4.4))
-    out.append(cyl(3.9, 3.9, 0.4, STONE, 8).T(0, 47.0, 0))
-    # octagonal drum, round stage with its balconies, ceramic dome, lantern and spire
-    out.append(cyl(3.3, 3.1, 4.0, brick(1.02), 8).T(0, 47.4, 0))
-    out.append(cyl(3.5, 3.5, 0.4, STONE, 12).T(0, 51.0, 0))
-    out.append(cyl(2.6, 2.6, 7.0, brick(1.0), 12).T(0, 51.4, 0))
-    for k in range(6):
-        a = k * math.pi / 3 + math.pi / 6
-        out.append(B(-0.35, 0.35, 53.0, 56.5, -0.05, 0.05, DARK).R(0, math.pi / 2 - a, 0).T(2.62 * math.cos(a), 0, 2.62 * math.sin(a)))
-    out.append(cyl(3.3, 3.3, 0.35, STONE, 12).T(0, 58.4, 0))
-    out.append(lathe([(3.0, 0.0), (2.95, 1.2), (2.6, 2.6), (1.9, 3.8), (1.0, 4.6), (0.0, 4.9)], GREEN_DOME, 12).T(0, 58.75, 0))
-    out.append(cyl(0.95, 0.85, 3.2, MARBLE, 8).T(0, 63.4, 0))
-    out.append(dome(1.05, 1.2, GREEN_DOME, 8).T(0, 66.6, 0))
-    out.append(lathe([(0.32, 0.0), (0.22, 1.5), (0.12, 3.0), (0.03, 6.2), (0.0, 6.2)], IRON, 6).T(0, 67.8, 0))
-    out.append(sphere(0.3, YELLOW, 6, 4).T(0, 69.6, 0))
-    return [m.T(TX, 0, TZ) for m in out]
-
-
-def end_buildings():
-    out = []
-    bc = brick()
-    # connecting body between the tower block and the end building
-    out.append(B(131.9, 141.2, FOUND, 15.0, 40.8, 66.4, bc))
-    out.append(frustum(4.9, 13.0, 15.0, 0.0, 12.5, 17.5, TILE).T(136.55, 0, 53.6))
-    out += win_row(133.0, 140.0, 2, 3.0, 1.2, 2.8, 66.4, "+z") + win_row(133.0, 140.0, 2, 9.0, 1.1, 2.4, 66.4, "+z")
-    # the end building (the old Museum), 30 × 27 m
-    x0, x1, z0, z1 = 141.0, 170.8, 40.1, 66.8
-    xc, zc = (x0 + x1) / 2, (z0 + z1) / 2
-    out.append(B(x0, x1, FOUND, 15.0, z0, z1, bc))
-    out.append(B(x0 - 0.4, x1 + 0.4, 14.6, 15.4, z0 - 0.4, z1 + 0.4, STONE))
-    out.append(frustum(15.3, 13.75, 15.4, 8.0, 6.5, 18.6, TILE).T(xc, 0, zc))
-    out.append(frustum(8.0, 6.5, 18.6, 0.0, 0.0, 19.6, TILE_B, top=False).T(xc, 0, zc))
-    for nrm, zf, a0, a1, n in (("+z", z1, x0 + 5, x1 - 5, 5), ("-z", z0, x0 + 5, x1 - 5, 5),
-                               ("+x", x1, z0 + 5, z1 - 5, 4)):
-        out += win_row(a0, a1, n, 2.6, 1.4, 3.2, zf, nrm) + win_row(a0, a1, n, 8.6, 1.2, 2.8, zf, nrm)
-        mid = (a0 + a1) / 2
-        out.append(fq(mid, 7.2, zf, a1 - a0, 0.45, nrm, BLUE))
-    out += arch_win(xc, 0.0, 3.4, 6.5, z1, "+z")
-    for cx in (145.0, 167.0):
-        for cz in (43.35, 63.95):
-            out.append(B(cx - 2.3, cx + 2.3, FOUND, 18.0, cz - 2.3, cz + 2.3, brick(1.03)))
-            out.append(B(cx - 2.55, cx + 2.55, 17.6, 18.3, cz - 2.55, cz + 2.55, STONE))
-            out.append(cyl(1.6, 1.6, 0.8, brick(1.0), 8).T(cx, 18.3, cz))
-            out.append(dome(1.6, 1.9, TILE_B, 8).T(cx, 19.1, cz))
-            out.append(finial(21.0, 1.2).T(cx, 0, cz))
-            for nrm, zf, cc in (("+z", cz + 2.3, cx), ("-z", cz - 2.3, cx), ("+x", cx + 2.3, cz), ("-x", cx - 2.3, cz)):
-                out += arch_win(cc, 15.6, 0.9, 1.8, zf, nrm)
-    return out
-
-
-# ── Central building ─────────────────────────────────────────────────────────
-def central():
-    out = []
-    # side blocks (24 m), right half; mirrored below
-    half = []
-    bc = brick()
-    half.append(B(8.0, 41.0, FOUND, 20.5, -140.3, -90.8, bc))
-    half.append(B(7.6, 41.4, 20.1, 20.9, -140.7, -90.4, STONE))
-    half.append(frustum(16.9, 25.0, 20.9, 9.0, 17.0, 24.5, TILE).T(24.5, 0, -115.55))
-    half += win_row(11.0, 30.0, 4, 9.5, 1.3, 3.0, -90.8, "+z") + win_row(11.0, 30.0, 4, 15.0, 1.2, 2.8, -90.8, "+z")
-    half += win_row(-136.0, -116.0, 4, 13.0, 1.2, 2.8, 41.0, "+x") + win_row(-136.0, -116.0, 4, 16.8, 1.0, 2.2, 41.0, "+x")
-    half += win_row(11.0, 38.0, 5, 3.0, 1.3, 3.0, -140.3, "-z") + win_row(11.0, 38.0, 5, 9.0, 1.3, 3.0, -140.3, "-z")
-    half += win_row(11.0, 38.0, 5, 15.0, 1.1, 2.6, -140.3, "-z")
-    half.append(quad(24.5, 13.0, -90.8, 30.0, 0.5, "+z", BLUE))
-    # the arcade of the central building towards the square, ground floor (like the wings, straight)
-    for k in range(5):
-        u0 = 9.0 + k * 6.0
-        half.append(B(u0 - 0.3, u0 + 0.3, PLINTH, 5.6, -90.6, -90.1, MARBLE))
-        half.append(arch_block(u0 + 0.5, u0 + 5.5, 5.6, 8.0, -90.8, -90.0, bc, 8))
-        half += arch_win(u0 + 3.0, PLINTH, 4.2, 5.6, -90.84, "+z", SHADE)
-    half.append(B(8.0, 41.0, FOUND, PLINTH, -90.8, -89.8, BRICK_D))
-    # front corner turrets at x = ±34 (to 31 m)
-    half.append(B(31.0, 37.0, FOUND, 24.0, -95.7, -89.7, brick(1.03)))
-    half.append(B(30.7, 37.3, 23.6, 24.3, -96.0, -89.4, STONE))
-    half.append(cyl(2.2, 2.2, 2.5, brick(1.0), 8).T(34.0, 24.3, -92.7))
-    half.append(dome(2.2, 2.6, TILE_B, 8).T(34.0, 26.8, -92.7))
-    half.append(finial(29.4, 1.6).T(34.0, 0, -92.7))
-    half += arch_win(34.0, 19.0, 1.2, 2.8, -89.7, "+z")
-    # back turrets (to 29 m)
-    half.append(B(7.4, 13.6, FOUND, 26.0, -172.5, -165.9, brick(1.02)))
-    half.append(dome(2.0, 2.2, TILE_B, 8).T(10.5, 26.0, -169.2))
-    half.append(finial(28.2, 1.2).T(10.5, 0, -169.2))
-    out += both_x(half)
-    # middle part and the front body (26 m) with the portal and its loggia
-    out.append(B(-8.0, 8.0, FOUND, 21.5, -127.5, -91.8, bc))
-    out.append(frustum(8.3, 17.9, 21.5, 2.0, 14.0, 23.5, TILE).T(0, 0, -109.65))
-    out.append(B(-9.1, 9.1, FOUND, 26.0, -92.0, -84.0, brick(1.04)))
-    out.append(B(-9.5, 9.5, 25.6, 26.4, -92.4, -83.6, STONE))
-    out += balustrade([(-9.2, -83.8), (9.2, -83.8)], STONE, None, 1.0, 3.0, 0.6, 26.4)
-    out.append(lathe([(0.0, 0.0), (2.6, 0.0), (2.6, 1.6), (0.0, 3.4)], STONE, 4).R(0, math.pi / 4, 0).S(1.4, 1, 0.3).T(0, 26.4, -84.3))
-    for s in (-1, 1):
-        out.append(finial(26.4, 2.4).T(s * 8.6, 0, -84.4))
-    out += arch_win(0.0, 9.5, 5.0, 9.0, -84.0, "+z")
-    out.append(quad(0.0, 20.5, -84.0, 7.0, 2.6, "+z", BLUE))
-    out.append(quad(0.0, 20.5, -83.96, 2.4, 2.4, "+z", YELLOW))
-    out += win_row(-7.0, 7.0, 3, 22.8, 1.0, 2.0, -84.0, "+z")
-    # the great hall (hipped, 27 m) and the back body with the octagon (pyramid, 28 m)
-    out.append(B(-9.2, 9.2, FOUND, 24.0, -140.0, -127.5, bc))
-    out.append(frustum(9.6, 6.6, 24.0, 3.0, 0.0, 27.5, TILE).T(0, 0, -133.75))
-    out.append(B(-17.0, 17.0, FOUND, 20.0, -172.5, -139.0, bc))
-    out.append(B(-17.4, 17.4, 19.6, 20.3, -172.9, -138.6, STONE))
-    out.append(frustum(17.2, 16.9, 20.3, 12.0, 11.5, 22.3, TILE).T(0, 0, -155.75))
-    out.append(cyl(9.0, 9.0, 3.6, brick(1.02), 8).R(0, math.pi / 8, 0).T(0, 20.0, -158.7))
-    out.append(cyl(9.6, 0.0, 5.0, TILE, 8).R(0, math.pi / 8, 0).T(0, 23.6, -158.7))
-    out.append(finial(28.6, 1.6).T(0, 0, -158.7))
-    out += win_row(-15.0, 15.0, 6, 3.0, 1.3, 3.0, -172.5, "-z") + win_row(-15.0, 15.0, 6, 10.0, 1.3, 3.0, -172.5, "-z")
-    out += arch_win(0.0, 0.0, 4.0, 7.0, -172.54, "-z")
-    # the loggia in front of the portal, between the two central bridges
-    LZ0, LZ1 = -84.0, -60.4
-    out.append(B(-8.6, 8.6, 7.4, 8.4, LZ0, LZ1, STONE))
-    out.append(B(-8.4, 8.4, 0.0, 0.05, LZ0, LZ1, (0.70, 0.60, 0.52)))
-    out += balustrade([(-8.3, LZ0 + 0.3), (-8.3, LZ1 - 0.3), (8.3, LZ1 - 0.3), (8.3, LZ0 + 0.3)], STONE, None, 1.0, 4.7, 0.6, 8.4)
-    n = 5
-    bay = (LZ1 - LZ0) / n
-    for s in (-1, 1):
-        for k in range(n + 1):
-            z = LZ0 + k * bay
-            out.append(B(s * 8.1 - 0.4, s * 8.1 + 0.4, 0.0, 4.6, z - 0.4, z + 0.4, MARBLE))
-        for k in range(n):
-            z0 = LZ0 + k * bay
-            a = arch_block(z0 + 0.4, z0 + bay - 0.4, 4.6, 7.4, -0.4, 0.4, bc, 8)
-            # arch_block runs along x: turn it to run along z at x = ±8.1
-            a.v = np.stack([a.v[:, 2] + s * 8.1, a.v[:, 1], a.v[:, 0]], 1); a.f = a.f[:, ::-1]
-            out.append(a)
-    for k, (u0, u1) in enumerate(((-8.1, -3.0), (-3.0, 3.0), (3.0, 8.1))):
-        out.append(arch_block(u0 + 0.4, u1 - 0.4, 4.6, 7.4, LZ1 - 0.4, LZ1 + 0.4, bc, 8))
-    for x in (-3.0, 3.0):
-        out.append(B(x - 0.4, x + 0.4, 0.0, 4.6, LZ1 - 0.4, LZ1 + 0.4, MARBLE))
-    out.append(B(-8.5, 8.5, 4.6, 7.4, LZ0 - 0.4, LZ0 + 0.4, bc))
-    # flower vases of the steps (OSM nodes)
-    for x in (-17.0, -8.9, 8.0, 16.3):
-        out.append(lathe([(0.0, 0.0), (0.35, 0.0), (0.25, 0.4), (0.5, 0.9), (0.4, 1.3), (0.0, 1.3)], BLUE, 8).T(x, 0.0, -43.4))
-    return out
-
-
-# ── Trees of the Parque de María Luisa around it ─────────────────────────────
-def blob(cx, cy, cz, r, flat, col, seed, seg=7, rings=5):
-    m = sphere(r, col, seg, rings).S(1, flat, 1)
-    crumple(m, r * 0.3, 1.3 / r, seed)
-    m.T(cx, cy, cz)
-    c = np.asarray(col, float)
-    lo = cy - r * flat
-
-    def tint(v):
-        t = np.clip((v[:, 1] - lo) / (2 * r * flat + 1e-6), 0, 1)
-        k = 0.66 + 0.44 * t + 0.16 * (noise3(v, 0.9, seed) - 0.5)
-        return np.clip(np.outer(k, c), 0, 1)
-    return m.paint(tint)
-
-
-def broadleaf(x, z, h, crown, seed):
-    rr = np.random.default_rng(seed)
-    BK = (0.40, 0.34, 0.27)
-    FOL = (0.24, 0.36, 0.17) if seed % 3 else (0.28, 0.38, 0.19)
-    out = [tube([(x, -1.0, z), (x + rr.normal(0, 0.2), h * 0.5, z + rr.normal(0, 0.2))], 0.32, BK, 6)]
-    cy, rxz, ry = h * 0.62, crown / 2, h * 0.3
-    for k in range(7):
-        u = rr.normal(size=3); u /= np.linalg.norm(u)
-        u[1] = abs(u[1]) * 0.8 - 0.2
-        out.append(blob(x + u[0] * rxz * 0.55, cy + u[1] * ry * 0.7, z + u[2] * rxz * 0.55,
-                        crown * (0.30 + 0.06 * rr.random()), 0.8, FOL, seed + k))
-    return out
-
-
-def palm(x, z, h, seed):
-    rr = np.random.default_rng(seed)
-    lean = rr.normal(0, 0.35, 2)
-    top = np.array((x + lean[0], h, z + lean[1]))
-    out = [tube([(x, -1.0, z), (x + lean[0] * 0.4, h * 0.5, z + lean[1] * 0.4), tuple(top)], 0.28, (0.47, 0.40, 0.31), 6)]
-    out.append(blob(top[0], top[1] + 0.1, top[2], 1.0, 0.8, (0.26, 0.36, 0.16), seed, 7, 4))
-    for k in range(10):
-        a = k * 2 * math.pi / 10 + rr.normal(0, 0.2)
-        mid = top + np.array((1.8 * math.cos(a), 0.6, 1.8 * math.sin(a)))
-        tip = top + np.array((3.6 * math.cos(a), -1.2, 3.6 * math.sin(a)))
-        out.append(tube([tuple(top), tuple(mid), tuple(tip)], 0.35, (0.30, 0.42, 0.18), 4))
-    return out
-
-
-def tree_spots():
-    pts = []
-    rr = np.random.default_rng(7)
-    for k in range(8):                                          # the garden strip of the Avenida Isabel la Católica
-        x = 30 + 18 * k
-        for s in (-1, 1):
-            pts.append((s * x + rr.normal(0, 1.5), 85 + rr.normal(0, 1.5), "b"))
-    for z0, xs in ((118, [38, 64, 90, 116, 142, 168]), (146, [44, 70, 96, 122, 150, 178, 204])):
-        for x in xs:
+    with at(0, TX, TZ):
+        def base(L):
+            q = A.op(0, 4.2, 0, 7.4, 2.1)
+            A.flat("ladrill", A.shape(q, 0, 6), GL, 0.03); A.band("arenisca", q, 0.5, BL, 0.16, n=6)
             for s in (-1, 1):
-                pts.append((s * x + rr.normal(0, 3), z0 + rr.normal(0, 4), "b"))
-    for z in (-95, -70, -45, -20, 5, 30, 55):                   # the park on both sides, beyond the streets
+                win(s * L * 0.33, 1.2, 1.6, 3.4, False, fr=0.3)
+                for x in (0.17, 0.235, 0.43, 0.485):
+                    A.pilaster("arenisca", s * L * x, 0, 9.0, 0.6, 0.25, BL, 0, "tuscan")
+                    A.rect("azulejo", s * L * x - 0.16, s * L * x + 0.16, 1.2, 7.6, AZG, 0.27)
+            parapet(L, 10.3, 4.9)
+        block(-9.75, 9.75, -10.2, 10.2, 10.3, {0: base, 90: base, 180: base, -90: base}, TER)
+
+        def shaft(L):
+            for s in (-1, 1):
+                col(s * 1.5, 0.3, 11.5, 17.3, 0.24)
+            q = A.op(0, 1.9, 11.4, 16.6, 0.95)
+            A.flat("ladrill", A.shape(q, 0, 5), GL, 0.03); A.band("arenisca", q, 0.3, BL, 0.12, n=5)
+            A.bx("arenisca", -2.1, 2.1, 17.3, 17.9, 0, 0.6, BL, "xXZYy")
+            crown(L, 19.6, h=0.6, d=0.9)
+            A.balustrade("arenisca", -3.6, 3.6, 19.6, 0.9, BL, 0.75, step=0.6, th=0.18)
+            win(0, 20.4, 1.4, 3.6, False, fr=0.4)
+            A.slab("arenisca", [(-1.5, 24.6), (1.5, 24.6), (0, 25.6)], 0, 0.4, BL, back=False)
+            win(0, 27.4, 1.5, 3.4, False, fr=0.35, bal=True)
+            A.slab("arenisca", [(-1.4, 31.3), (1.4, 31.3), (0, 32.4)], 0, 0.4, BL, back=False)
+            for s in (-1, 1):
+                A.rect("azulejo", s * 2.7 - 0.45, s * 2.7 + 0.45, 21.5, 26.0, AZ, 0.05)
+                A.pilaster("arenisca", s * (L / 2 - 0.55), 29.0, 34.0, 0.8, 0.22, BL, 0, "tuscan")
+            A.rect("azulejo", -L / 2, L / 2, 33.9, 34.5, AZ, 0.05)
+            crown(L, 35.6, h=0.9, d=0.9, blue=False)
+        block(-5.7, 5.7, -5.7, 5.7, 35.6, {k: shaft for k in (0, 90, 180, -90)}, TER, y0=10.2, c=BR)
+        for sx in (-1, 1):
+            for sz in (-1, 1):                               # round corner turrets with their domes
+                x, z = sx * 5.7, sz * 5.7
+                A.prism("ladrill", 1.95, 1.95, 10.2, 26.0, BR, 10, x, z)
+                for y in (12.0, 18.8, 25.4):
+                    A.prism("arenisca", 2.3, 2.3, y, y + 0.55, BL, 10, x, z, "tb")
+                for k in range(8):
+                    t = 2 * math.pi * k / 8
+                    A.prism("arenisca", 0.12, 0.12, 19.35, 20.3, BL, 4, x + 2.15 * math.sin(t), z + 2.15 * math.cos(t), "")
+                A.prism("arenisca", 2.25, 2.25, 20.2, 20.35, BL, 10, x, z, "tb")
+                for k in range(3):
+                    with at(math.degrees(math.atan2(sx, sz)) + 60 * (k - 1), x, z):
+                        with at(0, 0, 1.87):
+                            win(0, 21.3, 0.7, 2.6, True, fr=0.15)
+                A.lat("azulejo", [(1.85, 0), (1.75, 0.8), (1.25, 1.7), (0.45, 2.3), (0.4, 2.9), (0.6, 3.1), (0.15, 3.6), (0.3, 4.0), (0, 5.0)], AZG, 10, x, z, 25.95)
+        # belfry with white columns
+        balus4(6.1, 35.6)
+        for k in range(4):
+            with at(90 * k):
+                with at(0, 0, 4.4):
+                    al = [A.op(s * 2.35, 1.6, 36.0, 42.3, 0.8) for s in (-1, 0, 1)]
+                    A.wall("ladrill", -4.4, 4.4, 35.6, 44.2, BR, 0, al)
+                    for q in al:
+                        A.recess("ladrill", q, 0.9, BR, GL, n=5); A.band("arenisca", q, 0.2, BL, 0.08, n=5)
+                    for u in (-3.5, -1.18, 1.18, 3.5):
+                        col(u, 0.45, 36.2, 42.4, 0.27, 8)
+                        A.bx("arenisca", u - 0.4, u + 0.4, 42.4, 44.0, 0, 0.9, BL, "xXZ")
+                    A.cornice("arenisca", -4.7, 4.7, 43.6, 0.7, 1.0, BL, 0, ends=True)
+        A.deck("suelo", [(-5.2, 5.2), (5.2, 5.2), (5.2, -5.2), (-5.2, -5.2)], 44.3, TER)
+        for k in range(4):                                   # the stage of the volutes
+            with at(90 * k):
+                for u in (-4.3, -1.5, 1.5, 4.3):
+                    A.bx("ladrill", u - 0.3, u + 0.3, 44.3, 45.7, 4.2, 4.8, BR, "xXzZY"); vase(u, 4.5, 45.7, 1.6)
+                with at(0, 0, 3.3):
+                    A.rect("ladrill", -3.3, 3.3, 44.3, 49.0, BR); win(0, 45.0, 1.3, 2.8, False, fr=0.3)
+                    A.cornice("arenisca", -3.3, 3.3, 48.5, 0.5, 0.4, BL, 0, ends=True)
+            with at(90 * k + 45):
+                A.slab("arenisca", [(3.0, 44.3), (6.0, 44.3), (5.8, 45.6), (4.6, 46.4), (4.2, 48.6), (3.0, 49.6)], -0.35, 0.35, BL)
+        A.deck("suelo", [(-3.3, 3.3), (3.3, 3.3), (3.3, -3.3), (-3.3, -3.3)], 49.0, TER)
+        A.prism("ladrill", 3.0, 2.9, 49.0, 51.2, BR, 12)
+        A.lat("arenisca", [(2.9, 0), (3.6, 0.5), (3.6, 0.8), (2.7, 0.8)], BL, 14, 0, 0, 51.0)
+        for k in range(14):
+            t = 2 * math.pi * k / 14
+            A.prism("arenisca", 0.1, 0.1, 51.8, 52.6, BL, 4, 3.4 * math.sin(t), 3.4 * math.cos(t), "")
+        A.lat("arenisca", [(3.5, 0), (3.5, 0.16), (3.28, 0.16), (3.28, 0)], BL, 14, 0, 0, 52.6)
+        A.prism("ladrill", 2.65, 2.55, 51.8, 58.6, BR, 14)
+        for k in range(6):
+            with at(60 * k + 30):
+                with at(0, 0, 2.58):
+                    win(0, 53.0, 0.95, 3.9, True, fr=0.24)
+        for k in range(6):
+            t = math.radians(60 * k)
+            A.prism("arenisca", 0.28, 0.26, 52.6, 57.4, BL, 5, 2.65 * math.sin(t), 2.65 * math.cos(t), "")
+        A.lat("arenisca", [(2.6, 0), (2.8, 0.4), (3.5, 0.9), (3.5, 1.2), (2.7, 1.25)], BL, 14, 0, 0, 57.4)
+        A.lat("azulejo", [(2.65, 0), (2.8, 0.9), (2.65, 2.0), (2.1, 3.3), (1.3, 4.3), (1.05, 4.8), (1.25, 5.0)], (0.56, 0.62, 0.56), 16, 0, 0, 58.6)
+        for k in range(8):
+            t = 2 * math.pi * k / 8
+            A.prism("marmol", 0.15, 0.13, 63.6, 66.4, MA, 5, 0.95 * math.sin(t), 0.95 * math.cos(t), "")
+        A.prism("ladrill", 0.55, 0.55, 63.6, 66.4, BD, 6)
+        A.lat("arenisca", [(1.0, 0), (1.35, 0.3), (1.3, 0.5), (0.0, 0.5)], BL, 10, 0, 0, 66.3)
+        A.lat("azulejo", [(1.1, 0), (1.05, 0.6), (0.6, 1.3), (0.25, 1.6), (0.35, 1.9), (0.12, 2.4)], (0.56, 0.62, 0.56), 10, 0, 0, 66.8)
+        A.lat("hierro", [(0.13, 0), (0.1, 2.0), (0.24, 2.3), (0.06, 2.6), (0.03, 4.7), (0, 4.8)], IRON * 2, 6, 0, 0, 69.2)
+
+
+def cupola(x, z, y, r, h):
+    """The small domed turrets of the end buildings and of the central building."""
+    A.prism("ladrill", r, r, y, y + h * 0.42, BR, 8, x, z)
+    for k in range(4):
+        with at(90 * k, x, z):
+            with at(0, 0, r * 0.93):
+                win(0, y + h * 0.08, r * 0.5, h * 0.27, True, fr=0.14)
+    A.lat("arenisca", [(r, 0), (r * 1.25, h * 0.03), (r * 1.25, h * 0.06), (r * 0.9, h * 0.07)], BL, 10, x, z, y + h * 0.40)
+    A.lat("azulejo", [(r * 0.95, 0), (r * 0.98, h * 0.08), (r * 0.7, h * 0.2), (r * 0.3, h * 0.27), (r * 0.26, h * 0.36), (r * 0.36, h * 0.38), (0.08, h * 0.44), (0, h * 0.54)], AZG, 10, x, z, y + h * 0.46)
+
+
+def end_building():
+    # the low body between the tower and the end building, with its terrace
+    low = lambda L: ([win((k - 1) * L / 3.2, 1.4, 1.5, 3.6, False, fr=0.28) for k in range(3)], parapet(L, 10.3, 4.5))
+    block(131.9, 141.2, 41.0, 66.2, 10.3, {0: low, 180: lambda L: parapet(L, 10.3, 4.5)}, TER)
+    x0, x1, z0, z1 = 141.0, 170.6, 40.3, 66.8
+    H = 23.4
+
+    def f(L):
+        n = 5 if L > 28 else 4
+        for k in range(n):
+            u = (k - (n - 1) / 2) * (L - 11) / n
+            win(u, 1.6, 1.5, 3.6, False, fr=0.28); win(u, 7.0, 1.4, 3.2, True, fr=0.24)
+            win(u, 12.6, 1.4, 3.6, False, fr=0.26, bal=True)
+            for s in (-0.55, 0.55):
+                win(u + s, 18.4, 0.75, 2.4, True, fr=0.14)
+        for y in (6.1, 11.4, 17.4):
+            A.bx("arenisca", -L / 2, L / 2, y, y + 0.35, 0, 0.22, BL, "ZYy")
+        A.rect("azulejo", -L / 2, L / 2, 16.8, 17.35, AZ, 0.05)
+        parapet(L, H, 4.6)
+    court = [(150.2, 47.5), (161.6, 47.5), (161.6, 58.4), (150.2, 58.4)]
+    block(x0, x1, z0, z1, H, {0: f, 90: f, 180: f, -90: f})
+    A.deck("hormigon_claro", [(x0, z1), (x1, z1), (x1, z0), (x0, z0)], H - 0.02, RED, holes=[court])
+    A.deck("hormigon_claro", court, 12.0, RED * 1.05)
+    for a, b, L in sides(court):
+        with side(b, a):
+            A.rect("ladrill", -L / 2, L / 2, 12.0, H, BR)
+            for k in (-1, 0, 1):
+                win(k * L / 3.3, 13.4, 1.3, 2.6); win(k * L / 3.3, 18.6, 1.2, 2.6)
+    for cx in (143.2, 168.4):
+        for cz in (42.5, 64.6):
+            g = lambda L: (win(0, 19.0, 1.1, 3.0, True), win(0, 12.6, 1.2, 3.4, False, bal=True), win(0, 7, 1.1, 3), crown(L, 25.2, d=0.4), [A.bx("arenisca", -L / 2, L / 2, y, y + 0.35, 0, 0.22, BL, "ZYy") for y in (11.4, 17.4)])
+            block(cx - 2.5, cx + 2.5, cz - 2.5, cz + 2.5, 25.2, {k: g for k in (0, 90, 180, -90)}, TER, c=BR * 1.02)
+            for sx in (-1, 1):
+                for sz in (-1, 1):
+                    vase(cx + sx * 2.1, cz + sz * 2.1, 25.2, 1.5)
+            cupola(cx, cz, 25.2, 1.6, 8.5)
+
+
+# ── Central building ──
+def central_half():
+    # gallery in front, with its terrace
+    with at(0, 24.2, -85.0):
+        L = 30.6
+        A.rect("ladrill", -L / 2, L / 2, FOUND, PLINTH, BD)
+        arcade(L, 7, PLINTH, 5.6, TERR + 0.6)
+        parapet(L, TERR + 0.6, L / 7)
+    T1 = TERR + 0.6
+    A.up("suelo", [(8.5, T1, -85), (40.5, T1, -85), (40.5, T1, -91.2), (8.5, T1, -91.2)], TER)
+    A.up("losas", [(8.5, PLINTH, -85), (40.5, PLINTH, -85), (40.5, PLINTH, -91.2), (8.5, PLINTH, -91.2)], PAVE)
+    A.add("madera", [(8.5, T1 - 0.7, -85), (40.5, T1 - 0.7, -85), (40.5, T1 - 0.7, -91.2), (8.5, T1 - 0.7, -91.2)], (0.42, 0.33, 0.26), (0, -1, 0))
+    A.add("ladrill", [(40.5, FOUND, -85), (40.5, FOUND, -92), (40.5, T1, -92), (40.5, T1, -85)], BR, (1, 0, 0))
+    for y in (0,):
+        A.bx("ladrill", 39.3, 40.5, FOUND, T1, -86.2, -84.9, BR, "xXZ")
+
+    def front(L):
+        for k in range(3):
+            win((k - 1) * 5.4 - 0.5, 1.6, 1.8, 4.6)
+            win((k - 1) * 5.4 - 0.5, T1 + 0.4, 1.5, 3.8, False, fr=0.35)
+        for k in range(6):                                   # the loggia of the top floor
+            u = -L / 2 + 2.6 + k * 2.6
+            q = A.op(u, 1.7, 17.2, 20.9, 0.85)
+            A.flat("ladrill", A.shape(q, 0, 5), GL, 0.02); A.band("arenisca", q, 0.3, BL, 0.14, n=5)
+            col(u + 1.3, 0.25, 17.2, 19.9, 0.13, 5)
+        A.bx("arenisca", -L / 2, L / 2, 16.4, 16.8, 0, 0.35, BL, "ZYy")
+        A.rect("azulejo", -L / 2, L / 2, 15.6, 16.3, AZ, 0.05)
+        parapet(L, 23.0, 5.0, 0.8)
+    block(8.5, 31.5, -104.5, -91.2, 23.0, {0: front, 180: lambda L: crown(L, 23.0)}, RED)
+
+    def flank(L):
+        n = 6
+        for k in range(n):
+            u = (k - (n - 1) / 2) * L / n
+            win(u, 2.0, 1.4, 3.2, False); win(u, 7.6, 1.4, 3.2, False); win(u, 13.2, 1.3, 3.0); win(u, 18.6, 1.1, 2.4)
+        for y in (6.4, 12.2, 17.6):
+            A.bx("arenisca", -L / 2, L / 2, y, y + 0.35, 0, 0.22, BL, "ZYy")
+        parapet(L, 23.6, 6.0, 0.8)
+    back = lambda L: ([[win((k - (int(L / 4) - 1) / 2) * 4, y, 1.4, 3.0, y > 12) for k in range(int(L / 4))] for y in (2.0, 7.6, 13.2)], [A.bx("arenisca", -L / 2, L / 2, y, y + 0.35, 0, 0.22, BL, "ZYy") for y in (6.4, 12.2)])
+    block(31.5, 41.0, -140.3, -91.4, 23.6, {90: flank, 180: lambda L: (back(L), parapet(L, 23.6, 5)), -90: lambda L: crown(L, 23.6)}, RED)
+    block(9.3, 31.5, -140.3, -128.0, 18.0, {180: lambda L: (back(L), parapet(L, 18.0, 5))}, RED)
+    # tower at the corner
+    cx, cz = 35.6, -92.4
+
+    def tw(L):
+        win(0, 12.4, 1.3, 3.2, False, fr=0.3); win(0, 18.6, 1.4, 3.4, False, fr=0.35, bal=True)
+        A.slab("arenisca", [(-1.2, 22.5), (1.2, 22.5), (0, 23.5)], 0, 0.35, BL, back=False)
         for s in (-1, 1):
-            x = 200 + 18 * rr.random() if z > -60 else 175 + 15 * rr.random()
-            pts.append((s * x, z + rr.normal(0, 3), "b"))
-    for x, z in ((108, 100), (124, 105), (140, 100), (154, 106)):   # palms by the towers
+            A.pilaster("arenisca", s * (L / 2 - 0.5), T1, 25.0, 0.8, 0.22, BL, 0, "tuscan")
+        A.rect("azulejo", -L / 2, L / 2, 25.0, 25.7, AZ, 0.05)
+        crown(L, 26.8, d=0.7, blue=False)
+    block(cx - 3.6, cx + 3.6, cz - 3.6, cz + 3.6, 26.8, {k: tw for k in (0, 90, 180, -90)}, TER, c=BR * 1.02)
+    with at(0, cx, cz):
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                A.bx("ladrill", sx * 3.2 - 0.35, sx * 3.2 + 0.35, 26.8, 28.4, sz * 3.2 - 0.35, sz * 3.2 + 0.35, BR, "xXzZY"); vase(sx * 3.2, sz * 3.2, 28.4, 1.8)
+        for k in range(4):
+            with at(90 * k):
+                with at(0, 0, 2.4):
+                    al = [A.op(s * 0.95, 1.1, 27.6, 31.0, 0.55) for s in (-1, 1)]
+                    A.wall("ladrill", -2.4, 2.4, 26.8, 32.2, BR, 0, al)
+                    for q in al:
+                        A.recess("ladrill", q, 0.6, BR, GL, n=4)
+                    for u in (-2.0, 0, 2.0):
+                        col(u, 0.3, 27.4, 31.2, 0.17)
+                    A.cornice("arenisca", -2.6, 2.6, 31.7, 0.6, 0.6, BL, 0, ends=True)
+                for u in (-2.2, 0, 2.2):
+                    vase(u, 2.6, 32.3, 1.3)
+        A.deck("suelo", [(-2.9, 2.9), (2.9, 2.9), (2.9, -2.9), (-2.9, -2.9)], 32.2, TER)
+        cupola(0, 0, 32.2, 1.8, 11.2)
+
+
+def central():
+    def portal(L):
+        q = A.op(0, 4.6, T1_ + 0.2, 16.4, 2.3)
+        A.flat("ladrill", A.shape(q, 0, 8), GL, 0.03); A.band("arenisca", q, 0.5, BL, 0.25, n=8)
         for s in (-1, 1):
-            pts.append((s * x + rr.normal(0, 1), z + rr.normal(0, 1), "p"))
-    return pts
+            q = A.op(s * 5.9, 2.4, T1_ + 0.2, 15.4, 1.2)
+            A.flat("ladrill", A.shape(q, 0, 6), GL, 0.03); A.band("arenisca", q, 0.35, BL, 0.2, n=6)
+            win(s * 5.9, 19.0, 1.6, 3.2, False, fr=0.35, bal=True)
+            for x in (3.3, 4.0, 8.0, 8.7):
+                col(s * x, 0.45, T1_ + 0.6, 16.6, 0.24, 8); col(s * x, 0.45, 18.4, 24.2, 0.2, 8)
+                A.bx("arenisca", s * x - 0.35, s * x + 0.35, T1_, T1_ + 0.6, 0, 0.8, BL, "xXZY")
+        A.bx("arenisca", -L / 2, L / 2, 16.8, 18.2, 0, 0.85, BL, "xXZYy")
+        A.rect("azulejo", -L / 2, L / 2, 17.1, 17.8, AZ, 0.88)
+        A.disc("azulejo", 0, 21.6, 1.9, (0.80, 0.77, 0.66), 0.1); A.ring("arenisca", 0, 21.6, 1.7, 2.3, BL, 0.2, 20); A.disc("azulejo", 0, 21.6, 0.9, AZ, 0.14)
+        A.cornice("arenisca", -L / 2, L / 2, 24.4, 0.9, 0.95, BL, 0, ends=True)
+        for s in (-1, 1):
+            A.balustrade("arenisca", s * 6.1 - 2.6, s * 6.1 + 2.6, 25.3, 1.0, BL, 0.3, step=0.7, th=0.2)
+            for x in (3.6, 8.7):
+                A.bx("ladrill", s * x - 0.35, s * x + 0.35, 25.3, 26.6, -0.3, 0.5, BR, "xXzZY"); vase(s * x, 0.1, 26.6, 2.2)
+        A.slab("ladrill", [(-3.3, 25.3), (3.3, 25.3), (3.3, 28.0), (-3.3, 28.0)], -1.2, 0.35, BR)
+        A.slab("arenisca", [(-3.9, 28.0), (3.9, 28.0), (3.9, 28.4), (2.2, 29.7), (0, 30.6), (-2.2, 29.7), (-3.9, 28.4)], -1.3, 0.7, BL)
+        A.rect("azulejo", -1.2, 1.2, 25.7, 27.7, (0.76, 0.64, 0.38), 0.4)
+        for x, y in ((-3.6, 28.4), (0, 30.5), (3.6, 28.4)):
+            vase(x, 0, y, 1.9)
+        A.prism("hierro", 0.07, 0.05, 30.4, 36.6, IRON * 2, 5, 0, -0.8, "")
+        A.add("tela", [(0, 36.4, -0.8), (2.6, 36.2, -0.6), (2.6, 34.6, -0.6), (0, 34.8, -0.8)], (0.78, 0.60, 0.22), (0, 0, 1))
+        A.add("tela", [(0, 36.4, -0.8), (2.6, 36.2, -0.6), (2.6, 34.6, -0.6), (0, 34.8, -0.8)], (0.78, 0.60, 0.22), (0, 0, -1))
+    T1_ = TERR + 0.6
+    fl = lambda L: (win(0, T1_ + 0.3, 3.0, 5.2, True, fr=0.35), win(0, 19.2, 1.6, 3.0, False, fr=0.3), A.bx("arenisca", -L / 2, L / 2, 16.8, 18.2, 0, 0.5, BL, "ZYy"), parapet(L, 25.3, 4))
+    block(-9.1, 9.1, -92.6, -84.0, 25.3, {0: portal, 90: fl, -90: fl, 180: lambda L: parapet(L, 25.3, 4.5)}, RED)
+    block(-8.5, 8.5, -104.5, -92.6, 20.5, {})
+    A.hip("teja", [(-8.5, -104.5), (8.5, -104.5), (8.5, -92.6), (-8.5, -92.6)], 20.5, 3.4, TE, inset=(3, 3))
+    # the main body round its courtyard
+    court = [(-8.4, -123.0), (8.4, -123.0), (8.4, -109.0), (-8.4, -109.0)]
+    small = [[(s * 24 - 3, -119.5), (s * 24 + 3, -119.5), (s * 24 + 3, -113.5), (s * 24 - 3, -113.5)] for s in (-1, 1)]
+    A.deck("hormigon_claro", [(-31.5, -104.5), (31.5, -104.5), (31.5, -128.0), (-31.5, -128.0)], 18.0, RED, holes=[court] + small)
+    for q, y in [(court, 5.5)] + [(s, 1.0) for s in small]:
+        A.deck("losas", q, y, (0.80, 0.72, 0.60))
+        for a, b, L in sides(q):
+            with side(b, a):
+                A.rect("ladrill", -L / 2, L / 2, y, 18.0, BR)
+                n = int(L / 2.8)
+                for k in range(n):
+                    win((k - (n - 1) / 2) * 2.8, 7.4, 1.5, 3.6); win((k - (n - 1) / 2) * 2.8, 12.8, 1.4, 3.0, False)
+    block(-9.3, 9.3, -140.3, -128.0, 19.6, {k: (lambda L: crown(L, 19.6)) for k in (0, 90, -90)})
+    A.hip("teja", [(-9.9, -140.6), (9.9, -140.6), (9.9, -127.4), (-9.9, -127.4)], 19.6, 5.4, TE, inset=(6.3, 6.3))
+
+    def rear(L):
+        n = max(3, int(L / 4.2))
+        for k in range(n):
+            u = (k - (n - 1) / 2) * L / n
+            win(u, 2.0, 1.5, 3.4, True); win(u, 8.0, 1.5, 3.8, True, fr=0.28); win(u, 14.2, 1.3, 2.8, False)
+        for y in (6.6, 13.0):
+            A.bx("arenisca", -L / 2, L / 2, y, y + 0.35, 0, 0.22, BL, "ZYy")
+        parapet(L, 19.6, 5)
+    block(-12.6, 12.6, -172.5, -140.3, 19.6, {90: rear, 180: rear, -90: rear}, RED)
+    for s in (-1, 1):
+        for z in (-169.6, -143.2):
+            block(s * 10.6 - 1.9, s * 10.6 + 1.9, z - 1.9, z + 1.9, 22.4, {k: (lambda L: crown(L, 22.4, d=0.35)) for k in (0, 90, 180, -90)}, TER, y0=19.5)
+            cupola(s * 10.6, z, 22.4, 1.4, 6.4)
+    with at(22.5, 0, -158.0):
+        A.prism("ladrill", 8.6, 8.6, 19.5, 22.6, BR, 8)
+        A.prism("arenisca", 9.0, 9.0, 22.3, 22.7, BL, 8, caps="tb")
+        A.prism("zinc", 9.2, 0.0, 22.7, 27.6, (0.60, 0.62, 0.64), 8, caps="")
+        for k in range(8):
+            t = 2 * math.pi * k / 8
+            A.limb("zinc", (9.2 * math.sin(t), 22.75, 9.2 * math.cos(t)), (0, 27.7, 0), 0.12, 0.1, (0.72, 0.73, 0.74), 4)
+        vase(0, 0, 27.4, 2.0)
+    # the loggia in front of the portal, between the two central bridges
+    Z0, Z1 = -84.0, -60.6
+    H = T1_
+    for s in (-1, 1):
+        with at(90 * s, s * 8.3, (Z0 + Z1) / 2):
+            L = Z1 - Z0
+            for k in range(6):
+                A.bx("ladrill", -L / 2 + k * L / 5 - 0.55, -L / 2 + k * L / 5 + 0.55, FOUND, 1.6, -1.0, 0.1, BR, "xXzZY")
+            arcade(L, 5, 1.6, 6.0, H, 0.9, 0.5, True, False, 0.22)
+            parapet(L, H, L / 5)
+        with at(-90 * s, s * 7.4, (Z0 + Z1) / 2):            # the inner face of the same arches
+            al = [A.op(-L / 2 + (k + 0.5) * L / 5, L / 5 - 1.0, 5.65, 6.0 + (L / 5 - 1) / 2, (L / 5 - 1) / 2) for k in range(5)]
+            A.wall("ladrill", -L / 2, L / 2, 5.65, H - 0.6, BR * 0.92, 0, al, n=5)
+    with at(0, 0, Z1):
+        al = [A.op(0, 5.0, 0, 8.0, 2.5)] + [A.op(s * 5.3, 2.4, 0, 7.0, 1.2) for s in (-1, 1)]
+        A.wall("ladrill", -8.4, 8.4, 0, H, BR, 0.1, al)
+        for q in al:
+            A.recess("ladrill", q, 1.0, BR, GL, 0.1, pane=False, n=6); A.band("arenisca", q, 0.35, BL, 0.2, n=6)
+        for u in (-7.6, -3.3, 3.3, 7.6):
+            col(u, 0.4, 0.6, 7.6, 0.24, 8)
+            A.bx("arenisca", u - 0.4, u + 0.4, FOUND, 0.6, 0, 0.85, BL, "xXZY")
+        parapet(16.8, H, 4.2, w=0.1)
+        for s in (-1, 1):
+            turret(s * 7.4, -0.6, H, 1.0, 4.6)
+    A.up("suelo", [(-8.3, H, Z0), (8.3, H, Z0), (8.3, H, Z1), (-8.3, H, Z1)], TER)
+    A.add("madera", [(-7.4, H - 0.6, Z0), (7.4, H - 0.6, Z0), (7.4, H - 0.6, Z1), (-7.4, H - 0.6, Z1)], (0.42, 0.33, 0.26), (0, -1, 0))
+
+
+# ── The square ──
+def square():
+    bp = base_poly()
+    A.deck("losas", bp, 0.0, (0.80, 0.645, 0.545), holes=[canal_region()])
+    A.mesh("sillares", walls(bp, FOUND, 0.0, tuple(BL)))
+    A.deck("losas", inner_square(), 0.0, (0.80, 0.765, 0.70))
+    cp = canal_poly()
+    A.deck("water", cp, -1.2, (0.17, 0.25, 0.22))
+    A.mesh("sillares", walls(cp, -1.9, 0.0, (0.72, 0.655, 0.565), hole=True))
+    CR = (0.87, 0.80, 0.70)
+    for k in range(27):                                      # pale bands of the paving, radial
+        p = math.radians(6 + 168 * k / 26)
+        if abs(p - math.pi / 2) < 0.16:
+            continue
+        a, b = P_ell(p, CO_A + 1.5, CO_B + 1.5, CO_C), P_ell(p, IN_A - 3.4, IN_B - 3.4)
+        n = np.array([-(b - a)[1], (b - a)[0]]) / np.linalg.norm(b - a) * 0.6
+        A.up("losas", [((a - n)[0], 0.05, (a - n)[1]), ((a + n)[0], 0.05, (a + n)[1]), ((b + n)[0], 0.05, (b + n)[1]), ((b - n)[0], 0.05, (b - n)[1])], CR)
+    for (a0, b0, c0), (a1, b1, c1) in (((CO_A + 0.9, CO_B + 0.9, CO_C), (CO_A + 2.6, CO_B + 2.6, CO_C)), ((IN_A - 5.2, IN_B - 5.2, CB), (IN_A - 3.8, IN_B - 3.8, CB))):
+        T_ = np.linspace(0.02, math.pi - 0.02, 61)
+        for s, t in zip(T_, T_[1:]):
+            if abs((s + t) / 2 - math.pi / 2) < (0.19 if a0 < 110 else 0.33):
+                continue
+            q = [P_ell(s, a0, b0, c0), P_ell(t, a0, b0, c0), P_ell(t, a1, b1, c1), P_ell(s, a1, b1, c1)]
+            A.up("losas", [(x, 0.05, z) for x, z in q], CR)
+    # the ellipse of the central pavement and its net of lozenges
+    E = lambda a, b, t: (a * math.cos(t), b * math.sin(t) + 3.0)
+    T_ = np.linspace(0, 2 * math.pi, 73)
+    for (a0, b0, a1, b1, c) in ((60, 27.5, 62.0, 29.3, (0.60, 0.56, 0.51)), (62.0, 29.3, 69, 35.5, (0.70, 0.68, 0.655))):
+        for s, t in zip(T_, T_[1:]):
+            A.up("losas", [(p[0], 0.05, p[1]) for p in (E(a0, b0, s), E(a0, b0, t), E(a1, b1, t), E(a1, b1, s))], c)
+    for i in range(-24, 25):
+        for j in range(-11, 12):
+            if (i + j) % 2 == 0:
+                x, z = i * 2.5, 3.0 + j * 2.5
+                if (abs(x) + 1.3) ** 2 / 3600 + (abs(z - 3) + 1.3) ** 2 / 756 < 1 and math.hypot(x, z) > 14:
+                    A.up("losas", [(x - 1.25, 0.05, z), (x, 0.05, z + 1.25), (x + 1.25, 0.05, z), (x, 0.05, z - 1.25)], (0.60, 0.555, 0.50))
+
+
+def rail(run, c, post_mat, post_c, mat):
+    """A balustrade along a polyline: rails, turned balusters and tiled posts."""
+    acc = 0.0
+    for k, (p, q) in enumerate(zip(run, run[1:])):
+        L = math.dist(p, q)
+        if L < 1e-6:
+            continue
+        with side(p, q):
+            A.bx(mat, -L / 2, L / 2, 0, 0.2, -0.17, 0.17, c, "zZ")
+            A.bx(mat, -L / 2, L / 2, 0.86, 1.0, -0.15, 0.15, c, "zZY")
+            n = max(1, round(L / 1.5))
+            for j in range(n):
+                A.prism(mat, 0.13, 0.08, 0.2, 0.86, c, 3, -L / 2 + (j + 0.5) * L / n, 0, "")
+            if k % 2 == 0:
+                A.bx(post_mat, -L / 2 - 0.22, -L / 2 + 0.22, 0, 1.15, -0.22, 0.22, post_c, "xXzZY")
+                if k % 4 == 0:
+                    vase(-L / 2, 0, 1.15, 0.8, post_c, post_mat, 5)
+
+
+def lamp(x, z, y=0.0):
+    c = IRON * 1.6
+    A.prism("hierro", 0.3, 0.22, y, y + 1.1, c, 6, x, z)
+    A.prism("hierro", 0.11, 0.07, y + 1.1, y + 5.2, c, 5, x, z, "")
+    A.prism("hierro", 0.2, 0.34, y + 5.2, y + 6.0, (0.80, 0.78, 0.68), 6, x, z, "")
+    A.prism("hierro", 0.42, 0.0, y + 6.0, y + 6.7, c, 6, x, z, "b")
+
+
+def canal_rails():
+    for r, front in canal_runs():
+        rail(r, *(((0.80, 0.80, 0.76), "azulejo", AZ * 1.15, "azulejo") if front else ((0.86, 0.755, 0.66), "ladrill", BR, "arenisca")))
+    for k in range(17):
+        p = math.radians(8 + 164 * k / 16)
+        for a, b, c in ((CO_A + 1.4, CO_B + 1.4, CO_C), (CI_A - 1.6, CI_B - 1.6, CI_C)):
+            x, z = P_ell(p, a, b, c)
+            if not in_bridge(x, z, 1.5) and abs(x) > 18:
+                lamp(x, z)
+    for x in range(22, 90, 16):
+        for s in (-1, 1):
+            lamp(s * x, 45.0); lamp(s * x, 62.2)
+
+
+def bridge(bx, bz, axis, L, W):
+    H, S = 2.3, 12.0
+    U = np.array(axis)
+    f = lambda s: H * (1 - (2 * s / L) ** 2)
+    top = [(s, f(s)) for s in np.linspace(-L / 2, L / 2, 17)]
+    arch = [(S / 2 * math.cos(a), -1.9 + 3.2 * math.sin(a)) for a in np.linspace(math.pi, 0, 15)]
+    V = np.array([-U[1], U[0]])
+    for q in (-1, 1):
+        n = V * q * W / 2
+        a, b = np.array([bx, bz]) - U * L / 2 + n, np.array([bx, bz]) + U * L / 2 + n
+        d = b - a
+        if np.dot((-d[1], d[0]), n) < 0:
+            a, b = b, a
+        with side(tuple(a), tuple(b)):
+            poly = [(-L / 2, -1.9)] + arch + [(L / 2, -1.9)] + top[::-1]
+            A.flat("azulejo", poly, (0.70, 0.68, 0.55))
+            A.strip("ladrill", [(x, y) for x, y in arch], [(x * 1.07, -1.9 + (y + 1.9) * 1.1) for x, y in arch], BL, 0.08)
+            A.strip("azulejo", [(x * 1.07, -1.9 + (y + 1.9) * 1.1) for x, y in arch], [(x * 1.11, -1.9 + (y + 1.9) * 1.16) for x, y in arch], AZ, 0.06)
+            A.strip("azulejo", [(x, y - 0.42) for x, y in top], [(x, y - 0.2) for x, y in top], AZ, 0.06)
+            for x in np.linspace(-L / 2 + 0.9, -S / 2 - 0.2, 3):  # blue figures of the spandrels
+                for s in (-1, 1):
+                    y = f(x) - 1.35
+                    A.flat("azulejo", [(s * x - 0.45, y), (s * x, y - 0.5), (s * x + 0.45, y), (s * x, y + 0.5)], AZ * 1.1, 0.04)
+            A.strip("ladrill", [(x, y - 0.2) for x, y in top], top, BL, 0.12)
+            for (x0, y0), (x1, y1) in zip(top, top[1:]):
+                g = math.hypot(x1 - x0, y1 - y0)
+                with at(0, (x0 + x1) / 2, -0.3, 0):
+                    ym, sl = (y0 + y1) / 2, (y1 - y0) / (x1 - x0)
+                    h = (x1 - x0) / 2
+                    for w in (0.12, -0.12):
+                        for lo, hi, c in ((0, 0.16, (0.86, 0.85, 0.80)), (0.86, 1.02, AZ * 1.2)):
+                            A.add("azulejo", [(-h, ym - sl * h + lo, w), (h, ym + sl * h + lo, w), (h, ym + sl * h + hi, w), (-h, ym - sl * h + hi, w)], c, (0, 0, w))
+                    A.up("azulejo", [(-h, ym - sl * h + 1.02, -0.12), (h, ym + sl * h + 1.02, -0.12), (h, ym + sl * h + 1.02, 0.12), (-h, ym - sl * h + 1.02, 0.12)], (0.86, 0.85, 0.80))
+                    for k in (-0.33, 0, 0.33):
+                        x = k * 2 * h
+                        A.prism("azulejo", 0.14, 0.08, ym + sl * x + 0.12, ym + sl * x + 0.88, (0.74, 0.78, 0.84), 4, x, 0, "")
+            for x in (-L / 2, -L / 4, 0, L / 4, L / 2):
+                y = f(x)
+                A.bx("azulejo", x - 0.25, x + 0.25, y, y + 1.2, -0.55, -0.05, (0.72, 0.66, 0.45), "xXzZY")
+                if abs(x) < L / 2:
+                    vase(x, -0.3, y + 1.2, 1.3, AZ * 1.2, "azulejo")
+            for x in (-L / 2, L / 2):
+                lamp(x, -0.3, 1.2)
+    cw = lambda s, w, y: (bx + U[0] * s + V[0] * w, y, bz + U[1] * s + V[1] * w)
+    for (x0, y0), (x1, y1) in zip(top, top[1:]):
+        A.up("losas", [cw(x0, -W / 2, y0), cw(x1, -W / 2, y1), cw(x1, W / 2, y1), cw(x0, W / 2, y0)], (0.80, 0.665, 0.565))
+    for (x0, y0), (x1, y1) in zip(arch, arch[1:]):
+        A.add("ladrill", [cw(x0, -W / 2, y0), cw(x1, -W / 2, y1), cw(x1, W / 2, y1), cw(x0, W / 2, y0)], BD, (-(x0 + x1) * U[0], -2, -(x0 + x1) * U[1]))
+
+
+def fountain():
+    A.lat("azulejo", [(11.6, 0.0), (11.6, 0.35), (10.9, 0.35), (10.9, 0.12)], AZ, 48)
+    A.lat("losas", [(10.9, 0.12), (8.6, 0.12)], (0.83, 0.79, 0.69), 48)
+    A.lat("azulejo", [(8.6, 0.12), (8.5, 0.9), (7.6, 0.95), (7.5, 0.4)], (0.72, 0.72, 0.62), 48)
+    A.prism("water", 7.6, 7.6, 0.3, 0.6, (0.33, 0.45, 0.43), 40)
+    for k in range(24):
+        t = 2 * math.pi * k / 24
+        with at(math.degrees(t), 9.75 * math.sin(t), 9.75 * math.cos(t)):
+            A.up("azulejo", [(-0.6, 0.18, 0), (0, 0.18, 0.7), (0.6, 0.18, 0), (0, 0.18, -0.7)], AZ if k % 2 else (0.78, 0.66, 0.40))
+    for k in range(12):
+        t = 2 * math.pi * k / 12
+        x, z = 11.9 * math.sin(t), 11.9 * math.cos(t)
+        A.prism("arenisca", 0.3, 0.25, 0, 0.9, BL, 6, x, z)
+    A.lat("arenisca", [(2.6, 0.5), (2.5, 1.1), (1.2, 1.3), (0.7, 1.9), (0.7, 2.2)], BL, 14)
+    A.lat("azulejo", [(0.7, 2.1), (1.7, 2.5), (1.75, 2.75), (0, 2.6)], AZG, 14)
+    J = (1.0, 1.0, 1.0)
+    for k in range(18):                                      # jets
+        t = 2 * math.pi * k / 18
+        d = np.array([math.sin(t), 0, math.cos(t)])
+        P = [d * r + np.array([0, y, 0]) for r, y in ((6.4, 0.6), (5.0, 3.2), (3.4, 4.0), (2.0, 2.8))]
+        for p, q, a, b in zip(P, P[1:], (0.07, 0.11, 0.15), (0.11, 0.15, 0.2)):
+            A.limb("plaster", tuple(p), tuple(q), a * 0.6, b * 0.6, J, 3)
+    for r, h in ((0.0, 9.0), (0.5, 7.0), (0.5, 6.0), (0.5, 6.6)):
+        t = h * 2.1
+        A.lat("plaster", [(0.1, 0), (0.17, h * 0.5), (0.24, h * 0.8), (0.0, h)], J, 5, r * math.sin(t), r * math.cos(t), 2.6)
+
+
+# ── Trees, where the orthophoto shows them ──
+def tree(x, z, h, r, s, y=0.0, c=(0.27, 0.37, 0.20)):
+    c = arr(c) * rng.uniform(0.88, 1.12)
+    A.limb("madera", (x, y - 1.5, z), (x, y + h * 0.5, z), 0.28, 0.16, (0.42, 0.35, 0.28), 5)
+    if r < 2.6:
+        A.clump(x, y + h * 0.38, z, r, c, s, 6, h * 0.62 / r / 1.6)
+        return
+    for k in range(3):
+        a = 2.1 * k + s
+        A.clump(x + 0.45 * r * math.cos(a), y + h * (0.4 + 0.08 * k), z + 0.45 * r * math.sin(a), r * 0.72, c * (0.92 + 0.08 * k), s + k, 5, 0.95)
+    A.clump(x, y + h * 0.7, z, r * 0.6, c * 1.12, s + 5, 5, 0.9)
 
 
 def trees():
-    out = []
-    for i, (x, z, k) in enumerate(tree_spots()):
-        if k == "p":
-            out += palm(x, z, 11 + 3 * ((i * 7) % 5) / 4, 300 + i)
-        else:
-            out += broadleaf(x, z, 11 + (i * 13 % 7), 8.5 + (i * 5 % 4), 100 + i)
-    return out
+    for i, x in enumerate((-82, -68, -55, -40, 25, 40, 54, 68)):
+        tree(x, 44.6, 5.0, 2.1, 40 + i, PL)
+    for i, d in enumerate((14, 27, 41, 58, 68, 112, 122, 139, 153, 166)):
+        x, z = P_ell(math.radians(d), CI_A - 3.4, CI_B - 3.4, CI_C)
+        if not in_bridge(x, z, 3.5):
+            tree(x, z, 5.5 + i % 3, 2.3 + 0.5 * (i % 2), 60 + i, PL)
+    rr = np.random.default_rng(7)
+    for i, (x, z, r) in enumerate([(-122, 78, 6), (-108, 66, 5), (-100, 80, 6), (-92, 90, 6), (-80, 82, 6), (-68, 70, 5), (-57, 68, 5), (-46, 69, 5), (-36, 68, 5), (-27, 72, 5),
+                                   (-26, 86, 6), (-40, 92, 5), (18, 72, 5.5), (22, 84, 6), (32, 70, 5), (36, 88, 6), (57, 67, 4), (68, 68, 4.5), (70, 84, 5.5), (84, 80, 6), (92, 70, 5), (100, 84, 6), (112, 80, 5),
+                                   (124, 79, 6.5), (134, 84, 6), (146, 82, 7), (-134, 82, 6), (-146, 80, 6), (30, 100, 7), (48, 102, 7), (66, 100, 7), (88, 98, 7), (-60, 98, 7), (-84, 102, 7), (-104, 98, 7), (-30, 104, 7),
+                                   (-112, -78, 6), (-124, -84, 6), (-102, -100, 5), (-136, -78, 6), (-150, -62, 6), (-128, -100, 7), (100, -106, 5.5), (66, -148, 6), (52, -136, 5), (86, -120, 5), (128, -88, 5), (-55, -150, 5), (-140, -112, 7), (-150, -136, 7)]):
+        tree(x, z, 7 + r * 0.9 + rr.uniform(0, 2), r, 200 + 11 * i)
 
 
-# ── Assembly ─────────────────────────────────────────────────────────────────
+def both(*fs):
+    """Build the right half and its mirror image."""
+    keep = dict(A.D)
+    A.D.clear()
+    for f in fs:
+        f()
+    half = {k: tuple(list(x) for x in v) for k, v in A.D.items()}
+    A.D.clear(); A.D.update(keep)
+    for k, (V, F, C) in half.items():
+        d = A.D.setdefault(k, ([], [], []))
+        d[0].extend(V); d[1].extend(F); d[2].extend(C)
+        d[0].extend(v * (-1, 1, 1) for v in V); d[1].extend(np.asarray(f)[:, ::-1] for f in F); d[2].extend(C)
+
+
 def wings():
-    out = []
-    pin_c = phi_at_x(39.5, IN_A, IN_B)
-    pout_c = phi_at_x(39.5, OUT_A, OUT_B)
-    pin_e = phi_at_z(41.5, IN_A, IN_B)
-    pout_e = phi_at_z(41.5, OUT_A, OUT_B)
-    a = PHI_P + DPHI_P
-    b = PHI_P - DPHI_P
-    half = []
-    half += wing_section(pin_c, a, pout_c, a, 14)
-    half += wing_section(b, pin_e, b, pout_e, 14)
-    half += puerta()
-    half += tower()
-    half += end_buildings()
-    out += both_x(half)
-    return out
+    a, b = PHI_P + DPHI_P, PHI_P - DPHI_P
+    wing(phi_at_x(39.5, IN_A, IN_B), a, phi_at_x(39.5, OUT_A, OUT_B), a, 14)
+    wing(b, phi_at_z(41.5, IN_A, IN_B), b, phi_at_z(41.5, OUT_A, OUT_B), 14)
 
 
 def main():
-    parts = {
-        "ground": ground(),
-        "canal_balustrades": canal_balustrades(),
-        "bridges": sum((bridge(*b) for b in BRIDGES), []),
-        "fountain": fountain(),
-        "wings": wings(),
-        "central_building": central(),
-        "trees": trees(),
-    }
-    out_dir = ROOT / "models" / "Q956018"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    meshes = [(k, merge(v)) for k, v in parts.items()]
-    for k, m in meshes:
-        if k != "trees":
-            m.T(0, PL, 0)
-    for k, m in meshes:
-        print(f"{k:20s} {m.tris:7d} tris")
-    allv = np.vstack([m.v for _, m in meshes])
-    print("extent x %.1f..%.1f y %.1f..%.1f z %.1f..%.1f" % (allv[:, 0].min(), allv[:, 0].max(), allv[:, 1].min(),
-                                                           allv[:, 1].max(), allv[:, 2].min(), allv[:, 2].max()))
-    tris, size = write_glb(out_dir / "model.glb", meshes, roughness=0.85)
-    print(f"model.glb: {tris} triangles, {size / 1e6:.2f} MB")
+    with at(0, 0, 0, PL):
+        both(wings, puerta, tower, end_building, central_half)
+        for f in (central, square, canal_rails, fountain):
+            f()
+        for b in BRIDGES:
+            bridge(*b)
+    trees()
+    A.save("Q956018", FOOT, vary=0.06,
+           join=dict(suelo="hormigon_claro", zinc="hormigon_claro", sillares="arenisca", plaster="marmol", madera="ladrill", tela="azulejo"))
 
 
 if __name__ == "__main__":

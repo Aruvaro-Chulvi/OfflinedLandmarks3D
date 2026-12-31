@@ -65,7 +65,7 @@
     }
   ],
   "notes": "Built by code (model_sources/Q80290_forbidden_city.py, tools/meshkit.py) with AI assistance. Plan from OpenStreetMap: the wall, moat, terrace, river, bridges, walls and ~1,080 building outlines; the main halls and gates follow the building:parts of the detailed OSM 3D mapping (body, lower and upper eaves, top roof → single or double eaves). Every roof comes from one generic Chinese-roof builder (hip, hip-and-gable with red gable, gable, pyramidal with gilded finial; concave slopes, eaves curving up and out at the corners, ridges, hip ridges and ridge ornaments on the big halls); OSM roof:shape is used where present, otherwise the kind is chosen by size (hip-and-gable from 10 m depth, gable below, pyramidal for pavilions). Heights: published figures for the wall (10 m), Meridian Gate (platform 12 m; 37.95 m in all, the usual figure), Gate of Divine Prowess (31 m), Gate of Supreme Harmony (23.8 m; its platform ~3.4 m is an estimate), corner towers (27.5 m, usual figure, ±5 %), terrace (8.13 m), Hall of Supreme Harmony (35.05 m), Hall of Preserving Harmony (29.5 m); the OSM part heights of the other buildings run 16–19 % above the published ones and are scaled by 0.84 (±10 %), the marble platforms by 0.9; buildings without heights get one from their depth (±20 %). Outlines that are not rectangles (corridors round courtyards) are split into rectangles, each with its own roof. Uncertain: the West Glorious Gate and the two western corner towers, missing in OSM, are mirrored from the eastern ones (±10 m); the Hall of Central Harmony (~27 m) and the minor buildings' heights; the roof kinds of the minor buildings; green roofs for the Southern Three Lodges, black for the Wenyuan Pavilion, grey for the service houses, imperial yellow for the rest. The moat and the Inner Golden Water River are drawn as water just above the ground between stone kerbs and balustrades (Offlined levels the ground of the footprint to y = 0, which would hide a sunken channel). Not modelled: interiors, ridge beasts, bronze lions and vessels, Duanmen and Tiananmen to the south, the terrain. footprint: the moat and everything inside it, with the forecourt between the arms of the Meridian Gate.",
-  "triangles": 149529,
+  "triangles": 149307,
   "footprint": [
     [
       -452.8,
@@ -1037,5 +1037,6 @@
         -560.0
       ]
     ]
-  ]
+  ],
+  "terrain_source": "tiles"
 }

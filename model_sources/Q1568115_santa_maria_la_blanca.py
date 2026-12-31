@@ -34,264 +34,282 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, lathe, tube, quad, extrude, offset, crumple, noise3, write_glb  # noqa: E402
+import archkit as A  # noqa: E402
+import toledokit as T  # noqa: E402
+import villakit as V  # noqa: E402
 
+QID = "Q1568115"
 rng = np.random.default_rng(1180)
-
-PLASTER = np.array((0.90, 0.88, 0.82))
-BRICK = np.array((0.76, 0.54, 0.40))
-ROOF = np.array((0.62, 0.46, 0.37))
-GLASS = (0.16, 0.18, 0.20)
-FRAME = (0.25, 0.20, 0.16)
-WOOD = (0.45, 0.28, 0.16)
-SAND = (0.78, 0.70, 0.58)
-PAVE = (0.72, 0.66, 0.58)
-STONE = (0.64, 0.58, 0.50)
+arr = np.array
+PLAS = arr((0.955, 0.905, 0.80))       # the ochre-white plaster
+BRK = arr((0.90, 0.80, 0.675))         # old thin bricks
+RUB = arr((0.82, 0.765, 0.67))
+ROOF = arr((0.70, 0.585, 0.49))
+STONE = arr((0.80, 0.755, 0.67))
+GLASS = arr((0.23, 0.26, 0.28))
+FRAME = arr((0.20, 0.16, 0.13))
+WOOD = arr((0.46, 0.25, 0.15))
+SAND = arr((0.84, 0.76, 0.63))
+PAVE = arr((0.76, 0.70, 0.62))
+LEAF = arr((0.24, 0.33, 0.20))
+P_, B_, M_ = "stucco", "ladrill", "mamposter"
 FOUND = -4.0
-GARDEN = -0.4                 # the garden floor, a step below the door
+GARDEN = -0.15                          # the garden floor, a step below the door
 
 # OSM way 150415814 in model metres (osm.py --heading 253.8): the foot (+z) and the head (−z) edges
-FRONT_EDGE = [(-10.5, 14.2), (-2.3, 13.8), (9.6, 13.1)]
-BACK_EDGE = [(-10.5, -11.5), (10.8, -15.3)]
-X0, X1 = -10.5, 10.8
-# the garden courtyard (OSM way 150415800, the area round the building)
+NW, SW, NE, SE = (-10.5, 14.2), (10.8, 13.05), (-10.5, -11.5), (10.8, -15.3)
 GARDEN_RING = [(-27.8, 35.9), (-17.7, 35.7), (-5.9, 35.6), (-5.9, 30.4), (-2.1, 30.6), (17.8, 31.1), (13.2, 12.9),
-               (9.6, 13.1), (-2.3, 13.8), (-10.5, 14.2), (-10.5, -11.5), (-22.4, -9.4), (-20.8, -1.4), (-20.3, 6.2),
+               (10.8, 13.05), (-10.5, 14.2), (-10.5, -11.5), (-22.4, -9.4), (-20.8, -1.4), (-20.3, 6.2),
                (-19.3, 15.3), (-17.7, 17.5), (-17.5, 23.3), (-17.4, 25.0), (-22.9, 25.0), (-23.0, 29.3), (-28.5, 28.9)]
-# naves across x: (x0, x1, height at x0, height at x1, ridge or None)
-NAVES = [
-    (-10.5, -6.4, 6.0, 7.4, None),
-    (-6.4, -2.4, 8.2, 9.6, None),
-    (-2.4, 2.6, 10.6, 10.6, 12.2),
-    (2.6, 6.6, 9.6, 8.2, None),
-    (6.6, 10.8, 7.4, 6.0, None),
-]
+# the roofs of the five naves: x0, x1, y at x0, y at x1
+ROOFS = [(-10.5, -6.4, 6.2, 8.0), (-6.4, -2.45, 8.4, 10.2), (-2.45, 0.1, 10.6, 12.0), (0.1, 2.65, 12.0, 10.6),
+         (2.65, 6.6, 10.2, 8.4), (6.6, 10.8, 8.0, 6.2)]
 
 
-def jit(c, k=1.0, s=0.025):
-    return tuple(np.clip(np.asarray(c) * k * (1 + rng.normal(0, s)), 0, 1))
+def zf(x):
+    return 14.2 - 1.15 * (x + 10.5) / 21.3
 
 
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
+def zb(x):
+    return -11.5 - 3.8 * (x + 10.5) / 21.3
 
 
-def zfront(x):
-    return float(np.interp(x, [p[0] for p in FRONT_EDGE], [p[1] for p in FRONT_EDGE]))
+def grid(u, w, y0, y1, d, k=0.56):
+    """A tall window of square panes in dark iron bars, set d deep."""
+    o = T.op("flat", u, w, y0, y1)
+    A.flat("vidrio", T.outline(o), GLASS, -d)
+    n, m = max(2, int(round(w / k))), max(2, int(round((y1 - y0) / k)))
+    for i in range(n + 1):
+        x = u - w / 2 + w * i / n
+        A.bx("hierro", x - 0.035, x + 0.035, y0, y1, -d, -d + 0.08, FRAME, "xXZ")
+    for j in range(m + 1):
+        y = y0 + (y1 - y0) * j / m
+        A.bx("hierro", u - w / 2, u + w / 2, y - 0.035, y + 0.035, -d, -d + 0.07, FRAME, "ZYy")
 
 
-def zback(x):
-    return float(np.interp(x, [p[0] for p in BACK_EDGE], [p[1] for p in BACK_EDGE]))
+def beam(u, w, y, h=0.34, out=0.22, d=0.4):
+    A.bx("madera", u - w / 2 - 0.25, u + w / 2 + 0.25, y, y + h, -d, out, FRAME * 1.5, "xXZYy")
 
 
-def profile_prism(prof, wall_c, roof_c, zf=zfront, zb=zback, over=0.0):
-    """A solid whose cross-section in (x, y) is the convex polygon prof (counter-clockwise seen from +z), running
-    from the head edge zb(x) to the foot edge zf(x). Vertical sides take wall_c, sloping tops roof_c."""
-    V, F, C = [], [], []
-    n = len(prof)
-    for i in range(n):
-        (xa, ya), (xb, yb) = prof[i], prof[(i + 1) % n]
-        o = len(V)
-        V += [(xa, ya, zb(xa) - over), (xb, yb, zb(xb) - over), (xb, yb, zf(xb) + over), (xa, ya, zf(xa) + over)]
-        F += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-        c = wall_c if abs(xb - xa) < 1e-6 else (roof_c if yb > FOUND + 0.01 or ya > FOUND + 0.01 else wall_c)
-        C += [c] * 4
-    for front in (True, False):
-        o = len(V)
-        for x, y in prof:
-            V.append((x, y, zf(x) if front else zb(x)))
-            C.append(wall_c)
-        for k in range(1, n - 1):
-            F.append((o, o + k, o + k + 1) if front else (o, o + k + 1, o + k))
-    m = Mesh(V, F)
-    m.c = np.array(C, float)
-    return m
+def foot():
+    """The west front on the garden: a stepped gable of plaster over a brick plinth, with its three great glazed windows."""
+    with A.side(NW, SW):
+        X = lambda x: (x - 0.15) * 1.0015                                            # noqa: E731
+        top = [(X(ROOFS[0][0]), ROOFS[0][2])]
+        for x0, x1, a, b in ROOFS:
+            top += [(X(x0), a), (X(x1), b)]
+        prof = [(X(-10.5), 3.2), (X(10.8), 3.2)] + [q for q in top[1:]][::-1]
+        prof = [q for i, q in enumerate(prof) if i == 0 or math.dist(q, prof[i - 1]) > 1e-6]
+        O = [T.op("flat", X(-4.4), 3.3, 3.5, 8.7), T.op("flat", X(0.1), 2.8, 3.2001, 9.0), T.op("flat", X(4.6), 2.9, 3.5, 8.3),
+             T.op("flat", X(8.4), 0.85, 4.5, 5.5), T.op("flat", X(-0.75), 0.55, 9.55, 10.4), T.op("flat", X(0.95), 0.55, 9.55, 10.4)]
+        ocu = [(X(0.1) + 0.32 * math.cos(t), 11.15 + 0.32 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 10, endpoint=False)]
+        A.flat(P_, prof, PLAS, 0.0, [T.outline(o) for o in O] + [ocu])
+        A.disc("vidrio", X(0.1), 11.15, 0.34, GLASS * 0.7, -0.15, 10)
+        A.ring(P_, X(0.1), 11.15, 0.32, 0.44, PLAS * 1.03, 0.03, 10)
+        for o, d in zip(O, (0.55, 0.7, 0.55, 0.3, 0.3, 0.3)):
+            T.reveal(P_, o, d, PLAS * 0.95)
+        grid(X(-4.4), 3.3, 3.5, 8.7, 0.5)
+        grid(X(4.6), 2.9, 3.5, 8.3, 0.5)
+        beam(X(-4.4), 3.3, 6.0)
+        beam(X(-4.4), 3.3, 8.7)
+        beam(X(4.6), 2.9, 5.8)
+        beam(X(4.6), 2.9, 8.3)
+        grid(X(0.1), 2.8, 5.75, 8.8, 0.65)
+        grid(X(0.1), 2.8, 4.25, 5.4, 0.65)
+        beam(X(0.1), 2.8, 5.4, 0.35, 0.1, 0.65)
+        beam(X(0.1), 2.8, 8.8, 0.3, 0.12, 0.65)
+        for u in (X(8.4), X(-0.75), X(0.95)):
+            o = [q for q in O if abs(q["u"] - u) < 1e-6][0]
+            h = o["P"][0][1]
+            grid(u, 2 * h, o["P"][0][0], o["P"][-1][0], 0.25, 0.28)
+        # the plaster piers of the inner naves, on either side of the door
+        for a, b, y in ((-2.62, -1.42, 9.1), (1.62, 2.95, 8.6)):
+            A.bx(P_, X(a), X(b), FOUND, y, 0.0, 0.55, PLAS * 1.01, "xXZ")
+            A.add(P_, [(X(a), y, 0.55), (X(b), y, 0.55), (X(b), y + 0.6, 0.0), (X(a), y + 0.6, 0.0)], PLAS, (0, 1, 1))
+        # the door
+        d = T.op("flat", X(0.1), 2.8, 0.0, 3.21)
+        T.reveal(P_, d, 0.7, PLAS * 0.93, None)
+        A.bx("madera", X(0.1) - 1.4, X(0.1) + 1.4, 4.0, 4.25, -0.7, -0.45, WOOD * 0.9, "Zy")
+        A.rect("madera", X(0.1) - 1.4, X(0.1) + 1.4, 0.0, 4.0, WOOD, -0.65)
+        for k in (-1, 1):
+            for y0, y1 in ((0.25, 1.3), (1.5, 2.55), (2.75, 3.8)):
+                A.bx("madera", *sorted((X(0.1) + k * 0.16, X(0.1) + k * 1.24)), y0, y1, -0.65, -0.6, WOOD * 1.12, "xXZYy")
+        A.rect("madera", X(0.1) - 0.03, X(0.1) + 0.03, 0.0, 4.0, WOOD * 0.5, -0.63)
+        A.bx("losas", X(-1.7), X(1.9), GARDEN - 0.3, 0.0, -0.7, 1.0, STONE, "xXZY")
+        # the brick plinth, its ledge of old tiles, its thicker piers and the framed niche
+        for a, b, o in ((-10.7, -2.62, [T.op("flat", X(-5.1), 1.25, 0.9, 2.5)]), (2.95, 11.0, [])):
+            T.wall(X(a), X(b), FOUND, 3.15, BRK, None, o, w=0.4, mat=B_, course=0)
+            for q in o:
+                T.reveal(P_, q, 0.3, PLAS * 0.95, WOOD * 0.9, 0.4, "madera")
+                T.arch(P_, q, 0.2, PLAS * 1.02, 0.43)
+            A.add("teja", [(X(a) - 0.1, 3.1, 0.62), (X(b) + 0.1, 3.1, 0.62), (X(b), 3.38, 0.0), (X(a), 3.38, 0.0)], ROOF * 0.9, (0, 1, 0.3))
+            A.rect(B_, X(a) - 0.1, X(b) + 0.1, 2.98, 3.1, BRK * 1.03, 0.6)
+            for e, n in ((X(a), -1), (X(b), 1)):
+                A.add(B_, [(e, FOUND, 0.4), (e, FOUND, -0.2), (e, 3.15, -0.2), (e, 3.15, 0.4)], BRK, (n, 0, 0))
+        for a, b in ((-9.4, -8.7), (-3.5, -2.62), (2.95, 3.8), (6.4, 7.0)):
+            A.bx(B_, X(a), X(b), FOUND, 3.0, 0.4, 0.62, BRK * 1.02, "xXZ")
+        A.bx(P_, X(9.9), X(10.95), 3.2, 6.1, 0.0, 0.45, PLAS, "xXZY")
+        for k in range(3):                                                           # benches of the visitors
+            A.bx("losas", X(-8.0 + k * 1.9), X(-6.6 + k * 1.9), GARDEN, 0.32, 1.0, 1.45, STONE, "xXZY")
 
 
-def on_front(ms, x, eps=0.0):
-    """Place features built facing +z at x = 0, z = 0 on the (slightly skewed) foot façade."""
-    a = math.atan2(FRONT_EDGE[-1][1] - FRONT_EDGE[0][1], FRONT_EDGE[-1][0] - FRONT_EDGE[0][0])
-    return [m.copy().R(0, -a, 0).T(x, 0, zfront(x) + eps) for m in ms]
+def sides_():
+    for a, b in ((NE, NW), (SW, SE), (SE, NE)):
+        L = math.dist(a, b)
+        with A.side(a, b):
+            if (a, b) == (SE, NE):                                                    # the head
+                top = []
+                X = lambda x: -(x - 0.15) * L / 21.3                                  # noqa: E731
+                for x0, x1, p, q in ROOFS[::-1]:
+                    top += [(X(x1), q), (X(x0), p)]
+                prof = [(-L / 2, FOUND), (L / 2, FOUND)] + top[::-1]
+                prof = [q for i, q in enumerate(prof) if i == 0 or math.dist(q, prof[i - 1]) > 1e-6]
+                O = [T.op("round", X(x), 0.8, y, y + 1.5, 6) for x, y in ((-4.4, 5.6), (0.1, 7.4), (4.6, 5.6))]
+                A.flat(P_, prof, PLAS * 0.98, 0.0, [T.outline(o) for o in O])
+                for o in O:
+                    T.reveal(P_, o, 0.3, PLAS * 0.95, GLASS, 0.0, "vidrio")
+                continue
+            north = a == NE
+            O = []
+            if north:
+                d = T.op("flat", -4.6, 1.5, gz(-3.2), gz(-3.2) + 2.7)
+                O = [d]
+            R = [(u, 5.0) for u in ((-7.4, -1.5) if north else ())]
+            holes = [[(u + 0.45 * math.cos(t), y + 0.45 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 14, endpoint=False)] for u, y in R]
+            A.flat(P_, [(-L / 2, FOUND), (L / 2, FOUND), (L / 2, 6.2), (-L / 2, 6.2)], PLAS, 0.0, [T.outline(o) for o in O] + holes)
+            for u, y in R:
+                A.disc("vidrio", u, y, 0.47, GLASS * 0.8, -0.3, 14)
+                A.ring(P_, u, y, 0.45, 0.6, PLAS * 1.03, 0.04, 14)
+            for o in O:
+                T.reveal("arenisca", o, 0.35, STONE, WOOD * 0.55, 0.0, "madera")
+                T.arch("arenisca", o, 0.28, STONE * 1.03, 0.07, edge=0.07)
+            if north:
+                A.add("losas", [(-3.55, FOUND, 0.05), (L / 2, FOUND, 0.05), (L / 2, gz(14) + 0.95, 0.05), (-3.55, gz(-2) + 0.95, 0.05)], STONE * 1.07, (0, 0, 1))
+            A.bx(B_, -L / 2, L / 2, 5.75, 5.87, 0.0, 0.12, BRK, "ZYy")
+            T.corbels(B_, -L / 2 + 0.2, L / 2 - 0.2, 5.87, 0.3, 0.5, BRK, 0.0, 0.32, 0.16, 2)
 
 
-def grid_window(w, h):
-    """A tall modern window of square panes in a dark frame, facing +z, sill at y = 0."""
-    out = [quad(0, h / 2, 0, w + 0.3, h + 0.3, "+z", jit(PLASTER, 0.93), eps=0.02),
-           quad(0, h / 2, 0, w, h, "+z", GLASS, eps=0.04)]
-    nx, ny = max(2, int(round(w / 0.55))), max(2, int(round(h / 0.55)))
-    for k in range(1, nx):
-        x = -w / 2 + w * k / nx
-        out.append(B(x - 0.03, x + 0.03, 0, h, 0.03, 0.08, FRAME))
-    for k in range(1, ny):
-        y = h * k / ny
-        out.append(B(-w / 2, w / 2, y - 0.03, y + 0.03, 0.03, 0.08, FRAME))
-    out.append(B(-w / 2 - 0.1, w / 2 + 0.1, -0.12, 0.0, 0.0, 0.2, jit(BRICK, 1.05)))
-    return out
-
-
-def door(w=2.4, h=4.2):
-    """The door of the foot: two carved wooden leaves under a glazed transom, a brick frame, a stone step."""
-    out = [quad(0, (h + 1.2) / 2, 0, w + 0.7, h + 1.5, "+z", jit(BRICK, 1.0), eps=0.03),
-           quad(0, h / 2, 0, w, h, "+z", WOOD, eps=0.06),
-           quad(0, h / 2, 0, 0.06, h, "+z", (0.3, 0.18, 0.1), eps=0.07),
-           quad(0, h + 0.6, 0, w, 0.9, "+z", GLASS, eps=0.06)]
-    for k in range(1, 4):
-        out.append(B(-w / 2 + w * k / 4 - 0.03, -w / 2 + w * k / 4 + 0.03, h + 0.15, h + 1.05, 0.06, 0.1, FRAME))
-    for y in (h * 0.3, h * 0.7):
-        out.append(B(-w / 2 + 0.1, w / 2 - 0.1, y - 0.04, y + 0.04, 0.06, 0.1, (0.36, 0.22, 0.12)))
-    out.append(B(-w / 2 - 0.6, w / 2 + 0.6, FOUND, 0.0, 0.0, 0.9, STONE))
-    out.append(B(-w / 2 - 0.9, w / 2 + 0.9, FOUND, GARDEN + 0.2, 0.9, 1.5, STONE))
-    return out
-
-
-def building():
-    parts = []
-    for x0, x1, h0, h1, ridge in NAVES:
-        if ridge is None:
-            prof = [(x0, FOUND), (x1, FOUND), (x1, h1), (x0, h0)]
+def roofs():
+    o = 0.28
+    for i, (x0, x1, a, b) in enumerate(ROOFS):
+        s = (b - a) / (x1 - x0)
+        e0, e1 = (0.45 if i == 0 else 0.0), (0.45 if i == 5 else 0.0)
+        if i in (0, 1, 2):
+            e0 = max(e0, 0.12)
         else:
-            xm = (x0 + x1) / 2
-            prof = [(x0, FOUND), (x1, FOUND), (x1, h1), (xm, ridge), (x0, h0)]
-        parts.append(profile_prism(prof, jit(PLASTER), jit(ROOF)))
-        # the tiled roof itself: a thin slab over the slopes with a small overhang at the foot and the head
-        top = prof[2:]
-        for (xa, ya), (xb, yb) in zip(top, top[1:]):
-            if xa > xb:
-                (xa, ya), (xb, yb) = (xb, yb), (xa, ya)
-            slab = [(xa, ya - 0.12), (xb, yb - 0.12), (xb, yb + 0.06), (xa, ya + 0.06)]
-            parts.append(profile_prism(slab, jit(ROOF, 0.9), jit(ROOF), over=0.35))
-        # ridge or top line of the tiles
-        hi = max(prof[2:], key=lambda p: p[1])
-        parts.append(tube([(hi[0], hi[1] + 0.08, zback(hi[0]) - 0.3), (hi[0], hi[1] + 0.08, zfront(hi[0]) + 0.3)], 0.12,
-                          jit(ROOF, 1.08), 6))
-    # eaves over the outer walls
-    for x, h in ((X0, 6.0), (X1, 6.0)):
-        s = -1 if x == X0 else 1
-        parts.append(B(*sorted((x, x + s * 0.45)), h - 0.15, h + 0.02, zback(x) - 0.3, zfront(x) + 0.3, jit(ROOF, 0.92)))
-    # the brick plinth all round (below the whitewash) and a brick band at the foot
-    outline = [(X0, zback(X0)), (X1, zback(X1)), (X1, zfront(X1)), (-2.3, 13.8), (X0, zfront(X0))]
-    parts.append(extrude(offset(outline, 0.06), FOUND, 3.2, jit(BRICK)))
-    parts.append(extrude(offset(outline, 0.1), 3.2, 3.35, jit(BRICK, 1.08), top=False))
-    for y in np.arange(0.4, 3.2, 0.5):
-        parts.append(extrude(offset(outline, 0.07), y, y + 0.04, jit(BRICK, 0.85), top=False))
-    # the foot: the low brick porch-wall on the north part, the door, the big grid windows
-    parts += on_front([B(-3.0, 3.0, FOUND, 4.0, 0.0, 0.7, jit(BRICK))], -7.7)
-    parts += on_front([quad(0, 2.4, 0.7, 1.6, 1.8, "+z", jit(PLASTER, 0.8), eps=0.02)], -7.7)
-    parts += on_front(door(), 0.1)
-    for x, y0, w, h in ((0.1, 6.0, 2.6, 3.6), (-4.4, 4.2, 2.4, 3.4), (4.6, 4.2, 2.4, 3.4), (-8.4, 4.4, 1.0, 1.2),
-                        (8.7, 4.4, 1.0, 1.2)):
-        parts += on_front([m.T(0, y0, 0) for m in grid_window(w, h)], x)
-    # the clerestory of the raised naves: small windows on the walls standing above the lower roofs
-    for z in np.arange(-9.0, 12.0, 4.0):
-        for x, y, side in ((-6.4, 7.55, -1), (6.6, 7.55, 1), (-2.4, 9.85, -1), (2.6, 9.85, 1)):
-            q = quad(x, y, z, 0.7, 0.5, "+x" if side > 0 else "-x", GLASS, eps=0.03)
-            parts.append(q)
-    # small windows and a side door on the long walls
-    for z in (-6.0, 0.0, 6.0):
-        for x, nrm in ((X0, "-x"), (X1, "+x")):
-            parts.append(quad(x, 4.6, z, 0.9, 1.1, nrm, GLASS, eps=0.1))
-    parts.append(quad(X0, 1.6, 3.0, 1.6, 3.0, "-x", WOOD, eps=0.1))
-    # the head: three small windows of the chapels of Covarrubias in the east wall
-    for x in (-4.4, 0.1, 4.6):
-        parts.append(quad(x, 6.5 if abs(x) < 1 else 5.2, zback(x), 0.8, 1.2, "-z", GLASS, eps=0.1))
-    return parts
+            e1 = max(e1, 0.12)
+        p0, p1 = x0 - e0, x1 + e1
+        y0, y1 = a - e0 * s + 0.12, b + e1 * s + 0.12
+        zz = lambda x, k: (zf(x) + o) if k else (zb(x) - o)                           # noqa: E731
+        A.up("teja", [(p0, y0, zz(p0, 0)), (p1, y1, zz(p1, 0)), (p1, y1, zz(p1, 1)), (p0, y0, zz(p0, 1))], ROOF * rng.uniform(0.96, 1.04))
+        for k, n in ((0, -1), (1, 1)):                                               # the edges of the tiles
+            A.add("teja", [(p0, y0 - 0.16, zz(p0, k)), (p1, y1 - 0.16, zz(p1, k)), (p1, y1, zz(p1, k)), (p0, y0, zz(p0, k))], ROOF * 0.85, (0, 0, n))
+            A.add("teja", [(p0, y0 - 0.16, zz(p0, k)), (p1, y1 - 0.16, zz(p1, k)), (p1, y1 - 0.16, zz(p1, k) - n * o), (p0, y0 - 0.16, zz(p0, k) - n * o)], ROOF * 0.6, (0, -1, 0))
+        x, y, n = (p0, y0, -1) if i < 3 else (p1, y1, 1)
+        A.add("teja", [(x, y - 0.16, zz(x, 0)), (x, y - 0.16, zz(x, 1)), (x, y, zz(x, 1)), (x, y, zz(x, 0))], ROOF * 0.85, (n, 0, 0))
+        if i in (0, 5):
+            q = x0 if i == 0 else x1
+            A.add("teja", [(x, y - 0.16, zz(x, 0)), (x, y - 0.16, zz(x, 1)), (q, y - 0.02, zz(q, 1)), (q, y - 0.02, zz(q, 0))], ROOF * 0.6, (0, -1, 0))
+    for x, lo, hi, n in ((-6.4, 8.0, 8.5, -1), (-2.45, 10.2, 10.7, -1), (2.65, 10.2, 10.7, 1), (6.6, 8.0, 8.5, 1)):
+        A.add(P_, [(x, lo, zb(x)), (x, lo, zf(x)), (x, hi, zf(x)), (x, hi, zb(x))], PLAS * 0.97, (n, 0, 0))
+    A.limb("teja", (0.1, 12.14, zb(0.1) - o), (0.1, 12.14, zf(0.1) + o), 0.13, 0.13, ROOF * 1.06, 6)
 
 
-# ── The garden courtyard ─────────────────────────────────────────────────────
-def blob(cx, cy, cz, r, flat, col, seed, seg=9, rings=6):
-    prof = [(r * math.sin(t), -r * math.cos(t)) for t in np.linspace(0, math.pi, rings + 1)]
-    m = lathe(prof, col, seg).S(1, flat, 1)
-    crumple(m, r * 0.25, 1.3 / r, seed)
-    m.T(cx, cy, cz)
-    c = np.asarray(col, float)
-    lo = cy - r * flat
-
-    def tint(v):
-        t = np.clip((v[:, 1] - lo) / (2 * r * flat + 1e-6), 0, 1)
-        k = 0.68 + 0.42 * t + 0.14 * (noise3(v, 0.9, seed) - 0.5)
-        return np.clip(np.outer(k, c), 0, 1)
-    return m.paint(tint)
+# ── The garden ───────────────────────────────────────────────────────────────────
+def gz(z):
+    """The level of the garden: flat before the front, rising a little along the north side."""
+    return GARDEN + 0.055 * max(0.0, 12.0 - z)
 
 
-def cypress(x, z, y, h, seed):
-    """An Italian cypress: a short trunk and a tall dense spindle of dark foliage."""
-    r = 0.9 + 0.25 * np.random.default_rng(seed).random()
-    out = [cyl(0.22, 0.16, 1.2, (0.35, 0.26, 0.2), 7).T(x, y, z)]
-    out.append(blob(x, y + 0.9 + (h - 0.9) / 2, z, r, (h - 0.9) / (2 * r), (0.14, 0.24, 0.13), seed, seg=10, rings=8))
-    return out
+def lay(mat, ring, c, dy=0.0):
+    m = A.cap(ring, 0.0, c)
+    m.v[:, 1] = [gz(z) + dy for z in m.v[:, 2]]
+    A.mesh(mat, m)
 
 
-def broadleaf(x, z, y, h, crown, seed):
-    rr = np.random.default_rng(seed)
-    out = [cyl(0.3, 0.2, h * 0.45, (0.38, 0.3, 0.24), 7).T(x, y, z)]
-    for k in range(7):
-        a = rr.uniform(0, 2 * math.pi); d = crown * 0.25 * rr.random()
-        out.append(blob(x + d * math.cos(a), y + h * (0.6 + 0.15 * rr.random()), z + d * math.sin(a),
-                        crown * (0.3 + 0.1 * rr.random()), 0.8, (0.24, 0.36, 0.17), seed + k))
-    return out
+def bed(x0, x1, z0, z1, seed):
+    y = GARDEN
+    A.bx(B_, x0, x1, y, y + 0.22, z0, z1, BRK * 0.95, "xXzZY")
+    A.bx("jardin", x0 + 0.25, x1 - 0.25, y, y + 0.26, z0 + 0.25, z1 - 0.25, (0.40, 0.42, 0.26), "Y")
+    r = np.random.default_rng(seed)
+    for k in range(int((x1 - x0) * (z1 - z0) / 7)):
+        A.clump(r.uniform(x0 + 0.6, x1 - 0.6), y + 0.5, r.uniform(z0 + 0.6, z1 - 0.6), r.uniform(0.4, 0.75), LEAF * r.uniform(1.0, 1.5), seed + k, 5, 0.8)
 
 
-TREES = [  # cypresses and a few broadleaf trees, from the PNOA orthophoto and the photos (positions ±2 m)
-    (cypress, -14.0, 18.0, 14), (cypress, -14.0, 24.0, 13), (cypress, -11.0, 27.0, 15), (cypress, -4.0, 22.0, 13),
-    (cypress, -16.0, 8.0, 12), (cypress, -16.5, 0.0, 13), (cypress, -15.5, -6.0, 11), (cypress, 6.0, 20.0, 12),
-    (cypress, 12.0, 24.0, 12), (cypress, -21.0, 31.0, 12),
-]
+TREES = [  # tall cypresses and cedars, from the PNOA orthophoto and the photos: x, z, height, radius
+    (-13.6, 17.5, 15, 2.3), (-14.6, 23.6, 14, 2.2), (-11.0, 27.6, 15, 2.5), (-7.4, 20.6, 15.5, 2.5), (-3.0, 27.2, 14.5, 2.4), (-15.6, 8.6, 13, 2.2),
+    (-16.6, 1.4, 13, 2.3), (-17.0, -5.0, 11.5, 2.0), (5.6, 23.4, 15, 2.4), (8.6, 26.8, 13.5, 2.4), (12.2, 20.2, 14, 2.2), 
+    (-24.6, 31.8, 12, 2.0), (-20.0, 28.6, 13, 2.2), (14.6, 28.2, 12, 2.0)]
+
+
+def cedar(x, z, y, h, r, c, seed):
+    """An old Arizona cypress: a tall bare trunk and ragged tufts of grey-green foliage up to a loose point."""
+    R = np.random.default_rng(seed)
+    A.limb("madera", (x, y - 0.3, z), (x + 0.2, y + 0.9 * h, z), 0.3, 0.06, (0.50, 0.41, 0.34), 7)
+    n = 16
+    for k in range(n):
+        t = k / (n - 1)
+        q = r * (0.42 + 0.58 * math.sin(math.pi * min(1.0, 0.25 + 0.85 * t))) * R.uniform(0.75, 1.1)
+        a, d = R.uniform(0, 6.28), 0.42 * q * (1 - 0.6 * t)
+        A.clump(x + d * math.cos(a), y + h * (0.33 + 0.62 * t), z + d * math.sin(a), 0.74 * q, c * R.uniform(0.86, 1.12), seed * 31 + k, 6, 1.15)
 
 
 def garden():
-    parts = [extrude(GARDEN_RING, FOUND, GARDEN, jit(STONE, 0.95), top_c=SAND)]
-    # a paved path from the gate to the door and a strip along the foot
-    parts.append(B(-1.3, 1.5, GARDEN, GARDEN + 0.05, 14.5, 25.5, PAVE))
-    parts.append(B(-8.4, 1.5, GARDEN, GARDEN + 0.05, 23.0, 25.5, PAVE))
-    parts.append(B(-8.4, -5.8, GARDEN, GARDEN + 0.05, 23.0, 35.5, PAVE))
-    parts.append(B(-10.5, 13.0, GARDEN, GARDEN + 0.05, 13.0, 17.5, PAVE))
-    # low brick borders of the beds
-    for x0, x1, z0, z1 in ((-17.0, -9.5, 19.0, 33.0), (3.5, 15.0, 19.0, 29.0), (-18.5, -12.0, -8.0, 14.0)):
-        ring = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
-        parts.append(extrude(ring, GARDEN - 0.05, GARDEN + 0.25, jit(BRICK), holes=[offset(ring, -0.25)]))
-        parts.append(extrude(offset(ring, -0.25), GARDEN - 0.05, GARDEN + 0.1, (0.42, 0.40, 0.26)))
-    # the wall round the garden (brick and masonry, 3 m), with the gate on the street and its steps
-    ring = GARDEN_RING
-    skip = {(9.6, 13.1), (-2.3, 13.8), (-10.5, 14.2), (-10.5, -11.5)}
-    for a, b in zip(ring, ring[1:] + ring[:1]):
-        if a in skip and b in skip:
+    front = [(-19.52, 12.0), (-10.5, 12.0)] + [NW, SW, (13.2, 12.9), (17.8, 31.1), (-2.1, 30.6), (-5.9, 30.4), (-5.9, 35.6), (-17.7, 35.7), (-27.8, 35.9), (-28.5, 28.9),
+                                                (-23.0, 29.3), (-22.9, 25.0), (-17.4, 25.0), (-17.5, 23.3), (-17.7, 17.5), (-19.3, 15.3)]
+    lay("suelo", front if A.ring_area(front) > 0 else front[::-1], SAND)
+    lane = [(-10.5, 12.0), (-10.5, -11.5), (-22.4, -9.4), (-20.8, -1.4), (-20.3, 6.2), (-19.52, 12.0)]
+    lay("losas", lane if A.ring_area(lane) > 0 else lane[::-1], PAVE)
+    lay("losas", [(-10.5, 12.0), (-14.0, 12.0), (-14.0, 17.8), (13.6, 16.4), (13.0, 12.9)][::1] if A.ring_area([(-10.5, 12.0), (-14.0, 12.0), (-14.0, 17.8), (13.6, 16.4), (13.0, 12.9)]) > 0
+        else [(-10.5, 12.0), (-14.0, 12.0), (-14.0, 17.8), (13.6, 16.4), (13.0, 12.9)][::-1], PAVE, 0.03)
+    for i, (x0, x1, z0, z1) in enumerate(((-17.0, -9.6, 25.4, 30.4), (-2.0, 6.5, 26.0, 29.8), (8.6, 14.8, 22.0, 30.0))):
+        bed(x0, x1, z0, z1, 300 + 40 * i)
+    # the iron railing in front of the south aisle
+    ring = [(3.4, 17.3), (9.6, 17.0), (9.9, 20.0), (3.6, 20.3)]
+    for a, b, L in A.sides(ring):
+        with A.side(a, b):
+            A.bx("losas", -L / 2, L / 2, GARDEN, GARDEN + 0.18, -0.15, 0.15, STONE, "zZY")
+            V.rail(-L / 2, L / 2, GARDEN + 0.18, 0.0, 0.95, (0.20, 0.17, 0.15), 0.3)
+    # the walls: rubble between courses of brick under a cap of tiles; the gate of the street, up its steps
+    gate = ((-17.7, 35.7), (-5.9, 35.6))
+    bare = {(13.2, 12.9), (10.8, 13.05), NW}
+    R = GARDEN_RING if A.ring_area(GARDEN_RING) > 0 else GARDEN_RING[::-1]
+    for a, b, L in A.sides(R):
+        if (a in bare and b in bare) or (a, b) in ((SW, NW), (NW, SW)) or {a, b} == {NW, (-10.5, -11.5)}:
             continue
-        if a == (13.2, 12.9) and b == (9.6, 13.1):
-            continue
-        if a == (-10.5, -11.5):
-            continue
-        (xa, za), (xb, zb) = a, b
-        L = math.hypot(xb - xa, zb - za)
-        ang = math.atan2(zb - za, xb - xa)
-        segs = [(0, L)]
-        if a == (-17.7, 35.7) and b == (-5.9, 35.6):
-            segs = [(0, 9.6), (11.6, L)]
-        for s0, s1 in segs:
-            w = B(s0, s1, FOUND, GARDEN + 3.0, -0.25, 0.25, jit(BRICK, 0.97))
-            parts.append(w.R(0, -ang, 0).T(xa, 0, za))
-            cap = B(s0, s1, GARDEN + 3.0, GARDEN + 3.15, -0.3, 0.3, jit(ROOF, 1.0))
-            parts.append(cap.R(0, -ang, 0).T(xa, 0, za))
-    # the gate: a brick frame with a lintel, and steps down to the street (about 0.9 m)
-    gx = -17.7 + 10.6
-    parts.append(B(gx - 1.4, gx + 1.4, GARDEN + 3.0, GARDEN + 3.6, 35.25, 35.95, jit(BRICK, 1.05)))
-    parts.append(B(gx - 1.6, gx + 1.6, GARDEN + 3.6, GARDEN + 3.75, 35.2, 36.0, jit(ROOF)))
-    for k in range(5):
-        parts.append(B(gx - 1.5, gx + 1.5, FOUND, GARDEN - 0.18 * k, 35.4 + 0.32 * k, 35.75 + 0.32 * k, jit(STONE, 1.05)))
-    for i, (kind, x, z, h) in enumerate(TREES):
-        parts += kind(x, z, GARDEN, h, 700 + 13 * i)
-    parts += broadleaf(9.0, 27.0, GARDEN, 9, 7, 901)
-    parts += broadleaf(-20.0, 20.0, GARDEN, 8, 6, 902)
-    return parts
+        g = max(gz(a[1]), gz(b[1]))
+        top = g + 2.9
+        with A.side(a, b):
+            O = [T.op("flat", 0.0, 2.1, GARDEN, GARDEN + 3.1)] if set(gate) == {a, b} else []
+            t = top + (0.5 if O else 0.0)
+            T.wall(-L / 2, L / 2, FOUND, t, RUB, BRK, O, step=1.0, w=0.25, quoin=0.5)
+            if O:
+                T.reveal(B_, O[0], 0.5, BRK, None, 0.25, sill=STONE)
+                for k in (-1, 1):
+                    A.bx(B_, *sorted((k * 1.05, k * 1.95)), FOUND, t, 0.25, 0.33, BRK, "xXZ")
+                    A.bx("madera", *sorted((k * 1.02, k * 0.94)), GARDEN, GARDEN + 3.0, -1.2, -0.2, WOOD, "xXzZY")
+                A.bx("madera", -1.4, 1.4, GARDEN + 3.1, GARDEN + 3.35, -0.2, 0.36, WOOD * 0.8, "xXZYy")
+                A.rect("marmol", -4.6, -2.6, GARDEN + 1.7, GARDEN + 2.7, (0.93, 0.92, 0.88), 0.28)
+                for j in range(3):
+                    A.rect("hierro", -4.4, -2.8, GARDEN + 1.9 + 0.25 * j, GARDEN + 1.98 + 0.25 * j, (0.24, 0.27, 0.40), 0.29)
+                for k in range(6):
+                    A.bx("losas", -1.6, 1.6, FOUND, GARDEN - 0.17 * k, 0.25, 0.62 + 0.33 * k, STONE, "xXZY")
+            for s in (1, -1):
+                A.add("teja", [(-L / 2 - 0.2, t, 0.42 * s), (L / 2 + 0.2, t, 0.42 * s), (L / 2 + 0.2, t + 0.28, 0), (-L / 2 - 0.2, t + 0.28, 0)], ROOF, (0, 1, s * 0.5))
+        with A.side(b, a):
+            O = [T.op("flat", 0.0, 2.1, GARDEN, GARDEN + 3.1)] if set(gate) == {a, b} else []
+            T.wall(-L / 2, L / 2, FOUND, t, RUB, BRK, O, step=1.0, w=0.25, quoin=0.5)
+    for i, (x, z, h, r) in enumerate(TREES):
+        cedar(x, z, gz(z), h, 0.8 * r, LEAF * rng.uniform(0.95, 1.2), 700 + i)
+    A.leafy(-13.0, 33.0, GARDEN, 7.0, 2.6, arr((0.34, 0.45, 0.20)), 902)
 
 
 def main():
-    out = ROOT / "models" / "Q1568115"
-    out.mkdir(parents=True, exist_ok=True)
-    m = merge(building() + garden())
-    tris, size = write_glb(out / "model.glb", [("santa_maria_la_blanca", m)], roughness=0.9)
-    lo, hi = m.v.min(0), m.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
+    foot()
+    sides_()
+    roofs()
+    garden()
+    A.save(QID, vary=0.07, freq=0.25)
 
 
 if __name__ == "__main__":

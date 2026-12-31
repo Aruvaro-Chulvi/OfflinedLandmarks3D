@@ -59,7 +59,7 @@
       "url": "https://registry.opendata.aws/terrain-tiles/"
     }
   ],
-  "triangles": 97009,
+  "triangles": 97019,
   "notes": "Built by code (model_sources/Q62378_tower_of_london.py, tools/meshkit.py) with AI assistance. Origin at the centre of the White Tower. The White Tower follows the OSM outline (30.4 × 35.4 m plus the apse of St John's Chapel; Wikipedia gives 36 × 32 m) with the heights of the 1815 south elevation: battlements to 27.8 m above the south ground, four turrets to 32.9 m with their lead ogee cupolas and gilded weather vanes to ~41 m, pilaster buttresses, round-headed windows and the gallery arcade, the wooden stair to the first-floor entrance. Inner curtain 9 m above its ward with its 13 towers (13–15.5 m where OSM has no height), outer curtain 4.2 m above the outer ward and down into the moat, Legge's Mount, Brass Mount and the North Bastion, the casemates with slate roofs, the Middle Tower, the causeway and the Byward Tower, St Thomas's Tower with Traitors' Gate on the river front, the Cradle, Well and Develin Towers, the Waterloo Block, the Fusiliers' headquarters, the Chapel of St Peter ad Vincula, the Queen's House and the houses on Tower Green, the New Armouries and the Hospital Block (OSM building:parts). Ground: the inner ward slopes from +2.3 m (north) to −2 m (south), Water Lane and the west entrance at −3.3…−4.2 m, Tower Wharf −4.6 m with its river wall, the grassed moat −6.3 m, the counterscarp up to the ground outside (Tower Hill about +2 m). Trees: those mapped in OSM, stylised. Uncertain or simplified: heights of the inner and outer curtains and of the towers without OSM height (±15 %), the ground levels (±1.5 m), the roofs of the Queen's House and the casemates, windows by eye; left out: Tower Bridge (its own model, Q83125), the ticket buildings and Tower Hill west of the moat, the cannons, the ravens' enclosure, the scaffold-site memorial and small sheds.",
   "seat": {
     "v": 1,
@@ -2481,5 +2481,6 @@
         -149.0
       ]
     ]
-  ]
+  ],
+  "terrain_source": "tiles"
 }

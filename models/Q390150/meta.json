@@ -58,7 +58,7 @@
     }
   ],
   "notes": "Built by code (model_sources/Q390150_salisbury_cathedral.py, tools/meshkit.py) with AI assistance. Plan from the OpenStreetMap outline and building:parts (heading 270.6°, origin under the spire). Heights: spire 69–123 m and tower 69 m (OSM, Wikipedia), west screen 26.6 m with the gable to 33.6 m and the turrets 28.5 m with spirelets to 36 m (measured on a frontal photo), aisle walls 12.5 m, clerestory eaves 25.5 m and ridges 35 m (OSM gives 36 m; lowered so that the ridge stays behind the west gable as on the photos), eastern transept ridge 33 m, Trinity Chapel ridge 20 m, cloister walks 6 m with roofs to 8.3 m, chapter house walls 16 m with a low lead pyramid to 19 m (±10 %). Included: the screen front with its niches, statues, triple window, porch and side doors, niched buttresses and corner turrets; the aisles with lean-to lead roofs, paired lancets, buttresses with pinnacles and small flyers; the clerestory with triple lancets; both transepts with their east aisles, gable fronts with tiers of lancets and corner turrets with spirelets; the north porch; the presbytery, retrochoir and Trinity Chapel with their gables; the crossing tower in two stages with lancets, corner turrets and pinnacle clusters; the octagonal spire with lucarnes, ribs, carved bands, ball and cross; the cloister with its four lead-roofed walks and traceried arcades, the library over the east walk, the link to the nave with its glass roof; the octagonal chapter house with great windows, buttresses with pinnacles, vestibule and stair turret; the vestry/muniment room. The Close: lawns from the OSM Close and grass areas (clipped to about 200 × 240 m), three footways, the trees of the mapped tree rows (one every ~11 m, broad-leaved, 15–20 m) and the single mapped trees, and the two Lebanon cedars in the cloister garth (OSM tags them as yews; photos show cedars). Simplified: tracery and sculpture are flat panels and stylised figures; the parapets, corbel tables and the diaper bands of the spire are plain mouldings; interior not modelled. Left out: the houses of the Close, the Close wall and gates, the toilets block and sheds, the gravestones and the Walking Madonna statue.",
-  "triangles": 48441,
+  "triangles": 48401,
   "ground": "keep",
   "seat": {
     "v": 1,
@@ -1392,5 +1392,6 @@
         -114.0
       ]
     ]
-  ]
+  ],
+  "terrain_source": "tiles"
 }

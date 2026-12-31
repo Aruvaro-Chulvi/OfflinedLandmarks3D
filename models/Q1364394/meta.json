@@ -56,10 +56,18 @@
     {
       "title": "Wikimedia Commons — photos of the tower, its crown, the window strips, the podium arch and the corner notches (proportions measured on them)",
       "url": "https://commons.wikimedia.org/wiki/Category:Torre_Picasso"
+    },
+    {
+      "title": "IGN relief and PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es) — ground levels and roofs",
+      "url": "https://www.scne.es"
+    },
+    {
+      "title": "Wikimedia Commons — photographs consulted when it was rebuilt in December 2026: «El Piruli close view.jpg», «El Piruli close view3.jpg», «Torrespaña (detalle), Madrid, España, 2020 01.jpg», «Torrespaña (detalle), Madrid, España, 2020 03.jpg», «Torrespaña (Madrid) 01.jpg», «Torrespaña - Madrid 02.jpg», «Torrespaña en mayo de 2021 02.jpg», «Torrespaña en mayo de 2021 05.jpg»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Torre_Picasso"
     }
   ],
-  "triangles": 4246,
-  "notes": "Built by code (model_sources/Q1364394_torre_picasso.py, tools/meshkit.py) with AI assistance. Main façade (+Z) = the south face over the Plaza de Pablo Ruiz Picasso, with the great elliptical entrance arch in the stone podium. White aluminium piers with 13 (short faces) / 17 (long faces) recessed window strips, dark glass in the notched corners, a plain white crown band with a slight flare, the west addition (stairs and shaft) up to 146 m, and a heliport on the lift block on the roof. Podium height (10.5 m), arch size (22 × 9.2 m), crown (147.5–157 m), window counts and the round-headed windows of the podium measured on photos (±5–10 %). Panel joints, the AZCA podium and plaza levels around the tower are not modelled.",
+  "triangles": 7121,
+  "notes": "Built by code (model_sources/Q1364394_torre_picasso.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The projecting white piers with double windows set between them, the cut corners of dark glass, the flared crown, the heliport, and the stone podium with the great arch on the south. Plan and 157 m from OpenStreetMap; ground from the IGN relief, some 4 m higher on the north. Uncertain: the podium windows on the sides without photographs.",
   "ground": "keep",
   "seat": {
     "v": 1,
@@ -69,8 +77,16 @@
   "ground_hole": [
     [
       [
-        -17.2,
-        -27.0
+        -16.2,
+        -28.0
+      ],
+      [
+        -16.8,
+        -28.0
+      ],
+      [
+        -17.0,
+        -27.2
       ],
       [
         -17.8,
@@ -81,24 +97,28 @@
         -26.2
       ],
       [
-        -19.5,
+        -18.8,
+        -26.0
+      ],
+      [
+        -19.0,
         -25.2
       ],
       [
-        -20.0,
-        -22.0
-      ],
-      [
-        -20.0,
-        -16.0
-      ],
-      [
         -20.5,
+        -24.2
+      ],
+      [
+        -21.0,
+        -21.2
+      ],
+      [
+        -21.2,
         -13.0
       ],
       [
-        -22.0,
-        -12.8
+        -21.8,
+        -13.0
       ],
       [
         -22.0,
@@ -110,95 +130,71 @@
       ],
       [
         -24.0,
-        -5.5
+        -5.2
       ],
       [
         -23.8,
-        11.0
+        12.0
       ],
       [
         -23.2,
-        11.0
+        12.0
+      ],
+      [
+        -23.0,
+        12.8
       ],
       [
         -21.5,
-        13.0
+        13.8
       ],
       [
-        -20.5,
-        13.0
+        -21.0,
+        16.5
+      ],
+      [
+        -20.8,
+        24.0
+      ],
+      [
+        -20.2,
+        24.0
       ],
       [
         -20.0,
-        16.0
-      ],
-      [
-        -19.8,
-        25.0
+        24.8
       ],
       [
         -19.2,
         25.0
       ],
       [
+        -19.0,
+        25.8
+      ],
+      [
         -18.2,
-        26.5
-      ],
-      [
-        -15.5,
-        27.0
-      ],
-      [
-        -10.5,
-        27.0
-      ],
-      [
-        -8.0,
-        26.8
-      ],
-      [
-        -8.0,
-        26.2
-      ],
-      [
-        -7.2,
         26.0
       ],
       [
-        -6.2,
-        24.5
+        -17.2,
+        27.5
       ],
       [
-        -2.2,
-        24.0
+        -8.0,
+        28.0
       ],
       [
-        5.2,
-        24.0
+        19.0,
+        27.8
       ],
       [
-        9.0,
-        24.2
+        19.0,
+        27.2
       ],
       [
-        9.0,
-        24.8
-      ],
-      [
-        9.8,
-        25.0
-      ],
-      [
-        10.8,
-        26.5
-      ],
-      [
-        13.2,
+        19.8,
         27.0
-      ],
-      [
-        20.0,
-        26.8
       ],
       [
         20.0,
@@ -221,12 +217,20 @@
         -25.0
       ],
       [
-        20.2,
-        -26.5
+        21.0,
+        -25.8
       ],
       [
-        10.8,
-        -27.0
+        20.2,
+        -26.0
+      ],
+      [
+        19.2,
+        -27.5
+      ],
+      [
+        10.2,
+        -28.0
       ]
     ]
   ]

@@ -63,6 +63,10 @@
     {
       "title": "Wikimedia Commons — «Alcázar de Toledo - 01.jpg», «Alcazar Toledo Jesuitas 3.jpg» and «Alcazar Toledo exterior.jpg» (west façade)",
       "url": "https://commons.wikimedia.org/wiki/File:Alc%C3%A1zar_de_Toledo_-_01.jpg"
+    },
+    {
+      "title": "Wikimedia Commons — photographs consulted when it was rebuilt in December 2026: «Alcazar de Toledo (26473407014).jpg», «Alcazar de Toledo y Academia de Infantería.jpg», «Alcazar Toledo Mirador Valle.jpg», «Alcázar and its reflection in the Tagus. Toledo, Spain.jpg», «Alcázar de Toledo (52142644675).jpg», «Alcázar de Toledo - 01.jpg», «Alcázar de Toledo - 02.jpg», «Alcázar de Toledo - 03.jpg», «Alcázar de Toledo 001.JPG», «Alcázar de Toledo 003.jpg», «Alcázar de Toledo 006.jpg», «Alcázar de Toledo 009.jpg», «Alcázar de Toledo 012.jpg», «Alcázar de Toledo 015.jpg», «Alcázar de Toledo 018.jpg», «Alcázar de Toledo 021.jpg»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Alcázar_of_Toledo"
     }
   ],
   "ground": "keep",
@@ -71,8 +75,8 @@
     50
   ],
   "ground_low": -12,
-  "triangles": 39133,
-  "notes": "Built by code (model_sources/Q1326589_alcazar_de_toledo.py, tools/meshkit.py) with AI assistance. The square body round its courtyard with hipped tiled roofs (cornice 28.5 m, ridge 34.5 m above the north esplanade); the four corner towers (cornice 33 m) with their slate spires, dormers, lanterns and needles (50.5 m, about 60 m above the streets of the south and east); Covarrubias's north façade (three floors of windows with balconies and pediments, the arcaded top floor, the candlesticks along the parapet, the portal with columns and the imperial arms); Herrera's south façade (stone pilasters, red panels, rows of windows, the open gallery with its balustrade); the west façade of Toledo masonry; the east façade with its three round turrets (OSM); the courtyard (open, paved) with two floors of arches on Corinthian columns, the upper balustrade, the lean-to roofs of the galleries and the statue of Charles V. The hilltop: y = 0 is the north esplanade and the courtyard (ground_at); modelled with it are the paved north esplanade with its balustrade and retaining walls, the walk between the west towers above the Cuesta de Carlos V with its railing, the terrace on the east side (car park, 10.3 m lower) above the gardens and the pavement of the street along the south façade; every wall goes down to 1.5 m below the real ground (MDT05). The modern building of the Museo del Ejército (a separate OSM element, north and east of the Alcázar, partly under the esplanade) is not included. Uncertain: the heights of the cornice, the towers and the spires (±10 %, from photographs), the levels of the terraces (MDT05, ±1 m), the east façade (few photographs), the number of bays in the courtyard. Simplified: the sculpture, the masonry patterns, the staircase and the interiors.",
+  "triangles": 43183,
+  "notes": "Built by code (model_sources/Q1326589_alcazar_de_toledo.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. y = 0 is the north esplanade and the courtyard; the streets of the south and east are 10–14 m lower. The four fronts, each different, the four corner towers with their slate spires, the courtyard with its two floors of arches and the statue of Charles V, the tiled roofs and the terraces and retaining walls of the hilltop. Plan from OpenStreetMap; heights from the IGN laser model and photographs (±0.5–1 m). Sculpture is only suggested. Not modelled: interiors, the modern building of the Museo del Ejército, the gardens.",
   "seat": {
     "v": 1,
     "skirt": 8.0,
@@ -122,42 +126,58 @@
       ],
       [
         -62.0,
-        -25.8
+        -41.5
       ],
       [
-        -61.8,
+        -62.2,
+        -22.0
+      ],
+      [
+        -62.8,
+        -22.0
+      ],
+      [
+        -63.0,
+        -20.8
+      ],
+      [
+        -62.8,
+        -17.0
+      ],
+      [
+        -62.0,
+        -16.8
+      ],
+      [
+        -62.0,
+        -16.2
+      ],
+      [
+        -62.8,
+        -16.0
+      ],
+      [
+        -63.0,
+        -1.8
+      ],
+      [
+        -62.8,
+        41.0
+      ],
+      [
+        -62.2,
         41.0
       ],
       [
         -61.2,
-        41.0
+        42.5
       ],
       [
-        -59.8,
+        -57.8,
         43.0
       ],
       [
-        -59.2,
-        43.0
-      ],
-      [
-        -59.0,
-        42.2
-      ],
-      [
-        -56.0,
-        42.0
-      ],
-      [
-        -47.0,
-        42.2
-      ],
-      [
-        -47.0,
-        42.8
-      ],
-      [
-        -47.8,
+        -51.2,
         43.0
       ],
       [
@@ -218,62 +238,22 @@
       ],
       [
         42.0,
-        22.2
+        17.2
       ],
       [
         41.8,
-        -34.0
+        -54.0
       ],
       [
         41.2,
-        -34.0
-      ],
-      [
-        41.0,
-        -36.2
-      ],
-      [
-        41.0,
-        -40.8
-      ],
-      [
-        41.2,
-        -43.0
-      ],
-      [
-        41.8,
-        -43.0
-      ],
-      [
-        42.0,
-        -44.0
-      ],
-      [
-        42.0,
-        -46.0
-      ],
-      [
-        41.8,
-        -47.0
-      ],
-      [
-        41.2,
-        -47.0
-      ],
-      [
-        40.8,
         -54.0
       ],
       [
         40.2,
-        -54.0
-      ],
-      [
-        39.2,
         -55.5
       ],
       [
-        19.8,
+        20.5,
         -56.0
       ]
     ]

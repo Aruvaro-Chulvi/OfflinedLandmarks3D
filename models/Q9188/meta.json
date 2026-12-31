@@ -53,10 +53,14 @@
     {
       "title": "Wikidata Q9188 (architect, dates)",
       "url": "https://www.wikidata.org/wiki/Q9188"
+    },
+    {
+      "title": "Wikimedia Commons — photographs consulted when it was rebuilt in December 2026: «Empire State Building (aerial view).jpg», «Empire State Building Aerial.JPG», «Empire State building from the air - Flickr id 8034347071.jpg», «Empire State Building photo Don Ramey Logan.jpg», «Empire State Building Top.jpg», «Empire State Building top from east on 34th Street.jpg», «The Top of the Empire State Building NYC.jpg», «EmpireStateBuilding highest point.JPG», «ESB Aussichtsplattformen.jpg», «Architectural crown and antenna tower of the Empire State Building.jpg», «33rd St 5th Av 03 - Empire State Building.jpg», «Empire State Building Front (4684699650).jpg», «Empire State Building entrance detail.jpg», «Empire State Building up.jpg», «Empire State Building 2022.jpg», «Mast Empire State Building.JPG»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Empire_State_Building"
     }
   ],
-  "notes": "Built by code (model_sources/Q9188_empire_state_building.py, tools/meshkit.py) with AI assistance. Massing from the OpenStreetMap building:part ways with their heights: the five-storey base filling the lot (21 m, an estimate ±15 % — the OSM tag of 17 m is too low for five storeys with the three-storey lobby), the setbacks at the 6th, 21st, 25th, 30th, 72nd, 81st and 86th floors (75, 90, 115, 255, 290, 310 and 320 m per OSM; the published setbacks are the 6th, 25th, 30th, 72nd and 81st floors), the wings towards 33rd and 34th Streets and the deep notches of the shaft; the 86th-floor open deck at 320 m with its parapet and safety fence and the glazed observatory block to 330 m; the mooring mast (330 → 381 m, roof as published) as an octagonal aluminium shaft with vertical ribs, four stepped Art Deco buttresses on its diagonals, the lit glazing of the upper floors, the 102nd-floor glazed ring at 373 m and a stepped cap; the antenna to 443.2 m (diameters estimated ±30 %). Cladding stylised: limestone piers, one aluminium strip per window column with a dark pane per floor and two bright chrome-nickel mullion lines (not the 6,514 real windows). Fifth Avenue entrance as a projecting limestone frontispiece with the tall recessed portal, transom window, canopy and flagpoles; midblock entrances on 33rd and 34th Streets; shop fronts. Not modelled: signs, the interior, the setback roof equipment, the night lighting colours.",
-  "triangles": 29377,
+  "notes": "Built by code (model_sources/Q9188_empire_state_building.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. Massing from the OpenStreetMap parts and the published heights (roof 381 m, antenna 443.2 m). The window columns are drawn in pairs between their bright mullions, with the fans over the topmost windows of each setback; the crown, the 86th-floor deck, the winged mooring mast with its stepped glass block, the lattice antenna, the five-storey base with its shops and the Fifth Avenue portal. Estimated: the height of the base (21 m), the number of window columns per face and the diameters of the antenna. Not modelled: signs, interiors, equipment on the setbacks.",
+  "triangles": 26639,
   "footprint": [
     [
       26.7,
@@ -97,39 +101,23 @@
     [
       [
         -29.2,
-        -68.0
-      ],
-      [
-        -29.8,
-        -68.0
-      ],
-      [
-        -30.0,
-        -67.2
-      ],
-      [
-        -30.8,
         -67.0
       ],
       [
-        -31.0,
+        -29.8,
+        -67.0
+      ],
+      [
+        -30.0,
         -66.2
       ],
       [
-        -33.0,
-        -64.8
-      ],
-      [
-        -33.0,
-        -64.2
-      ],
-      [
-        -32.2,
-        -64.0
+        -31.5,
+        -65.2
       ],
       [
         -32.0,
-        -49.2
+        -50.0
       ],
       [
         -32.2,
@@ -141,42 +129,30 @@
       ],
       [
         -33.0,
-        -2.8
+        -2.5
       ],
       [
         -33.0,
-        1.8
+        2.5
       ],
       [
         -32.8,
-        4.0
+        5.0
       ],
       [
         -32.2,
-        4.0
+        5.0
       ],
       [
-        -32.0,
-        49.0
-      ],
-      [
-        -32.2,
-        64.0
-      ],
-      [
-        -32.8,
-        64.0
-      ],
-      [
-        -33.0,
-        64.8
-      ],
-      [
-        -32.2,
+        -31.8,
         65.0
       ],
       [
         -31.2,
+        65.0
+      ],
+      [
+        -30.2,
         66.5
       ],
       [
@@ -188,44 +164,24 @@
         68.5
       ],
       [
-        -4.2,
-        69.0
-      ],
-      [
-        -2.8,
+        -4.0,
         69.0
       ],
       [
         -2.0,
-        68.8
-      ],
-      [
-        -2.0,
-        68.2
-      ],
-      [
-        0.0,
-        68.0
-      ],
-      [
-        4.0,
-        68.0
-      ],
-      [
-        6.0,
-        68.2
-      ],
-      [
-        6.0,
-        68.8
-      ],
-      [
-        6.8,
         69.0
       ],
       [
-        8.2,
-        69.0
+        -1.0,
+        68.8
+      ],
+      [
+        -1.0,
+        68.2
+      ],
+      [
+        6.5,
+        68.8
       ],
       [
         9.2,
@@ -236,48 +192,24 @@
         67.5
       ],
       [
-        14.2,
+        15.0,
         67.0
       ],
       [
-        27.0,
-        67.2
+        30.0,
+        66.8
       ],
       [
-        27.0,
-        67.8
+        30.0,
+        66.2
       ],
       [
-        28.0,
-        68.0
-      ],
-      [
-        31.0,
-        67.8
-      ],
-      [
-        31.0,
-        67.2
-      ],
-      [
-        33.0,
-        65.5
-      ],
-      [
-        33.0,
-        64.5
-      ],
-      [
-        32.8,
-        64.0
-      ],
-      [
-        32.2,
-        64.0
+        31.5,
+        65.2
       ],
       [
         32.0,
-        49.2
+        50.0
       ],
       [
         32.2,
@@ -289,51 +221,35 @@
       ],
       [
         33.0,
-        2.8
+        2.5
       ],
       [
         33.0,
-        -1.8
+        -2.5
       ],
       [
         32.8,
-        -4.0
+        -5.0
       ],
       [
         32.2,
-        -4.0
+        -5.0
       ],
       [
-        32.0,
-        -49.0
-      ],
-      [
-        32.2,
-        -64.0
-      ],
-      [
-        32.8,
-        -64.0
-      ],
-      [
-        33.0,
-        -64.8
-      ],
-      [
-        32.2,
+        31.8,
         -65.0
       ],
       [
         31.2,
+        -65.0
+      ],
+      [
+        30.2,
         -66.5
       ],
       [
-        16.0,
+        15.2,
         -67.0
-      ],
-      [
-        -29.0,
-        -67.2
       ]
     ]
   ]

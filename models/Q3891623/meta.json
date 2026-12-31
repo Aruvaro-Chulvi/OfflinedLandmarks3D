@@ -42,10 +42,18 @@
     {
       "title": "PNOA orthophoto, Instituto Geográfico Nacional (roof layout)",
       "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "IGN surface model MDS05, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es) — heights of roofs and eaves",
+      "url": "https://www.scne.es"
+    },
+    {
+      "title": "Wikimedia Commons — photographs consulted when it was rebuilt in December 2026: «037 Palacio de Velázquez, Parque del Retiro (Madrid), façana sud.jpg», «051 Palacio de Velázquez, Parque del Retiro (Madrid), angle sud-oest.jpg», «053 Palacio de Velázquez, Parque del Retiro (Madrid), façana nord.jpg», «Madrid - Palacio de Velázquez 01.jpg», «Madrid - Palacio de Velázquez 05.jpg», «Palacio de Velázquez - Madrid 002.jpg», «Palacio de Velázquez, Parque del Buen Retiro, Madrid - view 1.JPG»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Palacio_de_Vel%C3%A1zquez"
     }
   ],
-  "triangles": 19224,
-  "notes": "Built by code (model_sources/Q3891623_palacio_de_velazquez.py, tools/meshkit.py) with AI assistance. Outline from OpenStreetMap; the roof layout from the PNOA orthophoto: the north–south glass barrel vault over the central hall (17 m span, to about 21.9 m), three east–west metal barrel vaults with glazed strips on each wing, four corner pavilions with metal cloister vaults and a skylight, a flat terrace with skylights along the north. Heights measured on photos (±8 %): wing cornice 10.5 m, central pylons 13 m with a balustrade, pavilions 12.5 m. The brickwork is drawn as alternating red and buff bands; Zuloaga's tiles as a blue frieze under the cornices and blue/white panels round the pavilion arches; the triple-arched porticos (south with its stair and two stylised winged lions, north on its forecourt) are simplified, and the window rhythm of the wings is regular (3.2 m bays), not the real one. Uncertain: the exact division of the wing vaults, the interior walls (not modelled), the vault heights (±1 m).",
+  "triangles": 37023,
+  "notes": "Built by code (model_sources/Q3891623_palacio_de_velazquez.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. Two-tone brick with bands of tiles, the triple portico with its stair and winged lions, the four corner pavilions with their domes, the glazed central vault with its low ridge light, and the metal vaults of the wings. Outline from OpenStreetMap; roofs from the PNOA orthophoto; heights from a frontal photograph scaled on the plan and the IGN surface model: top of the vault 18.1 m (21.9 m in the previous version). Tiles are simplified. Not modelled: the interior.",
   "ground": "keep",
   "seat": {
     "v": 1,
@@ -55,12 +63,44 @@
   "ground_hole": [
     [
       [
-        -36.2,
+        -9.2,
+        -29.0
+      ],
+      [
+        -9.8,
+        -29.0
+      ],
+      [
+        -10.0,
+        -28.2
+      ],
+      [
+        -10.8,
+        -28.0
+      ],
+      [
+        -11.0,
+        -27.2
+      ],
+      [
+        -12.5,
+        -26.2
+      ],
+      [
+        -12.8,
+        -25.0
+      ],
+      [
+        -12.2,
+        -23.0
+      ],
+      [
+        -18.2,
         -22.0
       ],
       [
-        -36.8,
-        -22.0
+        -37.0,
+        -21.8
       ],
       [
         -37.0,
@@ -139,59 +179,79 @@
         19.5
       ],
       [
-        -32.8,
+        -32.5,
         20.0
       ],
       [
-        -20.2,
-        20.0
+        -13.0,
+        20.2
       ],
       [
-        -14.0,
-        21.2
+        -13.0,
+        20.8
       ],
       [
-        -13.8,
-        25.0
+        -11.0,
+        22.5
       ],
       [
-        -13.2,
-        25.0
+        -10.8,
+        24.0
       ],
       [
-        -12.2,
-        26.5
+        -10.2,
+        24.0
       ],
       [
-        -5.8,
-        27.0
+        -8.5,
+        26.0
       ],
       [
-        6.8,
-        27.0
-      ],
-      [
-        13.0,
-        26.8
-      ],
-      [
-        13.0,
+        -7.0,
         26.2
       ],
       [
-        14.5,
+        -7.0,
+        26.8
+      ],
+      [
+        3.5,
+        27.0
+      ],
+      [
+        7.0,
+        26.8
+      ],
+      [
+        7.0,
+        26.2
+      ],
+      [
+        9.0,
+        25.8
+      ],
+      [
+        9.0,
         25.2
       ],
       [
-        15.0,
-        23.8
+        10.5,
+        24.2
       ],
       [
-        15.0,
-        21.2
+        11.2,
+        22.0
       ],
       [
-        21.0,
+        11.8,
+        22.0
+      ],
+      [
+        12.8,
+        20.5
+      ],
+      [
+        19.5,
         20.0
       ],
       [
@@ -279,41 +339,91 @@
         -21.5
       ],
       [
-        30.0,
+        30.8,
         -22.0
       ],
       [
-        16.0,
+        18.2,
         -22.0
       ],
       [
-        9.0,
-        -21.8
+        12.2,
+        -23.0
       ],
       [
-        9.0,
-        -21.2
+        12.8,
+        -26.0
       ],
       [
-        4.2,
-        -21.0
+        12.2,
+        -26.0
       ],
       [
-        -5.2,
-        -21.0
+        12.0,
+        -26.8
       ],
       [
-        -10.0,
-        -21.2
+        11.2,
+        -27.0
       ],
       [
-        -10.0,
-        -21.8
+        10.2,
+        -28.5
       ],
       [
-        -16.5,
-        -22.0
+        5.2,
+        -29.0
       ]
+    ]
+  ],
+  "footprint": [
+    [
+      -38.2,
+      -20.0
+    ],
+    [
+      -10.2,
+      -20.0
+    ],
+    [
+      -10.2,
+      -27.2
+    ],
+    [
+      10.2,
+      -27.2
+    ],
+    [
+      10.2,
+      -20.0
+    ],
+    [
+      38.2,
+      -20.0
+    ],
+    [
+      38.2,
+      17.7
+    ],
+    [
+      10.2,
+      17.7
+    ],
+    [
+      8.8,
+      24.8
+    ],
+    [
+      -8.8,
+      24.8
+    ],
+    [
+      -10.2,
+      17.7
+    ],
+    [
+      -38.2,
+      17.7
     ]
   ]
 }

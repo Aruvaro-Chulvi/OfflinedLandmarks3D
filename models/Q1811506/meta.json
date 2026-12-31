@@ -30,20 +30,20 @@
       "url": "https://es.wikipedia.org/wiki/Sinagoga_del_Tr%C3%A1nsito"
     },
     {
-      "title": "Wikimedia Commons — «España - Toledo - Sinagoga del Tránsito - Fachada.JPG» (near-frontal photo of the entrance façade, heights measured on it, ±5 %), «Toledo - Sinagoga El Transito 01.jpg», «Tolede.el Transito.extérieur.JPG», «Synagoge El Transito.jpg»",
-      "url": "https://commons.wikimedia.org/wiki/File:Espa%C3%B1a_-_Toledo_-_Sinagoga_del_Tr%C3%A1nsito_-_Fachada.JPG"
-    },
-    {
       "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 — roofs, the street front and the square of the entrance",
       "url": "https://www.ign.es/wms-inspire/pnoa-ma"
     },
     {
-      "title": "Terrain: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py)",
-      "url": "https://centrodedescargas.cnig.es"
+      "title": "IGN/CNIG (Spain) — terrain model MDT and lidar surface MDS: ground levels and heights, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es)",
+      "url": "https://centrodedescargas.cnig.es/CentroDescargas/"
+    },
+    {
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: España - Toledo - Sinagoga del Tránsito - Fachada.JPG; Façana de la sinagoga del Trànsit a Toledo.jpeg; KM16ToledoSinDT01.jpg; KM16ToledoSinDT02.jpg; KM16ToledoSinDT03.jpg; Museu Sefardi - Sinagoga de Transito - Toledo (2).JPG; Museu Sefardi - Sinagoga de Transito - Toledo.JPG; Portugal e Espanha DSC05121 (25977585352).jpg; RoyLindmanElTransito 003.jpg; Sinagoga del Tránsito.JPG; Synagoge El Transito.jpg; Tolede.el Transito.extérieur.JPG; Toledo - Sinagoga El Transito 01.jpg; Toledo - Sinagoga El Transito 02.jpg; Toledo Transito.jpg; Toledo, Spain - panoramio (9).jpg",
+      "url": "https://commons.wikimedia.org/wiki/Category:Synagogue_of_El_Transito_%28Toledo%29"
     }
   ],
-  "triangles": 4677,
-  "notes": "Built by code (model_sources/Q1811506_sinagoga_del_transito.py, tools/meshkit.py) with AI assistance. The whole OSM building is modelled, as it is one element: the prayer hall with its brick upper band, the row of small horseshoe windows under the eaves and its hipped roof of Arab tiles; the strip of the old women's gallery along the south-east front with the entrance block, the little corner loggia and the bell tower with two bells and a small pediment; the lower strip along the north-west side and the small room at the east corner. The garden to the north-west and the modern museum buildings to the north-east are separate OSM elements and are left out. Heights measured on one photo (±5 %); the north-west side and the lean-to roofs of the strips are less certain (only seen on the orthophoto). Masonry and brick courses are flat vertex colours; the plasterwork inside is not modelled.",
+  "triangles": 13596,
+  "notes": "Built by code (model_sources/Q1811506_sinagoga_del_transito.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The tall hall with its rubble and brick courses, the row of horseshoe windows and lattices, the brick cornices, the belfry and the door. Uncertain: the sides hidden by the houses.",
   "ground": "keep",
   "ground_at": [
     -6.3,
@@ -58,12 +58,20 @@
   "ground_hole": [
     [
       [
-        -13.2,
-        -13.0
+        0.8,
+        -14.0
       ],
       [
-        -13.8,
-        -13.0
+        0.2,
+        -14.0
+      ],
+      [
+        0.0,
+        -13.2
+      ],
+      [
+        -14.0,
+        -12.8
       ],
       [
         -14.0,
@@ -106,47 +114,51 @@
         12.5
       ],
       [
-        -12.0,
+        -12.2,
         13.0
       ],
       [
         -10.0,
-        13.0
+        13.2
       ],
       [
-        -8.8,
-        13.5
-      ],
-      [
-        -8.2,
-        14.5
-      ],
-      [
-        -6.5,
-        15.0
-      ],
-      [
-        -3.5,
-        15.0
-      ],
-      [
-        -2.0,
-        14.8
-      ],
-      [
-        -2.0,
-        14.2
-      ],
-      [
-        -1.0,
-        14.0
-      ],
-      [
-        2.0,
+        -10.0,
         13.8
       ],
       [
-        2.0,
+        -9.2,
+        14.0
+      ],
+      [
+        -8.2,
+        15.5
+      ],
+      [
+        -7.0,
+        16.0
+      ],
+      [
+        -5.0,
+        16.0
+      ],
+      [
+        -3.8,
+        15.5
+      ],
+      [
+        -3.2,
+        14.5
+      ],
+      [
+        -2.0,
+        14.0
+      ],
+      [
+        1.0,
+        13.8
+      ],
+      [
+        1.0,
         13.2
       ],
       [
@@ -214,10 +226,6 @@
         0.0
       ],
       [
-        15.0,
-        -4.0
-      ],
-      [
         15.2,
         -6.0
       ],
@@ -228,10 +236,6 @@
       [
         16.0,
         -7.2
-      ],
-      [
-        16.0,
-        -9.8
       ],
       [
         15.8,
@@ -246,8 +250,48 @@
         -12.5
       ],
       [
-        7.2,
+        13.0,
         -13.0
+      ],
+      [
+        10.0,
+        -13.2
+      ],
+      [
+        10.0,
+        -13.8
+      ],
+      [
+        9.2,
+        -14.0
+      ],
+      [
+        7.0,
+        -13.8
+      ],
+      [
+        7.0,
+        -13.2
+      ],
+      [
+        6.5,
+        -13.0
+      ],
+      [
+        5.5,
+        -13.0
+      ],
+      [
+        5.0,
+        -13.2
+      ],
+      [
+        5.0,
+        -13.8
+      ],
+      [
+        1.0,
+        -13.2
       ]
     ]
   ]

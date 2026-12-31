@@ -54,10 +54,18 @@
     {
       "title": "Terrain: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py)",
       "url": "https://centrodedescargas.cnig.es"
+    },
+    {
+      "title": "IGN relief, lidar surface and PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es) — ground levels, heights and roofs",
+      "url": "https://www.scne.es"
+    },
+    {
+      "title": "Wikimedia Commons — photographs consulted when it was rebuilt in December 2026: «Depósito elevado de Chamberí (Madrid) 01.jpg», «Depósito elevado de Chamberí, Madrid.jpg», «Depósito elevado, vista general, Madrid.jpg», «Depósito de agua de Santa Engracia.JPG», «Depósito Canal Isabel II-Chamberí.jpg», «CYII (1911-1912) 85.jpg»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Water_tower,_Santa_Engracia,_Madrid"
     }
   ],
-  "triangles": 22145,
-  "notes": "Built by code (model_sources/Q5803317_deposito_elevado_de_chamberi.py, tools/meshkit.py) with AI assistance. The twelve-sided battered brick shaft with a pier on every corner, the recessed window bays (pale panels, brick mullions, bowed transoms and hoods), the gallery of slit openings with brick crosses under a corbelled cornice, the zinc-clad tank (radius 9.25 m) with two round windows a side, its cornice, the ribbed dome with the ventilation ring and the finial; round the foot the plinth on a granite socle with slate lean-to roofs, twelve small pavilions with tiled gables and the arched door. Heights from the 1911 section scaled by the OSM outline (±5 %): the tank roof at about 35 m, the finial to 38 m. Uncertain: which side has the door (taken facing the square, 191°), the exact orientation of the twelve sides (±5°, from the orthophoto), the profile of the dome (photos), the depth of the bays. The garden round it is not part of the OSM element and is not modelled.",
+  "triangles": 6851,
+  "notes": "Built by code (model_sources/Q5803317_deposito_elevado_de_chamberi.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The twelve-sided battered brick shaft with its piers, window bays and gallery, the zinc tank with round windows, the low ribbed dome and the plinth with its pavilions. Plan from OpenStreetMap; proportions from the vertical section of 1911 and photographs; total height from the IGN lidar surface, about 34 m (the previous version had 36.6 and a dome too bulbous). Uncertain: which side has the door and the exact turn of the twelve sides.",
   "terrain_radius": 400,
   "ground": "keep",
   "seat": {
@@ -68,44 +76,44 @@
   "ground_hole": [
     [
       [
-        -3.2,
-        -15.0
-      ],
-      [
-        -3.8,
+        -4.2,
         -15.0
       ],
       [
         -4.8,
-        -13.5
+        -15.0
       ],
       [
-        -6.0,
-        -12.8
+        -5.0,
+        -14.2
       ],
       [
-        -9.0,
-        -11.8
+        -5.8,
+        -14.0
       ],
       [
-        -9.0,
-        -11.2
+        -6.8,
+        -12.5
       ],
       [
-        -9.8,
-        -11.0
+        -7.8,
+        -12.0
       ],
       [
         -10.0,
+        -11.8
+      ],
+      [
+        -10.0,
+        -11.2
+      ],
+      [
+        -11.5,
         -10.2
       ],
       [
         -12.0,
-        -8.5
-      ],
-      [
-        -12.0,
-        -7.5
+        -9.2
       ],
       [
         -12.2,
@@ -117,78 +125,82 @@
       ],
       [
         -13.0,
-        -5.5
+        -6.2
       ],
       [
-        -13.2,
-        -5.0
-      ],
-      [
-        -13.8,
-        -5.0
-      ],
-      [
-        -14.0,
-        -3.5
+        -14.5,
+        -5.2
       ],
       [
         -15.0,
-        -2.5
+        -4.2
       ],
       [
         -15.0,
-        -1.5
-      ],
-      [
-        -14.0,
-        -0.5
-      ],
-      [
-        -14.0,
-        0.5
-      ],
-      [
-        -14.2,
-        1.0
+        -2.8
       ],
       [
         -14.8,
+        -2.0
+      ],
+      [
+        -14.2,
+        -2.0
+      ],
+      [
+        -14.0,
         1.0
       ],
       [
-        -15.0,
-        1.8
+        -14.2,
+        2.0
+      ],
+      [
+        -14.8,
+        2.0
       ],
       [
         -15.0,
-        3.2
+        2.8
       ],
       [
-        -12.8,
-        6.0
+        -15.0,
+        4.2
+      ],
+      [
+        -14.8,
+        5.0
+      ],
+      [
+        -14.2,
+        5.0
+      ],
+      [
+        -14.0,
+        5.8
+      ],
+      [
+        -12.5,
+        6.8
+      ],
+      [
+        -12.0,
+        7.8
       ],
       [
         -11.8,
-        9.0
-      ],
-      [
-        -11.2,
-        9.0
-      ],
-      [
-        -11.0,
-        9.8
-      ],
-      [
-        -10.2,
         10.0
       ],
       [
-        -8.5,
-        12.0
+        -11.2,
+        10.0
       ],
       [
-        -7.5,
+        -10.2,
+        11.5
+      ],
+      [
+        -9.2,
         12.0
       ],
       [
@@ -200,80 +212,52 @@
         12.8
       ],
       [
-        -5.5,
+        -6.2,
         13.0
       ],
       [
-        -5.0,
-        13.2
-      ],
-      [
-        -5.0,
-        13.8
-      ],
-      [
-        -3.5,
-        14.0
+        -5.2,
+        14.5
       ],
       [
         -2.5,
         15.0
       ],
       [
-        -1.5,
-        15.0
-      ],
-      [
-        -0.5,
-        14.0
-      ],
-      [
-        0.5,
-        14.0
-      ],
-      [
-        1.0,
-        14.2
-      ],
-      [
-        1.0,
+        5.0,
         14.8
       ],
       [
-        1.8,
-        15.0
+        5.0,
+        14.2
       ],
       [
-        3.2,
-        15.0
+        5.8,
+        14.0
       ],
       [
-        6.0,
-        12.8
+        6.8,
+        12.5
       ],
       [
-        9.0,
-        11.8
-      ],
-      [
-        9.0,
-        11.2
-      ],
-      [
-        9.8,
-        11.0
+        7.8,
+        12.0
       ],
       [
         10.0,
+        11.8
+      ],
+      [
+        10.0,
+        11.2
+      ],
+      [
+        11.5,
         10.2
       ],
       [
         12.0,
-        8.5
-      ],
-      [
-        12.0,
-        7.5
+        9.2
       ],
       [
         12.2,
@@ -285,78 +269,50 @@
       ],
       [
         13.0,
-        5.5
+        6.2
       ],
       [
-        13.2,
-        5.0
-      ],
-      [
-        13.8,
-        5.0
-      ],
-      [
-        14.0,
-        3.5
+        14.5,
+        5.2
       ],
       [
         15.0,
         2.5
       ],
       [
-        15.0,
-        1.5
-      ],
-      [
-        14.0,
-        0.5
-      ],
-      [
-        14.0,
-        -0.5
+        14.8,
+        -5.0
       ],
       [
         14.2,
-        -1.0
+        -5.0
       ],
       [
-        14.8,
-        -1.0
+        14.0,
+        -5.8
       ],
       [
-        15.0,
-        -1.8
+        12.5,
+        -6.8
       ],
       [
-        15.0,
-        -3.2
-      ],
-      [
-        12.8,
-        -6.0
+        12.0,
+        -7.8
       ],
       [
         11.8,
-        -9.0
-      ],
-      [
-        11.2,
-        -9.0
-      ],
-      [
-        11.0,
-        -9.8
-      ],
-      [
-        10.2,
         -10.0
       ],
       [
-        8.5,
-        -12.0
+        11.2,
+        -10.0
       ],
       [
-        7.5,
+        10.2,
+        -11.5
+      ],
+      [
+        9.2,
         -12.0
       ],
       [
@@ -368,37 +324,95 @@
         -12.8
       ],
       [
-        5.5,
+        6.2,
         -13.0
       ],
       [
-        5.0,
-        -13.2
+        5.2,
+        -14.5
       ],
       [
-        5.0,
-        -13.8
-      ],
-      [
-        3.5,
-        -14.0
-      ],
-      [
-        2.5,
+        4.2,
         -15.0
       ],
       [
-        1.5,
+        2.8,
         -15.0
       ],
       [
-        1.0,
+        2.0,
         -14.8
       ],
       [
-        1.0,
+        2.0,
         -14.2
+      ],
+      [
+        -1.0,
+        -14.0
+      ],
+      [
+        -2.0,
+        -14.2
+      ],
+      [
+        -2.0,
+        -14.8
+      ],
+      [
+        -2.5,
+        -15.0
       ]
+    ]
+  ],
+  "footprint": [
+    [
+      3.5,
+      13.2
+    ],
+    [
+      9.7,
+      9.7
+    ],
+    [
+      13.2,
+      3.5
+    ],
+    [
+      13.2,
+      -3.5
+    ],
+    [
+      9.7,
+      -9.7
+    ],
+    [
+      3.5,
+      -13.2
+    ],
+    [
+      -3.5,
+      -13.2
+    ],
+    [
+      -9.7,
+      -9.7
+    ],
+    [
+      -13.2,
+      -3.5
+    ],
+    [
+      -13.2,
+      3.5
+    ],
+    [
+      -9.7,
+      9.7
+    ],
+    [
+      -3.5,
+      13.2
     ]
   ]
 }

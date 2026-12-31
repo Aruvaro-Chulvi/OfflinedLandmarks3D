@@ -73,10 +73,6 @@
       "url": "https://www.ign.es/wms-inspire/pnoa-ma"
     },
     {
-      "title": "Terrain: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py) — the ground lies between 9 and 11 m above sea level all round",
-      "url": "https://centrodedescargas.cnig.es"
-    },
-    {
       "title": "Catedral de Sevilla — Wikipedia (es): a 116 × 76 m hall of five naves with side chapels, taller nave and transept, crossing vaults 37 m, Patio de los Naranjos 43 × 81 m, history and architects",
       "url": "https://es.wikipedia.org/wiki/Catedral_de_Sevilla"
     },
@@ -89,25 +85,17 @@
       "url": "https://en.wikipedia.org/wiki/Giralda"
     },
     {
-      "title": "Wikimedia Commons — «La Giralda, Seville, Spain - Sep 2009.jpg», «Giralda Sevilla.jpg» and «Giralda from orange trees courtyard Seville Spain.jpg» (stages of the tower, sebka panels, windows, bell body, vases, Giraldillo)",
-      "url": "https://commons.wikimedia.org/wiki/File:La_Giralda,_Seville,_Spain_-_Sep_2009.jpg"
+      "title": "IGN/CNIG (Spain) — terrain model MDT and lidar surface MDS: ground levels and heights, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es)",
+      "url": "https://centrodedescargas.cnig.es/CentroDescargas/"
     },
     {
-      "title": "Wikimedia Commons — «Catedral de Sevilla. Vista desde la Giralda..jpg», «Catedral, Alcázar y Archivo de Indias desde la Giralda.JPG», «Cathedral of Seville at bright sunlight.jpg» and «Seville, Spain1.jpg» (the stepped dome and tiled lantern of the Capilla Real, the turrets, the vault extrados, balustrades and pinnacles)",
-      "url": "https://commons.wikimedia.org/wiki/File:Catedral,_Alc%C3%A1zar_y_Archivo_de_Indias_desde_la_Giralda.JPG"
-    },
-    {
-      "title": "Wikimedia Commons — «ETH-BIB-Sevilla von N. aus 300 m Höhe-Mittelmeerflug 1928-LBS MH02-05-0045.tif» (Walter Mittelholzer, 1928: the whole cathedral from the air, the flying buttresses and the south transept front)",
-      "url": "https://commons.wikimedia.org/wiki/File:ETH-BIB-Sevilla_von_N._aus_300_m_H%C3%B6he-Mittelmeerflug_1928-LBS_MH02-05-0045.tif"
-    },
-    {
-      "title": "Wikimedia Commons — «Puerta de la Asunción. Catedral de Sevilla.jpg», «Sevilla - Catedral, Puerta de San Cristóbal o del Príncipe.jpg», «Puerta del Perdón (Catedral de Sevilla).jpg» and «Patio de los Naranjos. Catedral de Sevilla.jpg» (portals, the Puerta del Perdón, the patio and the dome of the Sagrario)",
-      "url": "https://commons.wikimedia.org/wiki/File:Puerta_de_la_Asunci%C3%B3n._Catedral_de_Sevilla.jpg"
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: Seville, Spain - 41798199580.jpg; Seville, Spain - 43558528492.jpg; Seville, Spain1.jpg; Cathedral of Seville at bright sunlight.jpg; Cathedral of Seville, facade west, 2022.jpg; 5.1 Fachada Oeste de la Catedral de Sevilla. Sevilla..JPG; Catedral de Sevilla 2020 1.jpg; Catedral de Sevilla, fachada este.jpg; Catedral de Sevilla (Calle Alemanes) 01.jpg; Giralda 20180719-2.jpg; La Giralda (Sevilla) 02-11-2024.jpg; Cathedral sevilla exterior 09.JPG; Cathedralroof.jpg; Catedral de Sevilla (fachada norte) 03.jpg; Sevilla - Catedral - Southwest view.jpg; Catedral de Sevilla, fachada renacentista.jpg; Catedral de Sevilla (este) 01.jpg; Cathedral of Seville, facade west.jpg; Catedral de Sevilla (Avenida de la Constitución).jpg; Catedral de Sevilla, España.jpg; Cathedral sevilla exterior 11.JPG; Catedral de Sevilla (fachada norte) 01.jpg; Sevilla 2022 - north facade.jpg; 2007.10.04 038 Catedral Sevilla.jpg",
+      "url": "https://commons.wikimedia.org/wiki/Category:Exterior_of_the_Cathedral_of_Seville"
     }
   ],
-  "notes": "Built by code (model_sources/Q231606_catedral_de_sevilla.py, tools/meshkit.py) with AI assistance. The cathedral with the Giralda (Q834479) and the Patio de los Naranjos as one model; the Archivo de Indias next door has its own (Q477051). The body in three stepped tiers — side chapels (19 m), the four aisles (25.4 m) and the nave and transept (36 m) — with pierced balustrades, the pillow-like extrados of every vault bay, pinnacled buttresses on every pier, intermediate piers and double flying buttresses; chapel, aisle and clerestory windows; the crossing (42 m) with its four corner towers (49 m); the west front with its porch block (24.4 m), the Puerta de la Asunción and the side doors, the big buttresses with their pinnacles, the rose window and the gable; the transept fronts with rose windows, the Concepción porch to the patio and the low porch of the Príncipe; the Capilla Real (block 32 m, stepped dome, lantern with the blue-and-white tiled cupola to 41.4 m, half-round apse, side chapels, round turrets); the Sacristía Mayor with its ribbed dome and lantern, the oval Sala Capitular, the low offices and the south-west annex; the Giralda: Almohad brick shaft (13.6 m, 50.85 m) with the central twin windows and balconies, sebka lattice panels and the frieze of interlaced arches, the Renaissance bell body (60.45 m), the terrace with the lily vases, the clock body, the body of the stars (74.4 m), the round carambolas (81 m), the penacho and sphere (87 m) and the Giraldillo (94.7 m); the Patio de los Naranjos with its brick floor, 77 orange trees in rows, the fountain, the north range with its Almohad merlons and the Puerta del Perdón, the east ranges and the Iglesia del Sagrario with its dome. Uncertain: the height of the chapel tier (19 m, from photographs: OSM gives 25.4 m for chapels and aisles together), the heights of the intermediate piers and flyers (±2 m), the spacing of the east bays (from the orthophoto, ±1 m), the shapes of the Capilla Real's stepped dome and the Sagrario's dome (from photographs, heights from OSM). The total height of the Giralda is taken as 94.69 m (es.wikipedia «Dimensiones», consistent with OSM's 87 m to the top of the penacho); the often-quoted 104 m is not used. Simplified: the tracery of the windows (dark openings), the sculpture of the portals, the sebka lattice (rows of lozenges), the bells, the gradas with their columns and chains, the interior. The orange trees follow the rows of the orthophoto, not tree by tree.",
+  "notes": "Built by code (model_sources/Q231606_catedral_de_sevilla.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The five naves with their traceried windows, flying buttresses, pinnacles and roses, the portals, the royal chapel, sacristy and Sagrario, the Giralda with its sebka panels, balconies, bells and weather vane, and the Patio de los Naranjos. Uncertain: the height of the chapels (19 m, ±2), the canopy of the visitors' entrance, the arches of the courtyard walls and the windows of its ranges; the portals and their statues are simplified.",
   "ground": "keep",
-  "triangles": 67164,
+  "triangles": 135861,
   "seat": {
     "v": 1,
     "skirt": 8.0,
@@ -116,88 +104,100 @@
   "ground_hole": [
     [
       [
-        -1.2,
+        -3.2,
         -68.0
       ],
       [
-        -1.8,
+        -3.8,
         -68.0
       ],
       [
-        -2.0,
+        -4.0,
         -67.2
       ],
       [
-        -6.0,
+        -7.0,
         -66.8
       ],
       [
-        -6.0,
+        -7.0,
         -66.2
       ],
       [
-        -6.8,
+        -7.8,
         -66.0
       ],
       [
-        -7.0,
+        -8.0,
         -65.2
       ],
       [
-        -7.8,
+        -8.8,
         -65.0
       ],
       [
-        -8.0,
+        -9.0,
         -64.2
       ],
       [
-        -8.8,
+        -9.8,
         -64.0
       ],
       [
-        -9.0,
-        -63.2
-      ],
-      [
-        -9.8,
-        -63.0
-      ],
-      [
         -10.8,
-        -61.5
+        -62.5
       ],
       [
-        -12.8,
-        -61.0
+        -12.2,
+        -62.0
       ],
       [
-        -18.0,
+        -16.0,
+        -61.8
+      ],
+      [
+        -16.0,
+        -61.2
+      ],
+      [
+        -19.0,
         -60.8
       ],
       [
-        -18.0,
+        -19.0,
         -60.2
       ],
       [
-        -20.0,
-        -59.8
+        -19.8,
+        -60.0
       ],
       [
         -20.0,
         -59.2
       ],
       [
-        -21.5,
-        -58.2
+        -22.0,
+        -57.5
       ],
       [
-        -22.2,
+        -22.0,
         -56.5
       ],
       [
+        -22.2,
+        -56.0
+      ],
+      [
         -22.8,
-        -53.5
+        -56.0
+      ],
+      [
+        -23.0,
+        -55.0
+      ],
+      [
+        -23.0,
+        -53.0
       ],
       [
         -24.2,
@@ -264,68 +264,740 @@
         -48.0
       ],
       [
-        -60.5,
+        -50.0,
         -45.0
       ],
       [
-        -95.0,
-        -44.8
+        -53.0,
+        -45.2
       ],
       [
-        -95.0,
-        -44.2
+        -53.0,
+        -45.8
       ],
       [
-        -96.5,
-        -43.2
+        -53.5,
+        -46.0
       ],
       [
-        -97.0,
-        -14.0
+        -54.5,
+        -46.0
       ],
       [
-        -96.8,
-        73.0
+        -55.0,
+        -45.8
       ],
       [
-        -96.2,
-        73.0
+        -55.0,
+        -45.2
+      ],
+      [
+        -56.2,
+        -45.0
+      ],
+      [
+        -60.0,
+        -45.2
+      ],
+      [
+        -60.0,
+        -45.8
+      ],
+      [
+        -60.5,
+        -46.0
+      ],
+      [
+        -61.5,
+        -46.0
+      ],
+      [
+        -62.0,
+        -45.8
+      ],
+      [
+        -62.0,
+        -45.2
+      ],
+      [
+        -63.0,
+        -45.0
+      ],
+      [
+        -66.0,
+        -45.2
+      ],
+      [
+        -66.0,
+        -45.8
+      ],
+      [
+        -66.8,
+        -46.0
+      ],
+      [
+        -68.2,
+        -46.0
+      ],
+      [
+        -69.0,
+        -45.8
+      ],
+      [
+        -69.0,
+        -45.2
+      ],
+      [
+        -70.0,
+        -45.0
+      ],
+      [
+        -73.0,
+        -45.2
+      ],
+      [
+        -73.0,
+        -45.8
+      ],
+      [
+        -73.5,
+        -46.0
+      ],
+      [
+        -74.5,
+        -46.0
+      ],
+      [
+        -75.0,
+        -45.8
+      ],
+      [
+        -75.0,
+        -45.2
+      ],
+      [
+        -76.2,
+        -45.0
+      ],
+      [
+        -80.0,
+        -45.2
+      ],
+      [
+        -80.0,
+        -45.8
+      ],
+      [
+        -80.5,
+        -46.0
+      ],
+      [
+        -81.5,
+        -46.0
+      ],
+      [
+        -82.0,
+        -45.8
+      ],
+      [
+        -82.0,
+        -45.2
+      ],
+      [
+        -83.0,
+        -45.0
+      ],
+      [
+        -86.0,
+        -45.2
+      ],
+      [
+        -86.0,
+        -45.8
+      ],
+      [
+        -86.8,
+        -46.0
+      ],
+      [
+        -88.2,
+        -46.0
+      ],
+      [
+        -89.0,
+        -45.8
+      ],
+      [
+        -89.0,
+        -45.2
+      ],
+      [
+        -90.0,
+        -45.0
+      ],
+      [
+        -92.0,
+        -45.0
+      ],
+      [
+        -93.0,
+        -45.2
+      ],
+      [
+        -93.0,
+        -45.8
+      ],
+      [
+        -93.5,
+        -46.0
+      ],
+      [
+        -94.5,
+        -46.0
       ],
       [
         -95.2,
-        74.5
+        -45.0
       ],
       [
-        -79.2,
-        75.0
+        -96.0,
+        -44.8
       ],
       [
-        -32.0,
-        75.2
+        -96.5,
+        -43.8
       ],
       [
-        -32.0,
-        75.8
+        -97.5,
+        -43.2
       ],
       [
-        -29.8,
-        76.0
+        -98.0,
+        -42.2
       ],
       [
-        -28.8,
+        -98.0,
+        -40.8
+      ],
+      [
+        -97.8,
+        -40.0
+      ],
+      [
+        -97.2,
+        -40.0
+      ],
+      [
+        -97.0,
+        -37.8
+      ],
+      [
+        -97.2,
+        -37.0
+      ],
+      [
+        -97.8,
+        -37.0
+      ],
+      [
+        -98.0,
+        -36.5
+      ],
+      [
+        -98.0,
+        -35.5
+      ],
+      [
+        -97.8,
+        -35.0
+      ],
+      [
+        -97.2,
+        -35.0
+      ],
+      [
+        -97.0,
+        -32.0
+      ],
+      [
+        -97.2,
+        -31.0
+      ],
+      [
+        -97.8,
+        -31.0
+      ],
+      [
+        -98.0,
+        -30.5
+      ],
+      [
+        -98.0,
+        -29.5
+      ],
+      [
+        -97.8,
+        -29.0
+      ],
+      [
+        -97.2,
+        -29.0
+      ],
+      [
+        -97.0,
+        -26.8
+      ],
+      [
+        -97.2,
+        -26.0
+      ],
+      [
+        -97.8,
+        -26.0
+      ],
+      [
+        -98.0,
+        -23.8
+      ],
+      [
+        -97.8,
+        -23.0
+      ],
+      [
+        -97.2,
+        -23.0
+      ],
+      [
+        -97.0,
+        -20.8
+      ],
+      [
+        -97.2,
+        -20.0
+      ],
+      [
+        -97.8,
+        -20.0
+      ],
+      [
+        -98.0,
+        -19.5
+      ],
+      [
+        -98.0,
+        -18.5
+      ],
+      [
+        -97.8,
+        -18.0
+      ],
+      [
+        -97.2,
+        -18.0
+      ],
+      [
+        -97.0,
+        -15.8
+      ],
+      [
+        -97.2,
+        -15.0
+      ],
+      [
+        -97.8,
+        -15.0
+      ],
+      [
+        -98.0,
+        -12.8
+      ],
+      [
+        -97.8,
+        -12.0
+      ],
+      [
+        -97.2,
+        -12.0
+      ],
+      [
+        -97.0,
+        -9.8
+      ],
+      [
+        -97.2,
+        -9.0
+      ],
+      [
+        -97.8,
+        -9.0
+      ],
+      [
+        -98.0,
+        -8.5
+      ],
+      [
+        -98.0,
+        -7.5
+      ],
+      [
+        -97.8,
+        -7.0
+      ],
+      [
+        -97.2,
+        -7.0
+      ],
+      [
+        -97.0,
+        -4.0
+      ],
+      [
+        -97.2,
+        -3.0
+      ],
+      [
+        -97.8,
+        -3.0
+      ],
+      [
+        -98.0,
+        -2.5
+      ],
+      [
+        -98.0,
+        -1.5
+      ],
+      [
+        -97.8,
+        -1.0
+      ],
+      [
+        -97.2,
+        -1.0
+      ],
+      [
+        -97.0,
+        1.2
+      ],
+      [
+        -97.2,
+        2.0
+      ],
+      [
+        -97.8,
+        2.0
+      ],
+      [
+        -98.0,
+        4.2
+      ],
+      [
+        -97.8,
+        5.0
+      ],
+      [
+        -97.2,
+        5.0
+      ],
+      [
+        -97.0,
+        7.2
+      ],
+      [
+        -97.2,
+        8.0
+      ],
+      [
+        -97.8,
+        8.0
+      ],
+      [
+        -98.0,
+        10.2
+      ],
+      [
+        -97.8,
+        11.0
+      ],
+      [
+        -97.2,
+        11.0
+      ],
+      [
+        -97.0,
+        15.5
+      ],
+      [
+        -97.2,
+        17.0
+      ],
+      [
+        -97.8,
+        17.0
+      ],
+      [
+        -98.0,
+        18.0
+      ],
+      [
+        -98.0,
+        20.0
+      ],
+      [
+        -97.8,
+        21.0
+      ],
+      [
+        -97.2,
+        21.0
+      ],
+      [
+        -97.0,
+        21.5
+      ],
+      [
+        -97.0,
+        22.5
+      ],
+      [
+        -97.2,
+        23.0
+      ],
+      [
+        -97.8,
+        23.0
+      ],
+      [
+        -98.0,
+        25.2
+      ],
+      [
+        -97.8,
+        26.0
+      ],
+      [
+        -97.2,
+        26.0
+      ],
+      [
+        -97.0,
+        28.2
+      ],
+      [
+        -97.2,
+        29.0
+      ],
+      [
+        -97.8,
+        29.0
+      ],
+      [
+        -98.0,
+        29.5
+      ],
+      [
+        -98.0,
+        30.5
+      ],
+      [
+        -97.8,
+        31.0
+      ],
+      [
+        -97.2,
+        31.0
+      ],
+      [
+        -97.0,
+        33.2
+      ],
+      [
+        -97.2,
+        34.0
+      ],
+      [
+        -97.8,
+        34.0
+      ],
+      [
+        -98.0,
+        36.2
+      ],
+      [
+        -97.8,
+        37.0
+      ],
+      [
+        -97.2,
+        37.0
+      ],
+      [
+        -97.0,
+        37.5
+      ],
+      [
+        -97.0,
+        38.5
+      ],
+      [
+        -97.2,
+        39.0
+      ],
+      [
+        -97.8,
+        39.0
+      ],
+      [
+        -98.0,
+        41.2
+      ],
+      [
+        -97.8,
+        42.0
+      ],
+      [
+        -97.2,
+        42.0
+      ],
+      [
+        -97.0,
+        44.2
+      ],
+      [
+        -97.2,
+        45.0
+      ],
+      [
+        -97.8,
+        45.0
+      ],
+      [
+        -98.0,
+        45.5
+      ],
+      [
+        -98.0,
+        46.5
+      ],
+      [
+        -97.8,
+        47.0
+      ],
+      [
+        -97.2,
+        47.0
+      ],
+      [
+        -97.0,
+        49.2
+      ],
+      [
+        -97.2,
+        50.0
+      ],
+      [
+        -97.8,
+        50.0
+      ],
+      [
+        -98.0,
+        67.2
+      ],
+      [
+        -97.8,
+        73.0
+      ],
+      [
+        -97.2,
+        73.0
+      ],
+      [
+        -97.0,
+        73.8
+      ],
+      [
+        -96.2,
+        74.0
+      ],
+      [
+        -95.2,
         75.5
       ],
       [
-        -28.2,
-        74.5
+        -90.8,
+        76.0
       ],
       [
-        -27.5,
-        74.0
+        -82.2,
+        76.0
       ],
       [
-        -26.5,
-        74.0
+        -78.0,
+        75.8
+      ],
+      [
+        -78.0,
+        75.2
+      ],
+      [
+        -75.0,
+        75.0
+      ],
+      [
+        -69.0,
+        75.0
+      ],
+      [
+        -66.0,
+        75.2
+      ],
+      [
+        -66.0,
+        75.8
+      ],
+      [
+        -64.5,
+        76.0
+      ],
+      [
+        -64.0,
+        75.8
+      ],
+      [
+        -64.0,
+        75.2
+      ],
+      [
+        -62.5,
+        75.0
+      ],
+      [
+        -62.0,
+        75.2
+      ],
+      [
+        -62.0,
+        75.8
+      ],
+      [
+        -60.5,
+        76.0
+      ],
+      [
+        -60.0,
+        75.8
+      ],
+      [
+        -60.0,
+        75.2
+      ],
+      [
+        -28.0,
+        74.8
+      ],
+      [
+        -28.0,
+        74.2
       ],
       [
         -25.8,
@@ -344,20 +1016,28 @@
         72.0
       ],
       [
-        -23.0,
-        72.5
-      ],
-      [
         -22.8,
-        74.0
+        73.0
       ],
       [
-        -22.2,
-        74.0
+        -21.8,
+        73.5
       ],
       [
         -21.2,
-        75.5
+        74.5
+      ],
+      [
+        -19.0,
+        75.2
+      ],
+      [
+        -19.0,
+        75.8
+      ],
+      [
+        -13.0,
+        76.0
       ],
       [
         -10.8,
@@ -372,28 +1052,36 @@
         78.0
       ],
       [
-        -6.2,
-        78.0
+        -5.0,
+        77.8
       ],
       [
-        -4.8,
-        77.5
+        -5.0,
+        77.2
       ],
       [
         -4.2,
-        76.5
+        77.0
       ],
       [
-        -1.8,
+        -3.2,
+        75.5
+      ],
+      [
+        -1.2,
+        75.0
+      ],
+      [
+        4.0,
+        75.2
+      ],
+      [
+        4.0,
+        75.8
+      ],
+      [
+        4.8,
         76.0
-      ],
-      [
-        2.8,
-        76.0
-      ],
-      [
-        5.2,
-        76.5
       ],
       [
         5.8,
@@ -416,28 +1104,28 @@
         76.5
       ],
       [
-        14.2,
+        14.0,
         76.0
       ],
       [
-        21.0,
+        20.0,
         75.8
       ],
       [
-        21.0,
+        20.0,
         75.2
       ],
       [
-        21.8,
+        20.8,
         75.0
       ],
       [
-        22.0,
+        21.0,
         74.2
       ],
       [
-        22.8,
-        74.0
+        23.0,
+        73.8
       ],
       [
         23.0,
@@ -448,55 +1136,51 @@
         73.0
       ],
       [
-        24.5,
-        71.8
+        25.2,
+        71.0
+      ],
+      [
+        25.8,
+        71.0
       ],
       [
         26.0,
-        71.2
+        71.8
       ],
       [
-        26.0,
-        71.8
+        26.8,
+        72.0
       ],
       [
         27.0,
-        72.5
-      ],
-      [
-        27.2,
-        74.0
+        72.8
       ],
       [
         27.8,
-        74.0
+        73.0
       ],
       [
         28.8,
-        75.5
-      ],
-      [
-        29.8,
-        76.0
-      ],
-      [
-        31.2,
-        76.0
-      ],
-      [
-        32.2,
-        75.5
-      ],
-      [
-        32.8,
         74.5
       ],
       [
-        34.5,
-        74.0
+        29.8,
+        75.0
       ],
       [
-        37.5,
+        31.2,
+        75.0
+      ],
+      [
+        32.0,
+        74.8
+      ],
+      [
+        32.0,
+        74.2
+      ],
+      [
+        37.2,
         74.0
       ],
       [
@@ -532,136 +1216,120 @@
         61.8
       ],
       [
-        51.5,
+        51.8,
         59.0
       ],
       [
-        62.0,
+        63.0,
         58.8
       ],
       [
-        62.0,
+        63.0,
         58.2
       ],
       [
-        62.8,
+        63.8,
         58.0
       ],
       [
-        63.0,
+        64.0,
         57.2
       ],
       [
-        63.8,
+        64.8,
         57.0
       ],
       [
-        64.0,
+        65.0,
         56.2
       ],
       [
-        64.8,
+        65.8,
         56.0
       ],
       [
-        65.0,
+        66.0,
         55.2
       ],
       [
-        65.8,
+        66.8,
         55.0
       ],
       [
-        66.0,
+        67.0,
         54.2
       ],
       [
-        67.5,
+        68.5,
         53.2
       ],
       [
-        68.0,
-        41.8
+        69.0,
+        46.2
       ],
       [
-        67.8,
-        8.0
+        69.0,
+        32.8
       ],
       [
-        67.2,
-        8.0
+        68.8,
+        26.0
       ],
       [
-        66.2,
-        6.5
-      ],
-      [
-        64.2,
-        6.0
-      ],
-      [
-        60.8,
-        6.0
-      ],
-      [
-        59.0,
-        6.2
-      ],
-      [
-        59.0,
-        6.8
-      ],
-      [
-        56.2,
-        7.0
-      ],
-      [
-        48.0,
-        6.8
-      ],
-      [
-        48.0,
-        6.2
-      ],
-      [
-        46.5,
-        5.2
-      ],
-      [
-        46.0,
-        2.2
-      ],
-      [
-        46.0,
-        -3.2
-      ],
-      [
-        46.2,
-        -6.0
-      ],
-      [
-        46.8,
-        -6.0
-      ],
-      [
-        47.0,
-        -6.8
-      ],
-      [
-        66.0,
-        -7.2
-      ],
-      [
-        66.0,
-        -7.8
-      ],
-      [
-        67.5,
-        -8.8
+        68.2,
+        26.0
       ],
       [
         68.0,
-        -21.2
+        24.5
+      ],
+      [
+        68.2,
+        24.0
+      ],
+      [
+        68.8,
+        24.0
+      ],
+      [
+        69.0,
+        22.5
+      ],
+      [
+        68.8,
+        22.0
+      ],
+      [
+        68.2,
+        22.0
+      ],
+      [
+        68.0,
+        19.8
+      ],
+      [
+        68.2,
+        19.0
+      ],
+      [
+        68.8,
+        19.0
+      ],
+      [
+        69.0,
+        18.5
+      ],
+      [
+        69.0,
+        17.5
+      ],
+      [
+        68.8,
+        17.0
+      ],
+      [
+        68.2,
+        17.0
       ],
       [
         67.8,
@@ -688,40 +1356,84 @@
         -60.0
       ],
       [
-        64.2,
-        -61.5
+        65.0,
+        -60.8
       ],
       [
-        61.8,
-        -62.5
+        64.2,
+        -61.0
+      ],
+      [
+        64.0,
+        -61.8
+      ],
+      [
+        63.2,
+        -62.0
+      ],
+      [
+        63.0,
+        -62.8
+      ],
+      [
+        62.2,
+        -63.0
       ],
       [
         61.2,
-        -63.5
+        -64.5
       ],
       [
-        52.5,
+        60.2,
+        -65.0
+      ],
+      [
+        58.0,
+        -64.8
+      ],
+      [
+        58.0,
+        -64.2
+      ],
+      [
+        57.5,
         -64.0
       ],
       [
-        27.0,
-        -63.8
+        56.5,
+        -64.0
+      ],
+      [
+        56.0,
+        -64.2
+      ],
+      [
+        56.0,
+        -64.8
+      ],
+      [
+        48.8,
+        -65.0
       ],
       [
         27.0,
-        -63.2
+        -64.8
+      ],
+      [
+        27.0,
+        -64.2
       ],
       [
         25.5,
-        -62.2
+        -63.2
       ],
       [
         25.0,
-        -59.5
+        -60.2
       ],
       [
         25.0,
-        -54.5
+        -54.8
       ],
       [
         24.2,
@@ -732,109 +1444,159 @@
         -52.0
       ],
       [
-        22.0,
-        -52.2
-      ],
-      [
         21.8,
-        -53.0
-      ],
-      [
-        21.2,
-        -53.0
+        -53.5
       ],
       [
         20.8,
-        -57.0
-      ],
-      [
-        20.2,
-        -57.0
-      ],
-      [
-        20.0,
-        -57.8
-      ],
-      [
-        19.2,
         -58.0
       ],
       [
-        19.0,
+        20.2,
+        -58.0
+      ],
+      [
+        20.0,
         -58.8
       ],
       [
-        18.2,
+        19.2,
         -59.0
       ],
       [
-        17.2,
-        -60.5
-      ],
-      [
-        15.8,
+        17.5,
         -61.0
       ],
       [
-        12.0,
+        16.5,
+        -61.0
+      ],
+      [
+        16.0,
         -61.2
       ],
       [
-        12.0,
+        16.0,
         -61.8
       ],
       [
-        10.0,
-        -61.2
-      ],
-      [
-        10.0,
-        -61.8
-      ],
-      [
-        9.2,
+        10.8,
         -62.0
       ],
       [
         9.0,
-        -62.8
+        -62.5
       ],
       [
-        8.2,
-        -63.0
-      ],
-      [
-        8.0,
-        -63.8
-      ],
-      [
-        7.2,
+        8.8,
         -64.0
       ],
       [
-        7.0,
-        -64.8
+        8.2,
+        -64.0
       ],
       [
-        6.2,
-        -65.0
+        7.2,
+        -65.5
       ],
       [
-        5.2,
-        -66.5
+        5.0,
+        -66.2
       ],
       [
-        3.8,
+        5.0,
+        -66.8
+      ],
+      [
+        4.5,
         -67.0
       ],
       [
-        0.0,
+        3.0,
         -67.2
       ],
       [
-        -0.2,
-        -68.0
+        3.0,
+        -67.8
       ]
+    ]
+  ],
+  "footprint": [
+    [
+      -95.3,
+      -43.0
+    ],
+    [
+      -47.2,
+      -43.0
+    ],
+    [
+      -47.2,
+      -57.0
+    ],
+    [
+      -32.5,
+      -57.0
+    ],
+    [
+      -21.0,
+      -57.5
+    ],
+    [
+      -8.5,
+      -65.3
+    ],
+    [
+      8.0,
+      -65.3
+    ],
+    [
+      28.0,
+      -62.2
+    ],
+    [
+      60.0,
+      -62.2
+    ],
+    [
+      66.0,
+      -57.6
+    ],
+    [
+      66.0,
+      52.3
+    ],
+    [
+      62.0,
+      57.2
+    ],
+    [
+      46.0,
+      57.2
+    ],
+    [
+      46.0,
+      72.0
+    ],
+    [
+      24.0,
+      74.0
+    ],
+    [
+      10.5,
+      76.0
+    ],
+    [
+      -10.0,
+      76.0
+    ],
+    [
+      -20.0,
+      74.0
+    ],
+    [
+      -95.3,
+      73.2
     ]
   ]
 }

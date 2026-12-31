@@ -30,6 +30,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import struct
 import sys
 from collections import deque
@@ -48,6 +49,10 @@ NEAR = 2.5          # m: a part whose bottom is this close to the terrain stands
 CLOSE = 2.0         # m: gaps between parts narrower than this are inside the outline
 COURTYARD_MAX = 10000.0   # m²: an enclosed open space bigger than this (and mostly open) is not a courtyard
 MIN_AREA = 150.0    # m²: smaller islands (a lone tree, a lamp post) stand on the terrain, no outline
+BURIED = 0.2        # m: a part whose top is this far under the ground is not on the outline
+EDGE = 2.5          # m
+SUNK = 1.0          # m: the same for any part of a bridge or a dam, reached from outside (a foot under the reservoir)
+RIM = 4.0           # m: how far in from the edge of the rock that is looked at
 HOLE = 2.0          # m: the terrain is hidden this far out of the outline (the skirt is under it)
 SKIRT = 8.0         # m: width of the skirt
 STEP = 3.0          # m: skirt and plinth columns along the outline
@@ -66,6 +71,11 @@ DEFAULT_GROUND = (0.20, 0.18, 0.15)            # linear: dusty paving, if the mo
 def seat_budget(model_tris):
     """Triangles the seat may have: 20,000, or whatever the model leaves up to 150,000 if that is more."""
     return max(SEAT_TRI_MAX, MODEL_TRI_MAX - model_tris)
+
+
+# natural rock, by the name of its node (the same names Offlined paints as rock)
+ROCK_NODE = re.compile(r"^(rock|roca|rocks|rocas|cliff|crag|pena|peña)(_|$)", re.I)
+ROCK_ALPHA = 0.75   # alpha of the skirt's colour where it goes on from rock (1 a floor, 0 the foot of a wall)
 
 
 class SeatTooBig(Exception):
@@ -147,33 +157,33 @@ def contours(m):
     p = np.zeros((H + 2, W + 2), bool)
     p[1:-1, 1:-1] = m
     nxt = {}
+
+    def edge(a, b):
+        nxt.setdefault(a, []).append(b)
     # directed edges with the inside on the left: walk around each inside cell's border where outside is across
     for j, i in zip(*np.nonzero(m)):
         jj, ii = j + 1, i + 1
         if not p[jj - 1, ii]:
-            nxt[(i + 1, j)] = (i, j)          # top edge, right -> left
+            edge((i + 1, j), (i, j))          # top edge, right -> left
         if not p[jj + 1, ii]:
-            nxt[(i, j + 1)] = (i + 1, j + 1)  # bottom edge, left -> right
+            edge((i, j + 1), (i + 1, j + 1))  # bottom edge, left -> right
         if not p[jj, ii - 1]:
-            nxt[(i, j)] = (i, j + 1)          # left edge, top -> bottom
+            edge((i, j), (i, j + 1))          # left edge, top -> bottom
         if not p[jj, ii + 1]:
-            nxt[(i + 1, j + 1)] = (i + 1, j)  # right edge, bottom -> top
+            edge((i + 1, j + 1), (i + 1, j))  # right edge, bottom -> top
     loops = []
-    seen = set()
     for s in list(nxt):
-        if s in seen:
-            continue
-        loop = [s]
-        seen.add(s)
-        c = nxt[s]
-        while c != s and c not in seen:
-            loop.append(c)
-            seen.add(c)
-            c = nxt.get(c)
-            if c is None:
-                break
-        if len(loop) >= 4:
-            loops.append(loop)
+        while nxt[s]:
+            loop, a, b = [s], s, nxt[s].pop()
+            while b != s:
+                loop.append(b)
+                # two cells that touch only at a corner: two edges leave it, and the one of the same cell is taken
+                # (one overwrote the other and the outline was cut short with a straight line: El Atazar)
+                same = (b[0] + b[1] - a[1], b[1] - b[0] + a[0])
+                out = nxt[b]
+                a, b = b, out.pop(out.index(same) if same in out else -1)
+            if len(loop) >= 4:
+                loops.append(loop)
     return loops
 
 
@@ -249,12 +259,14 @@ class Raster:
         self.floor_y = np.full(sh, np.inf)   # the model's own ground (up-facing, near the terrain)
         self.floor_c = np.zeros(sh + (3,))
         self.low = np.full(sh, np.inf)       # lowest part of the model there
+        self.top = np.full(sh, -np.inf)      # and the highest
+        self.rock = np.zeros(sh, bool)       # natural rock (a node named rock…) is what shows there
         self.low_c = np.zeros(sh + (3,))
 
     def ij(self, x, z):
         return np.floor((np.asarray(x) - self.x0) / CELL).astype(int), np.floor((np.asarray(z) - self.z0) / CELL).astype(int)
 
-    def add(self, pos, idx, col):
+    def add(self, pos, idx, col, rock=False):
         P = pos[idx]                                     # n×3×3
         C = col[idx][:, :, :3].mean(1) if col is not None else np.full((len(idx), 3), 0.5)
         n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
@@ -279,6 +291,8 @@ class Raster:
                     continue
                 stand = ymin[t] <= self.T[j, i] + NEAR
                 self.near[j[stand], i[stand]] = True
+                self.rock[j, i] = np.where(P[t, :, 1].max() > self.top[j, i], rock, self.rock[j, i])
+                np.maximum.at(self.top, (j, i), P[t, :, 1].max())
                 lower = ymin[t] < self.low[j, i]
                 self.low[j[lower], i[lower]] = ymin[t]
                 self.low_c[j[lower], i[lower]] = C[t]
@@ -313,6 +327,8 @@ class Raster:
             y = (w1[inside] * a[1] + w2[inside] * b[1] + w3[inside] * c[1])
             Tc = self.T[jj, ii]
             self.cover[jj, ii] = True
+            self.rock[jj, ii] = np.where(y > self.top[jj, ii], rock, self.rock[jj, ii])
+            self.top[jj, ii] = np.maximum(self.top[jj, ii], y)
             st = y <= Tc + NEAR
             self.near[jj[st], ii[st]] = True
             lower = y < self.low[jj, ii]
@@ -377,7 +393,7 @@ def seat(qid, write=True, step=STEP):
         raise SeatSkip(f"{qid}: not seated (\"seat_skip\": {meta['seat_skip']})")
     if meta.get("ground_fit") is False and not bare_earth(qid):
         raise SeatSkip(f"{qid}: a bridge, dam or pier is seated only on a bare-earth terrain.json (IGN MDT05, USGS "
-                       f"3DEP); its terrain comes from terrain tiles, a surface model that has the river, the deck "
+                       f"3DEP); its terrain is a 30 m one, which has the river, the deck "
                        f"and the piers in it")
     if meta.get("ground") != "keep":
         # a model made for flat ground: seated like the rest, y = 0 on the ground at ground_at (its origin unless set)
@@ -404,12 +420,22 @@ def seat(qid, write=True, step=STEP):
 
     R = Raster(scene, T, pad=SKIRT + HOLE + 4)
     for p in prims:
-        R.add(p["pos"], p["idx"], p["col"])
+        R.add(p["pos"], p["idx"], p["col"], bool(ROCK_NODE.match(p["node"] or "")))
 
     # the outline: what stands on the ground, gaps under CLOSE closed, courtyards inside, small islands out
     # (a bridge or a dam: no gap is closed, each pier stands on its own: closed, the space under a low arch would be
     # inside the outline and the plinth would wall it up from the arch down)
-    M = R.near.copy() if meta.get("ground_fit") is False else erode(dilate(R.near, CLOSE), CLOSE)
+    # a cell where the whole model is under the ground (the rim of a rock tucked under a beach) is the terrain's: with it
+    # inside, the terrain was cut there and the skirt climbed out of a ditch around the rock
+    # (only natural rock, and only its rim: a slope the model carves a little lower than the relief is still the model's)
+    rim = dilate(~erode(dilate(R.near, CLOSE), CLOSE), RIM)
+    stands = R.near & ~(rim & R.rock & (R.top < R.T - BURIED))
+    sunk = np.zeros_like(R.near)
+    if meta.get("ground_fit") is False:
+        # the foot of a dam widens under the water: with it inside, the reservoir was cut there (El Atazar)
+        sunk = R.near & _flood(~R.near, ~R.near | (R.top < R.T - SUNK))
+        stands &= ~sunk
+    M = stands.copy() if meta.get("ground_fit") is False else erode(dilate(stands, CLOSE), CLOSE)
     # what the outline closes in: a courtyard (small, or mostly covered by the model) is the model's; a big open
     # precinct (the park inside the walls of the Temple of Heaven, a town inside its walls) stays the map's terrain
     inner = fill_holes(M) & ~M
@@ -436,8 +462,10 @@ def seat(qid, write=True, step=STEP):
 
     parts = []
 
-    def floors(open_, RR, FC):
-        """Floors over the cells open to the sky (no floor, no roof, no canopy), laid on terrain.json."""
+    def floors(open_, RR, FC, outside=False):
+        """Floors over the cells open to the sky (no floor, no roof, no canopy), laid on terrain.json. Those outside the
+        outline join the skirt (as its outer edge: Offlined lays them on the terrain it draws, in the colour of its map);
+        as grey slabs they stuck out of the foot of the walls on a slope (Alhambra, north front)."""
         if not open_.any():
             return 0
         Fv, Ff, Fc = [], [], []
@@ -466,7 +494,16 @@ def seat(qid, write=True, step=STEP):
         nrm = np.cross(Fv[Ff[:, 1]] - Fv[Ff[:, 0]], Fv[Ff[:, 2]] - Fv[Ff[:, 0]])
         flip = nrm[:, 1] < 0
         Ff[flip] = Ff[flip][:, ::-1]
-        parts.append(("seat_floor", Fv, Ff, np.array(Fc), None, "stone"))
+        k = next((k for k, p in enumerate(parts) if p[0] == "seat_skirt"), None) if outside else None
+        if k is not None:
+            name, V, F, C, U, mat = parts[k]
+            Y = Fv[:, 1] - FLOOR_DY
+            Fv[:, 1] = Y - SINK
+            parts[k] = (name, np.vstack([V, Fv]), np.vstack([F, Ff + len(V)]),
+                        np.vstack([C, np.hstack([np.array(Fc), np.zeros((len(Fv), 1))])]),
+                        np.vstack([U, np.stack([np.full(len(Fv), SKIRT), Y], 1)]), mat)
+        else:
+            parts.append(("seat_floor", Fv, Ff, np.array(Fc), None, "stone"))
         return len(Ff)
 
     # 2) the outline as smooth rings, columns every STEP m with their outward normal
@@ -505,8 +542,9 @@ def seat(qid, write=True, step=STEP):
         j = np.clip(j, 0, R.H - 1)
         return F[j, i]
 
+    wet = dilate(sunk, SKIRT) if sunk.any() else sunk     # by a sunken foot: the face of a dam is no floor to go on from
     Sv, Sf, Sc, Su = [], [], [], []
-    Pv, Pf, Pc = [], [], []
+    Pv, Pf, Pc, Pr = [], [], [], []
     stats = {"edge_floor": 0, "edge_wall": 0, "plinth_cols": 0, "sunken_edge": 0}
     for r in rings:
         n = len(r)
@@ -539,12 +577,13 @@ def seat(qid, write=True, step=STEP):
         is_floor = np.zeros(n, bool)
         c_in = np.zeros((n, 3))
         low_b = np.full(n, np.inf)
+        is_rock = np.zeros(n, bool)
         lowc = np.zeros((n, 3))
         for k in range(n):
             ins = r[k] - nrm[k] * np.array([[0.5], [1.0], [1.5]])
             fy = at(R.floor_y, ins)
             okf = np.isfinite(fy)
-            if okf.any() and abs(fy[okf].min() - Tb[k]) <= 0.75:
+            if okf.any() and abs(fy[okf].min() - Tb[k]) <= 0.75 and not at(wet, r[k][None])[0]:
                 y_in[k] = fy[okf].min()
                 is_floor[k] = True
                 stats["edge_floor"] += 1
@@ -553,10 +592,20 @@ def seat(qid, write=True, step=STEP):
                 if okf.any() and fy[okf].min() < Tb[k] - 0.75:
                     stats["sunken_edge"] += 1
             c_in[k] = at(fc, ins[:2]).mean(0)
+            is_rock[k] = bool(at(R.rock, ins).any())
             lw = at(R.low, ins[:2])
+            if np.isfinite(lw.min()) and lw.min() > y_in[k] + 2.5:
+                # only something high up here (the eaves of a house): its wall stands a little further in, and a plinth
+                # up to the eaves would be a wedge across the façade
+                far_ = r[k] - nrm[k] * np.array([[0.5], [1.0], [1.5], [2.0], [2.5]])
+                lf = at(R.low, far_)
+                if lf.min() < min(y_in[k] + 0.5, lw.min()) or lf.min() < lw.min() - 2.5:
+                    ins, lw = far_, lf
             kk = int(np.argmin(lw))
             low_b[k] = lw[kk]
-            lowc[k] = at(R.low_c, ins[:2])[kk]
+            if np.isfinite(lw[kk]) and lw[kk] > y_in[k] + 2.5 and at(R.top, ins[kk:kk + 1])[0] - lw[kk] < max(2.0, 0.35 * (lw[kk] - y_in[k])):
+                low_b[k] = np.inf         # a cornice or the edge of a roof, thin and high: not a wall that falls short
+            lowc[k] = at(R.low_c, ins[kk:kk + 1])[0]
         # skirt rows
         cols = []
         for k in range(n):
@@ -587,7 +636,7 @@ def seat(qid, write=True, step=STEP):
                 Su.append((dd, y_in[k]))
                 # alpha: 1 where the skirt goes on from a floor of the model, 0 at the foot of a wall (Offlined paints
                 # the skirt with the colour of its map there, and blends into it over the hole where it goes on a floor)
-                Sc.append(np.r_[c_in[k] * (1.0 - 0.06 * min(1.0, max(0.0, dd) / SKIRT)), 1.0 if is_floor[k] else 0.0])
+                Sc.append(np.r_[c_in[k] * (1.0 - 0.06 * min(1.0, max(0.0, dd) / SKIRT)), ROCK_ALPHA if is_rock[k] else 1.0 if is_floor[k] else 0.0])
         for k in range(n):
             k2 = (k + 1) % n
             for q in range(nr - 1):
@@ -595,12 +644,21 @@ def seat(qid, write=True, step=STEP):
                 Sf += [(a, b, c), (a, c, e)]
         # plinth where the model's lowest part stays above the skirt's inner edge
         need = np.isfinite(low_b) & (low_b > y_in - SINK + 0.05)
+        if meta.get("seat_plinth") is False:                      # a wall founded deep: nothing to fill
+            need[:] = False
         stats["plinth_cols"] += int(need.sum())
         for k in range(n):
             k2 = (k + 1) % n
             if not (need[k] or need[k2]):
                 continue
             top = [max(low_b[k], y_in[k]) + 0.05 if np.isfinite(low_b[k]) else y_in[k], max(low_b[k2], y_in[k2]) + 0.05 if np.isfinite(low_b[k2]) else y_in[k2]]
+            # one column hangs high up and the next one stands on the ground: that is an eave ending at a wall, not a
+            # foot in the air, and closing it would draw a wedge across the wall
+            if need[k] != need[k2] and max(top[0] - y_in[k], top[1] - y_in[k2]) > 2.5:
+                continue
+            # both hang higher than a foot in the air ever does: eaves or an overhang, open underneath
+            if min(top[0] - y_in[k], top[1] - y_in[k2]) > 4.5:
+                continue
             bot = [y_in[k] - PLINTH_DEPTH, y_in[k2] - PLINTH_DEPTH]
             # a hand's breadth out of the outline, so it shows in front of what it closes
             pa = r[k] + nrm[k] * 0.05
@@ -610,9 +668,12 @@ def seat(qid, write=True, step=STEP):
             cc = (lowc[k] if np.isfinite(low_b[k]) else c_in[k]) * 0.85
             Pc += [cc] * 4
             Pf += [(b, b + 1, b + 2), (b, b + 2, b + 3)]
+            Pr += [bool(is_rock[k] and is_rock[k2])] * 2
     if Sv:
         Sv = np.array(Sv)
         Sf = np.array(Sf)
+        if sunk.any():                                    # and no skirt there: it showed through the water in splinters
+            Sf = Sf[~at(sunk & ~M, Sv[Sf][:, :, [0, 2]].mean(1))]
         nrm = np.cross(Sv[Sf[:, 1]] - Sv[Sf[:, 0]], Sv[Sf[:, 2]] - Sv[Sf[:, 0]])
         flip = nrm[:, 1] < 0
         Sf[flip] = Sf[flip][:, ::-1]
@@ -620,11 +681,16 @@ def seat(qid, write=True, step=STEP):
     if Pv:
         Pv = np.array(Pv)
         Pf = np.array(Pf)
-        parts.append(("seat_plinth", Pv, Pf, np.array(Pc), None, "stone"))
+        Pr = np.array(Pr)
+        # under a rock it is rock too (Offlined paints "seat_rock" like the model's own), not a wall of masonry
+        for name, sel in (("seat_plinth", ~Pr), ("seat_rock", Pr)):
+            if sel.any():
+                used, inv = np.unique(Pf[sel], return_inverse=True)
+                parts.append((name, Pv[used], inv.reshape(-1, 3), np.array(Pc)[used], None, "stone"))
 
     # where the terrain is hidden: the outline grown HOLE m
     holes = []
-    Mh = dilate(M, HOLE)
+    Mh = dilate(M, HOLE) & ~(sunk & ~M)               # over a sunken foot the water comes up to the face
     for loop in contours(Mh):
         P = np.array([(R.x0 + i * CELL, R.z0 + j * CELL) for i, j in loop], float)
         P = dp_simplify(P, 0.5 * CELL)
@@ -636,6 +702,8 @@ def seat(qid, write=True, step=STEP):
 
     # 1) floors: wherever the terrain will be hidden and nothing of the model (skirt included) covers it — on a
     # raster of half a metre, so no slit is left between a wall and the skirt
+    # (what counts as inside: EDGE m from the outline; the skirt's rings are smoothed and cut the corners off)
+    M_in = erode(M, EDGE)
     c1, CELL = CELL, 0.5
     try:
         R2 = Raster(scene, T, pad=SKIRT + HOLE + 4)
@@ -648,7 +716,8 @@ def seat(qid, write=True, step=STEP):
         i1 = np.clip(np.floor((cx - R.x0) / c1).astype(int), 0, R.W - 1)
         j1 = np.clip(np.floor((cz - R.z0) / c1).astype(int), 0, R.H - 1)
         fc2 = fc[j1[:, None], i1[None, :]]
-        floor_tris = floors(hole_mask(R2, holes) & ~R2.cover, R2, fc2)
+        open_, in2 = hole_mask(R2, holes) & ~R2.cover, M_in[j1[:, None], i1[None, :]]
+        floor_tris = floors(open_ & in2, R2, fc2) + floors(open_ & ~in2, R2, fc2, outside=True)
     finally:
         CELL = c1
 
@@ -826,7 +895,9 @@ def main():
     for q in a.qids:
         if not a.check:
             info = None
-            for step in (STEP, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0):   # long outlines: columns further apart
+            # "seat_step" in meta.json: not closer than that (a light model on a huge site: Hipódromo de la Zarzuela)
+            first = float(json.loads((ROOT / "models" / q / "meta.json").read_text("utf-8")).get("seat_step") or STEP)
+            for step in sorted({first, *(x for x in (4.0, 5.0, 6.0, 8.0, 10.0, 12.0) if x > first)}):   # long outlines: columns further apart
                 try:
                     info = seat(q, step=step)
                     break

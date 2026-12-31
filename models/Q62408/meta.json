@@ -83,7 +83,7 @@
     }
   ],
   "notes": "Built by code (model_sources/Q62408_palace_of_westminster.py, tools/meshkit.py) with AI assistance. Filed under the Palace of Westminster (Q62408); the Elizabeth Tower, Big Ben (Q41225), and the Victoria Tower (Q1858077) are part of the model. Heading 97.1°: the river (east) front on the Thames is the main façade (+Z), so the Victoria Tower stands at the −X (south) end and the Elizabeth Tower at the +X (north) end. Massing from the OpenStreetMap building:parts: every part at its OSM height with its roof shape (gabled, hipped, mansard, skillion, pyramidal, flat); dark cast-iron roofs with iron cresting, lead flats, sandy-grey Anston limestone. The Perpendicular bays (buttress shafts rising as small pinnacles above the parapet, rows of mullioned windows, string courses) are generated on every wall that OSM shows exposed — a stylised rhythm, not the real window count. Small turret parts become octagonal pinnacles. The three great towers are built by hand: the Victoria Tower (OSM stages scaled to the published 98.5 m, corner turrets, the Sovereign's Entrance arch on its south and west faces, the flagstaff to 120 m as in OSM with the Union Flag), the Elizabeth Tower (12.2 m shaft, clock stage with four 7 m dials centred 55 m up, gilded frames and hands, the belfry, the cast-iron spire with lucarnes and gilded ribs, the Ayrton light, finial at 96 m) and the Central Tower (octagonal lantern and stone spire raised to the published 91 m; OSM stops at 78 m). Westminster Hall from its OSM parts with the great north window; the river terrace (OSM way 367645111) with its parapet and the river wall down to y = −6 m. Uncertain: the stages of the Elizabeth Tower spire above 61 m (from photos, ±5 %), the exact shape of the Victoria Tower top and the height of its flagstaff (OSM 120 m, ±10 %), whether the Sovereign's Entrance arch also opens on the west face, the rhythm and number of the windows, the roofs that OSM tags only roughly. Not included: Westminster Abbey, Westminster Bridge, Portcullis House, New and Old Palace Yard, Speaker's Green and Black Rod's Garden. footprint: the palace, Westminster Hall, the towers and the terrace (courtyards included), +1 m.",
-  "triangles": 102342,
+  "triangles": 102154,
   "footprint": [
     [
       15.2,
@@ -643,8 +643,8 @@
         -76.5
       ],
       [
-        13.0,
-        -75.5
+        13.2,
+        -75.0
       ],
       [
         14.0,
@@ -687,6 +687,10 @@
         -62.8
       ],
       [
+        13.0,
+        -60.2
+      ],
+      [
         12.8,
         -59.0
       ],
@@ -699,6 +703,10 @@
         -58.2
       ],
       [
+        12.0,
+        -56.8
+      ],
+      [
         12.2,
         -56.0
       ],
@@ -709,10 +717,6 @@
       [
         13.0,
         -55.2
-      ],
-      [
-        12.5,
-        -55.0
       ],
       [
         11.5,
@@ -903,7 +907,7 @@
         -52.8
       ],
       [
-        -35.0,
+        -39.0,
         -53.0
       ],
       [
@@ -911,8 +915,8 @@
         -52.8
       ],
       [
-        -41.2,
-        -52.0
+        -41.0,
+        -52.2
       ],
       [
         -41.8,
@@ -935,42 +939,60 @@
         -52.0
       ],
       [
-        -46.0,
-        -52.2
+        -45.8,
+        -52.0
+      ],
+      [
+        -45.2,
+        -54.0
+      ],
+      [
+        -45.8,
+        -54.0
       ],
       [
         -46.0,
-        -52.8
+        -54.8
       ],
       [
-        -30.2,
-        -59.8
-      ]
-    ],
-    [
+        -46.8,
+        -55.0
+      ],
       [
-        -57.2,
+        -47.8,
+        -56.5
+      ],
+      [
+        -50.5,
         -57.0
       ],
       [
-        -57.8,
-        -57.0
+        -58.0,
+        -56.8
       ],
       [
         -58.0,
         -56.2
       ],
       [
-        -59.5,
-        -55.2
-      ],
-      [
         -60.0,
         -54.5
       ],
       [
-        -60.0,
-        -53.5
+        -59.8,
+        -53.0
+      ],
+      [
+        -59.0,
+        -52.8
+      ],
+      [
+        -59.2,
+        -52.0
+      ],
+      [
+        -59.8,
+        -52.0
       ],
       [
         -60.5,
@@ -1165,10 +1187,6 @@
         -55.0
       ],
       [
-        -127.0,
-        -55.0
-      ],
-      [
         -128.0,
         -54.8
       ],
@@ -1182,11 +1200,19 @@
       ],
       [
         -130.2,
-        -52.0
+        -51.0
       ],
       [
         -130.8,
-        -50.0
+        -51.0
+      ],
+      [
+        -131.0,
+        -50.5
+      ],
+      [
+        -131.0,
+        -49.5
       ],
       [
         -130.5,
@@ -1445,10 +1471,6 @@
         42.8
       ],
       [
-        -129.0,
-        44.2
-      ],
-      [
         -129.2,
         45.0
       ],
@@ -1461,20 +1483,20 @@
         45.5
       ],
       [
-        -130.0,
-        46.5
+        -129.8,
+        47.0
+      ],
+      [
+        -129.2,
+        47.0
       ],
       [
         -129.0,
-        47.2
+        47.8
       ],
       [
-        -128.8,
+        -128.2,
         48.0
-      ],
-      [
-        -127.8,
-        48.5
       ],
       [
         -127.2,
@@ -1485,28 +1507,24 @@
         50.0
       ],
       [
-        -124.0,
-        50.0
-      ],
-      [
         -123.0,
         49.8
       ],
       [
-        -123.0,
-        49.2
+        -122.8,
+        49.0
       ],
       [
         -122.2,
         49.0
       ],
       [
-        -122.0,
-        49.8
+        -121.5,
+        50.0
       ],
       [
-        -120.5,
-        50.0
+        -120.0,
+        49.8
       ],
       [
         -119.8,
@@ -1517,8 +1535,8 @@
         49.0
       ],
       [
-        -119.0,
-        49.8
+        -118.5,
+        50.0
       ],
       [
         -117.5,
@@ -1533,7 +1551,7 @@
         49.2
       ],
       [
-        -109.5,
+        -114.5,
         49.0
       ],
       [
@@ -1957,20 +1975,12 @@
         -28.0
       ],
       [
-        148.8,
-        -28.0
-      ],
-      [
         145.0,
         -27.8
       ],
       [
         145.0,
         -27.2
-      ],
-      [
-        142.8,
-        -27.0
       ],
       [
         136.0,
@@ -2161,16 +2171,16 @@
         -26.8
       ],
       [
-        95.5,
-        -27.8
+        95.0,
+        -28.2
       ],
       [
         95.0,
         -28.8
       ],
       [
-        95.8,
-        -29.0
+        96.0,
+        -29.5
       ],
       [
         96.2,
@@ -2289,17 +2299,434 @@
         -53.5
       ],
       [
+        99.0,
+        -54.2
+      ],
+      [
+        98.5,
+        -55.2
+      ],
+      [
+        97.5,
+        -55.8
+      ],
+      [
+        96.8,
+        -58.0
+      ],
+      [
+        96.2,
+        -58.0
+      ],
+      [
+        95.2,
+        -59.5
+      ],
+      [
+        94.2,
+        -60.0
+      ],
+      [
+        92.0,
+        -60.2
+      ],
+      [
+        92.0,
+        -60.8
+      ],
+      [
+        95.0,
+        -61.2
+      ],
+      [
+        95.0,
+        -61.8
+      ],
+      [
+        95.8,
+        -62.0
+      ],
+      [
+        96.0,
+        -62.8
+      ],
+      [
+        96.8,
+        -63.0
+      ],
+      [
+        97.0,
+        -63.8
+      ],
+      [
+        97.8,
+        -64.0
+      ],
+      [
+        98.0,
+        -64.8
+      ],
+      [
         98.8,
-        -54.5
+        -65.0
       ],
       [
-        98.2,
-        -55.5
+        99.0,
+        -65.8
       ],
       [
-        59.2,
-        -56.2
+        101.0,
+        -67.5
+      ],
+      [
+        101.0,
+        -68.5
+      ],
+      [
+        100.8,
+        -69.0
+      ],
+      [
+        100.2,
+        -69.0
+      ],
+      [
+        100.0,
+        -70.2
+      ],
+      [
+        100.0,
+        -72.8
+      ],
+      [
+        100.2,
+        -74.0
+      ],
+      [
+        100.8,
+        -74.0
+      ],
+      [
+        101.0,
+        -74.5
+      ],
+      [
+        101.0,
+        -75.5
+      ],
+      [
+        99.8,
+        -76.5
+      ],
+      [
+        99.2,
+        -77.5
+      ],
+      [
+        97.8,
+        -78.0
+      ],
+      [
+        94.0,
+        -78.2
+      ],
+      [
+        94.0,
+        -78.8
+      ],
+      [
+        93.0,
+        -79.0
+      ],
+      [
+        91.0,
+        -79.0
+      ],
+      [
+        90.0,
+        -78.8
+      ],
+      [
+        90.0,
+        -78.2
+      ],
+      [
+        89.2,
+        -78.0
+      ],
+      [
+        88.2,
+        -76.5
+      ],
+      [
+        87.2,
+        -76.0
+      ],
+      [
+        85.0,
+        -76.2
+      ],
+      [
+        84.8,
+        -77.0
+      ],
+      [
+        84.2,
+        -77.0
+      ],
+      [
+        84.0,
+        -76.2
+      ],
+      [
+        81.8,
+        -76.0
+      ],
+      [
+        81.0,
+        -76.2
+      ],
+      [
+        81.0,
+        -76.8
+      ],
+      [
+        77.0,
+        -76.2
+      ],
+      [
+        77.0,
+        -76.8
+      ],
+      [
+        70.0,
+        -77.2
+      ],
+      [
+        70.0,
+        -77.8
+      ],
+      [
+        69.5,
+        -78.0
+      ],
+      [
+        68.5,
+        -78.0
+      ],
+      [
+        67.5,
+        -77.0
+      ],
+      [
+        66.5,
+        -77.0
+      ],
+      [
+        65.5,
+        -78.0
+      ],
+      [
+        64.0,
+        -77.8
+      ],
+      [
+        63.8,
+        -77.0
+      ],
+      [
+        63.2,
+        -77.0
+      ],
+      [
+        62.8,
+        -78.0
+      ],
+      [
+        62.2,
+        -78.0
+      ],
+      [
+        62.0,
+        -77.2
+      ],
+      [
+        61.2,
+        -77.0
+      ],
+      [
+        59.8,
+        -77.0
+      ],
+      [
+        59.0,
+        -77.2
+      ],
+      [
+        59.0,
+        -77.8
+      ],
+      [
+        58.5,
+        -78.0
+      ],
+      [
+        57.5,
+        -78.0
+      ],
+      [
+        56.8,
+        -77.0
+      ],
+      [
+        56.2,
+        -77.0
+      ],
+      [
+        56.0,
+        -77.8
+      ],
+      [
+        52.0,
+        -78.2
+      ],
+      [
+        51.8,
+        -79.0
+      ],
+      [
+        51.2,
+        -79.0
+      ],
+      [
+        51.0,
+        -78.2
+      ],
+      [
+        50.2,
+        -78.0
+      ],
+      [
+        48.0,
+        -78.2
+      ],
+      [
+        48.0,
+        -78.8
+      ],
+      [
+        47.5,
+        -79.0
+      ],
+      [
+        46.5,
+        -79.0
+      ],
+      [
+        45.5,
+        -78.0
+      ],
+      [
+        44.5,
+        -78.0
+      ],
+      [
+        43.5,
+        -79.0
+      ],
+      [
+        42.5,
+        -79.0
+      ],
+      [
+        41.8,
+        -78.0
+      ],
+      [
+        41.2,
+        -78.0
+      ],
+      [
+        41.0,
+        -78.8
+      ],
+      [
+        40.2,
+        -79.0
+      ],
+      [
+        40.0,
+        -78.2
+      ],
+      [
+        38.5,
+        -78.0
+      ],
+      [
+        38.0,
+        -78.2
+      ],
+      [
+        38.0,
+        -78.8
+      ],
+      [
+        32.0,
+        -79.2
+      ],
+      [
+        32.0,
+        -79.8
+      ],
+      [
+        31.5,
+        -80.0
+      ],
+      [
+        30.0,
+        -79.8
+      ],
+      [
+        29.8,
+        -79.0
+      ],
+      [
+        29.2,
+        -79.0
+      ],
+      [
+        28.5,
+        -80.0
+      ],
+      [
+        27.5,
+        -80.0
+      ],
+      [
+        26.5,
+        -79.0
+      ],
+      [
+        25.5,
+        -79.0
+      ],
+      [
+        24.5,
+        -80.0
+      ],
+      [
+        23.5,
+        -80.0
+      ],
+      [
+        23.0,
+        -79.8
+      ],
+      [
+        23.0,
+        -79.2
       ]
     ]
-  ]
+  ],
+  "terrain_source": "tiles"
 }

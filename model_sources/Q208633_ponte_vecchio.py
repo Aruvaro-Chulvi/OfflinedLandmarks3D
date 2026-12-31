@@ -44,26 +44,26 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from meshkit import Mesh, merge, box, cyl, lathe, tube, extrude, triangulate, fbm, normals, write_glb  # noqa: E402
 
+import archkit as ak  # noqa: E402
+
 rng = np.random.default_rng(1345)
 
-STONE = np.array((0.66, 0.60, 0.50))      # pietra forte of the bridge
-STONE_D = np.array((0.52, 0.48, 0.41))    # wet and older, low down
-RING = np.array((0.72, 0.66, 0.55))       # voussoirs and string courses
-PAVING = np.array((0.56, 0.53, 0.49))
-CORR = np.array((0.90, 0.80, 0.60))       # the corridor's yellowish plaster
-SERENA = np.array((0.46, 0.46, 0.43))     # pietra serena frames and corbels
-ROOF = np.array((0.64, 0.37, 0.26))
-WOOD = np.array((0.30, 0.20, 0.14))
+STONE = np.array((0.78, 0.73, 0.655))      # pietra forte of the bridge
+STONE_D = np.array((0.62, 0.585, 0.53))    # wet and older, low down
+RING = np.array((0.85, 0.80, 0.72))       # voussoirs and string courses
+PAVING = np.array((0.68, 0.66, 0.63))
+CORR = np.array((0.94, 0.87, 0.74))       # the corridor's yellowish plaster
+SERENA = np.array((0.60, 0.59, 0.56))     # pietra serena frames and corbels
+ROOF = np.array((0.70, 0.47, 0.37))
+WOOD = np.array((0.42, 0.29, 0.22))
 DARK = np.array((0.11, 0.10, 0.09))
-BANK = np.array((0.63, 0.59, 0.51))
-BRICK = np.array((0.70, 0.46, 0.33))
-TOWER = np.array((0.60, 0.55, 0.46))
+BANK = np.array((0.74, 0.70, 0.63))
+BRICK = np.array((0.80, 0.60, 0.48))
+TOWER = np.array((0.74, 0.70, 0.63))
 MARBLE = np.array((0.86, 0.85, 0.82))
 BRONZE = np.array((0.24, 0.22, 0.17))
-SHOPS = [np.array(c) for c in ((0.93, 0.75, 0.38), (0.92, 0.84, 0.66), (0.90, 0.58, 0.34), (0.92, 0.67, 0.50),
-                               (0.95, 0.85, 0.52), (0.86, 0.71, 0.49), (0.82, 0.48, 0.32), (0.93, 0.79, 0.56),
-                               (0.88, 0.76, 0.62), (0.80, 0.62, 0.42))]
-SHUTTERS = [np.array(c) for c in ((0.29, 0.40, 0.30), (0.42, 0.27, 0.21), (0.36, 0.46, 0.36), (0.55, 0.45, 0.33))]
+GLASS = np.array((0.27, 0.32, 0.36))
+WHITE = np.array((0.92, 0.91, 0.87))
 
 FOUND = -3.5
 YS = 3.6                                   # springing of the arches over the summer water
@@ -277,133 +277,157 @@ def loft(P, y0, y1, k, c):
     return m
 
 
-# ── Shops ───────────────────────────────────────────────────────────────────
-def windows(x0, x1, y0, y1, z, out, shut, n_floor):
-    """Windows with open shutters on a face at z between x0..x1, storeys from y0 to y1."""
-    ms = []
-    w = x1 - x0
-    nw = 1 if w < 3.2 else 2
-    hs = (y1 - y0) / max(1, n_floor)
-    for fl in range(n_floor):
-        yc = y0 + hs * (fl + 0.55)
-        for i in range(nw):
-            xc = x0 + w * (i + 0.5) / nw
-            ms.append(qz(xc - 0.9, xc + 0.9, yc - 0.65, yc + 0.65, z, out, shut))
-            ms.append(qz(xc - 0.42, xc + 0.42, yc - 0.65, yc + 0.65, z + 0.03 * out, out, DARK))
-    return ms
+# ── Faces ───────────────────────────────────────────────────────────────────
+def face(x, z, s):
+    """A façade plane at z looking to +z (s = 1) or −z (s = −1); u grows with x·s."""
+    return ak.at(0 if s > 0 else 180, x, z)
 
 
-def brackets(x0, x1, zf, zo, y_top, side):
-    """Wooden struts (beccatelli) under an overhanging back room."""
-    ms = []
-    d = abs(zo - zf)
-    if d < 0.5:
-        return ms
-    n = max(2, int(round((x1 - x0) / 1.7)) + 1)
-    for x in np.linspace(x0 + 0.3, x1 - 0.3, n):
-        ms.append(tube([(x, y_top - min(2.6, 1.2 + d), zf), (x, y_top - 0.1, zo - side * 0.25)], 0.11, WOOD * 1.2, 4))
-    ms.append(B(x0, x1, y_top - 0.35, y_top, zf, zo, WOOD))                   # the floor beams
-    return ms
+def window(o, wall_mat, c, frame, shut=None, d=0.22, bars=True):
+    """A window: the reveal, the glass with its glazing bars and, open against the wall, the shutters."""
+    ak.recess(wall_mat, o, d, c, GLASS, pmat="glass")
+    u, w, y0, y1 = o[:4]
+    if bars:
+        ak.rect("madera", u - 0.04, u + 0.04, y0, y1, frame, -d + 0.05)
+        ak.rect("madera", u - w / 2, u + w / 2, y1 - 0.42 * (y1 - y0) - 0.03, y1 - 0.42 * (y1 - y0) + 0.03, frame, -d + 0.06)
+    ak.bx("stone", u - w / 2 - 0.1, u + w / 2 + 0.1, y0 - 0.1, y0, 0, 0.12, SERENA * 1.25, "xXZYy")
+    if shut is not None:
+        sw = min(0.5, w * 0.5)
+        for q in (-1, 1):
+            a, b = sorted((u + q * (w / 2 + 0.03), u + q * (w / 2 + 0.03 + sw)))
+            ak.bx("madera", a, b, y0 - 0.04, y1 + 0.04, 0, 0.07, shut, "xXZYy")
 
 
-def shop_row(xa, xb, side, blocks, seed):
-    """side = +1: the downstream row (outer face +z); −1: the upstream row (under the corridor).
-    blocks: [(x0, x1, outer z or None, (top_min, top_max) or None)]"""
-    r = np.random.default_rng(seed)
-    parts = []
-    for b0, b1, zo_blk, tops in blocks:
-        L = b1 - b0
-        n = max(1, int(round(L / r.uniform(3.4, 4.2))))
-        cuts = b0 + L * np.arange(1, n) / n + r.uniform(-0.2, 0.2, n - 1) * (L / n)
-        edges = [b0] + list(cuts) + [b1]
-        for i in range(len(edges) - 1):
-            x0, x1 = edges[i], edges[i + 1]
-            xm = (x0 + x1) / 2
-            yd = deck(xm)
-            col = SHOPS[r.integers(len(SHOPS))]
-            shut = SHUTTERS[r.integers(len(SHUTTERS))]
-            if side > 0:
-                zs, zf = zs_w(xm), Z_W
-                zo = zo_blk if zo_blk is not None else Z_W + r.uniform(0.8, 1.9)
-                zo = zo - r.uniform(0, 0.6) if zo_blk is not None and zo_blk > zf + 1 else zo
-                lo, hi = tops if tops else (5.6, 8.4)
-                top = yd + r.uniform(lo, hi)
-                if zo <= zf + 0.3:                                    # on land: no overhang
-                    zf = zo
-                body = paint(B(x0, x1, yd - 0.3, top, zs, zf, col), col, seed + i, 0.06)
-                parts.append(body)
-                nfl = max(2, int((top - yd) / 2.9))
-                if zo > zf + 0.3:
-                    yb = yd - 1.1
-                    ov = paint(B(x0 + 0.05, x1 - 0.05, yb, top, zf - 0.1, zo, col * r.uniform(0.95, 1.03)),
-                               col * r.uniform(0.95, 1.03), seed + 50 + i, 0.06)
-                    parts.append(ov)
-                    parts += brackets(x0 + 0.1, x1 - 0.1, zf, zo, yb, 1)
-                    parts += windows(x0 + 0.2, x1 - 0.2, yb + 0.4, ov.v[:, 1].max(), zo, 1, shut, nfl)
-                    zr = zo
-                else:
-                    parts += windows(x0 + 0.2, x1 - 0.2, yd + 0.4, top, zf, 1, shut, nfl)
-                    zr = zf
-                # lean-to roof falling to the river, eaves out 0.5 m
-                yh = top + 0.9
-                parts.append(roof_tiles(hexa([(x0 - 0.1, yh, zs - 0.4), (x1 + 0.1, yh, zs - 0.4), (x1 + 0.1, yh + 0.22, zs - 0.4),
-                                              (x0 - 0.1, yh + 0.22, zs - 0.4), (x0 - 0.1, top - 0.25, zr + 0.5),
-                                              (x1 + 0.1, top - 0.25, zr + 0.5), (x1 + 0.1, top - 0.03, zr + 0.5),
-                                              (x0 - 0.1, top - 0.03, zr + 0.5)], ROOF * r.uniform(0.92, 1.06))))
-                parts.append(hexa([(x0, top, zs), (x1, top, zs), (x1, yh, zs), (x0, yh, zs),
-                                   (x0, top, zr), (x1, top, zr), (x1, top, zr), (x0, top, zr)], col))   # under the roof
-                street_front(parts, x0, x1, yd, top, zs, -1, col, shut)
-            else:
-                zs, zf = zs_e(xm), zc(xm)
-                body = paint(B(x0, x1, yd - 0.3, Y_CF, zs, zf, col), col, seed + i, 0.06)
-                by_normal(body, lambda n: n[:, 2] < -0.8, CORR, 5)
-                parts.append(body)
-                street_front(parts, x0, x1, yd, Y_CF, zs, 1, col, shut, floors=2)
-                if zo_blk is not None and x0 >= -60:
-                    d = zo_blk if zo_blk > 0 else r.uniform(0.9, 2.1)
-                    if r.random() < 0.12:
-                        d = 0.0
-                    if d > 0:
-                        zo = zf - d
-                        yb = yd - 1.1
-                        top = r.uniform(14.9, 16.1)
-                        parts.append(paint(B(x0 + 0.05, x1 - 0.05, yb, top, zo, zf + 0.1, col), col, seed + 50 + i, 0.06))
-                        parts += brackets(x0 + 0.1, x1 - 0.1, zf, zo, yb, -1)
-                        parts += windows(x0 + 0.2, x1 - 0.2, yb + 0.4, top, zo, -1, shut, 2)
-                        yh = min(top + 1.0, Y_CF + 0.4)
-                        parts.append(roof_tiles(hexa([(x0 - 0.1, top - 0.25, zo - 0.45), (x1 + 0.1, top - 0.25, zo - 0.45),
-                                                      (x1 + 0.1, top - 0.03, zo - 0.45), (x0 - 0.1, top - 0.03, zo - 0.45),
-                                                      (x0 - 0.1, yh, zf), (x1 + 0.1, yh, zf), (x1 + 0.1, yh + 0.22, zf),
-                                                      (x0 - 0.1, yh + 0.22, zf)], ROOF * r.uniform(0.92, 1.06))))
-                    else:
-                        parts += windows(x0 + 0.3, x1 - 0.3, yd + 0.6, Y_CF - 0.5, zf, -1, shut, 2)
-    return parts
+# The shops as they stand, read off near-frontal photographs of both faces (x along the bridge in metres):
+# x0, x1, height of the eaves, how far the back room hangs out, colour, shutters, windows per floor, extras
+CREAM, SAND, GREY = (0.95, 0.88, 0.70), (0.90, 0.83, 0.70), (0.83, 0.79, 0.72)
+YELLOW, GOLD, ORANGE, SALMON = (0.95, 0.84, 0.56), (0.94, 0.77, 0.42), (0.91, 0.68, 0.44), (0.92, 0.70, 0.57)
+PALE = (0.90, 0.90, 0.80)
+GRN, BRN, RED, TEAL = (0.30, 0.44, 0.35), (0.45, 0.32, 0.26), (0.55, 0.28, 0.24), (0.42, 0.56, 0.52)
+UPSTREAM = [(37.5, 44.2, 14.0, 1.4, CREAM, GRN, 2, ""), (34.1, 37.5, 13.6, 1.0, SAND, BRN, 1, "pots"), (30.7, 34.1, 13.9, 1.6, (0.93, 0.84, 0.62), GRN, 1, "awning"),
+            (27.3, 30.7, 16.3, 1.3, GREY, TEAL, 1, ""), (23.5, 27.3, 14.4, 1.5, SAND, GRN, 1, "terrace"), (20.2, 23.5, 16.9, 1.7, ORANGE, BRN, 1, ""),
+            (14.9, 20.2, 15.3, 2.6, CREAM, BRN, 2, "gable"), (13.1, 14.9, 14.9, 1.6, SAND, BRN, 1, ""), (9.0, 13.1, 16.3, 1.5, GREY, BRN, 1, ""),
+            (-14.8, -11.3, 14.3, 1.6, YELLOW, BRN, 1, "terrace"), (-18.3, -14.8, 16.4, 1.4, YELLOW, BRN, 1, ""), (-21.9, -18.3, 16.3, 2.3, SALMON, SALMON, 1, "porch"),
+            (-25.4, -21.9, 16.5, 1.7, SALMON, RED, 1, "loggia"), (-28.8, -25.4, 16.5, 1.4, GOLD, GRN, 1, ""), (-32.3, -28.8, 14.7, 1.6, SAND, TEAL, 1, ""),
+            (-35.7, -32.3, 14.3, 1.3, GREY, GRN, 1, "terrace"), (-39.3, -35.7, 15.0, 1.7, GOLD, BRN, 1, ""), (-42.7, -39.3, 16.7, 1.4, GOLD, BRN, 1, ""),
+            (-46.2, -42.7, 15.0, 1.7, GOLD, BRN, 1, "terrace"), (-50.4, -46.2, 13.8, 1.0, CREAM, BRN, 1, "")]
+DOWNSTREAM = [(-58.0, -53.0, 19.6, 4.0, (0.94, 0.83, 0.64), BRN, 1, "land"), (-53.0, -49.0, 19.2, 3.6, (0.93, 0.79, 0.58), RED, 1, "land"),
+              (-49.0, -45.0, 17.2, 2.0, (0.93, 0.81, 0.68), RED, 1, ""), (-45.0, -34.0, 16.9, 1.6, PALE, GRN, 4, "terrace"),
+              (-34.0, -30.2, 17.6, 1.9, YELLOW, GRN, 1, ""), (-30.2, -22.9, 16.3, 1.5, (0.94, 0.90, 0.78), GRN, 3, "terrace"),
+              (-22.9, -17.9, 18.0, 3.4, GOLD, BRN, 1, "porch"), (-17.9, -11.0, 17.2, 1.7, ORANGE, RED, 3, ""),
+              (7.7, 17.0, 16.8, 2.4, GOLD, BRN, 3, "terrace"), (17.0, 21.0, 18.1, 4.2, YELLOW, BRN, 1, "gable"), (21.0, 25.2, 17.2, 2.4, YELLOW, BRN, 1, ""),
+              (25.2, 29.4, 16.8, 2.8, GREY, BRN, 2, "awning"), (29.4, 33.5, 16.6, 2.2, SAND, BRN, 1, "porch"), (33.5, 40.6, 16.9, 2.6, (0.91, 0.83, 0.62), GRN, 2, ""),
+              (40.6, 47.6, 16.7, 2.4, (0.89, 0.82, 0.66), TEAL, 2, "porch"), (47.6, 51.0, 16.7, 1.4, GREY, WHITE, 1, "")]
 
 
-def street_front(parts, x0, x1, yd, top, zs, out, col, shut, floors=None):
-    """The street face: wooden shop shutters (the madielle) and windows above."""
-    parts.append(qz(x0 + 0.35, x1 - 0.35, yd, yd + 3.0, zs, out, WOOD))
-    parts.append(B(x0 + 0.25, x1 - 0.25, yd + 3.0, yd + 3.25, zs, zs + out * 0.35, WOOD * 0.8))   # small eave
-    nfl = floors if floors else max(1, int((top - yd - 3.3) / 2.8))
-    parts += windows(x0 + 0.3, x1 - 0.3, yd + 3.4, top - 0.2, zs, out, shut, nfl)
+def shop(x0, x1, top, d, c, shut, nw, kind, s):
+    """One shop: the back room hung over the river on its struts, the roof, and its front on the street."""
+    xm, h = (x0 + x1) / 2, (x1 - x0) / 2
+    yd = deck(xm)
+    c, shut = np.asarray(c), np.asarray(shut)
+    land = kind == "land"
+    zf = Z_W if s > 0 else zc(xm)
+    zs = zs_w(xm) if s > 0 else zs_e(xm)
+    yb = Y_ST - 3.5 if land else yd - 1.0
+    back = abs(zs - zf) if s > 0 else -0.12                   # downstream the house goes through to the street
+    gable = kind == "gable"
+    rise = 0.0 if gable else (1.0 if s > 0 else min(0.9, max(0.3, Y_CF + 0.9 - top)))
+    flat_roof = kind == "terrace"
+    if flat_roof:
+        rise = 0.0
+    with face(xm, zf + s * d, s):
+        us = [-h + (i + 0.5) * 2 * h / nw for i in range(nw)]
+        nfl = 2 if top - yd < 8.2 else 3
+        fh = (top - yd + 1.0) / nfl
+        ops = [ak.op(u, 1.15 if nw * 2.3 > 2 * h else 1.35, yd - 1.0 + fh * k + (1.05 if k == 0 else 0.95), yd - 1.0 + fh * k + 2.3, 0) for u in us for k in range(nfl)]
+        if land:
+            ops += [ak.op(0.0, 1.0, yb + 1.2, yb + 2.4, 0)]
+        ak.wall("plaster", -h, h, yb, top, c, 0.0, ops, top=(lambda v: top + 1.0 * (1 - abs(v) / h)) if gable else None)
+        for k, o in enumerate(ops):
+            window(o, "plaster", c * 0.95, WHITE if k % 3 else WOOD, shut)
+        D = d + back                                          # the side walls, closed up to the roof
+        for q in (-1, 1):
+            ak.add("plaster", [(q * h, yb, 0), (q * h, yb, -D), (q * h, top + rise, -D), (q * h, top, 0)], c * 0.97, (q, 0, 0))
+        ak.add("madera", [(-h, yb, 0), (h, yb, 0), (h, yb, -d - 0.1), (-h, yb, -d - 0.1)], WOOD * 0.9, (0, -1, 0))
+        if not land:                                          # floor beams and the struts (sporti) under the room
+            ak.bx("madera", -h, h, yb - 0.22, yb + 0.02, -0.2, 0.07, WOOD, "xXzZYy")
+            n = max(2, int(round(2 * h / 1.35)))
+            for i in range(n + 1):
+                u = -h + 0.15 + i * (2 * h - 0.3) / n
+                ak.bx("madera", u - 0.08, u + 0.08, yb - 0.2, yb, -d, -0.1, WOOD * 0.85, "xXy")
+                ak.slab("madera", [(0, 0)], 0, 0, WOOD) if False else None
+                y0, w0, y1, w1 = yb - min(2.4, 0.9 + d), -d, yb - 0.15, -0.25
+                for q in (-1, 1):
+                    ak.add("madera", [(u + q * 0.09, y0, w0), (u + q * 0.09, y0 + 0.28, w0), (u + q * 0.09, y1, w1), (u + q * 0.09, y1, w1 - 0.28)], WOOD, (q, 0, 0))
+                ak.add("madera", [(u - 0.09, y0, w0), (u + 0.09, y0, w0), (u + 0.09, y1, w1), (u - 0.09, y1, w1)], WOOD, (0, -1, 1))
+        if gable:
+            for q in (-1, 1):
+                ak.add("teja", [(q * (h + 0.3), top - 0.1, 0.5), (0, top + 1.05, 0.5), (0, top + 1.05, -D), (q * (h + 0.3), top - 0.1, -D)], ROOF, (q * 0.3, 1, 0))
+            ak.bx("stone", -1.2, 1.2, yb + 0.05, yb + 0.25, 0, 0.8, SERENA * 1.2, "xXZYy")          # the balcony with its creeper
+            with ak.at(0, 0, 0.8):
+                ak.balustrade("hierro", -1.2, 1.2, yb + 0.25, 0.9, (0.25, 0.25, 0.24), 0.0, 0.3, 0.05)
+            for q in (-1, 1):
+                ak.bx("jardin", q * 1.25 - 0.22, q * 1.25 + 0.22, yb + 0.6, yb + 3.5, 0, 0.16, (0.36, 0.46, 0.24), "xXZYy")
+            ak.bx("jardin", -1.5, 1.5, yb + 3.2, yb + 3.75, 0, 0.2, (0.40, 0.50, 0.26), "xXZYy")
+        elif flat_roof:                                       # a roof terrace with its railing
+            ak.up("suelo", [(-h, top, 0), (h, top, 0), (h, top, -D), (-h, top, -D)], ROOF * 1.05)
+            ak.bx("teja", -h - 0.05, h + 0.05, top - 0.12, top + 0.06, 0, 0.35, ROOF, "xXZYy")
+            ak.balustrade("hierro", -h, h, top + 0.04, 1.0, (0.30, 0.29, 0.27), -0.12, 0.45, 0.06)
+            for u in (-0.5 * h, 0.35 * h):
+                ak.lat("jardin", [(0.18, top + 0.05), (0.42, top + 0.5), (0.0, top + 1.1)], (0.38, 0.48, 0.26), 6, u, -0.55)
+        else:
+            k = rise / D if D > 0 else 0
+            ya = top - 0.45 * k + 0.02
+            ak.up("teja", [(-h - 0.06, ya, 0.45), (h + 0.06, ya, 0.45), (h + 0.06, top + rise, -D), (-h - 0.06, top + rise, -D)], ROOF * (0.94 + 0.12 * ((x0 * 7.3) % 1)))
+            ak.rect("teja", -h - 0.06, h + 0.06, ya - 0.14, ya, ROOF * 0.85, 0.45)
+            ak.add("madera", [(-h, ya - 0.14, 0.45), (h, ya - 0.14, 0.45), (h, ya - 0.1, 0), (-h, ya - 0.1, 0)], WOOD, (0, -1, 0))
+        if kind == "porch":
+            y = yd - 1.0 + fh + 0.55
+            ak.up("teja", [(-h * 0.8, y, 0.8), (h * 0.8, y, 0.8), (h * 0.8, y + 0.4, 0), (-h * 0.8, y + 0.4, 0)], ROOF)
+            ak.add("madera", [(-h * 0.8, y - 0.05, 0.8), (h * 0.8, y - 0.05, 0.8), (h * 0.8, y + 0.3, 0), (-h * 0.8, y + 0.3, 0)], WOOD, (0, -1, 0))
+        if kind == "awning":
+            y = ops[0][3] + 0.1
+            ak.add("tela", [(-0.9, y - 0.5, 0.75), (0.9, y - 0.5, 0.75), (0.9, y, 0.05), (-0.9, y, 0.05)], WHITE, (0, 1, 1))
+        if kind == "pots":
+            ak.bx("jardin", -0.8, 0.8, ops[0][2] - 0.25, ops[0][2] + 0.1, 0.05, 0.35, (0.44, 0.46, 0.26), "xXZYy")
+        if kind == "loggia":
+            ak.balustrade("madera", -h + 0.1, h - 0.1, top - 1.7, 0.8, SALMON, 0.12, 0.22, 0.06)
+    # the street front: the wooden shutters (madielle) of the jewellers, their little roof, windows above
+    st = -s
+    yt = top + rise if s > 0 else Y_CF
+    with face(xm, zs, st):
+        ops = [ak.op(u, 0.95, y, y + 1.35, 0) for u in us[:max(1, nw)] for y in ((yd + 4.3,) if yt - yd < 9 else (yd + 4.3, yd + 7.0))]
+        ak.wall("plaster", -h, h, yd - 0.3, yt, c, 0.0, ops)
+        for o in ops:
+            window(o, "plaster", c * 0.95, WOOD, shut)
+        n = max(1, int(round(2 * h / 3.6)))
+        for i in range(n):
+            u, w = -h + (i + 0.5) * 2 * h / n, h / n - 0.25
+            ak.bx("madera", u - w, u + w, yd - 0.2, yd + 3.0, 0, 0.16, WOOD * 0.8, "xXZY")
+            ak.rect("glass", u - w + 0.2, u + w - 0.9, yd + 1.0, yd + 2.6, GLASS, 0.2)
+            for q in (-1, 1):
+                ak.bx("madera", u + q * w - 0.08, u + q * w + 0.08, yd - 0.2, yd + 3.1, 0.1, 0.3, WOOD, "xXZ")
+        ak.up("teja", [(-h, yd + 3.15, 0.85), (h, yd + 3.15, 0.85), (h, yd + 3.6, 0), (-h, yd + 3.6, 0)], ROOF)
+        ak.rect("madera", -h, h, yd + 3.0, yd + 3.15, WOOD, 0.85)
+        ak.add("madera", [(-h, yd + 3.0, 0.85), (h, yd + 3.0, 0.85), (h, yd + 3.3, 0), (-h, yd + 3.3, 0)], WOOD, (0, -1, 0))
 
 
 def shops():
-    parts = []
-    # downstream rows (from OSM: their outer edges, the bigger blocks at the ends)
-    parts += shop_row(-53.1, -11.0, 1, [(-53.1, -47.4, 15.2, (10.0, 11.0)), (-47.4, -20.9, None, None),
-                                         (-20.9, -17.5, 13.4, (7.4, 8.0)), (-17.5, -11.0, 10.5, None)], 11)
-    parts += shop_row(7.7, 51.0, 1, [(7.7, 11.3, 11.8, None), (11.3, 17.3, 15.0, (6.5, 8.6)), (17.3, 19.5, 14.2, None),
-                                      (19.5, 37.8, 13.8, None), (37.8, 46.7, 14.0, (8.0, 9.6)), (46.7, 51.0, 8.0, (8.5, 9.5))], 12)
-    # upstream rows, under the corridor (back rooms 0.9–2.1 m out)
-    parts += shop_row(-50.0, -11.6, -1, [(-50.0, -11.6, -1, None)], 13)
-    parts += shop_row(8.4, 53.6, -1, [(8.4, 47.0, -1, None), (47.0, 53.6, None, None)], 14)
-    # the downstream terrace: its parapet and the Cellini monument
-    yd = deck(-1.5)
-    parts.append(paint(B(-11.0, 7.7, yd - 0.2, yd + 1.0, Z_W - 0.55, Z_W, STONE * 1.03), STONE, 61))
-    parts.append(B(-11.1, 7.8, yd + 1.0, yd + 1.15, Z_W - 0.65, Z_W + 0.08, RING * 1.04))
-    parts += cellini(-2.45, yd, 6.3)
-    return parts
+    for it in UPSTREAM:
+        shop(*it, -1)
+    for it in DOWNSTREAM:
+        shop(*it, 1)
+    yd = deck(-1.5)                                           # the downstream terrace: its parapet and the Cellini monument
+    ak.bx("sillares", -11.0, 7.7, yd - 0.4, yd + 1.0, Z_W - 0.5, Z_W, STONE * 1.03, "xXzZ")
+    ak.bx("sillares", -11.0, 7.7, yd + 1.0, yd + 1.15, Z_W - 0.6, Z_W + 0.08, RING * 1.02, "xXzZYy")
+    cellini(-2.45, yd, 6.3)
+    # the paving of the street and of the two terraces
+    xs = [-75.0, -58.0, -50.0, -44.0, -38.0, -32.0, -26.0, -20.0, -15.0, -11.4, -5.0, 1.0, 7.9, 14.0, 20.0, 26.0, 32.0, 38.0, 44.0, 50.0, 56.0]
+    for a, b in zip(xs[1:-1], xs[2:]):
+        t = -11.5 < (a + b) / 2 < 8.0
+        z = lambda x: (zc(x) + 0.4 if t else zs_e(x) - 0.2, Z_W - 0.3 if t else zs_w(x) + 0.2)     # noqa: E731
+        (a0, a1), (b0, b1) = z(a), z(b)
+        ak.up("empedrado", [(a, deck(a) + 0.05, a0), (b, deck(b) + 0.05, b0), (b, deck(b) + 0.05, b1), (a, deck(a) + 0.05, a1)], PAVING)
 
 
 def cellini(x, y, z):
@@ -416,129 +440,181 @@ def cellini(x, y, z):
     bust = lathe([(0.45, 0.0), (0.42, 0.35), (0.3, 0.55), (0.14, 0.6), (0.14, 0.7), (0.2, 0.8), (0.22, 0.95),
                   (0.15, 1.1), (0.0, 1.15)], BRONZE, 10)
     ms.append(bust.S(1.0, 1.0, 0.7).T(x, y + 3.25, z))
-    return ms
+    for m in ms[:5]:
+        ak.mesh("marmol" if m is ms[0] else "hierro", m)
+    for m in ms[5:-1]:
+        ak.mesh("marmol", m)
+    ak.mesh("bronce", ms[-1])
 
 
 # ── The Vasari Corridor on the bridge, its loggia, round the tower ──────────
-def roof_gable(xs, za, zb, ye, yr, over=0.5):
-    """A gable roof along x between the lines za(x) and zb(x)."""
-    rows = []
-    for x in xs:
-        a, b = za(x), zb(x)
-        lo, hi = min(a, b) - over, max(a, b) + over
-        rows.append([(x, ye - 0.25, lo), (x, yr, (lo + hi) / 2), (x, ye - 0.25, hi)])
-    return roof_tiles(sheet(rows, ROOF))
+def grated(o, c, mat="plaster"):
+    """The small square windows of the corridor: stone frame and iron grille."""
+    ak.recess(mat, o, 0.25, c, GLASS, pmat="glass")
+    ak.band("stone", o, 0.2, SERENA * 1.15, 0.06, foot=True)
+    u, w, y0, y1 = o[:4]
+    for k in (-1, 0, 1):
+        ak.rect("hierro", u + k * w / 4 - 0.025, u + k * w / 4 + 0.025, y0, y1, DARK * 2, -0.04)
+        ak.rect("hierro", u - w / 2, u + w / 2, (y0 + y1) / 2 + k * w / 4 - 0.025, (y0 + y1) / 2 + k * w / 4 + 0.025, DARK * 2, -0.03)
 
 
-def corridor_windows(x0, x1, step, zfn, out, y, big=False):
-    ms = []
-    for x in np.arange(x0, x1 + 0.01, step):
-        z = zfn(x)
-        if big:
-            ms.append(qz(x - 1.05, x + 1.05, y - 1.45, y + 1.45, z, out, SERENA))
-            ms.append(qz(x - 0.8, x + 0.8, y - 1.2, y + 1.2, z + 0.02 * out, out, DARK))
-        else:
-            ms.append(qz(x - 0.62, x + 0.62, y - 0.62, y + 0.62, z, out, SERENA))
-            ms.append(qz(x - 0.45, x + 0.45, y - 0.45, y + 0.45, z + 0.02 * out, out, DARK))
-    return ms
+def roof_and_eaves(a, b, c_, d_, ye=Y_CE, yr=Y_CR, ends=(0.0, 0.0)):
+    """The long gable roof between two opposite walls a-b (one side) and c_-d_ (the other), with its eaves."""
+    a, b, c_, d_ = (np.array(p, float) for p in (a, b, c_, d_))
+    u = (b - a) / np.linalg.norm(b - a)
+    a, c_ = a - u * ends[0], c_ - u * ends[0]; b, d_ = b + u * ends[1], d_ + u * ends[1]
+    for p, q, r, s in ((a, b, c_, d_), (c_, d_, a, b)):
+        o1, o2 = (p - r) / np.linalg.norm(p - r) * 0.65, (q - s) / np.linalg.norm(q - s) * 0.65
+        m1, m2 = (p + r) / 2, (q + s) / 2
+        P, Q = p + o1, q + o2
+        ak.up("teja", [(P[0], ye - 0.05, P[1]), (Q[0], ye - 0.05, Q[1]), (m2[0], yr, m2[1]), (m1[0], yr, m1[1])], ROOF)
+        n = (o1[0], 0, o1[1])
+        ak.add("teja", [(P[0], ye - 0.2, P[1]), (Q[0], ye - 0.2, Q[1]), (Q[0], ye - 0.05, Q[1]), (P[0], ye - 0.05, P[1])], ROOF * 0.85, n)
+        ak.add("madera", [(P[0], ye - 0.2, P[1]), (Q[0], ye - 0.2, Q[1]), (q[0], ye - 0.12, q[1]), (p[0], ye - 0.12, p[1])], WOOD, (0, -1, 0))
 
 
 def corridor():
-    parts = []
-    xs = np.arange(-50.0, 53.61, 1.6)
-    ring = [(x, zs_e(x)) for x in xs] + [(x, zc(x)) for x in xs[::-1]]
-    parts.append(paint(extrude(ring, Y_CF, Y_CE, CORR, bottom=True), CORR, 70, 0.05))
-    parts.append(paint(extrude([(x, zs_e(x) - 0.25) for x in xs] + [(x, zc(x) + 0.25) for x in xs[::-1]],
-                               Y_CE - 0.35, Y_CE, CORR * 0.93), CORR, 71, 0.04))          # eaves cornice
-    parts.append(roof_gable(np.arange(-50.0, 53.61, 2.0), zs_e, zc, Y_CE, Y_CR))
-    parts.append(extrude([(x, zs_e(x) + 0.12) for x in xs] + [(x, zc(x) - 0.12) for x in xs[::-1]],
-                         Y_CF - 0.3, Y_CF, SERENA * 1.1, bottom=True))                     # floor band
-    # windows: the river face and the street face; the three big windows of 1860 over the loggia (street side)
-    parts += corridor_windows(-47.0, 51.0, 4.6, zc, -1, 17.7)
-    parts += corridor_windows(-47.0, -14.5, 4.6, zs_e, 1, 17.7)
-    parts += corridor_windows(11.5, 51.0, 4.6, zs_e, 1, 17.7)
-    parts += corridor_windows(-8.2, 5.8, 7.0, zs_e, 1, 18.2, big=True)
-    parts += loggia()
-    parts += round_the_tower()
-    return parts
-
-
-def loggia():
-    """Three round arches on each side of the street under the corridor, in the middle of the bridge."""
-    parts = []
+    # the river face, bay by bay: the windows as on the photographs, small and square, over the shops
+    wins = [42.3, 33.2, 26.5, 19.5, 12.7, 5.9, -0.9, -7.7, -14.4, -21.3, -28.1, -35.0, -41.8, -48.6]
+    segs = [(-50.4, -11.6), (-11.6, 8.4), (8.4, 53.6)]
     x0, x1, yb = -11.6, 8.4, deck(-1.6)
-    pier = 1.0
-    w = (x1 - x0 - 4 * pier) / 3
-    ysp = 13.0
-    poly = [(x1, Y_CF), (x0, Y_CF), (x0, yb)]
-    for k in range(3):
-        a = x0 + pier + k * (w + pier)
-        poly += [(a, yb), (a, ysp)]
-        poly += [(a + w / 2 - w / 2 * math.cos(t), ysp + w / 2 * math.sin(t)) for t in np.linspace(0, math.pi, 13)[1:-1]]
-        poly += [(a + w, ysp), (a + w, yb)]
-    poly.append((x1, yb))
-    for zf, sgn in ((zc, 1), (zs_e, -1)):
-        zm = zf((x0 + x1) / 2)
-        z0, z1 = sorted((zm, zm + sgn * 0.8))
-        parts.append(paint(prism_xy(poly[::-1], z0, z1, CORR), CORR, 80 + sgn, 0.05))
-        for k in range(4):                                     # imposts and capitals
-            a = x0 + k * (w + pier)
-            parts.append(B(a - 0.1, a + pier + 0.1, ysp - 0.3, ysp, z0 - 0.08, z1 + 0.08, SERENA))
-            parts.append(B(a + 0.05, a + pier - 0.05, yb, ysp - 0.3, z0 - 0.05, z1 + 0.05, SERENA * 1.05))
-        for k in range(3):                                     # archivolts
-            a = x0 + pier + k * (w + pier)
-            arc = [(a + w / 2 - (w / 2 + e) * math.cos(t), ysp + (w / 2 + e) * math.sin(t))
-                   for e in (0.0,) for t in np.linspace(0, math.pi, 13)]
-            arc2 = [(a + w / 2 - (w / 2 + 0.35) * math.cos(t), ysp + (w / 2 + 0.35) * math.sin(t)) for t in np.linspace(math.pi, 0, 13)]
-            parts.append(prism_xy(arc + arc2, z0 - 0.06, z1 + 0.06, SERENA))
-    # the river parapet between the piers
+    w = (x1 - x0 - 4.0) / 3
+    arches = [ak.op((k - 1) * (w + 1.0), w, yb, 13.0 + w / 2, w / 2) for k in range(3)]
+    for k, (a, b) in enumerate(segs):
+        L = b - a
+        A, B_ = (b, zc(b)), (a, zc(a))
+        with ak.side(A, B_):
+            H = math.dist(A, B_) / 2
+            ops = [ak.op(((a + b) / 2 - x) * 2 * H / L, 0.95, 17.75, 18.8, 0) for x in wins if a < x < b]
+            if k == 1:
+                ops = [ak.op((q) * 6.8, 0.95, 17.75, 18.8, 0) for q in (-1, 0, 1)]
+                ak.wall("plaster", -H, H, 16.6, Y_CE, CORR, 0.0, ops); ak.wall("plaster", -H, H, yb, 16.6, CORR, 0.0, arches, n=6)
+            else:
+                ak.wall("plaster", -H, H, 7.6, Y_CE, CORR, 0.0, ops)
+                if k == 2:                                    # the shuttered windows of the southern end
+                    for x in (42.6, 39.5, 36.2, 32.6):
+                        u = ((a + b) / 2 - x) * 2 * H / L
+                        ak.bx("madera", u - 0.5, u + 0.5, 14.6, 16.4, 0, 0.08, BRN, "xXZYy")
+            for o in ops:
+                grated(o, CORR)
+            ak.cornice("plaster", -H, H, Y_CE - 0.35, 0.35, 0.2, CORR * 0.97)
+            for x in (-11.6, 8.4, 33.9, -36.0):               # the rainwater pipes
+                if a <= x <= b and not (k == 1):
+                    u = ((a + b) / 2 - x) * 2 * H / L
+                    ak.bx("hierro", u - 0.07, u + 0.07, 13.0, Y_CE - 0.4, 0, 0.14, (0.45, 0.36, 0.30), "xXZ")
+    # the street face
+    for k, (a, b) in enumerate([(-50.4, -11.6), (-11.6, 8.4), (8.4, 37.5), (37.6, 50.8)]):
+        A, B_ = (a, zs_e(a)), (b, zs_e(b))
+        with ak.side(A, B_):
+            H = math.dist(A, B_) / 2
+            if k == 1:                                        # the three big windows of the 19th century over the arches
+                ops = [ak.op(q * (w + 1.0), 5.5, 17.3, 20.0, 0) for q in (-1, 0, 1)]
+                ak.wall("plaster", -H, H, 16.6, Y_CE, CORR, 0.0, ops); ak.wall("plaster", -H, H, yb, 16.6, CORR, 0.0, arches, n=6)
+                for o in ops:
+                    ak.recess("plaster", o, 0.3, CORR, GLASS, pmat="glass"); ak.band("madera", o, 0.12, WOOD, 0.05, foot=True)
+                    for i in range(1, 4):
+                        u = o[0] - 2.75 + 5.5 * i / 4
+                        ak.bx("madera", u - 0.07, u + 0.07, 17.3, 20.0, -0.3, -0.12, WOOD, "xXZ")
+                    ak.rect("madera", o[0] - 2.75, o[0] + 2.75, 19.1, 19.2, WOOD, -0.15)
+            else:
+                ops = [ak.op(-H + (i + 0.5) * 2 * H / int(H / 2.4), 0.9, 17.75, 18.7, 0) for i in range(int(H / 2.4))]
+                ak.wall("plaster", -H, H, Y_CF - 0.2, Y_CE, CORR, 0.0, ops)
+                for o in ops:
+                    grated(o, CORR)
+            ak.cornice("plaster", -H, H, Y_CE - 0.35, 0.35, 0.2, CORR * 0.97)
+    with ak.at(90, 50.8, (zc(50.8) + zs_e(50.8)) / 2):
+        ak.rect("plaster", -4.2, 4.2, Y_CF, Y_CE, CORR)
+    for a, b in ((-50.4, 8.4), (8.4, 37.5), (37.5, 53.6)):
+        roof_and_eaves((a, zc(a)), (b, zc(b)), (a, zs_e(a) if a != 37.5 else zs_e(37.7)), (b, zs_e(b)))
+    # inside the loggia: piers, imposts, the ceiling, the parapet to the river
+    for z, s in ((zc, -1), (zs_e, 1)):
+        A, B_ = ((x1, z(x1)), (x0, z(x0))) if s < 0 else ((x0, z(x0)), (x1, z(x1)))
+        with ak.side(A, B_):
+            H = math.dist(A, B_) / 2
+            for o in arches:
+                ak.recess("plaster", o, 0.9, CORR * 0.98, CORR, pane=False, n=6)
+                ak.band("stone", o, 0.34, SERENA * 1.2, 0.08, n=6)
+            for i in range(4):
+                u = (i - 1.5) * (w + 1.0)
+                ak.bx("stone", u - 0.5, u + 0.5, yb, 12.7, -0.93, 0.07, SERENA * 1.2, "xXzZ")
+                ak.bx("stone", u - 0.65, u + 0.65, 12.7, 13.05, -1.05, 0.2, SERENA * 1.28, "xXzZYy")
+            with ak.at(180, 0, -0.9):
+                ak.wall("plaster", -H, H, yb, 16.6, CORR * 0.97, 0.0, [(-o[0],) + o[1:] for o in arches], n=6)
+    ak.add("plaster", [(x0, 16.55, zc(x0)), (x1, 16.55, zc(x1)), (x1, 16.55, zs_e(x1)), (x0, 16.55, zs_e(x0))], CORR * 0.96, (0, -1, 0))
+    for x, q in ((x0, 1), (x1, -1)):                          # the flank walls of the neighbouring shops
+        with ak.at(90 * q, x, (zc(x) + zs_e(x)) / 2):
+            h = abs(zc(x) - zs_e(x)) / 2
+            ak.rect("plaster", -h, h, yb - 0.4, 16.6, CORR)
     zr = zc(-1.6)
-    parts.append(paint(B(x0, x1, yb - 0.2, yb + 1.0, zr, zr + 0.55, STONE * 1.03), STONE, 85))
-    return parts
+    ak.bx("sillares", x0, x1, yb - 0.2, yb + 0.95, zr, zr + 0.55, STONE * 1.03, "zZY")
+    round_the_tower()
+
+
+def corbelled(a, b, y0=15.2):
+    """The corridor's wall round the tower: small arches on the long stone brackets, round windows above."""
+    with ak.side(a, b):
+        L = math.dist(a, b); h = L / 2
+        n = max(1, int(round(L / 2.9))); g = L / n
+        ops = [ak.op(-h + (i + 0.5) * g, g - 0.6, y0, y0 + (g - 0.6) / 2 + 0.15, (g - 0.6) / 2) for i in range(n)]
+        ak.wall("plaster", -h, h, y0, 17.2, CORR, 0.0, ops, n=4)
+        rd = [ak.op(-h + (i + 0.5) * g, 0.9, 18.0, 18.9, 0.45) for i in range(n)]
+        ak.rect("plaster", -h, h, 17.2, Y_CE, CORR)
+        for o in ops:
+            ak.recess("plaster", o, 1.2, CORR * 0.95, CORR, pane=False, n=4)
+        for o in rd:
+            ak.ring("stone", o[0], 18.6, 0.36, 0.6, SERENA * 1.15, 0.08, 10); ak.disc("glass", o[0], 18.6, 0.37, GLASS, 0.04, 10)
+        for i in range(n + 1):
+            u = -h + i * g
+            P = [(11.0, -2.3), (11.9, -2.3), (y0 - 0.45, -0.1), (y0 - 0.45, -0.9)]
+            for q in (-1, 1):
+                ak.add("stone", [(u + q * 0.24, y, w) for y, w in P], SERENA * 1.1, (q, 0, 0))
+            ak.add("stone", [(u - 0.24, 11.0, -2.3), (u + 0.24, 11.0, -2.3), (u + 0.24, y0 - 0.45, -0.1), (u - 0.24, y0 - 0.45, -0.1)], SERENA * 1.15, (0, -0.6, 1))
+            ak.bx("stone", u - 0.42, u + 0.42, y0 - 0.5, y0, -1.0, 0.1, SERENA * 1.2, "xXZYy")
+        ak.cornice("plaster", -h, h, Y_CE - 0.35, 0.35, 0.2, CORR * 0.97)
 
 
 def round_the_tower():
-    """The corridor round the Torre dei Mannelli on stone corbels, then on along Via de' Guicciardini."""
-    parts = []
-    za, zb = -3.0, -0.3
-    parts.append(paint(B(50.8, 64.4, 15.6, Y_CE, za, zb, CORR), CORR, 90, 0.05))
-    parts.append(paint(B(62.7, 64.4, 15.6, Y_CE, -6.2, zb, CORR), CORR, 91, 0.05))
-    parts.append(paint(B(63.5, 72.6, 12.6, Y_CE, -11.8, -6.0, CORR), CORR, 92, 0.05))
-    parts.append(roof_tiles(sheet([[(x, Y_CE - 0.25, za - 0.5), (x, Y_CR - 0.4, (za + zb) / 2), (x, Y_CE - 0.25, zb + 0.5)]
-                                   for x in (53.6, 64.9)], ROOF)))
-    parts.append(roof_tiles(sheet([[(x, Y_CE - 0.25, -12.3), (x, Y_CR, -8.9), (x, Y_CE - 0.25, -5.5)]
-                                   for x in (63.0, 72.6)], ROOF)))
-    parts.append(B(50.6, 64.6, Y_CE - 0.35, Y_CE, za - 0.25, zb + 0.25, CORR * 0.93))
-    for x in (55.0, 57.6, 60.2, 62.8):                               # the corbels and the small arches between them
-        parts.append(tube([(x, 10.6, -2.6), (x, 15.4, -0.7)], 0.32, SERENA, 4))
-        parts.append(B(x - 0.45, x + 0.45, 15.0, 15.6, -3.0, -0.3, SERENA))
-    parts.append(B(50.8, 64.4, 15.35, 15.6, za, zb, SERENA * 1.1))
-    for x in (56.3, 58.9, 61.5):
-        parts.append(qz(x - 0.4, x + 0.4, 18.0, 18.8, zb, 1, DARK))                   # round windows (as squares)
-    parts += corridor_windows(66.0, 71.0, 4.6, lambda x: -11.8, -1, 17.7)
-    parts += corridor_windows(66.0, 71.0, 4.6, lambda x: -6.0, 1, 17.7)
-    return parts
+    """The corridor round the Torre dei Mannelli on stone brackets, then on along Via de' Guicciardini."""
+    corbelled((50.8, -0.3), (64.4, -0.3)); corbelled((64.4, -0.3), (64.4, -6.1))
+    ak.add("plaster", [(50.8, 16.4, -0.3), (64.4, 16.4, -0.3), (64.4, 16.4, -3.2), (50.8, 16.4, -3.2)], CORR * 0.95, (0, -1, 0))
+    ak.add("plaster", [(62.7, 16.4, -0.3), (64.4, 16.4, -0.3), (64.4, 16.4, -6.2), (62.7, 16.4, -6.2)], CORR * 0.95, (0, -1, 0))
+    for a, b in (((72.6, -11.8), (63.5, -11.8)), ((64.4, -6.0), (72.6, -6.0)), ((72.6, -6.0), (72.6, -11.8))):
+        with ak.side(a, b):
+            h = math.dist(a, b) / 2
+            ops = [ak.op(t * h, 0.95, 17.5, 18.5, 0) for t in ((-0.4, 0.4) if h > 3.5 else (0.0,))]
+            ak.wall("plaster", -h, h, 12.6, Y_CE, CORR, 0.0, ops)
+            for o in ops:
+                grated(o, CORR)
+    ak.add("plaster", [(63.5, 12.6, -11.8), (72.6, 12.6, -11.8), (72.6, 12.6, -6.0), (63.5, 12.6, -6.0)], CORR * 0.95, (0, -1, 0))
+    roof_and_eaves((53.6, -3.2), (64.9, -3.2), (53.6, -0.3), (64.9, -0.3), Y_CE, Y_CR - 0.5)
+    roof_and_eaves((63.0, -11.8), (72.6, -11.8), (63.0, -6.0), (72.6, -6.0), ends=(0, 0.4))
 
 
 # ── Torre dei Mannelli (13th century) ───────────────────────────────────────
 def mannelli():
-    parts = []
-    P = [(53.6, -2.9), (62.7, -2.1), (63.0, -6.0), (63.5, -11.6), (54.4, -12.4), (54.1, -8.6)]
-    parts.append(paint(extrude(P, FOUND, 26.0, TOWER, top=False), TOWER, 100, 0.14, 0.5))
-    parts.append(paint(extrude(P, 26.0, 31.4, BRICK), BRICK, 101, 0.12, 0.8))
+    P = [(53.6, -2.9), (63.0, -2.1), (63.5, -11.6), (54.2, -12.4)]
+    for a, b, L in ak.sides(P):
+        with ak.side(a, b):
+            h = L / 2
+            lo = [ak.op(t * h, 1.2, 22.4, 24.7, 0.6) for t in (-0.42, 0.42)]
+            hi = [ak.op(t * h, 1.4, 27.7, 29.9, 0.7) for t in (-0.42, 0.42)]
+            ak.wall("mamposteria", -h, h, FOUND, 26.2, TOWER, 0.0, lo, n=4)
+            ak.wall("ladrillo", -h, h, 26.2, 31.4, BRICK, 0.0, hi, n=4)
+            for o, m, c in [(o, "mamposteria", TOWER) for o in lo] + [(o, "ladrillo", BRICK) for o in hi]:
+                ak.recess(m, o, 0.35, c * 0.95, GLASS, pmat="glass", n=4); ak.band("ladrillo", o, 0.28, BRICK * 0.95, 0.06, n=4)
+                ak.rect("madera", o[0] - 0.05, o[0] + 0.05, o[2], o[3] - 0.1, WOOD, -0.3)
+            ak.flat("madera", ak.shape(ak.op(0.0, 2.2, Y_ST, Y_ST + 3.4, 1.1)), WOOD * 0.9, 0.06)
+            ak.band("sillares", ak.op(0.0, 2.2, Y_ST, Y_ST + 3.4, 1.1), 0.45, STONE * 1.05, 0.1, n=5)
+            ak.add("madera", [(-h - 1.1, 31.35, 1.1), (h + 1.1, 31.35, 1.1), (h, 31.45, 0), (-h, 31.45, 0)], WOOD, (0, -1, 0))
+            ak.rect("madera", -h - 1.1, h + 1.1, 31.35, 31.55, WOOD * 1.1, 1.1)
+            for i in range(8):
+                u = -h + (i + 0.5) * L / 8
+                ak.bx("madera", u - 0.08, u + 0.08, 31.2, 31.4, 0, 1.0, WOOD * 0.8, "xXZy")
     cen = np.mean(P, 0)
-    big = [tuple(cen + (np.array(p) - cen) * 1.18) for p in P]
-    parts.append(paint(extrude(big, 31.4, 31.65, WOOD * 1.4), WOOD, 102))
-    parts.append(roof_tiles(loft(big, 31.65, 33.6, 0.12, ROOF)))
-    # arched windows of the upper floors on the free faces (south and east) and the doors
-    for y in (23.0, 28.3):
-        for x in (56.8, 60.6):
-            parts.append(qz(x - 0.55, x + 0.55, y - 0.9, y + 0.9, -12.1, -1, DARK))
-    for z in (-4.8, -9.4):
-        for y in (23.0, 28.3):
-            parts.append(qx(z - 0.55, z + 0.55, y - 0.9, y + 0.9, 63.3, 1, DARK))
-    parts.append(qx(-9.6, -7.4, Y_ST, Y_ST + 3.2, 63.3, 1, WOOD))
-    return parts
+    Q = [tuple(cen + (np.array(p) - cen) * 1.235) for p in P]
+    for i in range(4):
+        a, b = Q[i], Q[(i + 1) % 4]
+        ak.up("teja", [(a[0], 31.55, a[1]), (b[0], 31.55, b[1]), (cen[0], 33.9, cen[1])], ROOF)
 
 
 # ── The corridor along the Lungarno degli Archibusieri, on its loggia ──────
@@ -561,51 +637,62 @@ def along(m, p0, p1):
 
 
 def lungarno_corridor():
-    parts = []
-    hw = 3.0
+    hw, LT = 3.0, CORR * 1.02
     for k in range(len(LUNG) - 1):
-        p0, p1 = LUNG[k], LUNG[k + 1]
-        L = math.dist(p0, p1)
-        ms = []
-        u0 = 7.0 if k == 0 else 0.0                     # the first 7 m cross over the street at the bridge's end
-        u1 = L + (0.3 if k == 0 else 0.0)
-        ms.append(paint(B(0, u1, Y_CF, Y_CE, -hw, hw, CORR), CORR, 110 + k, 0.05))
-        ms.append(B(-0.2, u1 + 0.2, Y_CE - 0.35, Y_CE, -hw - 0.25, hw + 0.25, CORR * 0.93))
-        ms.append(roof_tiles(sheet([[(u, Y_CE - 0.25, -hw - 0.5), (u, Y_CR - 0.3, 0.0), (u, Y_CE - 0.25, hw + 0.5)]
-                                    for u in (-0.3, u1 + 0.3)], ROOF)))
-        if k == 0:
-            ms.append(B(0, u0, Y_CF - 1.2, Y_CF, -hw, hw, CORR * 0.97))
-            ms.append(B(0.0, u0, Y_CF - 1.45, Y_CF - 1.2, -hw - 0.1, hw + 0.1, SERENA))
-        # the loggia: a back wall, and the arcade towards the river
-        ms.append(paint(B(u0, u1, Y_ST - 0.2, Y_CF, -hw, -hw + 0.7, CORR), CORR, 120 + k, 0.05))
-        ms.append(B(u0, u1, Y_ST - 0.3, Y_ST, -hw, hw, PAVING))
-        bay = 5.2
-        nb = max(1, int((u1 - u0) / bay))
-        bay = (u1 - u0) / nb
-        pier = 1.3
-        w = bay - pier
-        ysp = Y_ST + 5.6
-        poly = [(u1, Y_CF), (u0, Y_CF), (u0, Y_ST)]
-        for i in range(nb):
-            a = u0 + i * bay + pier / 2
-            poly += [(a, Y_ST), (a, ysp)]
-            poly += [(a + w / 2 - w / 2 * math.cos(t), ysp + w / 2 * math.sin(t)) for t in np.linspace(0, math.pi, 11)[1:-1]]
-            poly += [(a + w, ysp), (a + w, Y_ST)]
-        poly.append((u1, Y_ST))
-        ms.append(paint(prism_xy(poly[::-1], hw - 0.7, hw, CORR), CORR, 130 + k, 0.05))
-        for i in range(nb + 1):
-            a = u0 + i * bay
-            ms.append(B(a - 0.75, a + 0.75, ysp - 0.3, ysp, hw - 0.75, hw + 0.06, SERENA))
-            ms.append(B(a - 0.55, a + 0.55, Y_ST, ysp - 0.3, hw - 0.75, hw + 0.04, SERENA * 1.06))
-        for i in range(nb):
-            a = u0 + i * bay + bay / 2
-            ms.append(qz(a - 0.62, a + 0.62, 17.1, 18.3, hw, 1, SERENA))
-            ms.append(qz(a - 0.45, a + 0.45, 17.25, 18.15, hw + 0.02, 1, DARK))
-            ms.append(qz(a - 0.62, a + 0.62, 17.1, 18.3, -hw, -1, SERENA))
-            ms.append(qz(a - 0.45, a + 0.45, 17.25, 18.15, -hw - 0.02, -1, DARK))
-        ms.append(B(u0, u1, Y_CF - 0.3, Y_CF, -hw - 0.08, hw + 0.08, SERENA * 1.1))
-        parts.append(along(merge(ms), p0, p1))
-    return parts
+        p0, p1 = np.array(LUNG[k]), np.array(LUNG[k + 1])
+        d = (p1 - p0) / np.linalg.norm(p1 - p0)
+        nr = np.array([-d[1], d[0]])                          # towards the river (+x)
+        nr = nr if nr[0] > 0 else -nr
+        if k == 0:                                            # the first 7 m cross over the street at the bridge's end
+            q = p0 + d * 7.0
+            for s, (a, b) in ((1, (p0, q)), (-1, (q, p0))):
+                with ak.side(tuple(a + nr * hw * s), tuple(b + nr * hw * s)):
+                    o = ak.op(0.0, 0.95, 17.4, 18.4, 0)
+                    ak.wall("plaster", -3.5, 3.5, Y_CF - 1.4, Y_CE, CORR, 0.0, [o]); grated(o, CORR)
+            c = [p0 + nr * hw, q + nr * hw, q - nr * hw, p0 - nr * hw]
+            ak.add("plaster", [(p[0], Y_CF - 1.4, p[1]) for p in c], CORR * 0.95, (0, -1, 0))
+            with ak.side(tuple(p0 - nr * hw), tuple(p0 + nr * hw)):
+                ak.rect("plaster", -hw, hw, Y_CF - 1.4, Y_CE, CORR)
+            p0 = q
+        L = float(np.linalg.norm(p1 - p0)); h = L / 2
+        nb = int(round(L / 5.1)); g = L / nb
+        ops = [ak.op(-h + (i + 0.5) * g, g - 1.25, Y_ST, Y_ST + 5.6 + (g - 1.25) / 2, (g - 1.25) / 2) for i in range(nb)]
+        sq = [ak.op(-h + (i + 0.5) * g, 0.95, 17.35, 18.4, 0) for i in range(nb)]
+        with ak.side(tuple(p0 + nr * hw), tuple(p1 + nr * hw)):
+            ak.wall("plaster", -h, h, Y_ST - 0.3, 15.6, CORR, 0.0, ops, n=6); ak.wall("plaster", -h, h, 15.6, Y_CE, CORR, 0.0, sq)
+            with ak.at(180, 0, -0.75):
+                ak.wall("plaster", -h, h, Y_ST - 0.3, 15.6, CORR * 0.96, 0.0, [(-o[0],) + o[1:] for o in ops], n=6)
+            for o, o2 in zip(ops, sq):
+                ak.recess("plaster", o, 0.75, CORR * 0.97, CORR, pane=False, n=6); ak.band("stone", o, 0.3, SERENA * 1.25, 0.06, n=6); grated(o2, CORR)
+            for i in range(nb + 1):
+                u = -h + i * g
+                ak.bx("stone", u - 0.6, u + 0.6, Y_ST - 0.3, Y_ST + 5.3, -0.78, 0.06, SERENA * 1.2, "xXzZ")
+                ak.bx("stone", u - 0.75, u + 0.75, Y_ST + 5.3, Y_ST + 5.65, -0.9, 0.2, SERENA * 1.28, "xXzZYy")
+                ak.bx("plaster", u - 0.45, u + 0.45, Y_ST + 5.65, Y_CE - 0.4, 0, 0.12, LT, "xXZ")
+            ak.cornice("stone", -h, h, Y_CF - 0.3, 0.32, 0.18, SERENA * 1.25); ak.cornice("plaster", -h, h, Y_CE - 0.4, 0.4, 0.25, LT)
+            ak.balustrade("hierro", -h, h, Y_ST, 1.0, (0.28, 0.28, 0.27), -0.4, 0.9, 0.07)
+            ak.rect("plaster", -h, h, Y_ST, 15.6, CORR * 0.93, -2 * hw + 0.7)                          # the back wall inside
+            for i in range(nb):                              # the cross vaults
+                u0, u1, yy = -h + i * g, -h + (i + 1) * g, Y_ST + 5.65
+                Q = [(u0, 0.0 - 0.75), (u1, -0.75), (u1, -2 * hw + 0.7), (u0, -2 * hw + 0.7)]
+                for j in range(4):
+                    a, b = Q[j], Q[(j + 1) % 4]
+                    ak.add("plaster", [(a[0], yy, a[1]), ((a[0] + b[0]) / 2, yy + 1.9, (a[1] + b[1]) / 2), ((u0 + u1) / 2, yy + 2.2, -hw)], CORR * 0.95, (0, -1, 0))
+                    ak.add("plaster", [(b[0], yy, b[1]), ((a[0] + b[0]) / 2, yy + 1.9, (a[1] + b[1]) / 2), ((u0 + u1) / 2, yy + 2.2, -hw)], CORR * 0.92, (0, -1, 0))
+            ak.up("suelo", [(-h, Y_ST + 0.03, 0), (h, Y_ST + 0.03, 0), (h, Y_ST + 0.03, -2 * hw), (-h, Y_ST + 0.03, -2 * hw)], PAVING)
+        with ak.side(tuple(p1 - nr * hw), tuple(p0 - nr * hw)):                                      # the side to the street
+            bk = [ak.op(-o[0], 1.6, Y_ST, Y_ST + 3.2, 0.8) for o in ops[::2]]
+            ak.wall("plaster", -h, h, Y_ST - 0.3, 15.6, CORR, 0.0, bk); ak.wall("plaster", -h, h, 15.6, Y_CE, CORR, 0.0, [(-o[0],) + o[1:] for o in sq])
+            for o in bk:
+                ak.recess("plaster", o, 0.3, CORR, WOOD, pmat="madera"); ak.band("stone", o, 0.25, SERENA * 1.2, 0.07)
+            for o in sq:
+                grated((-o[0],) + o[1:], CORR)
+            ak.cornice("plaster", -h, h, Y_CE - 0.4, 0.4, 0.25, LT)
+        A, B_ = np.array(LUNG[k]), p1
+        roof_and_eaves(tuple(A + nr * hw), tuple(B_ + nr * hw), tuple(A - nr * hw), tuple(B_ - nr * hw), Y_CE, Y_CR - 0.1, (0.3, 0.3 if k else 0.0))
+    with ak.side(tuple(p1 + nr * hw), tuple(p1 - nr * hw)):                                          # the end, towards the Uffizi
+        ak.rect("plaster", -hw, hw, Y_ST - 0.3, Y_CE, CORR)
+        ak.add("plaster", [(-hw, Y_CE, 0), (hw, Y_CE, 0), (0, Y_CR - 0.1, 0)], CORR, (0, 0, 1))
 
 
 # ── The embankments of the Arno and the lungarni ────────────────────────────
@@ -647,13 +734,15 @@ FOOTPRINT = [(-57.5, 16.5), (52.5, 16.5), (52.5, 0.5), (65.5, 0.5), (65.5, -5.5)
 
 
 def main():
-    out = ROOT / "models" / "Q208633"
-    out.mkdir(parents=True, exist_ok=True)
-    m = merge(bridge() + shops() + corridor() + mannelli() + lungarno_corridor() + embankments())
-    tris, size = write_glb(out / "model.glb", [("ponte_vecchio", m)], roughness=0.9)
-    lo, hi = m.v.min(0), m.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
+    for m in bridge():
+        ak.mesh("sillares", m)
+    shops()
+    corridor()
+    mannelli()
+    lungarno_corridor()
+    for m in embankments():
+        ak.mesh("sillares", m)
+    ak.save("Q208633", FOOTPRINT, vary=0.10, freq=0.10)
 
 
 if __name__ == "__main__":

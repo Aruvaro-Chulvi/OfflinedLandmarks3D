@@ -41,15 +41,21 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import archkit as A  # noqa: E402
+import damkit as K  # noqa: E402
+import toledokit as T  # noqa: E402
+from ground_fill import terrain_height  # noqa: E402
 from meshkit import Mesh, merge, box, cyl, lathe, tube, quad, extrude, offset, crumple, noise3, write_glb  # noqa: E402
 
 rng = np.random.default_rng(999)
 
-BRICK = np.array((0.73, 0.50, 0.37))
+BRICK = np.array((0.88, 0.765, 0.635))
 BRICK_L = np.array((0.84, 0.70, 0.55))
-MASON = np.array((0.60, 0.56, 0.50))
+MASON = np.array((0.80, 0.745, 0.66))
+RED = np.array((0.68, 0.42, 0.33))
+GRANITE = np.array((0.74, 0.725, 0.69))
 RECESS = np.array((0.60, 0.43, 0.33))
-ROOF = np.array((0.60, 0.45, 0.36))
+ROOF = np.array((0.66, 0.47, 0.36))
 DARK = (0.10, 0.09, 0.08)
 IRON = (0.08, 0.09, 0.08)
 SAND = (0.74, 0.62, 0.46)
@@ -146,115 +152,205 @@ def apse_ring(n=14):
     return [(XW, ZM)] + [(XW * math.cos(t), ZA - XW * math.sin(t)) for t in np.linspace(0, math.pi, n + 1)] + [(-XW, ZM)]
 
 
-# ── The mosque ───────────────────────────────────────────────────────────────
+# ── The mosque ───────────────────────────────────────────────────────────────────
+BK = "ladrill"
+
+
+def plain(L, y0, y1, ops=(), c=BRICK, w=0.0, mat=BK):
+    T.wall(-L / 2, L / 2, y0, y1, c, None, ops, w=w, mat=mat, course=0)
+
+
+def door(o, d=0.45, c=BRICK, t=0.3, w=0.0):
+    """The jambs, the ring of voussoirs and the iron lattice that closes it."""
+    T.reveal(BK, o, d, c * 0.92, (0.16, 0.15, 0.14), w, "hierro")
+    T.arch(BK, o, t, BRICK * np.array((1.0, 0.94, 0.9)), w + 0.03, edge=0.03)
+
+
+def cornice(L, y, step=0.4, h=0.62):
+    T.corbels(BK, -L / 2, L / 2, y, h, step, BRICK, 0.0)
+    A.bx(BK, -L / 2 - 0.5, L / 2 + 0.5, y + h, y + h + 0.12, -0.2, 0.55, BRICK * 1.05, "xXZYy")
+
+
+def south_west():
+    """The street front: three doors, the interlaced arches, the lattice, the inscription of the year 390 in brick."""
+    L = 2 * XW
+    ds = [T.op("lobe", -2.75, 0.95, 0.12, 2.5, 4), T.op("shoe", -0.15, 1.5, 0.12, 2.95, 7), T.op("shoe", 2.6, 1.15, 0.12, 2.5, 7)]
+    plain(L, FOUND, 3.1, ds)
+    for o in ds:
+        door(o)
+    A.bx("arenisca", -L / 2 - 0.02, -L / 2 + 0.75, FOUND, 1.75, 0.0, 0.03, GRANITE, "XZY")
+    A.bx("arenisca", 0.9, 1.7, 0.1, 1.5, 0.0, 0.03, GRANITE, "xXZY")
+    # six blind arches, and over them the semicircles that cross each other from pier to pier
+    p, y0, ys = 1.24, 3.1, 3.95
+    us = [(k - 2.5) * p for k in range(6)]
+    ops = [T.op("pshoe", u, 0.8, y0 + 0.12, 4.78, 5) for u in us]
+    plain(L, y0, 5.12, ops)
+    for o in ops:
+        T.reveal(BK, o, 0.28, BRICK * 0.92, MASON * 0.93, 0.0, "mamposter")
+    for k in range(7):
+        u = us[0] - p / 2 + k * p
+        t = np.linspace(math.pi / 2 if k == 0 else math.pi, math.pi / 2 if k == 6 else 0, 7 if k in (0, 6) else 13)
+        r0, r1 = p * 0.88, p * 1.0
+        A.strip(BK, [(u + r0 * math.cos(a), ys + r0 * math.sin(a)) for a in t], [(u + r1 * math.cos(a), ys + r1 * math.sin(a)) for a in t], BRICK * (1.04 if k % 2 else 0.97), 0.05 + 0.02 * (k % 2))
+        if k < 7:
+            A.bx("arenisca", u - 0.24, u + 0.24, y0 - 0.02, y0 + 0.14, 0.0, 0.14, GRANITE * 1.05, "xXZYy")
+            A.bx(BK, u - 0.09, u + 0.09, y0 + 0.14, ys - 0.2, 0.0, 0.07, BRICK, "xXZ")
+    # the lattice in its frame of saw-tooth bricks
+    f = T.op("flat", 0.0, 6.7, 5.38, 5.98)
+    plain(L, 5.12, 6.2, [f])
+    T.reveal(BK, f, 0.3, BRICK * 0.85, RECESS * 0.45, 0.0)
+    n = 22
+    for k in range(-1, n + 1):
+        for sg in (-1, 1):
+            a, b = -3.35 + 6.7 * k / n, -3.35 + 6.7 * (k + 2) / n
+            if sg < 0:
+                a, b = b, a
+            q = [(a, 5.38), (b, 5.98)]
+            lo, hi = min(a, b), max(a, b)
+            if lo < -3.36 or hi > 3.36:
+                continue
+            A.strip(BK, [(a - 0.035, 5.38), (b - 0.035, 5.98)], [(a + 0.035, 5.38), (b + 0.035, 5.98)], BRICK * (1.05 if sg > 0 else 0.98), -0.02 if sg > 0 else -0.05)
+    T.dentils(BK, -3.7, 3.7, 5.2, 0.12, 0.17, BRICK * 1.03, 0.0)
+    T.dentils(BK, -3.7, 3.7, 6.03, 0.12, 0.17, BRICK * 1.03, 0.0)
+    for sg in (-1, 1):
+        for k in range(5):
+            A.bx(BK, sg * 3.6 - 0.1, sg * 3.6 + 0.1, 5.36 + 0.13 * k, 5.43 + 0.13 * k, 0.0, 0.07, BRICK, "xXZYy")
+    # the Kufic inscription: uprights of different heights on a line
+    r = np.random.default_rng(390)
+    plain(L, 6.2, EAVE + 0.75)
+    A.bx(BK, -3.9, 3.9, 6.24, 6.29, 0.0, 0.06, BRICK * 1.05, "xXZYy")
+    u = -3.8
+    while u < 3.75:
+        w_, h_ = r.choice((0.05, 0.05, 0.12)), r.choice((0.12, 0.2, 0.32))
+        A.bx(BK, u, u + w_, 6.29, 6.29 + h_, 0.0, 0.06, BRICK * 0.95, "xXZY")
+        if h_ < 0.15:
+            A.bx(BK, u - 0.06, u + w_ + 0.06, 6.29, 6.34, 0.0, 0.06, BRICK * 0.95, "xXZY")
+        u += w_ + r.choice((0.07, 0.11, 0.16))
+    cornice(L, EAVE)
+
+
+def north_west():
+    """The front of the patio: three horseshoe doors inside round arches, six horseshoe niches with red and white voussoirs."""
+    L = ZF - ZM
+    y0 = PATIO + 0.05
+    us = [(k - 1) * 2.62 + 0.15 for k in range(3)]
+    outer = [T.op("round", u, 1.75, y0, 3.35, 8) for u in us]
+    plain(L, FOUND, 3.95, outer)
+    for k, (u, o) in enumerate(zip(us, outer)):
+        T.arch(BK, o, 0.32, BRICK * 1.04, 0.05, edge=0.05)
+        T.reveal(BK, o, 0.55, BRICK * 0.95, None)
+        i = T.op("shoe", u, 1.05, y0, 1.75, 7)
+        plain_ = [(u - 0.9, u + 0.9)]
+        for a, b in plain_:
+            T.wall(a, b, y0, 1.95, BRICK, None, [i], w=-0.55, mat=BK, course=0)
+            T.wall(a, b, 1.95, 3.4, MASON, BRICK, (), w=-0.55, step=0.5, course=0.09)
+        T.reveal(BK, i, 0.35, BRICK * 0.9, (0.13, 0.12, 0.11), -0.55, "hierro")
+        T.arch(BK, i, 0.24, BRICK * 1.06, -0.52, edge=0.03)
+        for sg in (-1, 1):
+            A.bx(BK, *sorted((u + sg * 0.46, u + sg * 0.8)), 0.52, 0.68, -0.55, -0.42, BRICK * 1.08, "xXZYy")
+        for x in (u - 1.2, u + 1.2):                                              # alfiz
+            A.bx(BK, x - 0.05, x + 0.05, 2.5, 3.8, 0.0, 0.05, BRICK * 1.05, "xXZ")
+    A.bx(BK, -L / 2 + 0.2, L / 2 - 0.2, 3.78, 3.9, 0.0, 0.07, BRICK * 1.05, "xXZYy")
+    A.bx("arenisca", L / 2 - 0.62, L / 2 + 0.02, FOUND, 1.75, 0.0, 0.03, GRANITE, "xZY")
+    vs = [(k - 2.5) * 1.28 + 0.1 for k in range(6)]
+    ops = [T.op("shoe", v, 0.5, 4.0, 5.12, 6) for v in vs]
+    plain(L, 3.95, EAVE + 0.75, ops)
+    for k, (v, o) in enumerate(zip(vs, ops)):
+        T.reveal(BK, o, 0.3, BRICK * 0.9, MASON * 0.85 if k not in (0, 3) else DARK, 0.0, "mamposter")
+        cy, r0, r1 = o["P"][-1][0] - 0.29, 0.31, 0.58
+        t = np.linspace(-0.45, math.pi + 0.45, 15)
+        for j, (a, b) in enumerate(zip(t, t[1:])):                                # voussoirs, red and white by turns
+            A.flat(BK if j % 2 else "stucco", [(v + r * math.cos(q), cy + r * math.sin(q)) for r, q in ((r0, a), (r1, a), (r1, b), (r0, b))], RED if j % 2 else np.array((0.86, 0.80, 0.70)), 0.04)
+        o2 = T.op("lobe", v, 0.72, 5.3, 5.98, 3)
+        A.flat(BK, T.outline(o2), RECESS * 0.95, 0.015)
+        T.arch(BK, o2, 0.13, BRICK * 1.04, 0.05)
+    T.dentils(BK, -L / 2, L / 2, 6.2, 0.13, 0.17, BRICK * 1.03, 0.0)
+    T.dentils(BK, -L / 2, L / 2, 6.45, 0.13, 0.17, BRICK * 1.03, 0.0)
+    cornice(L, EAVE)
+
+
 def mosque():
-    sq = [(-XW, ZM), (XW, ZM), (XW, ZF), (-XW, ZF)]
-    parts = [extrude(sq, FOUND, EAVE, jit(BRICK)),
-             extrude(offset(sq, 0.04), FOUND, 0.9, jit(MASON))]                    # masonry plinth
-    for y in np.arange(1.3, EAVE - 0.3, 0.55):                                     # brick courses, light and dark
-        parts.append(extrude(offset(sq, 0.02), y, y + 0.05, jit(BRICK_L, 0.97), top=False))
-    parts += cornice_band(ccw(sq), EAVE)
-    # roof: low tiled hip over the square, the central bay raised a little
-    parts.append(frustum(XW + 0.3, (ZF - ZM) / 2 + 0.3, CORN - 0.2, 0.6, 0.6, CORN + 1.1, jit(ROOF)).T(0, 0, (ZF + ZM) / 2))
-    zc = (ZF + ZM) / 2
-    parts.append(B(-1.45, 1.45, CORN, CORN + 1.35, zc - 1.45, zc + 1.45, jit(BRICK)))
-    parts += cornice_band(ccw([(-1.45, zc - 1.45), (1.45, zc - 1.45), (1.45, zc + 1.45), (-1.45, zc + 1.45)]), CORN + 1.35)[:2]
-    parts.append(frustum(1.75, 1.75, CORN + 1.95, 0.0, 0.0, CORN + 2.6, jit(ROOF)).T(0, 0, zc))
-
-    # South-west façade (+z): three doorways, interlaced arches, the sebka lattice, the inscription band
-    f = []
-    for x, w, h, hs in ((0.0, 1.45, 2.9, 0.2), (-2.55, 1.0, 2.6, 0.25), (2.55, 1.0, 2.6, 0.25)):
-        f.append(arch_face(w, h, DARK, horseshoe=hs).T(x, 0.25, 0.08))
-        f.append(arch_ring(w, h, jit(BRICK_L, 1.05), 0.1, horseshoe=hs).T(x, 0.25, 0.06))
-        f.append(B(x - w / 2 - 0.35, x + w / 2 + 0.35, h + 0.3, h + 0.42, 0, 0.1, jit(BRICK_L)))   # alfiz
-        for s in (-1, 1):
-            f.append(B(x + s * (w / 2 + 0.35) - 0.06, x + s * (w / 2 + 0.35) + 0.06, h - 0.9, h + 0.42, 0, 0.1, jit(BRICK_L)))
-    xs = np.linspace(-3.4, 3.4, 6)
-    for x in xs:                                                            # the interlaced blind arches
-        f += [m.T(x, 3.1, 0.0) for m in blind_arch(1.05, 1.6, depth=0.02, fill=MASON, horseshoe=0.15)]
-    for x in np.linspace(-3.4 + 0.68, 3.4 - 0.68, 5):
-        f.append(arch_ring(1.35, 1.75, jit(BRICK, 1.08), 0.07).T(x, 3.0, 0.1))
-    f.append(B(-3.9, 3.9, 4.75, 4.9, 0, 0.12, jit(BRICK_L)))
-    f.append(quad(0, 5.5, 0, 7.2, 0.62, "+z", DARK, eps=0.02))              # the sebka lattice
-    for k in range(25):
-        x = -3.6 + 7.2 * k / 24
-        for s in (-1, 1):
-            a = (max(-3.6, x - 0.31), 5.19) if s > 0 else (min(3.6, x + 0.31), 5.19)
-            f.append(tube([(a[0], a[1], 0.06), (x, 5.5, 0.06)], 0.035, jit(BRICK_L, 1.08), 4))
-            f.append(tube([(x, 5.5, 0.06), (x + 0.31 * s, 5.81, 0.06)], 0.035, jit(BRICK_L, 1.08), 4))
-    f.append(B(-3.9, 3.9, 5.12, 5.2, 0, 0.1, jit(BRICK_L)))
-    f.append(B(-3.9, 3.9, 5.8, 5.9, 0, 0.1, jit(BRICK_L)))
-    f.append(B(-4.0, 4.0, 6.15, 6.5, 0, 0.08, jit(BRICK_L, 1.06)))           # the inscription in brick
-    for k in range(18):
-        x = -3.8 + 7.6 * k / 17
-        f.append(B(x - 0.08, x + 0.08, 6.22, 6.43, 0.08, 0.12, jit(BRICK, 0.85)))
-    parts += [m.T(0, 0, ZF) for m in f]
-    # the iron railing on a stone kerb in front of the façade (as on the photos)
+    with A.side((-XW, ZF), (XW, ZF)):
+        south_west()
+    with A.side((-XW, ZM), (-XW, ZF)):
+        north_west()
+    with A.side((XW, ZF), (XW, ZM)):                                              # the plain side: rubble boxed in brick
+        L = ZF - ZM
+        o = [T.op("shoe", 2.7, 1.0, 0.5, 2.7, 6), T.op("round", -1.2, 0.5, 4.6, 5.7, 4), T.op("round", 1.4, 0.5, 4.6, 5.7, 4)]
+        T.wall(-L / 2, L / 2, FOUND, EAVE + 0.75, MASON, BRICK, o, step=0.72, course=0.16, quoin=0.8)
+        for q in o:
+            T.reveal(BK, q, 0.35, BRICK * 0.9, DARK)
+            T.arch(BK, q, 0.2, BRICK * 1.04, 0.03)
+        cornice(L, EAVE)
+    zc, y = (ZF + ZM) / 2, EAVE + 0.74
+    X, Z = XW + 0.6, (ZF - ZM) / 2 + 0.6
+    for sx, sz in ((0, 1), (1, 0), (0, -1), (-1, 0)):                              # a low hip up to the raised middle bay
+        a = (X, Z) if sx == 0 else (Z, X)
+        with A.at({(0, 1): 0, (1, 0): 90, (0, -1): 180, (-1, 0): 270}[(sx, sz)], 0.0, zc):
+            A.add("teja", [(-a[0], y, a[1]), (a[0], y, a[1]), (1.5, y + 1.0, 1.5), (-1.5, y + 1.0, 1.5)], ROOF * rng.uniform(0.94, 1.05), (0, 1, 0.3))
+            A.rect(BK, -1.45, 1.45, y + 0.8, y + 1.75, BRICK, 1.45)
+            o = T.op("round", 0.0, 0.5, y + 1.05, y + 1.6, 3)
+            A.flat("vidrio", T.outline(o), DARK, 1.47)
+            A.bx(BK, -1.65, 1.65, y + 1.75, y + 1.88, 1.2, 1.65, BRICK * 1.04, "xXZYy")
+            A.add("teja", [(-1.75, y + 1.88, 1.75), (1.75, y + 1.88, 1.75), (0.0, y + 2.7, 0.0)], ROOF * rng.uniform(0.94, 1.05), (0, 1, 0.5))
+    A.prism("hierro", 0.03, 0.02, y + 2.6, y + 3.6, IRON, 5, 0.0, zc)
+    A.ball("hierro", 0.0, y + 2.8, zc, 0.09, IRON, 6)
+    A.bx("hierro", -0.22, 0.22, y + 3.25, y + 3.3, zc - 0.02, zc + 0.02, IRON)
+    # the iron railing on its stone kerb before the street front
     zr = ZF + 1.0
-    parts.append(B(-XW - 0.2, XW + 0.2, FOUND, 0.35, ZF, zr + 0.2, jit(MASON, 1.1)))
-    for x in np.linspace(-XW, XW, 30):
-        parts.append(B(x - 0.02, x + 0.02, 0.35, 2.0, zr - 0.02, zr + 0.02, IRON))
-    for y in (0.5, 1.9):
-        parts.append(B(-XW, XW, y, y + 0.04, zr - 0.03, zr + 0.03, IRON))
-
-    # North-west façade (−x), on the patio: three horseshoe arches inside round ones, polylobed arches above
-    n = []
-    for z in (ZM + 1.47, (ZM + ZF) / 2, ZF - 1.47):
-        n.append(arch_face(1.5, 3.1, DARK, horseshoe=0.2).T(0, PATIO + 0.1, 0.08).R(0, -math.pi / 2, 0).T(-XW, 0, z))
-        n.append(arch_ring(1.5, 3.1, jit(BRICK_L), 0.11, horseshoe=0.2).T(0, PATIO + 0.1, 0.06).R(0, -math.pi / 2, 0).T(-XW, 0, z))
-        n.append(arch_ring(2.2, 3.7, jit(BRICK, 1.08), 0.12).T(0, PATIO + 0.1, 0.12).R(0, -math.pi / 2, 0).T(-XW, 0, z))
-        for dz in (-0.75, 0.0, 0.75):
-            for k, col in enumerate((BRICK_L, (0.70, 0.38, 0.28))):
-                n.append(arch_face(0.55, 1.25, jit(RECESS), horseshoe=0.2).T(0, 4.6, 0.04).R(0, -math.pi / 2, 0).T(-XW, 0, z + dz))
-                n.append(arch_ring(0.55, 1.25, jit(col), 0.06 + 0.03 * k, horseshoe=0.2).T(0, 4.6, 0.06).R(0, -math.pi / 2, 0).T(-XW, 0, z + dz))
-    parts += n
-    # South-east façade (+x): a row of blind arches and two small windows
-    for z in np.linspace(ZM + 1.0, ZF - 1.0, 5):
-        parts += place(blind_arch(0.9, 1.8, horseshoe=0.15), XW, 3.4, z, math.pi / 2)
-    for z in (1.5, 5.0):
-        parts += place([arch_face(0.45, 1.0, DARK)], XW + 0.06, 5.4, z, math.pi / 2)
-    return parts
+    A.bx("arenisca", -XW - 0.2, XW + 0.2, FOUND, 0.32, ZF, zr + 0.2, GRANITE)
+    for x in np.linspace(-XW, XW, 40):
+        A.bx("hierro", x - 0.018, x + 0.018, 0.32, 2.05, zr - 0.018, zr + 0.018, IRON, "xXzZ")
+    for x in np.linspace(-XW, XW, 5):
+        A.bx("hierro", x - 0.04, x + 0.04, 0.32, 2.4, zr - 0.04, zr + 0.04, IRON, "xXzZ")
+        A.ball("hierro", x, 2.45, zr, 0.09, IRON, 6)
+    for h in (0.5, 1.85):
+        A.bx("hierro", -XW, XW, h, h + 0.05, zr - 0.03, zr + 0.03, IRON, "zZYy")
 
 
-# ── The Mudéjar apse (about 1187) ────────────────────────────────────────────
+# ── The Mudéjar apse (about 1187) ────────────────────────────────────────────────
 def apse():
-    ring = ccw(apse_ring())
-    parts = [extrude(ring, FOUND, EAVE - 0.2, jit(BRICK, 0.98)),
-             extrude(offset(ring, 0.05), FOUND, 1.3, jit(MASON))]
-    for y in np.arange(1.6, EAVE - 0.4, 0.5):
-        parts.append(extrude(offset(ring, 0.02), y, y + 0.05, jit(BRICK_L, 0.97), top=False))
-    parts += cornice_band(ring, EAVE - 0.2)
-    # roof: a gable over the straight bay and a half cone over the apse, to one ridge
-    top = EAVE + 0.4
-    ridge = top + 1.6
-    o = 0.3
-    cone = []
-    for t0, t1 in zip(np.linspace(0, math.pi, 13)[:-1], np.linspace(0, math.pi, 13)[1:]):
-        a = ((XW + o) * math.cos(t0), top, ZA - (XW + o) * math.sin(t0))
-        b = ((XW + o) * math.cos(t1), top, ZA - (XW + o) * math.sin(t1))
-        cone.append(Mesh([a, (0, ridge, ZA), b], [(0, 2, 1)], jit(ROOF)))
-    parts += cone
-    for s in (-1, 1):
-        V = [(s * (XW + o), top, ZA), (s * (XW + o), top, ZM + 0.2), (0, ridge, ZM + 0.2), (0, ridge, ZA)]
-        F = [(0, 1, 2), (0, 2, 3)] if s < 0 else [(0, 2, 1), (0, 3, 2)]
-        parts.append(Mesh(V, F, jit(ROOF)))
-    parts.append(Mesh([(-XW - o, top, ZM + 0.2), (XW + o, top, ZM + 0.2), (0, ridge, ZM + 0.2)], [(0, 1, 2)], jit(BRICK)))
-    # two tiers of blind arcades round the apse and the bay
-    def around(fn, y, n, w, windows=()):
-        out = []
-        for k in range(n):
-            t = (k + 0.5) / n * math.pi
-            x, z = XW * math.cos(t), ZA - XW * math.sin(t)
-            ang = math.atan2(math.cos(t), -math.sin(t))          # Ry so that +z points outwards
-            ms = fn(w) if k not in windows else [arch_face(w * 0.45, 1.2, DARK).T(0, 0.3, 0.1)] + fn(w)[1:]
-            out += place(ms, x, y, z, ang)
-        for z in (ZM - 1.0, ZM - 2.6):
-            for s in (-1, 1):
-                out += place(fn(w), s * XW, y, z, s * math.pi / 2)
-        return out
-    parts += around(lambda w: blind_arch(w, 2.0), 1.5, 9, 1.1)
-    parts += around(lambda w: blind_arch(w, 1.7, horseshoe=0.2, ring=BRICK_L), 3.9, 11, 0.85, windows=(3, 7))
-    return parts
+    """Rubble foot, a tier of double round arches, a saw-tooth course, a tier of lobed arches over horseshoe niches, the cornice."""
+    N = 9
+    pts = [(XW * math.cos(t), ZA - XW * math.sin(t)) for t in np.linspace(0, math.pi, N + 1)]
+    faces = [((XW, ZM), (XW, ZA), 3)] + [(a, b, 1) for a, b in zip(pts, pts[1:])] + [((-XW, ZA), (-XW, ZM), 3)]
+    y0, y1, y2, y3 = PATIO + 1.15, 2.35, 2.62, 5.75
+    top = EAVE - 0.35
+    for i, (a, b, n) in enumerate(faces):
+        L = math.dist(a, b)
+        with A.side(a, b):
+            w = 1.02 if n == 1 else 0.86
+            us = [0.0] if n == 1 else [(k - 1) * 1.2 for k in range(3)]
+            T.wall(-L / 2, L / 2, FOUND, y0, MASON * 0.86, BRICK * 0.95, (), step=0.8, course=0.07)
+            lo = [T.op("round", u, w, y0 + 0.02, y1 - 0.32, 6) for u in us]
+            plain(L, y0, y1, lo)
+            hi = [T.op("lobe", u, w, y2 + 0.05, y3 - 0.45, 4) for u in us]
+            plain(L, y2, y3, hi)
+            for u, o in zip(us, lo):
+                T.arch(BK, o, 0.17, BRICK * 1.05, 0.03)
+                T.nested(o, 0.12, T.op("round", u, w * 0.62, y0 + 0.02, y1 - 0.62, 5), 0.12, BRICK * 0.97, BRICK * 0.88, fmat=BK)
+            for k, (u, o) in enumerate(zip(us, hi)):
+                T.arch(BK, o, 0.15, BRICK * 1.05, 0.03)
+                win = (i, k) in ((3, 0), (6, 0), (8, 0), (10, 1))
+                T.nested(o, 0.13, T.op("shoe", u, w * 0.5, y2 + 0.05, y3 - 0.95, 5), 0.3 if win else 0.12, BRICK * 0.97, DARK if win else BRICK * 0.88, fmat="vidrio" if win else BK)
+            A.rect(BK, -L / 2, L / 2, y1, y2, BRICK, 0.0)
+            T.dentils(BK, -L / 2, L / 2, y1 + 0.06, 0.12, 0.17, BRICK * 1.03, 0.0)
+            A.bx(BK, -L / 2 - 0.01, L / 2 + 0.01, y1 + 0.18, y2, 0.0, 0.1, BRICK * 1.04, "ZYy")
+            A.rect(BK, -L / 2, L / 2, y3, top + 0.72, BRICK, 0.0)
+            for q in (y3 + 0.02, y3 + 0.33):
+                T.dentils(BK, -L / 2, L / 2, q, 0.12, 0.17, BRICK * 1.03, 0.0)
+                A.bx(BK, -L / 2 - 0.01, L / 2 + 0.01, q + 0.12, q + 0.18, 0.0, 0.1, BRICK * 1.04, "ZYy")
+            e = 0.55 * math.tan(math.pi / 2 / N) if n == 1 else 0.0
+            T.corbels(BK, -L / 2 + 0.19, L / 2 - 0.19, top, 0.6, 0.38, BRICK, 0.0)
+            A.add(BK, [(-L / 2 - e, top + 0.6, 0.55), (L / 2 + e, top + 0.6, 0.55), (L / 2 + e, top + 0.72, 0.55), (-L / 2 - e, top + 0.72, 0.55)], BRICK * 1.05, (0, 0, 1))
+            A.add(BK, [(-L / 2, top + 0.6, 0.0), (L / 2, top + 0.6, 0.0), (L / 2 + e, top + 0.6, 0.55), (-L / 2 - e, top + 0.6, 0.55)], BRICK * 0.7, (0, -1, 0))
+    # the tiled roof: a half cone, and two slopes over the straight bay up to the mosque
+    y, ridge, o = top + 0.73, top + 2.1, XW + 0.62
+    P = [(o * math.cos(t), ZA - o * math.sin(t)) for t in np.linspace(0, math.pi, 19)]
+    for a, b in zip(P, P[1:]):
+        A.add("teja", [(a[0], y, a[1]), (b[0], y, b[1]), (0.0, ridge, ZA)], ROOF * rng.uniform(0.95, 1.05), (a[0] + b[0], 6.0, a[1] + b[1] - 2 * ZA))
+    for sg in (-1, 1):
+        A.add("teja", [(sg * o, y, ZA), (sg * o, y, ZM + 0.1), (0.0, ridge, ZM + 0.1), (0.0, ridge, ZA)], ROOF, (sg * 0.3, 1, 0))
 
 
 # ── The patio and the garden on the slope ───────────────────────────────────
@@ -340,10 +436,10 @@ def garden():
     parts.append(extrude(patio, FOUND - 4.0, PATIO, jit(MASON, 0.95), top_c=SAND))
     parts.append(B(-8.4, -4.33, PATIO, PATIO + 0.05, ZM - 0.2, 2.9, PAVE))
     parts.append(lathe([(0.0, 0), (0.75, 0), (0.75, 0.75), (0.55, 0.75), (0.55, 0.1), (0.0, 0.1)], jit(MASON, 1.15), 18).T(-9.0, PATIO, -5.0))
-    parts.append(B(-9.04, -8.96, PATIO + 0.75, PATIO + 2.0, -5.7, -4.3, IRON))
+    for z in (-5.7, -4.36):
+        parts.append(B(-9.03, -8.97, PATIO, PATIO + 2.0, z, z + 0.06, IRON))
     parts.append(B(-9.04, -8.96, PATIO + 1.95, PATIO + 2.02, -5.7, -4.3, IRON))
     parts += railing([(-15.2, 2.0), (-12.15, -12.0)], PATIO)
-    parts += palm(-6.5, -9.5, PATIO, 6.0, 51)
     # steps down from the patio to the garden
     for k in range(9):
         y = PATIO - (k + 1) * (PATIO - TERR[0][1]) / 9
@@ -362,24 +458,61 @@ def garden():
     parts.append(B(cx - 3.2, cx + 1.9, y, y + 0.1, cz - 0.8, cz + 0.8, PAVE))
     parts.append(B(cx - 1.3, cx + 1.3, y, y + 0.35, cz - 1.3, cz + 1.3, jit(MASON, 1.15)))
     parts.append(B(cx - 1.05, cx + 1.05, y + 0.1, y + 0.3, cz - 1.05, cz + 1.05, WATER))
-    # trees from the orthophoto (big crowns in the lower garden) and cypresses
-    for i, (x, z, kind, h, c) in enumerate([(-21.0, -12.0, "t", 11, 8), (-22.0, -24.0, "t", 10, 7), (-29.0, -16.0, "t", 9, 7),
-                                            (-14.5, -26.0, "t", 8, 6), (-11.5, -6.5, "c", 9, 0), (-16.5, -20.5, "c", 10, 0)]):
-        lv = TERR[0][1] if x > -18 else (TERR[1][1] if x > -25 else TERR[2][1])
-        if i == 4:
-            lv = PATIO                                   # the cypress on the patio
-        parts += tree(x, z, lv, h, c, 300 + i) if kind == "t" else cypress(x, z, lv, h, 300 + i)
     return parts
 
 
+def trees():
+    """The trees of the orthophoto and the photographs: big crowns in the lower garden, the cedar, cypresses, the palm, hedges."""
+    lv = lambda x: TERR[0][1] if x > -18 else (TERR[1][1] if x > -25 else TERR[2][1])  # noqa: E731
+    for k, (x, z, r) in enumerate(((-21.0, -12.0, 3.6), (-22.0, -24.0, 3.2), (-29.0, -16.0, 3.4), (-14.5, -26.0, 2.8))):
+        K.oak(x, z, lv(x), r, 40 + k, (0.24, 0.33, 0.17), 11)
+    A.fir(-16.8, -20.5, lv(-16.8), 13.0, 2.6, (0.17, 0.27, 0.19), 5)
+    for k, (x, z, y, h) in enumerate(((-11.3, -6.6, PATIO, 8.0), (-10.6, -10.8, PATIO, 6.0))):
+        A.lat("jardin", [(0.0, y + 0.3), (0.55, y + 1.0), (0.7, y + h * 0.35), (0.45, y + h * 0.75), (0.0, y + h)], (0.17, 0.26, 0.15), 8, x, z)
+    A.prism("madera", 0.32, 0.27, PATIO, PATIO + 5.5, (0.42, 0.34, 0.26), 8, -6.5, -10.4)
+    for k in range(18):
+        a = k * 2 * math.pi / 18
+        c, q = math.cos(a), math.sin(a)
+        L = [(0.0, 0.0), (0.9, 0.75), (1.9, 0.75), (2.8, -0.1)]
+        for (r0, h0), (r1, h1) in zip(L, L[1:]):
+            y = PATIO + 5.4
+            A.add("jardin", [(-6.5 + r0 * c - 0.22 * q, y + h0, -10.4 + r0 * q + 0.22 * c), (-6.5 + r0 * c + 0.22 * q, y + h0, -10.4 + r0 * q - 0.22 * c),
+                             (-6.5 + r1 * c + 0.2 * q, y + h1, -10.4 + r1 * q - 0.2 * c), (-6.5 + r1 * c - 0.2 * q, y + h1, -10.4 + r1 * q + 0.2 * c)], (0.30, 0.42, 0.20), (0, 1, 0))
+    r = np.random.default_rng(3)
+    for t in np.linspace(0, 1, 9):                                                 # the hedge along the edge of the patio
+        A.clump(-14.6 + 2.6 * t, PATIO + 0.35, 1.0 - 12.0 * t, 0.65, np.array((0.25, 0.37, 0.18)) * r.uniform(0.9, 1.1), int(90 + 9 * t), 5, 0.6)
+
+
+def back_wall():
+    """The rubble wall that holds the slope behind the patio and the apse."""
+    H = terrain_height("Q1324080")
+    P = [(-12.1, -12.1), (-9.4, -12.1), (-6.6, -12.1), (-3.8, -12.1), (-1.0, -12.1), (1.8, -12.1)]
+    for a, b in zip(P, P[1:]):
+        L = math.dist(a, b)
+        y = max(float(np.asarray(H(p[0], p[1] - 0.8)).ravel()[0]) for p in (a, b)) + 0.55
+        with A.side(a, b):
+            A.bx("mamposter", -L / 2 - 0.05, L / 2 + 0.05, PATIO - 1.5, y, -0.35, 0.25, MASON, "xXzZ")
+            A.bx(BK, -L / 2 - 0.1, L / 2 + 0.1, y, y + 0.14, -0.42, 0.32, BRICK, "xXzZYy")
+
+
+def material(m):
+    c = np.asarray(m.c).mean(0)
+    if c.max() < 0.12:
+        return "hierro"
+    if c[2] > c[0] + 0.1:
+        return "water"
+    return "jardin" if c[1] > c[0] + 0.05 else "mamposter"
+
+
 def main():
-    out = ROOT / "models" / "Q1324080"
-    out.mkdir(parents=True, exist_ok=True)
-    m = merge(mosque() + apse() + garden())
-    tris, size = write_glb(out / "model.glb", [("cristo_de_la_luz", m)], roughness=0.9)
-    lo, hi = m.v.min(0), m.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
+    mosque()
+    apse()
+    for m in garden():
+        k = material(m)
+        T.solid(k, m, None, 0, ("losas", np.array((0.74, 0.70, 0.62))) if k == "mamposter" else None)
+    trees()
+    back_wall()
+    A.save("Q1324080", vary=0.07, freq=0.5)
 
 
 if __name__ == "__main__":

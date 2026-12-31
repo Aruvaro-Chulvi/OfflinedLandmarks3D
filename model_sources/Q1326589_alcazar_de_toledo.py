@@ -15,12 +15,15 @@ Measurements (see meta.json for the sources):
   1552714601–03), the courtyard (way 194447882, 30.5 × 38.8 m, paved), the ranges round it (way 1552568908), the
   staircase range (way 1552568907) and the south range (way 1552568906), the three round turrets of the east façade
   (ways 1552710873–75).
-- Wikipedia (es): «a square building of 60 m a side with four towers of 60 m, each crowned by a slate spire»; the
-  courtyard with two floors of arches on columns; north façade by Covarrubias (three floors of windows, the portal
-  with the imperial arms), south façade by Herrera; the statue of Charles V in the courtyard.
-- Heights from photographs on Wikimedia Commons scaled by the OSM widths of the towers (±10 %): façade cornice 28.5 m
-  above the north esplanade, ridge 34.5 m, tower cornice 33 m, slate spire to 41.5 m, its lantern to 46 m and the
-  needle to 50.5 m (about 61 m above the street on the south, the «60 m» of Wikipedia).
+- What is modelled: the north front by Covarrubias (rusticated top storey with arched windows, balustrade and pyramids,
+  pedimented windows with balconies, the portal with the imperial arms and the kings of arms), the south front by
+  Herrera (brick panels between banded piers), the masonry west and east fronts, the crenellated walk on arches
+  between the round turrets of the east side, the four towers with their slate roofs, lanterns and needles, and the
+  courtyard with its two floors of arches and its terrace. Not modelled: the building of the Museo del Ejército (2010).
+- Heights above the north esplanade, read on Wikimedia Commons photographs scaled with the OSM widths and checked with
+  the building heights of the IGN (mdsn_e025, LiDAR), ±0.5–1 m: eaves 27.4 m (north cornice 25.6 m), ridge 30.5 m,
+  terrace of the courtyard 20.5 m, tower eaves 33 m, foot of the lanterns 40.5 m, tip of the needles 56 m. The heights of
+  the two floors of the courtyard are estimated.
 - PNOA orthophoto (IGN): the esplanade in front of the north façade, the walk between the west towers above the
   Cuesta de Carlos V, the terrace on the east side (car park) above the gardens, the street along the south façade.
 - Terrain: IGN MDT05. y = 0 is the north esplanade and the courtyard (ground_at, about 546.5 m); the ground falls to
@@ -34,37 +37,26 @@ centroid of the OSM outline (in the courtyard).
 """
 from __future__ import annotations
 
-import base64
-import json
 import math
 import sys
 from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, lathe, tube, extrude, cap, walls, offset, triangulate, ring_area, write_glb  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from archkit import *  # noqa: E402,F403
 
-rng = np.random.default_rng(1535)
-
-# ── Colours ──────────────────────────────────────────────────────────────────
-ASHLAR = (0.82, 0.78, 0.70)        # the pale granite/limestone ashlar of the façades and towers
-ASHLAR_D = (0.72, 0.68, 0.61)
-RUBBLE = (0.71, 0.61, 0.49)        # Toledo masonry: rubble between brick courses (west and east façades)
-BRICK = (0.70, 0.42, 0.30)         # the red panels of Herrera's south façade
-TILE = (0.65, 0.44, 0.34)
-SLATE = (0.24, 0.26, 0.30)
-DARK = (0.10, 0.10, 0.12)
-GLASS = (0.17, 0.19, 0.22)
-IRON = (0.07, 0.07, 0.08)
-WOOD = (0.33, 0.20, 0.12)
-PAVE = (0.80, 0.77, 0.71)
-BRONZE = (0.30, 0.26, 0.20)
-
-FOUND = -3.0
-HEADING = 1.6
-GROUND_AT = (0.0, 50.0)
+ST, RB, BR, TE, SL, GL = "sillares", "mamposteria", "ladrillo", "teja", "pizarra", "glass"
+ASH = (0.80, 0.765, 0.70)                 # pale limestone and granite
+LIGHT = (0.86, 0.83, 0.765)
+SHADE = (0.66, 0.63, 0.575)
+RUB = (0.70, 0.61, 0.505)                 # Toledo masonry
+BRICK = (0.665, 0.43, 0.335)
+TILE, TILE_D = (0.60, 0.42, 0.33), (0.54, 0.38, 0.30)
+SLATE, SLATE_L = (0.27, 0.285, 0.315), (0.34, 0.355, 0.385)
+LEAD = (0.47, 0.48, 0.49)
+GLASS, DARK, WOOD = (0.13, 0.14, 0.16), (0.07, 0.07, 0.075), (0.25, 0.16, 0.10)
+IRON, PAVE, BRONZE = (0.08, 0.08, 0.09), (0.74, 0.72, 0.67), (0.28, 0.25, 0.20)
 
 # ── OpenStreetMap (osm.py way 83998985 --heading 1.6), model metres ──────────
 T_NE = [(-27.94, 43.84), (-27.94, 40.66), (-34.02, 40.60), (-36.42, 40.55), (-40.34, 40.45), (-40.35, 52.21), (-29.16, 52.22), (-27.94, 52.22)]
@@ -79,507 +71,441 @@ BODY = [(-33.13, -45.75), (25.30, -45.47), (34.55, -45.40), (34.31, 43.89), (-27
 COURT = [(15.80, -13.90), (15.60, 24.85), (-14.95, 24.75), (-14.35, -14.20)]          # the open courtyard
 GAL = [(21.16, -18.81), (20.30, 29.87), (-20.12, 29.55), (-19.09, -19.24)]            # outer edge of its galleries
 
-Z_N, Z_S, X_W, X_E = 43.87, -45.6, 34.4, -33.6     # the four façades
-Y_CORN, Y_RIDGE, Y_IN = 28.5, 34.5, 27.6
-Y_TOWER = 33.0
+XW, XE, ZN, ZS = 34.4, -33.6, 43.87, -45.6           # the four fronts
+EAVES, RIDGE, CORN, TOWER, WALK = 27.4, 30.5, 25.6, 33.0, 11.4
+DEEP = -15.0                                          # walls go down under the real ground
 
 
-# ── Terrain (IGN MDT05 in models/Q1326589/terrain.json): foundations follow the real ground ──
-def _terrain():
-    p = ROOT / "models" / "Q1326589" / "terrain.json"
-    if not p.exists():
-        return None
-    t = json.loads(p.read_text("utf-8"))
-    n = t["n"]
-    q = np.frombuffer(base64.b64decode(t["h"]), "<i2").reshape(n, n).astype(np.float64)
-    h = np.where(q == -32768, np.nan, t["off"] + q / 10)
-    a = math.radians(HEADING)
-    ez = np.array([math.sin(a), math.cos(a)])
-    ex = np.array([math.sin(a - math.pi / 2), math.cos(a - math.pi / 2)])
-
-    def at(x, z):
-        e = np.asarray(x) * ex[0] + np.asarray(z) * ez[0]
-        nn = np.asarray(x) * ex[1] + np.asarray(z) * ez[1]
-        fi = (e - t["x0"]) / t["c"]; fj = (t["y0"] - nn) / t["c"]
-        i0 = np.clip(np.floor(fi).astype(int), 0, n - 2); j0 = np.clip(np.floor(fj).astype(int), 0, n - 2)
-        tx = np.clip(fi - i0, 0, 1); tz = np.clip(fj - j0, 0, 1)
-        return (h[j0, i0] * (1 - tx) * (1 - tz) + h[j0, i0 + 1] * tx * (1 - tz)
-                + h[j0 + 1, i0] * (1 - tx) * tz + h[j0 + 1, i0 + 1] * tx * tz)
-    g0 = float(at(np.array([GROUND_AT[0]]), np.array([GROUND_AT[1]]))[0])
-    return lambda x, z: at(x, z) - g0
+# ── Pieces ───────────────────────────────────────────────────────────────────
+def rop(u, w, y0, y1, r=0.0):
+    return op(u, w, y0, y1, r)
 
 
-TERRAIN = _terrain()
-
-
-def sink(m):
-    """Foundations: every vertex at FOUND goes down to 1.5 m below the real ground under it (and never above FOUND)."""
-    if TERRAIN is None or not len(m.v):
-        return m
-    k = m.v[:, 1] <= FOUND + 1e-6
-    if k.any():
-        g = TERRAIN(m.v[k, 0], m.v[k, 2])
-        g = np.where(np.isnan(g), 0.0, g)
-        m.v[k, 1] = np.minimum(FOUND, np.floor((g - 1.5) * 2) / 2)
-    return m
-
-
-# ── Helpers (as in Q1289106_san_juan_de_los_reyes.py) ────────────────────────
-def tone(c, k=1.0, s=0.015):
-    return tuple(np.clip(np.asarray(c) * k * (1 + rng.normal(0, s)), 0, 1))
-
-
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
-
-
-def sphere(r, c, seg=8, rings=5):
-    prof = [(r * math.sin(t), -r * math.cos(t)) for t in np.linspace(0, math.pi, rings + 1)]
-    return lathe(prof, c, seg)
-
-
-def obox(p, q, y0, y1, w, c):
-    (x0, z0), (x1, z1) = p, q
-    L = math.hypot(x1 - x0, z1 - z0)
-    a = math.atan2(-(z1 - z0), x1 - x0)
-    return box(L, y1 - y0, w, c).R(0, a, 0).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
-
-
-def ccw(ring):
-    return list(ring) if ring_area(ring) > 0 else list(ring)[::-1]
-
-
-def centroid(ring):
-    P = np.asarray(ring, float)
-    return float(P[:, 0].mean()), float(P[:, 1].mean())
-
-
-def fr(p, n):
-    nn = np.array([n[0], 0.0, n[1]], float)
-    nn /= np.linalg.norm(nn)
-    return np.array([p[0], 0.0, p[1]], float), np.array([nn[2], 0.0, -nn[0]]), nn
-
-
-def poly_on(F, pts, eps, c):
-    o, t, n = F
-    P, tris = triangulate(pts)
-    oo = o + n * eps
-    V = np.array([oo + u * t + np.array([0, v, 0]) for u, v in P])
-    m = Mesh(V, tris, c)
-    if np.dot(np.cross(t, [0.0, 1.0, 0.0]), n) < 0:
-        m.f = m.f[:, ::-1]
-    return m
-
-
-def rect_on(F, s, y0, w, h, eps, c):
-    return poly_on(F, [(s - w / 2, y0), (s + w / 2, y0), (s + w / 2, y0 + h), (s - w / 2, y0 + h)], eps, c)
-
-
-def round_on(F, s, y0, w, h, eps, c, seg=8):
-    ys = y0 + h - w / 2
-    arc = [(s + w / 2 * math.cos(a), ys + w / 2 * math.sin(a)) for a in np.linspace(0, math.pi, seg + 1)]
-    return poly_on(F, [(s - w / 2, y0), (s + w / 2, y0)] + arc, eps, c)
-
-
-def pediment_on(F, s, y0, w, h, eps, c):
-    return poly_on(F, [(s - w / 2, y0), (s + w / 2, y0), (s, y0 + h)], eps, c)
-
-
-def slab(F, pts_uv, thick, c, off=0.0):
-    """A solid plate: a polygon drawn in a wall plane (u, height), thick along the frame's normal."""
-    o, t, n = F
-    pts, tris = triangulate(pts_uv)
-    k = len(pts)
-
-    def P(u, v, w):
-        return o + t * u + np.array([0, v, 0]) + n * w
-    V = [P(u, v, off + thick / 2) for u, v in pts] + [P(u, v, off - thick / 2) for u, v in pts]
-    f = [tuple(tr) for tr in tris] + [(a + k, c_ + k, b + k) for a, b, c_ in tris]
-    m = Mesh(V, f, c)
-    if np.dot(np.cross(m.v[f[0][1]] - m.v[f[0][0]], m.v[f[0][2]] - m.v[f[0][0]]), n) < 0:
-        m.f = m.f[:, ::-1]
-    R = ccw(pts.tolist())
-    rim = []
-    for i in range(len(R)):
-        (u0, v0), (u1, v1) = R[i], R[(i + 1) % len(R)]
-        a, b = P(u0, v0, off + thick / 2), P(u1, v1, off + thick / 2)
-        cc, d = P(u1, v1, off - thick / 2), P(u0, v0, off - thick / 2)
-        rim.append(Mesh([a, b, cc, d], [(0, 2, 1), (0, 3, 2)], c))
-    return merge([m] + rim)
-
-
-def quad3(a, b, c, d, col):
-    return Mesh([a, b, c, d], [(0, 1, 2), (0, 2, 3)], col)
-
-
-def railing(p, q, y, h=1.0, c=IRON, pitch=0.25):
-    p, q = np.asarray(p, float), np.asarray(q, float)
-    L = float(np.linalg.norm(q - p))
-    ms = [obox(p, q, y + h - 0.06, y + h, 0.07, c), obox(p, q, y + 0.1, y + 0.15, 0.05, c)]
-    n = max(1, int(L / pitch))
-    for k in range(n + 1):
-        x, z = p + (q - p) * k / n
-        ms.append(B(x - 0.02, x + 0.02, y, y + h, z - 0.02, z + 0.02, c))
-    return merge(ms)
-
-
-def balustrade(p, q, y, h=1.0, c=ASHLAR, pitch=0.4):
-    p, q = np.asarray(p, float), np.asarray(q, float)
-    L = float(np.linalg.norm(q - p))
-    ms = [obox(p, q, y + h - 0.15, y + h, 0.4, c), obox(p, q, y, y + 0.15, 0.4, c)]
-    n = max(1, int(L / pitch))
-    for k in range(n):
-        x, z = p + (q - p) * (k + 0.5) / n
-        ms.append(cyl(0.1, 0.1, h - 0.3, c, seg=5).T(x, y + 0.15, z))
-    return merge(ms)
-
-
-# ── The body: walls, façades, roofs ──────────────────────────────────────────
-def edge_frame(a, b, out):
-    """A frame on the wall a→b (outward normal close to out), its origin where the origin of the model projects."""
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    e = (b - a) / np.linalg.norm(b - a)
-    n = np.array([e[1], -e[0]])
-    if np.dot(n, out) < 0:
-        n = -n
-    p = a + e * np.dot(-a, e)
-    return fr(tuple(p), tuple(n))
-
-
-def facade_frames():
-    """The four façades follow the OSM walls (they are not quite square to each other)."""
-    return {"N": edge_frame((-33.98, 43.84), (34.31, 43.89), (0, 1)),
-            "S": edge_frame((-33.13, -45.75), (34.55, -45.40), (0, -1)),
-            "W": edge_frame((34.55, -45.40), (34.31, 43.89), (1, 0)),
-            "E": edge_frame((-33.13, -45.75), (-33.98, 43.84), (-1, 0))}
-
-
-def u_of(face, x, z):
-    """Position along a façade frame for a model point."""
-    return {"N": x, "S": -x, "W": -z, "E": z}[face]
-
-
-def body():
-    S, D = [], []
-    S.append(extrude(BODY, FOUND, Y_CORN - 0.8, tone(ASHLAR), holes=[GAL]))
-    S.append(extrude(offset(BODY, 0.5), Y_CORN - 0.8, Y_CORN, tone(ASHLAR, 1.03), top=False))
-    # hipped roofs of the four ranges: outer eaves, ridge half-way, inner eaves over the galleries
-    O = ccw([(-33.13, -45.75), (34.55, -45.40), (34.31, 43.89), (-33.98, 43.84)])
-    I = ccw(GAL)
-
-    def start_se(R):                                   # both rings counter-clockwise from the south-east corner
-        k = min(range(4), key=lambda i: R[i][0] + R[i][1])
-        return R[k:] + R[:k]
-    O, I = start_se(O), start_se(I)
-    Oe = offset(O, 0.6)
-    Oe = start_se(ccw(Oe))
-    Rr = [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in zip(Oe, I)]
-    for i in range(4):
-        j = (i + 1) % 4
-        S.append(quad3((Oe[i][0], Y_CORN, Oe[i][1]), (Oe[j][0], Y_CORN, Oe[j][1]),
-                       (Rr[j][0], Y_RIDGE, Rr[j][1]), (Rr[i][0], Y_RIDGE, Rr[i][1]), TILE))
-        S.append(quad3((I[i][0], Y_IN, I[i][1]), (Rr[i][0], Y_RIDGE, Rr[i][1]),
-                       (Rr[j][0], Y_RIDGE, Rr[j][1]), (I[j][0], Y_IN, I[j][1]), tone(TILE, 0.95)))
-    S.append(extrude(GAL, Y_IN - 0.6, Y_IN, tone(ASHLAR, 1.03), top=False))
-    F = facade_frames()
-    D += north_facade(F["N"]) + south_facade(F["S"]) + west_facade(F["W"]) + east_facade(F["E"])
-    return S, D
-
-
-def window(F, s, y, w=1.3, h=2.5, ped=False, balcony=False, frame=ASHLAR, eps=0.05, arched=False):
-    ms = [rect_on(F, s, y - 0.25, w + 0.6, h + 0.5, eps, tone(frame, 1.05))]
-    ms.append((round_on if arched else rect_on)(F, s, y, w, h, eps + 0.04, GLASS))
+def frame(o, ped=0.0, sill=True, t=0.28, d=0.5, mat=ST, pane=GLASS, c=LIGHT, w0=0.0):
+    """Jambs, glass, moulding, sill and (ped) a pediment that high."""
+    recess(ST, o, d, SHADE, pane, w0, 1.0, True, GL, n=3)
+    u, w, y0, y1, r = o
+    if r < 0.01:
+        for s in (-1, 1):
+            rect(ST, u + s * (w / 2 + t / 2) - t / 2, u + s * (w / 2 + t / 2) + t / 2, y0, y1 + t, c, w0 + 0.06)
+        rect(ST, u - w / 2, u + w / 2, y1, y1 + t, c, w0 + 0.06)
+    else:
+        band(ST, o, t, c, w0 + 0.06, n=3)
+    if sill:
+        bx(ST, u - w / 2 - t, u + w / 2 + t, y0 - 0.22, y0, w0, w0 + 0.22, c, "xXZYy")
+    rect("steel", u - 0.05, u + 0.05, y0, y1 - (0.05 if r else 0), (0.34, 0.32, 0.29), w0 - d + 0.05)
     if ped:
-        ms.append(rect_on(F, s, y + h + 0.25, w + 1.0, 0.25, eps + 0.08, tone(frame, 1.08)))
-        ms.append(pediment_on(F, s, y + h + 0.5, w + 1.0, 0.8, eps + 0.08, tone(frame, 1.08)))
-    if balcony:
-        o, t, n = F
-        p = o + t * (s - w / 2 - 0.3) + n * (eps + 0.5)
-        q = o + t * (s + w / 2 + 0.3) + n * (eps + 0.5)
-        ms.append(slab(F, [(s - w / 2 - 0.35, y - 0.35), (s + w / 2 + 0.35, y - 0.35), (s + w / 2 + 0.35, y - 0.1),
-                           (s - w / 2 - 0.35, y - 0.1)], 1.0, tone(frame, 1.05), off=eps + 0.45))
-        ms.append(railing((p[0], p[2]), (q[0], q[2]), y - 0.1, 0.9, IRON, 0.2))
-    return ms
+        k = w / 2 + t + 0.3
+        bx(ST, u - k, u + k, y1 + t, y1 + t + 0.22, w0, w0 + 0.35, c, "xXZYy")
+        slab(ST, [(u - k, y1 + t + 0.22), (u + k, y1 + t + 0.22), (u, y1 + t + 0.22 + ped)], w0, w0 + 0.3, c, back=False, skip=(0,))
 
 
-def north_facade(F):
-    """Covarrubias's façade (from 1537): ashlar, three floors of windows, the arcaded top floor, the cresting of
-    candlesticks, the portal with the imperial arms."""
-    ms = []
-    u0, u1 = -27.9, 28.4
-    xs = [x for x in np.linspace(u0 + 2.6, u1 - 2.6, 12) if abs(x - 0.3) > 3.5]
-    for x in xs:
-        ms += window(F, x, 1.6, 1.3, 2.4)
-        ms += window(F, x, 9.0, 1.4, 2.8, ped=True, balcony=True)
-        ms += window(F, x, 15.6, 1.3, 2.6, ped=True, balcony=True)
-    for x in np.linspace(u0 + 1.6, u1 - 1.6, 20):
-        ms.append(round_on(F, x, 21.2, 1.25, 2.4, 0.05, GLASS))
-        ms.append(rect_on(F, x, 20.9, 1.5, 0.25, 0.08, tone(ASHLAR, 1.06)))
-    for y in (7.4, 14.2, 20.3):                                           # string courses
-        ms.append(rect_on(F, (u0 + u1) / 2, y, u1 - u0, 0.35, 0.1, tone(ASHLAR, 1.07)))
-    for x in np.linspace(u0 + 0.6, u1 - 0.6, 25):                         # the candlesticks along the parapet
-        ms.append(B(x - 0.22, x + 0.22, Y_CORN, Y_CORN + 0.6, Z_N + 0.05, Z_N + 0.5, tone(ASHLAR, 1.05)))
-        ms.append(cyl(0.16, 0.02, 1.2, tone(ASHLAR, 1.05), seg=4).R(0, math.pi / 4, 0).T(x, Y_CORN + 0.6, Z_N + 0.27))
-    ms.append(B(u0, u1, Y_CORN, Y_CORN + 0.3, Z_N - 0.2, Z_N + 0.5, tone(ASHLAR, 1.05)))
-    # the portal
-    xc = 0.3
-    ms.append(slab(F, [(xc - 3.4, 0), (xc + 3.4, 0), (xc + 3.4, 8.6), (xc - 3.4, 8.6)], 0.6, tone(ASHLAR, 1.06), off=0.3))
-    for u in (-2.7, 2.7):
-        ms.append(cyl(0.32, 0.28, 7.4, tone(ASHLAR, 1.1), seg=10).T(xc + u, 0.0, Z_N + 0.9))
-    ms.append(round_on(F, xc, 0.0, 3.6, 6.6, 0.62, tone(ASHLAR, 1.1), 10))
-    ms.append(round_on(F, xc, 0.0, 3.0, 6.0, 0.66, WOOD, 10))
-    ms.append(slab(F, [(xc - 2.6, 9.2), (xc + 2.6, 9.2), (xc + 2.6, 13.6), (xc, 14.6), (xc - 2.6, 13.6)], 0.7, tone(ASHLAR, 1.1), off=0.35))
-    ms.append(rect_on(F, xc, 10.0, 2.4, 3.0, 0.72, tone(ASHLAR, 0.8)))                      # the imperial arms
-    ms.append(sphere(0.5, tone(ASHLAR, 0.75), 8, 4).T(xc, 11.5, Z_N + 0.9))
-    for u in (-2.0, 2.0):
-        ms.append(cyl(0.3, 0.25, 1.7, tone(ASHLAR, 1.05), seg=6).T(xc + u, 9.2, Z_N + 0.8))
-    return ms
+def balcony(u, w, y, w0=0.0, d=0.85):
+    bx(ST, u - w / 2, u + w / 2, y - 0.25, y, w0, w0 + d, LIGHT, "xXZYy")
+    for a, b, z0, z1, f in ((-w / 2, w / 2, d - 0.09, d - 0.03, "zZY"), (-w / 2, -w / 2 + 0.06, 0, d, "xXY"), (w / 2 - 0.06, w / 2, 0, d, "xXY")):
+        bx("hierro", u + a, u + b, y + 0.92, y + 1.0, w0 + z0, w0 + z1, IRON, f)
+    n = max(4, int(w / 0.34))
+    for i in range(n + 1):
+        x = u - w / 2 + 0.03 + (w - 0.06) * i / n
+        bx("hierro", x - 0.025, x + 0.025, y, y + 0.92, w0 + d - 0.08, w0 + d - 0.04, IRON, "zZ")
 
 
-def south_facade(F):
-    """Herrera's façade: stone pilasters and red panels, rows of windows, the open gallery under the cornice."""
-    ms = []
-    u0, u1 = -25.3, 27.0                       # u = −x on the south face
-    nb = 12
-    for k in range(nb + 1):
-        u = u0 + (u1 - u0) * k / nb
-        ms.append(rect_on(F, u, -2.0, 0.9, 21.8, 0.08, tone(ASHLAR, 1.05)))
-    for k in range(nb):
-        u = u0 + (u1 - u0) * (k + 0.5) / nb
-        ms.append(rect_on(F, u, -2.0, (u1 - u0) / nb - 0.9, 21.8, 0.05, tone(BRICK)))
-        for y in (-7.2, -1.2):
-            ms += window(F, u, y, 1.2, 1.8, frame=ASHLAR, eps=0.1)
-        for y in (3.6, 9.2):
-            ms += window(F, u, y, 1.3, 2.4, frame=ASHLAR, eps=0.1)
-        ms += window(F, u, 14.8, 1.3, 2.2, frame=ASHLAR, eps=0.1)
-        for j in (-0.25, 0.25):                                        # the gallery: two arches a bay
-            uu = u + j * (u1 - u0) / nb
-            ms.append(round_on(F, uu, 21.6, 1.45, 3.1, 0.07, DARK))
-    for y in (-3.0, 19.8, 21.1):
-        ms.append(rect_on(F, (u0 + u1) / 2, y, u1 - u0, 0.45, 0.12, tone(ASHLAR, 1.08)))
-    o, t, n = F
-    a = o + t * u0 + n * 0.4
-    b = o + t * u1 + n * 0.4
-    ms.append(balustrade((a[0], a[2]), (b[0], b[2]), 21.4, 1.0, tone(ASHLAR, 1.08)))
-    ms.append(rect_on(F, (u0 + u1) / 2, -11.0, u1 - u0, 8.0, 0.04, tone(ASHLAR, 0.94)))       # rusticated base
-    return ms
+def pilaster(u, y0, y1, w=0.55, d=0.2, c=LIGHT, w0=0.0):
+    bx(ST, u - w / 2, u + w / 2, y0, y1, w0, w0 + d, c, "xXZ")
+    for a, b in ((y0, y0 + 0.3), (y1 - 0.35, y1)):
+        bx(ST, u - w / 2 - 0.1, u + w / 2 + 0.1, a, b, w0, w0 + d + 0.1, c, "xXZYy")
 
 
-def west_facade(F):
-    """The west façade: Toledo masonry between ashlar bands, plain windows in rows."""
-    ms = []
-    u0, u1 = -41.0, 33.0                       # u = −z on the west face
-    ms.append(rect_on(F, (u0 + u1) / 2, -12.0, u1 - u0, 39.6, 0.03, tone(RUBBLE)))
-    for y in (-4.0, 6.2, 18.0):
-        ms.append(rect_on(F, (u0 + u1) / 2, y, u1 - u0, 0.35, 0.06, tone(ASHLAR, 1.03)))
-    xs = np.linspace(u0 + 2.2, u1 - 2.2, 22)
-    for i, x in enumerate(xs):
-        ms += window(F, x, 7.2, 0.8, 1.2, eps=0.05) if i % 3 else window(F, x, 2.0, 1.1, 2.0, ped=True, eps=0.05)
-        ms.append(rect_on(F, x, 12.0, 0.75, 1.0, 0.06, GLASS))
-        ms.append(rect_on(F, x, 21.0, 0.75, 1.0, 0.06, GLASS))
-        ms.append(rect_on(F, x, 24.8, 0.75, 0.9, 0.06, GLASS))
-    for x in xs[1::3]:
-        ms += window(F, x, 2.0, 1.1, 2.0, ped=True, eps=0.05)
-    return ms
+def shield(u, y, s, w0=0.0):
+    pts = [(u + 0.42 * s * math.sin(t), y - 0.62 * s * math.cos(t)) for t in np.linspace(0, 2 * math.pi, 11)[:-1]]
+    slab(ST, pts, w0, w0 + 0.16, LIGHT, back=False)
 
 
-def east_facade(F):
-    """The east façade (the medieval front, rebuilt): masonry, few windows, the three round turrets."""
-    ms = []
-    u0, u1 = -34.0, 40.0                       # u = z on the east face
-    ms.append(rect_on(F, (u0 + u1) / 2, -14.0, u1 - u0, 41.6, 0.03, tone(RUBBLE, 0.97)))
-    for y in (6.2, 18.0):
-        ms.append(rect_on(F, (u0 + u1) / 2, y, u1 - u0, 0.35, 0.06, tone(ASHLAR, 1.03)))
-    for x in np.linspace(u0 + 4, u1 - 4, 14):
-        if abs(x - 5.8) < 3.5:
-            continue
-        for y in (8.0, 13.0, 21.5):
-            ms.append(rect_on(F, x, y, 0.9, 1.5, 0.06, GLASS))
-        ms.append(rect_on(F, x, 1.5, 0.7, 1.2, 0.06, GLASS))
-    return ms
+# ── The north front (Covarrubias) ────────────────────────────────────────────
+def north():
+    a, b = (-27.95, ZN), (28.45, ZN)
+    with side(a, b):
+        H = (b[0] - a[0]) / 2
+        P = 2 * H / 9
+        ax = [(i - 4) * P for i in range(9)]
+        bay = [u for i, u in enumerate(ax) if i != 4]
+        low = [rop(u, 1.8, 3.5, 6.5) for u in bay]
+        gate = rop(0.0, 3.0, 0.0, 5.9, 1.5)
+        wall(ST, -H, H, 0.0, 10.4, ASH, 0.0, low + [gate], n=6)
+        rect(ST, -H, H, DEEP, 0.0, SHADE)
+        mid = [rop(u, 1.6, 12.0, 15.0) for u in bay]
+        wall(ST, -H, H, 10.4, 19.0, ASH, 0.0, mid)
+        top = [rop(u, 1.75, 21.3, 24.1, 0.875) for u in ax]
+        wall(ST, -H, H, 19.0, CORN, SHADE, 0.0, top, n=3)
+        for o in low:
+            frame(o)
+            shield(o[0], 7.75, 1.3)
+            for y in np.arange(3.9, 6.4, 0.5):                        # the grilles
+                rect("hierro", o[0] - 0.9, o[0] + 0.9, y, y + 0.05, IRON, -0.12)
+            for x in np.linspace(-0.6, 0.6, 4):
+                rect("hierro", o[0] + x - 0.03, o[0] + x + 0.03, 3.5, 6.5, IRON, -0.11)
+        for o in mid:
+            frame(o, 1.0, sill=False)
+            balcony(o[0], 2.9, 12.0)
+        for o in top:
+            frame(o, sill=False, t=0.25)
+            u = o[0]
+            balustrade(ST, u - 0.87, u + 0.87, 21.0, 1.0, LIGHT, 0.12, 0.35, 0.14)
+            for s in (-1.55, 1.55):
+                pilaster(u + s, 19.5, 25.0, 0.4, 0.28)
+        for i in range(8):
+            u = (ax[i] + ax[i + 1]) / 2
+            shield(u, 22.9, 1.25)
+            for y in (20.2, 21.2, 22.2, 23.2, 24.2):                  # rustication of the top storey
+                for s in (-1, 1):
+                    rect(ST, u + s * 1.15 - 0.38, u + s * 1.15 + 0.38, y, y + 0.5, ASH, 0.07)
+        cornice(ST, -H, H, 10.2, 0.75, 0.45, LIGHT)
+        cornice(ST, -H, H, 18.6, 0.95, 0.75, LIGHT)
+        cornice(ST, -H, H, 25.0, 0.6, 0.6, LIGHT)
+        balustrade(ST, -H, H, CORN, 1.0, LIGHT, 0.45, 0.8, 0.2)
+        for i in range(18):
+            u = -H + (i + 0.5) * P / 2
+            bx(ST, u - 0.24, u + 0.24, CORN, CORN + 1.1, 0.12, 0.6, LIGHT, "xXzZ")
+            prism(ST, 0.24, 0.0, CORN + 1.1, CORN + 2.5, LIGHT, 4, u, 0.36)
+        # the portal
+        recess(ST, gate, 1.2, SHADE, DARK, 0.0, 1.0, True, "madera", n=6)
+        rect("madera", -1.5, 0.0, 0.0, 4.4, WOOD, -0.5)
+        band(ST, gate, 1.1, LIGHT, 0.12, n=6)
+        for s in (-1, 1):
+            u = s * 3.45
+            bx(ST, u - 0.75, u + 0.75, 0.0, 3.0, 0.0, 1.25, LIGHT, "xXZY")
+            prism(ST, 0.46, 0.40, 3.0, 8.0, LIGHT, 10, u, 0.68)
+            bx(ST, u - 0.6, u + 0.6, 8.0, 8.5, 0.0, 1.25, LIGHT, "xXZYy")
+            bx(ST, u - 0.7, u + 0.7, 8.5, 10.95, 0.0, 1.3, LIGHT, "xXZYy")
+            disc(ST, s * 2.35, 6.9, 0.5, (0.72, 0.52, 0.43), 0.14, 10)
+            lat(ST, [(0.45, 10.95), (0.5, 11.9), (0.36, 13.0), (0.52, 14.2), (0.2, 14.7), (0.27, 15.1), (0.0, 15.5)], LIGHT, 8, u, 0.66)
+            prism(ST, 0.09, 0.09, 10.95, 15.0, LIGHT, 5, u - s * 0.85, 0.6)
+        bx(ST, -2.4, 2.4, 10.95, 16.5, 0.0, 0.25, LIGHT, "xXZY")
+        for s in (-1, 1):
+            pilaster(s * 2.1, 10.95, 16.4, 0.5, 0.3, w0=0.25)
+        slab(ST, [(1.45 * math.cos(t), 13.7 + 2.2 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 17)[:-1]], 0.25, 0.5, SHADE, back=False)
+        shield(0.0, 13.7, 2.1, 0.5)
+        bx(ST, -2.8, 2.8, 16.5, 17.0, 0.0, 0.75, LIGHT, "xXZYy")
+        slab(ST, [(-2.8, 17.0), (2.8, 17.0), (0.0, 18.4)], 0.0, 0.65, LIGHT, back=False, skip=(0,))
 
 
-def cubos():
-    S = []
-    for ring, top in ((CUBO_N, 11.4), (CUBO_S, 11.4), (CUBO_M, 1.4)):
-        S.append(extrude(ring, FOUND, top - 0.6, tone(RUBBLE, 1.02)))
-        S.append(extrude(offset(ring, 0.25), top - 0.6, top, tone(ASHLAR)))
-        cx, cz = centroid(ring)
-        R = ccw(ring)
-        for i in range(len(R)):                                        # merlons
-            p, q = R[i], R[(i + 1) % len(R)]
-            if math.dist(p, q) < 1.0 or min(p[0], q[0]) > -33.8:
-                continue
-            m = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
-            S.append(B(m[0] - 0.35, m[0] + 0.35, top, top + 0.9, m[1] - 0.35, m[1] + 0.35, tone(ASHLAR)))
-    return S
+# ── The south front (Herrera) ────────────────────────────────────────────────
+def south():
+    with side((25.35, ZS), (-27.0, ZS)):
+        H = (25.35 + 27.0) / 2
+        P = 2 * H / 10
+        ax = [(i - 4.5) * P for i in range(10)]
+        base = [(-6.2, -3.9), (-1.6, 0.4), (3.2, 5.1), (7.2, 9.0)]
+        wall(BR, -H, H, -8.0, 11.2, BRICK, 0.0, [rop(u, 1.35, a, b) for u in ax for a, b in base])
+        rect(ST, -H, H, DEEP, -8.0, SHADE, 0.12)
+        up(ST, [(-H, -8.0, 0.12), (H, -8.0, 0.12), (H, -8.0, 0.0), (-H, -8.0, 0.0)], SHADE)
+        noble = [rop(u, 1.65, 11.75, 14.8) for u in ax]
+        small = [rop(u, 1.35, 16.9, 18.7) for u in ax]
+        wall(BR, -H, H, 11.2, 19.6, BRICK, 0.0, noble + small)
+        gal = [rop(u, 1.6, 21.9, 24.4, 0.8) for u in ax]
+        wall(ST, -H, H, 19.6, CORN, ASH, 0.0, gal, n=3)
+        rect(BR, -H, H, CORN, 27.0, (0.76, 0.60, 0.52), 0.0)
+        for u in ax:
+            for a, b in base:
+                frame(rop(u, 1.35, a, b), t=0.24)
+            frame(rop(u, 1.65, 11.75, 14.8), t=0.3, sill=False)
+            balcony(u, 2.5, 11.7, 0.0, 0.6)
+            frame(rop(u, 1.35, 16.9, 18.7), t=0.3)
+            frame(rop(u, 1.6, 21.9, 24.4, 0.8), t=0.26)
+            for s in (-1, 1):
+                rect(BR, u + s * 1.55 - 0.3, u + s * 1.55 + 0.3, 21.9, 24.4, BRICK, 0.05)
+        for i in range(11):
+            u = -H + i * P
+            u = min(max(u, -H + 0.45), H - 0.45)
+            y = -8.0
+            while y < 10.9:                                          # banded piers of the lower storeys
+                bx(ST, u - 0.7, u + 0.7, y, y + 0.72, 0.0, 0.26, LIGHT, "xXZYy")
+                bx(ST, u - 0.42, u + 0.42, y + 0.72, y + 1.2, 0.0, 0.14, ASH, "xXZ")
+                y += 1.2
+            pilaster(u, 11.8, 19.6, 0.8, 0.25)
+            pilaster(u, 21.4, 25.0, 0.6, 0.25)
+        for y, h, d in ((5.9, 0.4, 0.2), (10.95, 0.55, 0.4), (19.6, 0.6, 0.4), (21.0, 0.4, 0.3), (25.0, 0.6, 0.6), (26.95, 0.45, 0.6)):
+            cornice(ST, -H, H, y, h, d, LIGHT)
 
 
-# ── The towers with their slate spires ──────────────────────────────────────
-def tower(ring, north):
-    S = []
-    cx, cz = centroid(ring)
-    S.append(extrude(ring, FOUND, Y_TOWER - 0.7, tone(ASHLAR)))
-    if north:                                                          # rubble with ashlar quoins below
-        S.append(extrude(offset(ring, 0.03), 2.0, 17.0, tone(RUBBLE), top=False))
-    S.append(extrude(offset(ring, 0.5), Y_TOWER - 0.7, Y_TOWER, tone(ASHLAR, 1.05)))
-    R = ccw(ring)
-    xs = [p[0] for p in R]; zs = [p[1] for p in R]
-    x0, x1, z0, z1 = min(xs), max(xs), min(zs), max(zs)
-    for face, (p, nrm, L) in {"N": ((cx, z1), (0, 1), x1 - x0), "S": ((cx, z0), (0, -1), x1 - x0),
-                              "W": ((x1, cz), (1, 0), z1 - z0), "E": ((x0, cz), (-1, 0), z1 - z0)}.items():
-        F = fr(p, nrm)
-        for y in (4.0, 11.5, 19.5):
-            S += window(F, 0, y, 1.3, 2.4, ped=True, eps=0.06)
-        for s in (-1.6, 1.6):
-            S.append(round_on(F, s, 27.0, 1.1, 2.0, 0.06, GLASS))
-        for s in (-L / 2 + 0.5, L / 2 - 0.5):                          # quoins
-            S.append(rect_on(F, s, 0.0, 1.0, Y_TOWER - 0.7, 0.05, tone(ASHLAR, 1.06)))
-    # the slate spire: pyramid, dormers, lantern, needle
-    e = 0.6
-    base = [(x0 - e, z0 - e), (x1 + e, z0 - e), (x1 + e, z1 + e), (x0 - e, z1 + e)]
-    yb, yt, r = Y_TOWER, 39.6, 1.6
-    top = [(cx - r, cz - r), (cx + r, cz - r), (cx + r, cz + r), (cx - r, cz + r)]
+# ── West and east fronts: masonry ────────────────────────────────────────────
+def west():
+    a, b = (XW, 41.0), (XW, -33.1)
+    with side(a, b):
+        H = 74.1 / 2
+        U = lambda px: (px - 1480.5) / 9.45                             # noqa: E731  (read on a photograph)
+        big = [U(p) for p in (1180, 1308, 1436, 1536, 1655, 1778)]
+        tiny = [U(p) for p in (1180, 1245, 1308, 1372, 1436, 1487, 1536, 1597, 1655, 1716, 1778)]
+        wall(RB, -H, H, 0.0, 10.4, RUB, 0.0, [rop(u, 1.5, 4.2, 6.7) for u in big])
+        rect(ST, -H, H, DEEP, 0.0, SHADE, 0.1)
+        wall(RB, -H, H, 10.4, 19.0, RUB, 0.0, [rop(u, 1.0, 11.2, 12.4) for u in tiny] + [rop(u, 1.5, 13.8, 16.5) for u in big])
+        ro = [U(1180 + 33.2 * i) for i in range(19)]
+        wall(RB, -H, H, 19.0, 25.0, RUB, 0.0, [rop(u, 1.15, 21.6, 23.2) for u in ro])
+        rect(RB, -H, H, 25.0, 27.0, RUB)
+        for u in big:
+            frame(rop(u, 1.5, 4.2, 6.7), 0.8)
+            frame(rop(u, 1.5, 13.8, 16.5), 0.8)
+        for u in tiny:
+            frame(rop(u, 1.0, 11.2, 12.4), t=0.2)
+        for u in ro:
+            frame(rop(u, 1.15, 21.6, 23.2), t=0.24)
+        cornice(ST, -H, H, 24.9, 0.5, 0.35, LIGHT)
+        cornice(ST, -H, H, 26.85, 0.55, 0.65, LIGHT)
+        for i in range(27):                                          # brackets under the eaves
+            u = -H + 1.3 + i * (2 * H - 2.6) / 26
+            bx(ST, u - 0.14, u + 0.14, 25.4, 26.9, 0.0, 0.3, ASH, "xXZ")
+
+
+def east():
+    a, b = (XE, -34.7), (XE, 40.5)
+    with side(a, b):
+        H = 75.2 / 2
+        ax = [-H + 5.2 + i * (2 * H - 9.5) / 8 for i in range(9)]
+        wall(RB, -H, H, DEEP, WALK, RUB, 0.0, [rop(u, 1.2, 4.6, 6.6) for u in ax] + [rop(u, 0.9, -2.2, -0.8) for u in ax])
+        wall(RB, -H, H, WALK, 27.0, RUB, 0.0, [rop(u, 1.4, 12.4, 14.6) for u in ax] + [rop(u, 1.6, 18.2, 21.6) for u in ax])
+        for u in ax:
+            frame(rop(u, 1.2, 4.6, 6.6))
+            frame(rop(u, 0.9, -2.2, -0.8), t=0.2)
+            frame(rop(u, 1.4, 12.4, 14.6), 0.8)
+            frame(rop(u, 1.6, 18.2, 21.6), 0.9, sill=False)
+            balcony(u, 2.3, 18.1, 0.0, 0.6)
+        for i in range(10):                                           # thin vertical strips between the windows
+            u = min(max(ax[0] - (ax[1] - ax[0]) / 2 + i * (ax[1] - ax[0]), -H + 0.4), H - 0.4)
+            rect(ST, u - 0.14, u + 0.14, WALK, 26.2, LIGHT, 0.06)
+        cornice(ST, -H, H, 26.0, 1.0, 0.7, LIGHT)
+        # the crenellated walk on its row of small arches
+        d, n = 1.7, 40
+        u0, u1 = -H + 2.8, H - 3.0
+        g = (u1 - u0) / n
+        up(ST, [(u0, WALK, 0.0), (u1, WALK, 0.0), (u1, WALK, d), (u0, WALK, d)], PAVE)
+        for i in range(n):
+            u = u0 + (i + 0.5) * g
+            arc = [(u + 0.38 * g * math.cos(t), 9.5 + 0.38 * g * math.sin(t)) for t in np.linspace(0, math.pi, 7)]
+            flat(ST, [(u - g / 2, 9.5)] + arc[::-1] + [(u + g / 2, 9.5), (u + g / 2, 10.6), (u - g / 2, 10.6)], ASH, d)
+            for (x0, y0), (x1, y1) in zip(arc, arc[1:]):
+                add(ST, [(x0, y0, 0.0), (x1, y1, 0.0), (x1, y1, d), (x0, y0, d)], SHADE, (0, -1, 0))
+            for s in (-1, 1):                                         # the corbels, three courses
+                add(ST, [(u + s * 0.38 * g, 9.5, d), (u + s * 0.38 * g, 9.5, 0), (u + s * 0.38 * g, 7.9, 0)], SHADE, (-s, 0, 0))
+            c = u - g / 2
+            add(ST, [(c - 0.12 * g, 7.9, 0), (c + 0.12 * g, 7.9, 0), (c + 0.12 * g, 9.5, d), (c - 0.12 * g, 9.5, d)], ASH, (0, -1, 1))
+        rect(BR, u0, u1, 10.6, WALK + 0.55, BRICK, d)
+        with at(180):
+            rect(BR, -u1, -u0, WALK, WALK + 0.55, BRICK, -(d - 0.4))
+        merlons(BR, u0, u1, WALK + 0.55, 0.75, 0.95, 0.75, 0.4, BRICK, d, 0.25)
+    for R, top in ((CUBO_N, WALK + 0.3), (CUBO_S, WALK + 0.3), (CUBO_M, 1.4)):
+        x, z = {id(CUBO_N): (-34.0, 38.3), id(CUBO_S): (-33.3, -32.4), id(CUBO_M): (-33.6, 5.8)}[id(R)]
+        r = 3.2
+        prism(RB, r, r, DEEP, top - 0.6, RUB, 14, x, z, "")
+        prism(ST, r + 0.25, r + 0.25, top - 0.6, top, ASH, 14, x, z, "tb")
+        for i in range(14):
+            with at(360 / 14 * i, x, z):
+                bx(BR, -0.42, 0.42, top, top + 0.9, r - 0.2, r + 0.22, BRICK, "xXzZY")
+
+
+# ── The towers ───────────────────────────────────────────────────────────────
+def tower(cx, cz, w, d, north):
+    hw, hd = w / 2, d / 2
+    for k, (ang, L, off) in enumerate(((0, w, hd), (90, d, hw), (180, w, hd), (270, d, hw))):
+        with at(ang, cx, cz):
+            h = L / 2
+            if north:
+                a, b = rop(0.0, 1.5, 3.6, 6.4), rop(0.0, 1.5, 15.4, 18.4)
+                q = 1.9                                              # quoins of ashlar, masonry between
+                wall(RB, -h + q, h - q, 0.0, CORN, RUB, off, [a, b])
+                rect(RB, -h + q, h - q, DEEP, 0.0, RUB, off)
+                for s in (-1, 1):
+                    rect(ST, s * h - (q if s > 0 else 0), s * h + (0 if s > 0 else q), DEEP, CORN, LIGHT, off)
+                frame(a, 0.9, w0=off)
+                frame(b, 0.9, sill=False, w0=off)
+                balcony(0.0, 2.3, 15.4, off, 0.6)
+                pair = [rop(s * 2.1, 1.25, 27.4, 29.9, 0.62) for s in (-1, 1)]
+                wall(ST, -h, h, CORN, TOWER, ASH, off, pair, n=3)
+                for o in pair:
+                    frame(o, w0=off, t=0.22)
+                cornice(ST, -h, h, CORN - 0.2, 0.5, 0.25, LIGHT, off, True)
+            else:
+                W = [(3.2, 5.5, 0.9, 0), (12.3, 14.8, 0.9, 0), (20.2, 23.8, 0, 1), (26.1, 29.5, 0, 1)]
+                ops = [rop(0.0, 1.5, y0, y1) for y0, y1, _, _ in W]
+                wall(ST, -h, h, 0.0, TOWER, ASH, off, ops)
+                rect(ST, -h, h, DEEP, 0.0, ASH, off)
+                for o, (y0, y1, p, bal) in zip(ops, W):
+                    frame(o, p, w0=off, sill=not bal)
+                    if bal:
+                        balcony(0.0, 2.2, y0, off, 0.5)
+                for y in (-6.5, 1.0, 9.6, 18.4, CORN):
+                    cornice(ST, -h, h, y, 0.45, 0.25, LIGHT, off, True)
+            cornice(ST, -h, h, TOWER - 0.9, 1.0, 0.75, LIGHT, off, True)
+            n = 14
+            for i in range(n):                                        # brackets of the cornice
+                u = -h + (i + 0.5) * L / n
+                bx(ST, u - 0.13, u + 0.13, TOWER - 1.2, TOWER - 0.55, off, off + 0.4, LIGHT, "xXZy")
+    # slate: a pyramid a little hollow, four dormers, the lantern, the bulb and the needle
+    P = [(hw + 0.8, hd + 0.8, TOWER + 0.1), (hw * 0.62, hd * 0.62, 35.9), (hw * 0.36, hd * 0.36, 38.7), (1.75, 1.75, 40.5)]
+    for (a, b, y), (a1, b1, y1) in zip(P, P[1:]):
+        for s in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+            q = [(-1, 1), (1, 1)] if s[0] == 0 else [(1, 1), (1, -1)]
+            if s in ((0, -1), (-1, 0)):
+                q = [(-i, -j) for i, j in q]
+            up(SL, [(cx + q[0][0] * a, y, cz + q[0][1] * b), (cx + q[1][0] * a, y, cz + q[1][1] * b),
+                    (cx + q[1][0] * a1, y1, cz + q[1][1] * b1), (cx + q[0][0] * a1, y1, cz + q[0][1] * b1)], SLATE)
+    for i, off in enumerate((hd, hw, hd, hw)):
+        with at(90 * i, cx, cz):
+            z = off * 0.80
+            bx(SL, -0.75, 0.75, 34.0, 35.9, z - 2.4, z, SLATE_L, "xXZ")
+            rect(GL, -0.4, 0.4, 34.5, 35.6, GLASS, z + 0.03)
+            for s in (-1, 1):
+                up(SL, [(s * 1.0, 35.8, z + 0.3), (0, 36.7, z + 0.3), (0, 36.7, z - 2.6), (s * 1.0, 35.8, z - 2.6)], SLATE)
+            flat(SL, [(-0.95, 35.8), (0.95, 35.8), (0, 36.65)], SLATE_L, z + 0.25)
+            prism(SL, 0.08, 0.02, 36.6, 37.5, SLATE_L, 4, 0, z)
     for i in range(4):
-        j = (i + 1) % 4
-        S.append(quad3((base[i][0], yb, base[i][1]), (top[i][0], yt, top[i][1]), (top[j][0], yt, top[j][1]),
-                       (base[j][0], yb, base[j][1]), tone(SLATE)))
-    for (dx, dz, a) in ((0, -1, 0.0), (0, 1, math.pi), (1, 0, -math.pi / 2), (-1, 0, math.pi / 2)):
-        hx = (x1 - x0) / 2 + e; hz = (z1 - z0) / 2 + e
-        px, pz = cx + dx * hx * 0.62, cz + dz * hz * 0.62
-        d = merge([box(1.4, 1.6, 1.6, tone(SLATE, 1.1)).T(0, 0, 0),
-                   Mesh([(-0.85, 1.6, -0.8), (0.85, 1.6, -0.8), (0, 2.4, -0.8), (-0.85, 1.6, 0.8), (0.85, 1.6, 0.8), (0, 2.4, 0.8)],
-                        [(0, 2, 1), (3, 4, 5), (0, 3, 5), (0, 5, 2), (1, 2, 5), (1, 5, 4)], tone(SLATE, 1.05)),
-                   quad(0.0, 0.8, -0.82, 0.7, 1.0, DARK)])
-        S.append(d.R(0, a, 0).T(px, 35.2, pz))
-    S.append(cyl(1.5, 1.5, 0.3, tone(SLATE, 0.9), seg=8).T(cx, yt, cz))
-    S.append(cyl(1.2, 1.2, 2.6, tone(SLATE, 1.15), seg=8).T(cx, yt + 0.3, cz))
-    for k in range(8):
-        a = 2 * math.pi * (k + 0.5) / 8
-        S.append(B(cx + 1.21 * math.cos(a) - 0.2, cx + 1.21 * math.cos(a) + 0.2, yt + 0.8, yt + 2.3,
-                   cz + 1.21 * math.sin(a) - 0.2, cz + 1.21 * math.sin(a) + 0.2, DARK))
-    S.append(cyl(1.5, 0.5, 1.2, tone(SLATE), seg=8).T(cx, yt + 2.9, cz))
-    S.append(cyl(0.55, 0.55, 1.0, tone(SLATE, 1.1), seg=8).T(cx, yt + 4.1, cz))
-    S.append(sphere(0.6, tone(SLATE, 1.05), 8, 4).T(cx, yt + 5.4, cz))
-    S.append(cyl(0.45, 0.04, 4.6, tone(SLATE), seg=8).T(cx, yt + 5.8, cz))
-    S.append(sphere(0.22, BRONZE, 6, 4).T(cx, yt + 10.3, cz))
-    S.append(B(cx - 0.03, cx + 0.03, yt + 10.5, yt + 11.4, cz - 0.03, cz + 0.03, IRON))
-    S.append(B(cx - 0.02, cx + 0.5, yt + 10.9, yt + 11.3, cz - 0.02, cz + 0.02, IRON))
-    for (bx, bz) in ((x0 - e, z0 - e), (x1 + e, z0 - e), (x1 + e, z1 + e), (x0 - e, z1 + e)):   # corner finials
-        S.append(sphere(0.3, BRONZE, 6, 4).T(bx * 0.97 + cx * 0.03, yb + 0.3, bz * 0.97 + cz * 0.03))
-    return S
+        with at(45 + 90 * i, cx, cz):
+            r = math.hypot(hw, hd) + 0.6
+            lat(SL, [(0.0, 33.1), (0.26, 33.4), (0.0, 34.0)], SLATE_L, 5, 0, r)
+    prism(SL, 2.0, 2.0, 40.4, 40.9, SLATE_L, 8, cx, cz, "tb")
+    prism(SL, 1.35, 1.35, 40.9, 44.0, SLATE, 8, cx, cz, "")
+    for i in range(8):
+        with at(45 * i, cx, cz):
+            rect(GL, -0.32, 0.32, 41.6, 43.4, GLASS, 1.38)
+            bx(SL, -0.32, 0.32, 41.5, 41.62, 1.35, 1.6, SLATE_L, "xXZY")
+        with at(45 * i + 22.5, cx, cz):
+            prism(SL, 0.13, 0.13, 40.9, 44.0, SLATE_L, 4, 0, 1.6, "")
+            prism(SL, 0.12, 0.0, 44.6, 45.5, SLATE_L, 4, 0, 1.75, "")
+    prism(SL, 1.9, 1.9, 44.0, 44.6, SLATE_L, 8, cx, cz, "tb")
+    lat(SL, [(1.5, 44.6), (1.25, 45.2), (0.65, 45.8), (0.6, 46.1), (0.95, 46.5), (0.62, 46.9), (0.42, 48.6), (0.2, 51.6), (0.09, 52.6)], SLATE, 8, cx, cz)
+    for y, r in ((51.2, 0.34), (52.6, 0.26), (53.6, 0.18)):
+        lat(SL, [(0.0, y - r), (r, y), (0.0, y + r)], SLATE_L, 7, cx, cz)
+    prism("hierro", 0.04, 0.015, 52.6, 56.0, IRON, 4, cx, cz)
+    bx("hierro", cx, cx + 0.8, 54.4, 54.75, cz - 0.01, cz + 0.01, IRON, "zZ")
 
 
-def quad(cx, cy, cz, w, h, c):
-    P = [(cx - w / 2, cy - h / 2, cz), (cx - w / 2, cy + h / 2, cz), (cx + w / 2, cy + h / 2, cz), (cx + w / 2, cy - h / 2, cz)]
-    return Mesh(P, [(0, 1, 2), (0, 2, 3)], c)
+def towers():
+    for R, n in ((T_NE, True), (T_NW, True), (T_SE, False), (T_SW, False)):
+        x, z = [p[0] for p in R], [p[1] for p in R]
+        tower((min(x) + max(x)) / 2, (min(z) + max(z)) / 2, max(x) - min(x), max(z) - min(z), n)
 
 
-# ── The courtyard: two floors of arches on columns, paving, Charles V ────────
-def courtyard():
-    S, D = [], []
-    S.append(cap(COURT, 0.2, tone(PAVE)))
-    S.append(cap(GAL, 0.25, tone(PAVE, 0.95), holes=[COURT]))
-    S.append(cap(GAL, 7.2, tone(ASHLAR, 0.85), holes=[COURT], up=False))
-    S.append(cap(GAL, 7.9, tone(PAVE, 0.95), holes=[COURT]))
-    S.append(cap(GAL, 14.6, tone(ASHLAR, 0.85), holes=[COURT], up=False))
-    C, G = ccw(COURT), ccw(GAL)
-    gm = [min(G, key=lambda g: math.dist(g, c)) for c in C]
-    for i in range(4):                                              # lean-to roofs over the galleries
-        a, b = C[i], C[(i + 1) % 4]
-        ga, gb = gm[i], gm[(i + 1) % 4]
-        S.append(quad3((a[0], 15.4, a[1]), (b[0], 15.4, b[1]), (gb[0], 16.6, gb[1]), (ga[0], 16.6, ga[1]), TILE))
-    c0 = np.mean(np.asarray(COURT), axis=0)
-    for i in range(4):
-        p, q = np.array(C[i]), np.array(C[(i + 1) % 4])
-        L = float(np.linalg.norm(q - p))
-        e = (q - p) / L
-        nrm = np.array([e[1], -e[0]])
-        if np.dot(nrm, c0 - (p + q) / 2) < 0:
-            nrm = -nrm
-        F = fr((p + q) / 2, nrm)
-        o, t, n = F
-        sgn = 1.0 if np.dot([t[0], t[2]], e) > 0 else -1.0
-        nb = 9 if L > 35 else 7
-        pitch = L / nb
-        for k in range(nb + 1):
-            pt = p + e * k * pitch
-            for y0, h in ((0.25, 4.9), (7.9, 4.5)):                  # Corinthian columns, two floors
-                S.append(cyl(0.3, 0.26, h, tone(ASHLAR, 1.06), seg=10).T(pt[0], y0, pt[1]))
-                S.append(B(pt[0] - 0.42, pt[0] + 0.42, y0 + h, y0 + h + 0.45, pt[1] - 0.42, pt[1] + 0.42, tone(ASHLAR, 1.08)))
-        for k in range(nb):
-            s = sgn * (-L / 2 + (k + 0.5) * pitch)
-            w = pitch - 0.84
-            for ys, ytop in ((5.6, 7.9), (12.85, 15.4)):
-                arc = [(s + w / 2 * math.cos(a), ys + w / 2 * math.sin(a)) for a in np.linspace(0, math.pi, 9)]
-                S.append(slab(F, arc + [(s - w / 2, ytop), (s + w / 2, ytop)], 0.55, tone(ASHLAR, 1.02)))
-            mid = p + e * (k + 0.5) * pitch                           # the balustrade of the upper gallery
-            S.append(balustrade(mid - e * w / 2, mid + e * w / 2, 7.9, 1.0, tone(ASHLAR, 1.05)))
-        D.append(obox(p, q, 7.2, 7.9, 0.6, tone(ASHLAR, 1.08)))
-        D.append(obox(p, q, 14.9, 15.45, 0.7, tone(ASHLAR, 1.08)))
-        # the walls of the ranges above the gallery roofs, with their windows
-        gp, gq = np.array(gm[i]), np.array(gm[(i + 1) % 4])
-        Lg = float(np.linalg.norm(gq - gp))
-        eg = (gq - gp) / Lg
-        Fg = fr((gp + gq) / 2, nrm)
-        sg = 1.0 if np.dot([Fg[1][0], Fg[1][2]], eg) > 0 else -1.0
-        for k in range(nb + 1):
-            s = sg * (-Lg / 2 + (k + 0.5) * Lg / (nb + 1))
-            D.append(rect_on(Fg, s, 18.0, 1.1, 1.9, 0.05, GLASS))
-            D.append(rect_on(Fg, s, 22.6, 1.1, 1.9, 0.05, GLASS))
-    # Charles V on his pedestal, in the middle
-    cx, cz = c0
-    S.append(B(cx - 1.6, cx + 1.6, 0.2, 0.6, cz - 1.6, cz + 1.6, tone(ASHLAR, 0.95)))
-    S.append(B(cx - 1.0, cx + 1.0, 0.6, 3.2, cz - 1.0, cz + 1.0, tone(ASHLAR, 0.9)))
-    S.append(B(cx - 1.2, cx + 1.2, 3.2, 3.5, cz - 1.2, cz + 1.2, tone(ASHLAR, 0.95)))
-    body_ = lathe([(0.5, 0), (0.45, 0.9), (0.42, 1.5), (0.35, 1.9), (0.0, 2.0)], BRONZE, 8)
-    S.append(body_.T(cx, 3.5, cz))
-    S.append(sphere(0.22, BRONZE, 6, 4).T(cx, 5.7, cz))
-    return S, D
+# ── Roofs of the four ranges ─────────────────────────────────────────────────
+IX0, IX1, IZ0, IZ1 = -20.1, 21.0, -28.5, 29.7                          # inner eaves
+RX0, RX1, RZ0, RZ1 = -26.8, 27.7, -37.0, 36.9                          # ridges
 
 
-# ── The esplanades, terraces and retaining walls round it ───────────────────
+def roofs():
+    o = 0.65
+    x0, x1, z0, z1 = XE - o, XW + o, ZS - o, ZN - 0.35
+    e, r, i, n = EAVES, RIDGE, 25.6, CORN + 0.1
+    up(TE, [(x0, e, z0), (x1, e, z0), (RX1, r, RZ0), (RX0, r, RZ0)], TILE)
+    up(TE, [(x0, n, z1), (x1, n, z1), (RX1, r, RZ1), (RX0, r, RZ1)], TILE)
+    up(TE, [(x0, e, z0), (x0, e, 41.5), (RX0, r, RZ1), (RX0, r, RZ0)], TILE)
+    up(TE, [(x1, e, z0), (x1, e, 41.5), (RX1, r, RZ1), (RX1, r, RZ0)], TILE)
+    up(TE, [(IX0, i, IZ0), (IX1, i, IZ0), (RX1, r, RZ0), (RX0, r, RZ0)], TILE_D)
+    up(TE, [(IX0, i, IZ1), (IX1, i, IZ1), (RX1, r, RZ1), (RX0, r, RZ1)], TILE_D)
+    up(TE, [(IX0, i, IZ0), (IX0, i, IZ1), (RX0, r, RZ1), (RX0, r, RZ0)], TILE_D)
+    up(TE, [(IX1, i, IZ0), (IX1, i, IZ1), (RX1, r, RZ1), (RX1, r, RZ0)], TILE_D)
+    for a, b in (((RX0, RZ0), (RX1, RZ0)), ((RX0, RZ1), (RX1, RZ1)), ((RX0, RZ0), (RX0, RZ1)), ((RX1, RZ0), (RX1, RZ1))):
+        with side(a, b):
+            L = math.dist(a, b) / 2
+            bx(TE, -L, L, r - 0.1, r + 0.16, -0.17, 0.17, TILE_D, "zZY")
+    # the staircase range: a lead roof with its skylight, down to the terrace
+    up("lead", [(IX0, i - 0.1, IZ0), (IX1, i - 0.1, IZ0), (IX1, 21.6, -17.6), (IX0, 21.6, -17.6)], LEAD)
+    with side((IX0, -17.6), (IX1, -17.6)):
+        rect(ST, -20.6, 20.6, TERR, 21.6, ASH)
+    for k in range(1, 20):
+        x = IX0 + k * (IX1 - IX0) / 20
+        up("lead", [(x - 0.06, i - 0.03, IZ0), (x + 0.06, i - 0.03, IZ0), (x + 0.06, 21.67, -17.6), (x - 0.06, 21.67, -17.6)], (0.40, 0.41, 0.42))
+    bx(GL, -5.0, 7.5, 25.0, 26.6, -29.6, -26.6, (0.66, 0.70, 0.72), "xXzZY")
+
+
+# ── The courtyard ────────────────────────────────────────────────────────────
+F1, TERR = 9.8, 20.5
+
+
+def court():
+    deck("empedrado", COURT, 0.12, PAVE)
+    C = [(-14.65, -14.0), (15.7, -14.0), (15.7, 24.8), (-14.65, 24.8)]
+    G = [(IX0, -19.0), (IX1, -19.0), (IX1, IZ1), (IX0, IZ1)]
+    for y in (0.16, F1, TERR):
+        for (a, b), (e, f) in zip(zip(C, C[1:] + C[:1]), zip(G, G[1:] + G[:1])):
+            up("empedrado", [(a[0], y, a[1]), (b[0], y, b[1]), (f[0], y, f[1]), (e[0], y, e[1])], PAVE)
+    for b, a, L in sides(C):                                          # turned round: they face the middle
+        n = 9 if L > 35 else 7
+        g = L / n
+        with side(a, b):
+            for y0, ys, y1 in ((0.0, 6.6, F1), (F1, 16.2, TERR - 0.1)):
+                for i in range(n):
+                    u = -L / 2 + (i + 0.5) * g
+                    k = g / 2 - 0.36
+                    arc = [(u + k * math.cos(t), ys + k * math.sin(t)) for t in np.linspace(0, math.pi, 9)]
+                    pts = [(u - g / 2, ys), *arc[::-1], (u + g / 2, ys), (u + g / 2, y1), (u - g / 2, y1)]
+                    slab(ST, pts, -0.62, 0.0, ASH, skip=(0, len(pts) - 1, len(pts) - 2, len(pts) - 3))
+                    strip(ST, arc, [(u + (k + 0.25) * math.cos(t), ys + (k + 0.25) * math.sin(t)) for t in np.linspace(0, math.pi, 9)], LIGHT, 0.04)
+                    if y0:
+                        balustrade(ST, u - g / 2 + 0.3, u + g / 2 - 0.3, F1, 1.05, LIGHT, -0.2, 0.55, 0.2)
+                for i in range(n + 1):
+                    u = -L / 2 + i * g
+                    prism(ST, 0.34, 0.29, y0 + 0.35, ys - 0.55, LIGHT, 8, u, -0.31, "")
+                    bx(ST, u - 0.45, u + 0.45, y0, y0 + 0.35, -0.76, 0.14, LIGHT, "xXzZY")
+                    bx(ST, u - 0.43, u + 0.43, ys - 0.55, ys, -0.74, 0.12, LIGHT, "xXzZy")
+            cornice(ST, -L / 2, L / 2, F1 - 0.65, 0.65, 0.35, LIGHT)
+            cornice(ST, -L / 2, L / 2, TERR - 0.75, 0.75, 0.45, LIGHT)
+            balustrade(ST, -L / 2, L / 2, TERR, 1.0, LIGHT, 0.0, 0.9, 0.22)
+    for b, a, L in sides(G):
+        with side(a, b):
+            s = abs(a[1] - b[1]) < 1 and a[1] < 0
+            n = 8 if L > 45 else 7
+            ax = [-L / 2 + (i + 0.5) * L / n for i in range(n)]
+            wall(ST, -L / 2, L / 2, 0.0, TERR, ASH, 0.0, [rop(u, 1.4, y, y + 3.2) for u in ax for y in (0.2, F1 + 0.1)])
+            for u in ax:
+                for y in (0.2, F1 + 0.1):
+                    recess(ST, rop(u, 1.4, y, y + 3.2), 0.4, SHADE, DARK, 0.0, 1.0, True, "madera")
+            if not s:
+                up_ = [rop(u, 1.25, 22.0, 23.9) for u in ax]
+                wall(ST, -L / 2, L / 2, TERR, 25.6, ASH, 0.0, up_)
+                for o in up_:
+                    frame(o)
+                cornice(ST, -L / 2, L / 2, 25.0, 0.65, 0.4, LIGHT)
+    # Charles V and the Fury, on the pedestal
+    x, z = 0.5, 5.4
+    for r, y0, y1 in ((2.0, 0.1, 0.45), (1.6, 0.45, 0.8), (0.95, 0.8, 3.3), (1.15, 3.3, 3.6)):
+        prism(ST, r, r, y0, y1, LIGHT, 4, x, z, "t", False)
+    lat("bronce", [(0.5, 3.6), (0.62, 4.1), (0.34, 4.6), (0.30, 5.2), (0.42, 5.9), (0.16, 6.2), (0.2, 6.45), (0.0, 6.7)], BRONZE, 8, x, z)
+    prism("bronce", 0.04, 0.03, 4.0, 7.0, BRONZE, 4, x + 0.6, z + 0.2)
+
+
+# ── The esplanades, terraces and retaining walls round it ────────────────────
+def terrace(ring, y, c, mat=RB, floor=PAVE, rail=(), iron=False):
+    deck("empedrado", ring, y, floor)
+    for a, b, L in sides(ring):
+        with side(a, b):
+            rect(mat, -L / 2, L / 2, DEEP - 2.0, y, c)
+    for a, b in rail:
+        with side(a, b):
+            L = math.dist(a, b)
+            if iron:
+                bx("hierro", -L / 2, L / 2, y + 1.02, y + 1.1, -0.35, -0.29, IRON, "zZY")
+                for i in range(int(L / 1.2) + 1):
+                    u = -L / 2 + i * L / int(L / 1.2)
+                    bx("hierro", u - 0.03, u + 0.03, y, y + 1.05, -0.35, -0.29, IRON, "xXzZ")
+            else:
+                balustrade(ST, -L / 2, L / 2, y, 1.0, LIGHT, -0.1, 0.9, 0.24)
+
+
 def terraces():
-    S = []
-    # north esplanade at the level of the courtyard, between and in front of the north towers
-    north = [(-46.0, 43.8), (46.0, 43.8), (46.0, 64.0), (-46.0, 64.0)]
-    S.append(extrude(north, FOUND, 0.0, tone(RUBBLE, 0.95), top_c=tone(PAVE)))
-    for p, q in (((-46.0, 64.0), (46.0, 64.0)), ((46.0, 64.0), (46.0, 52.5)), ((-46.0, 52.5), (-46.0, 64.0))):
-        S.append(balustrade(p, q, 0.0, 1.0, tone(ASHLAR, 1.03), 0.45))
-    for x in np.linspace(-20, 20, 5):                                    # lamp posts
-        S.append(cyl(0.08, 0.06, 3.6, IRON, 6).T(x, 0.0, 58.0))
-        S.append(B(x - 0.25, x + 0.25, 3.6, 4.2, 57.75, 58.25, (0.25, 0.25, 0.22)))
-    # west walk between the west towers above the Cuesta de Carlos V, with its railing
-    west = [(34.3, -33.1), (39.6, -33.1), (39.6, 41.0), (34.3, 41.0)]
-    S.append(extrude(west, FOUND, 0.0, tone(RUBBLE), top_c=tone(PAVE)))
-    S.append(extrude(offset(west, 0.05), -5.0, -4.4, tone(BRICK, 1.05), top=False))
-    S.append(railing((39.4, -33.1), (39.4, 41.0), 0.0, 1.1))
-    # east terrace (car park) at the street level, above the gardens, with its retaining wall
-    ye = -10.3
-    east = [(-60.0, -47.5), (-33.6, -47.5), (-33.6, 40.0), (-60.0, 40.0)]
-    S.append(extrude(east, FOUND, ye, tone(RUBBLE, 0.97), top_c=tone(PAVE, 0.92)))
-    S.append(railing((-59.8, -47.5), (-59.8, 40.0), ye, 1.1))
-    # the pavement along the south façade
-    south = [(-39.0, -54.0), (39.0, -54.0), (39.0, -45.4), (-39.0, -45.4)]
-    S.append(extrude(south, FOUND, -9.6, tone(RUBBLE, 0.95), top_c=tone(PAVE, 0.9)))
-    return S
+    terrace([(-46.0, 43.8), (46.0, 43.8), (46.0, 64.0), (-46.0, 64.0)], 0.0, RUB,
+            rail=(((46.0, 64.0), (-46.0, 64.0)), ((46.0, 52.5), (46.0, 64.0)), ((-46.0, 64.0), (-46.0, 52.5))))
+    for x in np.linspace(-20, 20, 5):
+        prism("hierro", 0.16, 0.10, 0.0, 0.9, IRON, 6, x, 56.0)
+        prism("hierro", 0.07, 0.05, 0.9, 3.7, IRON, 6, x, 56.0)
+        prism(GL, 0.16, 0.26, 3.7, 4.35, (0.78, 0.76, 0.66), 6, x, 56.0)
+        prism("hierro", 0.30, 0.02, 4.35, 4.75, IRON, 6, x, 56.0)
+    terrace([(34.3, -33.1), (39.6, -33.1), (39.6, 41.0), (34.3, 41.0)], 0.0, RUB, rail=(((39.6, -33.1), (39.6, 41.0)),), iron=True)
+    terrace([(-60.0, -47.5), (-33.6, -47.5), (-33.6, 40.0), (-60.0, 40.0)], -10.3, RUB, rail=(((-60.0, 40.0), (-60.0, -47.5)),), iron=True)
+    terrace([(-39.0, -54.0), (39.0, -54.0), (39.0, -45.4), (-39.0, -45.4)], -9.6, RUB)
 
 
 def main():
-    out = ROOT / "models" / "Q1326589"
-    out.mkdir(parents=True, exist_ok=True)
-    bs, bd = body()
-    cs, cd = courtyard()
-    tw = []
-    for ring in TOWERS:
-        tw += tower(ring, north=centroid(ring)[1] > 0)
-    parts = [("alcazar", sink(merge(bs + bd + cubos()))), ("towers", sink(merge(tw))),
-             ("courtyard", sink(merge(cs + cd))), ("terraces", sink(merge(terraces())))]
-    tris, size = write_glb(out / "model.glb", parts, roughness=0.9)
-    allv = np.vstack([m.v for _, m in parts])
-    lo, hi = allv.min(0), allv.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
+    for f in (north, south, west, east, towers, roofs, court, terraces):
+        f()
+    save("Q1326589")
 
 
 if __name__ == "__main__":

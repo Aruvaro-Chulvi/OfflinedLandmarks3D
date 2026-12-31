@@ -61,9 +61,13 @@
     {
       "title": "Wikidata Q83125 — position, Horace Jones, dates",
       "url": "https://www.wikidata.org/wiki/Q83125"
+    },
+    {
+      "title": "Wikimedia Commons — photographs consulted when it was rebuilt in December 2026: «Tower Bridge from the air (geograph 6077055).jpg», «Tower Bridge, aerial view (2015) - panoramio.jpg», «Tower-bridge-air.jpg», «2024-09-25 Tower Bridge - 02.jpg», «2024-09-25 Tower Bridge - 05.jpg», «2024-09-25 Tower Bridge - 08.jpg», «Tower Bridge from west River Thames London England 01.jpg», «20191021.London.Tower Bridge.-013.jpg», «20191021.London.Tower Bridge.-016.jpg», «A view of Tower Bridge in London.jpg»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Tower_Bridge"
     }
   ],
-  "notes": "Built by code (model_sources/Q83125_tower_bridge.py, tools/meshkit.py) with AI assistance. Modelled: the two main towers to OSM's plan and levels (Portland stone over a granite base, 20 × 12 m, the Gothic road arch with its moulding, four octagonal corner turrets with slate spires and gilded finials, string courses, battlements, the steep central roof with its flèche to 65 m, the gables over the river faces (to 54 m) and the road faces (to 57 m), lancet windows); the piers with their rounded cutwaters and granite plinths, down to y = −6; the two high-level walkways (40–45 m) with white chords, blue lattice sides over glazing, the cantilever brackets and cross bracing; the two bascules closed (four girders per leaf deepening towards the piers, roadway, footways, railings); the side spans with their stiffening girders and the curved suspension chains (white chords, blue lattice web, hangers to the deck) running from the main towers over the abutment towers and down into the approaches; the two abutment towers (arch, corner turrets, hipped roof to 30 m, gables); the approaches to the ends of the bridge with their parapets; lamp standards. Not modelled: the Tower of London (a separate landmark), the engine rooms and accumulator buildings, the Tower Bridge Approach beyond the end of the bridge, vehicles. Estimated (±): road levels and grades (±1 m), walkway levels (±1.5 m), the road arches (±2 m), turrets, gables and flèche (±15 %), the curve of the chains (±2 m), the bascule girders, the pier top, the window layout (by eye). Axes: +Z along the bridge towards the north bank (City side, heading 22.9°), +X upstream (292.9°). y = 0 is the Thames at high water: the origin is on the water in the middle of the opening span. ground: keep — the banks at the ends are 4–11 m above the water and must not be levelled; ground_at [0, 0] (the water), ground_low 0; the abutments and approaches go down to y = −4. footprint: a 26 m strip along the bridge, 48 m wide at the piers.",
+  "notes": "Built by code (model_sources/Q83125_tower_bridge.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. Origin on the water in the middle of the opening span; y = 0 is the Thames at high water; +Z along the bridge towards the north bank. The two main towers with their corner turrets, gables, traceried windows, road arches and gilded finials; the piers with their cutwaters and control cabins; the high-level walkways; the closed bascules with their lattice girders; the side spans with their crescent-shaped chains and hangers; the abutment towers and the approaches with their parapets and lamps. Published dimensions (towers 65 m, opening span 61 m, side spans 82 m) and OpenStreetMap parts. Estimated: road levels and grades (±1 m), storeys and windows (photographs, ±0.5–1 m); the abutment towers are more simplified. Not modelled: the engine rooms, the approach beyond the bridge, vehicles. ground: keep — the banks are 4–11 m above the water and must not be levelled.",
   "footprint": [
     [
       13.0,
@@ -146,5 +150,6 @@
       -160.5
     ]
   ],
-  "triangles": 28748
+  "triangles": 29496,
+  "terrain_source": "tiles"
 }

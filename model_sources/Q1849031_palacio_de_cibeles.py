@@ -10,13 +10,16 @@ Measurements (see meta.json for the sources):
 - OpenStreetMap way 16322055: outline (11 789 m², 133 × 119 m), and its building:part ways with levels; the
   main façade is the cut corner that faces the Plaza de Cibeles, 50 m long between the two corner towers,
   facing 308.5° (from the outline; it looks straight at the fountain). Origin: centroid of the outline.
-- Heights, measured on frontal photos (Wikimedia Commons «Fachada desde Plaza-Palacio de Comunicaciones.JPG»,
+- What is modelled (December 2026): the fronts with their two-storey ground floor, giant pilasters, rows of windows
+  and arched loggia, pierced balustrades and pinnacles; the two octagonal corner towers and their crowns; the central
+  projection with its great arch, the attic, the tower base with its large lunettes, the octagonal shaft with
+  three-light windows, clocks and a crown of pinnacles; the slate ranges, terraces, glass courts and the glass vault.
+- Heights, checked with the IGN laser surface model (towers 40-43 m, tower base 42-44 m, ranges 24-36 m) and with frontal photos (Wikimedia Commons «Fachada desde Plaza-Palacio de Comunicaciones.JPG»,
   «Palacio de Cibeles, Madrid, España.jpg») scaled by the 55 m between the corner towers (±5 %): main cornice
-  27 m, attic around the tower 33.5 m, corner towers 36 m with their pinnacle crowns at about 45 m, central
-  tower base 38 m, its shaft to 55 m, crown and finial to about 70 m (es.wikipedia: «torreón central de
-  setenta metros»). OSM levels map to heights: 5 → 24 m, 6 → 27, 7 → 30.5, 8 → 33.5, 9 → 38.
+  27 m, attic 33.5 m, corner towers 38.6 m and about 45 m with their pinnacles, central tower base 42.7 m, shaft to
+  58 m, pinnacles to about 67 m, flagpole 70 m (es.wikipedia: «torreón central de setenta metros»).
 - Roofs from the PNOA orthophoto (IGN) and photos from the mirador: grey slate/zinc mansards behind white
-  balustrades, the big glass vault over the old courtyard (OSM part 331693280, about 3 000 m²), three glass
+  balustrades, the big glass gridshell over the old courtyard (OSM part 331693280, about 3 000 m²), three glass
   lanterns round the tower and a glass gable; the rear range along the old Pasaje de Alarcón (no OSM part)
   is a 24 m block 19.6 m deep.
 White Novelda stone (biocalcarenite), dark slate, glass.
@@ -36,20 +39,22 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import (GLASS, METAL, Mesh, merge, box, cyl, lathe, walls, cap, extrude, offset,  # noqa: E402
-                     triangulate, ring_area, write_glb)
+from archkit import *  # noqa: E402,F403
+from meshkit import Mesh, offset, ring_area, triangulate  # noqa: E402
 
-rng = np.random.default_rng(1919)
-
-STONE = np.array((0.92, 0.90, 0.85))      # Novelda stone
-STONE_D = np.array((0.84, 0.82, 0.77))
-SLATE = (0.40, 0.43, 0.48)
-ROOF_FLAT = (0.42, 0.43, 0.45)
-GLASS_C = (0.50, 0.62, 0.70)
-WIN = (0.19, 0.21, 0.25)
-CLOCK = (0.95, 0.94, 0.90)
-FOUND = -3.0
-BASE = 18.0                               # everything rises to this; glass courts sit on it
+STONE = (0.93, 0.905, 0.86)             # Novelda stone
+LIGHT = (0.97, 0.95, 0.91)
+SHADE = (0.80, 0.775, 0.73)
+SLATE, SLATE_L = (0.335, 0.365, 0.41), (0.40, 0.43, 0.475)
+ZINC = (0.58, 0.61, 0.64)
+TERR = (0.62, 0.58, 0.52)              # the flat terraces
+PLANT = (0.66, 0.67, 0.68)
+GLASS_C, GLASS_D = (0.42, 0.53, 0.60), (0.35, 0.46, 0.54)
+WIN = (0.15, 0.175, 0.20)
+IRON = (0.20, 0.21, 0.23)
+CLOCK = (0.88, 0.875, 0.85)
+ST = "marmol"
+FOUND, BASE = -3.0, 18.0
 
 # ── OpenStreetMap data (© OpenStreetMap contributors, ODbL), in model x/z for heading 308.5 ──────────
 # way 16322055: the outline
@@ -164,383 +169,494 @@ PINNACLES = [
     (965165357, 8, -28.21, 47.86), (965165358, 8, -26.76, 45.54),
 ]
 
-HT = {5: 24.0, 6: 27.0, 7: 30.5, 8: 33.5, 9: 38.0}
-TOWERS = {331693278: 36.0, 331666174: 36.0}                     # the two corner towers (their crowns in OSM)
-TBASE, SHAFT, LANTERN = 331666156, 331666184, 331693281          # central tower: base block, shaft, lantern
-HOVR = {**TOWERS, TBASE: 41.0}
-FLAT = {0, TBASE, 331666181, 331666154} | set(TOWERS)           # the attic round the central tower, its base
-# the rear range on the old Pasaje de Alarcón: no building:part in OSM; it fills the 19.6 m between the straight
-# back edge and the glass vault
-ALARCON = [(-65.36, -10.12), (13.93, -75.48), (25.17, -59.34), (-52.88, 5.00)]
-PORTICO = (-8.0, 3.3)                                           # x span of the central portico on the front
+
+PART = {k: P for k, _, _, P in PARTS}
+SHAFT, T_L, T_R = 331666184, 331693278, 331666174
+BLOCK = [(4.05, 17.65), (6.21, 19.9), (6.19, 31.93), (3.81, 34.42), (-8.43, 34.46), (-10.54, 32.22), (-10.74, 19.82), (-8.67, 17.78)]
+ALARCON = [(-65.36, -10.12), (13.93, -75.48), (25.17, -59.34), (-52.88, 5.00)]      # rear range (no building:part)
+PAV_L = [(-30.97, 41.79), (-31.64, 41.81), (-33.75, 45.29), (-31.59, 48.71), (-32.10, 49.94), (-39.35, 54.08), (-45.59, 48.51), (-44.96, 47.00),
+         (-43.40, 43.53), (-42.48, 41.56)]
+REST_L = [(-30.97, 41.79), (-42.48, 41.56), (-35.30, 41.76), (-35.23, 34.37), (-35.14, 21.74), (-35.13, 19.37), (-29.55, 14.90), (-26.43, 19.82),
+          (-30.19, 23.10), (-30.21, 28.67), (-26.75, 32.07), (-26.81, 33.07), (-24.92, 33.15), (-24.98, 38.86), (-30.93, 38.85)]
+PAV_R = [(29.66, 41.80), (37.95, 41.33), (38.33, 41.42), (40.76, 47.47), (41.65, 49.51), (34.70, 53.85), (27.58, 50.10), (26.90, 48.42), (28.81, 44.87), (27.02, 41.97)]
+RANGE_R = [(29.66, 41.80), (29.82, 31.55), (35.31, 28.11), (53.54, 16.67), (59.00, 13.26), (64.06, 21.01), (59.67, 23.75), (53.92, 27.31), (49.33, 30.23),
+           (42.38, 34.57), (37.73, 37.52), (37.95, 41.33)]
+PAV_E = [(59.00, 13.26), (55.53, 7.96), (66.73, 0.33), (70.74, 6.12), (75.52, 12.98), (80.19, 19.66), (77.46, 26.94), (70.71, 31.14), (69.64, 29.47), (64.06, 21.01)]
+# the solid parts: (outline, height of the wall head, paving)
+SOLID = [(PAV_L, 30.0, TERR), (REST_L, 25.0, TERR), (PAV_R, 30.0, TERR), (RANGE_R, 26.0, TERR), (PAV_E, 30.0, TERR), (ALARCON, 28.0, PLANT),
+         (PART[331666154], 33.5, TERR), (PART[331666159], 33.5, TERR), (PART[331666158], 26.0, TERR), (PART[331692045], 26.0, TERR),
+         (PART[331692042], 26.0, TERR), (PART[331693266], 26.0, TERR), (PART[331693267], 30.0, TERR), (PART[331693268], 24.0, SHADE),
+         (PART[331693269], 25.0, TERR), (PART[331693271], 25.0, TERR), (PART[331693272], 30.0, PLANT), (PART[331693273], 32.0, TERR),
+         (PART[331693276], 26.0, TERR), (PART[331693277], 30.0, PLANT), (PART[331693279], 26.0, TERR), (PART[331693274], 26.0, TERR),
+         (PART[331693282], 30.0, TERR), (PART[464810792], 28.0, TERR), (PART[464810793], 25.0, TERR), (PART[464810794], 25.0, TERR),
+         (PART[464810795], 25.0, TERR), (PART[464810797], 32.0, PLANT), (PART[464810798], 34.0, PLANT), (BLOCK, 42.7, TERR),
+         (PART[T_L], 38.5, TERR), (PART[T_R], 38.5, TERR)]
+PORTICO = (-11.72, 7.0)                # the central projection
 
 
-def jit(c, s=0.012):
-    return tuple(np.clip(np.asarray(c) * (1 + rng.normal(0, s)), 0, 1))
-
-
-def ccw(P):
-    P = [tuple(map(float, p)) for p in P]
-    return P if ring_area(P) > 0 else P[::-1]
-
-
-def in_poly(x, z, P):
-    ins = False
+def inside(x, z, P):
+    r = False
     for i in range(len(P)):
         (xi, zi), (xj, zj) = P[i], P[i - 1]
         if (zi > z) != (zj > z) and x < (xj - xi) * (z - zi) / (zj - zi) + xi:
-            ins = not ins
-    return ins
+            r = not r
+    return r
 
 
-def seg_dist(p, a, b):
-    p, a, b = map(np.asarray, (p, a, b))
-    ab = b - a
-    t = np.clip(np.dot(p - a, ab) / max(np.dot(ab, ab), 1e-12), 0, 1)
-    return float(np.linalg.norm(p - (a + t * ab)))
+def height(x, z):
+    """The height of what stands at (x, z)."""
+    h = [y for P, y, _ in SOLID if inside(x, z, P)]
+    return max(h) if h else (BASE if inside(x, z, OUTLINE) else 0.0)
 
 
-def edges(P):
-    """(a, b, unit direction, outward normal, length) for a counter-clockwise ring."""
-    out = []
-    for i in range(len(P)):
-        a, b = np.array(P[i]), np.array(P[(i + 1) % len(P)])
-        L = float(np.linalg.norm(b - a))
-        if L < 1e-6:
+def seen(P, H):
+    """The pieces of the walls of a part that show over its neighbours: (a, b, L, y0)."""
+    for a, b, L in sides(P):
+        n = (-(b[1] - a[1]) / L, (b[0] - a[0]) / L)
+        y = [max(height(a[0] + (b[0] - a[0]) * t + n[0] * e, a[1] + (b[1] - a[1]) * t + n[1] * e) for e in (0.3, 0.8)) for t in (0.15, 0.5, 0.85)]
+        if min(y) < H - 0.1:
+            yield a, b, L, min(y)
+
+
+# ── The fronts ───────────────────────────────────────────────────────────────
+def win(u, w, y0, y1, r=0.0, w0=0.0, t=0.22, sill=True, n=4):
+    o = op(u, w, y0, y1, r)
+    flat("glass", shape(o, 0, n), WIN, w0 + 0.03)
+    band(ST, o, t, LIGHT, w0 + 0.16, n=n)
+    if sill:
+        bx(ST, u - w / 2 - t, u + w / 2 + t, y0 - 0.3, y0, w0, w0 + 0.32, LIGHT, "xXYZ")
+
+
+def shield(u, y, h, w0):
+    """The carved shields and garlands of the fronts, as a small relief."""
+    prism_ = [(0, -0.5), (0.32, -0.2), (0.36, 0.3), (0.16, 0.5), (-0.16, 0.5), (-0.36, 0.3), (-0.32, -0.2)]
+    slab(ST, [(u + a * h, y + b * h) for a, b in prism_], w0, w0 + 0.28, LIGHT)
+
+
+def facade(L, H, y0=FOUND, ends=True, crown=True):
+    """One stretch of front, in the axes of its wall: bays of about 3.7 m."""
+    h = L / 2
+    rect(ST, -h, h, y0, H, STONE)
+    n = max(1, int(round(L / 3.75)))
+    g = L / n
+    if L < 2.0:
+        n = 0
+    bx(ST, -h, h, FOUND, 1.0, 0, 0.3, SHADE, "YZxX")
+    for i in range(n):
+        u = -h + (i + 0.5) * g
+        w = min(1.9, g - 1.5)
+        win(u, w, 1.5, 5.4, sill=False, t=0.18)
+        win(u, w, 6.2, 8.5, sill=False, t=0.18)
+        win(u, w - 0.15, 11.0, 14.6, 0.0)
+        if i % 2 == 0:
+            bx(ST, u - w / 2 - 0.45, u + w / 2 + 0.45, 14.95, 15.35, 0, 0.5, LIGHT, "yYxXZ")
+        win(u, w - 0.35, 16.6, 18.6, sill=False)
+        if H < 28:
+            for q in (-1, 1):
+                win(u + q * 0.72, 0.95, 20.9, 23.2, sill=False, t=0.16)
+        else:
+            win(u, w - 0.35, 20.6, 22.5, sill=False)
+            win(u, w - 0.2, 25.0, 27.7, (w - 0.2) / 2)
+    for i in range(n + 1):
+        u = min(max(-h + i * g, -h + 0.42), h - 0.42)
+        bx(ST, u - 0.42, u + 0.42, 1.0, 8.9, 0, 0.32, STONE, "xXZ")
+        bx(ST, u - 0.36, u + 0.36, 10.4, 19.4, 0, 0.34, LIGHT, "xXZ")
+        bx(ST, u - 0.55, u + 0.55, 19.0, 19.5, 0, 0.5, LIGHT, "xXyZ")
+        if 0 < i < n and i % 2:
+            shield(u, 21.9 if H < 28 else 23.7, 1.5, 0)
+    cornice(ST, -h, h, 9.0, 1.1, 0.5, LIGHT)
+    cornice(ST, -h, h, 19.5, 0.7, 0.4, LIGHT)
+    if H >= 28:
+        cornice(ST, -h, h, 24.0, 0.35, 0.25, LIGHT)
+    if crown:
+        head(L, H, max(1, n))
+
+
+def head(L, H, n=1, pin=True, y=None):
+    """Cornice, pierced balustrade and pinnacles."""
+    h = L / 2
+    cornice(ST, -h, h, H - 1.0, 1.0, 0.75, LIGHT)
+    balustrade(ST, -h, h, H, 1.15, LIGHT, 0.1, 1.3)
+    g = L / n
+    for i in range(n + 1):
+        if i % 2 == 0 or i == n:
+            u = min(max(-h + i * g, -h + 0.3), h - 0.3)
+            bx(ST, u - 0.34, u + 0.34, H, H + 1.5, -0.4, 0.25, LIGHT, "xXzZY")
+            if pin and 0 < i < n:
+                lat(ST, [(0.3, H + 1.5), (0.34, H + 1.9), (0.12, H + 2.2), (0.2, H + 2.6), (0.0, H + 3.2)], LIGHT, 5, u, -0.08)
+
+
+def finial(x, z, y, h, s=0.5):
+    """The candelabra pinnacles of Palacios: a square pier, knops and a crowned top."""
+    prism(ST, s * 1.25, s * 1.05, y, y + 0.32 * h, LIGHT, 4, x, z, caps="", turn=45)
+    lat(ST, [(s * 1.3, y + 0.32 * h), (s * 0.75, y + 0.38 * h), (s * 0.55, y + 0.56 * h), (s * 0.95, y + 0.6 * h), (s * 0.45, y + 0.65 * h),
+             (s * 0.36, y + 0.84 * h), (s * 0.78, y + 0.89 * h), (s * 0.3, y + 0.94 * h), (0.0, y + h)], LIGHT, 6, x, z)
+
+
+def fronts():
+    for a, b, L in sides(OUTLINE):
+        m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        n = (-(b[1] - a[1]) / L, (b[0] - a[0]) / L)
+        if m[1] > 42.2 and PORTICO[0] - 0.1 < m[0] < PORTICO[1] + 0.1:
             continue
-        u = (b - a) / L
-        out.append((a, b, u, np.array([u[1], -u[0]]), L))
-    return out
+        H = height(m[0] - n[0] * 0.7, m[1] - n[1] * 0.7)
+        tower = H > 38
+        with side(a, b):
+            if tower or L < 2.2:
+                rect(ST, -L / 2, L / 2, FOUND, 30.0 if tower else H, STONE)
+                if not tower:
+                    cornice(ST, -L / 2, L / 2, 9.0, 1.1, 0.5, LIGHT)
+                    head(L, H, 1, False)
+            else:
+                facade(L, H)
+    deck(ST, OUTLINE, BASE, TERR)
 
 
-# ── Things on a wall ─────────────────────────────────────────────────────────
-def on_wall(poly_sy, p0, u, n, c, eps=0.05):
-    """A flat shape drawn on a wall: poly_sy = [(s, y)] along the wall direction u from p0, pushed eps along n."""
-    pts, tris = triangulate(poly_sy)
-    v = np.array([(p0[0] + u[0] * s + n[0] * eps, y, p0[1] + u[1] * s + n[1] * eps) for s, y in pts])
-    m = Mesh(v, tris, c)
-    a, b, cc = v[tris[0, 0]], v[tris[0, 1]], v[tris[0, 2]]
-    if np.dot(np.cross(b - a, cc - a), (n[0], 0, n[1])) < 0:
-        m.f = m.f[:, ::-1]
-    return m
+def massing():
+    """The walls that rise over their neighbours, the terraces and their parapets."""
+    for P, H, c in SOLID:
+        if P is BLOCK or P in (PART[T_L], PART[T_R]):
+            continue
+        attic = P is PART[331666159]
+        deck(ST, P, H, c)
+        for a, b, L, y0 in seen(P, H):
+            if y0 < BASE - 1 or (attic and max(a[1], b[1]) > 42.2):
+                continue                                   # the fronts are drawn apart
+            with side(a, b):
+                h = L / 2
+                rect(ST, -h, h, max(y0 - 0.1, BASE - 0.1), H, STONE)
+                if L > 1.2:
+                    bx(ST, -h, h, H - 0.5, H + 0.85, -0.3, 0.3, LIGHT, "yYzZ")
+                if L > 4 and H - y0 > 3:
+                    n = int(L / (2.1 if attic else 3.7))
+                    for i in range(n):
+                        u = (i - (n - 1) / 2) * L / n
+                        y = y0 + 1.6
+                        while y + 1.9 < H - 0.6:
+                            win(u, 1.35, y, y + 1.9, t=0.16, sill=False) if attic else (rect("glass", u - 0.7, u + 0.7, y, y + 1.9, WIN, 0.04), rect(ST, u - 0.85, u + 0.85, y - 0.25, y, LIGHT, 0.06))
+                            y += 3.6
 
 
-def rect(s0, s1, y0, y1):
-    return [(s0, y0), (s1, y0), (s1, y1), (s0, y1)]
+# ── The centre: great arch, attic, tower ─────────────────────────────────────
+def centre():
+    ring_ = [(7.0, 39.4), (7.0, 42.25), (3.02, 42.25), (2.94, 43.2), (-7.66, 43.2), (-7.66, 42.31), (-11.72, 42.31), (-11.7, 39.4)]
+    H = 33.5
+    for a, b, L in sides(ring_, False) if ring_area(ring_) < 0 else sides(ring_[::-1], False):
+        m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        with side(a, b):
+            h = L / 2
+            if L > 8:                                      # the middle: three doors, the great arched window, the loggia
+                D = op(0, 7.6, 1.0, 21.0, 3.8)
+                loggia = [op((i - 2) * 1.95, 1.25, 28.2, 31.2, 0) for i in range(5)]
+                wall(ST, -h, h, FOUND, 24.0, STONE, 0.0, [D], n=9)
+                wall(ST, -h, h, 24.0, H, STONE, 0.0, loggia)
+                recess(ST, D, 1.6, LIGHT, SHADE, n=9)
+                for k, t in ((0, 0.55), (1, 0.4)):
+                    band(ST, shape_grow(D, 0.55 * k), t, LIGHT if k == 0 else STONE, 0.3 - 0.12 * k, n=9)
+                G = op(0, 6.2, 9.0, 20.4, 3.1)
+                flat("glass", shape(G, 0, 8), WIN, -1.55)
+                for x in (-1.55, 0, 1.55):
+                    rect(ST, x - 0.14, x + 0.14, 9.0, 20.2 - abs(x) * 0.35, LIGHT, -1.45)
+                for y in (12.4, 15.8, 17.4):
+                    rect(ST, -3.1, 3.1, y - 0.14, y + 0.14, LIGHT, -1.44)
+                for k in (-1, 0, 1):
+                    o = op(k * 2.35, 1.7, 0.6, 6.4, 0.85)
+                    flat("madera", shape(o, 0, 5), (0.24, 0.19, 0.15), -1.54)
+                    band(ST, o, 0.22, LIGHT, -1.4, n=5)
+                bx(ST, -3.8, 3.8, 7.4, 8.3, -1.6, -0.9, LIGHT, "yYZ")
+                for o in loggia:
+                    recess(ST, o, 0.7, SHADE, WIN)
+                for i in range(6):
+                    u = (i - 2.5) * 1.95
+                    bx(ST, u - 0.3, u + 0.3, 27.6, 31.5, 0, 0.28, LIGHT, "xXZ")
+                shield(0, 23.6, 2.4, 0.1)
+                for q in (-1, 1):
+                    bx(ST, q * 4.75 - 0.45, q * 4.75 + 0.45, FOUND, 26.0, 0, 0.4, LIGHT, "xXZY")
+            elif L > 3:                                    # the giant piers with their shields and statues
+                rect(ST, -h, h, FOUND, H, STONE)
+                for q in (-1, 1):
+                    bx(ST, q * (h - 0.5) - 0.42, q * (h - 0.5) + 0.42, FOUND, H - 1.2, 0, 0.4, LIGHT, "xXZ")
+                for y0, y1 in ((1.6, 5.8), (11.0, 14.8), (16.6, 18.8)):
+                    win(0, 1.3, y0, y1, sill=y0 > 10)
+                shield(0, 22.0, 2.0, 0.05)
+                shield(0, 29.6, 2.9, 0.15)
+            else:
+                rect(ST, -h, h, FOUND, H, STONE)
+            for y, t, d in ((9.0, 1.1, 0.55), (19.5, 0.5, 0.35), (25.6, 1.0, 0.7), (H - 1.2, 1.2, 0.8)):
+                if L > 8 and y == 19.5:
+                    continue
+                if L > 8 and y == 9.0:
+                    for q in (-1, 1):
+                        cornice(ST, *sorted((q * 4.4, q * h)), y, t, d, LIGHT)
+                    continue
+                cornice(ST, -h, h, y, t, d, LIGHT)
+            bx(ST, -h, h, H, H + 1.1, -0.4, 0.1, LIGHT, "zZY")
+    for x in (4.95, -9.65):                                # the groups with the globe over the piers
+        z = 41.4
+        prism(ST, 1.5, 1.4, H, H + 1.6, LIGHT, 4, x, z, turn=45)
+        lat(ST, [(1.15, H + 1.6), (1.3, H + 2.6), (0.85, H + 4.4), (1.0, H + 4.9), (1.15, H + 5.6), (0.8, H + 6.3), (0.4, H + 6.6), (0.5, H + 7.0), (0.0, H + 7.5)], LIGHT, 8, x, z)
+        for k in range(4):
+            with at(k * 90 + 45, x, z):
+                lat(ST, [(0.32, H + 1.6), (0.36, H + 2.9), (0.24, H + 3.6), (0.3, H + 4.2), (0.0, H + 4.7)], STONE, 5, 0, 1.2)
+    with at(0, -2.3, 41.0):                                # the flag over the front
+        bx("hierro", -0.06, 0.06, H, H + 8.0, -0.06, 0.06, (0.75, 0.75, 0.75))
+        for q in (0, 180):
+            with at(q):
+                s = 1 if q == 0 else -1
+                for y0, y1, c in ((5.6, 6.2, (0.60, 0.13, 0.13)), (6.2, 7.3, (0.80, 0.62, 0.16)), (7.3, 7.9, (0.60, 0.13, 0.13))):
+                    rect("plaster", *sorted((0.06 * s, 3.2 * s)), H + y0, H + y1, c, 0.02)
 
 
-def arch(s0, s1, y0, ys, seg=8):
-    r, sc = (s1 - s0) / 2, (s0 + s1) / 2
-    return [(s0, y0), (s1, y0)] + [(sc + r * math.cos(a), ys + r * math.sin(a)) for a in np.linspace(0, math.pi, seg + 1)][:-1] + [(s0, ys)]
+def shape_grow(o, d):
+    return op(o[0], o[1] + 2 * d, o[2], o[3] + d, o[4] + d)
 
 
-def slab(p0, u, n, s0, s1, y0, y1, d_out, d_in, c):
-    """A box along a wall: from s0 to s1, d_out in front of it and d_in behind (cornices, parapets, bands)."""
-    q = [np.array(p0) + u * s0 + n * d_out, np.array(p0) + u * s1 + n * d_out,
-         np.array(p0) + u * s1 - n * d_in, np.array(p0) + u * s0 - n * d_in]
-    return extrude([tuple(x) for x in q], y0, y1, c, bottom=True)
+def tower():
+    H = 42.7
+    deck(ST, BLOCK, H, TERR)
+    for a, b, L in sides(BLOCK):                           # the base: lunettes on the four fronts, chamfered corners
+        with side(a, b):
+            h = L / 2
+            y0 = 24.0
+            if L > 8:
+                o = op(0, 7.4, 33.9, 39.4, 3.7)
+                wall(ST, -h, h, y0, H, STONE, 0.0, [o], n=9)
+                recess(ST, o, 1.2, LIGHT, WIN, pmat="glass", n=9)
+                band(ST, o, 0.8, LIGHT, 0.25, n=9)
+                for x in (-1.3, 1.3):
+                    rect(ST, x - 0.25, x + 0.25, 33.9, 38.7, LIGHT, -1.0)
+                rect(ST, -3.5, 3.5, 36.2, 36.5, LIGHT, -1.05)
+                for q in (-1, 1):
+                    bx(ST, q * (h - 0.8) - 0.8, q * (h - 0.8) + 0.8, y0, H - 0.8, 0, 0.35, STONE, "xXZ")
+                    prism(ST, 0.85, 0.7, H + 0.2, H + 2.9, LIGHT, 4, q * (h - 1.0), -0.6, turn=45)
+                    prism(ST, 0.6, 0.5, H + 2.9, H + 3.6, LIGHT, 4, q * (h - 1.0), -0.6, turn=45)
+            else:
+                rect(ST, -h, h, y0, H, STONE)
+                win(0, 0.7, 34.4, 36.0, sill=False)
+                shield(0, 38.4, 1.7, 0)
+            cornice(ST, -h, h, H - 1.6, 1.0, 0.45, LIGHT)
+            balustrade(ST, -h, h, H, 1.15, LIGHT, 0.2, 0.9)
+    P = PART[SHAFT]
+    T = 58.0
+    cx, cz = np.mean(np.array(P), 0)
+    main_ = [e for e in sides(P)]
+    for a, b, L in main_:
+        with side(a, b):
+            h = L / 2
+            if L > 5:                                      # the three tall lights and the clock
+                al = [op((i - 1) * 1.42, 0.95, 45.2, 53.2, 0.62) for i in range(3)]
+                wall(ST, -h, h, H, T, STONE, 0.0, al, n=3)
+                for o in al:
+                    recess(ST, o, 0.8, SHADE, WIN, n=3)
+                    band(ST, o, 0.13, LIGHT, 0.12, n=3)
+                    bx(ST, o[0] - 0.48, o[0] + 0.48, 49.0, 49.5, -0.5, 0.05, LIGHT, "yYZ")
+                for i in range(4):
+                    u = (i - 1.5) * 1.42
+                    bx(ST, u - 0.2, u + 0.2, H + 2.0, 51.6, 0, 0.2, LIGHT, "xXZ")
+                    lat(ST, [(0.24, 51.5), (0.42, 52.2), (0.42, 52.4)], LIGHT, 6, u, 0.1)
+                bx(ST, -1.75, 1.75, 54.4, 58.6, 0, 0.45, LIGHT, "xXyYZ")
+                ring(ST, 0, 56.4, 1.35, 1.62, SHADE, 0.6, 20)
+                disc("plaster", 0, 56.4, 1.35, CLOCK, 0.52, 20)
+                for k in range(12):
+                    t = math.pi * k / 6
+                    bar("hierro", (1.05 * math.cos(t), 56.4 + 1.05 * math.sin(t)), (1.24 * math.cos(t), 56.4 + 1.24 * math.sin(t)), 0.08, IRON, 0.56)
+                bar("hierro", (0, 56.4), (0.0, 57.4), 0.12, IRON, 0.57)
+                bar("hierro", (0, 56.4), (0.62, 56.05), 0.15, IRON, 0.58)
+                slab(ST, [(-1.9, T + 0.8), (1.9, T + 0.8), (1.0, T + 2.0), (0.6, T + 2.9), (-0.6, T + 2.9), (-1.0, T + 2.0)], -0.3, 0.35, LIGHT)
+                shield(0, T + 2.0, 1.6, 0.35)
+            else:
+                rect(ST, -h, h, H, T, STONE)
+                for q in (-1, 1):
+                    bx(ST, q * (h - 0.45) - 0.4, q * (h - 0.45) + 0.4, H + 1.5, 53.4, 0, 0.22, LIGHT, "xXZ")
+                shield(0, 52.0, 1.7, 0)
+                shield(0, T + 1.7, 1.3, 0.2)
+            cornice(ST, -h, h, 53.7, 0.7, 0.4, LIGHT, 0.0, True)
+            cornice(ST, -h, h, T - 0.4, 0.9, 0.55, LIGHT, 0.0, True)
+            bx(ST, -h, h, T + 0.5, T + 1.4, -0.4, 0.05, LIGHT, "zZY")
+    deck(ST, P, T + 0.5, TERR)
+    for x, z in P:
+        d = math.hypot(x - cx, z - cz)
+        ux, uz = (x - cx) / d, (z - cz) / d
+        finial(x - ux * 0.3, z - uz * 0.3, T + 0.5, 8.4, 0.62)
+        for q in (-1, 1):
+            finial(x - ux * 0.5 - q * uz * 0.95, z - uz * 0.5 + q * ux * 0.95, T + 0.5, 4.6, 0.36)
+    bx("hierro", cx - 0.08, cx + 0.08, T + 0.5, 70.0, cz - 0.08, cz + 0.08, (0.72, 0.72, 0.72))
 
 
-ROWS = [(1.6, 6.2, "arch"), (7.8, 11.0, ""), (12.4, 15.2, ""), (16.6, 19.2, ""), (20.6, 22.8, ""),
-        (24.2, 25.8, ""), (27.6, 29.0, ""), (30.6, 32.0, ""), (33.4, 34.9, ""), (36.4, 38.4, "")]
-
-
-def pinnacle(x, z, y0, h, c, w=0.75):
-    """A pinnacle: a square shaft, a little capital and a needle with a ball (the original telegraph posts)."""
-    out = [box(w, h * 0.62, w, c).T(x, y0, z),
-           box(w * 1.35, h * 0.07, w * 1.35, c).T(x, y0 + h * 0.62, z),
-           cyl(w * 0.55, 0.0, h * 0.31, c, 6).T(x, y0 + h * 0.69, z)]
-    return out
-
-
-def statue(x, z, y0, h, c):
-    prof = [(0.17 * h, 0), (0.15 * h, 0.35 * h), (0.11 * h, 0.6 * h), (0.12 * h, 0.75 * h), (0.05 * h, 0.82 * h), (0, 0.83 * h)]
-    head = lathe([(0.0, -0.07 * h), (0.07 * h, 0.0), (0.0, 0.07 * h)], c, 8)
-    return [lathe(prof, c, 10).T(x, y0, z), head.T(x, y0 + 0.9 * h, z)]
+def corner_towers():
+    for k in (T_L, T_R):
+        P = offset(PART[k] if ring_area(PART[k]) > 0 else PART[k][::-1], 1.0)
+        cx, cz = np.mean(np.array(P), 0)
+        for a, b, L in sides(P):
+            with side(a, b):
+                h = L / 2
+                m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+                free = height(m[0] + (m[0] - cx) * 0.25, m[1] + (m[1] - cz) * 0.25) < 1
+                rect(ST, -h, h, FOUND if free else 24.0, 38.6, STONE)
+                if free:
+                    for y0, y1 in ((1.5, 5.4), (6.2, 8.5), (11.0, 14.6), (16.6, 18.6), (20.6, 22.5)):
+                        win(0, 1.3, y0, y1, sill=y0 > 10)
+                    cornice(ST, -h, h, 9.0, 1.1, 0.5, LIGHT, 0, True)
+                    cornice(ST, -h, h, 19.5, 0.7, 0.4, LIGHT, 0, True)
+                    shield(0, 26.6, 2.4, 0)
+                    for q in (-1, 1):
+                        bx(ST, q * (h - 0.35) - 0.32, q * (h - 0.35) + 0.32, 10.4, 29.0, 0, 0.25, LIGHT, "xXZ")
+                cornice(ST, -h, h, 29.2, 0.9, 0.6, LIGHT, 0, True)
+                for q in (-1, 1):
+                    win(q * 0.72, 0.95, 32.6, 36.4, 0.2, sill=False, t=0.17)
+                bx(ST, -0.18, 0.18, 32.0, 36.6, 0, 0.3, LIGHT, "xXZ")
+                cornice(ST, -h, h, 31.6, 0.4, 0.3, LIGHT, 0, True)
+                cornice(ST, -h, h, 37.7, 1.0, 0.7, LIGHT, 0, True)
+                bx(ST, -h, h, 38.6, 40.0, -0.45, 0.05, LIGHT, "zZY")
+                shield(0, 39.7, 1.7, 0.05)
+        deck(ST, P, 38.6, TERR)
+        for x, z in P:
+            finial(x + (cx - x) * 0.07, z + (cz - z) * 0.07, 38.7, 6.6, 0.5)
+            finial(x + (cx - x) * 0.32, z + (cz - z) * 0.32, 38.7, 3.8, 0.34)
+    # the pinnacles of the pavilions
+    for P, i in ((PAV_L, (4, 5, 6)), (PAV_R, (4, 5, 6)), (PAV_E, (4, 5, 6, 7))):
+        c = np.mean(np.array(P), 0)
+        for k in i:
+            x, z = P[k]
+            finial(x + (c[0] - x) * 0.06, z + (c[1] - z) * 0.06, 30.0, 6.8, 0.62)
 
 
 # ── Roofs ────────────────────────────────────────────────────────────────────
-def shrink_ok(P, d):
-    Q = offset(P, -d)
-    if ring_area(Q) <= 0.15 * ring_area(ccw(P)):
-        return None
-    if not all(in_poly(x, z, P) for x, z in Q):
-        return None
-    for (a, b, u, n, L), (a2, b2, u2, n2, L2) in zip(edges(ccw(P)), edges(Q)):
-        if np.dot(u, u2) < 0:                                   # an edge turned round: the offset folded
-            return None
-    return Q
+def slate(P, y, h, inset=(None, None)):
+    """A slate range with its zinc ridge, over a low kerb."""
+    for a, b, L in sides(P):
+        with side(a, b):
+            rect(ST, -L / 2, L / 2, y - 0.6, y + 0.9, STONE)
+    r0, r1 = hip("slate", P, y + 0.9, h, SLATE, inset)
+    d = np.subtract(r1, r0)
+    n = np.array((-d[1], d[0])) / max(np.hypot(*d), 1e-6) * 0.22
+    y2 = y + h + 0.98
+    up("lead", [(r0[0] - n[0], y2, r0[1] - n[1]), (r1[0] - n[0], y2, r1[1] - n[1]), (r1[0] + n[0], y2, r1[1] + n[1]), (r0[0] + n[0], y2, r0[1] + n[1])], ZINC)
 
 
-def band(lo, hi, ylo, yhi, c):
-    """Sloped band between two rings with the same number of points (a mansard, a frustum)."""
-    v, f = [], []
-    n = len(lo)
-    for i in range(n):
-        j = (i + 1) % n
-        o = len(v)
-        v += [(lo[i][0], ylo, lo[i][1]), (lo[j][0], ylo, lo[j][1]), (hi[j][0], yhi, hi[j][1]), (hi[i][0], yhi, hi[i][1])]
-        f += [(o, o + 2, o + 1), (o, o + 3, o + 2)]
-    return Mesh(v, f, c)
+def frustum(mat, P, y0, y1, k, c, c2):
+    m = np.mean(np.array(P), 0)
+    Q = [tuple(m + (np.array(p) - m) * k) for p in P]
+    for i in range(len(P)):
+        j = (i + 1) % len(P)
+        up(mat, [(*np.insert(P[i], 1, y0),), (*np.insert(P[j], 1, y0),), (*np.insert(Q[j], 1, y1),), (*np.insert(Q[i], 1, y1),)], c if i % 2 else c2)
+    deck(mat, Q, y1, c)
+    for a, b, L in sides(P):
+        with side(a, b):
+            bx(ST, -L / 2, L / 2, y0 - 0.3, y0 + 0.4, -0.35, 0.1, LIGHT, "zZY")
 
 
-def mansard(P, H, c=SLATE, inset=0.45, rise=1.0, dmax=3.4):
-    lo = shrink_ok(P, inset)
-    if lo is None:
-        return []
-    for d in (dmax, 2.4, 1.6, 1.0):
-        hi = shrink_ok(P, inset + d)
-        if hi is not None:
-            return [band(lo, hi, H, H + d * rise, jit(c)), cap(hi, H + d * rise, jit(c))]
-    return []
+def roofs():
+    slate([(29.82, 31.55), (59.0, 13.26), (63.0, 19.5), (33.8, 38.0)], 26.0, 4.6)
+    slate([(20.9, 3.4), (45.2, -13.2), (49.6, -6.0), (25.4, 11.0)], 30.0, 4.4)
+    slate([(47.5, -21.5), (64.0, 1.8), (57.0, 6.6), (42.4, -17.0)], 30.0, 4.6)
+    slate([(-66.4, 21.6), (-44.6, 40.6), (-38.6, 34.2), (-60.6, 14.8)], 25.0, 3.6)
+    slate([(-50.2, 23.4), (-26.2, 3.7), (-25.2, 9.6), (-45.2, 26.6)], 25.0, 3.0)
+    slate([(-24.6, 11.0), (-9.8, 11.0), (-9.8, 15.4), (-24.6, 15.4)], 26.0, 2.6)
+    slate([(8.2, 15.6), (8.2, 11.0), (24.6, 11.8), (22.6, 18.6)], 26.0, 2.8)
+    slate([(-77.0, 13.8), (-60.0, 0.4), (-56.4, 5.4), (-72.6, 18.0)], 25.0, 3.0)
+    O = [(-18.36, 10.45), (-18.38, 5.27), (-7.12, -4.11), (4.02, -3.94), (13.3, 5.68), (13.32, 10.53)]
+    N = [(-9.47, 10.52), (-9.45, 7.82), (-4.96, 3.86), (0.36, 4.42), (4.18, 7.93), (4.24, 10.49)]
+    mix = lambda p, q, t: (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)  # noqa: E731
+    for i in range(5):                                     # the range round the apse of glass
+        a, b, c, d = O[i], O[i + 1], N[i + 1], N[i]
+        for (t0, y0), (t1, y1), col in (((0.12, 24.9), (0.5, 28.4), SLATE), ((0.5, 28.4), (0.9, 24.9), SLATE_L)):
+            up("slate", [(*np.insert(mix(a, d, t0), 1, y0),), (*np.insert(mix(b, c, t0), 1, y0),), (*np.insert(mix(b, c, t1), 1, y1),), (*np.insert(mix(a, d, t1), 1, y1),)], col)
+    # plant and skylights on the rear and the right-hand ranges
+    d = np.array((79.29, -65.36)) / math.hypot(79.29, 65.36)
+    o, n = np.array((-65.36, -10.12)), np.array((d[1], -d[0])) * -1
+    ang = math.degrees(math.atan2(n[0], n[1]))
+    for i in range(15):
+        q = o + d * (34 + i * 4.3) + n * (9 if i % 3 else 7)
+        with at(ang, *q):
+            bx("steel", -1.3, 1.3, 28.0, 30.2, -3.0, 3.0, PLANT, "xXzZY")
+            for k in (-1.6, 0, 1.6):
+                bx("hierro", -0.7, 0.7, 30.2, 30.25, k - 0.6, k + 0.6, IRON, "Y")
+    e = np.array((14.87, 21.35)) / math.hypot(14.87, 21.35)
+    for i in range(6):
+        a = np.array((24.0, -50.6)) + e * i * 5.4
+        w = np.array((-e[1], e[0])) * 2.0
+        P = [tuple(a - w), tuple(a + e * 4.8 - w), tuple(a + e * 4.8 + w), tuple(a + w)]
+        hip("glass", P, 30.1, 1.6, GLASS_D)
 
 
-def subdivide(v, f, k):
-    for _ in range(k):
-        V = list(map(tuple, v)); idx = {p: i for i, p in enumerate(V)}; F = []
-
-        def mid(a, b):
-            p = tuple((np.array(V[a]) + np.array(V[b])) / 2)
-            if p not in idx:
-                idx[p] = len(V); V.append(p)
-            return idx[p]
-        for a, b, c in f:
-            ab, bc, ca = mid(a, b), mid(b, c), mid(c, a)
-            F += [(a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca)]
-        v, f = np.array(V), np.array(F)
-    return v, f
+def clip(P, n, d):
+    """The part of the polygon P where n·p <= d."""
+    out = []
+    for i in range(len(P)):
+        a, b = P[i], P[(i + 1) % len(P)]
+        da, db = n[0] * a[0] + n[1] * a[1] - d, n[0] * b[0] + n[1] * b[1] - d
+        if da <= 0:
+            out.append(a)
+        if da * db < 0:
+            t = da / (da - db)
+            out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+    return out
 
 
-def vault(P, y0, rise, reach=4.5, k=3):
-    """The glass vault over the old courtyard: a cushion rising with the distance from its edge."""
-    P = ccw(P)
-    pts, tris = triangulate(P)
-    v, f = subdivide(pts, tris, k)
-    E = edges(P)
-    d = np.array([min(seg_dist(p, a, b) for a, b, *_ in E) for p in v])
-    y = y0 + rise * (1 - np.exp(-d / reach))
-    m = Mesh(np.stack([v[:, 0], y, v[:, 1]], 1), f[:, ::-1], GLASS_C)
-    return m, [beam(P, y0)]
+def dist(p, P):
+    r = 1e9
+    for i in range(len(P)):
+        a, b = np.array(P[i]), np.array(P[(i + 1) % len(P)])
+        ab = b - a
+        t = np.clip(np.dot(np.array(p) - a, ab) / max(np.dot(ab, ab), 1e-9), 0, 1)
+        r = min(r, float(np.hypot(*(np.array(p) - a - ab * t))))
+    return r
 
 
-def beam(P, y0):
-    """The stone ring beam round a glass roof."""
-    return extrude(offset(P, 0.15), y0, y0 + 0.45, jit(STONE_D), holes=[offset(P, -0.25)], bottom=True)
-
-
-def glass_roof(pid, shape, P, y0):
-    P = ccw(P)
-    if shape == "glass_round":
-        return vault(P, y0, 5.0)
-    if shape in ("glass_mansard", "glass_hipped"):
-        lo = shrink_ok(P, 0.3) or P
-        for d in (3.0, 2.2, 1.5, 1.0, 0.6):
-            hi = shrink_ok(P, 0.3 + d)
-            if hi is not None:
-                break
-        rise = 3.0 if shape == "glass_mansard" else 2.4
-        if hi is None or len(hi) != len(lo):
-            return cap(P, y0 + 0.4, GLASS_C), [beam(P, y0)]
-        return merge([band(lo, hi, y0, y0 + rise, GLASS_C), cap(hi, y0 + rise, GLASS_C)]), \
-            [beam(P, y0)]
-    if shape == "glass_gabled":                                # a ridge along the long sides
-        E = edges(P)
-        if E[0][4] + E[2][4] < E[1][4] + E[3][4]:
-            P = P[1:] + P[:1]
-        a, b, c, dd = [np.array(p) for p in P]
-        m1, m2 = (b + c) / 2, (dd + a) / 2
-        r1, r2 = m1 + (m2 - m1) * 0.0, m2
-        Y = y0 + 3.0
-        V = [(a[0], y0, a[1]), (b[0], y0, b[1]), (r1[0], Y, r1[1]), (r2[0], Y, r2[1]),
-             (c[0], y0, c[1]), (dd[0], y0, dd[1])]
-        F = [(0, 2, 1), (0, 3, 2), (4, 3, 5), (4, 2, 3), (1, 2, 4), (5, 3, 0)]
-        return Mesh(V, F, GLASS_C), [beam(P, y0)]
-    return None, []
-
-
-# ── The building ─────────────────────────────────────────────────────────────
-def palace():
-    stone, roofs, glass, dark = [], [], [], []
-    O = ccw(OUTLINE)
-    parts = [(pid, lv, roof, ccw(P)) for pid, lv, roof, P in PARTS] + [(0, 5, "", ccw(ALARCON))]
-    solid = []                                               # (id, height, ring) of the parts that rise above BASE
-    for pid, lv, roof, P in parts:
-        if roof.startswith("glass") or pid in (SHAFT, LANTERN):
-            continue
-        H = HOVR.get(pid, HT.get(lv))
-        if H is None or H <= BASE:
-            continue
-        solid.append((pid, H, offset(P, 1.0) if pid in TOWERS else P))     # the towers stand out of the walls
-
-    # the base and its plinth
-    stone.append(extrude(O, FOUND, BASE, jit(STONE), top_c=ROOF_FLAT))
-    stone.append(walls(offset(O, 0.15), FOUND, 1.1, jit(STONE_D)))
-
-    # parts: walls, roofs
-    for pid, H, P in solid:
-        stone.append(walls(P, FOUND if pid in TOWERS else BASE, H, jit(STONE)))
-        if pid in FLAT:
-            roofs.append(cap(P, H, jit(ROOF_FLAT)))
-        else:
-            roofs.append(cap(P, H, jit(SLATE)))
-            roofs += mansard(P, H)
-        stone.append(extrude(offset(P, 0.35), H - 0.55, H - 0.02, jit(STONE), bottom=True))     # cornice
-        stone.append(extrude(P, H, H + 1.0, jit(STONE), holes=[offset(P, -0.32)]))               # parapet
-
-    # glass roofs
-    for k, (pid, lv, roof, P) in enumerate(p for p in parts if p[2].startswith("glass")):
-        if roof.startswith("glass"):
-            y0 = 24.0 if pid == 965320611 else BASE
-            g, ribs = glass_roof(pid, roof, P, y0 + 0.02)
-            for r in ribs:                                     # neighbouring courts share an edge: stagger the beams
-                r.v[:, 1] = np.where(r.v[:, 1] > y0 + 0.3, r.v[:, 1] + 0.04 * k, r.v[:, 1])
-            if g is not None:
-                glass.append(g); stone += ribs
-
-    # façades: windows, bands and pinnacles along the outline, at the height of the part behind each bay
-    def local_h(p):
-        best, bh = 1.2, BASE
-        for pid, H, P in solid:
-            for a, b, u, n, L in edges(P):
-                d = seg_dist(p, a, b)
-                if d < best:
-                    best, bh = d, H
-        return bh
-
-    for ei, (a, b, u, n, L) in enumerate(edges(O)):
-        if L < 2.6:
-            continue
-        nb = max(1, int(L / 3.7))
-        bay = L / nb
-        front = n[1] > 0.6
-        for i in range(nb):
-            s = (i + 0.5) * bay
-            p = a + u * s
-            if front and PORTICO[0] < p[0] < PORTICO[1] and p[1] > 40:
+def gridshell(P, y0, rise, reach, cell=4.2):
+    """The glass gridshell of the old courtyard, in triangles, with the steel of its main lines."""
+    u = np.array((77.34, -63.86)) / math.hypot(77.34, 63.86)
+    v = np.array((-u[1], u[0]))
+    Y = lambda p: y0 + rise * (1 - math.exp(-dist(p, P) / reach))  # noqa: E731
+    A = np.array(P)
+    s, t = A @ u, A @ v
+    for i in range(int((s.max() - s.min()) / cell) + 1):
+        s0 = s.min() + i * cell
+        S = clip(clip(list(map(tuple, P)), -u, -s0), u, s0 + cell)
+        for j in range(int((t.max() - t.min()) / cell) + 1):
+            t0 = t.min() + j * cell
+            C = clip(clip(S, -v, -t0), v, t0 + cell) if len(S) > 2 else []
+            C = [p for k, p in enumerate(C) if math.dist(p, C[k - 1]) > 1e-3]
+            if len(C) < 3 or abs(ring_area(C)) < 0.05:
                 continue
-            H = local_h(p)
-            for y0, y1, kind in ROWS:
-                if y1 > H - 1.0:
-                    break
-                w = 1.75 if kind else 1.45
-                shp = arch(s - w / 2, s + w / 2, y0, y1 - w / 2) if kind else rect(s - w / 2, s + w / 2, y0, y1)
-                dark.append(on_wall(shp, a, u, n, WIN))
-                stone.append(slab(a, u, n, s - w / 2 - 0.15, s + w / 2 + 0.15, y0 - 0.25, y0, 0.18, 0.0, jit(STONE)))
-            # string course over the ground floor, cornice and parapet when no part stands on this edge
-            stone.append(slab(a, u, n, i * bay, (i + 1) * bay, 6.9, 7.3 + 0.03 * (ei % 2), 0.22, 0.0, jit(STONE)))
-            if H <= BASE:
-                stone.append(slab(a, u, n, i * bay, (i + 1) * bay, BASE - 0.5, BASE, 0.3, 0.0, jit(STONE)))
-                stone.append(slab(a, u, n, i * bay, (i + 1) * bay, BASE, BASE + 0.9, 0.0, 0.3, jit(STONE)))
-            if front and i % 2 == 1 and H > BASE:
-                stone += pinnacle(*(p - n * 0.15), H + 0.9, 3.6, jit(STONE), 0.6)
-    # windows on the walls that rise above their neighbours (courtyards, the attic, the back of the towers)
-    P_shaft = next(ccw(Q) for i, _, _, Q in PARTS if i == SHAFT)
+            dg = (u - v) if (i + j) % 2 else (u + v)       # the cell in two triangles, in two tones
+            dg = np.array((-dg[1], dg[0]))
+            m = u * (s0 + cell / 2) + v * (t0 + cell / 2)
+            for q, col in ((1, GLASS_C), (-1, GLASS_D)):
+                T = clip(C, dg * q, float(dg @ m) * q)
+                T = [p for k, p in enumerate(T) if math.dist(p, T[k - 1]) > 1e-3]
+                if len(T) < 3 or abs(ring_area(T)) < 0.02:
+                    continue
+                pts, tr = triangulate(T)
+                for f in tr:
+                    up("glass", [(pts[k][0], Y(pts[k]), pts[k][1]) for k in f], col)
+            for a, b in ((u * s0 + v * t0, u * (s0 + cell) + v * t0), (u * s0 + v * t0, u * s0 + v * (t0 + cell))):
+                if inside(*a, P) and inside(*b, P) and inside(*((a + b) / 2), P):
+                    w = np.array((-(b - a)[1], (b - a)[0])) / cell * 0.09
+                    ya, yb = Y(a) + 0.07, Y(b) + 0.07
+                    up("steel", [(a[0] - w[0], ya, a[1] - w[1]), (b[0] - w[0], yb, b[1] - w[1]), (b[0] + w[0], yb, b[1] + w[1]), (a[0] + w[0], ya, a[1] + w[1])], (0.78, 0.80, 0.81))
 
-    def h_at(q):
-        if in_poly(q[0], q[1], P_shaft):
-            return 58.0
-        hs = [H for pid, H, P in solid if in_poly(q[0], q[1], P)]
-        return max(hs) if hs else (BASE if in_poly(q[0], q[1], O) else 0.0)
 
-    OE = edges(O)
-    for pid, H, P in solid:
-        for a, b, u, n, L in edges(P):
-            if L < 2.6 or (pid == TBASE and n[1] > 0.9):
-                continue
-            if pid not in TOWERS and min(seg_dist(a + u * L / 2, a2, b2) for a2, b2, *_ in OE) < 1.2:
-                continue
-            nb = max(1, int(L / 3.7)); bay = L / nb
-            for i in range(nb):
-                s = (i + 0.5) * bay
-                hq = h_at(a + u * s + n * 1.5)
-                for y0, y1, kind in ROWS:
-                    if y0 >= hq + 0.6 and y1 <= H - 1.0:
-                        w = 1.75 if kind else 1.4
-                        shp = arch(s - w / 2, s + w / 2, y0, y1 - w / 2) if kind else rect(s - w / 2, s + w / 2, y0, y1)
-                        dark.append(on_wall(shp, a, u, n, WIN))
-
-    # pinnacles mapped in OSM: tower crowns (8 levels), pavilion corners (7), round the central tower (12)
-    for pid, lv, x, z in PINNACLES:
-        if lv == 12:
-            stone += pinnacle(x, z, 58.0, 8.0, jit(STONE), 0.85)
-        elif lv == 8:
-            stone += pinnacle(x, z, 36.9, 9.0, jit(STONE), 1.0)
-        else:
-            stone += pinnacle(x, z, 28.0, 6.0, jit(STONE), 0.85)
-
-    # corner towers: windows on their exposed sides and crowns
-    for pid in TOWERS:
-        P = next(ccw(Q) for i, _, _, Q in PARTS if i == pid)
-        for x, z in offset(P, 0.7):                           # pinnacles on the corners of the tower parapet
-            stone += pinnacle(x, z, 36.9, 4.6, jit(STONE), 0.7)
-        Q = offset(P, -1.6)
-        stone.append(extrude(Q, 37.0, 41.0, jit(STONE), top_c=SLATE))
-        for a, b, u, n, L in edges(Q):
-            if L > 1.6:
-                dark.append(on_wall(arch(L / 2 - 0.55, L / 2 + 0.55, 37.8, 40.0 - 0.55), a, u, n, WIN))
-            stone.append(slab(a, u, n, 0, L, 41.0, 41.5, 0.25, 0.0, jit(STONE)))
-        cx, cz = np.mean(np.array(P), 0)
-        stone.append(cyl(1.6, 0.0, 3.2, jit(SLATE), 8).T(cx, 41.5, cz))
-        stone += pinnacle(cx, cz, 44.0, 3.2, jit(STONE), 0.4)
-
-    # central tower: base block (big arch and statues), octagonal shaft with windows and clocks, lantern, finial
-    Ps = next(ccw(Q) for i, _, _, Q in PARTS if i == SHAFT)
-    cx, cz = np.mean(np.array(Ps), 0)
-    stone.append(extrude(Ps, 33.4, 58.0, jit(STONE)))          # the octagon rises from the attic, in the base block
-    ang = np.linspace(0, 2 * math.pi, 21)[:-1]
-    for a, b, u, n, L in edges(Ps):
-        stone.append(slab(a, u, n, 0, L, 57.4, 58.0, 0.45, 0.0, jit(STONE)))
-        stone.append(slab(a, u, n, 0, L, 41.0, 42.0, 0.3, 0.0, jit(STONE)))
-        if n[1] > 0.9:              # the front of the base: a great arched window between two statues
-            dark.append(on_wall(arch(L / 2 - 1.8, L / 2 + 1.8, 34.6, 38.6), a, u, n, WIN))
-            stone.append(on_wall(arch(L / 2 - 2.4, L / 2 + 2.4, 34.5, 38.6), a, u, n, STONE * 1.02, 0.03))
-            for s_ in (-1.6, L + 1.6):
-                q = a + u * s_ + n * 0.8
-                stone += statue(q[0], q[1], 34.5, 4.2, jit(STONE))
-        if L > 3.5:                                                     # the four main faces
-            for s in (L / 2 - 1.05, L / 2 + 1.05):
-                dark.append(on_wall(arch(s - 0.7, s + 0.7, 45.5, 51.8), a, u, n, WIN))
-            # the clock (3 m across) above the windows, with its hands
-            stone.append(on_wall([(L / 2 + 1.5 * math.cos(t), 55.2 + 1.5 * math.sin(t)) for t in ang], a, u, n, CLOCK, 0.06))
-            dark.append(on_wall(rect(L / 2 - 0.07, L / 2 + 0.07, 55.2, 56.3), a, u, n, WIN, 0.09))
-            dark.append(on_wall(rect(L / 2 - 0.05, L / 2 + 0.8, 55.13, 55.27), a, u, n, WIN, 0.09))
-    Pl = next(ccw(Q) for i, _, _, Q in PARTS if i == LANTERN)
-    stone.append(extrude(Pl, 58.0, 62.5, jit(STONE), top_c=SLATE))
-    for a, b, u, n, L in edges(Pl):
-        if L > 1.6:
-            dark.append(on_wall(arch(L / 2 - 0.45, L / 2 + 0.45, 58.8, 61.6), a, u, n, WIN))
-        stone.append(slab(a, u, n, 0, L, 62.5, 63.0, 0.3, 0.0, jit(STONE)))
-    stone.append(cyl(3.0, 1.0, 3.0, jit(STONE), 8).T(cx, 63.0, cz))
-    stone.append(cyl(1.0, 1.0, 1.4, jit(STONE), 8).T(cx, 66.0, cz))
-    stone.append(cyl(1.05, 0.0, 2.6, jit(STONE), 8).T(cx, 67.4, cz))
-
-    # the portico: three doors under a great arched window, in the middle of the main façade
-    for a, b, u, n, L in edges(O):
-        if n[1] > 0.9 and min(a[0], b[0]) < PORTICO[0] + 1 and max(a[0], b[0]) > PORTICO[1] - 1 and a[1] > 42.5:
-            sm = L / 2
-            for k in (-1, 0, 1):
-                dark.append(on_wall(arch(sm + k * 3.3 - 1.2, sm + k * 3.3 + 1.2, 0.0, 4.6), a, u, n, WIN))
-            stone.append(slab(a, u, n, 0.3, L - 0.3, 7.0, 7.8, 0.6, 0.0, jit(STONE)))
-            dark.append(on_wall(arch(sm - 3.0, sm + 3.0, 9.0, 17.0), a, u, n, WIN))
-            stone.append(on_wall(arch(sm - 3.7, sm + 3.7, 8.6, 17.0), a, u, n, STONE * 1.02, 0.03))
-            for k in (-1, 1):                                 # mullions of the big window
-                stone.append(slab(a, u, n, sm + k * 1.0 - 0.12, sm + k * 1.0 + 0.12, 9.0, 18.6, 0.09, 0.0, jit(STONE)))
-            stone.append(slab(a, u, n, sm - 3.0, sm + 3.0, 13.4, 13.7, 0.09, 0.0, jit(STONE)))
-    return stone, roofs, glass, dark
+def glass():
+    gridshell(PART[331693280], 21.0, 6.0, 7.0)
+    frustum("glass", PART[331666177], 20.0, 23.4, 0.55, GLASS_C, GLASS_D)
+    frustum("glass", PART[331666179], 20.0, 23.4, 0.55, GLASS_C, GLASS_D)
+    frustum("glass", PART[331666175], 20.0, 23.0, 0.5, GLASS_C, GLASS_D)
+    frustum("glass", PART[965320611], 28.1, 30.4, 0.6, GLASS_C, GLASS_D)
+    P = PART[331666172]
+    hip("glass", [P[1], P[2], P[3], P[0]], 21.5, 3.6, GLASS_C, (0.0, 0.0))
+    for k in np.linspace(0.08, 0.92, 9):
+        a, b = np.array(P[1]) + (np.array(P[2]) - P[1]) * k, np.array(P[0]) + (np.array(P[3]) - P[0]) * k
+        m, e = (a + b) / 2, (np.array(P[2]) - P[1]) / math.dist(P[1], P[2]) * 0.1
+        for q in (a, b):
+            up("steel", [(q[0] - e[0], 21.57, q[1] - e[1]), (q[0] + e[0], 21.57, q[1] + e[1]), (m[0] + e[0], 25.17, m[1] + e[1]), (m[0] - e[0], 25.17, m[1] - e[1])], (0.78, 0.80, 0.81))
 
 
 def main():
-    out = ROOT / "models" / "Q1849031"
-    out.mkdir(parents=True, exist_ok=True)
-    stone, roofs, glass, dark = palace()
-    S, R, G, D = merge(stone), merge(roofs), merge(glass), merge(dark)
-    tris, size = write_glb(out / "model.glb", [("palacio", S), ("roofs", R, {"material": "zinc"}),
-                                               ("glass", G, {"material": "glass"}), ("windows", D)],
-                           roughness=0.9, materials={"glass": GLASS, "zinc": {"metallic": 0.3, "roughness": 0.55}})
-    allv = np.vstack([S.v, R.v, G.v, D.v])
-    lo, hi = allv.min(0), allv.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
+    for f in (fronts, massing, centre, tower, corner_towers, roofs, glass):
+        f()
+    save("Q1849031", freq=0.05)
 
 
 if __name__ == "__main__":

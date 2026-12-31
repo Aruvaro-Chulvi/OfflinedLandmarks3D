@@ -2,33 +2,17 @@
 Medina Azahara, Madinat al-Zahra (Q211252), Córdoba — built by code.
 
 Author: Álvaro C. Chulvi (with AI assistance). Licence of the resulting model: CC BY 4.0.
-The monument: the palace-city of the caliphs Abd al-Rahman III and al-Hakam II (936–1010), destroyed in 1010–1013;
-excavated since 1911 and partly rebuilt in the 20th century (Salón Rico roofed by Félix Hernández). Public domain.
+The monument: the palace-city of the caliphs Abd al-Rahman III and al-Hakam II (936–1010), excavated since 1911 and
+partly rebuilt. Public domain.
 
-What is modelled: the excavated core of the alcázar (about 320 × 290 m) as an archaeological site, on its terraces.
-- The ground: the palace stands on three terraces on the foot of the Sierra Morena. Each terrace (or band of hillside)
-  is a solid platform whose top is a plane fitted to the IGN MDT05 inside it (levels relative to the ground at
-  ground_at, 188.0 m): the upper residential area (+16 to +35 m, on the slope), the Dar al-Yund (+12 m), the middle
-  terrace with the houses and the courtyard (+7 to +15 m), the strip of the Salón Rico (+1 to +2 m), the Jardín Alto in
-  front of it (+1 to −2 m), the Jardín Bajo to the west (−6 to −15 m) and the Plaza de Armas to the east. Where two
-  platforms meet, the side of the higher one is its retaining wall.
-- The ruins: every wall of OpenStreetMap inside the site (409 ways, saved in Q211252_osm.json) as low walls of
-  calcarenite 0.7–2 m high on their terrace (pillars as short piers; walls drawn as areas extruded as they are), the
-  north city wall with its towers, the walls of the gardens with their buttresses, the hedges of the gardens and the
-  mapped trees.
-- Rebuilt parts, by hand: the Salón de Abd al-Rahman III (Salón Rico): OSM way 78379713, 37.6 × 27.6 m (Wikipedia:
-  38 × 28 m), the rear block of five naves under five hipped tile roofs (eaves 9.4 m) and the transverse front nave
-  (eaves 8.6 m) with the arcade of five horseshoe arches and the two side doors (heights measured on «Hall of Abd
-  al-Rahman III - Madinat al-Zahra.JPG», scaled by the OSM width); the pool in front of it (OSM way 228238431, 19.5 ×
-  18 m) on its raised paved platform; the Dar al-Yund (house of the army), with its naves divided by arcades, the
-  transverse nave and the arcade of its front on the courtyard, walls rebuilt to about 7 m; the Gran Pórtico, 111.27 m
-  long, 2.92 m thick, 9.46 m high, 15 bays (Wikipedia), of which the five central ones are rebuilt (the central
-  horseshoe arch and four segmental arches; OSM ways 850837795/96) and the rest are stumps.
-Not included: the mosque (outside the walled precinct, on the slope to the south-east), the Dar al-Sadaka, the
-museum (a separate building 1.5 km away) and the unexcavated city.
+What is modelled: the excavated palace on its terraces and the mosque below them. The ground follows the IGN terrain
+model inside each terrace, with its retaining walls, and takes its colours from the PNOA orthophoto; the ruined walls,
+hedges and trees come from OpenStreetMap (409 walls, saved in Q211252_osm.json, © OpenStreetMap contributors, ODbL);
+the Hall of Abd al-Rahman III, the House of the Army, the portal of the House of Ya'far, the Great Portico and the
+mosque are drawn from photographs (Wikimedia Commons; see meta.json) and the orthophoto.
 
-Axes (docs/MODEL_SPEC.md): +Y up, the façade of the Salón Rico faces +Z (163.1°, south-south-east, over the garden),
-+X to 73.1°; origin at the centre of the Salón Rico; y = 0 is the Jardín Alto at ground_at (-40, 40).
+Axes: +Y up, the front of the Hall faces +Z (163.1°), +X to 73.1°; origin at the centre of the Hall; y = 0 is the
+upper garden at ground_at.
 
     python model_sources/Q211252_medina_azahara.py   -> models/Q211252/model.glb
 """
@@ -43,112 +27,149 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, lathe, tube, quad, extrude, crumple, noise3, write_glb  # noqa: E402
+import archkit as A  # noqa: E402
+import toledokit as T  # noqa: E402
+from ground_fill import pnoa_colour, terrain_height  # noqa: E402
+from meshkit import noise3  # noqa: E402
 
+QID = "Q211252"
 D = json.loads((Path(__file__).resolve().parent / "Q211252_osm.json").read_text("utf-8"))
-rng = np.random.default_rng(936)
+TH = terrain_height(QID)
+PH = pnoa_colour(QID, -205, -145, 172, 143, 0.5)
+R = np.random.default_rng(936)
+arr = np.array
+STONE = arr((0.88, 0.80, 0.665))
+PALE = arr((0.93, 0.87, 0.76))
+WORN = arr((0.80, 0.735, 0.63))
+RED = arr((0.78, 0.53, 0.42))
+WHITE = arr((0.94, 0.93, 0.89))
+PINK = arr((0.80, 0.70, 0.66))
+BLUE = arr((0.66, 0.68, 0.70))
+TILE = arr((0.66, 0.55, 0.45))
+DARK = arr((0.13, 0.11, 0.10))
+WOOD = arr((0.58, 0.54, 0.49))
+DECK = arr((0.48, 0.36, 0.30))
+BRICK = arr((0.80, 0.63, 0.51))
+HEDGE = arr((0.21, 0.34, 0.16))
+WATER = arr((0.22, 0.42, 0.40))
+M_, C_, S_ = "mamposter", "arenisca", "sillares"
 
-STONE = np.array((0.80, 0.68, 0.50))        # golden calcarenite
-STONE_L = (0.88, 0.80, 0.66)                # restored ashlar
-WHITE = (0.92, 0.89, 0.82)                  # marble, stucco
-RED = (0.66, 0.30, 0.22)                    # red voussoirs
-TILE = (0.58, 0.45, 0.37)                   # old Arab tiles
-DARK = (0.18, 0.15, 0.13)                   # inside, through the arches
-FLOOR_C = (0.80, 0.73, 0.60)                # excavated floors, beaten earth and slabs
-HILL = (0.66, 0.59, 0.42)                   # dry grass of the unexcavated slopes
-SOIL = (0.50, 0.47, 0.32)                   # garden beds
-BAJO_C = (0.62, 0.57, 0.40)
-PAVE = (0.84, 0.80, 0.70)
-WOOD = (0.47, 0.37, 0.27)                   # the wooden decks of the Dar al-Yund
-HEDGE = (0.20, 0.31, 0.15)
-WATER = (0.20, 0.38, 0.40)
-
-
-def stone(k=1.0, s=0.04):
-    return tuple(np.clip(STONE * k * (1 + rng.normal(0, s)), 0, 1))
-
-
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
-
-
-def rect(x0, x1, z0, z1):
-    return [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
-
-
-# ── The ground: terraces ─────────────────────────────────────────────────────
-# (name, x0, x1, z0, z1, a, bx, bz, colour): top y = a + bx·x + bz·z, planes fitted to the IGN MDT05 (relative to
-# 188.0 m); checked in this order, the first that contains a point gives its level.
+# ── The ground ───────────────────────────────────────────────────────────────────────────────────────────────
+# (name, x0, x1, z0, z1, a, bx, bz): the plane of each terrace, y = a + bx·x + bz·z, fitted to the terrain model; the
+# ground itself follows the terrain model within a metre of it. The first that contains a point gives its level.
 TER = [
-    ("anden", -16, 17, 13, 44, 1.0, 0, 0, PAVE),
-    ("salon", -22, 22, -12, 13, 1.0, 0, 0, PAVE),
-    ("salw", -145, -22, -12, 13, 2.0, 0, 0, FLOOR_C),
-    ("sale", 22, 78, -12, 13, 1.6, 0, 0, FLOOR_C),
-    ("garden", -78, 78, 13, 143, 1.276, 0.0069, -0.025, SOIL),
-    ("bajo", -180, -78, 13, 143, -4.21, 0.0131, -0.062, BAJO_C),
-    ("mide", -30, 78, -90, -12, 9.44, -0.0288, -0.0172, FLOOR_C),
-    ("midw", -90, -30, -100, -12, 5.82, 0.0, -0.0991, FLOOR_C),
-    ("west2", -145, -90, -60, -12, -2.53, -0.0703, -0.1066, FLOOR_C),
-    ("west1", -145, -90, -100, -60, -20.87, -0.1161, -0.2909, FLOOR_C),
-    ("yund", -5, 50, -125, -90, 12.0, 0, 0, FLOOR_C),
-    ("yundw", -30, -5, -125, -90, -11.40, -0.2471, -0.2079, HILL),
-    ("yunde", 50, 78, -125, -90, 8.04, -0.0854, -0.0704, FLOOR_C),
-    ("north", -30, 78, -145, -125, -24.98, -0.0972, -0.3385, HILL),
-    ("up2", -205, -30, -118, -100, 0.11, -0.0732, -0.1522, FLOOR_C),
-    ("up1", -205, -30, -140, -118, -22.60, -0.0844, -0.3393, HILL),
-    ("east", 78, 115, -130, 13, 7.21, -0.0577, -0.0582, FLOOR_C),
+    ("anden", -16, 17, 13, 44, 1.0, 0, 0), ("salon", -22, 22, -12, 13, 1.0, 0, 0), ("salw", -145, -22, -12, 13, 2.0, 0, 0),
+    ("sale", 22, 78, -12, 13, 1.6, 0, 0), ("garden", -78, 78, 13, 143, 1.276, 0.0069, -0.025), ("bajo", -180, -78, 13, 143, -4.21, 0.0131, -0.062),
+    ("mide", -30, 78, -90, -12, 9.44, -0.0288, -0.0172), ("midw", -90, -30, -100, -12, 5.82, 0.0, -0.0991),
+    ("west2", -145, -90, -60, -12, -2.53, -0.0703, -0.1066), ("west1", -145, -90, -100, -60, -20.87, -0.1161, -0.2909),
+    ("yund", -5, 50, -125, -90, 11.8, 0, 0), ("yundw", -30, -5, -125, -90, -11.40, -0.2471, -0.2079), ("yunde", 50, 78, -125, -90, 8.04, -0.0854, -0.0704),
+    ("north", -30, 78, -145, -125, -24.98, -0.0972, -0.3385), ("up2", -205, -30, -118, -100, 0.11, -0.0732, -0.1522),
+    ("up1", -205, -30, -140, -118, -22.60, -0.0844, -0.3393), ("east", 78, 115, -130, 13, 7.21, -0.0577, -0.0582), ("talud", 78, 172, 13, 112, None, 0, 0),
 ]
-POOL = [tuple(p) for p in D["pool"][0][1][:-1]]
-POOL_Y = 0.0                    # water of the pool, 1 m below its platform
+FIXED = {"anden": 1.0, "salon": 1.0, "yund": 11.8}
+OUT = [(-205, -140), (-30, -140), (-30, -145), (78, -145), (78, -130), (115, -130), (115, 13), (172, 13), (172, 112), (78, 112), (78, 143), (-180, 143), (-180, 13), (-145, 13), (-145, -100), (-205, -100)]
+MOSQUE = [(118.5, 36.0), (166.5, 70.0), (146.0, 101.0), (97.5, 67.0)]
+MOSQUE_Y = -10.6
+
+
+def height(t, x, z):
+    name, x0, x1, z0, z1, a, bx, bz = t
+    if name in FIXED:
+        return FIXED[name]
+    if a is None:
+        y = float(TH(x, z))
+        cx, cz = 132, 68.5                                  # the levelled ground of the mosque
+        u, v = ((x - cx) * 0.815 + (z - cz) * 0.58), (-(x - cx) * 0.58 + (z - cz) * 0.815)
+        k = min(1, max(0, (max(abs(u) - 30.5, abs(v) - 20) + 1) / 9))
+        return y * k + MOSQUE_Y * (1 - k)
+    p = a + bx * x + bz * z
+    i = 5.0
+    y = float(TH(min(max(x, x0 + i), x1 - i), min(max(z, z0 + i), z1 - i)))
+    return min(max(y, p - 1.1), p + 1.1)
 
 
 def level(x, z):
-    """The top of the terrace at (x, z), or None outside the model."""
-    for _, x0, x1, z0, z1, a, bx, bz, _c in TER:
-        if x0 <= x <= x1 and z0 <= z <= z1:
-            return a + bx * x + bz * z
+    for t in TER:
+        if t[1] <= x <= t[2] and t[3] <= z <= t[4]:
+            return height(t, x, z)
     return None
 
 
-def terrace(name, x0, x1, z0, z1, a, bx, bz, col, outline=None, holes=()):
-    corners = [a + bx * x + bz * z for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]
-    found = min(corners) - 5.0
-    ring = outline or rect(x0, x1, z0, z1)
-    m = extrude(ring, found, 100.0, stone(0.93), holes=holes, top_c=col)
-    m.warp(lambda v: np.where((v[:, 1] > 99)[:, None],
-                              np.stack([v[:, 0], a + bx * v[:, 0] + bz * v[:, 2], v[:, 2]], 1), v))
-    # a band of stone at the top of the sides, the rest of the retaining walls a little darker below
-    return m
+def tone(x, z):
+    """The colour of the ground, from the orthophoto, evened out and a little lighter."""
+    g = np.linspace(-2.4, 2.4, 5)
+    X, Z = np.meshgrid(x + g, z + g)
+    c = np.median(PH(X, Z).reshape(-1, 3), axis=0)
+    m = c.mean()
+    k = min(1.12, max(0.72, m / 0.55))
+    if c[1] > c[0] * 1.02:                                  # grass and bushes
+        return arr((0.40, 0.44, 0.26)) * 0.6 + np.clip(c, 0.15, 0.7) * 0.4
+    return arr((0.745, 0.67, 0.545)) * k * 0.7 + (m + (c - m) * 0.8) * 0.33
 
 
 def ground():
-    parts = []
     for t in TER:
-        name = t[0]
-        if name == "garden":                       # three pieces round the paved platform of the pool
-            for ring in (rect(-78, -16, 13, 143), rect(17, 78, 13, 143), rect(-16, 17, 44, 143)):
-                parts.append(terrace(*t, outline=ring))
-        elif name == "anden":
-            parts.append(terrace(*t, holes=[POOL]))
-        else:
-            parts.append(terrace(*t))
-    # the pool: its walls, its floor and the water, 1 m below the platform
-    from meshkit import walls as _walls, cap as _cap
-    parts.append(_walls(POOL, -2.0, 1.0, stone(1.05), hole=True))
-    parts.append(_cap(POOL, -1.6, (0.30, 0.42, 0.40)))
-    parts.append(_cap(POOL, POOL_Y, WATER))
-    for k in range(5):                             # steps down into it, in the north-west corner
-        parts.append(B(-8.6, -6.4, -1.6, 1.0 - 0.2 * (k + 1), 20.9 + 0.35 * k, 21.25 + 0.35 * k, stone(1.06)))
-    return merge(parts)
+        name, x0, x1, z0, z1 = t[:5]
+        if name == "anden":
+            xs, zs = [p[0] for p in POOL], [p[1] for p in POOL]
+            A.tiled("losas", x0, x1, z0, z1, 1.0, PALE * 0.9, [(min(xs), max(xs), min(zs), max(zs))])
+            for (p, q) in (((x1, z1), (x0, z1)), ((x1, z0), (x1, z1)), ((x0, z1), (x0, z0))):
+                with A.side(q, p):
+                    A.rect(M_, -math.dist(p, q) / 2, math.dist(p, q) / 2, -2.2, 1.0, WORN)
+            continue
+        nx, nz = max(1, round((x1 - x0) / 6.5)), max(1, round((z1 - z0) / 6.5))
+        X, Z = np.linspace(x0, x1, nx + 1), np.linspace(z0, z1, nz + 1)
+        if name == "garden":                                # the platform of the pool is a piece apart
+            X = np.array(sorted(set(np.linspace(-78, -16, 11)) | set(np.linspace(-16, 17, 6)) | set(np.linspace(17, 78, 11))))
+            Z = np.array(sorted(set(np.linspace(13, 44, 6)) | set(np.linspace(44, 143, 16))))
+        H = arr([[height(t, x, z) for x in X] for z in Z])
+        K = arr([[tone(min(max(x, x0 + 1), x1 - 1), min(max(z, z0 + 1), z1 - 1)) for x in X] for z in Z])
+        V = [(x, H[j, i], z) for j, z in enumerate(Z) for i, x in enumerate(X)]
+        n = len(X)
+        F, G = [], []
+        for j in range(len(Z) - 1):
+            for i in range(n - 1):
+                if name == "garden" and -16 <= X[i] < 17 and Z[j] < 44:
+                    continue
+                q = [j * n + i, (j + 1) * n + i, (j + 1) * n + i + 1, j * n + i + 1]
+                c = arr([K[a // n, a % n] for a in q]).mean(0)
+                green = c[1] > c[0] * 1.02
+                (G if green else F).extend([(q[0], q[1], q[2]), (q[0], q[2], q[3])])
+        for mat, f in (("hormigon_tierra", F), ("jardin", G)):
+            if f:
+                m = A.Mesh(V, f, (1, 1, 1))
+                m.c = K.reshape(-1, 3)[np.asarray(f)].mean(1)[:, None, :].repeat(3, 1) if np.asarray(m.c).ndim == 3 else K.reshape(-1, 3)
+                A.mesh(mat, m)
+        # its sides, where the ground beyond lies lower
+        for (xa, za), (xb, zb), k in (((x0, z0), (x1, z0), nx), ((x1, z0), (x1, z1), nz), ((x1, z1), (x0, z1), nx), ((x0, z1), (x0, z0), nz)):
+            ox, oz = (0, -0.6) if za == zb == z0 else (0, 0.6) if za == zb else (0.6, 0) if xa == x1 else (-0.6, 0)
+            for i in range(k):
+                p, q = (xa + (xb - xa) * i / k, za + (zb - za) * i / k), (xa + (xb - xa) * (i + 1) / k, za + (zb - za) * (i + 1) / k)
+                a, b = height(t, *p), height(t, *q)
+                e, f = level(p[0] + ox, p[1] + oz), level(q[0] + ox, q[1] + oz)
+                edge = e is None or f is None
+                e, f = (float(TH(*p)) if e is None else e), (float(TH(*q)) if f is None else f)
+                if max(a - e, b - f) < 0.12 and not edge:
+                    continue
+                lo = -5.0 if edge else -0.4
+                A.add(M_, [(p[0], a, p[1]), (q[0], b, q[1]), (q[0], min(b, f) + lo, q[1]), (p[0], min(a, e) + lo, p[1])], WORN * R.uniform(0.95, 1.05), (ox, 0, oz))
+    P = POOL if A.ring_area(POOL) > 0 else POOL[::-1]
+    A.deck("water", P, 0.15, WATER)
+    for a, b, L in A.sides(P):
+        with A.side(b, a):
+            A.rect(C_, -L / 2, L / 2, 0.1, 1.0, WHITE * 0.95)
+        with A.side(a, b):
+            A.bx(C_, -L / 2, L / 2, 1.0, 1.12, 0, 0.7, WORN, "xXzZY")
 
 
-# ── Walls of the ruins (OpenStreetMap) ───────────────────────────────────────
-SALON = (-19.5, 19.5, -15.0, 14.0)
-YUND = (-2.5, 46.5, -123.5, -89.0)
-POR_C = np.array((82.35, -70.7))                       # centre of the Gran Pórtico (its central arch)
-POR_D = np.array((2.1, 36.0)) / math.hypot(2.1, 36.0)  # its direction (OSM ways 850837795/96)
-POR_N = np.array((POR_D[1], -POR_D[0]))                # towards the Plaza de Armas (east)
-POR_L = 111.27
+POOL = [tuple(p) for p in D["pool"][0][1][:-1]]
+
+
+# ── The ruins ────────────────────────────────────────────────────────────────────────────────────────────────
+SALON, YUND, YAFAR = (-19.5, 19.5, -15.0, 14.0), (-2.5, 40.6, -121.0, -96.0), (-52.6, -50.4, -38.5, -26.5)
+POR_C = arr((82.1, -70.7))
+POR_D = arr((2.1, 36.0)) / math.hypot(2.1, 36.0)
+BAY = 111.27 / 15
 
 
 def in_box(x, z, b):
@@ -156,405 +177,397 @@ def in_box(x, z, b):
 
 
 def skip(x, z):
-    if in_box(x, z, SALON) or in_box(x, z, YUND):
-        return True
-    q = np.array((x, z)) - POR_C
-    return abs(q @ POR_N) < 3.2 and abs(q @ POR_D) < POR_L / 2 + 1
+    q = arr((x, z)) - POR_C
+    return in_box(x, z, SALON) or in_box(x, z, YUND) or in_box(x, z, YAFAR) or (abs(q @ arr((POR_D[1], -POR_D[0]))) < 3.2 and abs(q @ POR_D) < 56)
 
 
-def ruin_h(x, z, lo=0.7, hi=2.0):
-    """A height for a ruined wall, the same for neighbouring walls (low-frequency noise)."""
-    n = float(noise3(np.array([[x, 0.0, z]]), 0.06, 7)[0])
-    return lo + (hi - lo) * n
+def ruin_h(x, z, lo, hi):
+    return lo + (hi - lo) * float(noise3(arr([[x, 0.0, z]]), 0.06, 7)[0])
 
 
-def levels_around(x0, z0, x1, z1, side=1.5):
-    L = math.hypot(x1 - x0, z1 - z0) or 1
-    nx, nz = -(z1 - z0) / L * side, (x1 - x0) / L * side
-    pts = [(x0, z0), (x1, z1), ((x0 + x1) / 2, (z0 + z1) / 2),
-           ((x0 + x1) / 2 + nx, (z0 + z1) / 2 + nz), ((x0 + x1) / 2 - nx, (z0 + z1) / 2 - nz)]
-    v = [level(x, z) for x, z in pts]
+def around(p, q, side=1.4):
+    L = math.dist(p, q) or 1
+    nx, nz = -(q[1] - p[1]) / L * side, (q[0] - p[0]) / L * side
+    m = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+    v = [level(*a) for a in (p, q, (m[0] + nx, m[1] + nz), (m[0] - nx, m[1] - nz))]
     return [a for a in v if a is not None]
 
 
-def seg_wall(p, q, t, base, top, c):
-    (x0, z0), (x1, z1) = p, q
-    L = math.hypot(x1 - x0, z1 - z0)
-    if L < 0.05 or top - base < 0.05:
-        return None
-    a = math.atan2(-(z1 - z0), x1 - x0)
-    return box(L + t * 0.5, top - base, t, c).R(0, a, 0).T((x0 + x1) / 2, base, (z0 + z1) / 2)
+def seg(p, q, t, y0, y1, c, mat=M_, ext=0.25):
+    L = math.dist(p, q)
+    if L < 0.05 or y1 - y0 < 0.05:
+        return
+    with A.side(p, q):
+        A.bx(mat, -L / 2 - t * ext, L / 2 + t * ext, y0, y1, -t / 2, t / 2, c, "xXzZ")
+        A.bx("stone" if mat == M_ else mat, -L / 2 - t * ext, L / 2 + t * ext, y0, y1, -t / 2, t / 2, c * 1.06, "Y")
 
 
-def split(P, step=4.0):
+def cut(P, step):
     out = [P[0]]
     for a, b in zip(P, P[1:]):
-        L = math.hypot(b[0] - a[0], b[1] - a[1])
-        n = max(1, int(math.ceil(L / step)))
-        for k in range(1, n + 1):
-            out.append((a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n))
+        n = max(1, math.ceil(math.dist(a, b) / step))
+        out += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(1, n + 1)]
     return out
 
 
-def area(P):
-    return 0.5 * sum(P[i - 1][0] * P[i][1] - P[i][0] * P[i - 1][1] for i in range(len(P)))
-
-
-def perim(P):
-    return sum(math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]) for i in range(len(P)))
-
-
-def zone_h(x, z):
-    """Ruin heights by zone: the Dar al-Yund courtyard piers, the upper houses, the rest."""
+def zone(x, z):
     if -20 <= x <= 50 and -92 <= z <= -40:
-        return 2.2, 3.2
+        return 1.6, 2.8
+    if -90 <= x <= -30 and z < -12:                       # the houses, the best kept
+        return 1.5, 3.4
+    if -30 < x < -20:
+        return 1.8, 3.2
     if z < -95:
-        return 1.2, 2.6
-    return 0.6, 1.8
+        return 1.2, 2.8
+    if z > 13:
+        return 0.35, 0.9
+    return 0.5, 1.7
 
 
-def osm_walls():
-    parts = []
+def ruins():
     for wid, P in D["wall"]:
         P = [tuple(p) for p in P]
-        mx = sum(p[0] for p in P) / len(P); mz = sum(p[1] for p in P) / len(P)
-        if skip(mx, mz):
+        m = (sum(p[0] for p in P) / len(P), sum(p[1] for p in P) / len(P))
+        lv = [v for v in (level(*p) for p in P) if v is not None]
+        if skip(*m) or not lv:
             continue
-        lv = [level(x, z) for x, z in P]
-        if all(v is None for v in lv):
-            continue
-        lo_h, hi_h = zone_h(mx, mz)
-        closed = len(P) > 3 and P[0] == P[-1]
-        if closed:
+        lo, hi = zone(*m)
+        if len(P) > 3 and P[0] == P[-1]:
             ring = P[:-1]
-            A = abs(area(ring))
-            if A < 8.0 or 2 * A / perim(ring) < 1.6:      # a pier, or a wall drawn as an area
-                lvs = [v for v in lv if v is not None]
-                h = ruin_h(mx, mz, lo_h + (0.8 if A < 8 else 0), hi_h + (0.8 if A < 8 else 0))
-                parts.append(extrude(ring, min(lvs) - 0.6, max(lvs) + h, stone(), top_c=stone(1.05)))
+            ar = abs(A.ring_area(ring))
+            per = sum(math.dist(a, b) for a, b in zip(P, P[1:]))
+            if ar < 8.0 or 2 * ar / per < 1.6:            # a pier, or a wall drawn as an area
+                e = 0.5 if ar < 8 else 0
+                y1 = max(lv) + ruin_h(*m, lo + e, hi + e)
+                c = STONE * R.uniform(0.9, 1.04)
+                ring = ring if A.ring_area(ring) > 0 else ring[::-1]
+                for a, b, L in A.sides(ring):
+                    with A.side(a, b):
+                        A.rect(M_, -L / 2, L / 2, min(lv) - 0.5, y1, c)
+                A.deck("stone", ring, y1, c * 1.05)
                 continue
-        Q = split(P)
-        t = 0.75
+        Q = cut(P, 6.0)
         for a, b in zip(Q, Q[1:]):
-            lvs = levels_around(a[0], a[1], b[0], b[1])
-            if not lvs:
-                continue
-            lo, hi = min(lvs), max(lvs)
-            h = ruin_h((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, lo_h, hi_h)
-            top = hi + (min(h, 1.0) if hi - lo > 1.5 else h)
-            parts.append(seg_wall(a, b, t, lo - 0.6, top, stone()))
-    return merge(parts)
-
-
-def city_walls():
-    """The north wall of the alcázar with its towers, and the walls of the gardens with their buttresses (OSM
-    barrier=city_wall: the line follows the face of the towers)."""
-    parts = []
+            v = around(a, b)
+            if v:
+                h = ruin_h((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, lo, hi)
+                seg(a, b, 0.8, min(v) - 0.5, max(v) + (min(h, 0.9) if max(v) - min(v) > 1.5 else h), STONE * R.uniform(0.9, 1.04))
     for wid, P in D["city_wall"]:
         P = [tuple(p) for p in P]
-        mz = sum(p[1] for p in P) / len(P)
-        north = mz < -100
-        for a, b in zip(split(P, 3.0), split(P, 3.0)[1:]):
-            lvs = levels_around(a[0], a[1], b[0], b[1], 2.0)
-            if not lvs:
-                continue
-            lo, hi = min(lvs), max(lvs)
-            top = hi + (ruin_h(a[0], a[1], 3.0, 4.5) if north else 1.2)
-            parts.append(seg_wall(a, b, 1.8, lo - 1.5, top, stone(0.97)))
-    return merge(parts)
-
-
-def hedges():
-    parts = []
-    for wid, P in D["hedge"]:
-        Q = split([tuple(p) for p in P], 3.0)
+        north = sum(p[1] for p in P) / len(P) < -100
+        Q = cut(P, 6.0)
         for a, b in zip(Q, Q[1:]):
-            lv = level((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-            if lv is None:
-                continue
-            c = tuple(np.clip(np.array(HEDGE) * (1 + rng.normal(0, 0.06)), 0, 1))
-            parts.append(seg_wall(a, b, 0.8, lv - 0.2, lv + 1.0, c))
-    return merge(parts)
+            v = around(a, b, 2.0)
+            if v:
+                seg(a, b, 1.7, min(v) - 1.0, max(v) + (ruin_h(*a, 2.2, 4.2) if north else 0.9), WORN * R.uniform(0.96, 1.05), S_ if north else M_)
+    for wid, P in D["hedge"]:
+        Q = cut([tuple(p) for p in P], 9.0)
+        for a, b in zip(Q, Q[1:]):
+            v = level((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+            if v is not None:
+                seg(a, b, 0.9, v - 0.3, v + R.uniform(0.75, 1.0), HEDGE * R.uniform(0.9, 1.12), "jardin", 0.4)
 
 
-# ── Vertical slabs with openings (arcades, façades) ──────────────────────────
-def horseshoe(uc, w, v0, vs, phi=0.45, n=14):
-    """An opening with a horseshoe arch: jambs w apart from v0 to the springing vs, the arc closing below its
-    centre by the angle phi."""
-    R = w / 2 / math.cos(phi)
-    cy = vs + R * math.sin(phi)
-    pts = [(uc - w / 2, v0), (uc - w / 2, vs)]
-    pts += [(uc + R * math.cos(a), cy + R * math.sin(a)) for a in np.linspace(math.pi + phi, -phi, n)[1:-1]]
-    pts += [(uc + w / 2, vs), (uc + w / 2, v0)]
-    return pts[::-1]
+# ── Arches ───────────────────────────────────────────────────────────────────────────────────────────────────
+def face(mat, u0, u1, y0, y1, c, w, ops):
+    """A wall face with openings whose sills stand on its foot; each opening takes the wall up to half way to the next."""
+    ops = sorted(ops, key=lambda o: o["u"])
+    cutu = [u0] + [(a["u"] + b["u"]) / 2 for a, b in zip(ops, ops[1:])] + [u1]
+    if not ops:
+        A.rect(mat, u0, u1, y0, y1, c, w)
+    for o, a, b in zip(ops, cutu, cutu[1:]):
+        P = [p for i, p in enumerate(T.outline(o)) if i == 0 or math.dist(p, T.outline(o)[i - 1]) > 1e-6]
+        P[0], P[-1] = (P[0][0], y0), (P[-1][0], y0)
+        A.flat(mat, [(a, y0)] + P + [(b, y0), (b, y1), (a, y1)], c, w)
 
 
-def segmental(uc, w, v0, vs, rise, n=9):
-    R = (w * w / 4 + rise * rise) / (2 * rise)
-    cy = vs + rise - R
-    a0 = math.atan2(vs - cy, w / 2)
-    pts = [(uc - w / 2, v0), (uc - w / 2, vs)]
-    pts += [(uc + R * math.cos(a), cy + R * math.sin(a)) for a in np.linspace(math.pi - a0, a0, n)[1:-1]]
-    pts += [(uc + w / 2, vs), (uc + w / 2, v0)]
-    return pts[::-1]
+def rough(u0, u1, y, t, c, mat=M_):
+    """The broken top of a wall: a few courses more here and there."""
+    u = u0
+    while u < u1 - 0.8:
+        w = min(R.uniform(1.0, 2.8), u1 - u)
+        h = R.choice((0.0, 0.0, 0.25, 0.45, 0.8))
+        if h:
+            A.bx(mat, u, u + w, y - 0.02, y + h, -t / 2 + 0.04, t / 2 - 0.04, c * R.uniform(0.94, 1.03), "xXzZY")
+        u += w
 
 
-def vslab(p0, p1, base, outer, holes, t, c, top_c=None):
-    """A wall standing on the line p0 -> p1 (x, z), its elevation given in (u along the line, v up from base)."""
-    m = extrude(outer, -t / 2, t / 2, c, holes=holes, top=True, bottom=True, top_c=top_c)
-    p0 = np.asarray(p0, float); p1 = np.asarray(p1, float)
-    d = (p1 - p0) / np.linalg.norm(p1 - p0); n = np.array((-d[1], d[0]))
-    u, w, v = m.v[:, 0], m.v[:, 1], m.v[:, 2]
-    m.v = np.stack([p0[0] + u * d[0] + w * n[0], base + v, p0[1] + u * d[1] + w * n[1]], 1)
-    m.f = m.f[:, ::-1]
-    return m
+def voussoirs(o, t, w, c0, c1, n, foot):
+    """The stones of an arch round an opening, two by two in their colours."""
+    P = T.outline(o)
+    top, u = o["P"][-1][0], o["u"]
+    r = max(x for y, x in o["P"])
+    cy = top - r
+    lo = math.asin(max(-1, min(1, (foot - cy) / r)))
+    a = np.linspace(math.pi - lo, lo, n + 1)
+    I = [(u + r * math.cos(k), cy + r * math.sin(k)) for k in a]
+    O = [(u + (r + t) * math.cos(k), cy + 0.1 * t + (r + t) * math.sin(k)) for k in a]
+    for k in range(n):
+        A.flat(C_, [I[k], I[k + 1], O[k + 1], O[k]], c1 if k % 2 else c0, w)
 
 
-def arch_trim(p0, p1, base, uc, w, vs, off, c, phi=0.45, r=0.13):
-    """The voussoir band round a horseshoe arch, on the face at offset off."""
-    p0 = np.asarray(p0, float); p1 = np.asarray(p1, float)
-    d = (p1 - p0) / np.linalg.norm(p1 - p0); n = np.array((-d[1], d[0]))
-    R = w / 2 / math.cos(phi) + 0.25
-    cy = vs + R * math.sin(phi) - 0.25 * math.sin(phi)
-    pts = []
-    for a in np.linspace(math.pi + phi, -phi, 16):
-        u, v = uc + R * math.cos(a), cy + R * math.sin(a)
-        xz = p0 + d * u + n * off
-        pts.append((xz[0], base + v, xz[1]))
-    return tube(pts, r, c, 5)
+def column(u, y0, y1, w, c, r=0.15):
+    A.prism("marmol", r, r * 0.92, y0 + 0.2, y1 - 0.38, c, 7, u, w, "")
+    A.bx("marmol", u - r * 1.5, u + r * 1.5, y0, y0 + 0.2, w - r * 1.5, w + r * 1.5, WHITE * 0.95, "xXzZY")
+    A.prism("marmol", r * 0.95, r * 1.75, y1 - 0.38, y1 - 0.06, WHITE * 0.96, 4, u, w, "")
+    A.bx(C_, u - 0.3, u + 0.3, y1 - 0.06, y1 + 0.05, w - 0.3, w + 0.3, PALE, "xXzZyY")
 
 
-# ── Salón Rico ───────────────────────────────────────────────────────────────
-FLOOR = 1.0
-EAVE_F, EAVE_R = FLOOR + 8.6, FLOOR + 9.4
+def screen(a, b, y, t, h, groups, c=STONE, top=True, mat=M_):
+    """A standing wall with through openings: groups = [(u, n, w, crown, colour of the shafts or None)], n arches side by
+    side; the arches and their frames on both faces, columns under them."""
+    L = math.dist(a, b)
+    for s, (p, q) in enumerate(((a, b), (b, a))):
+        with A.side(p, q):
+            k = 1 if s == 0 else -1
+            ops = []
+            for u, n, w, cr, col in groups:
+                g = [T.op("shoe", k * (u + (i - (n - 1) / 2) * (w + 0.42)), w, y, y + cr, 5) for i in range(n)]
+                ops += g
+                sp = y + cr - w * 0.58 - w * 0.29
+                W = n * w / 2 + (n - 1) * 0.21 + 0.55
+                for o in g:
+                    voussoirs(o, 0.5 if n == 1 else 0.36, t / 2 + 0.05, PALE, PALE * 0.93, 13 if n == 1 else 9, sp + 0.1)
+                for x0, x1, y0, y1 in ((-W - 0.16, -W, sp, y + cr + 0.75), (W, W + 0.16, sp, y + cr + 0.75), (-W, W, y + cr + 0.6, y + cr + 0.75)):
+                    A.bx(C_, k * u + x0, k * u + x1, y0, y1, t / 2, t / 2 + 0.07, PALE, "xXZYy")
+                if col is not None:
+                    e = n * w / 2 + (n - 1) * 0.21
+                    for i in range(n + 1):
+                        v = -e + i * (w + 0.42) - 0.21 if 0 < i < n else (-e + 0.14 if i == 0 else e - 0.14)
+                        column(k * u + v, y, sp + 0.02, t / 2 - 0.28, col[i % len(col)], 0.13)
+            face(mat, -L / 2, L / 2, y, y + h, c, t / 2, ops)
+            if s == 0:
+                for o in ops:
+                    T.reveal(C_, o, t, PALE * 0.85, None, t / 2, sill=WORN)
+                A.bx("stone", -L / 2, L / 2, y, y + h, -t / 2, t / 2, c * 1.05, "xXY")
+                if top:
+                    rough(-L / 2, L / 2, y + h, t, c)
 
 
-def hip(ax, az, y0, rise, along="z", c=TILE):
-    """A hipped roof over ±ax × ±az, its ridge along z (or x)."""
-    if along == "z":
-        bx, bz = 0.0, max(az - ax, 0.01)
-    else:
-        bx, bz = max(ax - az, 0.01), 0.0
-    lo = [(-ax, y0, -az), (ax, y0, -az), (ax, y0, az), (-ax, y0, az)]
-    hi = [(-bx, y0 + rise, -bz), (bx, y0 + rise, -bz), (bx, y0 + rise, bz), (-bx, y0 + rise, bz)]
-    F = []
-    for i in range(4):
-        j = (i + 1) % 4
-        F += [(i, 4 + j, j), (i, 4 + i, 4 + j)]
-    return Mesh(lo + hi, F, c)
+# ── The Hall of Abd al-Rahman III ────────────────────────────────────────────────────────────────────────────
+def hip(x0, x1, z0, z1, y, h, ends, axis="x", c=TILE):
+    Q = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)] if axis == "x" else [(x0, z0), (x0, z1), (x1, z1), (x1, z0)]
+    r0, r1 = A.hip("teja", Q, y, h, c * R.uniform(0.95, 1.05), ends)
+    if math.dist(r0, r1) > 1:
+        A.limb("teja", (r0[0], y + h, r0[1]), (r1[0], y + h, r1[1]), 0.16, 0.16, c * 1.08, 4)
 
 
 def salon():
-    parts = []
-    F = -3.0
-    zr0, zr1 = -14.27, 5.0           # rear block, x ±16.1
-    zf0, zf1 = 5.0, 13.35            # front transverse nave, x ±18.8
-    parts.append(extrude(rect(-16.1, 16.1, zr0, zr1 + 0.5), F, EAVE_R, stone(1.0, 0.0), top_c=TILE))
-    parts.append(extrude(rect(-18.8, 18.8, zf0, zf1 - 1.2), F, EAVE_F, stone(1.0, 0.0), top_c=TILE))
-    # the façade, 1.2 m thick, with the arcade of five horseshoe arches and a door at each end
-    outer = [(-18.8, F - FLOOR), (18.8, F - FLOOR), (18.8, EAVE_F - FLOOR), (-18.8, EAVE_F - FLOOR)]
-    outer = [(u, v + FLOOR) for u, v in outer]
-    bay = 2.15
-    holes = [horseshoe(k * bay, 1.55, FLOOR, FLOOR + 3.05) for k in range(-2, 3)]
-    holes += [horseshoe(s * 13.2, 1.5, FLOOR, FLOOR + 2.7) for s in (-1, 1)]
-    p0, p1 = (-1.0, zf1 - 0.6), (1.0, zf1 - 0.6)          # u = x along the façade
-    parts.append(vslab((0, zf1 - 0.6), (1, zf1 - 0.6), 0.0, outer, holes, 1.2, stone(1.0, 0.0), top_c=TILE))
-    parts.append(quad(0, FLOOR + 2.3, zf1 - 1.18, 12.0, 4.6, "+z", DARK, eps=0.0))     # the dark inside
-    for s in (-1, 1):
-        parts.append(quad(s * 13.2, FLOOR + 1.7, zf1 - 1.18, 1.6, 3.4, "+z", DARK, eps=0.0))
-    # the restored panel above the arcade, the voussoirs, the capitals, the frames of the doors
-    parts.append(quad(0, FLOOR + 5.4, zf1, 13.2, 5.2, "+z", STONE_L, eps=0.03))
-    parts.append(quad(0, FLOOR + 2.0, zf1, 13.2, 0.05, "+z", STONE_L, eps=0.0))
-    for k in range(-2, 3):
-        parts.append(arch_trim((0, zf1), (1, zf1), 0.0, k * bay, 1.55, FLOOR + 3.05, 0.06, RED, r=0.11))
-        parts.append(B(k * bay + bay / 2 - 0.35, k * bay + bay / 2 + 0.35, FLOOR + 2.75, FLOOR + 3.0,
-                       zf1 - 0.1, zf1 + 0.15, WHITE) if k < 2 else None)
-    for s in (-1, 1):
-        parts.append(quad(s * 13.2, FLOOR + 2.4, zf1, 4.0, 4.4, "+z", STONE_L, eps=0.03))
-        parts.append(arch_trim((0, zf1), (1, zf1), 0.0, s * 13.2, 1.5, FLOOR + 2.7, 0.07, WHITE, r=0.1))
-    # cornices of white stone and the roofs: five hipped roofs over the naves, one across the front nave
-    parts.append(extrude(rect(-16.4, 16.4, zr0 - 0.3, zr1), EAVE_R - 0.3, EAVE_R, WHITE))
-    parts.append(extrude(rect(-19.1, 19.1, zf0 - 0.3, zf1 + 0.3), EAVE_F - 0.3, EAVE_F, WHITE))
-    w = 32.2 / 5
+    F, zf, zm, zr = 1.0, 13.35, 5.0, -14.3
+    with A.at(0, 0, zf):
+        ar = [T.op("shoe", (k - 2) * 2.1, 1.62, F, F + 4.15, 6) for k in range(5)]
+        sd = [T.op("shoe", s * 13.2, 1.55, F, F + 3.75, 6) for s in (-1, 1)]
+        face(C_, -6.4, 6.4, F, 8.3, PALE, 0.03, ar)
+        face(M_, -6.4, 6.4, 8.3, 9.5, STONE, 0, [])
+        face(M_, -18.8, -6.4, F, 9.2, STONE, 0, [sd[0]])
+        face(M_, 6.4, 18.8, F, 9.2, STONE, 0, [sd[1]])
+        A.rect(M_, -18.8, 18.8, -2, F, STONE)
+        for o in ar:
+            T.reveal(C_, o, 1.0, PALE * 0.85, None, 0.03, sill=WHITE)
+            voussoirs(o, 0.36, 0.08, PALE, RED * 1.12, 11, F + 2.75)
+        A.rect("stone", -6.4, 6.4, F, 6.0, DARK, -3.2)
+        A.up("losas", [(-6.4, F, -3.2), (6.4, F, -3.2), (6.4, F, 0), (-6.4, F, 0)], PALE * 0.6)
+        for i in range(6):
+            column((i - 2.5) * 2.1, F, F + 2.75, -0.35, (PINK, BLUE)[i % 2], 0.17)
+        for x0, x1, y0, y1 in ((-6.1, 6.1, 5.75, 5.95), (-6.1, 6.1, 7.95, 8.2), (-6.1, -5.85, 3.6, 7.95), (5.85, 6.1, 3.6, 7.95)):
+            A.bx(C_, x0, x1, y0, y1, 0.03, 0.14, PALE * 1.03, "xXZYy")
+        for s, o in zip((-1, 1), sd):
+            T.reveal(C_, o, 0.9, PALE * 0.8, DARK, 0, sill=WHITE)
+            voussoirs(o, 0.5, 0.05, PALE, PALE * 0.92, 11, F + 2.3)
+            for x0, x1, y0, y1 in ((-2.3, -2.05, F, 6.1), (2.05, 2.3, F, 6.1), (-2.3, 2.3, 6.1, 6.35)):
+                A.bx(C_, s * 13.2 + x0, s * 13.2 + x1, y0, y1, 0, 0.09, PALE, "xXZYy")
+    A.bx(M_, -18.8, 18.8, -2, 9.2, zm, zf, STONE * 0.98, "xXz")
+    A.bx(M_, -16.1, 16.1, -2, 10.4, zr, zm, STONE * 0.97, "xXz")
+    A.bx(M_, -16.1, 16.1, 9.2, 10.4, zr, zm, STONE * 0.97, "Z")
+    # white cornices and tiles: one roof in three pieces over the front nave, five over the naves behind
+    A.bx(C_, -11.3, 10.7, 9.4, 9.75, zm, zf + 0.25, WHITE, "xXzZy")
+    hip(-11.5, 10.9, zm - 0.1, zf + 0.55, 9.75, 1.75, (0.1, 0.1))
+    for x0, x1, e in ((-19.0, -11.5, (None, 0.1)), (10.9, 19.0, (0.1, None))):
+        A.bx(C_, x0, x1, 9.0, 9.3, zm, zf + 0.1, WHITE, "xXzZy")
+        hip(x0 - 0.2, x1 + 0.2, zm - 0.1, zf + 0.35, 9.3, 1.5, e)
+    A.bx(C_, -16.35, 16.35, 10.15, 10.45, zr - 0.25, zm, WHITE, "xXzZy")
+    w = 32.7 / 5
     for k in range(5):
-        x = -16.1 + w * (k + 0.5)
-        parts.append(hip(w / 2 + 0.12, (zr1 - zr0) / 2 + 0.3, EAVE_R, 1.35).T(x, 0, (zr0 + zr1) / 2 - 0.3))
-    parts.append(hip(19.1, (zf1 - zf0) / 2 + 0.3, EAVE_F, 1.75, along="x").T(0, 0, (zf0 + zf1) / 2))
-    # the inside floor seen through the arches, and a step of marble along the front
-    parts.append(B(-18.0, 18.0, FLOOR - 0.3, FLOOR + 0.02, zf1, zf1 + 1.0, WHITE))
-    return merge([p for p in parts if p is not None])
+        hip(-16.35 + k * w, -16.35 + (k + 1) * w, zr - 0.4, zm + 0.9, 10.45, 1.5, (None, None), "z")
+    A.bx("losas", -18.8, 18.8, 0.7, F + 0.05, zf, zf + 1.1, WHITE * 0.95, "xXZY")
+    # what stands of the pavilion across the pool: a tall pier and its columns
+    y = level(-9, 50)
+    A.bx(M_, -11.2, -8.6, y - 0.5, y + 6.6, 48.6, 51.0, STONE * 0.97, "xXzZY")
+    A.bx(M_, -11.0, -9.2, y + 6.6, y + 7.2, 48.8, 50.6, STONE * 0.93, "xXzZY")
+    for x, z in ((-11.8, 52.2), (-11.8, 54.6), (9.2, 50.0)):
+        A.prism("marmol", 0.25, 0.22, y - 0.2, y + 3.6, BLUE, 8, x, z)
 
 
-# ── Dar al-Yund (the house of the army) ──────────────────────────────────────
-def dar_al_yund():
-    parts = []
-    Y = 12.0
-    x0, x1, zn, zt, zf = -1.0, 45.0, -122.0, -97.0, -90.5
-    parts.append(B(x0, x1, Y - 0.3, Y + 0.12, zn, zf, WOOD))
-    # outer walls (west, east, north), rebuilt to about 7 m, a big horseshoe arch in each side wall
-    for x in (x0, x1):
-        L = zf - zn
-        outer = [(0, -4.0), (L, -4.0), (L, 6.4), (L * 0.55, 7.3), (0, 7.0)]
-        holes = [horseshoe(L * 0.35, 3.4, 0.1, 4.2)]
-        parts.append(vslab((x, zn), (x, zf), Y, outer, holes, 1.3, stone(1.0), top_c=stone(1.05)))
-    outer = [(0, -4.0), (x1 - x0, -4.0), (x1 - x0, 6.8), (0, 7.2)]
-    parts.append(vslab((x0, zn), (x1, zn), Y, outer, [], 1.3, stone(1.0), top_c=stone(1.05)))
-    # the arcades between the naves, on columns
-    for x in (7.0, 15.0, 23.0, 31.0, 38.6):
-        L = zt - zn; n = 6; bay = L / n
-        outer = [(0, -0.5), (L, -0.5), (L, 5.9), (0, 5.9)]
-        holes = [horseshoe(bay * (k + 0.5), bay - 0.75, 0.1, 3.3) for k in range(n)]
-        parts.append(vslab((x, zn), (x, zt), Y, outer, holes, 0.75, stone(1.03), top_c=stone(1.06)))
-    # the arcade between the naves and the transverse nave, and the front on the courtyard
-    centres = [3.0, 11.0, 19.0, 27.0, 34.8, 41.8]
-    for z, sp, top, w in ((zt, 3.9, 7.0, 3.5), (zf, 3.4, 6.4, 3.2)):
-        outer = [(0, -0.5), (x1 - x0, -0.5), (x1 - x0, top), (0, top)]
-        holes = [horseshoe(c - x0, w, 0.1, sp) for c in centres]
-        parts.append(vslab((x0, z), (x1, z), Y, outer, holes, 1.0, stone(1.02), top_c=stone(1.06)))
-        for c in centres:
-            parts.append(arch_trim((x0, z), (x1, z), Y, c - x0, w, sp, 0.52, STONE_L, r=0.12))
-    # the courtyard in front: open, its floor of beaten earth with the rows of piers from OSM
-    return merge(parts)
+# ── The House of the Army ────────────────────────────────────────────────────────────────────────────────────
+def army():
+    Y = 11.95
+    A.deck("ladrill", [(-1, -96.5), (24, -96.5), (24, -119.5), (-1, -119.5)], Y - 0.03, BRICK)
+    for x0, x1, z0, z1 in ((8.6, 27.5, -96.4, -90.8), (23.9, 28.0, -119, -96.4)):
+        A.bx("madera", x0, x1, Y - 0.3, Y + 0.05, z0, z1, WOOD, "xXzZY")
+    A.bx("losas", -6.5, 45, Y - 0.4, Y - 0.06, -90.2, -85.2, WHITE * 0.92, "xXzZY")
+    seg((-1.2, -119.3), (39.6, -119.3), 1.2, Y - 1, Y + 6.0, STONE)
+    with A.side((-1.2, -119.3), (39.6, -119.3)):
+        rough(-20, 20, Y + 6.0, 1.2, STONE)
+    three = (PINK, BLUE)
+    screen((-0.6, -118.7), (-0.6, -97.0), Y, 1.1, 5.6, [(-1.5, 1, 2.3, 4.6, None)])
+    for x in (7.3, 15.4, 23.4):
+        screen((x, -118.7), (x, -98.0), Y, 1.1, 6.3 if x < 20 else 5.9, [(-7.0, 3, 1.25, 4.3, three), (-1.0, 1, 2.7, 5.2, None), (4.8, 3, 1.25, 4.3, three)])
+    screen((-1.2, -97.5), (24.0, -97.5), Y, 1.1, 6.5, [(-8.5, 2, 1.55, 4.7, three), (-0.2, 3, 1.35, 4.6, three), (8.0, 3, 1.35, 4.6, three)])
+    for x in (31.0, 39.0):
+        for z in (-117.6, -110.8, -105.2, -99.4):
+            h = R.uniform(2.4, 3.9)
+            A.bx(M_, x - 0.6, x + 0.6, Y - 0.5, Y + h, z - 1.1, z + 1.1, STONE * R.uniform(0.92, 1.03), "xXzZY")
+    for x in (0.6, 5.6, 13.6, 21.6, 29.7, 36.8, 44.9):    # the piers of the front on the courtyard
+        A.bx(M_, x - 0.7, x + 0.7, Y - 0.8, Y + R.uniform(1.1, 2.2), -92.1, -90.6, STONE * R.uniform(0.92, 1.03), "xXzZY")
 
 
-# ── Gran Pórtico ─────────────────────────────────────────────────────────────
+def yafar():
+    y = level(-56, -33) + 0.12
+    A.bx("losas", -62.6, -52.2, y - 0.6, y, -40.0, -25.6, PALE * 0.98, "xXzZY")
+    a, b = (-51.6, -38.2), (-51.6, -27.0)
+    screen(a, b, y, 1.0, 7.0, [(0.0, 3, 1.3, 3.75, (PINK, PINK * 0.95))])
+    with A.side(a, b):                                    # the carved panel, three metres above the arches
+        for x0, x1, y0, y1 in ((-3.6, -2.95, 0.6, 6.5), (2.95, 3.6, 0.6, 6.5), (-2.95, 2.95, 5.9, 6.5), (-2.95, 2.95, 4.55, 5.2)):
+            A.bx("stone", x0, x1, y + y0, y + y1, 0.5, 0.6, WHITE * (0.97, 0.95, 0.9), "xXZYy")
+        A.rect("stone", -2.95, 2.95, y + 5.2, y + 5.9, PALE * 0.95, 0.53)
+
+
+# ── The Great Portico ────────────────────────────────────────────────────────────────────────────────────────
 def portico():
-    parts = []
-    bay = POR_L / 15
-    p0 = POR_C - POR_D * POR_L / 2
-    p1 = POR_C + POR_D * POR_L / 2
-    base = level(*POR_C) - 0.2
-    H, T = 9.46, 2.92
-    # the five central bays, rebuilt: horseshoe arch in the middle, segmental arches beside it
-    u0 = 5 * bay
-    outer = [(u0 - 1.4, -3.5), (u0 + 5 * bay + 1.4, -3.5), (u0 + 5 * bay + 1.4, H), (u0 - 1.4, H)]
-    holes = []
-    for k in range(5):
-        uc = u0 + bay * (k + 0.5)
-        if k == 2:
-            holes.append(horseshoe(uc, 4.3, 0.0, 5.4))
-        else:
-            holes.append(segmental(uc, 4.6, 0.0, 5.3, 1.6))
-    parts.append(vslab(p0, p1, base, outer, holes, T, stone(1.02), top_c=stone(1.05)))
-    d, n = POR_D, POR_N
-    for k in range(5):                                       # the red-and-white voussoirs on both faces
-        uc = u0 + bay * (k + 0.5)
-        for s in (-1, 1):
-            if k == 2:
-                parts.append(arch_trim(p0, p1, base, uc, 4.3, 5.4, s * (T / 2 + 0.05), RED, r=0.16))
-            else:
-                R = (4.6 ** 2 / 4 + 1.6 ** 2) / 3.2 + 0.3
-                cy = 5.3 + 1.6 - R + 0.3
-                a0 = math.atan2(5.3 - cy, 2.3 + 0.3)
-                pts = []
-                for a in np.linspace(math.pi - a0, a0, 10):
-                    xz = p0 + d * (uc + R * math.cos(a)) + n * s * (T / 2 + 0.05)
-                    pts.append((xz[0], base + cy + R * math.sin(a), xz[1]))
-                parts.append(tube(pts, 0.16, RED, 5))
-    # the other ten bays: the stumps of their piers on a low plinth
-    for k in list(range(0, 6)) + list(range(10, 16)):
-        if 5 <= k <= 10 and k not in (5, 10):
+    base = 6.15
+    d, half = POR_D, 1.15
+    a, b = POR_C - d * 2.5 * BAY, POR_C + d * 2.5 * BAY
+    H = [8.2, 8.5, 9.5, 8.5, 8.1]
+    for s, (p, q) in enumerate(((a, b), (b, a))):
+        k = 1 if s == 0 else -1
+        with A.side(tuple(p), tuple(q)):
+            for i in range(5):
+                u = k * (i - 2) * BAY
+                o = T.op("shoe", u, 4.5, base, base + 7.6, 9) if i == 2 else T.op("round", u, 4.4, base, base + 6.4, 7)
+                face(S_, u - BAY / 2, u + BAY / 2, base, base + H[i], STONE, half, [o])
+                if i == 2:
+                    voussoirs(o, 0.95, half + 0.05, PALE, RED * 1.06, 25, base + 4.1)
+                else:
+                    voussoirs(o, 0.85, half + 0.05, PALE, RED * 1.06, 21, base + 4.2)
+                A.bx(C_, u - BAY / 2, u + BAY / 2, base + H[i] - 0.45, base + H[i] - 0.2, half, half + 0.18, PALE, "xXZYy")
+                for v in (-1, 1):
+                    A.bx(C_, u + v * 2.45 - 0.35, u + v * 2.45 + 0.35, base + 3.95, base + 4.2, half - 0.3, half + 0.12, PALE, "xXZYy")
+                if s == 0:
+                    T.reveal(C_, o, 2 * half, STONE * 0.86, None, half, sill=WORN)
+                    A.bx("stone", u - BAY / 2, u + BAY / 2, base, base + H[i], -half, half, STONE * 1.03, "xXY")
+                    rough(u - BAY / 2, u + BAY / 2, base + H[i], 2 * half, STONE)
+            for j in range(6):                             # the buttresses between the arches
+                u = k * (j - 2.5) * BAY
+                h = (7.0, 8.6, 9.7, 9.7, 8.4, 6.6)[j]
+                A.bx(S_, u - 1.05, u + 1.05, base - 2.5, base + h, half - 0.05, half + 0.75, STONE * 0.97, "xXZY")
+    for j in range(16):                                    # the stumps of the other ten bays
+        if 5 <= j <= 10:
             continue
-        if k in (5, 10):
+        c = POR_C + d * (j - 7.5) * BAY
+        y = level(*c)
+        if y is None:
             continue
-        u = k * bay
-        c = p0 + d * u
-        lv = level(c[0], c[1]) or base
-        h = 0.9 + 1.2 * float(noise3(np.array([[c[0], 0, c[1]]]), 0.2, 3)[0])
-        a = math.atan2(-d[1], d[0])
-        parts.append(box(2.8, h + 2.5, T, stone()).R(0, a, 0).T(c[0], lv - 2.5, c[1]))
-    for k in (0, 10):                                        # the plinth along the two ruined halves
-        ua, ub = k * bay, (k + 5) * bay
-        ca, cb = p0 + d * ua, p0 + d * ub
-        for j in range(5):
-            qa = ca + (cb - ca) * j / 5; qb = ca + (cb - ca) * (j + 1) / 5
-            lv = level((qa[0] + qb[0]) / 2, (qa[1] + qb[1]) / 2) or base
-            parts.append(seg_wall(qa, qb, T, lv - 2.0, lv + 0.5, stone(0.97)))
-    return merge(parts)
+        p, q = c - d * 1.4, c + d * 1.4
+        seg(tuple(p), tuple(q), 2.9, y - 1.5, y + R.uniform(0.9, 2.2), STONE * R.uniform(0.92, 1.03), S_, 0)
+        e = c + d * BAY
+        if j not in (4, 15):
+            seg(tuple(q), tuple(e - d * 1.4), 2.3, y - 1.5, y + 0.3, WORN, M_, 0)
+    # the walkways of the visit
+    y = level(66, -80)
+    for x0, x1, z0, z1 in ((61.5, 63.0, -95.5, -71.5), (61.5, 69.2, -96.8, -95.5), (67.7, 69.2, -95.5, -67.0), (52.5, 63.0, -72.0, -70.5), (52.5, 54.0, -70.5, -64)):
+        A.bx("hierro", x0, x1, y - 0.6, y + 0.35, z0, z1, DECK, "xXzZY")
 
 
-# ── Trees (positions from OpenStreetMap) ─────────────────────────────────────
-def sphere(r, c, seg=10, rings=6):
-    prof = [(r * math.sin(t), -r * math.cos(t)) for t in np.linspace(0, math.pi, rings + 1)]
-    return lathe(prof, c, seg)
+def mosque():
+    """The Aljama mosque: its walls as they stand, the court with its palms, the traces of the five naves."""
+    P, y = MOSQUE, MOSQUE_Y
+    mix = lambda a, b, t: (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)          # noqa: E731
+    A_, B_, C2, D_ = P
+    a1, a2 = mix(A_, B_, 0.42), mix(D_, C2, 0.42)          # between the court and the prayer hall
+    for p, q, t, h0, h1, n in ((A_, a1, 1.1, 1.2, 2.2, 5), (a1, B_, 1.1, 0.5, 0.9, 6), (B_, C2, 1.6, 0.8, 1.6, 6), (C2, a2, 1.1, 0.7, 1.3, 6), (a2, D_, 1.1, 1.0, 1.8, 5), (D_, mix(D_, A_, 0.36), 1.1, 1.6, 2.3, 2), (mix(D_, A_, 0.56), A_, 1.1, 1.8, 2.6, 3), (a1, a2, 0.7, 0.25, 0.4, 5)):
+        for i in range(n):
+            e, f = mix(p, q, i / n), mix(p, q, (i + 1) / n)
+            lo = min(level(*e), level(*f), y)
+            seg(e, f, t, lo - 0.8, y + R.uniform(h0, h1), STONE * R.uniform(0.92, 1.03))
+    B2, C3 = mix(B_, A_, -0.07), mix(C2, D_, -0.07)        # the passage behind the qibla
+    seg(B2, C3, 1.2, y - 3, y + 1.2, STONE * 0.97)
+    for t in (0.2, 0.4, 0.6, 0.8):                         # the traces of the naves
+        e, f = mix(a1, a2, t), mix(B_, C2, t)
+        seg(e, f, 0.6, y - 0.4, y + 0.14, PALE, C_)
+    m0, m1 = mix(D_, A_, 0.36), mix(D_, A_, 0.46)          # the door with its stump of minaret, and two piers of the court
+    c = mix(mix(D_, A_, 0.52), mix(C2, B_, 0.52), 0.07)
+    A.prism(S_, 2.3, 2.3, y, y + 1.5, STONE, 8, *c)
+    for s, t in ((0.86, 0.10), (0.16, 0.13)):
+        c = mix(mix(D_, A_, s), mix(C2, B_, s), t)
+        seg((c[0] - 0.9, c[1] - 0.6), (c[0] + 0.9, c[1] + 0.6), 1.8, y - 0.3, y + 2.6, STONE * 0.97, M_, 0)
+    for i, (x, z) in enumerate(((117.5, 52.5), (122, 56), (125.5, 59), (111.5, 62), (115, 64.5), (120, 68.5), (125, 73), (131.5, 63))):
+        palm(x, z, y, R.uniform(4.5, 7.0), 700 + i)
 
 
-def blob(cx, cy, cz, r, flat, col, seed, seg=9, rings=5):
-    m = sphere(r, col, seg, rings).S(1, flat, 1)
-    crumple(m, r * 0.3, 1.3 / r, seed)
-    m.T(cx, cy, cz)
-    c = np.asarray(col, float)
-    lo = cy - r * flat
+# ── Trees ────────────────────────────────────────────────────────────────────────────────────────────────────
+def palm(x, z, y, h, seed):
+    r = np.random.default_rng(seed)
+    t = arr((x + r.normal(0, 0.25), y + h, z + r.normal(0, 0.25)))
+    A.limb("madera", (x, y - 0.3, z), t, 0.34, 0.27, (0.50, 0.42, 0.33), 6)
+    A.clump(*t, 0.7, (0.42, 0.38, 0.20), seed, 5, 0.9)
+    for tier, (n, L, up, dn) in enumerate(((8, 3.3, 0.3, 1.6), (7, 3.0, 1.2, 0.3))):
+        for k in range(n):
+            a = 2 * math.pi * (k + tier * 0.4) / n + r.normal(0, 0.1)
+            d, s = arr((math.cos(a), 0, math.sin(a))), arr((-math.sin(a), 0, math.cos(a)))
+            m, e = t + d * L * 0.5 + (0, up, 0), t + d * L * r.uniform(0.88, 1.1) + (0, -dn, 0)
+            g = arr((0.33, 0.44, 0.20)) * r.uniform(0.85, 1.15)
+            for q in (-1, 1):
+                w = m + s * q * 0.55 - (0, 0.28, 0)
+                A.up("jardin", [t, m, w], g)
+                A.up("jardin", [m, e, w], g * 0.9)
+                A.add("jardin", [t, m, w], g * 0.55, (0, -1, 0))
+                A.add("jardin", [m, e, w], g * 0.5, (0, -1, 0))
 
-    def tint(v):
-        t = np.clip((v[:, 1] - lo) / (2 * r * flat + 1e-6), 0, 1)
-        k = 0.66 + 0.44 * t + 0.16 * (noise3(v, 0.9, seed) - 0.5)
-        return np.clip(np.outer(k, c), 0, 1)
-    return m.paint(tint)
 
-
-BARK = (0.36, 0.29, 0.22)
-
-
-def oak(x, z, y, h, crown, seed):
-    """Holm oak or olive: a short trunk and a broad, rounded, dark crown of a few clumps."""
-    rr = np.random.default_rng(seed)
-    FOL = (0.22, 0.30, 0.17)
-    out = [cyl(0.3, 0.22, h * 0.45, BARK, 6).T(x, y, z)]
-    for k in range(4):
-        a = rr.uniform(0, 2 * math.pi); d = crown * 0.2 * rr.random()
-        out.append(blob(x + d * math.cos(a), y + h * (0.6 + 0.12 * rr.random()), z + d * math.sin(a),
-                        crown * (0.3 + 0.08 * rr.random()), 0.7, FOL, seed + k))
-    return out
+def tree(x, z, y, h, r, c, seed):
+    q = np.random.default_rng(seed)
+    A.limb("madera", (x, y - 0.3, z), (x, y + h * 0.55, z), 0.05 * h, 0.03 * h, (0.38, 0.32, 0.25), 5)
+    A.clump(x, y + h * 0.55, z, r, c, seed, 6, 0.75)
+    A.clump(x + q.normal(0, 0.3) * r, y + h * 0.72, z + q.normal(0, 0.3) * r, r * 0.72, arr(c) * 1.08, seed + 1, 5, 0.8)
 
 
 def cypress(x, z, y, h, seed):
-    FOL = (0.13, 0.24, 0.12)
-    m = lathe([(0.0, 0), (0.55, 0.5), (0.85, h * 0.3), (0.75, h * 0.65), (0.35, h * 0.92), (0.0, h)], FOL, 9)
-    crumple(m, 0.18, 1.2, seed)
-    return [m.T(x, y, z)]
-
-
-def palm(x, z, y, h, seed):
-    rr = np.random.default_rng(seed)
-    lean = rr.normal(0, 0.4, 2)
-    top = (x + lean[0], y + h, z + lean[1])
-    out = [tube([(x, y, z), (x + lean[0] * 0.4, y + h * 0.5, z + lean[1] * 0.4), top], 0.25, (0.45, 0.38, 0.30), 6)]
-    out.append(blob(top[0], top[1] + 0.1, top[2], 1.0, 0.8, (0.26, 0.36, 0.16), seed, 7, 4))
-    for k in range(9):
-        a = k * 2 * math.pi / 9 + rr.normal(0, 0.2)
-        mid = (top[0] + 1.4 * math.cos(a), top[1] + 0.45, top[2] + 1.4 * math.sin(a))
-        tip = (top[0] + 3.0 * math.cos(a), top[1] - 0.9, top[2] + 3.0 * math.sin(a))
-        out.append(tube([top, mid, tip], 0.32, (0.30, 0.40, 0.18), 4).S(1, 1, 1))
-    return out
+    A.limb("madera", (x, y - 0.3, z), (x, y + h * 0.2, z), 0.2, 0.16, (0.36, 0.30, 0.24), 5)
+    for k, (f, r) in enumerate(((0.16, 1.15), (0.42, 1.0), (0.68, 0.62))):
+        A.clump(x, y + h * f, z, r, arr((0.17, 0.28, 0.15)) * (1 + 0.05 * k), seed + k, 5, h * 0.34 / r)
 
 
 def trees():
-    parts = []
     for i, (nid, x, z) in enumerate(D["tree"]):
         y = level(x, z)
-        if y is None or in_box(x, z, SALON):
+        if y is None or in_box(x, z, SALON) or (x > 95 and z > 30):
             continue
-        seed = 300 + i * 7
-        if -20 <= x <= 50 and -90 <= z <= -40:
-            parts += palm(x, z, y, 8 + 3 * (i % 3) / 2, seed)
-        elif z > 13 and (i % 4 == 0):
-            parts += cypress(x, z, y, 10 + (i % 3), seed)
+        s = 300 + i * 7
+        if -20 <= x <= 50 and -90 <= z <= -40:             # the courtyard: orange trees, a few palms among them
+            if i % 4 == 0:
+                palm(x, z, y, R.uniform(5, 8), s)
+            else:
+                tree(x, z, y, R.uniform(4.2, 5.4), R.uniform(2.3, 3.0), (0.24, 0.38, 0.17), s)
+        elif z > 13 and i % 4 == 0:
+            cypress(x, z, y, R.uniform(9, 13), s)
         elif z > 13:
-            parts += oak(x, z, y, 5.5, 5.0, seed)
+            tree(x, z, y, R.uniform(4.5, 6), R.uniform(2.4, 3.6), (0.27, 0.36, 0.20), s)
         else:
-            parts += oak(x, z, y, 7.0, 7.5, seed)
-    return merge(parts)
+            tree(x, z, y, R.uniform(5.5, 8), R.uniform(3.2, 4.8), (0.25, 0.33, 0.19), s)
+    for i, (x, z) in enumerate(((-58, -131), (-49, -134), (-36, -131), (-27, -133), (-20, -137), (-12, -135), (-4, -139), (3, -137), (9, -140), (16, -138), (-70, -133), (-88, -131), (19, -128), (3, -127))):
+        cypress(x, z, level(x, z), R.uniform(9, 14), 900 + 5 * i)
 
 
 def main():
-    out = ROOT / "models" / "Q211252"
-    out.mkdir(parents=True, exist_ok=True)
-    m = merge([ground(), osm_walls(), city_walls(), hedges(), salon(), dar_al_yund(), portico(), trees()])
-    tris, size = write_glb(out / "model.glb", [("medina_azahara", m)], roughness=0.9)
-    lo, hi = m.v.min(0), m.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
+    ground()
+    ruins()
+    salon()
+    army()
+    yafar()
+    portico()
+    mosque()
+    trees()
+    A.save(QID, OUT, vary=0.1, freq=0.05)
 
 
 if __name__ == "__main__":

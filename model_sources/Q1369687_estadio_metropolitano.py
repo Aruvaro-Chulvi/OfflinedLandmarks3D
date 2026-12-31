@@ -2,46 +2,20 @@
 Estadio Metropolitano (Q1369687), Madrid — the Atlético de Madrid stadium, built by code.
 
 Author: Álvaro C. Chulvi (with AI assistance). Licence of the resulting model: CC BY 4.0.
-The building: Cruz y Ortiz Arquitectos (Antonio Cruz and Antonio Ortiz, both alive): the athletics stadium
-«La Peineta» (competition 1989, opened 1994) and its conversion 2011–2017 into the present football stadium,
-roof engineered by schlaich bergermann partner -> protected.
-
-What is modelled:
-- The roof, a spoked wheel: an outer double compression ring standing on the back of the stands, an inner
-  double tension ring round the opening over the pitch (floodlights along it), radial cables between them with
-  a zig-zag PTFE membrane (96 radial panels, white on top), a lower perforated PTFE skin underneath, and the
-  membrane cantilevered outside the compression ring down to the outer edge of the old building, with a red
-  gutter along the rim. The rim is high along the two long sides and sweeps down at the two ends («wavy shape
-  and variable height», e-architect), so the whole stadium reads as a white lens.
-- Under the roof: the curved white concrete band at the back of the upper tier (the crest of La Peineta, now
-  carried all round), the dark zone of the raking beams under the stands, and the beige concrete blocks of the
-  outer buildings (stairs, lifts, offices) with their narrow horizontal slits, taller along the old Peineta
-  stand (west).
-- Inside: three tiers of red seats (lower, middle with the box level, upper), the pitch 105 × 68 m with
-  mowing stripes, lines and goals.
-- Not modelled: names, crests, sponsors, the giant flag, the outer plazas, ramps, car parks, the separate kiosks.
+The building: Cruz y Ortiz Arquitectos (both alive): the athletics stadium «La Peineta» (1994) and its conversion 2011–2017
+into the present football stadium; roof engineered by schlaich bergermann partner. Protected. No crest, name or sponsor.
 
 Measurements (see meta.json for the sources):
-- OpenStreetMap relation 7525256 (building=stadium, multipolygon): outer ring 287.0 × 249.1 m = the roof seen
-  from above (e-architect: roof about 286 m north–south by 248 m east–west, 46,500 m²); its inner ring = the roof
-  opening, 141 × 101 m. Way 4409945 (leisure=pitch) gives the centre of the pitch and its long axis, 170.6°.
-  Way 458731140 (leisure=stadium, wikidata Q1369687) is the stadium grounds, larger (plazas included).
-- Roof: compression and tension rings 57 m apart (Arquitectura Viva, e-architect): so the compression ring is
-  placed 57 m outside the opening and the membrane cantilevers the remaining ~15 m to the OSM outer line.
-  Height 45–57 m above the pitch (Atlético de Madrid, e-architect).
-- The pitch was sunk about 10 m when the stadium was converted (Arquitectura Viva; e-architect: the middle tier
-  is entered at level 0.00). Offlined and the viewers draw the ground at y = 0 over the whole footprint, so a
-  sunken pitch would be hidden: the pitch is drawn at street level (y = +0.3) and the bowl is shallower than
-  the real one. The outside — what is seen from the air and from the streets — keeps its heights above the
-  street: inner ring 46 m (39 m at its foot), compression ring 34–41 m, rim of the roof 12 m at the ends and
-  38 m along the sides; the beige blocks 16–25 m. These come from the published 45–57 m above the pitch minus
-  ~10 m and from photos (Wikimedia Commons «Wanda Metropolitano - 2017-09.jpg» from the west,
-  «Madrid - Estadio Wanda Metropolitano 03.jpg», «Estadio Metropolitano - Madrid 001.jpg»), ±3–4 m.
+- OpenStreetMap relation 7525256: roof 287.0 × 249.1 m, its opening 141 × 101 m.
+- IGN terrain (MDT05): the pitch lies 15.6 m below the esplanade round the stadium. y = 0 is the pitch; the street is at 15.6 m.
+- Roof 45–57 m over the pitch (Atlético de Madrid, e-architect). IGN orthophoto: 48 ridges and 48 valleys, each valley
+  drained at its two ends a few metres short of the rings, and a plain flap some 14 m wide outside the compression ring.
+- IGN lidar surface: crest of the old La Peineta stand (west) 33 m over the street. West side measured with that scale on
+  Wikimedia Commons «Madrid - Estadio Wanda Metropolitano 01.jpg»: rim of the roof 38 m over the street in the middle and
+  10 m at the ends; blocks 20 m high for 124 m, 15.5 m to 82 m each side of the axis.
 
-Axes (docs/MODEL_SPEC.md): +Y up, the west side (La Peineta, the old main stand) faces +Z, heading 260.6°;
-+X points along the pitch to 170.6° (south-south-east). Origin = centre of the pitch, y = 0 = street level.
-
-    python model_sources/Q1369687_estadio_metropolitano.py   -> models/Q1369687/model.glb
+Axes (docs/MODEL_SPEC.md): +Y up, the west side (La Peineta) faces +Z (260.6°), +X along the pitch to the south.
+Origin = centre of the pitch, y = 0 the grass.
 """
 from __future__ import annotations
 
@@ -51,11 +25,9 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cap, write_glb  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from archkit import add, bx, football, loop, rect, save, side, up  # noqa: E402
 
-# ── OSM relation 7525256, heading 260.6°, origin at the centre of the pitch (way 4409945), model x/z in metres ─
 OUTLINE = [(-115.57, 82.75), (-124.82, 71.43), (-135.21, 52.89), (-140.15, 39.69), (-143.12, 28.25), (-144.33, 14.64),
            (-145.05, -1.08), (-145.47, -14.36), (-142.38, -27.99), (-139.18, -42.93), (-135.10, -53.13), (-128.03, -64.88),
            (-120.32, -76.21), (-109.06, -88.51), (-96.09, -99.30), (-79.39, -109.06), (-67.44, -113.83), (-48.03, -117.95),
@@ -70,305 +42,241 @@ OPENING = [(59.66, 30.37), (64.39, 23.47), (69.00, 14.01), (71.26, 1.75), (70.62
            (-19.88, -49.03), (-33.87, -45.00), (-42.24, -41.45), (-49.24, -37.62), (-53.82, -34.20), (-61.57, -25.19),
            (-67.54, -12.66), (-69.65, 2.81), (-66.41, 17.08), (-58.91, 29.70), (-52.62, 34.69), (-44.35, 40.59),
            (-31.19, 45.70), (-12.00, 49.42), (4.59, 50.19), (22.07, 48.08), (39.05, 44.11), (50.14, 38.49)]
-
-N = 192                      # rays = 96 radial membrane panels, each a ridge and a valley
-SPAN = 57.0                  # tension ring -> compression ring
-Y_PITCH = 0.30
-FOUND = -4.0
-Y_IN_TOP, Y_IN_BOT = 46.0, 39.0          # inner (tension) ring
-PLEAT, PLEAT_OUT = 1.0, 0.6              # half-depth of the zig-zag membrane (main span, cantilever)
-
-WHITE = (0.93, 0.93, 0.91)
-WHITE_D = (0.87, 0.88, 0.87)
-UNDER = (0.86, 0.86, 0.84)
-UNDER_OUT = (0.78, 0.76, 0.72)
-RED = (0.72, 0.09, 0.11)
-RING = (0.80, 0.81, 0.82)
-LAMP = (0.97, 0.96, 0.90)
-CONC = (0.90, 0.89, 0.85)          # the white concrete band
-BEIGE = (0.80, 0.75, 0.64)
-BEIGE_D = (0.70, 0.66, 0.56)
-SLIT = (0.25, 0.23, 0.21)
-DARK = (0.33, 0.31, 0.29)
-BEAM = (0.62, 0.59, 0.53)
-SEAT = (0.70, 0.11, 0.13)
-SEAT_D = (0.50, 0.08, 0.10)
-FASCIA = (0.78, 0.78, 0.77)
-GLAZE = (0.16, 0.19, 0.22)
-GRASS = (0.29, 0.53, 0.21)
-GRASS_D = (0.25, 0.47, 0.18)
-RUNOFF = (0.24, 0.42, 0.20)
-LINE = (0.95, 0.95, 0.93)
+N, ST = 96, 15.6
+FND = 11.0
+PT = np.array((0.90, 0.90, 0.885))        # white membrane
+CREAM = np.array((0.83, 0.80, 0.72))      # the same from below
+CON = np.array((0.91, 0.88, 0.84))       # pale precast concrete
+CR = np.array((0.93, 0.905, 0.865))
+SLIT = np.array((0.20, 0.19, 0.18))
+GREY = np.array((0.42, 0.405, 0.385))
+RED = np.array((0.68, 0.10, 0.12))
+SEAT = np.array((0.52, 0.14, 0.14))
+rng = np.random.default_rng(2017)
 
 
-def resample(P, n):
-    P = np.asarray(P, float)
-    Q = np.vstack([P, P[:1]])
-    seg = np.linalg.norm(np.diff(Q, axis=0), axis=1)
-    cum = np.concatenate([[0], np.cumsum(seg)])
-    t = np.linspace(0, cum[-1], n, endpoint=False)
-    return np.stack([np.interp(t, cum, Q[:, 0]), np.interp(t, cum, Q[:, 1])], 1)
+def hit(P, u):
+    P = np.asarray(P, float); A = np.roll(P, 1, 0); d = P - A
+    den = u[0] * d[:, 1] - u[1] * d[:, 0]
+    den = np.where(np.abs(den) < 1e-12, 1e-12, den)
+    t, s = (A[:, 0] * d[:, 1] - A[:, 1] * d[:, 0]) / den, (A[:, 0] * u[1] - A[:, 1] * u[0]) / den
+    return t[(t > 0) & (s >= -1e-9) & (s <= 1 + 1e-9)].max()
 
 
-def ray_hit(P, u):
-    P = np.asarray(P, float)
-    best = 0.0
-    for k in range(len(P)):
-        a, b = P[k - 1], P[k]
-        d = b - a
-        den = u[0] * d[1] - u[1] * d[0]
-        if abs(den) < 1e-12:
-            continue
-        t = (a[0] * d[1] - a[1] * d[0]) / den
-        s = (a[0] * u[1] - a[1] * u[0]) / den
-        if t > 0 and -1e-9 <= s <= 1 + 1e-9:
-            best = max(best, t)
-    return best
+def rrect(hx, hz, r, n=10):
+    return [(cx + r * math.cos(math.radians(a)), cz + r * math.sin(math.radians(a))) for cx, cz, a0 in
+            ((hx - r, hz - r, 0), (r - hx, hz - r, 90), (r - hx, r - hz, 180), (hx - r, r - hz, 270)) for a in np.linspace(a0, a0 + 90, n)]
 
 
-def rrect(hx, hz, r, n=12):
-    pts = []
-    for cx, cz, a0 in ((hx - r, hz - r, 0), (-hx + r, hz - r, 90), (-hx + r, -hz + r, 180), (hx - r, -hz + r, 270)):
-        for a in np.linspace(a0, a0 + 90, n):
-            pts.append((cx + r * math.cos(math.radians(a)), cz + r * math.sin(math.radians(a))))
-    return pts
+# rays evenly spread along the opening; even = ridge, odd = valley
+P = np.array(OPENING + OPENING[:1])
+s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
+q = np.linspace(0, s[-1], N, endpoint=False)
+IN = np.stack([np.interp(q, s, P[:, k]) for k in (0, 1)], 1)
+RI = np.hypot(*IN.T)
+A0 = np.unwrap(np.arctan2(IN[:, 1], IN[:, 0]))
+B0 = np.linspace(A0[0], A0[0] + np.sign(A0[-1] - A0[0]) * 2 * np.pi, N, endpoint=False)
+A1 = 0.35 * A0 + 0.65 * B0                                           # the cables fan out: outer end of every ray
+U0, U1 = np.stack([np.cos(A0), np.sin(A0)], 1), np.stack([np.cos(A1), np.sin(A1)], 1)
+RO = np.array([hit(OUTLINE, u) for u in U1])
+OUTP, INP = U1 * RO[:, None], U0 * RI[:, None]
+T = np.roll(OUTP, -1, 0) - np.roll(OUTP, 1, 0)
+nrm = np.stack([T[:, 1], -T[:, 0]], 1) / np.hypot(*T.T)[:, None]
+nrm *= np.sign(np.sum(nrm * U1, 1))[:, None]
+CMP = OUTP - nrm * 14.0                                              # compression ring
+SIDE = U1[:, 1] ** 2
+YC = 45.0 + 11.5 * SIDE
+YI = 57.0
+EDGE = lambda f: ST + np.interp(f, [0, 0.33, 0.63, 0.75, 0.88, 1], [10, 13, 25, 29.6, 34.5, 38])  # noqa: E731
+YE = EDGE(SIDE)
+VAL = np.arange(N) % 2                                                # 1 on the valleys
+L = lambda t: INP + (CMP - INP) * np.broadcast_to(t, N)[:, None]  # noqa: E731
+YL = lambda t: YI + (YC - YI) * t  # noqa: E731
+
+# ── The roof ───────────────────────────────────────────────────────────────────────────────────────────────────────
+PR = [(0.0, 0.0), (0.075, 1.0), (0.5, 1.15), (0.90, 1.0), (1.0, 0.0)]
+tone = PT * np.where(np.arange(N) % 2 == 0, 1.0, 0.955)[:, None]
+for (t0, d0), (t1, d1) in zip(PR, PR[1:]):
+    # ridges run straight from ring to ring; the valleys sink 3 m between them
+    loop("tela", L(t0), YL(t0) - 3.0 * d0 * VAL + 0.4 * math.sin(math.pi * t0) * (1 - VAL), L(t1), YL(t1) - 3.0 * d1 * VAL + 0.4 * math.sin(math.pi * t1) * (1 - VAL), tone, "up")
+    loop("tela", L(t0), YL(t0) - 4.6 + 0.4 * d0 * VAL + 2.6 * d0 * (1 - VAL), L(t1), YL(t1) - 4.6 + 0.4 * d1 * VAL + 2.6 * d1 * (1 - VAL),
+         CREAM * np.where(np.arange(N) % 2 == 0, 1.0, 0.9)[:, None], "down")
+for i in range(0, N, 2):                                             # drains at both ends of the valleys
+    j = i + 1
+    for t in (0.075, 0.90):
+        c, u = L(t)[j], U1[j]
+        v = np.array((-u[1], u[0]))
+        y = YL(t)[j] if np.ndim(YL(t)) else YL(t)
+        e = -1 if t > 0.5 else 1
+        add("steel", [((c + v * 0.35)[0], y - 2.75, (c + v * 0.35)[1]), ((c - v * 0.35)[0], y - 2.75, (c - v * 0.35)[1]),
+                      ((c + u * 3 * e)[0], y - 2.72, (c + u * 3 * e)[1])], (0.45, 0.44, 0.42), (0, 1, 0))
+# inner ring: a white walkway, and the ribbed grey drum with the floodlights at its foot
+W = INP - U0 * 4.0
+loop("tela", W, YI + 0.3, INP, YI + 0.3, PT * 1.03, "up")
+loop("tela", INP, YI - 0.2, INP, YI + 0.3, PT * 0.8, "out")
+loop("steel", W, YI - 6.0, W, YI + 0.3, np.where((np.arange(N) % 2 == 0)[:, None], (0.52, 0.55, 0.57), (0.47, 0.50, 0.52)), "in")
+loop("plaster", W + U0 * 0.4, YI - 7.2, W, YI - 6.0, (0.92, 0.91, 0.86), "in")
+loop("steel", W + U0 * 0.4, YI - 7.2, INP, YI - 4.6, (0.42, 0.42, 0.42), "down")
+# the flap outside the compression ring, its red gutter and its dark underside with the white ribs
+loop("tela", CMP, YC, CMP + nrm * 0.8, YC + 0.35, PT * 1.03, "up")
+prev = (CMP + nrm * 0.8, YC + 0.35)
+for t in (0.4, 0.75, 1.0):
+    cur = (CMP + nrm * 14.0 * t, YC - (YC - YE) * t ** 1.25 + (0.3 if t < 1 else 0) * (1 - 2 * VAL))
+    loop("tela", *prev, *cur, PT * np.where(np.arange(N) % 2 == 0, 0.985, 0.955)[:, None], "up")
+    prev = cur
+loop("metal", OUTP, YE - 1.3, OUTP, YE + 0.05, RED, "out")
+IN2 = CMP - nrm * 2.0
+loop("steel", OUTP, YE - 1.3, CMP + nrm * 5, YC - (YC - YE) * 0.36 - 2.2, GREY * 1.15, "down")
+loop("steel", CMP + nrm * 5, YC - (YC - YE) * 0.36 - 2.2, IN2, YC - 4.6, GREY, "down")
+for i in range(0, N, 2):
+    a, m, b = OUTP[i], (CMP + nrm * 5)[i], IN2[i]
+    v = np.array((-nrm[i][1], nrm[i][0])) * 0.22
+    ya, ym, yb = YE[i] - 1.36, YC[i] - (YC[i] - YE[i]) * 0.36 - 2.5, YC[i] - 4.9
+    for (p0, y0), (p1, y1) in (((a, ya), (m, ym)), ((m, ym), (b, yb))):
+        add("steel", [((p0 - v)[0], y0, (p0 - v)[1]), ((p0 + v)[0], y0, (p0 + v)[1]), ((p1 + v)[0], y1, (p1 + v)[1]), ((p1 - v)[0], y1, (p1 - v)[1])], CR, (0, -1, 0))
+
+# ── The stands ─────────────────────────────────────────────────────────────────────────────────────────────────────
+def aisles(ra, ya, rb, yb, step, c, w=0.7):
+    """Stairs up a tier: narrow strips on some of the rays, just over the rows."""
+    for i in range(1, N, step):
+        v = np.array((-U1[i][1], U1[i][0])) * w
+        p, q_ = U1[i] * ra[i], U1[i] * rb[i]
+        add("hormigon", [((p - v)[0], ya[i], (p - v)[1]), ((p + v)[0], ya[i], (p + v)[1]), ((q_ + v)[0], yb[i], (q_ + v)[1]), ((q_ - v)[0], yb[i], (q_ - v)[1])], c, (0, 1, 0))
 
 
-# the rays: through N points equally spaced along the rim of the opening
-_I = resample(OPENING, N)
-ANG = np.unwrap(np.arctan2(_I[:, 1], _I[:, 0]))
-if ANG[-1] < ANG[0]:
-    _I = _I[::-1]
-    ANG = np.unwrap(np.arctan2(_I[:, 1], _I[:, 0]))
-U = np.stack([np.cos(ANG), np.sin(ANG)], 1)
-R_I = np.linalg.norm(_I, axis=1)
-R_O = np.array([ray_hit(OUTLINE, u) for u in U])
-# the span is measured square to the rings: along the ray it is a little longer where the rim is slanted
-_T = np.roll(_I, -1, 0) - np.roll(_I, 1, 0)
-_NRM = np.stack([_T[:, 1], -_T[:, 0]], 1)
-_NRM /= np.linalg.norm(_NRM, axis=1)[:, None]
-if np.mean(np.sum(_NRM * U, 1)) < 0:
-    _NRM = -_NRM
-COS_I = np.clip(np.sum(_NRM * U, 1), 0.6, 1.0)
-R_C = np.minimum(R_I + SPAN / COS_I, R_O - 8.0)
-R_P = np.array([ray_hit(rrect(58.5, 40.5, 10.0), u) for u in U])          # front row of the lower tier
-
-SIDE = U[:, 1] ** 2                                   # 1 along the long sides (±z), 0 at the ends (±x)
-WEST = np.clip(U[:, 1], 0, 1) ** 2                    # La Peineta
-Y_C = 34.0 + 7.0 * SIDE                               # top of the compression ring
-Y_EDGE = 12.0 + 26.0 * SIDE ** 1.3                    # rim of the roof
-RIDGE = np.where(np.arange(N) % 2 == 0, 1.0, -1.0)    # zig-zag: ridge / valley rays
-
-
-def Y(y):
-    return np.full(N, float(y)) if np.isscalar(y) else np.asarray(y, float)
-
-
-def loft(prof, col, face, flat=False):
-    """Surface through a profile [(radius array, y array), …] swept round all the rays.
-    col: one colour, or fn(k, j) -> colour for the quad between rays k, k+1 and profile points j, j+1.
-    face: 'up', 'down', 'out' or 'in'. flat: every quad its own vertices (sharp pleats)."""
-    P = [np.stack([U[:, 0] * r, Y(y), U[:, 1] * r], 1) for r, y in prof]
-    v, f, c = [], [], []
-    for j in range(len(P) - 1):
-        for k in range(N):
-            k1 = (k + 1) % N
-            q = [P[j][k], P[j][k1], P[j + 1][k1], P[j + 1][k]]
-            cc = col(k, j) if callable(col) else col
-            o = len(v)
-            v += q
-            c += [cc] * 4
-            f += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-    m = Mesh(np.array(v), np.array(f), np.array(c, float))
-    vv = m.v
-    nn = np.cross(vv[m.f[:, 1]] - vv[m.f[:, 0]], vv[m.f[:, 2]] - vv[m.f[:, 0]])
-    if face in ("up", "down"):
-        want = 1 if face == "up" else -1
-        flip = nn[:, 1] * want < 0
+RP = np.array([hit(rrect(58.5, 40.5, 10.0), u) for u in U1])
+BK = np.hypot(*CMP.T) - 5.0
+H = np.minimum(YC - 9.5, 30.0 + 16.5 * SIDE)
+V = lambda r: U1 * np.asarray(r)[:, None]  # noqa: E731
+prev = None
+for f0, f1, y0, y1, rows in ((0.0, 0.37, np.full(N, 1.2), np.full(N, 13.4), 7), (0.40, 0.55, np.full(N, 16.0), 16.0 + 0.24 * (H - 13), 3), (0.57, 1.0, 19.0 + 0.24 * (H - 13), H, 6)):
+    ra, rb = RP + f0 * (BK - RP), RP + f1 * (BK - RP)
+    if prev is None:
+        loop("hierro", V(RP), 0.0, V(RP), y0, (0.10, 0.13, 0.24), "in")
     else:
-        cen = (vv[m.f[:, 0]] + vv[m.f[:, 1]] + vv[m.f[:, 2]]) / 3
-        s = nn[:, 0] * cen[:, 0] + nn[:, 2] * cen[:, 2]
-        flip = s < 0 if face == "out" else s > 0
-    m.f[flip] = m.f[flip][:, ::-1]
-    return m
+        loop("hormigon", V(prev[0]), prev[1], V(ra), prev[1], CON * 0.8, "up")
+        loop("glass", V(ra), prev[1], V(ra), y0 - 1.0, (0.13, 0.13, 0.14), "in")
+        loop("plaster", V(ra), y0 - 1.0, V(ra), y0 + 0.2, CON * 0.95, "in")
+    for k in range(rows):
+        r0, r1 = ra + (rb - ra) * k / rows, ra + (rb - ra) * (k + 1) / rows
+        a, b = y0 + (y1 - y0) * k / rows, y0 + (y1 - y0) * (k + 1) / rows
+        c = SEAT * rng.uniform(0.94, 1.07, N)[:, None]
+        if k == 2:
+            c = np.where((np.arange(N) % 6 == 0)[:, None], SLIT * 0.8, c)       # the doors into each tier
+        loop("plaster", V(r0), a, V(r1), b - 0.3 * (b - a), c, "up")
+        loop("hormigon", V(r1), b - 0.3 * (b - a), V(r1), b, SEAT * 0.62, "in")
+    aisles(ra, y0 + 0.75 * (y1 - y0) / rows, rb, y1 + 0.3, 2, CON * 0.95)
+    prev = (rb, y1)
+loop("hormigon", V(BK), H, V(BK + 0.6), H + 1.0, CON, "in")
+loop("hormigon", V(BK + 0.6), H - 3.0, V(BK + 0.6), H + 1.0, CON, "out")
+up("cesped", [(x, 0.0, z) for x, z in V(RP)], (0.24, 0.40, 0.17))
+football(0.04)
+
+# ── West: the crest of La Peineta, its raking beams and the blocks under it ────────────────────────────────────────
+zo = lambda x, d: hit(OUTLINE, (x / math.hypot(x, 115), 115 / math.hypot(x, 115))) * 115 / math.hypot(x, 115) - d  # noqa: E731
+X = [-92.5, -94, -94, -90, -80, -70, -58, -46, -32, -16]
+Y = [5.5, 12.0, 16.5, 20.5, 24.2, 26.6, 28.9, 30.6, 32.0, 32.8]
+CRV = [(x, y) for x, y in zip(X, Y)] + [(0, 33.0)] + [(-x, y) for x, y in zip(X[::-1], Y[::-1])]
+Z = [zo(x, 7.5 + 5.0 * min(max((abs(x) - 78) / 12, 0), 1)) for x, _ in CRV]   # its feet stand on the low wall
+C = np.array([(x, y + ST, z) for (x, y), z in zip(CRV, Z)])
+G = np.gradient(C, axis=0)[:, :2]
+G /= np.hypot(*G.T)[:, None]
+DN = np.stack([G[:, 1], -G[:, 0], 0 * G[:, 0]], 1) * 3.0              # down, square to the curve
+LOWR = C + DN
+IND = np.stack([C[:, 0] * 0.86, np.full(len(C), 13.0 + ST), C[:, 2] - 23.0], 1)
+IND[:, 1] = np.minimum(IND[:, 1], LOWR[:, 1] - 1.0)
+bk = np.array((0, 0, -4.0))
+for i in (0, len(C) - 1):
+    add("hormigon", [C[i], LOWR[i], LOWR[i] + bk, C[i] + bk], CR * 0.8, (0, -1, 0))
+for i in range(len(C) - 1):
+    j = i + 1
+    add("hormigon", [C[i], C[j], LOWR[j], LOWR[i]], CR * 1.04, (0, 0, 1))
+    add("hormigon", [C[i], C[j], C[j] + bk, C[i] + bk], CR, (-DN[i][0], -DN[i][1], 0))
+    add("hormigon", [LOWR[i], LOWR[j], LOWR[j] + bk, LOWR[i] + bk], CR * 0.8, (DN[i][0], DN[i][1], 0))
+    a, b, c, d = LOWR[i] + bk, LOWR[j] + bk, IND[j], IND[i]
+    m = 5
+    for k in range(m):                                               # the stepped underside of the upper tier
+        p, q_, r, t = a + (d - a) * k / m, b + (c - b) * k / m, b + (c - b) * (k + 1) / m, a + (d - a) * (k + 1) / m
+        add("hormigon", [p, q_, r, t], GREY * (1.25 if k % 2 else 1.5), (0, -0.5, 1))
+    if 0 < i:
+        for f in (0.0, 0.45) if i < len(C) - 2 else (0.0,):          # pairs of raking beams
+            p, q_ = a + (b - a) * f, d + (c - d) * f
+            w = np.array((0.45, 0, 0)); o = np.array((0, -0.5, 1.0))
+            add("hormigon", [p - w + o, p + w + o, q_ + w + o, q_ - w + o], CR, (0, -0.5, 1))
+            for e in (-1, 1):
+                add("hormigon", [p + e * w, p + e * w + o, q_ + e * w + o, q_ + e * w], CR * 0.75, (e, 0, 0))
 
 
-# ── Roof ─────────────────────────────────────────────────────────────────────────────────────────────────
-def roof():
-    ms = []
-    # top membrane, tension ring -> compression ring: zig-zag pleats (each ray a ridge or a valley cable)
-    nseg = 10
-    prof = []
-    for j in range(nseg + 1):
-        t = j / nseg
-        r = R_I + t * (R_C - R_I)
-        y = Y_IN_TOP + t * (Y_C - Y_IN_TOP) + PLEAT * math.sin(math.pi * t) * RIDGE
-        prof.append((r, y))
-    ms.append(loft(prof, lambda k, j: WHITE if k % 2 == 0 else WHITE_D, "up", flat=True))
-    # cantilever outside the compression ring, curving down to the rim
-    nseg = 6
-    prof = []
-    for j in range(nseg + 1):
-        t = j / nseg
-        r = R_C + t * (R_O - R_C)
-        y = Y_C - (Y_C - Y_EDGE) * t ** 1.7 + PLEAT_OUT * math.sin(math.pi * t) * RIDGE
-        prof.append((r, y))
-    ms.append(loft(prof, lambda k, j: WHITE if k % 2 == 0 else WHITE_D, "up", flat=True))
-    # the red gutter along the rim, and the underside of the cantilever back to the ring
-    ms.append(loft([(R_O, Y_EDGE - 1.1), (R_O, Y_EDGE + 0.05)], RED, "out"))
-    under = []
-    for j in range(6 + 1):
-        t = j / 6
-        r = R_O - t * (R_O - (R_C - 1.0))
-        y = (Y_EDGE - 1.1) + ((Y_C - 4.0) - (Y_EDGE - 1.1)) * (1 - (1 - t) ** 1.7)
-        under.append((r, y))
-    ms.append(loft(under, lambda k, j: UNDER_OUT if k % 4 else BEAM, "down"))
-    # the compression ring truss (its outer face shows under the cantilever)
-    ms.append(loft([(R_C - 1.0, Y_C - 4.0), (R_C - 1.0, Y_C - 0.6)], DARK, "out"))
-    # the lower PTFE skin, from the compression ring to the foot of the tension ring
-    prof = [(R_C - 1.0, Y_C - 4.0)]
-    for t in (0.3, 0.6, 0.85):
-        prof.append((R_C - 1.0 + t * (R_I - (R_C - 1.0)), (Y_C - 4.0) + t * (Y_IN_BOT - (Y_C - 4.0)) - 1.2 * math.sin(math.pi * t)))
-    prof.append((R_I, Y_IN_BOT))
-    ms.append(loft(prof, lambda k, j: UNDER if k % 2 == 0 else WHITE_D, "down"))
-    # the tension ring: its face to the pitch with the floodlights, a thin top edge
-    ms.append(loft([(R_I, Y_IN_BOT), (R_I, Y_IN_BOT + 1.0)], LAMP, "in"))
-    ms.append(loft([(R_I, Y_IN_BOT + 1.0), (R_I, Y_IN_TOP)], RING, "in"))
-    ms.append(loft([(R_I - 0.6, Y_IN_TOP + 0.4), (R_I + 1.5, Y_IN_TOP + 0.4)], RING, "up"))
-    ms.append(loft([(R_I - 0.6, Y_IN_TOP - 0.2), (R_I - 0.6, Y_IN_TOP + 0.4)], RING, "in"))
-    return merge(ms)
+def slits(a, b, y0, y1, rows, skip=()):
+    """Rows of narrow horizontal slits, staggered, on the wall from a to b."""
+    Lw = math.dist(a, b)
+    with side(a, b):
+        for r in range(rows):
+            y = y0 + (r + 0.75) * (y1 - y0) / (rows + 0.4)
+            for u in np.arange(-Lw / 2 + 1.6 + (r % 2) * 1.7, Lw / 2 - 1.4, 3.4):
+                if not any(p <= u <= q_ and c <= y <= d for p, q_, c, d in skip):
+                    rect("hierro", u - 0.75, u + 0.75, y - 0.16, y + 0.16, SLIT, 0.04)
 
 
-# ── Outer buildings under the roof ──────────────────────────────────────────────────────────────────────
-Y_BAND_TOP = Y_C - 9.0                                  # top of the white concrete band (crest of the upper tier)
-Y_BAND_BOT = Y_BAND_TOP - 3.2
-R_F = R_O - 13.0                                        # face of the beige blocks, 13 m under the rim
-_t = 13.0 / (R_O - R_C + 1.0)
-_Y_UNDER_F = (Y_EDGE - 1.1) + ((Y_C - 4.0) - (Y_EDGE - 1.1)) * (1 - (1 - _t) ** 1.7)
-Y_BLOCK = np.minimum(16.0 + 9.0 * WEST, _Y_UNDER_F - 3.0)  # the beige blocks: up to 25 m along La Peineta
+def wall(a, b, y0, y1, c, rows, depth=0.0, holes=()):
+    Lw = math.dist(a, b)
+    with side(a, b):
+        rect("hormigon", -Lw / 2, Lw / 2, y0, y1, c)
+        if depth:
+            add("lead", [(-Lw / 2, y1, 0), (Lw / 2, y1, 0), (Lw / 2, y1, -depth), (-Lw / 2, y1, -depth)], CON * 0.8, (0, 1, 0))
+        for p, q_, c0, d in holes:
+            rect("hierro", p, q_, c0, d, SLIT * 0.7, 0.06)
+    slits(a, b, max(y0, ST) + 0.3, y1, rows, holes)
 
 
-def outside():
-    ms = []
-    rb = R_C - 2.0                                       # the band
-    ms.append(loft([(rb, Y_BAND_BOT), (rb, Y_BAND_TOP)], CONC, "out"))
-    ms.append(loft([(rb, Y_BAND_TOP), (rb - 4.0, Y_BAND_TOP)], CONC, "up"))
-    ms.append(loft([(rb, Y_BAND_BOT), (rb - 3.0, Y_BAND_BOT)], CONC, "down"))
-    # the raking beams under the upper tier: a dark recess with light beams every 4th ray
-    rr = R_F - 1.5
-    ms.append(loft([(rr, Y_BLOCK), (rb - 3.0, Y_BAND_BOT)], lambda k, j: BEAM if k % 4 == 0 else DARK, "down"))
-    # the beige blocks: a wall with slits, interrupted by dark gaps (stairs and entrances) every ~12 rays
-    rf = R_F
+XB = [-82, -62, -40, -20, 0, 20, 40, 62, 82]
+for i in range(8):
+    x0, x1 = XB[i], XB[i + 1]
+    far = i in (0, 7)
+    h = ST + (15.5 if far else 20.0)
+    a, b = (x0, zo(x0, 16.5 + 1.5 * far)), (x1, zo(x1, 16.5 + 1.5 * far))
+    Lw = math.dist(a, b)
+    doors = [(u - 1.6, u + 1.6, ST, ST + 3.0) for u in np.linspace(-Lw / 2 + 4, Lw / 2 - 4, 3)]
+    if i in (1, 6):
+        doors += [(-3, 0, h - 8, h - 3)]
+    if far:
+        doors += [(-2, 3, h - 6.5, h - 3)]
+    wall(a, b, FND, h, CON * (0.97 if far else 1.0), 5 if far else 7, 14.0, doors)
+    if i in (0, 1, 6, 7):                                            # the red stair landings
+        with side(a, b):
+            bx("metal", -6, 2, h - 9.4, h - 8.2, 0, 2.2, RED, "xXZyY")
+for x in (-82, -62, 62, 82):                                         # returns of the blocks
+    e = 1 if x > 0 else -1
+    z = zo(x, 16.5)
+    h = ST + (15.5 if abs(x) > 70 else 20.0)
+    a, b = ((x, z), (x, z - 16)) if e > 0 else ((x, z - 16), (x, z))
+    wall(a, b, FND, h, CON * 0.93, 5)
 
-    def blk(k, j):
-        if k % 12 in (5, 6):
-            return SLIT
-        if j % 2 == 1:
-            return SLIT if k % 3 == 1 else BEIGE_D
-        return BEIGE
-
-    prof = [(rf, FOUND), (rf, 0.0)]
-    nb = 6
-    for j in range(nb):
-        y0 = Y_BLOCK * j / nb
-        prof += [(rf, y0 + Y_BLOCK / nb * 0.78), (rf, y0 + Y_BLOCK / nb)]
-    ms.append(loft(prof, lambda k, j: BEIGE_D if j == 0 else blk(k, j - 1), "out"))
-    ms.append(loft([(rf, Y_BLOCK), (rr, Y_BLOCK)], BEIGE_D, "up"))
-    return merge(ms)
-
-
-# ── Stands: three tiers ─────────────────────────────────────────────────────────────────────────────────
-def stands():
-    ms = []
-    back = R_C - 10.0
-    H = Y_C - 10.5
-    tiers = [(0.00, 0.34, Y(Y_PITCH + 1.0), 0.36 * H, 12),
-             (0.37, 0.52, 0.45 * H, 0.62 * H, 6),
-             (0.55, 1.00, 0.69 * H, H, 14)]
-    prev = None
-    for fa, fb, ya, yb, rows in tiers:
-        ra, rb = R_P + fa * (back - R_P), R_P + fb * (back - R_P)
-        ya, yb = Y(ya), Y(yb)
-        if prev is None:
-            ms.append(loft([(R_P, Y_PITCH), (R_P, ya)], FASCIA, "in"))
-        else:
-            pr, py = prev
-            ms.append(loft([(pr, py), (ra, py)], SEAT_D, "up"))
-            ms.append(loft([(ra, py), (ra, ya - 1.2)], GLAZE, "in"))
-            ms.append(loft([(ra, ya - 1.2), (ra, ya)], FASCIA, "in"))
-        for k in range(rows):
-            r0 = ra + (rb - ra) * k / rows
-            r1 = ra + (rb - ra) * (k + 1) / rows
-            y0 = ya + (yb - ya) * k / rows
-            y1 = ya + (yb - ya) * (k + 1) / rows
-            ms.append(loft([(r0, y0), (r0, y1)], SEAT_D, "in"))
-            ms.append(loft([(r0, y1), (r1, y1)], lambda kk, j: FASCIA if kk % 16 == 0 else SEAT, "up"))
-        prev = (rb, yb)
-    pr, py = prev
-    ms.append(loft([(pr, py), (pr, Y_C - 4.0)], DARK, "in"))
-    return merge(ms)
-
-
-# ── Pitch ─────────────────────────────────────────────────────────────────────────────────────────────
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
-
-
-def pitch():
-    ring = [(float(U[k, 0] * R_P[k]), float(U[k, 1] * R_P[k])) for k in range(N)]
-    ms = [cap(ring, Y_PITCH, RUNOFF)]
-    L, W = 105.0, 68.0
-    nb = 18
-    for k in range(nb):
-        x0 = -L / 2 + L * k / nb
-        ms.append(B(x0, x0 + L / nb, Y_PITCH, Y_PITCH + 0.03, -W / 2, W / 2, GRASS if k % 2 else GRASS_D))
-    y0, y1, w = Y_PITCH + 0.03, Y_PITCH + 0.05, 0.12
-
-    def line(xa, za, xb, zb):
-        if abs(za - zb) < 1e-6:
-            ms.append(B(min(xa, xb) - w / 2, max(xa, xb) + w / 2, y0, y1, za - w / 2, za + w / 2, LINE))
-        else:
-            ms.append(B(xa - w / 2, xa + w / 2, y0, y1, min(za, zb) - w / 2, max(za, zb) + w / 2, LINE))
-
-    hx, hz = L / 2, W / 2
-    for z in (-hz, hz):
-        line(-hx, z, hx, z)
-    for x in (-hx, 0.0, hx):
-        line(x, -hz, x, hz)
-    for sx in (-1, 1):
-        for d, half in ((16.5, 20.16), (5.5, 9.16)):
-            line(sx * hx, -half, sx * (hx - d), -half)
-            line(sx * hx, half, sx * (hx - d), half)
-            line(sx * (hx - d), -half, sx * (hx - d), half)
-        gx = sx * (hx + 0.06)
-        for z in (-3.66, 3.66):
-            ms.append(B(gx - 0.06, gx + 0.06, Y_PITCH, Y_PITCH + 2.44, z - 0.06, z + 0.06, LINE))
-        ms.append(B(gx - 0.06, gx + 0.06, Y_PITCH + 2.32, Y_PITCH + 2.44, -3.66, 3.66, LINE))
-    seg = 48
-    for k in range(seg):
-        a0, a1 = 2 * math.pi * k / seg, 2 * math.pi * (k + 1) / seg
-        r_in, r_out = 9.15 - w / 2, 9.15 + w / 2
-        P = [(r_in * math.cos(a0), r_in * math.sin(a0)), (r_out * math.cos(a0), r_out * math.sin(a0)),
-             (r_out * math.cos(a1), r_out * math.sin(a1)), (r_in * math.cos(a1), r_in * math.sin(a1))]
-        ms.append(cap(P, y1, LINE))
-    return merge(ms)
-
-
-def main():
-    out = ROOT / "models" / "Q1369687"
-    out.mkdir(parents=True, exist_ok=True)
-    r = roof()
-    body = merge([outside(), stands()])
-    field = pitch()
-    parts = [("roof", r, {"material": "membrane"}), ("stands_and_buildings", body), ("pitch", field)]
-    tris, size = write_glb(out / "model.glb", parts, roughness=0.9,
-                           materials={"membrane": {"metallic": 0.0, "roughness": 0.6}})
-    allv = np.vstack([r.v, body.v, field.v])
-    lo, hi = allv.min(0), allv.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
-    print("compression ring - outline (min/mean/max):", np.round([np.min(R_O - R_C), np.mean(R_O - R_C), np.max(R_O - R_C)], 1))
-
-
-if __name__ == "__main__":
-    main()
+# ── The rest: a low wall with slits, taller blocks behind it under the roof ────────────────────────────────────────
+YU = YC - (YC - YE) * 0.36 - 2.2
+west = np.array([zi > 60 and abs(xi) < 86 for xi, zi in OUTP])
+LWALL, BLK = OUTP - nrm * 9.0, OUTP - nrm * 15.0
+for i in range(0, N, 2):
+    j = (i + 2) % N
+    if west[i] and west[j]:
+        continue
+    f = lambda Q_: (tuple(Q_[i]), tuple(Q_[j]))  # noqa: E731
+    pa, pb = f(LWALL)
+    if (pb[0] - pa[0]) * (pa[1] + pb[1]) - (pb[1] - pa[1]) * (pa[0] + pb[0]) < 0:
+        f = lambda Q_: (tuple(Q_[j]), tuple(Q_[i]))  # noqa: E731
+        pa, pb = pb, pa
+    qa, qb = f(BLK)
+    Lw = math.dist(pa, pb)
+    k = (i // 2) % 6
+    wall(pa, pb, FND, ST + 6.6, CON * 0.98, 3, 10.5, [(-2.2, -0.4, ST, ST + 3.1), (0.4, 2.2, ST, ST + 3.1)] if k in (1, 4) else ())
+    top = min(YU[i], YU[j]) + 0.5
+    if k != 3:
+        wall(qa, qb, ST + 6.0, min(top, ST + 21.0), CON * 0.92, 3, 0)
+    else:                                                            # open gaps between the blocks
+        with side(qa, qb):
+            h_, y_ = math.dist(qa, qb) / 2, min(top, ST + 21.0)
+            rect("hierro", -h_, h_, ST + 6.0, y_, GREY * 0.8, -4.0)
+            for e in (-1, 1):
+                add("hierro", [(e * h_, ST + 6.0, 0), (e * h_, ST + 6.0, -4), (e * h_, y_, -4), (e * h_, y_, 0)], GREY, (-e, 0, 0))
+loop("hormigon", BLK, np.minimum(YU, ST + 21.0) - 0.2, V(BK + 0.6), H - 3.0, GREY * 1.2, "down")
+save("Q1369687", vary=0.05, look={"tela": {"roughness": 0.6}, "glass": {"roughness": 0.3}})

@@ -6378,5 +6378,6 @@
         -201.0
       ]
     ]
-  ]
+  ],
+  "terrain_source": "tiles"
 }

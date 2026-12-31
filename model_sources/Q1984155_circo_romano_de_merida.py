@@ -14,20 +14,20 @@ Measurements (see meta.json for the sources):
   outer wall of the southern stands with its buttresses (ways 260581675…261) and the short paired walls of the
   passages in the eastern curve (ways 260581739…750). All coordinates below are those ways in the model's axes.
 - The heading follows the spina (267.8°): the façade with the carceres and the porta pompae faces west (+Z).
-- The eastern meta is not in OSM: placed from the PNOA orthophoto, symmetric to the western one.
-- Heights from photos on Wikimedia Commons: the spina a low platform about 0.8 m high, the wall of the track 1–2 m,
-  a corridor behind it and the rubble core of the stands 2–3 m, the carceres only foundations.
-- The ground of the stands follows the IGN MDT05 (terrain.json): the circus lies on a gentle slope that rises
-  2–5 m to the south and to the eastern curve, where the stands were laid on the hillside.
+- What OSM lacks is read from the PNOA orthophoto (IGN, CC BY 4.0) in the model's axes: the bases left on the spina,
+  the eastern meta, the cross walls of the northern stands, the comb of piers of the southern ones, the walls on the
+  southern half of the eastern curve, the remains of the west end (carceres and porta pompae) and the hedge.
+- Heights from photographs on Wikimedia Commons: the spina about 0.9 m, the northern stands 1.5–2.5 m of rubble
+  masonry with earth between their walls, the southern ones a bank of earth on the hillside with low walls at its top.
+- All the ground follows the IGN MDT05 (terrain.json): the track is flat, the hillside rises 3–5 m to the south.
 
-Axes (docs/MODEL_SPEC.md): +Y up, the west end (carceres) faces +Z, +X to the south; origin on the sand of the track
-in the gap in the middle of the spina.
+Axes (docs/MODEL_SPEC.md): +Y up, the west end (carceres) faces +Z, +X to the south; origin in the gap in the middle
+of the spina, y = 0 at the height of its top; the sand lies 0.8 m lower.
 
     python model_sources/Q1984155_circo_romano_de_merida.py   -> models/Q1984155/model.glb
 """
 from __future__ import annotations
 
-import json
 import math
 import sys
 from pathlib import Path
@@ -36,17 +36,20 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, triangulate, cap, extrude, offset, fbm, write_glb  # noqa: E402
+import archkit as A  # noqa: E402
+from ground_fill import terrain_height  # noqa: E402
 
+QID = "Q1984155"
 rng = np.random.default_rng(337)
-
-SAND = (0.74, 0.64, 0.47)          # the track, dry grass on sand
-EARTH = np.array((0.62, 0.50, 0.38))
-RUBBLE = np.array((0.60, 0.54, 0.45))
-GRANITE = np.array((0.66, 0.62, 0.55))
-SPINA_TOP = (0.58, 0.57, 0.53)
-FOUND = -2.5
-WEST = 238.0                        # beyond this z the west end: carceres, no stands
+arr = np.array
+SAND = arr((0.83, 0.735, 0.585))       # dry grass on the sand
+EARTH = arr((0.775, 0.625, 0.495))     # the reddish earth
+RUB = arr((0.735, 0.67, 0.575))        # the masonry of dark stones
+GRAN = arr((0.85, 0.80, 0.71))
+GREY = arr((0.76, 0.755, 0.74))        # the gravel laid on the spina
+HEDGE = arr((0.27, 0.36, 0.20))
+M_ = "mamposter"
+TH = terrain_height(QID)
 
 OSM = {
     152837480: [(-39.26, 251.85), (-23.88, 261.77), (3.68, 263.16), (22.23, 262.81), (28.15, 259.98), (61.00, 244.27), (66.56, 229.37), (63.82, 193.65), (64.38, 160.97), (63.25, 96.40), (51.24, -136.64), (21.70, -164.31), (-2.09, -172.67), (-19.03, -166.35), (-43.26, -150.98), (-58.18, -124.55), (-60.44, -102.29), (-57.38, 25.92), (-56.67, 55.75), (-53.15, 202.93), (-52.74, 221.14), (-51.09, 230.32), (-48.65, 238.65), (-44.95, 246.28), (-39.26, 251.85)],
@@ -83,278 +86,254 @@ OSM = {
 }
 
 
-def dens(pts, step=3.0, closed=False):
-    P = [tuple(p) for p in pts]
-    if closed and P[0] == P[-1]:
-        P = P[:-1]
+
+
+def raw(x, z):
+    return float(np.asarray(TH(x, z)).ravel()[0])
+
+
+def G(x, z):
+    """The ground: the MDT05, with the track level where the model of the terrain blurs the spina into it."""
+    y = raw(x, z)
+    if abs(x) < 38 and -150 < z < 225:
+        k = min(1.0, (38 - abs(x)) / 8)
+        t = min(y, float(np.interp(z, [-150, -135, -100, 100, 205, 225], [0.5, 0.0, -0.75, -0.8, -0.8, -0.3])))
+        y = y * (1 - k) + t * k
+    return y
+
+
+def dens(pts, step):
     out = []
-    n = len(P)
-    rng_ = range(n) if closed else range(n - 1)
-    for i in rng_:
-        a, b = np.array(P[i]), np.array(P[(i + 1) % n])
-        k = max(1, int(math.ceil(np.linalg.norm(b - a) / step)))
-        for t in range(k):
-            out.append(tuple(a + (b - a) * t / k))
-    if not closed:
-        out.append(P[-1])
-    return out
+    for a, b in zip(pts, pts[1:]):
+        a, b = arr(a, float), arr(b, float)
+        n = max(1, int(math.ceil(np.linalg.norm(b - a) / step)))
+        out += [a + (b - a) * i / n for i in range(n)]
+    return out + [arr(pts[-1], float)]
 
 
-def ccol(base, k=0.05):
-    return tuple(np.clip(np.asarray(base) * (1 + rng.normal(0, k)), 0, 1))
-
-
-def seg_wall(a, b, t, y0, y1, c, side=0.0):
-    """A wall t thick along the segment a-b (x/z), shifted sideways by side (left of a->b > 0)."""
-    a, b = np.array(a, float), np.array(b, float)
-    d = b - a
-    L = float(np.linalg.norm(d))
-    if L < 1e-6:
-        return None
-    ang = math.atan2(d[1], d[0])
-    m = box(L + 0.2, y1 - y0, t, c).T(0, y0, side)
-    m.R(0, -ang, 0)
-    mid = (a + b) / 2
-    return m.T(mid[0], 0, mid[1])
-
-
-def ruin_wall(pts, t, ylo, top, c, side=0.0, step=3.0):
-    """A ruined wall along a polyline: each stretch of about 3 m a little higher or lower; top(x, z) -> height."""
+def ruin(pts, t, h, c=None, step=1.7, amp=0.22, loose=0.25, base=None):
+    """A ruined wall along a line, its top broken: h = height over the ground (number or function of x, z)."""
+    c = RUB if c is None else c
     P = dens(pts, step)
-    out = []
-    for a, b in zip(P[:-1], P[1:]):
-        x, z = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
-        h = top(x, z) + rng.uniform(-0.35, 0.35)
-        out.append(seg_wall(a, b, t, ylo, h, ccol(c, 0.06), side))
-    return out
+    H = h if callable(h) else (lambda x, z: h)
+    R, w = [], 0.0
+    for i, p in enumerate(P):
+        d = P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]
+        d = d / (np.linalg.norm(d) or 1)
+        n = arr((-d[1], d[0]))
+        w = 0.55 * w + rng.normal(0, amp)
+        g = G(*p) if base is None else base
+        y = g + max(0.12, H(*p) + w)
+        q = t / 2
+        a, b = p + n * (q + rng.uniform(-0.08, 0.16)), p - n * (q + rng.uniform(-0.08, 0.16))
+        R.append((a, b, g - 1.3, y, y + rng.uniform(-0.18, 0.1), n, d))
+    for A_, B_ in zip(R, R[1:]):
+        k = c * rng.uniform(0.9, 1.1)
+        v = lambda p, y: (p[0], y, p[1])                                               # noqa: E731
+        n = A_[5]
+        A.add(M_, [v(A_[0], A_[2]), v(B_[0], B_[2]), v(B_[0], B_[3]), v(A_[0], A_[3])], k * 0.97, (n[0], 0, n[1]))
+        A.add(M_, [v(A_[1], A_[2]), v(B_[1], B_[2]), v(B_[1], B_[4]), v(A_[1], A_[4])], k * 0.97, (-n[0], 0, -n[1]))
+        A.up(M_, [v(A_[0], A_[3]), v(B_[0], B_[3]), v(B_[1], B_[4])], k * 1.05)
+        A.up(M_, [v(A_[0], A_[3]), v(B_[1], B_[4]), v(A_[1], A_[4])], k * 1.02)
+        if rng.random() < loose:
+            m = (A_[0] + B_[1]) / 2 + n * rng.uniform(-0.25, 0.25) * t
+            A.boulder(M_, m[0], min(A_[3], B_[4]) - 0.08, m[1], rng.uniform(0.22, 0.5), c * rng.uniform(0.92, 1.12), int(rng.integers(9999)), 6)
+    for e, s in ((R[0], -1), (R[-1], 1)):
+        a, b, y0, y1, y2, n, d = e
+        A.add(M_, [(a[0], y0, a[1]), (b[0], y0, b[1]), (b[0], y2, b[1]), (a[0], y1, a[1])], c, (d[0] * s, 0, d[1] * s))
 
 
-# ── the ground: MDT05 around the model ───────────────────────────────────────
-def terrain_fn():
-    t = json.loads((ROOT / "models" / "Q1984155" / "terrain.json").read_text("utf-8"))
-    meta = json.loads((ROOT / "models" / "Q1984155" / "meta.json").read_text("utf-8"))
-    n = t["n"]
-    import base64
-    q = np.frombuffer(base64.b64decode(t["h"]), "<i2").reshape(n, n).astype(float)
-    H = np.where(q == -32768, np.nan, t["off"] + q / 10)
-    h = math.radians(meta["heading"]); c, s = math.cos(h), math.sin(h)
-
-    def at(x, z):
-        e, nn = -x * c + z * s, x * s + z * c
-        fi = (e - t["x0"]) / t["c"]; fj = (t["y0"] - nn) / t["c"]
-        i0, j0 = int(fi), int(fj); tx, tz = fi - i0, fj - j0
-        return float(H[j0, i0] * (1 - tx) * (1 - tz) + H[j0, i0 + 1] * tx * (1 - tz)
-                     + H[j0 + 1, i0] * (1 - tx) * tz + H[j0 + 1, i0 + 1] * tx * tz)
-    T0 = at(0.0, 0.0)
-    return lambda x, z: at(x, z) - T0, T0
+def fill(x0, x1, z0, z1, h, c=None):
+    """Earth kept between two walls of the stands: lumpy, h over the ground."""
+    c = EARTH if c is None else c
+    nx, nz = max(1, round(abs(x1 - x0) / 2.6)), max(1, round(abs(z1 - z0) / 3.2))
+    Y = [[G(x0 + (x1 - x0) * i / nx, z0 + (z1 - z0) * j / nz) + h + rng.normal(0, 0.12) for i in range(nx + 1)] for j in range(nz + 1)]
+    for j in range(nz):
+        for i in range(nx):
+            q = [(x0 + (x1 - x0) * (i + a) / nx, Y[j + b][i + a], z0 + (z1 - z0) * (j + b) / nz) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))]
+            k = c * rng.uniform(0.93, 1.07)
+            A.up("suelo", [q[0], q[1], q[2]], k); A.up("suelo", [q[0], q[2], q[3]], k * 0.99)
 
 
-def height_mesh(outer, holes, hfn, colfn):
-    """A small surface triangulated over outer (with holes) whose vertices take the height hfn(x, z)."""
-    pts, tris = triangulate(outer, holes)
-    V = np.array([(x, hfn(x, z), z) for x, z in pts])
-    m = Mesh(V, tris, (0.5, 0.5, 0.5))
-    return up(m, colfn)
+# ── The ground ───────────────────────────────────────────────────────────────
+SITE = [(-61.5, -132.0), (-60.0, -145.0), (-44.0, -164.0), (-20.0, -173.0), (0.0, -176.5), (22.0, -173.0), (44.0, -160.0), (57.0, -139.0), (61.0, -110.0), (61.5, -60.0), (62.2, 0.0), (63.5, 80.0),
+        (65.0, 160.0), (66.0, 225.0), (62.0, 241.0), (47.0, 253.0), (30.0, 262.0), (0.0, 268.0), (-24.0, 266.0), (-42.0, 256.0), (-54.0, 236.0), (-57.0, 215.0), (-58.5, 100.0), (-59.0, 30.0)]
 
 
-def up(m, colfn):
-    a, b, c = m.v[m.f[:, 0]], m.v[m.f[:, 1]], m.v[m.f[:, 2]]
-    flip = np.cross(b - a, c - a)[:, 1] < 0
-    m.f[flip] = m.f[flip][:, ::-1]
-    m.c = colfn(m.v)
-    return m
+def span(z):
+    xs = []
+    for a, b in zip(SITE, SITE[1:] + SITE[:1]):
+        if (a[1] - z) * (b[1] - z) <= 0 and a[1] != b[1]:
+            xs.append(a[0] + (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]))
+    return min(xs), max(xs)
 
 
-def fan(ring, centre, hfn, colfn):
-    """A star-shaped surface: a fan of triangles from centre to the ring."""
-    V = [(centre[0], hfn(*centre), centre[1])] + [(x, hfn(x, z), z) for x, z in ring]
-    n = len(ring)
-    F = [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)]
-    return up(Mesh(V, F), colfn)
+def track_edge(z):
+    """Half-line between the pale track and the bare earth beside the stands."""
+    if z < -108:
+        r = 1 - ((z + 108) / -42) ** 2
+        return -43 * math.sqrt(max(r, 0.0)), 44 * math.sqrt(max(r, 0.0))
+    return (-42.5, 45.5) if z < 60 else (-41.5, 48.5) if z < 232 else (-34.0, 44.0)
 
 
-def strip(r0, r1, h0, h1, colfn):
-    """Quads between two rings with the same number of points (r0[i] faces r1[i])."""
-    n = len(r0)
-    V = [(x, h0(x, z), z) for x, z in r0] + [(x, h1(x, z), z) for x, z in r1]
-    F = []
-    for i in range(n):
-        j = (i + 1) % n
-        F += [(i, j, n + j), (i, n + j, n + i)]
-    return up(Mesh(V, F), colfn)
+def ground():
+    zs = np.linspace(-176.0, 267.5, 96)
+    n = 30
+    rows = []
+    for z in zs:
+        a, b = span(z)
+        rows.append([(a + (b - a) * i / n, z) for i in range(n + 1)])
+    tone = rng.normal(0, 0.03, (n,))                                                   # the long streaks of the mowing
+    for j in range(len(rows) - 1):
+        for i in range(n):
+            q = [rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]]
+            x, z = (q[0][0] + q[2][0]) / 2, (q[0][1] + q[2][1]) / 2
+            e0, e1 = track_edge(z)
+            on = e0 < x < e1 and z < 241
+            c = (SAND * (1 + tone[i]) if on else EARTH * 1.03) * rng.uniform(0.992, 1.008)
+            if on and (x - e0 < 5 or e1 - x < 5):
+                c = SAND * 1.05
+            P = [(u, G(u, w) + 0.05, w) for u, w in q]
+            A.up("suelo", [P[0], P[1], P[2]], c); A.up("suelo", [P[0], P[2], P[3]], c)
 
 
-def cast(ring, poly):
-    """For each point of ring, the point where the outward normal meets the closed polyline poly."""
-    R = np.array(ring); P = np.array(poly)
-    n = len(R)
-    out = []
-    A, Bq = P, np.roll(P, -1, axis=0)
-    for i in range(n):
-        t = R[(i + 1) % n] - R[i - 1]
-        nr = np.array((t[1], -t[0])); nr /= np.linalg.norm(nr)
-        if ring_area_xz(ring) < 0:
-            nr = -nr
-        o = R[i]
-        e = Bq - A
-        den = nr[0] * e[:, 1] - nr[1] * e[:, 0]
-        w = A - o
-        with np.errstate(divide="ignore", invalid="ignore"):
-            tt = (w[:, 0] * e[:, 1] - w[:, 1] * e[:, 0]) / den
-            uu = (w[:, 0] * nr[1] - w[:, 1] * nr[0]) / den
-        ok = (np.abs(den) > 1e-9) & (tt > 0) & (uu >= 0) & (uu <= 1)
-        k = np.argmin(np.where(ok, tt, np.inf))
-        out.append(tuple(o + nr * tt[k]))
-    return out
+# ── The spina and its metae ──────────────────────────────────────────────────────
+def prism_ring(ring, y0, y1, side, top, mat=M_, tmat="suelo"):
+    r = [tuple(p) for p in ring]
+    if A.ring_area(r) < 0:
+        r = r[::-1]
+    A.deck(tmat, r, y1, top)
+    for a, b, L in A.sides(r):
+        with A.side(a, b):
+            n = max(1, round(L / 2.2))
+            for i in range(n):
+                A.rect(mat, -L / 2 + L * i / n, -L / 2 + L * (i + 1) / n, y0, y1, side * rng.uniform(0.9, 1.08))
 
 
-def ring_area_xz(P):
-    return 0.5 * sum(P[i - 1][0] * P[i][1] - P[i][0] * P[i - 1][1] for i in range(len(P)))
-
-
-def skirt(ring, hfn, y0, c):
-    """Vertical faces along a closed ring from y0 up to hfn(x, z) (the outer edge of the stands)."""
-    V, F, C = [], [], []
-    n = len(ring)
-    for i in range(n):
-        (xa, za), (xb, zb) = ring[i], ring[(i + 1) % n]
-        o = len(V)
-        V += [(xa, y0, za), (xb, y0, zb), (xb, hfn(xb, zb), zb), (xa, hfn(xa, za), za)]
-        F += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-        k = ccol(c, 0.06)
-        C += [k] * 4
-    return Mesh(V, F, np.array(C))
-
-
-def circus():
-    G, T0 = terrain_fn()
-    parts = []
-    north, south = OSM[260581680], OSM[260581678]
-    ringA = dens(north + south[::-1][:-1], 3.0, closed=True)          # the track
-    ringB = offset(ringA, 4.7)                                         # the inner wall of the stands
-    outline = dens(OSM[152837480], 3.0, closed=True)
-
-    # the track
-    sand = lambda v: np.tile(SAND, (len(v), 1))  # noqa: E731  (long fan triangles: one colour)
-    # nested rings shrinking towards the axis of the track (x = 3.5, z −105…+200), so no triangle is long
-    def towards_axis(P, k):
-        out = []
-        for x, z in P:
-            cz = min(max(z, -105.0), 200.0)
-            out.append((3.5 + (x - 3.5) * k, cz + (z - cz) * k))
-        return out
-    rings = [towards_axis(ringA, 1.0 - i / 8) for i in range(9)]
-    for r0, r1 in zip(rings[:-1], rings[1:]):
-        parts.append(strip(r0, r1, lambda x, z: 0.03, lambda x, z: 0.03, sand))
-    # the corridor between the wall of the track and the stands (at the west end: the floor of the carceres)
-    parts.append(strip(ringA, ringB, lambda x, z: 0.05, lambda x, z: 0.05,
-                       lambda v: np.tile(EARTH * 1.05, (len(v), 1)) * (0.93 + 0.12 * fbm(v, 0.1, 6, 2))[:, None]))
-
-    # the stands: an earth and rubble bank from the inner wall to the outer edge, which follows the hillside
-    def h_out(x, z):
-        if z > WEST + 2:
-            return 0.05
-        return float(np.clip(G(x, z) + 0.6, 1.4, 5.5))
-
-    def h_in(x, z):
-        return 0.03 if z > WEST - 2 else 2.3
-
-    def bank_col(v):
-        k = 0.9 + 0.2 * fbm(v, 0.12, 9, 3)
-        mix = np.clip(v[:, 1] / 3.0, 0, 1)[:, None]
-        base = EARTH * (1 - mix) + RUBBLE * mix
-        return base * k[:, None]
-    outer = cast(ringB, outline)
-    parts.append(strip(ringB, outer, h_in, h_out, bank_col))
-    parts.append(skirt(outer, h_out, FOUND, RUBBLE * 0.95))
-
-    # the wall of the track (podium) and the inner wall of the stands, both ruined, not at the west end
-    def not_west(P, lim=WEST):
-        runs, cur = [], []
-        for p in P:
-            if p[1] <= lim:
-                cur.append(p)
-            elif cur:
-                runs.append(cur); cur = []
-        if cur:
-            runs.append(cur)
-        return [r for r in runs if len(r) > 1]
-    for run in not_west(ringA + ringA[:1]):
-        parts += ruin_wall(run, 1.0, FOUND, lambda x, z: 1.6, RUBBLE, side=0.0)
-    ringB_in = offset(ringA, 4.1)
-    for run in not_west(ringB_in + ringB_in[:1], WEST - 3):
-        parts += ruin_wall(run, 1.3, FOUND, lambda x, z: 2.7, RUBBLE * 0.97, side=0.0)
-
-    # the spina and its metae
+def spina():
     for k in (260581757, 260581758):
         ring = OSM[k][:-1]
-        parts.append(extrude(ring, FOUND, 0.55, tuple(GRANITE * 0.92), top_c=SPINA_TOP))
-        parts.append(extrude(offset(ring, -0.6), 0.55, 0.8, tuple(GRANITE), top_c=SPINA_TOP))
-    west = OSM[260581753][:-1]
-    east = [(x, 0.8 - z) for x, z in west][::-1]                       # mirrored about the middle of the spina
-    for ring in (west, east):
-        parts.append(extrude(ring, FOUND, 1.1, tuple(GRANITE * 0.85), top_c=(0.5, 0.48, 0.44)))
-        cx = sum(p[0] for p in ring) / len(ring); cz = sum(p[1] for p in ring) / len(ring)
-        for dx in (-2.4, 0.0, 2.4):                                     # the three cones of the meta (stumps)
-            parts.append(cyl(0.9, 0.55, 1.0, ccol(GRANITE * 0.8), 10).T(cx + dx, 1.1, cz))
+        prism_ring(ring, -1.9, -0.05, RUB, GREY)
+        r = ring if A.ring_area(ring) > 0 else ring[::-1]
+        A.mould(M_, r, [(0.22, -0.95), (0.22, -0.52), (0.0, -0.48)], GRAN * 0.93)       # its base course
+        for a, b, L in A.sides(r):                                                     # the stones of its edge
+            with A.side(a, b):
+                u = -L / 2
+                while u < L / 2 - 0.4:
+                    w = min(rng.uniform(1.2, 2.8), L / 2 - u)
+                    if rng.random() < 0.8:
+                        A.bx("arenisca", u, u + w - 0.05, -0.1, 0.02 + rng.uniform(0, 0.16), -rng.uniform(0.45, 0.7), 0.03, GRAN * rng.uniform(0.88, 1.05), "xXzZY")
+                    u += w
+    # what is left on it: bases of its monuments, seen from the air
+    for z, w, d, h in ((-86, 1.6, 1.4, 0.35), (-50, 2.0, 1.6, 0.4), (-14.5, 1.8, 2.8, 0.75), (13.5, 2.9, 3.0, 0.8), (50.5, 1.3, 1.2, 0.4)):
+        A.bx(M_, -0.3 - w / 2, -0.3 + w / 2, -0.1, h, z - d / 2, z + d / 2, RUB * 1.05, "xXzZY")
+        A.bx("arenisca", -0.3 - w / 2 + 0.2, -0.3 + w / 2 - 0.2, h, h + 0.22, z - d / 2 + 0.2, z + d / 2 - 0.3, GRAN, "xXzZY")
+    ruin([(-0.6, 28.8), (-0.6, 34.0)], 0.6, 0.35, step=1.0, base=-0.05)
+    ruin([(-2.6, 68.0), (1.6, 68.0)], 0.6, 0.35, step=1.0, base=-0.05)
+    for z, r, a0, a1 in ((-104.0, 2.4, 20, 200), (102.5, 1.9, -100, 90), (-33.0, 1.7, 0, 330), (-67.0, 1.8, 90, 350)):   # round basins
+        ruin([(-0.3 + r * math.cos(t), z + r * math.sin(t)) for t in np.radians(np.linspace(a0, a1, 9))], 0.45, 0.22, step=2.0, amp=0.08, loose=0.05, base=-0.05)
+    W = [(x, z) for x, z in OSM[260581753][:-1]]
+    E = [(-0.7 + 4.9 * math.cos(t), -115.6 + 4.9 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 18, endpoint=False)]
+    for ring, z in ((W, 119.2), (E, -116.4)):
+        prism_ring(ring, -1.9, -0.35 if z > 0 else -0.25, RUB, EARTH)
+        A.bx(M_, -1.7, 0.9, -0.5, 0.65, z - 0.9, z + 0.9, RUB * 1.02, "xXzZY")
+        for dx in (-2.2, 1.4):
+            A.boulder(M_, -0.4 + dx, -0.4, z + 0.3, 0.6, RUB, int(z) % 97 + int(dx * 10) + 50)
+    A.bx(M_, -6.6, -4.4, -1.6, 0.15, 132.4, 135.0, RUB, "xXzZY")                         # a lone base on the track
 
-    # the tribune on the north side
-    trib = OSM[260581677][:-1]
-    parts.append(extrude(trib, FOUND, 2.8, tuple(RUBBLE * 0.92), top_c=tuple(EARTH * 0.95)))
-    parts += ruin_wall(OSM[260581755], 1.0, 2.5, lambda x, z: 3.6, RUBBLE)
-    for (x0, x1) in ((-44.6, -43.6), (-53.6, -52.6)):
-        for z in np.arange(106.0, 139.0, 5.5):                          # its piers towards the track and outside
-            parts.append(box(1.0, 3.4, 1.4, ccol(GRANITE * 0.9)).T((x0 + x1) / 2, 0.0, z))
 
-    # the outer wall of the southern stands with its buttresses
-    for k in (260581675, 260581676, 260581679, 260581754, 260581760, 260581761, 260581751, 260581752,
-              260581737, 260581741, 260581743):
-        parts += ruin_wall(OSM[k], 1.1, FOUND, lambda x, z: h_out(x, z) + 0.8, RUBBLE * 0.95)
-    # the passages in the eastern curve: pairs of short ashlar walls
-    for k in range(260581739, 260581751):
-        if k in OSM:
-            parts += ruin_wall(OSM[k], 0.8, FOUND, lambda x, z: max(2.3, h_out(x, z)) + 0.7, GRANITE * 0.9, step=10)
+# ── The northern stands ──────────────────────────────────────────────────────────
+def north():
+    inner = [p for p in OSM[260581680] if -130 < p[1] < 232]
+    OX = lambda z: float(np.interp(z, [-128, -100, 0, 60, 140, 178, 228], [-58.4, -58.6, -56.6, -55.4, -53.4, -52.6, -50.6]))  # noqa: E731
+    line = lambda f, a, b: [(f(z), z) for z in np.linspace(a, b, max(2, int(abs(b - a) / 12) + 1))]  # noqa: E731
+    sz, sx = zip(*sorted((p[1], p[0]) for p in inner))
+    X = lambda z: float(np.interp(z, sz, sx))  # noqa: E731
+    # outer wall: thin and low to the east, a thick mass near the tribune; its openings are the old entrances
+    for a, b, t, h in ((-124, -87, 1.3, 1.0), (-84.5, -49, 1.5, 1.25), (-46, -11.5, 1.4, 1.1), (-9, 26, 1.4, 1.2), (29.5, 60, 1.6, 1.4),
+                       (62, 99.5, 1.9, 1.7), (103.5, 141, 2.3, 2.2), (142.4, 176.5, 2.2, 2.2), (180, 203, 1.8, 1.7), (205, 231, 1.5, 1.3)):
+        ruin(line(OX, a, b), t, h, loose=0.45)
+        if t > 1.7:
+            ruin(line(lambda z: OX(z) + 3.0, a + 1.5, b - 1), 0.9, h - 0.35, loose=0.2)
+    # podium: the wall of the track
+    for a, b, h in ((-118, -50, 0.35), (-46, 24, 0.4), (30, 60, 0.6), (61, 100, 1.0), (103, 176.5, 1.45), (181, 214, 0.9)):
+        ruin(line(X, a, b), 1.2, h + 0.35, loose=0.15)
+    # cross walls: the entrances in pairs and the compartments
+    for z, h in ((-124.5, 0.9), (-122.0, 0.8), (-86.6, 0.9), (-84.8, 0.9), (-48.6, 0.8), (-46.4, 0.8), (-11.2, 0.8), (-9.2, 0.8), (26.2, 0.9), (29.3, 0.9), (60.6, 1.1),
+                 (63.8, 1.1), (99.4, 1.4), (103.6, 1.8), (176.8, 1.7), (181.0, 1.1), (204.0, 1.0)):
+        ruin([(OX(z) + 0.6, z), (X(z) - 0.4, z)], 0.9, h, loose=0.15)
+    for z in list(np.arange(66.8, 98, 4.0)) + list(np.arange(107.5, 175, 4.6)):
+        ruin([(OX(z) + (3.4 if z > 103 else 3.2), z), (X(z) - 0.5, z)], 0.75, 1.0 if z < 100 else 1.62, step=2.4, amp=0.1, loose=0.08)
+    for a, b, h in ((-120, -88, 0.35), (-83, -50, 0.4), (-45, -13, 0.35), (-8, 25, 0.4), (31, 59, 0.6), (64.5, 99, 0.7), (104, 176, 1.45), (182, 203, 0.7), (205, 229, 0.5)):
+        for z in np.arange(a, b - 0.1, 12.8):
+            z1 = min(z + 12.8, b)
+            fill(OX(z) + 0.5, X(z) - 0.3, z, z1, h)
 
-    # the porta triumphalis in the middle of the eastern curve: its two ashlar jambs and the passage walls
-    a, b = np.array((-6.5, -150.5)), np.array((-2.2, -171.5))
-    d = (b - a) / np.linalg.norm(b - a)
-    nrm = np.array((d[1], -d[0]))
-    for s in (-1, 1):
-        p0, p1 = a + nrm * s * 2.6, b + nrm * s * 2.6
-        parts += ruin_wall([tuple(p0), tuple(p1)], 1.4, FOUND, lambda x, z: 3.6, GRANITE * 0.95, step=4)
-        q = b + nrm * s * 3.4
-        parts.append(seg_wall(tuple(q - d * 1.2), tuple(q + d * 0.8), 2.4, FOUND, 4.6, ccol(GRANITE)))
-    quadp = [tuple(a + nrm * 1.9), tuple(b + nrm * 1.9 + d * 0.8), tuple(b - nrm * 1.9 + d * 0.8), tuple(a - nrm * 1.9)]
-    parts.append(up(Mesh([(x, 0.05, z) for x, z in quadp], [(0, 1, 2), (0, 2, 3)]),
-                    lambda v: np.tile(EARTH * 1.08, (len(v), 1))))
 
-    # the carceres at the west end: twelve stalls, six on each side of the porta pompae
-    wl = sorted(north[:8] + south[:4], key=lambda p: p[0])
-    xs, zs = [p[0] for p in wl], [p[1] for p in wl]
+# ── The southern stands ──────────────────────────────────────────────────────────
+def south():
+    pod = [p for p in OSM[260581678] if p[1] < 236]
+    ruin(pod[::1][0:6], 1.0, 0.35, step=2.4, amp=0.13, loose=0.2)
+    for k in (260581675, 260581676, 260581679, 260581754, 260581760, 260581761, 260581751, 260581752, 260581737, 260581741, 260581743):
+        ruin(OSM[k], 0.95, 0.75, loose=0.3)
+    for z in list(np.arange(62, 98, 3.4)) + list(np.arange(101, 137, 3.2)) + list(np.arange(140, 152, 3.1)) + list(np.arange(168, 189, 2.9)) + list(np.arange(204, 228, 2.9)):
+        x = float(np.interp(z, [60, 100, 230], [57.0, 58.2, 60.4]))
+        ruin([(x - 2.6 - rng.uniform(0, 0.8), z), (x - 0.4, z)], 0.7, 0.42, step=1.6, amp=0.12, loose=0.2)
+    for z0, z1 in ((62, 97), (104, 136), (170, 188), (206, 226)):
+        ruin([(float(np.interp(z, [60, 230], [54.0, 57.4])), z) for z in (z0, (z0 + z1) / 2, z1)], 0.7, 0.32, loose=0.2)
+    for z0, z1 in ((-103, -94), (-91, -62), (-47, -38)):                                 # what shows to the east
+        ruin([(56.4 + (z0 + 100) * 0.005, z0), (56.6, z1)], 0.9, 0.5)
+    for z in (-101, -96, -88, -80, -72, -44, -40):
+        ruin([(53.4, z), (56.0, z)], 0.7, 0.35)
+    for k in range(70):                                                                # loose stones on the slope
+        z = rng.uniform(-110, 225)
+        x = rng.uniform(49.5, 60)
+        A.boulder(M_, x, G(x, z) - 0.05, z, rng.uniform(0.25, 0.6), RUB * rng.uniform(0.95, 1.12), 800 + k, 6)
 
-    def zf(x):
-        return float(np.interp(x, xs, zs)) + 0.6
-    depth = 7.5
-    stalls = list(np.linspace(-28.0, 5.0, 7)) + list(np.linspace(11.0, 44.0, 7))
-    for x in stalls:                                                   # piers in front and the walls between stalls
-        z0 = zf(x)
-        parts.append(box(1.3, 1.1 + rng.uniform(-0.3, 0.3) - FOUND, 1.3, ccol(GRANITE * 0.9)).T(x, FOUND, z0 + 0.65))
-        parts.append(seg_wall((x, z0 + 1.3), (x, z0 + depth), 0.8, FOUND, 0.8 + rng.uniform(-0.2, 0.2), ccol(RUBBLE)))
-    back = [(x, zf(x) + depth) for x in np.linspace(-28.6, 44.6, 25)]
-    parts += ruin_wall(back, 1.1, FOUND, lambda x, z: 1.2, RUBBLE)
-    for x in (5.0, 11.0):                                              # the porta pompae: two big piers
-        parts.append(seg_wall((x, zf(x) - 0.2), (x, zf(x) + depth + 0.5), 2.2, FOUND, 1.9, ccol(GRANITE)))
-    return parts
+
+# ── The eastern curve and the west end ─────────────────────────────────────────────
+def ends():
+    for k in (260581739, 260581740, 260581742, 260581745, 260581746, 260581747, 260581748, 260581749, 260581750):
+        ruin(OSM[k], 0.75, 0.95, GRAN * 0.92, step=2.0, loose=0.15)
+        ruin([(4.2 - x, z) for x, z in OSM[k]], 0.75, 0.75, GRAN * 0.92, step=2.0, loose=0.25)
+    for s in (-1, 1):                                                                  # the bank of earth held by the outer line
+        c = 1.6
+        P = [(c + s * 46.0 * math.cos(t), -112.0 - 50.5 * math.sin(t)) for t in np.radians(np.linspace(12, 46, 8))]
+        ruin(P, 0.8, 0.4, step=2.6, loose=0.25)
+    for s in (-1, 1):                                                                  # porta triumphalis
+        a, b = arr((-4.4 + s * 3.0, -151.0)), arr((-2.6 + s * 3.0, -170.0))
+        ruin([tuple(a), tuple(b)], 0.9, 0.55, GRAN * 0.95, step=2.2, loose=0.2)
+        A.bx("sillares", b[0] - 0.9, b[0] + 0.9, G(*b) - 1, G(*b) + 1.0, b[1] - 1.0, b[1] + 0.8, GRAN, "xXzZY")
+    for P, t, h in (([(-49.4, 232.5), (-47.4, 238.5), (-43.0, 243.8), (-36.0, 248.0), (-29.0, 250.2), (-23.6, 252.2)], 1.3, 1.1),
+                    ([(-28.6, 251.0), (-28.4, 255.4), (-24.8, 255.0), (-24.4, 252.4)], 0.8, 0.5), ([(9.4, 256.8), (17.0, 257.2), (28.0, 256.2)], 0.9, 0.5),
+                    ([(-19.0, 261.4), (-9.0, 260.2)], 0.7, 0.3), ([(-1.0, 256.2), (4.6, 256.8)], 0.7, 0.3), ([(38.0, 244.8), (39.0, 249.4), (39.8, 253.2)], 1.1, 0.9),
+                    ([(50.0, 238.4), (55.0, 240.6)], 0.7, 0.4), ([(-38.0, 240.4), (-26.0, 240.6)], 0.7, 0.3), ([(-26.0, 240.6), (-24.6, 250.0)], 0.7, 0.3)):
+        ruin(P, t, h, step=1.6)
+    for x, z in ((24.0, 251.2), (28.8, 250.8), (33.6, 250.2), (19.0, 251.4), (14.2, 251.6), (6.6, 245.0), (-33.0, 238.4)):
+        A.bx("sillares", x - 0.65, x + 0.65, G(x, z) - 1, G(x, z) + rng.uniform(0.3, 0.7), z - 0.5, z + 0.5, GRAN * rng.uniform(0.92, 1.04), "xXzZY")
+
+
+def green():
+    """The hedge along the southern side."""
+    P = dens([(60.2, -112.0), (60.6, -60.0), (61.4, 0.0), (62.8, 80.0), (64.2, 160.0), (65.2, 224.0), (61.4, 239.6)], 5.0)
+    for i, (a, b) in enumerate(zip(P, P[1:])):
+        L = math.dist(a, b)
+        g0, g1 = G(*a), G(*b)
+        h = 1.9 + rng.uniform(-0.15, 0.2)
+        k = HEDGE * rng.uniform(0.92, 1.12)
+        for s in (1, -1):
+            A.add("jardin", [(a[0] + s * 0.8, g0 - 0.4, a[1]), (b[0] + s * 0.8, g1 - 0.4, b[1]), (b[0] + s * 0.62, g1 + h, b[1]), (a[0] + s * 0.62, g0 + h, a[1])], k * 0.9, (s, 0.1, 0))
+        A.up("jardin", [(a[0] - 0.62, g0 + h, a[1]), (a[0] + 0.62, g0 + h, a[1]), (b[0] + 0.62, g1 + h, b[1]), (b[0] - 0.62, g1 + h, b[1])], k * 1.1)
 
 
 def main():
-    out = ROOT / "models" / "Q1984155"
-    out.mkdir(parents=True, exist_ok=True)
-    m = merge([p for p in circus() if p is not None])
-    tris, size = write_glb(out / "model.glb", [("circo_romano", m)], roughness=0.95)
-    lo, hi = m.v.min(0), m.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
+    ground()
+    spina()
+    north()
+    south()
+    ends()
+    green()
+    A.save(QID, vary=0.10, freq=0.22)
 
 
 if __name__ == "__main__":

@@ -60,10 +60,14 @@
     {
       "title": "Terrain: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py)",
       "url": "https://centrodedescargas.cnig.es"
+    },
+    {
+      "title": "Wikimedia Commons — photographs consulted when it was rebuilt in December 2026: «Fachada de la Casa de Correos en la Puerta del Sol de Madrid.jpg», «Casa Correos - Trasera.jpg», «Casa de Correos 001.jpg», «115 Real Casa de Correos, Puerta del Sol 7 (Madrid), seu de la Comunidad de Madrid.jpg»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Real_Casa_de_Correos"
     }
   ],
-  "notes": "Built by code (model_sources/Q9067027_real_casa_de_correos.py, tools/meshkit.py) with AI assistance. Main façade 2 + 5 + 3 + 5 + 2 bays: stone corner pavilions with rounded corners, wings of white stone with brick panels, the stone central body with the rusticated ground floor, the arched door under the Hercules mask, the long iron balcony on lion-head corbels with the three flags, and the pediment with the royal arms between lions (stylised). Side façades 2 + 8 + 2 bays and rear façade 2 + 13 + 2, in the same pattern (their details are assumed like the main ones). Barred ground-floor windows, iron balconies on the mezzanine and the main floor, main cornice, frieze with brick panels and top cornice. Hipped Arab-tile roof round the courtyards; the two courtyards are shown as they are seen from the air, under the glass roof of ten hipped strips added in 1996–1998 (the central range under the glass is not modelled). Attic of the central body with its brick panels; the 1866 clock tower with the three dials (front and both sides, set at twelve), the small pediments, the iron lantern with its columns, the four quarter bells and the hour bell, the golden time ball on its mast, the ribbed slate dome and the weather vane. Heights measured on photos (±5 %); the roof ridge height is estimated (~19 m). The paved strip of the Puerta del Sol in front of the façade (9 m deep) with the Kilómetro Cero plaque is included; street lamps and the rest of the square are left to the map.",
-  "triangles": 25944,
+  "notes": "Built by code (model_sources/Q9067027_real_casa_de_correos.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The four fronts with their brick panels, stone corners and balconies, the central body with its door, long balcony and pediment, the attic, the clock tower with its iron lantern, bells and golden ball, the tiled roof and the glass roof over the courtyards. Plan from OpenStreetMap; heights from two photographs whose cameras were solved with the plan (34 points): cornice 15.0 m, clock tower 28.3 m, dome 36.1 m, vane 38.2 m; the previous version was about 5 m too low at the top. Sculpture is only suggested. Not modelled: the courtyards under the glass, interiors.",
+  "triangles": 16893,
   "ground": "keep",
   "seat": {
     "v": 1,
@@ -73,211 +77,191 @@
   "ground_hole": [
     [
       [
-        -34.2,
+        -33.2,
         -28.0
       ],
       [
-        -34.8,
+        -33.8,
         -28.0
       ],
       [
-        -35.0,
+        -34.0,
         -27.2
       ],
       [
-        -35.8,
+        -34.8,
         -27.0
       ],
       [
-        -36.0,
+        -35.0,
         -26.2
       ],
       [
-        -37.5,
+        -36.5,
         -25.2
       ],
       [
-        -38.0,
-        -24.0
-      ],
-      [
-        -37.8,
-        -21.0
-      ],
-      [
         -37.0,
-        -20.8
+        -12.5
       ],
       [
-        -37.0,
-        -20.2
+        -36.8,
+        25.0
       ],
       [
-        -37.8,
-        -20.0
+        -36.2,
+        25.0
       ],
       [
-        -38.0,
-        -19.2
+        -36.0,
+        25.8
       ],
       [
-        -38.0,
-        -17.8
+        -35.2,
+        26.0
       ],
       [
-        -37.8,
-        -17.0
+        -34.2,
+        27.5
       ],
       [
-        -37.2,
-        -17.0
+        -32.0,
+        28.0
       ],
       [
-        -37.0,
-        -8.5
+        -28.0,
+        28.0
       ],
       [
-        -37.2,
-        17.0
+        -26.0,
+        27.8
       ],
       [
-        -37.8,
-        17.0
+        -26.0,
+        27.2
       ],
       [
-        -38.0,
-        19.2
+        -11.8,
+        27.0
       ],
       [
-        -37.8,
-        20.0
+        -7.0,
+        27.2
       ],
       [
-        -37.0,
-        20.2
+        -7.0,
+        27.8
       ],
       [
-        -37.0,
-        20.8
+        -3.5,
+        28.0
       ],
       [
-        -37.8,
-        21.0
+        3.5,
+        28.0
       ],
       [
-        -38.0,
-        23.2
+        7.0,
+        27.8
       ],
       [
-        -38.2,
-        24.0
+        7.0,
+        27.2
       ],
       [
-        -38.8,
-        24.0
+        21.2,
+        27.0
       ],
       [
-        -39.0,
-        32.2
+        26.0,
+        27.2
       ],
       [
-        -38.8,
-        35.0
+        26.0,
+        27.8
       ],
       [
-        -38.2,
-        35.0
+        28.0,
+        28.0
       ],
       [
-        -37.2,
-        36.5
+        32.0,
+        28.0
       ],
       [
-        -18.2,
-        37.0
+        34.0,
+        27.8
       ],
       [
-        38.0,
-        36.8
+        34.0,
+        27.2
       ],
       [
-        38.0,
-        36.2
+        34.8,
+        27.0
       ],
       [
-        39.5,
-        35.2
+        35.0,
+        26.2
       ],
       [
-        40.0,
-        32.2
-      ],
-      [
-        40.0,
-        26.8
-      ],
-      [
-        39.5,
-        23.8
-      ],
-      [
-        38.5,
-        23.2
-      ],
-      [
-        38.0,
-        21.2
-      ],
-      [
-        38.0,
-        17.8
-      ],
-      [
-        37.8,
-        16.0
-      ],
-      [
-        37.2,
-        16.0
+        36.5,
+        25.2
       ],
       [
         37.0,
-        8.0
+        12.5
       ],
       [
-        37.2,
-        -16.0
-      ],
-      [
-        37.8,
-        -16.0
-      ],
-      [
-        38.0,
-        -22.8
-      ],
-      [
-        37.8,
+        36.8,
         -25.0
-      ],
-      [
-        37.2,
-        -25.0
-      ],
-      [
-        37.0,
-        -25.8
       ],
       [
         36.2,
-        -26.0
+        -25.0
+      ],
+      [
+        36.0,
+        -25.8
       ],
       [
         35.2,
+        -26.0
+      ],
+      [
+        34.2,
         -27.5
       ],
       [
-        17.8,
+        32.0,
+        -28.0
+      ],
+      [
+        28.0,
+        -28.0
+      ],
+      [
+        26.0,
+        -27.8
+      ],
+      [
+        26.0,
+        -27.2
+      ],
+      [
+        -13.0,
+        -27.0
+      ],
+      [
+        -26.0,
+        -27.2
+      ],
+      [
+        -26.0,
+        -27.8
+      ],
+      [
+        -27.8,
         -28.0
       ]
     ]

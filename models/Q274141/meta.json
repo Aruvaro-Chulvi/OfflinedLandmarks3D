@@ -88,7 +88,7 @@
       "url": "https://www.wikidata.org/wiki/Q274141"
     }
   ],
-  "triangles": 109809,
+  "triangles": 109843,
   "notes": "Built by code (model_sources/Q274141_dolmabahce_palace.py, tools/meshkit.py) with AI assistance. Plan from OpenStreetMap (the palace ranges, gates, walls, pools, lawns, coastline); origin at the centroid of the Ceremonial Hall. Modelled: the 284 m palace along the Bosphorus — Mabeyn (Selamlık), Ceremonial Hall and Harem — in white marble with plinth, pilasters, arched ground-floor windows, cornice and balustrade with urns at 17.4 m, low lead hips behind; the two side avant-corps with pediments and columns, the end pavilions, the glass dome of the Mabeyn; the tall seven-bay block of the Ceremonial Hall (paired giant columns on two storeys, balustrade with urns at 31.5 m) with the broad lead roof over its 36 m dome (to about 40 m) and the half-round sea steps; the Harem wing going inland; the Veliahd Dairesi (Painting Museum) with its portico; the inner buildings (Uzun Yol, Camlı Köşk, Kuşluk, Koltuk Kapısı, İç Hazine); the marble quay down to −7 m (the water about 2.3 m below the garden), the white iron railing on marble piers and five sea gates; the gardens (OSM lawns, the swan pool with its fountain, the star pools, the Harem pools) with about 100 trees placed after the photos (OSM maps none inside); the Treasury Gate, the Imperial Gate, the land walls, the Hazine-i Hassa and Mefruşat buildings with the two small towers, the Clock Tower (27 m, four tiers, clock faces). Heights: the wings and the hall block measured on photos from the Bosphorus scaled by the OSM widths (±10 %); the gates, the inner buildings and the clock tower tiers estimated (±20 %). Ground: keep, y = 0 is the garden by the quay; the grounds are modelled flat. The surface models (SRTM, EU-DEM) rise to 15–22 m at the back of the grounds, which is the big plane trees of the gardens and the wooded slope beyond Dolmabahçe Caddesi rather than the ground: the game cuts that down to the modelled grounds. Left out: the Dolmabahçe Mosque (a separate landmark), the Musahiban building and the university buildings beyond the grounds, interiors and carved detail. Uncertain: the real levels at the back of the grounds (they may rise a few metres), the heights of the minor buildings, the shape of the Harem roofs.",
   "footprint": [
     [
@@ -736,64 +736,140 @@
         -68.0
       ],
       [
-        -150.5,
-        -68.0
+        -151.0,
+        -67.8
       ],
       [
-        -151.2,
-        -67.5
+        -151.0,
+        -67.2
       ],
       [
         -151.8,
-        -66.5
+        -67.0
       ],
       [
-        -157.5,
+        -152.8,
+        -65.5
+      ],
+      [
+        -154.2,
+        -65.0
+      ],
+      [
+        -158.0,
+        -65.2
+      ],
+      [
+        -158.0,
+        -65.8
+      ],
+      [
+        -158.8,
         -66.0
       ],
       [
-        -174.0,
-        -66.2
+        -160.2,
+        -66.0
       ],
       [
-        -174.0,
-        -66.8
+        -161.0,
+        -65.8
       ],
       [
-        -176.2,
-        -67.5
+        -161.0,
+        -65.2
       ],
       [
-        -176.8,
-        -68.5
+        -162.2,
+        -65.0
+      ],
+      [
+        -166.0,
+        -65.2
+      ],
+      [
+        -166.0,
+        -65.8
+      ],
+      [
+        -166.8,
+        -66.0
+      ],
+      [
+        -168.2,
+        -66.0
+      ],
+      [
+        -169.0,
+        -65.8
+      ],
+      [
+        -169.0,
+        -65.2
+      ],
+      [
+        -170.0,
+        -65.0
+      ],
+      [
+        -172.0,
+        -65.0
+      ],
+      [
+        -173.2,
+        -65.5
+      ],
+      [
+        -173.8,
+        -66.5
+      ],
+      [
+        -174.5,
+        -67.0
+      ],
+      [
+        -175.5,
+        -67.0
+      ],
+      [
+        -176.0,
+        -67.2
+      ],
+      [
+        -176.0,
+        -67.8
       ],
       [
         -177.5,
-        -69.0
+        -68.0
       ],
       [
-        -179.0,
-        -69.2
+        -179.5,
+        -70.0
       ],
       [
-        -179.0,
-        -69.8
+        -180.5,
+        -70.0
       ],
       [
         -181.0,
-        -71.5
+        -70.5
       ],
       [
         -181.2,
-        -73.0
+        -72.0
       ],
       [
         -181.8,
-        -73.0
+        -72.0
       ],
       [
         -182.0,
-        -73.8
+        -72.5
+      ],
+      [
+        -182.2,
+        -74.0
       ],
       [
         -182.8,
@@ -1220,24 +1296,28 @@
         -15.2
       ],
       [
-        -414.2,
-        -13.0
+        -414.0,
+        -14.5
       ],
       [
-        -414.8,
-        -13.0
+        -414.0,
+        -13.5
       ],
       [
-        -415.0,
-        -12.2
+        -416.0,
+        -11.5
+      ],
+      [
+        -416.2,
+        -10.0
+      ],
+      [
+        -416.8,
+        -10.0
       ],
       [
         -417.0,
-        -10.5
-      ],
-      [
-        -417.2,
-        -9.0
+        -9.2
       ],
       [
         -417.8,
@@ -1248,52 +1328,28 @@
         -8.2
       ],
       [
-        -418.8,
-        -8.0
-      ],
-      [
-        -419.0,
+        -419.5,
         -7.2
       ],
       [
-        -419.8,
-        -7.0
-      ],
-      [
-        -420.0,
-        -6.2
-      ],
-      [
-        -422.0,
-        -4.5
-      ],
-      [
-        -422.0,
-        -3.5
-      ],
-      [
-        -421.8,
-        -3.0
-      ],
-      [
-        -421.2,
-        -3.0
-      ],
-      [
-        -421.0,
-        -1.8
+        -420.2,
+        -5.0
       ],
       [
         -420.8,
-        2.0
+        -5.0
+      ],
+      [
+        -420.8,
+        1.0
       ],
       [
         -420.2,
-        2.0
+        1.0
       ],
       [
         -420.0,
-        3.5
+        3.2
       ],
       [
         -419.8,
@@ -1728,19 +1784,19 @@
         55.8
       ],
       [
-        -193.2,
+        -162.5,
         56.0
       ],
       [
-        -137.0,
+        -146.0,
         56.2
       ],
       [
-        -137.0,
+        -146.0,
         56.8
       ],
       [
-        -94.2,
+        -96.5,
         57.0
       ],
       [
@@ -1752,7 +1808,7 @@
         57.8
       ],
       [
-        -63.5,
+        -30.5,
         58.0
       ],
       [
@@ -1764,7 +1820,7 @@
         58.8
       ],
       [
-        2.5,
+        35.5,
         59.0
       ],
       [
@@ -1776,31 +1832,23 @@
         59.8
       ],
       [
-        108.2,
-        60.0
-      ],
-      [
-        127.0,
+        118.0,
         60.2
       ],
       [
-        127.0,
+        118.0,
         60.8
       ],
       [
-        148.5,
-        61.0
-      ],
-      [
-        213.0,
+        200.0,
         61.2
       ],
       [
-        213.0,
+        200.0,
         61.8
       ],
       [
-        218.5,
+        208.8,
         62.0
       ],
       [
@@ -1964,15 +2012,15 @@
         -144.5
       ],
       [
-        180.8,
+        179.5,
         -145.0
       ],
       [
-        174.0,
+        169.0,
         -145.2
       ],
       [
-        174.0,
+        169.0,
         -145.8
       ],
       [
@@ -1996,63 +2044,63 @@
         -147.8
       ],
       [
-        122.0,
+        109.0,
         -148.0
       ],
       [
-        107.0,
+        103.0,
         -148.2
       ],
       [
-        107.0,
+        103.0,
         -148.8
       ],
       [
-        102.0,
+        98.2,
         -149.0
       ],
       [
-        87.0,
+        84.0,
         -149.2
       ],
       [
-        87.0,
+        84.0,
         -149.8
       ],
       [
-        82.2,
-        -150.0
-      ],
-      [
-        68.0,
+        64.0,
         -150.2
       ],
       [
-        68.0,
+        64.0,
         -150.8
       ],
       [
-        56.8,
+        53.5,
         -151.0
       ],
       [
-        53.0,
+        50.0,
         -151.2
       ],
       [
-        53.0,
+        50.0,
         -151.8
       ],
       [
-        38.0,
+        46.2,
+        -152.0
+      ],
+      [
+        35.0,
         -152.2
       ],
       [
-        38.0,
+        35.0,
         -152.8
       ],
       [
-        20.0,
+        19.2,
         -153.0
       ],
       [

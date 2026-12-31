@@ -1,40 +1,13 @@
 """
-Anfiteatro de Itálica — Roman amphitheatre of Italica, Santiponce, Sevilla (Q648075) — built by code.
+Anfiteatro de Itálica (Q648075), Santiponce — built by code.
 
 Author: Álvaro C. Chulvi (with AI assistance). Licence of the resulting model: CC BY 4.0.
-The building: built under Hadrian (c. 117–138) at the north-west edge of the Nova Urbs of Italica, for about
-25,000 spectators; three levels of seats (ima, media and summa cavea) divided by praecinctiones; under the arena,
-a cross-shaped service pit (fossa). Abandoned with the city, robbed of its stone for centuries, excavated from the
-late 19th century. Architects unknown. The model shows the ruin as it stands today. Public domain.
+The monument: the amphitheatre of Hadrian's city, about AD 117–138, for some 25,000 people. Public domain.
 
-Measurements (see meta.json for the sources):
-- Plan from OpenStreetMap relation 2095074: an ellipse fitted to the outer way 117569719 gives 157.5 × 130.5 m,
-  one fitted to the arena (inner way 95151110) 70.5 × 44.3 m, long axes at 86–87° / 266–267°. Published: 160 ×
-  124 m (es) / 160 × 137 m (en). The model uses 158 × 131 m and draws every ring as an offset curve of the outer
-  ellipse (the arena wall 43.5 m inside the outer face: 71 × 44 m). The origin is the centre of the arena
-  (37.443852, −6.046739), 1–2 m from the centre of the outer ellipse.
-- The paved square and the «puerta triunfal» are at the east end of the long axis, so that end is +Z
-  (heading 86.5°); +X points north (356.5°).
-- The arena (PNOA orthophoto): the podium wall (3 m), the fossa: a central basin 25 × 24 m with two rows of four
-  pillars and the long arm of the cross, longer to the west (to −31 m) than to the east (to +23.7 m), about
-  3.6 m deep (IGN MDT05 shows the dip, smoothed).
-- The cavea: the ima (6 rows) and media (12 rows) as worn concrete tiers 0.8 m deep with a praecinctio and
-  balteus between them and the second praecinctio about 18 m from the arena (ring path on the orthophoto); the
-  vomitoria as dark doors in the baltei. Beyond it the ruined summa cavea and the vaulted substructures: a slope
-  of broken concrete crossed by radial walls, with the fallen blocks of the vaults on the south and at the ends,
-  and an earth bank on the north.
-- Heights: the IGN MDT05 sampled on rings of the cavea every 10° (table MDT below, metres above the arena, which
-  is at about 9.8 m a.s.l. = y = 0). The rows rise as much as the terrain model says: steeper on the north (the
-  top of the media cavea about 10 m above the arena, the outer rim 15.5 m) than on the south (7 m, 11–12 m), and
-  the cavea is low (1–5 m) in the sectors at the two ends of the long axis, where the amphitheatre sits in the
-  valley and the upper parts are gone.
-- The two axial entrance galleries (4.8 m wide, open to the sky today) with ashlar side walls and piers and the
-  concrete masses of the ruined vaults beside them, as on the Commons photos of the «puerta triunfal».
-Colours: ochre sand of the arena, grey opus caementicium of the cavea, yellowish ashlar of the podium and the
-gates, dry grass and earth on the banks.
-
-Axes (docs/MODEL_SPEC.md): +Y up, the east gate faces +Z = heading 86.5°, +X to the north. Origin at the centre
-of the arena, y = 0 on the arena. Walls go down to −4 m (the fossa to −3.6 m).
+As it stands today. Plan from the PNOA orthophoto (IGN) and OpenStreetMap (© OpenStreetMap contributors, ODbL): the long
+axis is turned 2.1° from the heading. The heights of the ruin are those of the lidar surface model of the IGN
+(MDS, 5 m grid, © Instituto Geográfico Nacional de España, CC BY 4.0), the colours of the ruin those of the orthophoto
+and the fallen blocks stand where the orthophoto shows their shadows. y = 0 is the sand of the arena (9.9 m).
 
     python model_sources/Q648075_anfiteatro_de_italica.py   -> models/Q648075/model.glb
 """
@@ -46,475 +19,379 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cap, walls, fbm, noise3, write_glb  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+import archkit as A  # noqa: E402
+import granadakit as G  # noqa: E402
+import toledokit as T  # noqa: E402
+from granadakit import BRICK, COBBLE, DARK, IRON, TILE, WATER, WHITE, WOOD, arr, rect_ring  # noqa: E402
 
-rng = np.random.default_rng(648075)
+from ground_fill import pnoa_colour, terrain_height  # noqa: E402
+from meshkit import noise3  # noqa: E402
 
-# ── Colours ──────────────────────────────────────────────────────────────────
-SAND = (0.84, 0.67, 0.43)
-CONC = (0.66, 0.60, 0.50)           # opus caementicium of the tiers
-CONC_D = (0.55, 0.49, 0.40)
-RUBBLE = (0.62, 0.55, 0.45)
-ASHLAR = (0.74, 0.66, 0.52)         # podium, gates
-ASHLAR_D = (0.62, 0.55, 0.44)
-COPING = (0.76, 0.70, 0.60)
-GRASS = (0.60, 0.57, 0.38)          # dry grass
-EARTH = (0.70, 0.62, 0.48)
-PIT = (0.52, 0.47, 0.36)
-PAVE = (0.66, 0.60, 0.52)
-DARK = (0.15, 0.13, 0.11)
-
-A, BX = 79.0, 65.5                  # semi-axes of the outer face: along z (long axis), along x
-D_ARENA = 43.5                      # arena wall face, from the outer face
-Y_POD = 3.0
-D_POD = D_ARENA - 1.2               # podium walk
-ROW_D = 0.8
-N_IMA, N_MED = 6, 12
-D_IMA0 = D_POD
-D_P1 = D_IMA0 - N_IMA * ROW_D       # first praecinctio
-D_B1, H_B1 = D_P1 - 1.0, 0.9        # balteus between ima and media
-D_MED0 = D_B1
-D_P2 = D_MED0 - N_MED * ROW_D       # second praecinctio (about 18 m from the arena)
-D_B2, H_B2 = D_P2 - 1.4, 0.8        # balteus of the summa
-D_WALL = 2.2                        # outer wall
-GAL, GWT = 2.4, 1.4                 # half width of the axial galleries, thickness of their side walls
-FOUND = -4.0
-FOSSA_Y = -3.6
-
-# IGN MDT05 (8 m grid of terrain.json) minus the arena level (9.8 m), on the curves d = 0, 4 … 24 m inside the
-# outer face, at t = 0°, 10° … 350° (x = BX cos t to the north, z = A sin t to the east).
-MDT_D = [0, 4, 8, 12, 16, 20, 24]
-MDT = [
-    [15.6, 15.1, 14.1, 12.5, 11.3, 9.2, 6.5, 3.2, 0.9, 0.7, 1.4, 3.9, 5.4, 7.9, 10.0, 10.3, 10.9, 11.2, 11.2, 11.5,
-     11.8, 11.7, 11.8, 10.0, 6.6, 2.2, 1.3, 1.4, 2.3, 6.1, 9.4, 12.5, 13.8, 15.2, 15.8, 15.7],
-    [15.4, 14.9, 13.3, 11.8, 11.1, 9.0, 6.3, 3.2, 0.7, 0.5, 1.7, 4.6, 5.5, 8.7, 10.7, 10.9, 11.2, 11.2, 11.0, 11.6,
-     12.0, 11.7, 12.0, 9.6, 6.5, 2.2, 1.2, 1.8, 3.7, 6.2, 8.3, 12.0, 13.5, 14.8, 15.4, 15.3],
-    [15.2, 14.6, 12.7, 11.5, 11.1, 9.2, 6.4, 3.5, 0.5, 0.3, 1.9, 4.5, 5.3, 9.5, 11.1, 11.0, 11.0, 11.2, 10.8, 11.7,
-     11.9, 11.0, 11.7, 9.5, 6.5, 2.5, 1.2, 2.1, 4.5, 6.0, 7.6, 12.1, 13.2, 14.4, 15.0, 14.8],
-    [14.8, 14.0, 12.1, 11.2, 11.3, 8.9, 6.2, 3.1, 0.4, 0.3, 1.8, 4.4, 5.6, 9.1, 10.5, 10.4, 10.6, 11.0, 10.0, 10.5,
-     10.5, 10.2, 11.1, 9.5, 6.1, 2.6, 1.2, 2.3, 4.5, 5.9, 8.9, 12.1, 13.0, 13.8, 14.7, 14.0],
-    [14.1, 13.3, 11.2, 10.5, 11.2, 8.2, 5.7, 2.3, 0.3, 0.3, 1.8, 4.2, 5.7, 7.9, 9.7, 10.0, 9.6, 10.7, 9.0, 8.8,
-     8.9, 9.3, 10.3, 9.1, 5.9, 2.3, 1.2, 2.3, 4.1, 6.2, 10.1, 11.7, 12.7, 13.1, 13.1, 13.2],
-    [12.5, 12.0, 9.8, 9.5, 9.9, 7.8, 5.2, 1.5, 0.3, 0.3, 1.7, 4.0, 5.4, 6.7, 8.9, 9.1, 8.4, 9.4, 8.2, 7.9,
-     8.0, 8.3, 8.9, 7.9, 5.8, 1.8, 1.1, 1.7, 3.0, 5.7, 9.2, 11.1, 12.0, 11.9, 11.0, 12.0],
-    [10.5, 10.2, 8.4, 8.4, 8.4, 7.3, 4.4, 1.0, 0.3, 0.3, 1.5, 3.8, 5.1, 5.6, 7.3, 7.7, 7.8, 8.1, 7.6, 7.4,
-     7.2, 7.7, 7.8, 6.3, 5.0, 1.4, 1.1, 1.2, 2.1, 4.2, 7.4, 9.4, 10.4, 10.2, 9.6, 10.7],
-]
-
-
-def mdt(t, d):
-    """The table above, bilinear, periodic in t; d clamped to 0–24 m."""
-    f = (math.degrees(t) % 360.0) / 10.0
-    i0 = int(f) % 36
-    a = f - int(f)
-    dd = min(max(d, 0.0), 24.0) / 4.0
-    j0 = min(int(dd), 5)
-    b = dd - j0
-
-    def row(j):
-        return MDT[j][i0] * (1 - a) + MDT[j][(i0 + 1) % 36] * a
-    return row(j0) * (1 - b) + row(j0 + 1) * b
+R = np.random.default_rng(648075)
+SAND = arr((0.93, 0.81, 0.60))
+CONC = arr((0.83, 0.775, 0.685))
+ASHL = arr((0.88, 0.80, 0.665))
+BRK = arr((0.84, 0.72, 0.58))
+BLACK = arr((0.62, 0.585, 0.53))
+PAVE = arr((0.86, 0.80, 0.71))
+EA, EB = 74.5, 63.5                                          # semi-axes of the outer face: long (z), short (x)
+D_AR = 40.0                                                  # the wall of the arena, from the outer face
+D_ST = 38.9                                                  # the first row
+D_P1, D_P2 = 32.6, 18.4                                      # the two walks between the stands
+Y_POD = 2.85
+GAL = 2.35
+TILT = 2.1
+CT, ST_ = math.cos(math.radians(TILT)), math.sin(math.radians(TILT))
+DSM = """
+22.1 17.3 20.9 17.4 17.2 16.1 15.1 15.1 16.7 11.6 9.7 9.8 6.3 4.3 3.5 2.7 2.2 2.0 2.6 2.9 2.8 2.7 4.8 6.9 9.9 12.0 13.9 13.6 18.7 20.0 17.9 16.1 20.7 18.7 19.0
+17.2 18.8 23.6 18.7 16.0 14.5 15.2 17.2 18.4 13.2 8.1 8.0 5.1 3.1 1.4 1.4 1.8 1.1 1.6 1.5 1.8 1.3 4.2 7.1 11.8 12.1 11.7 13.1 15.7 19.6 21.1 18.8 23.4 20.3 17.3
+17.9 22.0 21.8 19.3 15.8 14.0 14.0 15.2 15.4 11.1 8.3 7.9 6.1 5.8 4.6 4.8 3.9 2.4 4.0 3.9 2.3 3.1 5.4 8.3 11.2 11.3 11.9 13.1 13.4 18.7 22.6 19.1 21.5 20.0 18.1
+18.1 20.9 19.6 15.2 14.4 16.4 16.2 13.9 11.5 9.9 9.0 8.1 7.2 7.2 7.7 7.7 6.9 4.4 7.1 7.2 6.0 6.3 6.3 7.4 9.4 10.6 12.3 13.1 13.8 18.5 19.8 16.7 19.0 20.0 20.7
+17.6 17.9 15.9 15.3 16.8 18.4 16.3 13.3 10.5 10.2 9.8 9.9 9.4 9.9 9.5 9.1 8.5 5.9 7.9 8.6 8.4 7.2 6.5 7.6 9.1 10.0 12.3 13.1 13.9 16.8 17.2 17.5 17.9 17.3 17.8
+16.6 16.2 16.0 18.4 19.0 17.5 14.7 11.9 11.5 11.4 11.3 10.8 10.5 10.7 10.0 9.9 8.6 6.3 7.4 9.5 10.4 9.3 8.1 8.5 10.9 11.2 12.4 13.3 14.3 16.4 18.1 18.5 18.6 19.9 21.9
+17.4 16.6 16.1 17.9 19.1 16.3 13.1 11.9 12.3 12.2 12.1 11.5 11.1 10.6 10.5 10.5 7.9 5.3 5.5 8.8 12.0 12.1 11.7 11.5 12.4 12.8 12.6 13.2 14.3 16.7 19.9 19.9 19.9 22.3 23.6
+19.0 17.9 17.0 14.6 14.7 13.7 12.0 12.2 13.1 12.8 12.2 10.4 9.7 10.1 10.2 9.4 6.3 3.7 2.9 6.8 10.9 11.5 11.8 12.1 12.6 13.1 12.9 13.1 14.1 17.2 20.4 20.4 20.0 22.1 22.2
+18.0 19.5 17.2 13.9 12.1 11.6 11.9 13.1 13.4 13.0 12.2 11.2 10.4 9.5 8.2 7.1 5.0 2.4 3.1 6.3 8.3 8.4 8.7 11.0 12.7 13.1 13.1 12.7 13.8 17.4 20.1 19.3 19.4 21.9 20.8
+16.9 16.3 17.7 14.0 11.5 11.6 12.9 13.1 11.8 11.5 11.1 9.5 10.6 9.5 7.6 6.3 4.1 1.7 4.5 6.5 7.0 8.7 8.5 11.0 12.2 12.9 13.6 13.0 13.7 16.7 18.8 19.2 20.6 21.8 20.7
+14.9 18.6 14.8 13.3 11.3 12.6 13.9 12.7 11.0 10.2 9.8 9.4 10.0 7.7 5.8 4.2 2.2 0.8 2.9 4.8 6.4 9.1 10.1 9.3 11.6 12.9 13.9 14.3 14.5 15.4 16.6 18.1 21.2 22.0 19.1
+12.4 12.1 15.9 12.3 11.1 13.1 14.1 13.1 12.5 10.7 8.5 10.9 8.2 6.3 3.6 1.8 1.1 -0.8 1.0 2.3 4.5 6.8 9.7 10.1 10.3 12.1 13.3 14.9 15.1 15.1 16.0 16.1 19.3 18.3 18.1
+14.4 11.2 12.3 11.3 11.9 13.2 14.0 13.1 12.6 11.5 10.3 9.8 6.9 4.2 1.5 1.1 1.0 -0.8 1.1 1.1 2.7 5.8 8.1 11.1 10.1 12.1 13.1 14.5 15.1 15.1 16.1 16.3 17.1 18.0 20.8
+11.8 11.1 11.2 11.3 12.4 13.7 13.5 12.8 11.1 9.8 10.8 8.6 5.7 2.9 1.1 1.1 0.9 -0.2 1.1 1.1 1.4 4.1 7.3 10.1 10.1 10.7 12.6 14.2 15.1 15.1 15.9 17.1 17.1 17.5 25.1
+11.2 11.1 11.1 11.4 12.7 13.8 13.1 12.5 10.1 8.9 10.3 7.4 4.4 1.9 1.1 1.1 0.5 -0.9 1.1 1.1 1.3 2.6 5.7 8.7 10.6 9.8 12.5 14.3 15.1 15.1 15.4 17.0 17.2 17.6 21.7
+12.0 11.1 11.1 11.5 12.3 12.9 13.1 12.7 10.7 9.1 10.0 7.1 3.8 1.2 1.1 0.4 -1.1 -1.4 0.1 0.9 1.1 2.2 5.6 8.3 10.3 9.4 12.3 13.4 14.7 15.1 15.4 16.5 18.3 20.1 20.0
+14.3 11.6 11.1 11.6 12.1 12.0 11.8 11.3 9.7 8.9 9.1 6.8 3.4 1.1 1.1 -0.4 -1.8 -1.1 -1.2 0.1 1.1 2.3 4.9 7.7 9.8 10.1 12.6 13.8 14.8 15.1 15.4 16.2 16.8 17.8 19.2
+15.0 12.0 11.1 11.2 12.2 12.2 11.1 10.2 9.1 9.0 8.3 6.1 3.0 1.1 1.1 -0.9 -1.7 -0.9 -1.6 -0.4 1.1 2.5 5.0 7.1 9.1 10.5 12.7 14.6 15.1 15.1 15.5 16.9 19.9 23.9 22.6
+12.5 11.4 11.1 11.1 11.9 12.2 11.8 11.3 10.0 10.3 9.3 6.3 3.2 1.4 1.1 -0.9 -1.8 -1.7 -1.7 -0.0 1.1 2.3 4.8 8.3 10.0 10.7 12.8 14.6 15.4 15.3 15.5 16.6 17.1 20.8 25.8
+12.6 11.1 10.4 10.9 11.8 12.1 12.1 11.4 10.4 9.9 9.2 7.0 3.9 1.0 0.9 -0.0 -0.3 -0.8 -0.4 0.7 1.1 3.1 5.4 8.7 9.6 10.5 13.0 14.4 15.3 15.3 15.3 17.4 17.7 19.6 21.6
+16.5 11.8 10.3 10.9 11.4 11.5 11.6 11.5 10.3 9.1 8.5 7.4 4.7 0.9 0.3 0.7 1.0 0.3 0.9 1.1 1.1 3.5 6.4 8.6 8.5 9.8 12.2 13.8 14.5 15.0 15.6 19.1 19.6 17.7 19.4
+16.9 12.4 10.2 10.3 11.1 11.7 11.6 12.1 10.9 9.4 10.2 8.3 5.4 2.2 0.3 0.4 0.5 0.2 0.6 0.8 1.4 4.6 7.7 10.5 8.5 9.8 11.2 13.7 13.7 14.6 15.1 16.9 18.9 17.5 20.2
+13.1 10.2 10.1 10.1 10.4 11.5 11.6 12.1 12.1 12.9 12.2 9.2 7.0 4.7 0.9 0.1 0.1 0.1 0.1 0.7 3.4 6.1 8.9 11.0 9.8 11.4 12.3 14.0 12.8 14.0 15.0 17.5 20.7 19.3 18.5
+14.6 10.1 10.1 10.8 14.6 12.2 11.2 11.7 11.4 11.5 12.5 10.0 7.9 5.8 3.2 1.4 0.6 0.2 1.0 2.8 5.4 7.4 9.1 8.4 10.2 12.1 13.1 13.5 12.6 14.1 14.8 16.3 20.1 18.1 16.4
+16.9 16.6 9.2 10.2 13.1 11.3 11.1 11.0 10.3 9.7 10.3 10.9 9.6 7.3 4.6 3.3 2.0 1.0 3.5 5.2 6.7 9.5 10.7 8.2 9.6 12.0 12.0 13.0 12.8 14.1 14.4 17.3 19.7 17.9 16.9
+19.3 16.9 9.7 9.5 10.8 10.6 10.8 11.1 11.2 11.3 10.5 8.8 8.7 8.5 4.8 3.8 2.6 1.7 4.4 6.2 7.9 9.9 8.0 11.0 11.7 11.9 11.3 12.0 12.4 13.8 14.6 16.8 17.0 17.3 18.8
+16.3 12.4 8.3 9.7 11.8 11.2 10.0 10.9 11.5 11.7 9.9 7.4 8.6 10.2 6.8 7.0 3.5 1.4 2.3 4.3 7.3 7.1 8.4 11.4 12.1 11.8 11.3 11.8 12.4 13.6 15.0 15.9 16.4 16.8 18.4
+16.9 12.5 8.5 9.3 12.5 12.1 9.1 10.0 11.3 11.4 9.3 8.0 10.0 9.4 8.3 9.2 4.6 1.7 2.2 4.3 8.2 7.4 7.3 10.4 11.8 11.3 11.3 11.8 12.5 14.2 17.1 18.5 17.8 19.5 21.1
+11.3 8.1 7.3 8.0 10.2 10.7 8.7 8.6 9.8 9.9 9.3 9.6 10.6 8.9 7.9 9.3 4.9 2.7 2.2 4.2 8.6 8.2 7.6 9.3 10.8 10.8 10.8 11.3 13.0 15.7 17.5 20.2 23.2 23.9 22.1
+7.4 7.1 10.0 9.0 9.2 9.2 8.1 8.1 8.1 7.3 7.0 7.1 9.2 8.8 8.0 9.0 4.6 3.7 2.5 4.9 8.4 9.0 8.5 7.7 9.2 10.2 10.3 13.0 15.0 17.1 17.8 22.3 25.6 23.0 22.2
+7.6 6.4 13.4 14.3 14.9 11.8 8.6 11.0 10.7 7.7 6.4 6.1 6.4 6.6 6.1 5.6 3.2 3.6 3.0 4.6 6.6 7.7 7.4 7.1 8.1 9.2 9.9 15.4 17.2 15.3 14.3 21.0 25.9 24.1 23.0
+11.2 7.5 7.6 8.6 11.9 13.6 9.8 14.5 16.0 11.7 8.8 5.6 5.2 4.6 3.8 2.2 1.7 2.8 3.1 4.1 6.4 6.2 5.4 6.0 7.7 8.9 9.4 14.9 17.6 16.4 14.7 15.7 21.8 26.9 25.5
+10.0 9.9 8.6 6.2 7.1 9.6 11.4 16.1 14.8 9.6 10.5 5.6 4.3 3.4 2.5 1.2 1.1 2.1 2.4 5.9 11.6 7.1 6.1 7.6 10.1 8.7 9.5 13.0 14.7 14.8 15.4 17.1 17.1 18.5 20.6
+9.3 11.9 11.3 6.9 7.9 6.4 13.3 17.0 12.5 5.8 5.2 6.2 13.0 6.3 1.4 1.1 1.1 1.1 1.1 10.9 18.9 12.2 7.2 11.4 9.6 8.2 11.1 13.9 15.8 16.8 17.2 19.2 17.4 15.4 18.2
+10.1 11.3 15.8 12.3 8.1 6.8 11.8 14.0 14.8 9.3 7.5 14.2 15.6 11.5 1.1 1.1 1.1 1.1 2.3 15.8 18.8 11.0 7.4 11.1 8.3 8.3 12.2 14.8 19.5 23.2 17.1 14.1 20.0 20.8 24.0
+"""
+D = np.array([[float(v) for v in l.split()] for l in DSM.strip().splitlines()])
+COL = pnoa_colour("Q648075", -85, -85, 85, 85, 0.25)
 
 
-def smooth_t(fn, t, w=math.radians(8)):
-    return (fn(t - w) + 2 * fn(t) + fn(t + w)) / 4
+def world(x, z):
+    """From the frame of the ellipse to that of the model."""
+    return x * CT + z * ST_, -x * ST_ + z * CT - 1.0
 
 
-def top_media(t):
-    """Top of the media cavea (the second praecinctio) above the arena."""
-    return min(max(smooth_t(lambda s: mdt(s, 24.0), t) - 0.2, 4.4), 10.4)
+def dsm(x, z):
+    fx, fz = np.clip((x + 85) / 5, 0, 33.99), np.clip((z + 85) / 5, 0, 33.99)
+    i, j = int(fz), int(fx)
+    a, b = fz - i, fx - j
+    return D[i, j] * (1 - a) * (1 - b) + D[i + 1, j] * a * (1 - b) + D[i, j + 1] * (1 - a) * b + D[i + 1, j + 1] * a * b
 
 
-def rise(t):
-    """Rise of one row of seats at world parameter t."""
-    return max((top_media(t) - Y_POD - H_B1) / (N_IMA + N_MED), 0.03)
+def pt(t, d):
+    """d metres inside the outer face at the parameter t (0 = +x, 90° = +z)."""
+    nx, nz = EA * math.cos(t), EB * math.sin(t)
+    k = math.hypot(nx, nz)
+    return EB * math.cos(t) - d * nx / k, EA * math.sin(t) - d * nz / k
 
 
-def ruin_h(t, d):
-    """Top of the ruined summa cavea and substructures, d metres in from the outer face (t world)."""
-    h = max(smooth_t(lambda s: mdt(s, d), t), 0.6)
-    yb = top_media(t) + H_B2
-    w = min(max((d - (D_B2 - 7.0)) / 7.0, 0.0), 1.0)
-    w = w * w * (3 - 2 * w)
-    return h * (1 - w) + yb * w
+def stone(x, z, k=1.0):
+    """The colour of the orthophoto there, brought to that of the photographs."""
+    c = COL(*world(x, z))
+    return np.clip(0.45 * c * 1.32 + 0.55 * CONC, 0.4, 0.95) * k
 
 
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
+def hz(x, z):
+    """Height of the ruin: the lidar surface, without the trees outside."""
+    X, Z = world(x, z)
+    r = math.hypot(x / EB, z / EA)
+    lim = 15.8 if x > 0 else 13.0
+    if abs(z) > 45:
+        lim = 12.0
+    return min(dsm(X, Z), lim if r < 0.93 else lim - 1.0)
 
 
-def mirror_x(m):
-    n = m.copy(); n.v[:, 0] *= -1; n.f = n.f[:, ::-1]; return n
+def smooth(t, d, w=0.09):
+    return (hz(*pt(t - w, d)) + 2 * hz(*pt(t, d)) + hz(*pt(t + w, d))) / 4
 
 
-def two(m):
-    """The mesh and its back faces (a wall seen from both sides)."""
-    b = m.copy(); b.f = b.f[:, ::-1]
-    return merge([m, b])
+def lims(d):
+    """The angles of each half that stay clear of the passages of the long axis."""
+    t = math.pi / 2
+    while pt(t, d)[0] < GAL + 1.35:
+        t -= 0.002
+    return t
 
 
-def tint(m, amp=0.08, freq=0.35, seed=0):
-    k = 1 + amp * (2 * fbm(m.v, freq, seed, 2) - 1)
-    m.c = np.clip(m.c * k[:, None], 0, 1)
-    return m
-
-
-def obox(cx, cz, along, across, y0, y1, tx, tz, c):
-    """A box centred on (cx, cz), `along` metres along the direction (tx, tz), `across` across it."""
-    m = box(along, y1 - y0, across, c).T(0, y0, 0)
-    m.R(0, math.atan2(-tz, tx), 0)
-    return m.T(cx, 0, cz)
-
-
-# ── The ellipse and its offset curves ───────────────────────────────────────
-def curve(t, d):
-    """Point d metres inside the outer face at parameter t (x = BX cos t, z = A sin t)."""
-    nx, nz = A * math.cos(t), BX * math.sin(t)
-    ln = math.hypot(nx, nz)
-    return BX * math.cos(t) - d * nx / ln, A * math.sin(t) - d * nz / ln
-
-
-def tangent(t):
-    tx, tz = -BX * math.sin(t), A * math.cos(t)
-    ln = math.hypot(tx, tz)
-    return tx / ln, tz / ln
-
-
-def t_edge(d, half=GAL + GWT):
-    """Parameter where the curve d meets x = half (the outer face of a gallery side wall), 0 < t < π/2."""
-    lo, hi = 0.0, math.pi / 2
-    for _ in range(50):
-        m = (lo + hi) / 2
-        if curve(m, d)[0] > half:
-            lo = m
-        else:
-            hi = m
-    return lo
-
-
-def tu(d, u):
-    """u ∈ [0, 1] along the +x half, from the west gallery (u = 0, z < 0) to the east one (u = 1)."""
-    te = t_edge(d)
-    return -te + u * 2 * te
-
-
-def tw(t, side):
-    """World parameter of a point built in the +x half (side −1 is mirrored to −x afterwards)."""
-    return t if side > 0 else math.pi - t
-
-
-def _y(y, d, u):
-    return y(d, u) if callable(y) else y
-
-
-def strip(d0, d1, y, c, n=64, u0=0.0, u1=1.0):
-    """A band between the curves d0 and d1 at height y (a number or y(d, u))."""
-    us = np.linspace(u0, u1, n + 1)
-    V = []
-    for d in (d0, d1):
-        for u in us:
-            x, z = curve(tu(d, u), d)
-            V.append((x, _y(y, d, u), z))
-    F = []
-    for i in range(n):
-        F += [(i, n + 2 + i, i + 1), (i, n + 1 + i, n + 2 + i)]
-    return Mesh(V, F, c)
-
-
-def riser(d, y0, y1, c, n=64, u0=0.0, u1=1.0):
-    """A vertical face on the curve d, facing the arena, from y0 to y1 (numbers or y(d, u))."""
-    us = np.linspace(u0, u1, n + 1)
-    V = []
-    for y in (y0, y1):
-        for u in us:
-            x, z = curve(tu(d, u), d)
-            V.append((x, _y(y, d, u), z))
-    F = []
-    for i in range(n):
-        F += [(i, i + 1, n + 2 + i), (i, n + 2 + i, n + 1 + i)]
-    return Mesh(V, F, c)
-
-
-def door(d, t, w, y0, y1):
-    """A dark doorway on the face of a riser at depth d (facing the arena)."""
-    x, z = curve(t, d + 0.03)
-    tx, tz = tangent(t)
-    return obox(x, z, w, 0.06, y0, y1, tx, tz, DARK)
-
-
-# ── Arena and fossa ──────────────────────────────────────────────────────────
-FOSSA = [(-11.7, -12.4), (-4.6, -12.4), (-4.6, -31.0), (1.85, -31.0), (1.85, -12.4), (12.4, -12.4),
-         (12.4, 12.6), (4.6, 12.6), (4.6, 23.7), (-0.9, 23.7), (-0.9, 12.6), (-11.7, 12.6)]
+FOSSA = [(-10.0, -11.6), (-2.45, -11.6), (-2.45, -31.0), (1.85, -31.0), (1.85, -11.6), (9.6, -11.6), (9.6, 10.4), (2.3, 10.4), (2.3, 24.0), (-1.5, 24.0), (-1.5, 10.4), (-10.0, 10.4)]
 
 
 def arena():
-    ms = []
-    n = 120
-    ring = [curve(2 * math.pi * k / n, D_ARENA - 0.3) for k in range(n)]
-    ms.append(cap(ring, 0.0, SAND, holes=[FOSSA]))
-    ms.append(tint(walls(FOSSA, FOSSA_Y, 0.0, ASHLAR_D, hole=True), 0.12, 0.5, 2))
-    ms.append(tint(cap(FOSSA, FOSSA_Y, PIT), 0.12, 0.3, 3))
-    # a low parapet of the old walls round the central basin, broken in places
-    for (x0, x1, z0, z1) in ((-11.7, 12.4, -12.4, -11.8), (-11.7, 12.4, 12.0, 12.6),
-                             (-11.7, -11.1, -12.4, 12.6), (11.8, 12.4, -12.4, 12.6)):
-        nseg = 6
-        for k in range(nseg):
-            if rng.random() < 0.25:
-                continue
-            if x1 - x0 > z1 - z0:
-                a, b = x0 + (x1 - x0) * k / nseg, x0 + (x1 - x0) * (k + 1) / nseg
-                ms.append(B(a, b, 0.0, rng.uniform(0.3, 1.1), z0, z1, ASHLAR_D))
+    n = 72
+    ring = [pt(2 * math.pi * k / n, D_AR - 0.4) for k in range(n)]
+    A.deck("hormigon_tierra", ring, 0.0, SAND, [FOSSA])
+    P = FOSSA if A.ring_area(FOSSA) > 0 else FOSSA[::-1]
+    A.deck("losas", P, -3.6, PAVE * 0.72)
+    for a, b, L in A.sides(P):
+        with A.side(b, a):                                   # the brick walls of the pit, with their piers and black copings
+            A.rect("ladrill", -L / 2, L / 2, -3.7, -0.35, BRK, 0)
+            m = max(1, round(L / 3.4))
+            for k in range(1, m):
+                u = -L / 2 + L * k / m
+                A.bx("ladrill", u - 0.45, u + 0.45, -3.7, -0.35, 0, 0.45, BRK * R.uniform(0.92, 1.05), "xXZ")
+                A.bx("mamposter", u - 0.5, u + 0.5, -0.4, R.uniform(0.0, 0.3), -0.1, 0.5, BLACK, "xXzZYy")
+            u = -L / 2
+            while u < L / 2 - 0.1:
+                w = min(R.uniform(0.9, 1.7), L / 2 - u)
+                h = R.uniform(0.12, 0.42)
+                A.bx("mamposter", u + 0.02, u + w - 0.02, -0.38, h, -R.uniform(0.7, 0.95), R.uniform(0.0, 0.09), BLACK * R.uniform(0.9, 1.25), "xXzZYy")
+                u += w
+    for x in (-2.3, 2.2):
+        for z in (-8.0, -4.2, 0.6, 4.4):
+            h = R.uniform(-0.9, -0.45)
+            A.bx("ladrill", x - 0.68, x + 0.68, -3.6, h, z - 0.68, z + 0.68, BRK, "xXzZ")
+            for s in (-1, 1):
+                A.bx("mamposter", x + s * 0.36 - 0.35, x + s * 0.36 + 0.35, h, h + R.uniform(0.55, 0.95), z - 0.74, z + 0.74, BLACK * R.uniform(0.95, 1.2), "xXzZYy")
+    A.bx("madera", -2.6, 2.0, 0.02, 0.14, -31.4, -29.2, WOOD * 1.4, "xXzZYy")      # the footbridge over the long arm
+    for z in (-31.4, -29.2):
+        for x in np.linspace(-2.5, 1.9, 5):
+            A.bx("hierro", x - 0.025, x + 0.025, 0.14, 1.1, z - 0.025, z + 0.025, IRON * 3, "xXzZ")
+        for y in (0.6, 1.08):
+            A.bx("hierro", -2.5, 1.9, y, y + 0.05, z - 0.02, z + 0.02, IRON * 3, "zZYy")
+
+
+def cave(t, d, y, w, h, deep=1.1, rim=0.4):
+    """A broken opening in the stands: a dark mouth in a ragged frame, facing the arena."""
+    a, b = pt(t + 0.02, d), pt(t - 0.02, d)
+    if math.dist(a, (0, 0)) < 1:
+        return
+    m = pt(t, d)
+    e = np.array(b) - np.array(a)
+    e /= np.linalg.norm(e)
+    a, b = (m[0] - e[0], m[1] - e[1]), (m[0] + e[0], m[1] + e[1])
+    n = (-(b[1] - a[1]), b[0] - a[0])
+    if n[0] * m[0] + n[1] * m[1] > 0:
+        a, b = b, a
+    c = stone(*m)
+    with A.side(a, b):
+        o = A.op(0, w, y, y + h, w / 2 * 0.8)
+        W = w / 2 + rim
+        A.wall("mamposter", -W, W, y - 0.4, y + h + rim * 0.8, c, 0.35, [o])
+        A.recess("mamposter", o, deep, c * 0.7, (0.10, 0.09, 0.08), 0.35)
+        for s in (-1, 1):
+            A.add("mamposter", [(s * W, y - 0.4, 0.35), (s * W, y + h + rim * 0.8, 0.35), (s * (W + 0.3), y + h + rim * 0.4, -2.2), (s * (W + 0.3), y - 0.4, -2.2)], c * 0.95, (s, 0, 0))
+        A.add("mamposter", [(-W, y + h + rim * 0.8, 0.35), (W, y + h + rim * 0.8, 0.35), (W + 0.3, y + h + rim * 0.4, -2.4), (-W - 0.3, y + h + rim * 0.4, -2.4)], c * 1.05, (0, 1, 0))
+
+
+def stands(side):
+    """One half of the stands: the wall of the arena and the worn rows up to the second walk."""
+    n = 64
+    tm = lims(D_AR)
+    T0 = np.linspace(-tm, tm, n + 1)
+    f = (lambda t: t) if side > 0 else (lambda t: math.pi - t)
+    doors = {4, 11, 24, 39, 52, 59} if side > 0 else {5, 12, 27, 38, 51, 58}
+    for k in range(n):                                       # the wall of the arena, of upright slabs
+        a, b = pt(f(T0[k]), D_AR), pt(f(T0[k + 1]), D_AR)
+        L = math.dist(a, b)
+        p, q = (a, b) if side < 0 else (b, a)
+        n_ = (-(q[1] - p[1]), q[0] - p[0])
+        if n_[0] * p[0] + n_[1] * p[1] > 0:
+            p, q = q, p
+        top = Y_POD - R.uniform(0.0, 0.3)
+        c = ASHL * R.uniform(0.84, 1.03)
+        with A.side(p, q):
+            if k in doors:
+                o = A.op(0, 1.25, 0, 2.15, 0.35)
+                A.wall("arenisca", -L / 2, L / 2, -1.0, top, c, 0, [o])
+                A.recess("arenisca", o, 1.3, c * 0.75, (0.10, 0.09, 0.08))
             else:
-                a, b = z0 + (z1 - z0) * k / nseg, z0 + (z1 - z0) * (k + 1) / nseg
-                ms.append(B(x0, x1, 0.0, rng.uniform(0.3, 1.1), a, b, ASHLAR_D))
-    # the two rows of four pillars in the basin
-    for x in (2.6, -2.0):
-        for z in (-7.6, -3.9, 0.7, 4.8):
-            ms.append(B(x - 0.7, x + 0.7, FOSSA_Y, rng.uniform(0.2, 0.9), z - 0.7, z + 0.7, ASHLAR))
-    # cross walls of the long arm (stubs of the side rooms)
-    for z in (-24.0, -18.0, 17.5):
-        x0, x1 = (-4.6, 1.85) if z < 0 else (-0.9, 4.6)
-        ms.append(B(x0, x1, FOSSA_Y, -0.6, z - 0.3, z + 0.3, ASHLAR_D))
-    return merge(ms)
+                A.rect("arenisca", -L / 2, L / 2, -1.0, top, c, 0)
+            A.bx("mamposter", -L / 2, L / 2, top - 0.02, top + R.uniform(0.1, 0.3), -1.25, R.uniform(0.02, 0.12), BLACK * R.uniform(1.0, 1.3), "xXZY")
+    rows = [("i", i) for i in range(7)] + [("w", 0)] + [("m", i) for i in range(15)]
+    tw = lims(D_P2)
+    seg = 72
+    U = np.linspace(-1, 1, seg + 1)
+
+    def top_at(t):
+        return min(max(smooth(t, D_P2 + 0.5), 5.4), 11.8)
+    ds = [D_ST - (D_ST - D_P1) * i / 7 for i in range(8)] + [D_P1 - 1.5 - (D_P1 - 1.5 - D_P2) * i / 15 for i in range(16)]
+    jit = np.zeros(seg)
+    cur = np.full(seg, Y_POD - 0.1)
+    for r in range(len(rows)):
+        d0, d1 = ds[r], ds[r + 1]
+        ta, tb = lims(d0), lims(d1)
+        new = 0.72 * jit + R.normal(0, 0.1, seg)
+        for k in range(seg):
+            t0, t1, s0, s1 = f(U[k] * ta), f(U[k + 1] * ta), f(U[k] * tb), f(U[k + 1] * tb)
+            tm_ = (t0 + t1) / 2
+            Yt = top_at(tm_)
+            def level(i, j):                                 # the surface of row i, worn
+                q = Y_POD + 0.1 + (Yt - Y_POD - 0.1) * ((i + 1) / 24) ** 0.96
+                return q + max(-0.38, min(0.26, j))
+            y0 = cur[k]
+            y1 = cur[k] = max(level(r, new[k]), y0 + 0.05)
+            a, b, c_, e = pt(t0, d0), pt(t1, d0), pt(s1, d1), pt(s0, d1)
+            m = ((a[0] + c_[0]) / 2, (a[1] + c_[1]) / 2)
+            c = stone(*m, R.uniform(0.9, 1.08))
+            nx = (-m[0], 0.0, -m[1])
+            j0, j1 = R.uniform(-0.1, 0.06, 2)
+            A.add("rock", [(a[0], y0 - 0.25, a[1]), (b[0], y0 - 0.25, b[1]), (b[0], y1 + j0, b[1]), (a[0], y1 + j1, a[1])], c * 0.86, nx)
+            A.add("rock", [(a[0], y1 + j1, a[1]), (b[0], y1 + j0, b[1]), (c_[0], y1 + 0.06, c_[1]), (e[0], y1 + 0.06, e[1])], c, (0, 1, 0))
+            if r == len(rows) - 1:
+                A.add("rock", [(c_[0], y1 - 0.3, c_[1]), (e[0], y1 - 0.3, e[1]), (e[0], y1 + 1.0, e[1]), (c_[0], y1 + 1.0, c_[1])], c * 0.85, nx)
+        jit = new
+    for u in (-0.84, -0.6, -0.2, 0.22, 0.62, 0.86):          # the broken mouths of the passages
+        t = f(u * lims(D_P1 - 2.5) + R.uniform(-0.02, 0.02))
+        Yt = top_at(t)
+        cave(t, D_P1 - 1.6, Y_POD + (Yt - Y_POD) * 7.2 / 24, 1.3, 1.7, 0.9, 0.35)
+    for u in (-0.9, -0.55, -0.32, 0.05, 0.3, 0.7):
+        t = f(u * tw)
+        Yt = top_at(t)
+        cave(t, D_P2 + 1.2, Yt - 0.9, 1.9, 1.9, 1.2, 0.6)
 
 
-# ── Podium, ima and media cavea, ruined summa (one half; mirrored) ──────────
-ROUGH = {1: [(0.02, 0.10), (0.88, 0.96)], -1: [(0.0, 0.12), (0.42, 0.50), (0.88, 0.97)]}
-
-
-def half_cavea(side):
-    """The +x half (north); side = −1 builds the south half in +x, mirrored afterwards."""
-    seat, stone, light, dark, ruin = [], [], [], [], []
-
-    def r_at(d, u):
-        return rise(tw(tu(d, u), side))
-
-    # podium wall and its walk
-    stone.append(riser(D_ARENA, FOUND, Y_POD, ASHLAR, 96))
-    light.append(strip(D_ARENA + 0.05, D_ARENA - 0.5, Y_POD + 0.2, COPING, 96))
-    light.append(riser(D_ARENA + 0.05, Y_POD, Y_POD + 0.2, COPING, 96))
-    stone.append(strip(D_ARENA - 0.5, D_POD, Y_POD, CONC_D, 96))
-    for u in (0.08, 0.3, 0.5, 0.7, 0.92):                           # doors of the podium
-        dark.append(door(D_ARENA, tu(D_ARENA, u), 1.6, 0.0, 2.3))
-    rough = ROUGH[side]
-
-    def tiers(d_start, base, nrows, seed):
-        """Rows from depth d_start; base(d, u) = height of the first tread's foot."""
-        for k in range(nrows):
-            d0 = d_start - k * ROW_D
-            for j in range(16):
-                u0, u1 = j / 16, (j + 1) / 16
-                um = (u0 + u1) / 2
-                r_mid = r_at(d0, um)
-                is_rough = any(a <= um <= b for a, b in rough) or r_mid < 0.15
-                jit = (k * 7 + j * 3 + seed) % 5
-                dy = (-0.15 * jit / 4) if not is_rough else -0.2 - 0.25 * (jit / 4)
-                c = CONC if not is_rough else RUBBLE
-
-                def ytop(d, u, k=k, dy=dy):
-                    r = r_at(d, u)
-                    return base(d, u) + (k + 1) * r + dy * min(1.0, r / 0.3)
-
-                def yfoot(d, u, k=k):
-                    return base(d, u) + k * r_at(d, u) - 0.2
-                seat.append(riser(d0, yfoot, ytop, c, 4, u0, u1))
-                seat.append(strip(d0, d0 - ROW_D, ytop, c, 4, u0, u1))
-
-    def base_ima(d, u):
-        return Y_POD
-
-    def y_p1(d, u):
-        return Y_POD + N_IMA * r_at(d, u)
-
-    def y_b1(d, u):
-        return y_p1(d, u) + H_B1
-
-    def y_p2(d, u):
-        return y_b1(d, u) + N_MED * r_at(d, u)
-
-    def y_b2(d, u):
-        return y_p2(d, u) + H_B2
-
-    tiers(D_IMA0, base_ima, N_IMA, 1)
-    seat.append(strip(D_P1, D_B1, y_p1, CONC_D, 64))
-    stone.append(riser(D_B1, lambda d, u: y_p1(d, u) - 0.2, y_b1, CONC_D, 64))
-    for u in (0.2, 0.4, 0.6, 0.8):                                  # vomitoria of the ima cavea
-        dark.append(door(D_B1, tu(D_B1, u), 1.4, y_p1(D_B1, u), y_b1(D_B1, u) - 0.05))
-    tiers(D_MED0, y_b1, N_MED, 3)
-    seat.append(strip(D_P2, D_B2, y_p2, EARTH, 64))
-    for j in range(16):                                             # balteus of the summa, broken top
-        u0, u1 = j / 16, (j + 1) / 16
-        cut = 0.0 if rng.random() < 0.6 else rng.uniform(0.2, 0.5)
-        stone.append(riser(D_B2, lambda d, u: y_p2(d, u) - 0.2, lambda d, u, c=cut: y_b2(d, u) - c,
-                           CONC_D, 4, u0, u1))
-    for k in range(7):                                              # vomitoria of the media cavea
-        u = (k + 0.5) / 7
-        if r_at(D_B2, u) > 0.15:
-            dark.append(door(D_B2, tu(D_B2, u), 1.6, y_p2(D_B2, u), y_b2(D_B2, u) - 0.2))
-
-    # the ruined summa cavea and the vaulted substructures: a rubble slope
-    n, nd = 96, 12
-    us = np.linspace(0, 1, n + 1)
-    ds = np.linspace(D_B2, 0.0, nd + 1)
-    V, C = [], []
-    for d in ds:
-        for u in us:
-            t = tu(d, u)
-            x, z = curve(t, d)
-            h = ruin_h(tw(t, side), d)
-            bank = h > 13 and d < 9
-            if d < D_B2 - 0.1:
-                h += (0.25 if bank else 0.8) * (noise3(np.array([[x, 0.0, z]]), 0.16, 5 + side)[0] - 0.45)
-            V.append((x, h, z))
-            g = noise3(np.array([[x, 1.0, z]]), 0.10, 9 + side)[0]
-            if bank:
-                C.append(EARTH if g > 0.45 else GRASS)
+def ruin(side):
+    """The fallen upper stands and their vaults: the lidar surface, broken up as the orthophoto shows."""
+    n, nd = 118, 11
+    f = (lambda t: t) if side > 0 else (lambda t: math.pi - t)
+    V, H, C = [], [], []
+    for j in range(nd + 1):
+        d = D_P2 + 0.05 - (D_P2 - 0.0) * j / nd
+        tm = lims(d)
+        for i in range(n + 1):
+            t = f(-tm + 2 * tm * i / n)
+            x, z = pt(t, d)
+            if 0 < j < nd and 0 < i < n:
+                x += R.uniform(-0.45, 0.45); z += R.uniform(-0.45, 0.45)
+            y = hz(x, z)
+            lum = float(np.mean(COL(*world(x, z))))
+            if j == 0:
+                y = min(max(smooth(t, D_P2 + 0.5), 5.4), 11.8) + R.uniform(0.3, 1.0)
+            elif j < nd:
+                y += 1.5 * (noise3(np.array([[x, 0.0, z]]), 0.33, 5)[0] - 0.5) + 2.2 * (lum - 0.55) + R.uniform(-0.25, 0.25)
             else:
-                C.append(RUBBLE if g > 0.55 else (CONC_D if g > 0.38 else (GRASS if g > 0.28 else EARTH)))
-    W, F = n + 1, []
+                y = max(TH(*world(x, z)) - 0.8, -1.5)
+            V.append((x, y, z)); C.append(stone(x, z, R.uniform(0.9, 1.06)))
+    V, C = np.array(V), np.array(C)
+    W = n + 1
     for j in range(nd):
         for i in range(n):
             a = j * W + i
-            F += [(a, a + 1, a + W), (a + 1, a + W + 1, a + W)]
-    ruin.append(Mesh(V, F, np.array(C)))
-
-    # radial walls of the substructures (pairs flanking the passages), standing in parts
-    NR = 18
-    for k in range(1, NR):
-        u = k / NR
-        if rng.random() < 0.2:
+            q = [a, a + 1, a + W + 1, a + W]
+            if j == nd - 1:
+                m = V[q].mean(0)
+                A.add("mamposter", [tuple(V[k]) for k in q], C[q].mean(0) * 0.95, (m[0], 0.4 * abs(m[0]), m[2]))
+            else:
+                for tr in (([a, a + 1, a + W + 1], [a, a + W + 1, a + W]) if (i + j) % 2 else ([a, a + 1, a + W], [a + 1, a + W + 1, a + W])):
+                    A.add("rock", [tuple(V[k]) for k in tr], C[tr].mean(0) * R.uniform(0.93, 1.05), (0, 1, 0))
+    # what still stands of the radial walls of the vaults, longer towards the two ends
+    for k in range(34):
+        u = -0.985 + 1.97 * k / 33
+        t = f(u * lims(10))
+        end = abs(math.sin(t))
+        if side > 0 and end < 0.75 and R.random() < 0.72:
             continue
-        for o in (-1.9, 1.9):
-            d_in = D_B2 - 0.3
-            d_out = 0.5 if rng.random() < 0.5 else rng.uniform(4, 12)
-            segs = 4
-            for s in range(segs):
-                if rng.random() < 0.15:
-                    continue
-                da = d_out + (d_in - d_out) * s / segs
-                db = d_out + (d_in - d_out) * (s + 1) / segs
-                dm = (da + db) / 2
-                t = tu(dm, u)
-                tx, tz = tangent(t)
-                xa, za = curve(t, da)
-                xb, zb = curve(t, db)
-                cx, cz = (xa + xb) / 2 + tx * o, (za + zb) / 2 + tz * o
-                rx, rz = xb - xa, zb - za
-                ln = math.hypot(rx, rz)
-                h = ruin_h(tw(t, side), dm)
-                top = h + rng.uniform(0.2, 1.3) * (1.8 if h < 6 else 1.0)
-                stone.append(obox(cx, cz, ln + 0.1, 1.1, h - 3.0, top, rx / ln, rz / ln, CONC_D))
-    # ring walls of the outer ambulatories where the ruin is low (the ends of the long axis)
-    for d_ring in (2.6, 9.0, 15.0):
-        for j in range(40):
-            u0, u1 = j / 40, (j + 1) / 40
-            t = tu(d_ring, (u0 + u1) / 2)
-            h = ruin_h(tw(t, side), d_ring)
-            if h > 8.0 or rng.random() < 0.3:
+        d0 = R.uniform(1.5, 5.0)
+        d1 = R.uniform(9, 16)
+        for q in range(4):
+            if R.random() < 0.25:
                 continue
-            top = h + rng.uniform(1.0, 3.0)
-            stone.append(merge([two(riser(d_ring - 0.5, h - 2.5, top, CONC_D, 2, u0, u1)),
-                                two(riser(d_ring + 0.5, h - 2.5, top, CONC_D, 2, u0, u1)),
-                                strip(d_ring - 0.5, d_ring + 0.5, top, CONC, 2, u0, u1)]))
-    # the outer wall, standing only in parts
-    for j in range(48):
-        u0, u1 = j / 48, (j + 1) / 48
-        t = tu(0.0, (u0 + u1) / 2)
-        h = ruin_h(tw(t, side), 0.0)
-        top = h + (rng.uniform(0.2, 0.7) if h > 9 else rng.uniform(0.8, 3.5))
-        stone.append(two(riser(0.0, FOUND, top, ASHLAR_D, 3, u0, u1)))
-        stone.append(strip(0.0, D_WALL, top, CONC, 3, u0, u1))
-        stone.append(riser(D_WALL, h - 1.0, top, ASHLAR_D, 3, u0, u1))
-    # fallen blocks of the vaults and the upper cavea (more on the south and at the ends)
-    nb = 22 if side > 0 else 40
-    for _ in range(nb):
-        for _try in range(10):
-            u = rng.uniform(0.03, 0.97)
-            d = rng.uniform(2.0, D_B2 - 1.5)
-            t = tu(d, u)
-            w_end = abs(math.sin(t)) ** 2
-            if rng.random() < (0.3 + 0.7 * w_end if side > 0 else 0.6 + 0.4 * w_end):
-                break
-        x, z = curve(t, d)
-        h = ruin_h(tw(t, side), d)
-        if h > 13:
-            continue
-        L, Wd, Hh = rng.uniform(2.0, 5.5), rng.uniform(1.8, 3.5), rng.uniform(1.2, 3.0)
-        m = box(L, Hh, Wd, CONC if rng.random() < 0.5 else RUBBLE, bottom=False)
-        m.R(rng.uniform(-0.35, 0.35), rng.uniform(0, math.pi), rng.uniform(-0.35, 0.35))
-        m.T(x, h + Hh * 0.15, z)
-        ruin.append(m)
-    return merge([tint(merge(seat), 0.08, 0.35, 11 + side), tint(merge(stone), 0.1, 0.3, 12 + side),
-                  merge(light), merge(dark), tint(merge(ruin), 0.07, 0.25, 13 + side)])
+            p0, p1 = pt(t, d0 + (d1 - d0) * q / 4), pt(t, d0 + (d1 - d0) * (q + 1) / 4)
+            m = ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)
+            h = hz(*m)
+            c = stone(*m, R.uniform(0.92, 1.08))
+            y1 = h + R.uniform(0.3, 1.0) + 1.3 * max(0, end - 0.75) * 4 * R.random()
+            L = math.dist(p0, p1)
+            with A.side(p0, p1):
+                g = R.uniform(-0.25, 0.25, 4)
+                A.slab("mamposter", [(-L / 2 - 0.1, h - 2.5), (L / 2 + 0.1, h - 2.5), (L / 2 + 0.1, y1 + g[0]), (L * 0.15, y1 + g[1] * 1.6), (-L / 2 - 0.1, y1 + g[2])], -0.55, 0.55, c)
 
 
-# ── Axial galleries ──────────────────────────────────────────────────────────
-def cavea_h(d, t):
-    """Height of the seats / ruin beside the galleries at depth d (t = world parameter)."""
-    r = rise(t)
-    if d > D_POD:
-        return Y_POD + 0.2
-    if d > D_P1:
-        return Y_POD + (D_IMA0 - d) / ROW_D * r
-    if d > D_B1:
-        return Y_POD + N_IMA * r + H_B1
-    if d > D_P2:
-        return Y_POD + H_B1 + (N_IMA + (D_MED0 - d) / ROW_D) * r
-    if d > D_B2:
-        return top_media(t) + H_B2
-    return ruin_h(t, d)
+def blocks():
+    """Fallen pieces of the vaults, where the orthophoto shows a shadow; the sun comes from -x and +z."""
+    from PIL import Image
+    n = 0
+    cand = []
+    for x in np.arange(-60, 61, 2.4):
+        for z in np.arange(-71, 72, 2.4):
+            r = math.hypot(x / EB, z / EA)
+            if not 0.72 < r < 0.965 or abs(x) < 5.4 and abs(z) > 30:
+                continue
+            G_ = [float(np.mean(RAW(*world(x + a, z + b)))) for a in (-0.7, 0, 0.7) for b in (-0.7, 0, 0.7)]
+            cand.append((float(np.mean(G_)), x, z))
+    cand.sort()
+    for lum, x, z in cand[:135]:
+        x, z = x - 1.0 + R.uniform(-0.4, 0.4), z + 0.9 + R.uniform(-0.4, 0.4)
+        end = abs(z) > 38
+        r = R.uniform(0.9, 1.9) * (1.2 if end else 0.85)
+        c = stone(x, z, R.uniform(0.92, 1.08))
+        A.boulder("rock", x, hz(x, z) - 0.25 * r, z, r, c, int(1000 + n), 8, (1.15, R.uniform(0.65, 1.1), 0.95))
+        n += 1
+    for sx, z, r, k in ((-1, -46, 3.0, 1.5), (1, -48.5, 2.8, 1.25), (-1, -57, 3.1, 1.0), (1, -62, 3.0, 1.2), (-1, 44, 3.2, 1.35), (1, 45, 2.6, 1.3), (-1, 55, 2.9, 1.1), (1, 57, 2.4, 1.0)):
+        x = sx * (GAL + 1.6 + r)                             # the great masses on both sides of the gates
+        A.boulder("rock", x, hz(x, z) - 0.8, z, r, stone(x, z), int(77 + z), 9, (0.95, 0.75 * k, 1.1))
 
 
-def gallery(end):
-    """end = +1: the east gate (+z), −1: the west gate."""
-    ms, ash, conc = [], [], []
-    y_out = 0.8 if end > 0 else 1.4
-    nd = 22
-    ds = np.linspace(D_ARENA, 0.0, nd + 1)
-    t_axis = end * math.pi / 2
-    for i in range(nd):
-        da, db = ds[i], ds[i + 1]
-        dm = (da + db) / 2
-        za, zb = curve(t_axis, da)[1], curve(t_axis, db)[1]
-        z0, z1 = sorted((za, zb))
-        for sx in (1, -1):
-            tW = t_axis if sx > 0 else (math.pi - t_axis)
-            h = max(cavea_h(dm, tW) + 0.5, 3.8 + 0.3 * math.sin(i * 1.3 + sx))
-            x0, x1 = sorted((sx * GAL, sx * (GAL + GWT)))
-            ash.append(B(x0, x1, FOUND, min(h, 4.2), z0, z1, ASHLAR))
-            if h > 4.2:
-                conc.append(B(x0, x1, 4.2, h, z0, z1, CONC_D))
-    # paved ramp
-    za, zb = curve(t_axis, D_ARENA)[1], curve(t_axis, 0.0)[1]
-    V = [(-GAL, 0.0, za), (GAL, 0.0, za), (GAL, y_out, zb), (-GAL, y_out, zb)]
-    f = [(0, 2, 1), (0, 3, 2)] if end > 0 else [(0, 1, 2), (0, 2, 3)]
-    ms.append(Mesh(V, f, PAVE))
-    # the ashlar piers of the gate and the great concrete masses of the fallen vaults beside it
-    for sx in (1, -1):
-        for k, dd in enumerate((1.2, 5.5, 10.0)):
-            z = curve(t_axis, dd)[1]
-            x0, x1 = sorted((sx * (GAL - 0.25), sx * (GAL + GWT + 0.4)))
-            ash.append(B(x0, x1, y_out - 0.2, 4.4 + 0.3 * k, z - 0.8, z + 0.8, COPING))
-        for dd in (4.0, 9.0, 14.0):
-            z = curve(t_axis, dd)[1]
-            L, Wd, Hh = rng.uniform(4, 6.5), rng.uniform(3, 4.5), rng.uniform(4.0, 6.5)
-            m = box(Wd, Hh, L, CONC if rng.random() < 0.5 else RUBBLE)
-            m.R(rng.uniform(-0.2, 0.2), rng.uniform(-0.4, 0.4), sx * rng.uniform(0.0, 0.25))
-            m.T(sx * (GAL + GWT + Wd / 2 + 0.2), 2.5, z)
-            conc.append(m)
-    return merge([merge(ms), tint(merge(ash), 0.08, 0.5, 21 + end), tint(merge(conc), 0.1, 0.3, 23 + end)])
+def gates():
+    for e in (-1, 1):
+        z0, z1 = e * 33.6, e * 73.6
+        A.up("losas", [(-GAL, 0.03, z0), (GAL, 0.03, z0), (GAL, YG[e], z1), (-GAL, YG[e], z1)], PAVE)
+        for s in (-1, 1):
+            z = z0
+            k = 0
+            while abs(z) < 73.0:
+                w = R.uniform(2.3, 4.2) if k % 2 else R.uniform(1.2, 2.2)                    # piers of ashlar and the walls between them
+                zz = z + e * w
+                m = (z + zz) / 2
+                g = YG[e] * (abs(m) - 33.6) / 40
+                h = (R.uniform(2.6, 5.2) if k % 2 == 0 else R.uniform(2.3, 4.2)) * (1 if abs(m) < 62 else 0.62)
+                x0 = GAL - (0.45 if k % 2 == 0 else 0.0)
+                c = ASHL * R.uniform(0.86, 1.03)
+                A.bx("sillares" if k % 2 == 0 else "arenisca", min(s * x0, s * (GAL + 1.5)), max(s * x0, s * (GAL + 1.5)), g - 1.5, g + h, min(z, zz), max(z, zz), c, "xXzZY")
+                if k % 2 == 1 and k % 4 == 1 and abs(m) < 60:  # arched doors into the galleries
+                    with A.at(-90 if s > 0 else 90, s * GAL, m):
+                        o = A.op(0, 1.3, g, g + 2.1, 0.65)
+                        A.flat("arenisca", [(-0.65, g), (0.65, g), (0.65, g + 1.45), (0.4, g + 1.95), (0, g + 2.1), (-0.4, g + 1.95), (-0.65, g + 1.45)], (0.11, 0.10, 0.09), 0.02)
+                        A.band("arenisca", o, 0.35, c * 1.06, 0.06)
+                if k % 2 == 0 and R.random() < 0.45:
+                    A.bx("arenisca", min(s * (x0 - .08), s * (GAL + 1.55)), max(s * (x0 - .08), s * (GAL + 1.55)), g + h, g + h + 0.35, min(z, zz) - 0.08, max(z, zz) + 0.08, c * 0.9, "xXzZYy")
+                z, k = zz, k + 1
 
 
 def main():
-    out = ROOT / "models" / "Q648075"
-    out.mkdir(parents=True, exist_ok=True)
-    m = merge([arena(), half_cavea(1), mirror_x(half_cavea(-1)), gallery(1), gallery(-1)])
-    tris, size = write_glb(out / "model.glb", [("anfiteatro_de_italica", m)], roughness=0.93)
-    lo, hi = m.v.min(0), m.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
+    global TH, YG, RAW
+    TH = terrain_height("Q648075")
+    from PIL import Image
+    import json
+    p = Path(__file__).resolve().parent / "Q648075_pnoa.jpg"
+    im = np.asarray(Image.open(p).convert("RGB"), float) / 255.0
+    b = json.loads(p.with_suffix(".json").read_text("utf-8"))
+    import ground_fill as GF
+    meta = GF._meta("Q648075")
+
+    def RAW(x, z):
+        la, lo = GF._to_ll(meta, np.asarray(x, float), np.asarray(z, float))
+        i = int(np.clip((lo - b["W"]) / (b["E"] - b["W"]) * im.shape[1], 0, im.shape[1] - 1))
+        j = int(np.clip((b["N"] - la) / (b["N"] - b["S"]) * im.shape[0], 0, im.shape[0] - 1))
+        return im[j, i]
+    YG = {e: float(np.clip(TH(*world(0, e * 73.6)), -0.5, 3.0)) for e in (-1, 1)}
+    print("gates", YG)
+    with A.at(TILT, 0, -1.0):
+        arena()
+        for s in (1, -1):
+            stands(s); ruin(s)
+        blocks(); gates()
+    ring = [world(*pt(2 * math.pi * k / 40, -0.5)) for k in range(40)]
+    A.save("Q648075", ring, vary=0.1, freq=0.2,
+           join=dict(sillares="arenisca", losas="mamposter", ladrill="mamposter", madera="hierro"))
 
 
 if __name__ == "__main__":

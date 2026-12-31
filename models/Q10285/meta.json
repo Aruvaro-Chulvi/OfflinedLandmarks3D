@@ -315,7 +315,7 @@
       -9.9
     ]
   ],
-  "triangles": 74422,
+  "triangles": 74372,
   "notes": "Built by code (model_sources/Q10285_colosseum.py, tools/meshkit.py) with AI assistance. The Colosseum as it stands today. Plan: the published 188 × 156 m ellipse (Wikipedia gives 189 × 156), placed and oriented by the low ring of the cavea in OpenStreetMap (an exact offset of that ellipse); the OSM trace of the tall outer wall lies 3–6 m inside it, probably traced on the leaning top of the wall in the imagery, so it was not used for the size. Every ring is an offset of the outer ellipse (constant depth), 80 bays of 6.77 m with the gates on the axes. Modelled: the outer wall on the north (33 travertine bays, arches XXIII–LIV and the north gate) with Tuscan, Ionic and Corinthian half-columns, entablatures, pedestal courses, the attic with pilasters, windows in every other bay and three velarium corbels per bay, to 48.5 m; Valadier's brick buttress at the west end repeating the arcades and stepping down (3 bays), Stern's sloping brick spur at the east end with the last arches walled up; behind the north wall the ambulatory vaults at each storey and the second ring to 39 m; on the south the second ring of travertine piers as the outside wall, broken at 26–34 m, with stubs of the radial walls of the lost outer ambulatory and the bases of its piers; the cavea as a ribbed ruin of radial walls and collapsed vaults (higher on the north), the praecinctio step, the axial passages at both ends; the podium; the exposed hypogeum (walls from OSM) and the reconstructed wooden floor over the east end; the hypogeum is drawn at ground level as its maze of walls over a dark floor, because Offlined and the viewers draw the ground at y = 0 over the footprint and would hide a pit (its real depth, about 6 m, is not modelled); the travertine paving 10 m wide around. Not modelled: seats (the small reconstructed section of seating), the cross, the lifts and the modern stairs, the boundary stones, the clamp holes in the travertine, the Arch of Constantine and the streets. Uncertain (estimated): storey heights ±5 %, the height of the ruined south ring and of the cavea ruins (±3 m, shaped after the OSM part heights), the exact extent and shape of the two buttresses, the line where the arena floor ends. Site: flat by default (ground: flatten); the ground rises a few metres to the north (Colle Oppio side), so walls and the paving edge go down to −4 m.",
   "ground": "keep",
   "seat": {
@@ -2122,5 +2122,6 @@
         -89.8
       ]
     ]
-  ]
+  ],
+  "terrain_source": "tiles"
 }

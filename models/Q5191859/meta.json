@@ -46,10 +46,18 @@
     {
       "title": "Terrain: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py) — front street +2 to −4 m, rear street −3 to −11 m",
       "url": "https://centrodedescargas.cnig.es"
+    },
+    {
+      "title": "IGN surface model MDS05, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es) — heights of roofs and eaves",
+      "url": "https://www.scne.es"
+    },
+    {
+      "title": "Wikimedia Commons — photographs consulted when it was rebuilt in December 2026: «Cuartel del Conde-Duque (Madrid) 01.jpg», «Cuartel de Conde Duque in Madrid Spain.jpg», «Entrada principal Cuartel de Conde Duque.jpg», «Patio principal del Cuartel de Conde Duque.jpg», «Madrid - Centro Cultural Conde-Duque 01.jpg», «Madrid - Centro Cultural Conde-Duque 04.jpg», «Cuartel del Conde Duque 01.jpg», «Cuartel del Conde-Duque (Madrid) 05.jpg»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Cuartel_del_Conde-Duque"
     }
   ],
-  "triangles": 36194,
-  "notes": "Built by code (model_sources/Q5191859_cuartel_del_conde_duque.py, tools/meshkit.py) with AI assistance. The whole block on the OSM plan: red brick on a granite plinth, rusticated granite quoins at the outer corners, four rows of openings (windows, oculi) with granite frames, moulded cornice at 17 m; on the west the street lies 3–11 m lower and the granite basement with small windows shows. Ribera's portal on calle del Conde Duque is stylised (stacked carved piers, door 4.4 × 7 m, cartouche with garlands, broken pediment, the royal arms with crown and cross at 15.8 m). Main courtyard: the white central body of the rear range (giant pilasters, attic with the arms, curved shoulders, urns and four pinnacles to ~32.5 m) and the stone podium with its steps; courtyard walls brick below, cream render on the top floor. Grey zinc roofs, red tiles on the rear range (as on the orthophoto), hipped at the outer corners, 30°/24° pitches estimated. Courtyard floors level at y = 0, coloured from the PNOA orthophoto (it shows the temporary stage and tents of the summer events in the main courtyard). Uncertain: heights (±10 %), exact window count and rhythm (regular 4.5 m bays), the portal's carving, the roof pitches.",
+  "triangles": 32409,
+  "notes": "Built by code (model_sources/Q5191859_cuartel_del_conde_duque.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The block round its three courtyards: brick on a granite plinth, toothed corners, windows and oculi, Ribera's portal with its trophies and arms, the central body of the main courtyard with its attic, urns and painted arms, the steps and ramps, cream upper floors of the courts, zinc and tile roofs. Plan from OpenStreetMap; heights from the IGN surface model and the proportions of photographs: eaves 15.4 m, ridges 18 m (the previous version was 1.5 to 3 m too tall). Carving is only suggested. Estimated: the windows of the rear front.",
   "ground": "keep",
   "ground_at": [
     0,
@@ -64,52 +72,100 @@
   "ground_hole": [
     [
       [
-        -111.2,
+        -3.2,
         -48.0
       ],
       [
-        -111.8,
+        -3.8,
         -48.0
       ],
       [
-        -112.0,
+        -4.0,
         -47.2
       ],
       [
-        -113.5,
+        -4.8,
+        -47.0
+      ],
+      [
+        -5.8,
+        -45.5
+      ],
+      [
+        -7.8,
+        -45.0
+      ],
+      [
+        -11.2,
+        -45.0
+      ],
+      [
+        -13.0,
+        -45.2
+      ],
+      [
+        -13.0,
+        -45.8
+      ],
+      [
+        -63.0,
         -46.2
       ],
       [
+        -63.0,
+        -46.8
+      ],
+      [
+        -75.2,
+        -47.0
+      ],
+      [
+        -112.0,
+        -46.8
+      ],
+      [
+        -112.0,
+        -46.2
+      ],
+      [
+        -113.5,
+        -45.2
+      ],
+      [
+        -114.0,
+        -41.8
+      ],
+      [
         -114.2,
-        -44.0
+        -32.0
       ],
       [
         -114.8,
-        -44.0
+        -32.0
       ],
       [
         -115.0,
-        -17.8
+        -5.8
       ],
       [
         -115.2,
-        -9.0
+        3.0
       ],
       [
         -115.8,
-        -9.0
+        3.0
       ],
       [
         -116.2,
-        26.0
+        38.0
       ],
       [
         -116.8,
-        26.0
+        38.0
       ],
       [
         -117.0,
-        30.2
+        39.2
       ],
       [
         -116.8,
@@ -124,63 +180,31 @@
         44.5
       ],
       [
-        -4.8,
+        -3.8,
         45.5
-      ],
-      [
-        -4.2,
-        46.5
       ],
       [
         -3.2,
-        47.0
-      ],
-      [
-        -1.8,
-        47.0
-      ],
-      [
-        -0.8,
         46.5
       ],
       [
-        -0.2,
-        45.5
+        -1.0,
+        47.0
       ],
       [
-        0.5,
-        45.0
-      ],
-      [
-        1.5,
-        45.0
-      ],
-      [
-        2.2,
-        45.5
-      ],
-      [
-        2.8,
-        46.5
-      ],
-      [
-        3.8,
+        3.0,
         47.0
       ],
       [
         5.2,
-        47.0
-      ],
-      [
-        6.2,
         46.5
       ],
       [
-        6.8,
+        5.8,
         45.5
       ],
       [
-        34.2,
+        33.5,
         45.0
       ],
       [
@@ -197,82 +221,74 @@
       ],
       [
         118.0,
-        22.0
+        24.2
       ],
       [
         117.8,
-        -41.0
+        -32.0
       ],
       [
         117.2,
+        -32.0
+      ],
+      [
+        116.8,
         -41.0
       ],
       [
         116.2,
+        -41.0
+      ],
+      [
+        115.2,
         -42.5
       ],
       [
-        112.8,
+        108.0,
         -43.0
       ],
       [
-        103.0,
+        87.0,
         -43.2
       ],
       [
-        103.0,
+        87.0,
         -43.8
       ],
       [
-        65.5,
+        49.5,
         -44.0
       ],
       [
-        53.0,
+        37.0,
         -44.2
       ],
       [
-        53.0,
+        37.0,
         -44.8
       ],
       [
-        15.5,
+        29.5,
         -45.0
       ],
       [
-        3.0,
+        7.0,
         -45.2
       ],
       [
-        3.0,
+        7.0,
         -45.8
       ],
       [
-        -34.5,
+        6.2,
         -46.0
       ],
       [
-        -47.0,
-        -46.2
+        5.2,
+        -47.5
       ],
       [
-        -47.0,
-        -46.8
-      ],
-      [
-        -84.5,
-        -47.0
-      ],
-      [
-        -97.0,
-        -47.2
-      ],
-      [
-        -97.0,
-        -47.8
-      ],
-      [
-        -100.5,
+        3.0,
         -48.0
       ]
     ]

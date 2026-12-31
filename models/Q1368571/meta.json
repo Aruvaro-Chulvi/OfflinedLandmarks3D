@@ -74,6 +74,14 @@
     {
       "title": "Wikimedia Commons — «Palacio de El Pardo foso.jpg», «Palacio de El Pardo fachada lateral.jpg», «Madrid - El Pardo, Palacio Real 20.jpg», «Palacio Real de El Pardo portada.jpg» (the moat, the two-arch bridges, the Habsburg portal of 1547)",
       "url": "https://commons.wikimedia.org/wiki/File:Palacio_de_El_Pardo_foso.jpg"
+    },
+    {
+      "title": "IGN relief, lidar surface and PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es) — ground levels, heights and roofs",
+      "url": "https://www.scne.es"
+    },
+    {
+      "title": "Wikimedia Commons — photographs consulted when it was rebuilt in December 2026: «Madrid - El Pardo, Palacio Real 01.jpg», «Madrid - El Pardo, Palacio Real 20.jpg», «Madrid - El Pardo, Palacio Real 24.jpg», «Exterior del palacio real del Pardo, Madrid, España, 2018 01.jpg», «Exterior del palacio real del Pardo, Madrid, España, 2018 03.jpg», «Royal Palace of El Pardo 03.JPG», «Royal Palace of El Pardo 05.JPG», «Palacio de El Pardo foso.jpg»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Royal_Palace_of_El_Pardo"
     }
   ],
   "ground": "keep",
@@ -82,26 +90,26 @@
     40.0
   ],
   "ground_low": -4.0,
-  "triangles": 23115,
+  "triangles": 27254,
   "footprint": [
     [
-      -67.4,
-      -35.4
+      -69.8,
+      -37.2
     ],
     [
-      67.4,
-      -35.4
+      68.6,
+      -37.2
     ],
     [
-      67.4,
-      35.4
+      68.6,
+      38.2
     ],
     [
-      -67.4,
-      35.4
+      -69.8,
+      38.2
     ]
   ],
-  "notes": "Built by code (model_sources/Q1368571_palacio_real_de_el_pardo.py, tools/meshkit.py) with AI assistance. The whole palace: the ring of two-storey ranges round the three courtyards (Austrias west, Central, Borbones east) with cream render, white trim, granite plinth, 10 bays on each half of the long fronts, balconies on the main floor, slate mansards with a dormer per bay and tall brick chimneys; the four corner towers (17 m to the cornice) with Carlier's slate bell caps, oculus dormers and finials (24.4 m); the narrow four-floor bodies beside them; Sabatini's two central pavilions with attic, oculi, pediment with the arms and hipped roof; the south gate with its sentry boxes; the Habsburg portal of 1547 on the west front; the dry moat all round (4 m deep, granite walls and parapet) with its three two-arch bridges and the head of the covered gallery to the Capilla Real (only the part over the moat). y = 0 is the forecourt outside the moat; the moat floor is at −4 m (ground: keep, so the game keeps the moat open). Simplified or uncertain: the three courtyards are left open with paved floors, as wanted for 3D Map Flight, although today they have iron-and-glass roofs (1983, 2001–2002); the chamfered corners of the Patio de los Austrias are square here; the north pavilion is drawn like the south one; the window count of the side and courtyard fronts and the heights (±8 %) come from photographs; the gallery's continuation to the chapel and the Casa de Oficios is left out.",
+  "notes": "Built by code (model_sources/Q1368571_palacio_real_de_el_pardo.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The ring of two-storey ranges round three courtyards with plain hipped slate roofs, dormers and brick chimneys, the four corner towers with their slate caps, the central pavilions, the west doorway, the dry moat 4 m deep with its stepped edge, ivy and bridges, and the arched gallery. Outline from OpenStreetMap; heights from the IGN lidar surface: roofs to 15.3 m, pavilions 19 (the previous version had mansards). The three courtyards are left open, although today they have iron and glass roofs. Uncertain: the bays of the west front and of the courtyards.",
   "seat": {
     "v": 1,
     "skirt": 8.0,
@@ -110,24 +118,240 @@
   "ground_hole": [
     [
       [
-        -66.2,
-        -37.0
+        -5.2,
+        -39.0
       ],
       [
-        -66.8,
-        -37.0
+        -5.8,
+        -39.0
       ],
       [
-        -67.0,
+        -6.0,
+        -38.2
+      ],
+      [
+        -15.0,
+        -38.0
+      ],
+      [
+        -18.2,
+        -37.5
+      ],
+      [
+        -18.8,
+        -36.5
+      ],
+      [
+        -25.2,
+        -36.0
+      ],
+      [
+        -37.8,
+        -36.0
+      ],
+      [
+        -44.2,
+        -36.5
+      ],
+      [
+        -44.8,
+        -37.5
+      ],
+      [
+        -50.8,
+        -38.0
+      ],
+      [
+        -68.0,
+        -37.8
+      ],
+      [
+        -68.0,
+        -37.2
+      ],
+      [
+        -69.5,
         -36.2
       ],
       [
-        -68.5,
-        -35.2
+        -70.2,
+        -34.0
+      ],
+      [
+        -70.8,
+        -34.0
+      ],
+      [
+        -70.8,
+        -17.0
+      ],
+      [
+        -70.2,
+        -17.0
+      ],
+      [
+        -70.0,
+        -16.2
+      ],
+      [
+        -69.2,
+        -16.0
       ],
       [
         -69.0,
-        -17.5
+        -15.2
+      ],
+      [
+        -67.5,
+        -14.2
+      ],
+      [
+        -67.0,
+        -12.5
+      ],
+      [
+        -67.0,
+        -9.5
+      ],
+      [
+        -67.2,
+        -8.0
+      ],
+      [
+        -67.8,
+        -8.0
+      ],
+      [
+        -68.5,
+        -9.0
+      ],
+      [
+        -70.0,
+        -8.8
+      ],
+      [
+        -70.0,
+        -8.2
+      ],
+      [
+        -71.5,
+        -7.2
+      ],
+      [
+        -72.0,
+        -6.2
+      ],
+      [
+        -72.0,
+        -4.8
+      ],
+      [
+        -71.8,
+        -4.0
+      ],
+      [
+        -71.2,
+        -4.0
+      ],
+      [
+        -70.2,
+        -2.5
+      ],
+      [
+        -69.2,
+        -2.0
+      ],
+      [
+        -67.8,
+        -2.0
+      ],
+      [
+        -67.0,
+        -1.2
+      ],
+      [
+        -67.2,
+        1.0
+      ],
+      [
+        -68.0,
+        1.2
+      ],
+      [
+        -68.0,
+        1.8
+      ],
+      [
+        -67.2,
+        2.0
+      ],
+      [
+        -67.0,
+        4.2
+      ],
+      [
+        -67.0,
+        8.8
+      ],
+      [
+        -67.5,
+        11.0
+      ],
+      [
+        -69.0,
+        11.2
+      ],
+      [
+        -69.0,
+        11.8
+      ],
+      [
+        -71.0,
+        13.2
+      ],
+      [
+        -71.0,
+        13.8
+      ],
+      [
+        -70.2,
+        14.0
+      ],
+      [
+        -70.0,
+        14.8
+      ],
+      [
+        -68.0,
+        16.2
+      ],
+      [
+        -68.0,
+        16.8
+      ],
+      [
+        -68.8,
+        17.0
+      ],
+      [
+        -69.0,
+        17.8
+      ],
+      [
+        -71.0,
+        19.2
+      ],
+      [
+        -71.0,
+        19.8
+      ],
+      [
+        -69.5,
+        20.8
+      ],
+      [
+        -69.0,
+        24.5
       ],
       [
         -68.8,
@@ -142,8 +366,192 @@
         36.5
       ],
       [
-        -33.5,
+        -61.8,
         37.0
+      ],
+      [
+        -51.2,
+        37.0
+      ],
+      [
+        -45.8,
+        36.5
+      ],
+      [
+        -45.2,
+        35.5
+      ],
+      [
+        -38.8,
+        35.0
+      ],
+      [
+        -20.0,
+        35.2
+      ],
+      [
+        -20.0,
+        35.8
+      ],
+      [
+        -17.8,
+        36.0
+      ],
+      [
+        -17.0,
+        36.2
+      ],
+      [
+        -17.0,
+        36.8
+      ],
+      [
+        -10.0,
+        37.2
+      ],
+      [
+        -10.0,
+        37.8
+      ],
+      [
+        -9.2,
+        38.0
+      ],
+      [
+        -8.2,
+        39.5
+      ],
+      [
+        -7.2,
+        40.0
+      ],
+      [
+        -5.0,
+        39.8
+      ],
+      [
+        -5.0,
+        39.2
+      ],
+      [
+        -4.2,
+        39.0
+      ],
+      [
+        -4.0,
+        38.2
+      ],
+      [
+        -3.2,
+        38.0
+      ],
+      [
+        -2.2,
+        36.5
+      ],
+      [
+        -1.0,
+        36.0
+      ],
+      [
+        1.0,
+        36.0
+      ],
+      [
+        2.0,
+        36.2
+      ],
+      [
+        2.0,
+        36.8
+      ],
+      [
+        2.5,
+        37.0
+      ],
+      [
+        4.0,
+        37.2
+      ],
+      [
+        4.0,
+        37.8
+      ],
+      [
+        4.8,
+        38.0
+      ],
+      [
+        5.8,
+        39.5
+      ],
+      [
+        6.8,
+        40.0
+      ],
+      [
+        9.0,
+        39.8
+      ],
+      [
+        9.0,
+        39.2
+      ],
+      [
+        9.8,
+        39.0
+      ],
+      [
+        10.8,
+        37.5
+      ],
+      [
+        12.5,
+        37.0
+      ],
+      [
+        17.0,
+        36.8
+      ],
+      [
+        17.0,
+        36.2
+      ],
+      [
+        19.2,
+        36.0
+      ],
+      [
+        20.0,
+        35.8
+      ],
+      [
+        20.0,
+        35.2
+      ],
+      [
+        38.0,
+        35.0
+      ],
+      [
+        44.0,
+        35.2
+      ],
+      [
+        44.0,
+        35.8
+      ],
+      [
+        45.5,
+        36.0
+      ],
+      [
+        46.0,
+        36.2
+      ],
+      [
+        46.0,
+        36.8
       ],
       [
         67.0,
@@ -154,28 +562,156 @@
         36.2
       ],
       [
-        68.5,
+        67.8,
+        36.0
+      ],
+      [
+        68.0,
         35.2
       ],
       [
-        69.0,
-        17.5
+        69.5,
+        34.2
       ],
       [
-        68.8,
-        -35.0
+        70.0,
+        29.8
+      ],
+      [
+        70.0,
+        21.2
+      ],
+      [
+        69.5,
+        16.8
+      ],
+      [
+        68.5,
+        16.2
+      ],
+      [
+        68.0,
+        7.5
+      ],
+      [
+        68.0,
+        -9.5
+      ],
+      [
+        68.5,
+        -18.2
+      ],
+      [
+        69.5,
+        -18.8
+      ],
+      [
+        70.0,
+        -23.2
+      ],
+      [
+        69.8,
+        -36.0
+      ],
+      [
+        69.2,
+        -36.0
+      ],
+      [
+        69.0,
+        -36.8
       ],
       [
         68.2,
-        -35.0
+        -37.0
       ],
       [
         67.2,
+        -38.5
+      ],
+      [
+        65.2,
+        -39.0
+      ],
+      [
+        61.8,
+        -39.0
+      ],
+      [
+        60.0,
+        -38.8
+      ],
+      [
+        60.0,
+        -38.2
+      ],
+      [
+        57.0,
+        -38.0
+      ],
+      [
+        51.0,
+        -38.0
+      ],
+      [
+        47.8,
+        -37.5
+      ],
+      [
+        47.2,
         -36.5
       ],
       [
-        33.8,
-        -37.0
+        40.0,
+        -36.0
+      ],
+      [
+        26.0,
+        -36.0
+      ],
+      [
+        18.8,
+        -36.5
+      ],
+      [
+        18.2,
+        -37.5
+      ],
+      [
+        14.2,
+        -38.0
+      ],
+      [
+        3.0,
+        -38.2
+      ],
+      [
+        2.8,
+        -39.0
+      ],
+      [
+        2.2,
+        -39.0
+      ],
+      [
+        2.0,
+        -38.2
+      ],
+      [
+        -1.0,
+        -38.0
+      ],
+      [
+        -2.0,
+        -38.2
+      ],
+      [
+        -2.0,
+        -38.8
+      ],
+      [
+        -2.8,
+        -39.0
       ]
     ]
   ]

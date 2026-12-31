@@ -41,20 +41,20 @@
       "url": "https://es.wikipedia.org/wiki/Puente_de_Alc%C3%A1ntara_(Toledo)"
     },
     {
-      "title": "Wikimedia Commons — «Alcántara Bridge - view 1.JPG» and «Alcantara Bridge in Toledo, Spain. View from the north-east.jpg» (upstream elevation, arch springing, buttress, tower above the deck), «Puente de Alcántara (Toledo) Torreón occidental.jpg» (city face of the tower), «Puente de Alcántara (Toledo) Torreón oriental.jpg» and «Alcantara bridge - Toledo - 0.jpg» (the Baroque arch and the bridge face of the tower); heights by proportion, ±10 %",
-      "url": "https://commons.wikimedia.org/wiki/Category:Puente_de_Alc%C3%A1ntara,_Toledo"
-    },
-    {
-      "title": "IGN MDT05 (via tools/terrain.py, CC BY 4.0 scne.es): the Tagus at 450.0 m, the street west of the tower at 471 m, the road at the east arch at 468–469 m; PNOA orthophoto (IGN, CC BY 4.0) for the plan",
-      "url": "https://centrodedescargas.cnig.es/"
-    },
-    {
       "title": "Wikidata Q581532",
       "url": "https://www.wikidata.org/wiki/Q581532"
+    },
+    {
+      "title": "IGN/CNIG (Spain) — terrain model MDT and lidar surface MDS: ground levels and heights, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es)",
+      "url": "https://centrodedescargas.cnig.es/CentroDescargas/"
+    },
+    {
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: Alcantara Bridge in Toledo, Spain. View from the north-east.jpg; Alcantara Bridge - Toledo, Spain (52141133657).jpg; Alcantara Bridge and Alcázar. Toledo, Spain.jpg; Puente de Alcántara Toledo June 2016.jpg; Puente de Alcántara, Toledo 006.JPG; Puente de Alcántara, Toledo 005.JPG; Evening on Puente de Alcantara - panoramio.jpg; Alcántara Bridge - detail 1.JPG; Alcántara Bridge - tower 1.JPG; Alcántara Bridge - tower 2.JPG; Alcántara Bridge - view 1.JPG; Alcántara Bridge - view 2.JPG; Alcántara Bridge - view 3.JPG; España - Toledo - Puente de Alcántara 006.JPG; España - Toledo - Puente de Alcántara 008.JPG; España - Toledo - Puente de Alcántara 012.JPG",
+      "url": "https://commons.wikimedia.org/wiki/Category:Puente_de_Alc%C3%A1ntara_%28Toledo%29"
     }
   ],
-  "notes": "Built by code (model_sources/Q581532_puente_de_alcantara_toledo.py, tools/meshkit.py) with AI assistance. Modelled: the main semicircular arch (28.3 m) over the Tagus and the smaller one (16 m) over the slope up to the city, with granite voussoirs; the 7.8 m pier with its two trapezoidal buttresses crowned by refuges and stone balls; the long east abutment down the left bank with the horseshoe postern of the walled-up third arch; the two cantilevered refuges near the east end; parapets with coping, cornice band, end balls, two lamps; the west gate-tower (1484): passage arch, corner masses and recess on the city face with the sculpture niches and inscription, arms of the Catholic Monarchs and a box machicolation on the bridge face, brick courses, merlons, its base going down the slope; the Baroque east arch (1721): brick with granite quoins, arch with keystone and raised portcullis, pilasters with garlands, tablets, cornice, the attic with the imperial eagle, crown and shell crest, ball finials. Estimated (±): deck level (+21 m at the tower falling to +19 m at the east arch, ±1 m), arch springings (±1 m), tower and arch heights (±10 %), sculpture stylised. Axes: X along the bridge (+X east), +Z the downstream (south) face; y = 0 is the river (450.0 m, MDT05), origin on the water under the middle of the main arch. ground: keep with ground_fit false (a bridge): the banks are left as they are; piers to y = −3, abutments and tower base 2.5 m into the slope.",
-  "triangles": 8191,
+  "notes": "Built by code (model_sources/Q581532_puente_de_alcantara_toledo.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The bridge with its weathered ashlar, the great arch and the cutwater turret; the hexagonal west tower of Toledan masonry with its arms and gate; the Baroque arch of 1721 with its concave shoulders, eagle, shell and portcullis. Uncertain: the hidden sides of the west tower.",
+  "triangles": 17448,
   "seat": {
     "v": 1,
     "skirt": 8.0,
@@ -75,56 +75,44 @@
         -5.5
       ],
       [
-        34.0,
+        35.5,
         -5.0
       ],
       [
-        7.0,
+        13.0,
         -4.8
       ],
       [
-        7.0,
+        13.0,
         -4.2
       ],
       [
-        5.8,
-        -3.5
+        11.5,
+        -3.2
       ],
       [
-        5.2,
-        -2.0
+        11.0,
+        -1.5
       ],
       [
-        5.8,
-        -2.0
-      ],
-      [
-        6.0,
-        -1.2
-      ],
-      [
-        8.0,
-        0.2
-      ],
-      [
-        8.0,
-        0.8
-      ],
-      [
-        6.5,
-        1.8
-      ],
-      [
-        6.0,
-        2.8
-      ],
-      [
-        6.8,
+        11.2,
         3.0
       ],
       [
-        7.8,
+        11.8,
+        3.0
+      ],
+      [
+        12.8,
         4.5
+      ],
+      [
+        20.5,
+        5.0
+      ],
+      [
+        35.5,
+        5.0
       ],
       [
         43.2,

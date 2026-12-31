@@ -87,6 +87,14 @@
     {
       "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es) — colour of the floors of the open courtyards (model_sources/Q849711_pnoa.jpg, tools/ground_fill.py)",
       "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "IGN surface model MDS05 / MDSn, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es) — heights of roofs and eaves",
+      "url": "https://www.scne.es"
+    },
+    {
+      "title": "Wikimedia Commons — photographs consulted when it was rebuilt in December 2026: «213 Catedral de Santa María la Real de la Almudena (Madrid), façana nord, pl. Armería.jpg», «Almudena 2022 - front view.jpg», «Almudena Vista del norte-este 01.jpg», «Almudena Vista de sur-este 01.jpg», «Catedral de la Almudena desde las alturas.jpg», «Catedral de la Almudena, Madrid, España, 2014-12-27, DD 31.JPG», «Fachada posterior de la Catedral de la Almudena. Madrid, España 001.jpg», «Fachada posterior de la Catedral de la Almudena. Madrid, España 003.jpg», «Fachada posterior de la Catedral de la Almudena. Madrid, España 03.jpg», «Fachada oeste de la Catedral de la Almudena, Madrid, España 01.jpg», «Fachada oeste de la Catedral de la Almudena, Madrid, España 10.jpg», «West panoramic of the Cathedral of La Almudena.jpg», «Bailén facade of Almudena Cathedral, 2013.JPG», «189 Catedral de Santa María la Real de la Almudena (Madrid), façana est, c. Bailén.jpg», «Fachada este de la Catedral de la Almudena. Madrid, España 03.jpg», «Rear view of the Almudena Cathedral (14384222024).jpg»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Almudena_Cathedral_(Madrid)"
     }
   ],
   "footprint": [
@@ -419,8 +427,8 @@
       24.99
     ]
   ],
-  "triangles": 35483,
-  "notes": "Built by code (model_sources/Q849711_catedral_de_la_almudena.py, tools/meshkit.py) with AI assistance. Plan from the OpenStreetMap outline and building:parts (Latin cross running north–south, main façade to the north facing the Palacio Real across the Plaza de la Armería, apse to the south); includes the wings along the Plaza de la Armería and Calle de Bailén that belong to the same OSM building, with the open courtyard between the nave and the east wing. Heights measured on photos (±5 %): towers 52.8 m and dome 62.4 m to the top of the crosses; the 60 m and 73 m given by Wikipedia do not fit the photos (they may be measured from the lower ground or the crypt). Foundations go from −3 m on the east to about −16 m at the west end, where the ground falls to the Cuesta de la Vega and the Campo del Moro (EU-DEM, approximate). Simplified: sculpture and reliefs are stylised volumes or flat panels, the tower belfries and the crest of the façade are simplified, the neo-Gothic apse keeps its buttresses, pinnacles and lancet windows but not its tracery, the aisle and side-body roofs are simple lean-tos or flat, the east wing's red tile roof is a low ring round its courtyard, the crypt (under the church) is not modelled. The footprint is the OSM outline plus the front steps, grown by 1 m.",
+  "triangles": 37220,
+  "notes": "Built by code (model_sources/Q849711_catedral_de_la_almudena.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. y = 0 is the Plaza de la Armería (640 m); the ground is 7–8 m lower round the apse and 2 m higher in Calle Bailén. The north front with its double portico, evangelists and the crest of the Virgin, the two towers, the wings with the red-roofed courtyard, the nave with its flyers and round windows, the granite transept front of Calle Bailén and the plain western one between turrets, the crossing with the twelve bronze apostles, the dome, the apse with its chapels, buttresses and white finials, and the entrance to the crypt. The previous version had the dome about 8 m too low and the chapels 6 m too low: heights now follow the IGN surface model and a long-distance photograph (dome cross 71 m ±1.5; Wikipedia gives 73 m; tower crosses 53 m). Sculpture is only suggested. Not modelled: interiors, the Galería de las Colecciones Reales.",
   "seat": {
     "v": 1,
     "skirt": 8.0,
@@ -429,116 +437,156 @@
   "ground_hole": [
     [
       [
-        6.8,
+        1.8,
+        -66.0
+      ],
+      [
+        1.2,
+        -66.0
+      ],
+      [
+        1.0,
+        -65.2
+      ],
+      [
+        -0.5,
+        -64.2
+      ],
+      [
+        -1.2,
         -62.0
       ],
       [
-        6.2,
+        -1.8,
         -62.0
       ],
       [
-        5.5,
-        -61.0
-      ],
-      [
-        4.0,
-        -60.8
-      ],
-      [
-        4.0,
-        -60.2
-      ],
-      [
         -2.0,
-        -59.8
-      ],
-      [
-        -2.0,
-        -59.2
+        -61.2
       ],
       [
         -2.8,
-        -59.0
-      ],
-      [
-        -3.0,
-        -58.2
+        -61.0
       ],
       [
         -3.8,
-        -58.0
+        -59.5
       ],
       [
-        -4.0,
+        -6.0,
+        -58.8
+      ],
+      [
+        -6.0,
+        -58.2
+      ],
+      [
+        -7.5,
         -57.2
       ],
       [
-        -5.5,
+        -8.0,
         -56.2
       ],
       [
-        -6.2,
+        -8.2,
         -54.0
-      ],
-      [
-        -6.8,
-        -54.0
-      ],
-      [
-        -7.0,
-        -53.5
-      ],
-      [
-        -7.2,
-        -52.0
-      ],
-      [
-        -7.8,
-        -52.0
       ],
       [
         -8.8,
-        -50.5
+        -54.0
       ],
       [
-        -10.8,
-        -50.0
+        -9.8,
+        -52.5
       ],
       [
-        -16.0,
-        -49.8
+        -12.0,
+        -51.8
       ],
       [
-        -16.0,
-        -49.2
+        -12.0,
+        -51.2
+      ],
+      [
+        -12.5,
+        -51.0
+      ],
+      [
+        -13.5,
+        -51.0
+      ],
+      [
+        -14.0,
+        -51.2
+      ],
+      [
+        -14.0,
+        -51.8
+      ],
+      [
+        -14.8,
+        -52.0
+      ],
+      [
+        -17.0,
+        -51.8
+      ],
+      [
+        -17.0,
+        -51.2
+      ],
+      [
+        -17.8,
+        -51.0
       ],
       [
         -18.0,
-        -48.8
-      ],
-      [
-        -18.0,
-        -48.2
+        -50.2
       ],
       [
         -18.8,
-        -48.0
+        -50.0
       ],
       [
         -19.0,
+        -49.2
+      ],
+      [
+        -19.8,
+        -49.0
+      ],
+      [
+        -20.0,
+        -48.2
+      ],
+      [
+        -21.5,
         -47.2
       ],
       [
-        -20.5,
-        -46.2
+        -22.0,
+        -46.5
+      ],
+      [
+        -22.0,
+        -45.5
+      ],
+      [
+        -21.8,
+        -45.0
+      ],
+      [
+        -21.2,
+        -45.0
       ],
       [
         -21.0,
-        -43.8
+        -43.0
       ],
       [
         -21.0,
-        -39.2
+        -39.0
       ],
       [
         -21.5,
@@ -557,36 +605,56 @@
         -37.8
       ],
       [
-        -23.8,
-        -38.0
-      ],
-      [
-        -25.2,
+        -24.0,
         -38.0
       ],
       [
         -26.0,
+        -38.0
+      ],
+      [
+        -27.0,
         -37.8
       ],
       [
-        -26.0,
+        -27.0,
         -37.2
       ],
       [
-        -27.5,
+        -28.5,
         -36.2
       ],
       [
-        -28.0,
-        -29.0
+        -29.0,
+        -33.8
       ],
       [
-        -28.0,
-        -15.0
+        -29.0,
+        -29.2
       ],
       [
-        -35.8,
-        -8.0
+        -29.2,
+        -27.0
+      ],
+      [
+        -29.8,
+        -27.0
+      ],
+      [
+        -30.0,
+        -22.5
+      ],
+      [
+        -29.8,
+        -9.0
+      ],
+      [
+        -29.2,
+        -9.0
+      ],
+      [
+        -29.0,
+        -8.2
       ],
       [
         -59.0,
@@ -757,28 +825,16 @@
         23.0
       ],
       [
-        62.8,
-        23.5
+        63.0,
+        23.2
       ],
       [
-        62.2,
-        24.5
+        63.0,
+        23.8
       ],
       [
-        60.5,
-        25.0
-      ],
-      [
-        57.5,
-        25.0
-      ],
-      [
-        56.0,
-        24.8
-      ],
-      [
-        56.0,
-        24.2
+        39.0,
+        24.0
       ],
       [
         31.0,
@@ -789,31 +845,131 @@
         23.2
       ],
       [
-        30.2,
-        23.0
+        30.0,
+        22.8
       ],
       [
-        30.2,
+        30.0,
+        22.2
+      ],
+      [
+        31.5,
+        21.2
+      ],
+      [
+        32.0,
+        20.2
+      ],
+      [
+        32.0,
+        18.8
+      ],
+      [
+        31.5,
+        17.8
+      ],
+      [
+        30.0,
+        16.8
+      ],
+      [
+        30.0,
+        16.2
+      ],
+      [
+        31.5,
+        15.2
+      ],
+      [
+        32.0,
+        14.2
+      ],
+      [
+        32.0,
+        12.8
+      ],
+      [
+        31.5,
+        11.8
+      ],
+      [
+        30.0,
+        10.8
+      ],
+      [
+        30.0,
+        10.2
+      ],
+      [
+        32.0,
+        8.5
+      ],
+      [
+        32.0,
+        7.5
+      ],
+      [
+        30.0,
+        5.5
+      ],
+      [
+        30.0,
+        4.5
+      ],
+      [
+        30.5,
+        3.8
+      ],
+      [
+        31.5,
+        3.2
+      ],
+      [
+        32.0,
+        2.5
+      ],
+      [
+        32.0,
+        1.5
+      ],
+      [
+        31.5,
+        0.8
+      ],
+      [
+        30.5,
+        0.2
+      ],
+      [
+        30.0,
+        -0.5
+      ],
+      [
+        30.0,
+        -1.5
+      ],
+      [
+        30.5,
         -2.0
       ],
       [
-        30.8,
+        31.5,
         -2.0
       ],
       [
-        31.0,
-        -1.2
-      ],
-      [
-        31.8,
+        32.2,
         -1.0
       ],
       [
-        32.8,
+        33.2,
+        -0.5
+      ],
+      [
+        33.8,
         0.5
       ],
       [
-        35.8,
+        36.5,
         1.0
       ],
       [
@@ -853,164 +1009,180 @@
         -34.5
       ],
       [
-        43.5,
+        43.8,
         -35.0
       ],
       [
-        40.5,
+        41.2,
         -35.0
       ],
       [
-        39.0,
+        40.0,
         -35.5
       ],
       [
-        39.0,
+        40.0,
         -36.5
       ],
       [
-        38.8,
-        -37.0
+        39.5,
+        -37.2
+      ],
+      [
+        38.5,
+        -37.8
+      ],
+      [
+        38.0,
+        -39.8
+      ],
+      [
+        38.0,
+        -43.2
       ],
       [
         38.2,
-        -37.0
+        -45.0
       ],
       [
-        37.8,
-        -46.0
+        39.2,
+        -45.5
       ],
       [
-        37.2,
-        -46.0
-      ],
-      [
-        37.0,
-        -46.8
-      ],
-      [
-        36.2,
+        39.8,
         -47.0
       ],
       [
-        36.0,
+        39.2,
+        -47.0
+      ],
+      [
+        39.0,
         -47.8
       ],
       [
-        35.2,
+        38.2,
         -48.0
       ],
       [
+        37.2,
+        -49.5
+      ],
+      [
         35.0,
-        -48.8
+        -50.2
       ],
       [
-        34.2,
-        -49.0
-      ],
-      [
-        33.2,
-        -50.5
-      ],
-      [
-        32.0,
-        -51.0
-      ],
-      [
-        30.0,
-        -51.0
-      ],
-      [
-        29.0,
+        35.0,
         -50.8
       ],
       [
-        28.5,
-        -49.8
+        34.2,
+        -51.0
       ],
       [
-        27.0,
-        -49.2
+        32.8,
+        -53.0
       ],
       [
-        27.0,
-        -49.8
+        32.2,
+        -53.0
       ],
       [
-        26.2,
-        -50.0
+        31.5,
+        -52.0
       ],
       [
-        25.5,
+        30.5,
+        -52.0
+      ],
+      [
+        29.8,
+        -53.0
+      ],
+      [
+        29.2,
+        -53.0
+      ],
+      [
+        29.0,
         -52.2
       ],
       [
-        24.5,
+        28.2,
+        -52.0
+      ],
+      [
+        28.0,
         -52.8
       ],
       [
-        24.0,
-        -53.5
+        26.0,
+        -53.2
       ],
       [
-        23.8,
-        -55.0
+        26.0,
+        -53.8
       ],
       [
-        23.2,
-        -55.0
+        25.2,
+        -54.0
       ],
       [
-        23.0,
-        -55.8
-      ],
-      [
-        22.2,
-        -56.0
-      ],
-      [
-        22.0,
-        -56.8
-      ],
-      [
-        21.2,
+        24.8,
         -57.0
       ],
       [
-        21.0,
+        24.2,
+        -57.0
+      ],
+      [
+        24.0,
         -57.8
       ],
       [
-        20.2,
+        23.2,
         -58.0
       ],
       [
-        19.2,
-        -59.5
+        23.0,
+        -58.8
       ],
       [
-        17.8,
+        22.2,
+        -59.0
+      ],
+      [
+        22.0,
+        -59.8
+      ],
+      [
+        21.2,
         -60.0
       ],
       [
-        14.0,
-        -60.2
-      ],
-      [
-        14.0,
+        21.0,
         -60.8
       ],
       [
-        12.5,
-        -61.0
-      ],
-      [
-        12.0,
-        -61.2
-      ],
-      [
-        12.0,
+        19.5,
         -61.8
+      ],
+      [
+        18.8,
+        -64.0
+      ],
+      [
+        18.2,
+        -64.0
+      ],
+      [
+        17.2,
+        -65.5
+      ],
+      [
+        13.2,
+        -66.0
       ]
     ]
   ]

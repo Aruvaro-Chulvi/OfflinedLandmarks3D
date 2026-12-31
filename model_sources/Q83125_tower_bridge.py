@@ -27,15 +27,10 @@ Measurements (see meta.json for the sources):
   only from 1977).
 - EU-DEM 25 m via OpenTopoData along the axis: the river at 2.5 m, the north bank (Tower Hill side) 8–11 m
   above the water at z 120…160, the south bank (Shad Thames side) 4–5.5 m above the water at z −140…−160.
-- Estimated (±): the roadway at 10.0 m over the river spans (underside of the bascules 8.9 m at mid-span,
-  against 8.8 m in the Act) and the grades to the ends (7.4 m at the south end, 11.0 m at the north end,
-  ±1 m); the walkway floor at 40.4 m and their roof at 45 m (OSM 40–45; Wikipedia's 44 m is taken as their
-  top, ±1.5 m); the Gothic road arches (spring 17 m, apex 23.5 m in the main towers, ±2 m); the corner turrets
-  (octagons 3.4 m across, pointed roofs to ~59 m), the gables and the flèche (±15 %); the curve of the
-  suspension chains (upper chord 39 m at the main tower, low point 14.5 m about 30 m from the abutment tower,
-  21 m at the abutment tower, ±2 m), their depth (2 m) and the hanger spacing (5.5 m); the bascule girders
-  (four per leaf, 1.1 m deep at the tip, 4.2 m at the pier); the pier top at 4 m and the granite plinth to
-  6 m; the windows (positions by eye from photographs, not measured).
+- Storeys, windows, turrets, the road arch (11 m wide, apex 17.8 m), the crescent-shaped chains and the lattice of
+  the bascules: read on Wikimedia Commons photographs from the south bank and from the roadway, scaled with the
+  heights above (±0.5–1 m). The abutment towers are more simplified than the main ones.
+- Estimated: the roadway at 10.0 m over the river spans and the grades to the ends (7.4 m south, 11.0 m north, ±1 m).
 
 Axes (docs/MODEL_SPEC.md): +Y up; +Z points along the bridge towards the north bank (the City, the Tower of
 London side; heading 22.9°), +X points to 292.9° (west-north-west, upstream). A bridge has no main façade:
@@ -49,604 +44,507 @@ they are, and the abutments and approaches go down to y = −4 into them; the pi
 """
 from __future__ import annotations
 
-import json
 import math
 import sys
 from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, extrude, quad, write_glb  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from archkit import *  # noqa: E402,F403
 
-STONE = (0.85, 0.81, 0.72)        # Portland stone
-STONE_D = (0.74, 0.70, 0.62)
-GRANITE = (0.62, 0.61, 0.59)      # Cornish granite
-GRANITE_D = (0.50, 0.49, 0.48)
-SLATE = (0.34, 0.37, 0.42)
-BLUE = (0.43, 0.66, 0.85)         # the pale blue of the steelwork
-BLUE_D = (0.31, 0.50, 0.67)
-WHITE = (0.93, 0.94, 0.93)
-ASPH = (0.27, 0.27, 0.29)
-WALK = (0.62, 0.61, 0.58)
-LINE = (0.90, 0.90, 0.86)
-WIN = (0.15, 0.17, 0.21)
-GLAZE = (0.50, 0.60, 0.68)
-GOLD = (0.80, 0.66, 0.33)
+GRAN = (0.60, 0.58, 0.54)               # the rough granite of the walls
+PORT = (0.76, 0.735, 0.685)             # Portland stone dressings
+SHADE = (0.48, 0.465, 0.435)
+PIERC, WET = (0.55, 0.53, 0.49), (0.30, 0.31, 0.27)
+SLATE = (0.40, 0.435, 0.41)
+BLUE, NAVY, WHITE = (0.40, 0.62, 0.72), (0.17, 0.27, 0.46), (0.84, 0.86, 0.86)
+ASPH, WALK, LINE = (0.25, 0.25, 0.265), (0.58, 0.57, 0.54), (0.86, 0.86, 0.82)
+GLASS, DARK, GOLD = (0.13, 0.15, 0.18), (0.07, 0.07, 0.075), (0.80, 0.63, 0.28)
+MA, SI, PZ, SL = "mamposteria", "arenisca", "pizarra", "steel"
 
-# ── Main figures ─────────────────────────────────────────────────────────────
-Z_PIER = 30.5               # faces of the piers (61 m opening span)
-Z_T0, Z_T1 = 35.0, 47.0     # main tower body along the bridge (walkway girders 70.1 m between faces)
-Z_PB = 51.5                 # back of the piers (pier ~21 m along the bridge)
-Z_A0, Z_A1 = 135.0, 142.2   # abutment towers
-Z_S, Z_N = -160.0, 163.5    # ends of the bridge (OSM outline)
-TX = 10.0                   # main tower half-width across the bridge
-T_TOP = 47.0                # top of the stone body (OSM)
-W_MAIN = 7.45               # half-width between parapets over the opening span (49 ft)
-W_SIDE = 9.15               # half-width between parapets on the side spans (60 ft)
-WK_X, WK_HW = 7.4, 2.1      # walkways: centre x and half-width
-WK_Y0, WK_Y1 = 40.0, 45.0
-CH_X = 9.9                  # planes of the suspension chains
+Z_PIER, Z_PB = 30.5, 51.5               # faces of the piers
+Z0, Z1, TX = 36.2, 46.7, 9.6            # walls of the main towers
+Z_A0, Z_A1 = 135.0, 142.2               # abutment towers
+Z_S, Z_N = -160.0, 163.5
+W_MAIN, W_SIDE, CH_X = 7.45, 9.15, 9.75
+WK_X, WK_HW = 7.4, 2.0
 ROAD = [(Z_S, 7.4), (-Z_A1, 8.4), (-Z_PB, 10.0), (Z_PB, 10.0), (Z_A1, 10.6), (Z_N, 11.0)]
-PIER_TOP = 4.0
-PLINTH_TOP = 6.0
-DEEP = -6.0                 # pier foundations shown down to here
-BANK_LOW = -4.0             # abutments and approaches go down to here
+DEEP, BANK = -6.0, -4.0
 
 
 def road_y(z):
-    return np.interp(z, [p[0] for p in ROAD], [p[1] for p in ROAD])
+    return float(np.interp(z, [p[0] for p in ROAD], [p[1] for p in ROAD]))
 
 
-# ── Helpers ──────────────────────────────────────────────────────────────────
-def prism_z(profile, z0, z1, c, holes=()):
-    """A prism whose cross-section (x, y) is extruded along z from z0 to z1."""
-    m = extrude(profile, -z1, -z0, c, holes=holes, bottom=True)
-    m.v = np.stack([m.v[:, 0], m.v[:, 2], -m.v[:, 1]], 1)
-    return m
-
-
-def prism_x(profile, x0, x1, c):
-    """A prism whose cross-section (z, y) is extruded along x from x0 to x1."""
-    m = extrude(profile, x0, x1, c, bottom=True)
-    m.v = m.v[:, [1, 2, 0]]
-    return m
-
-
-def beam(p0, p1, w, h, c):
-    """A straight bar of section w × h from p0 to p1 (w horizontal when possible)."""
-    p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
-    d = p1 - p0
-    L = float(np.linalg.norm(d))
-    if L < 1e-6:
-        return None
-    t = d / L
-    a = np.cross([0.0, 1.0, 0.0], t)
-    if np.linalg.norm(a) < 1e-6:
-        a = np.array([1.0, 0.0, 0.0])
-    a /= np.linalg.norm(a)
+def beam(p, q, w, h, c, mat=SL, faces="tbsS"):
+    """A straight bar from p to q, w wide on the level and h deep."""
+    p, q = np.array(p, float), np.array(q, float)
+    t = (q - p) / np.linalg.norm(q - p)
+    a = np.cross([0, 1, 0], t)
+    a = np.array([1.0, 0, 0]) if np.linalg.norm(a) < 1e-6 else a / np.linalg.norm(a)
     b = np.cross(t, a)
-    m = box(w, h, L, c, bottom=False)
-    v = m.v
-    m.v = v[:, :1] * a + v[:, 1:2] * b + v[:, 2:3] * t + (p0 + p1) / 2
-    return m
-
-
-def sweep(points, w, h, c):
-    """A bar of rectangular section along a polyline lying in a plane x = const (w along x)."""
-    P = np.asarray(points, float)
-    n = len(P)
-    a = np.array([1.0, 0.0, 0.0])
-    rings = []
-    for i in range(n):
-        t = P[min(i + 1, n - 1)] - P[max(i - 1, 0)]
-        t /= np.linalg.norm(t)
-        b = np.cross(t, a)
-        b /= np.linalg.norm(b)
-        rings.append([P[i] + sa * w / 2 * a + sb * h / 2 * b for sa, sb in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
-    rings = np.array(rings)
-    ms = []
-    for k in range(4):
-        j = (k + 1) % 4
-        v, f = [], []
-        for i in range(n):
-            v += [rings[i, k], rings[i, j]]
-        for i in range(n - 1):
-            o = 2 * i
-            f += [(o, o + 1, o + 3), (o, o + 3, o + 2)]
-        ms.append(Mesh(v, f, c))
-    for i, s in ((0, 1), (n - 1, -1)):
-        r = rings[i]
-        ms.append(Mesh(r, [(0, 1, 2), (0, 2, 3)] if s < 0 else [(0, 2, 1), (0, 3, 2)], c))
-    return merge(ms)
-
-
-def solid(faces, centre, colours):
-    """A convex solid from its faces (lists of points); each face wound outwards from centre."""
-    ms = []
-    centre = np.asarray(centre, float)
-    for pts, c in zip(faces, colours):
-        P = np.asarray(pts, float)
-        n = np.zeros(3)
-        for i in range(len(P)):
-            p, q = P[i], P[(i + 1) % len(P)]
-            n += np.cross(p, q)
-        if np.dot(n, P.mean(0) - centre) < 0:
-            P = P[::-1]
-        f = [(0, i, i + 1) for i in range(1, len(P) - 1)]
-        ms.append(Mesh(P, f, c))
-    return merge(ms)
-
-
-def hip_roof(x0, x1, z0, z1, y0, y1, c, ridge_frac=None):
-    """A hipped roof over a rectangle; the ridge runs along the longer side (a point if ridge_frac = 0)."""
-    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
-    wx, wz = x1 - x0, z1 - z0
-    if ridge_frac is None:
-        r = abs(wx - wz) / 2
-    else:
-        r = ridge_frac * max(wx, wz) / 2
-    if wx >= wz:
-        A, B = (cx - r, y1, cz), (cx + r, y1, cz)
-    else:
-        A, B = (cx, y1, cz - r), (cx, y1, cz + r)
-    p = [(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)]
-    if wx >= wz:
-        faces = [[p[0], p[1], B, A], [p[2], p[3], A, B], [p[3], p[0], A], [p[1], p[2], B]]
-    else:
-        faces = [[p[1], p[2], B, A], [p[3], p[0], A, B], [p[0], p[1], A], [p[2], p[3], B]]
-    faces = [f for f in faces if len({tuple(np.round(q, 6)) for q in f}) >= 3]
-    faces = [[q for i, q in enumerate(f) if all(np.linalg.norm(np.subtract(q, f[j])) > 1e-6 for j in range(i))]
-             for f in faces]
-    return solid(faces, (cx, y0 + 0.01, cz), [c] * len(faces))
-
-
-def arch_ring(w, yb, ys, ya, n=8):
-    """Opening of a pointed (Gothic) arch, width w, from yb up, springing at ys, apex ya — as an (x, y) ring."""
-    hA = ya - ys
-    c = max((hA * hA - w * w / 4) / w, 0.0)
-    R = w / 2 + c
-    pts = [(-w / 2, yb), (w / 2, yb), (w / 2, ys)]
-    a0 = 0.0
-    a1 = math.acos(c / R)
-    for i in range(1, n + 1):                       # right arc, centre (−c, ys)
-        a = a0 + (a1 - a0) * i / n
-        pts.append((-c + R * math.cos(a), ys + R * math.sin(a)))
-    for i in range(n - 1, -1, -1):                  # left arc, centre (c, ys)
-        a = a0 + (a1 - a0) * i / n
-        pts.append((c - R * math.cos(a), ys + R * math.sin(a)))
-    pts[-1] = (-w / 2, ys)
-    out = []
-    for p in pts:
-        if not out or math.dist(out[-1], p) > 1e-4:
-            out.append(p)
-    return out
-
-
-def octagon(cx, cz, r, y0, y1, c):
-    return cyl(r, r, y1 - y0, c, seg=8).R(0, math.pi / 8, 0).T(cx, y0, cz)
-
-
-def spire(cx, cz, r, y0, y1, c, seg=8):
-    return cyl(r, 0.0, y1 - y0, c, seg=seg, caps=False).R(0, math.pi / 8, 0).T(cx, y0, cz)
-
-
-def ring_band(x0, x1, z0, z1, y0, y1, c, out=0.25):
-    return box(x1 - x0 + 2 * out, y1 - y0, z1 - z0 + 2 * out, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
-
-
-def gable(face, u0, u1, y0, ya, depth, c_wall, c_roof, at, thick=None):
-    """A gabled dormer: wall from y0 with its peak at ya, width u0..u1 on a face, running depth into the roof.
-    face '+x'/'-x': u is z, the wall stands at x = at; '+z'/'-z': u is x, the wall at z = at."""
-    ys = ya - (u1 - u0) / 2 * 1.1                     # eaves of the gable (steep, ~48°)
-    s = 1 if face[0] == "+" else -1
-    back = at - s * depth
-    um = (u0 + u1) / 2
-
-    def P(u, y, w):
-        return (w, y, u) if face[1] == "x" else (u, y, w)
-    front = [P(u0, y0, at), P(u1, y0, at), P(u1, ys, at), P(um, ya, at), P(u0, ys, at)]
-    rear = [P(u0, y0, back), P(u1, y0, back), P(u1, ys, back), P(um, ya, back), P(u0, ys, back)]
-    faces = [front, rear[::-1],
-             [front[0], front[1], rear[1], rear[0]],
-             [front[1], front[2], rear[2], rear[1]],
-             [front[2], front[3], rear[3], rear[2]],
-             [front[3], front[4], rear[4], rear[3]],
-             [front[4], front[0], rear[0], rear[4]]]
-    cols = [c_wall, c_wall, c_wall, c_wall, c_roof, c_roof, c_wall]
-    cen = np.mean(front + rear, axis=0)
-    return solid(faces, cen, cols)
+    for k, n, m, hw, hh in (("t", b, a, h, w), ("b", -b, a, h, w), ("s", a, b, w, h), ("S", -a, b, w, h)):
+        if k in faces:
+            o, e = n * hw / 2, m * hh / 2
+            add(mat, [tuple(v) for v in (p + o - e, p + o + e, q + o + e, q + o - e)], c, tuple(n))
 
 
 # ── Piers ────────────────────────────────────────────────────────────────────
-def stadium(hx, z0, z1, n=10):
-    """A plan with semicircular cutwaters at x = ±hx (pier of a river bridge)."""
-    r = (z1 - z0) / 2
-    zc = (z0 + z1) / 2
-    pts = []
-    for s in (1, -1):
-        xc = s * (hx - r)
-        for i in range(n + 1):
-            a = -math.pi / 2 + math.pi * i / n
-            pts.append((xc + s * r * math.cos(a), zc + s * r * math.sin(a)))
-    return pts
-
-
-def pier(sgn):
-    z0, z1 = sorted((sgn * Z_PIER, sgn * Z_PB))
-    ms = [extrude(stadium(23.0, z0, z1), DEEP, PIER_TOP - 0.6, GRANITE_D),
-          extrude(stadium(22.6, z0 + 0.4, z1 - 0.4), PIER_TOP - 0.6, PIER_TOP, GRANITE),
-          box(24.0, PLINTH_TOP - PIER_TOP, z1 - z0 - 0.6, GRANITE).T(0, PIER_TOP, (z0 + z1) / 2)]
-    # the pier's back, under the deck between the tower and the side span
-    zb0, zb1 = sorted((sgn * (Z_T1 - 0.2), sgn * Z_PB))
-    ms.append(box(2 * W_SIDE, 9.6 - PLINTH_TOP + 0.1, zb1 - zb0, GRANITE).T(0, PLINTH_TOP - 0.1, (zb0 + zb1) / 2))
-    return merge(ms)
+def pier(s):
+    za, zb = sorted((s * Z_PIER, s * Z_PB))
+    zc, hz, X = (za + zb) / 2, (zb - za) / 2, 15.5
+    for y0, y1, c in ((DEEP, 1.6, WET), (1.6, 9.3, PIERC), (9.3, 9.9, PORT)):
+        e = 0.25 if c is PORT else 0.0
+        for k in range(4):
+            hw, d = (X, hz) if k % 2 == 0 else (hz, X)
+            with at(k * 90, 0, zc):
+                rect("sillares", -hw - e, hw + e, y0, y1, c, d + e)
+    deck("sillares", [(-X - 0.25, za - 0.25), (X + 0.25, za - 0.25), (X + 0.25, zb + 0.25), (-X - 0.25, zb + 0.25)], 9.9, PORT)
+    for q in (-1, 1):                                      # the cutwaters, with their half-cone tops
+        P = [(X, -9.0), (18.6, -8.0), (21.2, -5.2), (22.8, 0.0), (21.2, 5.2), (18.6, 8.0), (X, 9.0)]
+        P = [(q * x, zc + z) for x, z in P]
+        for a, b in zip(P, P[1:]):
+            m = ((a[0] + b[0]) / 2 - q * 14, (a[1] + b[1]) / 2 - zc)
+            for y0, y1, c in ((DEEP, 1.6, WET), (1.6, 3.6, PIERC)):
+                add("sillares", [(a[0], y0, a[1]), (b[0], y0, b[1]), (b[0], y1, b[1]), (a[0], y1, a[1])], c, (m[0], 0, m[1]))
+            add("sillares", [(a[0], 3.6, a[1]), (b[0], 3.6, b[1]), (q * X, 7.2, zc)], PIERC, (m[0], 6, m[1]))
+        # the control cabins and the railing over the end of the pier
+        for z in (zc - 7.0, zc + 7.0):
+            with at(0, q * 13.0, z):
+                bx("madera", -1.9, 1.9, 9.9, 10.7, -1.9, 1.9, BLUE, "xXzZ")
+                bx("glass", -1.8, 1.8, 10.7, 12.2, -1.8, 1.8, GLASS, "xXzZ")
+                bx("madera", -2.2, 2.2, 12.2, 12.6, -2.2, 2.2, (0.36, 0.33, 0.30), "xXzZYy")
+        for y in (10.5, 11.0):
+            beam((q * X, y, za), (q * X, y, zb), 0.07, 0.07, BLUE)
+        for k in range(8):
+            z = za + (zb - za) * k / 7
+            beam((q * X, 9.9, z), (q * X, 11.05, z), 0.08, 0.08, BLUE, faces="tbsS")
 
 
 # ── Main towers ──────────────────────────────────────────────────────────────
-def main_tower(sgn):
-    z0, z1 = sorted((sgn * Z_T0, sgn * Z_T1))
-    zc = (z0 + z1) / 2
-    zi = sgn * Z_T0                     # inner face (towards the opening span)
-    zo = sgn * Z_T1                     # outer face (towards the side span)
-    stone, dark, roof, gold = [], [], [], []
-    # body with the road arch through it (granite to the road, Portland stone above)
-    body = [(-TX, PLINTH_TOP - 0.1), (TX, PLINTH_TOP - 0.1), (TX, T_TOP), (-TX, T_TOP)]
-    hole = arch_ring(15.6, 9.8, 17.0, 23.5)
-    stone.append(prism_z(body, z0, z1, STONE, holes=[hole]))
-    stone.append(ring_band(-TX, TX, z0, z1, PLINTH_TOP - 0.1, 10.4, GRANITE, out=0.12))
-    # string courses and the parapet
-    for y in (24.6, 37.6):
-        stone.append(ring_band(-TX, TX, z0, z1, y, y + 0.5, STONE_D, out=0.2))
-    stone.append(ring_band(-TX, TX, z0, z1, T_TOP - 0.6, T_TOP + 1.3, STONE_D, out=0.3))
-    # arch surround on both road faces: a moulding just outside the opening
-    for zf, sd in ((z0, -1), (z1, 1)):
-        O = arch_ring(17.2, 9.8, 17.0, 24.6)
-        In = arch_ring(15.6, 9.8, 17.0, 23.5)
-        U = O[1:] + [O[0]] + (In[1:] + [In[0]])[::-1]          # a U-shaped band round the opening
-        stone.append(prism_z(U, zf - 0.25 if sd < 0 else zf, zf if sd < 0 else zf + 0.25, STONE_D))
-    # corner turrets (octagons) with pointed roofs and gilded finials
-    for x in (-TX, TX):
-        for z in (z0, z1):
-            stone.append(octagon(x, z, 1.75, PLINTH_TOP - 0.1, 50.5, STONE))
-            stone.append(octagon(x, z, 1.95, 50.0, 50.6, STONE_D))
-            stone.append(octagon(x, z, 1.95, 37.6, 38.1, STONE_D))
-            roof.append(spire(x, z, 1.9, 50.6, 58.5, SLATE))
-            gold.append(cyl(0.12, 0.05, 1.6, GOLD, seg=6).T(x, 58.4, z))
-            for k in range(4):                       # slit windows in the turrets
-                a = math.pi / 4 + k * math.pi / 2
-                dx, dz = math.cos(a), math.sin(a)
-                if dx * x > 0 or dz * (z - zc) > 0:
-                    for y in (16.0, 28.0, 42.0):
-                        dark.append(beam((x + 1.72 * dx, y, z + 1.72 * dz), (x + 1.72 * dx, y + 2.2, z + 1.72 * dz),
-                                         0.45, 0.12, WIN))
-    # battlements on the parapet (merlons), between the corner turrets
-    for zf in (z0, z1):
-        for x in np.arange(-TX + 2.4, TX - 2.3, 1.3):
-            if abs(x) > 3.4:
-                stone.append(box(0.6, 0.7, 0.5, STONE_D).T(x, T_TOP + 1.3, zf))
-    for xf in (-TX, TX):
-        for z in np.arange(z0 + 2.4, z1 - 2.3, 1.3):
-            if abs(z - zc) > 2.7:
-                stone.append(box(0.5, 0.7, 0.6, STONE_D).T(xf, T_TOP + 1.3, z))
-    # the high central roof with a flèche
-    roof.append(hip_roof(-TX + 0.6, TX - 0.6, z0 + 0.6, z1 - 0.6, T_TOP + 1.3, 61.5, SLATE, ridge_frac=0.08))
-    stone.append(octagon(0, zc, 0.9, 60.8, 62.6, STONE_D))
-    roof.append(spire(0, zc, 1.0, 62.6, 64.4, SLATE))
-    gold.append(cyl(0.14, 0.04, 1.0, GOLD, seg=6).T(0, 64.2, zc))
-    # gables: across the river faces 39–54 m (OSM), across the road faces 47–57 m (OSM)
-    for xf in (-TX, TX):
-        face = "+x" if xf > 0 else "-x"
-        stone.append(gable(face, zc - 2.3, zc + 2.3, 36.0, 54.0, 5.0, STONE, SLATE, xf + (0.3 if xf > 0 else -0.3)))
-        roof.append(spire(xf + (0.3 if xf > 0 else -0.3), zc, 0.35, 53.9, 55.8, STONE_D, seg=6))
-        # windows of the river faces: three bays of lancets, a tall window in the gable
-        s = 1 if xf > 0 else -1
-        for zz in (zc - 3.6, zc + 3.6):
-            for y in (12.5, 18.5, 30.5):
-                dark.append(quad(xf, y + 1.7, zz, 1.1, 3.4, face, WIN, eps=0.05))
-        for y in (12.0, 18.0, 26.0):
-            dark.append(quad(xf, y + 2.2, zc, 1.6, 4.4, face, WIN, eps=0.05))
-        dark.append(quad(xf + 0.3 * s, 44.5, zc, 2.0, 6.5, face, WIN, eps=0.06))
-    for zf in (z0, z1):
-        face = "+z" if zf > zc else "-z"
-        s = 1 if zf > zc else -1
-        stone.append(gable(face, -3.0, 3.0, 45.5, 57.0, 6.0, STONE, SLATE, zf + 0.3 * s))
-        roof.append(spire(0, zf + 0.3 * s, 0.35, 56.9, 58.8, STONE_D, seg=6))
-        dark.append(quad(0, 51.0, zf + 0.3 * s, 2.4, 6.0, face, WIN, eps=0.06))
-        for x in (-4.6, 4.6):
-            dark.append(quad(x, 29.0, zf, 1.2, 3.6, face, WIN, eps=0.05))
-            dark.append(quad(x, 34.4, zf, 1.2, 3.6, face, WIN, eps=0.05))
-        for x in (-1.6, 1.6):
-            dark.append(quad(x, 31.5, zf, 1.0, 5.0, face, WIN, eps=0.05))
-        # small pinnacles on the parapet corners above the road faces
-        for x in (-5.5, 5.5):
-            stone.append(octagon(x, zf, 0.35, T_TOP + 1.2, T_TOP + 2.2, STONE_D))
-            roof.append(spire(x, zf, 0.4, T_TOP + 2.2, T_TOP + 3.6, STONE_D, seg=6))
-    return merge(stone), merge(dark), merge(roof), merge(gold)
+def lights(u, y0, y1, n, w=0.8, w0=0.0, head=0.35, t=0.18, mat=SI):
+    """A Tudor window: n lights with pointed heads, a transom, white dressings with their quoins."""
+    W = n * w + (n + 1) * t
+    a, b = u - W / 2, u + W / 2
+    rect("glass", a, b, y0, y1, GLASS, w0 + 0.05)
+    for i in range(n + 1):
+        x = a + i * (w + t)
+        bx(mat, x, x + t, y0, y1, w0, w0 + 0.2, PORT, "xXZ")
+    for i in range(n):
+        x = a + t + i * (w + t)
+        flat(mat, [(x, y1), (x, y1 - head), (x + w / 2, y1), (x, y1)][:3], PORT, w0 + 0.16)
+        flat(mat, [(x + w, y1), (x + w / 2, y1), (x + w, y1 - head)], PORT, w0 + 0.16)
+    m = (y0 + y1) / 2
+    rect(mat, a, b, m - 0.09, m + 0.09, PORT, w0 + 0.17)
+    bx(mat, a - 0.12, b + 0.12, y1, y1 + 0.28, w0, w0 + 0.32, PORT, "xXyYZ")
+    bx(mat, a - 0.12, b + 0.12, y0 - 0.25, y0, w0, w0 + 0.3, PORT, "xXyYZ")
+    for k in range(int((y1 - y0) / 0.75)):                 # quoins
+        if k % 2 == 0:
+            for q, x in ((-1, a), (1, b)):
+                p, r = sorted((x, x + q * 0.42))
+                rect(mat, p, r, y0 + k * 0.75, y0 + (k + 1) * 0.75, PORT, w0 + 0.06)
+
+
+def balcony(u, w, y0, y1, d=0.9, w0=0.0):
+    """A pierced balcony on corbels."""
+    bx(SI, u - w / 2, u + w / 2, y0, y0 + 0.3, w0, w0 + d, PORT, "xXyYZ")
+    bx(SI, u - w / 2, u + w / 2, y1 - 0.22, y1, w0 + d - 0.3, w0 + d, PORT, "xXyYZz")
+    n = max(2, int(w / 0.75))
+    for i in range(n + 1):
+        x = u - w / 2 + 0.1 + i * (w - 0.2) / n
+        bx(SI, x - 0.09, x + 0.09, y0 + 0.3, y1 - 0.2, w0 + d - 0.22, w0 + d - 0.04, PORT, "xXZ")
+    for i in range(n):
+        x = u - w / 2 + 0.1 + (i + 0.5) * (w - 0.2) / n
+        ring(SI, x, (y0 + y1) / 2, 0.14, 0.26, PORT, w0 + d - 0.1, 6)
+    for i in range(3):
+        x = u + (i - 1) * (w / 2 - 0.4)
+        for (a, ya), (b, yb) in (((d, y0), (d * 0.55, y0 - 0.55)), ((d * 0.55, y0 - 0.55), (0, y0 - 1.0))):
+            add(SI, [(x - 0.25, ya, w0 + a), (x + 0.25, ya, w0 + a), (x + 0.25, yb, w0 + b), (x - 0.25, yb, w0 + b)], SHADE, (0, -0.6, 1))
+        for q in (-1, 1):
+            add(SI, [(x + q * 0.25, y0, w0), (x + q * 0.25, y0, w0 + d), (x + q * 0.25, y0 - 0.55, w0 + d * 0.55), (x + q * 0.25, y0 - 1.0, w0)], SHADE, (q, 0, 0))
+
+
+def gablet(u, w, y0, ye, yt, d, w0, n, wy0, wy1):
+    """A gable that stands over the parapet: windows, blind tracery, crockets and its little roof behind."""
+    a, b = u - w / 2, u + w / 2
+    flat(SI, [(a, y0), (b, y0), (b, ye), (u, yt), (a, ye)], PORT, w0)
+    for q, x in ((-1, a), (1, b)):
+        add(SI, [(x, y0, w0), (x, y0, w0 - d), (x, ye, w0 - d), (x, ye, w0)], SHADE, (q, 0, 0))
+        add(PZ, [(x, ye, w0 - 0.3), (u, yt - 0.35, w0 - 0.3), (u, yt - 0.35, w0 - d - 2.5), (x, ye, w0 - d)], SLATE, (q, 1, 0))
+        bar(SI, (x, ye), (u, yt), 0.32, PORT, w0 + 0.16)
+        for k in range(1, 5):
+            t = k / 5
+            px, py = x + (u - x) * t, ye + (yt - ye) * t
+            bx(SI, px - 0.13, px + 0.13, py + 0.08, py + 0.45, w0 - 0.2, w0 + 0.12, PORT, "xXZY")
+        pinnacle(SI, x, w0 - 0.15, ye - 0.6, 0.32, 1.5, PORT, gab=False)
+    lights(u, wy0, wy1, n, 0.85, w0)
+    for i in (-1, 0, 1):
+        ring(SI, u + i * 0.8, wy1 + 0.95 + (0.6 if i == 0 else 0), 0.25, 0.42, PORT, w0 + 0.1, 8)
+    lat(SI, [(0.14, yt - 0.2), (0.12, yt + 0.6), (0.34, yt + 0.8), (0.1, yt + 1.05), (0.0, yt + 1.5)], PORT, 6, u, w0 - 0.15)
+
+
+def turret(x, z):
+    """A corner turret: slim shaft, the corbel petals, the wider upper shaft and its spire with a cross."""
+    c = np.array(PORT) * 0.93
+    r = 1.62
+    prism(SI, r + 0.25, r + 0.25, 9.8, 12.0, PORT, 8, x, z, turn=22.5)
+    prism(SI, r, r, 12.0, 34.6, c, 8, x, z, turn=22.5)
+    prism(SI, r, r + 0.42, 34.6, 36.6, SHADE, 8, x, z, turn=22.5)
+    prism(SI, r + 0.42, r + 0.42, 36.6, 51.0, c, 8, x, z, turn=22.5)
+    for y in (13.6, 22.6, 29.6, 38.8, 47.4):
+        d = 0.42 if y > 36 else 0.0
+        prism(SI, r + d + 0.18, r + d + 0.18, y, y + 0.35, PORT, 8, x, z, turn=22.5)
+    prism(SI, r + 0.42, r + 0.85, 51.0, 51.5, PORT, 8, x, z, turn=22.5)
+    prism(PZ, r + 0.85, 0.16, 51.5, 58.4, SLATE, 8, x, z, turn=22.5)
+    lat(SI, [(0.28, 58.2), (0.3, 58.7), (0.09, 58.9), (0.09, 60.9)], PORT, 6, x, z)
+    bx(SI, x - 0.5, x + 0.5, 59.8, 60.05, z - 0.08, z + 0.08, PORT)
+    bx(SI, x - 0.08, x + 0.08, 59.8, 60.05, z - 0.5, z + 0.5, PORT)
+    for k in range(8):
+        with at(k * 45, x, z):
+            w = (r + 0.42) * math.cos(math.pi / 8)
+            rect(SI, -0.35, 0.35, 48.4, 50.4, SHADE, w + 0.03)
+            band(SI, op(0, 0.7, 48.4, 50.4, 0.3), 0.12, PORT, w + 0.09, True, n=2)
+
+
+def main_tower(s):
+    zc, hz = s * (Z0 + Z1) / 2, (Z1 - Z0) / 2
+    S0, S1, S2, S3, TOP = 22.4, 29.6, 38.8, 47.4, 48.2
+    for k in range(4):
+        road = k % 2 == 0
+        hw, d = (TX, hz) if road else (hz, TX)
+        with at(k * 90, 0, zc):
+            A = [op(0, 11.0, 9.8, 17.8, 4.9)] if road else []
+            small = [op(q * 7.0, 1.3, 9.8, 12.6, 0.5) for q in (-1, 1)] if road else [op(0, 1.5, 9.9, 12.4, 0.6)]
+            for u0, u1, al in ((-hw, -5.9, small[:1]), (-5.9, 5.9, A), (5.9, hw, small[1:])) if road else ((-hw, hw, small),):
+                wall(MA, u0, u1, 9.0, S1, GRAN, d, al, n=8)
+            for o in small:
+                recess(SI, o, 0.6, PORT, DARK, d, n=8)
+                band(SI, o, 0.25, PORT, d + 0.08, n=8)
+            rect(MA, -hw, hw, S1, TOP, GRAN, d)
+            for y in (13.6, S0, S1, S2, S3):
+                if y > 14 or not road:
+                    cornice(SI, -hw, hw, y, 0.35, 0.22, PORT, d)
+            if road:
+                for i in range(4):                          # the stepped mouldings of the arch
+                    e = 0.38 * i
+                    o = op(0, 11.0 + 2 * e, 9.8, 17.8 + e, 4.9 + e * 0.8)
+                    band(SI, o, 0.38, PORT if i % 2 == 0 else SHADE, d + 0.1 + 0.1 * i, n=8)
+                rect(SI, -hw, hw, S0 - 1.1, S0, PORT, d + 0.05)
+                for i in range(15):
+                    u = (i - 7) * 1.06
+                    bx(SI, u - 0.22, u + 0.22, S0 - 0.85, S0 - 0.1, d, d + 0.4, PORT, "xXyZ")
+                lights(0, S0 + 1.1, S0 + 4.8, 4, 0.82, d, 0.4)
+                for q in (-1, 1):
+                    lights(q * 3.75, S0 + 1.1, S0 + 3.9, 2, 0.75, d)
+                    ni = op(q * 6.1, 0.9, S0 + 1.2, S0 + 3.6, 0.45)
+                    flat(SI, shape(ni, 0, 3), SHADE, d + 0.03)
+                    band(SI, ni, 0.22, PORT, d + 0.18, True, n=3)
+                    lat(SI, [(0.35, S0 + 0.2), (0.6, S0 + 1.0), (0.3, S0 + 1.2), (0.28, S0 + 2.6), (0.0, S0 + 3.0)], PORT, 6, q * 6.1, d + 0.15)
+                    flat(SI, [(q * 6.1 - 0.8, S0 + 3.6), (q * 6.1 + 0.8, S0 + 3.6), (q * 6.1, S0 + 5.2)], PORT, d + 0.2)
+                balcony(0, 4.6, S1 - 1.0, S1 + 0.7, 0.95, d)
+                g = op(0, 3.7, S1 + 0.9, S1 + 5.3, 1.75)
+                flat("glass", shape(g, 0, 6), GLASS, d + 0.05)
+                band(SI, g, 0.45, PORT, d + 0.2, n=6)
+                for x in (-0.93, 0.0, 0.93):
+                    rect(SI, x - 0.08, x + 0.08, g[2], g[3] - (0.35 if x else 0.0), PORT, d + 0.14)
+                for y in (g[2] + 1.4, g[2] + 2.7):
+                    rect(SI, -1.85, 1.85, y - 0.07, y + 0.07, PORT, d + 0.13)
+                for q in (-1, 1):
+                    lights(q * 5.1, S1 + 1.3, S1 + 3.8, 2, 0.7, d)
+                balcony(0, 4.8, S2 + 1.5, S2 + 3.1, 0.95, d)
+                for x in (-3.6, -1.25, 1.25, 3.6):
+                    lights(x, S2 + 3.3, S2 + 6.4, 2, 0.72, d)
+                gablet(0, 5.6, S3, 52.6, 56.8, 3.4, d + 0.25, 4, 49.0, 52.2)
+            else:
+                rect("glass", -2.0, 2.0, 14.6, 19.6, GLASS, d + 0.04)
+                for i in range(6):
+                    x = -2.0 + i * 0.8
+                    bx(SI, x - 0.1, x + 0.1, 14.4, 19.8, d, d + 0.2, PORT, "xXZ")
+                for y in (14.4, 16.0, 17.6, 19.4):
+                    rect(SI, -2.3, 2.3, y, y + 0.4, PORT, d + 0.22)
+                bx(SI, -0.95, 0.95, 14.2, 20.6, d, d + 0.45, PORT, "xX")
+                rect("glass", -0.8, 0.8, 14.6, 20.2, GLASS, d + 0.45)
+                for x in (-0.95, -0.1, 0.75):
+                    rect(SI, x, x + 0.2, 14.2, 20.6, PORT, d + 0.5)
+                flat(SI, [(-1.2, 20.4), (1.2, 20.4), (0, 21.9)], PORT, d + 0.5)
+                lights(0, S0 + 1.2, S0 + 4.4, 4, 0.72, d)
+                flat(SI, [(-0.6, S0 + 4.7), (0.6, S0 + 4.7), (0, S0 + 6.1)], PORT, d + 0.25)
+                lights(-1.25, S1 + 2.0, S1 + 4.6, 2, 0.72, d)
+                lights(1.25, S1 + 2.0, S1 + 4.6, 2, 0.72, d)
+                rect(SI, -hw, hw, 36.0, 37.2, PORT, d + 0.3)
+                for i in range(9):
+                    u = (i - 4) * 0.95
+                    bx(SI, u - 0.2, u + 0.2, 35.3, 36.1, d, d + 0.32, SHADE, "xXyZ")
+                balcony(0, 3.4, S2 + 1.5, S2 + 3.1, 0.95, d)
+                lights(0, S2 + 3.3, S2 + 6.4, 4, 0.78, d)
+                gablet(0, 4.0, S3, 52.0, 55.4, 3.4, d + 0.25, 3, 49.0, 51.6)
+            h2 = 2.9 if road else 2.1                      # battlements on each side of the gable
+            for q in (-1, 1):
+                a_, b_ = sorted((q * h2, q * (hw - 1.6)))
+                rect(SI, a_, b_, TOP, TOP + 0.7, PORT, d + 0.2)
+                merlons(SI, a_, b_, TOP + 0.7, 0.75, 0.75, 0.6, 0.4, PORT, d + 0.2)
+    for x in (-TX + 0.6, TX - 0.6):
+        for z in (zc - hz + 0.5, zc + hz - 0.5):
+            turret(x, z)
+    # the passage
+    with at(0, 0, zc):
+        o = op(0, 11.0, 9.8, 17.8, 4.9)
+        P = shape(o, 0, 8)
+        for a, b in zip(P, P[1:] + P[:1]):
+            if a[1] < 9.9 and b[1] < 9.9:
+                continue
+            m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+            add(SI, [(a[0], a[1], -hz), (b[0], b[1], -hz), (b[0], b[1], hz), (a[0], a[1], hz)], SHADE, (-m[0], 12.5 - m[1], 0))
+        for z in (-3.4, 0.0, 3.4):
+            band(SL, op(0, 10.6, 9.8, 17.5, 4.8), 0.0 + 0.25, BLUE, z, n=8)
+    # the steep slate roof, its lead platform and the gilded crown
+    lo = [(-TX + 0.4, zc - hz + 0.4), (TX - 0.4, zc - hz + 0.4), (TX - 0.4, zc + hz - 0.4), (-TX + 0.4, zc + hz - 0.4)]
+    hi = [(-1.9, zc - 1.2), (1.9, zc - 1.2), (1.9, zc + 1.2), (-1.9, zc + 1.2)]
+    for i in range(4):
+        a, b, c, d = lo[i], lo[(i + 1) % 4], hi[(i + 1) % 4], hi[i]
+        up(PZ, [(a[0], TOP, a[1]), (b[0], TOP, b[1]), (c[0], 61.0, c[1]), (d[0], 61.0, d[1])], SLATE)
+    with at(0, 0, zc):
+        bx(SI, -2.2, 2.2, 61.0, 61.9, -1.5, 1.5, (0.33, 0.33, 0.31), "xXzZyY")
+        for q in (-1, 1):
+            for x in (-2.0, -0.7, 0.7, 2.0):
+                lat("gilt", [(0.12, 61.9), (0.1, 62.9), (0.2, 63.1), (0.0, 63.6)], GOLD, 5, x, q * 1.35)
+            bar("gilt", (-2.0, 62.6), (2.0, 62.6), 0.12, GOLD, q * 1.35)
+        lat("gilt", [(1.5, 61.9), (1.0, 62.8), (0.35, 64.2), (0.3, 65.0), (0.12, 65.2), (0.1, 67.2)], GOLD, 6)
+        bx("gilt", -0.5, 0.5, 66.2, 66.4, -0.06, 0.06, GOLD)
 
 
 # ── Walkways ─────────────────────────────────────────────────────────────────
 def walkways():
-    steel, white, glass = [], [], []
-    zA, zB = -Z_T0, Z_T0
-    for xc in (-WK_X, WK_X):
-        steel.append(box(2 * WK_HW, 0.45, zB - zA, BLUE_D).T(xc, WK_Y0, 0))
-        steel.append(box(2 * WK_HW + 0.3, 0.3, zB - zA, WHITE).T(xc, WK_Y1 - 0.3, 0))
-        steel.append(box(2 * WK_HW - 0.6, 0.25, zB - zA, GLAZE).T(xc, WK_Y1 - 0.05, 0))
-        glass.append(box(2 * WK_HW - 0.6, WK_Y1 - WK_Y0 - 0.7, zB - zA, GLAZE).T(xc, WK_Y0 + 0.4, 0))
-        for side in (-1, 1):
-            x = xc + side * (WK_HW - 0.15)
-            white.append(beam((x, WK_Y0 + 0.3, zA), (x, WK_Y0 + 0.3, zB), 0.32, 0.6, WHITE))
-            white.append(beam((x, WK_Y1 - 0.3, zA), (x, WK_Y1 - 0.3, zB), 0.32, 0.5, WHITE))
-            n = 20
-            zs = np.linspace(zA, zB, n + 1)
-            for i in range(n + 1):
-                steel.append(beam((x, WK_Y0 + 0.55, zs[i]), (x, WK_Y1 - 0.5, zs[i]), 0.26, 0.3, BLUE))
-            for i in range(n):
-                y0, y1 = WK_Y0 + 0.6, WK_Y1 - 0.55
-                steel.append(beam((x, y0, zs[i]), (x, y1, zs[i + 1]), 0.18, 0.18, BLUE))
-                steel.append(beam((x, y1, zs[i]), (x, y0, zs[i + 1]), 0.18, 0.18, BLUE))
-            # cantilever brackets under the ends of the walkways
-            for s in (-1, 1):
-                zt = s * Z_T0
-                steel.append(beam((x, WK_Y0 - 4.5, zt), (x, WK_Y0 + 0.1, zt - s * 7.0), 0.4, 0.5, BLUE))
-                steel.append(beam((x, WK_Y0 - 2.0, zt), (x, WK_Y0 + 0.1, zt - s * 3.5), 0.3, 0.4, BLUE))
-    # cross bracing between the two walkways at the tower faces and at the cantilever ends
-    for z in (-Z_T0 + 0.5, -18.3, 18.3, Z_T0 - 0.5):
-        steel.append(beam((-WK_X + WK_HW, WK_Y1 - 0.4, z), (WK_X - WK_HW, WK_Y1 - 0.4, z), 0.35, 0.45, BLUE))
-        steel.append(beam((-WK_X + WK_HW, WK_Y0 + 0.3, z), (WK_X - WK_HW, WK_Y0 + 0.3, z), 0.35, 0.45, BLUE))
-    return merge(steel + white), merge(glass)
+    A = Z0 + 0.2
+    for q in (-1, 1):
+        x = q * WK_X
+        with at(0, x, 0):
+            bx(SL, -WK_HW, WK_HW, 40.0, 40.35, -A, A, (0.42, 0.50, 0.54), "xXyY")
+            bx(SL, -WK_HW - 0.15, WK_HW + 0.15, 40.35, 41.3, -A, A, BLUE, "xX")
+            bx("glass", -WK_HW + 0.35, WK_HW - 0.35, 41.2, 44.3, -A, A, (0.34, 0.42, 0.47), "xX")
+            bx(SL, -WK_HW - 0.15, WK_HW + 0.15, 44.0, 44.5, -A, A, BLUE, "xXyY")
+            bx(SL, -WK_HW + 0.3, WK_HW - 0.3, 44.5, 45.0, -A, A, (0.62, 0.64, 0.65), "xXY")
+            for i in range(17):                            # lattice of the underside
+                z = -A + (i + 0.5) * 2 * A / 17
+                beam((-WK_HW, 39.95, z - 2), (WK_HW, 39.95, z + 2), 0.2, 0.1, WHITE, faces="b")
+                beam((WK_HW, 39.94, z - 2), (-WK_HW, 39.94, z + 2), 0.2, 0.1, WHITE, faces="b")
+        for e in (-1, 1):
+            with at(90 * e, x + e * (WK_HW + 0.15), 0):
+                n = 8
+                g = 2 * A / n
+                for i in range(n + 1):
+                    u = min(max(-A + i * g, -A + 0.4), A - 0.4)
+                    bx(SL, u - 0.4, u + 0.4, 40.35, 44.7, -0.2, 0.18, BLUE, "xXZY")
+                for i in range(n):
+                    a, m = -A + i * g + 0.4, 4
+                    k = (g - 0.8) / m
+                    for j in range(m):
+                        for y0, y1 in ((41.3, 44.0), (44.0, 41.3)):
+                            bar(SL, (a + j * k, y0), (a + (j + 1) * k, y1), 0.2, WHITE if y0 < y1 else BLUE, 0.0 if y0 < y1 else -0.05)
+                        rect(SL, a + j * k + 0.15, a + (j + 1) * k - 0.15, 40.55, 41.1, WHITE, 0.03)
+                if q == e:                                 # the arms of the City in the middle
+                    flat(SL, [(-1.1, 40.4), (1.1, 40.4), (1.1, 45.2), (0, 46.3), (-1.1, 45.2)], BLUE, 0.3)
+                    flat("gilt", [(-0.6, 42.0), (0, 41.3), (0.6, 42.0), (0.6, 44.2), (-0.6, 44.2)], (0.72, 0.52, 0.42), 0.36)
+                    lat("gilt", [(0.4, 45.6), (0.3, 46.3), (0.0, 47.1)], GOLD, 6, 0, 0.1)
+        for z in (-A, A):                                  # stone corbels under the ends
+            with at(0 if z < 0 else 180, x, z):
+                slab(SI, [(-1.5, 37.6), (1.5, 37.6), (1.8, 40.0), (-1.8, 40.0)], 0.0, 0.9, PORT)
+    for z, c in ((-9.0, (0.70, 0.16, 0.18)), (9.0, WHITE)):
+        beam((WK_X, 45, z), (WK_X, 51.5, z), 0.1, 0.1, WHITE)
+        add("plaster", [(WK_X, 50.0, z), (WK_X, 50.0, z + 2.3), (WK_X, 51.4, z + 2.3), (WK_X, 51.4, z)], c, (1, 0, 0))
+        add("plaster", [(WK_X - 0.03, 50.0, z), (WK_X - 0.03, 50.0, z + 2.3), (WK_X - 0.03, 51.4, z + 2.3), (WK_X - 0.03, 51.4, z)], c, (-1, 0, 0))
 
 
-# ── Deck: bascules, side spans, roads through the towers, approaches ─────────
-def strip(x0, x1, zs, y_off, thick, c, top_only=False):
-    """A slab following the road profile between x0 and x1 over the stations zs; top at road_y + y_off."""
-    zs = np.asarray(zs, float)
-    ys = road_y(zs) + y_off
-    v, f = [], []
-    n = len(zs)
-    for i in range(n):
-        v += [(x0, ys[i], zs[i]), (x1, ys[i], zs[i]), (x0, ys[i] - thick, zs[i]), (x1, ys[i] - thick, zs[i])]
-    for i in range(n - 1):
-        a, b = 4 * i, 4 * (i + 1)
-        f += [(a, b, b + 1), (a, b + 1, a + 1)]                      # top
-        if not top_only:
-            f += [(a + 2, a + 3, b + 3), (a + 2, b + 3, b + 2)]          # bottom
-            f += [(a, a + 2, b + 2), (a, b + 2, b)]                      # side x0
-            f += [(a + 1, b + 1, b + 3), (a + 1, b + 3, a + 3)]          # side x1
-    if not top_only:
-        for a, s in ((0, -1), (4 * (n - 1), 1)):
-            f += [(a, a + 1, a + 3), (a, a + 3, a + 2)] if s < 0 else [(a, a + 3, a + 1), (a, a + 2, a + 3)]
-    m = Mesh(v, f, c)
-    return m
+# ── Deck ─────────────────────────────────────────────────────────────────────
+def ribbon(x0, x1, zs, dy, c, mat="stone"):
+    for a, b in zip(zs, zs[1:]):
+        up(mat, [(x0, road_y(a) + dy, a), (x1, road_y(a) + dy, a), (x1, road_y(b) + dy, b), (x0, road_y(b) + dy, b)], c)
 
 
-def stations(z0, z1, step=3.0):
-    knots = [p[0] for p in ROAD if z0 < p[0] < z1]
-    zs = sorted(set([z0, z1] + knots + list(np.arange(z0, z1, step))))
-    return zs
+def edge(x, zs, y0, y1, n, c, mat=SL):
+    """A vertical strip at x that follows the road."""
+    for a, b in zip(zs, zs[1:]):
+        add(mat, [(x, road_y(a) + y0, a), (x, road_y(b) + y0, b), (x, road_y(b) + y1, b), (x, road_y(a) + y1, a)], c, (n, 0, 0))
 
 
-def deck():
-    road, steel, white, dark = [], [], [], []
-    segs = [(Z_S, -Z_PIER, W_SIDE), (-Z_PIER, Z_PIER, W_MAIN), (Z_PIER, Z_N, W_SIDE)]
-    for z0, z1, hw in segs:
-        zs = stations(z0, z1)
-        walk = 2.4 if hw > 8 else 2.0
-        road.append(strip(-hw + walk, hw - walk, zs, 0.0, 0.45, ASPH))
-        road.append(strip(-hw, -hw + walk, zs, 0.18, 0.6, WALK))
-        road.append(strip(hw - walk, hw, zs, 0.18, 0.6, WALK))
-        # centre line (dashes)
-        for z in np.arange(z0 + 1.5, z1 - 1.5, 6.0):
-            zz = [z, z + 3.0]
-            road.append(strip(-0.08, 0.08, zz, 0.02, 0.01, LINE, top_only=True))
-    # the joint between the two bascules
-    road.append(box(2 * W_MAIN, 0.03, 0.12, (0.15, 0.15, 0.16)).T(0, road_y(0) + 0.0, 0))
-    # bascule girders: four per leaf, 1.1 m deep at the tip, 4.2 m at the pier face
+def stations(z0, z1, step):
+    k = sorted([z0, z1] + [p[0] for p in ROAD if z0 < p[0] < z1])
+    return [float(v) for a, b in zip(k, k[1:]) for v in np.linspace(a, b, max(1, int(round((b - a) / step))) + 1)[:-1]] + [z1]
+
+
+def parapet(x, z0, z1):
+    """The dark blue parapet with its white pierced panels, seen from both sides."""
+    zs = stations(z0, z1, 30)
+    for q in (-1, 1):
+        edge(x + q * 0.14, zs, 0.1, 1.4, q, NAVY)
+        n = int((z1 - z0) / 2.4)
+        g = (z1 - z0) / n
+        for i in range(n):
+            a, b = z0 + (i + 0.13) * g, z0 + (i + 0.87) * g
+            ya, yb, w = road_y(a), road_y(b), x + q * 0.17
+            add(SL, [(w, ya + 0.5, a), (w, yb + 0.5, b), (w, yb + 1.12, b), (w, ya + 1.12, a)], WHITE, (q, 0, 0))
+            m = (a + b) / 2
+            for e in (-1, 1):
+                c = m + e * (b - a) / 4
+                y = road_y(c)
+                add(SL, [(w + q * 0.02, y + 0.81, c - 0.33), (w + q * 0.02, y + 0.6, c), (w + q * 0.02, y + 0.81, c + 0.33), (w + q * 0.02, y + 1.02, c)], NAVY, (q, 0, 0))
+    ribbon(x - 0.2, x + 0.2, zs, 1.42, BLUE, SL)
+
+
+def decks():
+    for z0, z1, hw in ((Z_S, -Z_PIER, W_SIDE), (-Z_PIER, Z_PIER, W_MAIN), (Z_PIER, Z_N, W_SIDE)):
+        zs = stations(z0, z1, 60)
+        k = 5.2
+        ribbon(-k, k, zs, 0.0, ASPH)
+        for q in (-1, 1):
+            ribbon(*sorted((q * k, q * hw)), zs, 0.18, WALK)
+            edge(q * k, zs, 0.0, 0.18, -q, WALK, "stone")
+        for z in np.arange(z0 + 1.5, z1 - 3.5, 6.0):
+            ribbon(-0.08, 0.08, [z, z + 3.0], 0.03, LINE)
     for s in (-1, 1):
-        for x in (-6.6, -2.2, 2.2, 6.6):
-            prof = []
-            n = 12
-            for i in range(n + 1):
-                z = s * Z_PIER * i / n
-                d = 1.1 + 3.1 * (i / n) ** 1.6
-                prof.append((z, road_y(z) - 0.45 - d))
-            top = [(s * Z_PIER, road_y(0) - 0.45), (0.0, road_y(0) - 0.45)]
-            ring = prof + top
-            steel.append(prism_x(ring, x - 0.35, x + 0.35, BLUE))
-        # cross girders and the underside plate
-        for i in range(1, 6):
-            z = s * Z_PIER * i / 6
-            d = 1.1 + 3.1 * (i / 6) ** 1.6
-            steel.append(box(13.6, 0.6, 0.4, BLUE_D).T(0, road_y(z) - 0.45 - d * 0.7, z))
-        steel.append(box(2 * W_MAIN, 0.25, Z_PIER, BLUE_D).T(0, road_y(0) - 0.7, s * Z_PIER / 2))
-    # side-span stiffening girders (plate girders at the deck edges) and floor beams
-    for s in (-1, 1):
-        za, zb = s * Z_PB, s * Z_A0
-        zs = stations(min(za, zb), max(za, zb), 2.0)
-        for x in (-W_SIDE - 0.2, W_SIDE + 0.2):
-            steel.append(strip(x - 0.3, x + 0.3, zs, 1.25, 2.9, BLUE))
-            white.append(strip(x - 0.36, x + 0.36, zs, 1.35, 0.12, WHITE))
-        steel.append(strip(-W_SIDE, W_SIDE, zs, -0.45, 0.25, BLUE_D))
-        for z in np.arange(min(za, zb) + 2.75, max(za, zb), 5.5):
-            steel.append(box(2 * W_SIDE, 0.9, 0.35, BLUE_D).T(0, road_y(z) - 1.6, z))
-    # railings over the opening span: posts and a white top rail
-    for s in (-1, 1):
-        for x in (-W_MAIN - 0.1, W_MAIN + 0.1):
-            zz = np.array([0.15 * s, s * Z_T0])
-            y = road_y(0) + 0.18
-            white.append(beam((x, y + 1.15, zz[0]), (x, y + 1.15, zz[1]), 0.18, 0.14, WHITE))
-            steel.append(beam((x, y + 0.6, zz[0]), (x, y + 0.6, zz[1]), 0.08, 0.08, BLUE))
-            for z in np.arange(min(zz), max(zz) + 0.01, 1.8):
-                steel.append(beam((x, y, z), (x, y + 1.1, z), 0.1, 0.1, BLUE))
-    return merge(road), merge(steel), merge(white), merge(dark)
+        # one leaf of the opening span: lattice girders under the edges, plain ones inside
+        n = 8
+        P = []
+        for i in range(n + 1):
+            t = i / n
+            P.append((s * Z_PIER * t, 10.0 - 0.4, 10.0 - 0.4 - 1.0 - 3.6 * t ** 1.7))
+        for x in (-W_MAIN, W_MAIN):
+            for (za, ta, ba), (zb, tb, bb) in zip(P, P[1:]):
+                beam((x, ba, za), (x, bb, zb), 0.5, 0.45, BLUE)
+                beam((x, ta, za), (x, ba, za), 0.35, 0.3, BLUE)
+                beam((x, ta - 0.2, za), (x, bb, zb), 0.3, 0.3, BLUE) if ta - ba > 1.2 else None
+            edge(x + (0.26 if x > 0 else -0.26), sorted([0.0, s * Z_PIER]), -0.9, 0.12, 1 if x > 0 else -1, BLUE)
+        for x in (-2.6, 2.6):
+            for (za, ta, ba), (zb, tb, bb) in zip(P, P[1:]):
+                for q in (-1, 1):
+                    add(SL, [(x + q * 0.2, ba, za), (x + q * 0.2, bb, zb), (x + q * 0.2, tb, zb), (x + q * 0.2, ta, za)], np.array(BLUE) * 0.8, (q, 0, 0))
+        add(SL, [(-W_MAIN, 9.45, 0), (W_MAIN, 9.45, 0), (W_MAIN, 9.45, s * Z_PIER), (-W_MAIN, 9.45, s * Z_PIER)], NAVY, (0, -1, 0))
+        # the side span: plate girders and floor beams
+        za, zb = sorted((s * Z_PB, s * Z_A0))
+        zs = stations(za, zb, 45)
+        for q in (-1, 1):
+            edge(q * (W_SIDE + 0.45), zs, -1.6, 0.1, q, NAVY)
+            edge(q * (W_SIDE + 0.5), zs, -0.25, 0.1, q, BLUE)
+            for a, b in zip(zs, zs[1:]):
+                add(SL, [(q * 8.4, road_y(a) - 1.6, a), (q * 8.4, road_y(b) - 1.6, b), (q * (W_SIDE + 0.45), road_y(b) - 1.6, b), (q * (W_SIDE + 0.45), road_y(a) - 1.6, a)], NAVY, (0, -1, 0))
+        for a, b in zip(zs, zs[1:]):
+            add(SL, [(-W_SIDE, road_y(a) - 0.6, a), (W_SIDE, road_y(a) - 0.6, a), (W_SIDE, road_y(b) - 0.6, b), (-W_SIDE, road_y(b) - 0.6, b)], NAVY, (0, -1, 0))
+        for z in np.arange(za + 2.75, zb, 5.5):
+            beam((-W_SIDE, road_y(z) - 1.0, z), (W_SIDE, road_y(z) - 1.0, z), 0.35, 0.9, np.array(NAVY) * 1.15, faces="bsS")
+        for q in (-1, 1):
+            parapet(q * (W_SIDE + 0.3), za, zb)
+            parapet(q * (W_MAIN + 0.1), *sorted((0.0, s * (Z_PIER + 0.2))))
+        for z in np.arange(Z_PB + 8.0, Z_A0 - 2.0, 15.0):
+            for x in (-W_SIDE + 0.4, W_SIDE - 0.4):
+                y = road_y(s * z) + 0.18
+                lat("hierro", [(0.2, y), (0.1, y + 0.8), (0.07, y + 4.0), (0.2, y + 4.2)], (0.13, 0.19, 0.25), 5, x, s * z)
+                lat("plaster", [(0.16, y + 4.2), (0.3, y + 4.55), (0.16, y + 4.95), (0.0, y + 5.1)], (0.88, 0.86, 0.78), 6, x, s * z)
 
 
-# ── Suspension chains of the side spans ──────────────────────────────────────
-def chain_y(u):
-    """Upper chord over the side span, u = distance from the main tower's outer face (0) to the abutment (88)."""
-    zv, yv, a = 58.1, 14.5, 0.00727
-    return yv + a * (u - zv) ** 2
-
-
+# ── The chains ───────────────────────────────────────────────────────────────
 def chains():
-    blue, white = [], []
-    D = 2.0
-    span = Z_A0 - Z_T1
+    U = Z_A0 - Z1
+    K = 0.66 * U                                           # the low pin where the long and the short chain meet
+    long_ = lambda e: (lambda u: 12.9 + 27.4 * (1 - u / K) ** e)  # noqa: E731
+    short = lambda e: (lambda u: 12.9 + 8.4 * ((u - K) / (U - K)) ** e)  # noqa: E731
     for s in (-1, 1):
-        us = np.linspace(0.0, span, 60)
         for x in (-CH_X, CH_X):
-            up = [(x, chain_y(u), s * (Z_T1 + u)) for u in us]
-            lo = [(x, chain_y(u) - D, s * (Z_T1 + u)) for u in us]
-            white.append(sweep(up, 0.55, 0.55, WHITE))
-            white.append(sweep(lo, 0.55, 0.55, WHITE))
-            # web: verticals every 5.5 m and diagonals
-            uw = np.arange(0.0, span + 0.01, span / 16)
-            for i, u in enumerate(uw):
-                z = s * (Z_T1 + u)
-                blue.append(beam((x, chain_y(u) - D + 0.25, z), (x, chain_y(u) - 0.25, z), 0.32, 0.32, BLUE))
-                if i + 1 < len(uw):
-                    u2 = uw[i + 1]
-                    z2 = s * (Z_T1 + u2)
-                    if i % 2 == 0:
-                        blue.append(beam((x, chain_y(u) - D + 0.25, z), (x, chain_y(u2) - 0.25, z2), 0.22, 0.22, BLUE))
-                    else:
-                        blue.append(beam((x, chain_y(u) - 0.25, z), (x, chain_y(u2) - D + 0.25, z2), 0.22, 0.22, BLUE))
-                # hangers down to the deck edge
-                if 0 < i < len(uw) - 1:
-                    yd = float(road_y(z)) + 1.2
-                    blue.append(beam((x, chain_y(u) - D, z), (x, yd, z), 0.22, 0.22, BLUE))
-            # backstay: over the abutment tower and down into the approach
-            zb0, zb1 = s * Z_A1, s * (Z_A1 + 13.5)
-            yr = float(road_y(zb1))
-            white.append(sweep([(x, 21.0, zb0), (x, yr + 1.0, zb1)], 0.55, 0.55, WHITE))
-            white.append(sweep([(x, 19.0, zb0), (x, yr + 0.4, s * (Z_A1 + 11.0))], 0.55, 0.55, WHITE))
-            for k in range(1, 4):
-                t = k / 4
-                p = (x, 21.0 + (yr + 1.0 - 21.0) * t, zb0 + (zb1 - zb0) * t)
-                q = (x, 19.0 + (yr + 0.4 - 19.0) * t, zb0 + (s * (Z_A1 + 11.0) - zb0) * t)
-                blue.append(beam(p, q, 0.25, 0.25, BLUE))
-    return merge(blue), merge(white)
+            for f, g, a, b, n in ((long_(1.42), long_(2.35), 0.0, K, 11), (short(1.15), short(2.1), K, U, 6)):
+                u = np.linspace(a, b, n + 1)
+                pt = lambda h, v: (x, float(h(v)), s * (Z1 - 0.4 + v))  # noqa: E731,B023
+                for i in range(n):
+                    beam(pt(f, u[i]), pt(f, u[i + 1]), 0.75, 0.55, BLUE)
+                    beam(pt(g, u[i]), pt(g, u[i + 1]), 0.75, 0.55, BLUE)
+                    if i:
+                        beam(pt(f, u[i]), pt(g, u[i]), 0.3, 0.3, WHITE)
+                    if 0 < i < n - 1:
+                        beam(pt(f, u[i]), pt(g, u[i + 1]), 0.22, 0.22, WHITE) if i % 2 else beam(pt(g, u[i]), pt(f, u[i + 1]), 0.22, 0.22, WHITE)
+                    if i and g(u[i]) - road_y(s * (Z1 + u[i])) > 1.7:
+                        p = pt(g, u[i])
+                        beam(p, (x, road_y(p[2]) + 1.3, p[2]), 0.2, 0.2, WHITE)
+            with at(90 if x > 0 else -90, x, s * (Z1 - 0.4 + K)):
+                disc(SL, 0, 12.9, 0.75, (0.62, 0.17, 0.16), 0.42, 12)
+                ring(SL, 0, 12.9, 0.7, 1.0, BLUE, 0.45, 12)
+            z0, z1 = s * Z_A1, s * (Z_A1 + 13.5)           # the backstays behind the abutment towers
+            y1 = road_y(z1)
+            beam((x, 21.0, z0), (x, y1 + 0.9, z1), 0.75, 0.55, BLUE)
+            beam((x, 18.9, z0), (x, y1 + 0.3, s * (Z_A1 + 11.0)), 0.75, 0.55, BLUE)
 
 
 # ── Abutment towers and approaches ───────────────────────────────────────────
-def abutment(sgn):
-    z0, z1 = sorted((sgn * Z_A0, sgn * Z_A1))
-    zc = (z0 + z1) / 2
-    yr = float(road_y(zc))
-    stone, dark, roof = [], [], []
-    AX = 11.0
-    body = [(-AX, BANK_LOW), (AX, BANK_LOW), (AX, 22.0), (-AX, 22.0)]
-    hole = arch_ring(12.4, yr - 0.2, yr + 4.6, yr + 8.6)
-    stone.append(prism_z(body, z0, z1, STONE, holes=[hole]))
-    stone.append(ring_band(-AX, AX, z0, z1, BANK_LOW, yr + 0.3, GRANITE, out=0.15))
-    stone.append(ring_band(-AX, AX, z0, z1, 21.4, 22.6, STONE_D, out=0.25))
-    for x in (-AX, AX):
-        for z in (z0, z1):
-            stone.append(octagon(x, z, 1.25, BANK_LOW, 24.5, STONE))
-            roof.append(spire(x, z, 1.4, 24.5, 29.0, SLATE))
-    roof.append(hip_roof(-AX + 0.5, AX - 0.5, z0 + 0.4, z1 - 0.4, 22.6, 30.0, SLATE))
-    for zf in (z0, z1):
-        face = "+z" if zf > zc else "-z"
-        s = 1 if zf > zc else -1
-        stone.append(gable(face, -2.0, 2.0, 21.0, 26.5, 3.0, STONE, SLATE, zf + 0.25 * s))
-        dark.append(quad(0, 23.4, zf + 0.25 * s, 1.4, 3.2, face, WIN, eps=0.06))
-        for x in (-6.0, 6.0):
-            dark.append(quad(x, yr + 11.0, zf, 1.1, 3.2, face, WIN, eps=0.05))
-        for x in (-2.5, 2.5):
-            dark.append(quad(x, yr + 12.5, zf, 0.9, 2.4, face, WIN, eps=0.05))
-    for xf in (-AX, AX):
-        face = "+x" if xf > 0 else "-x"
-        for y in (yr + 4.0, yr + 10.0):
-            dark.append(quad(xf, y, zc, 1.1, 3.0, face, WIN, eps=0.05))
-    # the approach to the end of the bridge: masonry with parapets
-    za, zb = sorted((sgn * Z_A1, sgn * (Z_N if sgn > 0 else -Z_S)))
-    zs = stations(za, zb, 2.0)
-    yr0 = road_y(np.asarray(zs))
-    for x0, x1 in ((-W_SIDE - 0.6, -W_SIDE + 0.2), (W_SIDE - 0.2, W_SIDE + 0.6)):
-        stone.append(strip(x0, x1, zs, 1.1, 1.1 - BANK_LOW + float(yr0.max()) - float(yr0.min()) + 0.5, STONE_D))
-    stone.append(strip(-W_SIDE + 0.2, W_SIDE - 0.2, zs, -0.4, float(yr0.max()) - BANK_LOW, GRANITE_D))
-    # the side span's end: a granite bank seat under the deck in front of the abutment tower
-    zf = sgn * Z_A0
-    stone.append(box(2 * AX, float(road_y(zf)) - 1.6 - BANK_LOW, 3.0, GRANITE).T(0, BANK_LOW, zf - sgn * 1.5))
-    return merge(stone), merge(dark), merge(roof)
-
-
-def side_span_parapets():
-    """Parapet railings along the side spans (between the main towers and the abutment towers)."""
-    steel, white = [], []
-    for s in (-1, 1):
-        za, zb = s * Z_T1, s * Z_A0
-        for x in (-W_SIDE - 0.05, W_SIDE + 0.05):
-            n = 24
-            zs = np.linspace(za, zb, n + 1)
-            pts = [(x, float(road_y(z)) + 1.35, z) for z in zs]
-            white.append(sweep(pts, 0.16, 0.14, WHITE))
-            for z in np.arange(min(za, zb), max(za, zb), 2.0):
-                y = float(road_y(z)) + 0.18
-                steel.append(beam((x, y, z), (x, y + 1.15, z), 0.1, 0.1, BLUE))
-    return merge(steel), merge(white)
-
-
-def lamps():
-    """Lamp standards along the parapets of the side spans and the approaches (every ~11 m, estimated)."""
-    posts, heads = [], []
-    for s in (-1, 1):
-        for z in np.arange(Z_T1 + 8.0, Z_A0 - 2.0, 11.0):
-            for x in (-W_SIDE + 0.3, W_SIDE - 0.3):
-                y = float(road_y(s * z)) + 0.18
-                posts.append(cyl(0.12, 0.09, 4.2, (0.20, 0.30, 0.36), seg=6).T(x, y, s * z))
-                heads.append(cyl(0.28, 0.18, 0.7, (0.95, 0.88, 0.62), seg=6).T(x, y + 4.2, s * z))
-                heads.append(cyl(0.32, 0.0, 0.35, (0.20, 0.30, 0.36), seg=6).T(x, y + 4.9, s * z))
-    return merge(posts + heads)
+def abutment(s):
+    zc, hz, X, T = s * (Z_A0 + Z_A1) / 2, (Z_A1 - Z_A0) / 2, 10.6, 22.0
+    yr = road_y(zc)
+    o = op(0, 11.4, yr - 0.1, yr + 7.8, 4.6)
+    for k in range(4):
+        road = k % 2 == 0
+        hw, d = (X, hz) if road else (hz, X)
+        with at(k * 90, 0, zc):
+            wall(MA, -hw, hw, BANK, T, GRAN, d, [o] if road else [], n=7)
+            rect("sillares", -hw, -5.8 if road else hw, BANK, yr, PIERC, d + 0.1)
+            if road:
+                rect("sillares", 5.8, hw, BANK, yr, PIERC, d + 0.1)
+                for i in range(3):
+                    e = 0.38 * i
+                    band(SI, op(0, 11.4 + 2 * e, yr - 0.1, yr + 7.8 + e, 4.6 + 0.8 * e), 0.38, PORT if i % 2 == 0 else SHADE, d + 0.1 + 0.08 * i, n=7)
+                for u in (-7.6, 7.6):
+                    lights(u, yr + 8.6, yr + 10.8, 2, 0.6, d)
+                gablet(0, 4.4, T - 2.0, 24.2, 27.0, 2.6, d + 0.25, 3, 21.4, 23.6)
+                for q in (-1, 1):
+                    a, b = sorted((q * 2.3, q * (hw - 1.3)))
+                    merlons(SI, a, b, T + 0.5, 0.7, 0.75, 0.6, 0.4, PORT, d + 0.15)
+            else:
+                lights(0, yr + 1.6, yr + 4.2, 2, 0.6, d)
+                lights(0, yr + 7.4, yr + 10.0, 3, 0.6, d)
+                merlons(SI, -hw + 1.2, hw - 1.2, T + 0.5, 0.7, 0.75, 0.6, 0.4, PORT, d + 0.15)
+            cornice(SI, -hw, hw, T - 0.2, 0.7, 0.3, PORT, d)
+            cornice(SI, -hw, hw, yr + (8.9 if road else 6.0), 0.3, 0.2, PORT, d) if not road else None
+    with at(0, 0, zc):
+        P = shape(o, 0, 7)
+        for a, b in zip(P, P[1:] + P[:1]):
+            if a[1] < yr and b[1] < yr:
+                continue
+            m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+            add(SI, [(a[0], a[1], -hz), (b[0], b[1], -hz), (b[0], b[1], hz), (a[0], a[1], hz)], SHADE, (-m[0], yr + 3 - m[1], 0))
+    hip(PZ, [(-X + 0.5, zc + hz - 0.5), (X - 0.5, zc + hz - 0.5), (X - 0.5, zc - hz + 0.5), (-X + 0.5, zc - hz + 0.5)], T + 0.4, 7.4, SLATE, (4.2, 4.2))
+    for x in (-X, X):
+        for z in (zc - hz, zc + hz):
+            prism(SI, 1.2, 1.2, BANK, 24.6, np.array(PORT) * 0.93, 8, x, z, turn=22.5)
+            prism(SI, 1.45, 1.45, 24.6, 25.0, PORT, 8, x, z, turn=22.5)
+            prism(PZ, 1.45, 0.1, 25.0, 29.2, SLATE, 8, x, z, turn=22.5)
+            lat(SI, [(0.2, 29.0), (0.22, 29.4), (0.07, 29.6), (0.0, 30.6)], PORT, 5, x, z)
+    # the masonry approach with its parapets
+    za, zb = sorted((s * Z_A1, Z_N if s > 0 else Z_S))
+    zs = stations(za, zb, 30)
+    for q in (-1, 1):
+        for x, n in ((W_SIDE + 0.6, 1), (W_SIDE - 0.1, -1)):
+            for a, b in zip(zs, zs[1:]):
+                add("sillares", [(q * x, BANK if n > 0 else road_y(a), a), (q * x, BANK if n > 0 else road_y(b), b), (q * x, road_y(b) + 1.2, b), (q * x, road_y(a) + 1.2, a)], PIERC, (q * n, 0, 0))
+        ribbon(*sorted((q * (W_SIDE - 0.15), q * (W_SIDE + 0.7))), zs, 1.22, PORT, SI)
+    e = zb if s > 0 else za
+    add("sillares", [(-W_SIDE - 0.6, BANK, e), (W_SIDE + 0.6, BANK, e), (W_SIDE + 0.6, road_y(e), e), (-W_SIDE - 0.6, road_y(e), e)], PIERC, (0, 0, s))
+    zf = s * Z_A0
+    with at(0, 0, zf - s * 1.5):
+        bx("sillares", -X, X, BANK, road_y(zf) - 1.7, -1.5, 1.5, PIERC, "xXzZY")
 
 
 def footprint():
-    """A strip along the bridge, wider round the piers; the approaches to the two ends."""
     hw, pw = 13.0, 24.0
     right = [(hw, Z_S - 0.5), (hw, -Z_PB - 1.0), (pw, -Z_PB - 1.0), (pw, -Z_PIER + 0.5), (hw, -Z_PIER + 0.5),
              (hw, Z_PIER - 0.5), (pw, Z_PIER - 0.5), (pw, Z_PB + 1.0), (hw, Z_PB + 1.0), (hw, Z_N + 0.5)]
-    left = [(-x, z) for x, z in reversed(right)]
-    return [[round(x, 1), round(z, 1)] for x, z in right + left]
+    return [[x, z] for x, z in right + [(-x, z) for x, z in reversed(right)]]
 
 
 def main():
-    out = ROOT / "models" / "Q83125"
-    out.mkdir(parents=True, exist_ok=True)
-    stone, dark, roof, gold = [], [], [], []
     for s in (-1, 1):
-        stone.append(pier(s))
-        a, b, c, d = main_tower(s)
-        stone.append(a); dark.append(b); roof.append(c); gold.append(d)
-        a, b, c = abutment(s)
-        stone.append(a); dark.append(b); roof.append(c)
-    road, d_steel, d_white, d_dark = deck()
-    w_steel, w_glass = walkways()
-    c_blue, c_white = chains()
-    p_steel, p_white = side_span_parapets()
-    steel = merge([d_steel, d_white, w_steel, c_blue, c_white, p_steel, p_white, lamps()])
-    masonry = merge(stone + roof + [road])
-    glass = merge(dark + [d_dark, w_glass])
-    gilt = merge(gold)
-    parts = [("steelwork", steel, {"material": "steel"}), ("stone_and_deck", masonry),
-             ("windows", glass, {"material": "glass"}), ("finials", gilt, {"material": "gilt"})]
-    tris, size = write_glb(out / "model.glb", parts, roughness=0.85,
-                           materials={"steel": {"metallic": 0.25, "roughness": 0.55},
-                                      "glass": {"metallic": 0.35, "roughness": 0.18},
-                                      "gilt": {"metallic": 0.7, "roughness": 0.4}})
-    allv = np.vstack([p[1].v for p in parts])
-    lo, hi = allv.min(0), allv.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.1f}..{hi[0]:.1f}, "
-          f"y {lo[1]:.1f}..{hi[1]:.1f}, z {lo[2]:.1f}..{hi[2]:.1f}")
-    fp = footprint()
-    meta = out / "meta.json"
-    if meta.exists():
-        m = json.loads(meta.read_text(encoding="utf-8"))
-        m["footprint"] = fp
-        m["triangles"] = tris
-        meta.write_bytes((json.dumps(m, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
-        print("meta.json: footprint", len(fp), "points, triangles", tris)
+        pier(s)
+        main_tower(s)
+        abutment(s)
+    walkways()
+    decks()
+    chains()
+    save("Q83125", footprint=footprint(), freq=0.08)
 
 
 if __name__ == "__main__":

@@ -1,32 +1,22 @@
 """
-Templo de Debod (Q1140249), Madrid — built by code.
+Temple of Debod (Q1140249), Madrid — built by code.
 
 Author: Álvaro C. Chulvi (with AI assistance). Licence of the resulting model: CC BY 4.0.
-The monument: an ancient Egyptian temple from Lower Nubia (begun c. 200–180 BC under Adikhalamani, enlarged
-under the Ptolemies and Augustus), given by Egypt to Spain in 1968 and rebuilt in Madrid in 1970–1972 on the
-site of the Cuartel de la Montaña (reconstruction directed by Martín Almagro Basch). Public domain.
+The monument: a Nubian temple begun about 200 BC by King Adikhalamani of Meroë and enlarged by the Ptolemies; given by Egypt
+to Spain and rebuilt in Madrid between 1970 and 1972 by Martín Almagro Basch. Public domain.
 
 Measurements (see meta.json for the sources):
-- OpenStreetMap relation 6432785 (the temple): main block 12.6 m wide × 20.0 m long, its long axis at 77.6°;
-  a lower annex 5.9 × 4.5 m on the south side near the front. Relation 7875419: the two stone gateways on the
-  axis, 3.6 × 2.4 m and 3.9 × 3.1 m, 28.5 and 48.5 m in front of the temple. Way 549109296: the raised
-  terrace around the temple (≈33 × 35 m) and the causeway (≈13.4–16.2 m wide) that runs east between the
-  two basins of the reflecting pool and carries the gateways.
-- The pool (not mapped as water in OSM): measured on the PNOA orthophoto (IGN, CC BY 4.0): ≈41 m across
-  (x −19.6…21.6) from the terrace to 87 m in front of the temple, wrapping round the east end of the causeway
-  (which stops at 72 m).
-- The entrance (pronaos with four columns with composite floral capitals and screen walls between them)
-  faces east, towards the gateways and the pool: the main façade faces 77.6°.
-- Heights from photos on Wikimedia Commons (people and benches for scale, and counting the ~0.5 m stone
-  courses), ±10 %: terrace 1.3 m above the promenade; temple walls 6.4 m above the terrace with a cavetto
-  cornice on the front; the annex ~4.7 m; gateways ~5.5 and ~6.0 m with openings ~1.3 × 3.7 m.
-- The low grey hipped roof that protects the temple (seen on the orthophoto) is kept just above the parapet.
-Sandstone (golden beige, the restored parts a little lighter), grey granite terrace and pool kerbs, water
-as a flat blue-grey surface 0.2 m below the kerbs.
+- OpenStreetMap (relation 6432785, gateways, terrace and pools) and the PNOA orthophoto: temple 12.6 × 20.0 m, annex (mammisi)
+  5.9 × 4.5 m, terrace 31 × 35 m, stone causeway 14–16 m wide and 53 m long in the middle of a pool of 41 × 68 m, two gateways
+  of 3.6–3.9 × 2.4–3.1 m, and behind the temple a second pool of 26 × 40 m with a round end.
+- Heights: the cameras of «Debod temple and gates.jpg» and «Temple of Debod 187.jpg» solved together from the
+  plan (36 points, 9 px of error): temple 6.2 m above its terrace, annex 3.7 m, both gateways 5.9 m, doorway 4.5 m.
+- «Debod Fachada 01.JPG», «Debod Fachada 04.JPG»: four columns with two kinds of composite capitals, screen walls with a small
+  cavetto between them, the tall doorway in the middle, roll moulding and cavetto cornice along the façade.
+Not modelled: the inner chapels and their reliefs.
 
-Axes (docs/MODEL_SPEC.md): +Y up, the entrance (east) façade faces +Z, the gateways and the pool lie
-towards +Z, +X points to 347.6° (north-north-west). Origin on the ground (promenade level) at the centroid
-of the OSM outline of the temple; the temple axis is at x = +0.9.
+Axes (docs/MODEL_SPEC.md): +Y up, the entrance of the temple faces +Z (heading 77.6°), origin on the ground at the centroid of
+the OSM outline of the temple; y = 0 is the walk around the pools.
 
     python model_sources/Q1140249_templo_de_debod.py   -> models/Q1140249/model.glb
 """
@@ -38,277 +28,215 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, lathe, cap, walls, extrude, offset, write_glb, GLASS  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from archkit import add, at, ball, bx, cap, disc, grow, lat, limb, mould, person, rect, save, side, up  # noqa: E402
+from meshkit import Mesh, offset  # noqa: E402,F401
 
-rng = np.random.default_rng(1972)
-
-SAND = np.array((0.79, 0.66, 0.46))
-SAND_L = (0.84, 0.73, 0.54)
-JOINT = (0.66, 0.54, 0.37)
-DARK = (0.30, 0.24, 0.17)
-GRANITE = (0.56, 0.56, 0.54)
-PAVE = (0.80, 0.79, 0.75)
-KERB = (0.70, 0.70, 0.68)
-WATER = (0.36, 0.46, 0.48)
-ROOF = (0.68, 0.69, 0.70)
-FOUND = -3.0
-
-PT = 1.3                       # top of the terrace
-TOP = PT + 6.4                 # top of the temple walls
-CW = 0.25                      # causeway and kerb tops
-WL = 0.05                      # water level
-AX = 0.9                       # the temple axis (x)
-
-# OSM relation 6432785 in model x/z (heading 77.6°, origin its centroid)
-TEMPLE = [(7.2, -10.6), (-5.4, -10.6), (-5.4, 9.4), (7.2, 9.4)]
-ANNEX = [(-5.4, 3.8), (-11.3, 3.8), (-11.3, 8.3), (-5.4, 8.3)]
-# way 549109296: the terrace (front-corner stair notches simplified) and the causeway
-TERRACE = [(15.3, -16.4), (17.6, 14.7), (17.9, 18.6), (-15.6, 18.7), (-15.2, 14.8), (-13.5, -16.4)]
-CAUSEWAY = [(-5.7, 18.85), (7.7, 18.85), (9.2, 72.4), (-7.0, 72.2)]
-POOL = [(-19.6, 18.75), (21.6, 18.75), (21.6, 87.0), (-19.6, 87.0)]
-# relation 7875419: the gateways (x0, x1, z0, z1)
-GATES = [(-0.7, 2.9, 37.9, 40.3), (-0.8, 3.1, 57.9, 61.0)]
+rng = np.random.default_rng(200)
+SA = np.array((0.90, 0.835, 0.745))       # sandstone
+SD = np.array((0.84, 0.765, 0.68))        # the more weathered gateways
+GR = np.array((0.78, 0.775, 0.755))       # granite
+PV = np.array((0.80, 0.785, 0.75))        # paving
+BED = np.array((0.42, 0.45, 0.42))
+WA = (0.30, 0.38, 0.37)
+DK = (0.17, 0.14, 0.12)
+FND = -4.0
+AX, WL, CW0, CW1, LT, PT, TOP, AN = 0.9, 0.1, 0.35, 0.8, 0.85, 1.15, 7.4, 4.9
+TEMPLE = [(-5.4, -10.6), (7.2, -10.6), (7.2, 9.4), (-5.4, 9.4)]
+ANNEX = [(-11.3, 3.8), (-5.2, 3.8), (-5.2, 8.3), (-11.3, 8.3)]
+TERR = [(-13.5, -16.4), (15.3, -16.4), (17.6, 14.8), (-15.2, 14.8)]
+LAND = [(-15.2, 14.8), (17.6, 14.8), (17.9, 18.7), (-15.6, 18.7)]
+CAUSE = [(-5.9, 18.7), (7.8, 18.7), (9.2, 72.3), (-7.0, 72.3)]
+POOL = [(-15.6, 18.7), (17.9, 18.7), (21.6, 87.0), (-19.6, 87.0)]
+REAR = [(-11.7, -28.2), (13.6, -28.2), (11.3, -57.0)] + [(0.7 + 10.6 * math.cos(t), -57.0 - 10.2 * math.sin(t)) for t in np.linspace(0, math.pi, 13)[1:-1]] + [(-9.9, -57.0)]
+BAT = 0.055                               # batter of the walls, metres per metre
 
 
-def sc(c, k=0.03):
-    return tuple(np.clip(np.asarray(c) * (1 + rng.normal(0, k)), 0, 1))
+def wall_course(a, b, y0, y1, c, t0=0.0, t1=0.0, rough=0.0, h=0.5):
+    """A battered wall in courses: side(a, b); t0/t1 give the batter at the ends (corners). Every course a little apart."""
+    L = math.dist(a, b)
+    n = max(1, round((y1 - y0) / h))
+    with side(a, b):
+        for k in range(n):
+            p, q = y0 + (y1 - y0) * k / n, y0 + (y1 - y0) * (k + 1) / n
+            wp, wq = -BAT * (p - y0), -BAT * (q - y0)
+            m = max(1, int(L / 1.25)) if rough else 1
+            E = np.linspace(0, 1, m + 1)
+            if m > 1:
+                E[1:-1] += rng.uniform(-0.12, 0.12, m - 1) + (0.25 / m if k % 2 else -0.25 / m)
+            for i in range(m):
+                e = rng.uniform(0, rough) if rough else 0.0
+                xs = [(-L / 2 - t0 * wp) + (L + (t0 + t1) * wp) * E[i], (-L / 2 - t0 * wp) + (L + (t0 + t1) * wp) * E[i + 1]]
+                xt = [(-L / 2 - t0 * wq) + (L + (t0 + t1) * wq) * E[i], (-L / 2 - t0 * wq) + (L + (t0 + t1) * wq) * E[i + 1]]
+                cc = c * rng.uniform(0.94, 1.05)
+                add("sillares", [(xs[0], p, wp + e), (xs[1], p, wp + e), (xt[1], q, wq + e), (xt[0], q, wq + e)], cc, (0, 0, 1))
 
 
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
+def cornice_run(a, b, y, c, ov=0.55, torus=True):
+    """Roll moulding, cavetto and fillet along a wall whose face at height y is the segment a-b."""
+    L = math.dist(a, b)
+    with side(a, b):
+        P = [(0, 0), (0.09, 0.03), (0.12, 0.1), (0.09, 0.17), (0.0, 0.2), (0.02, 0.4), (0.14, 0.6), (ov * 0.75, 0.75), (ov, 0.78), (ov, 0.98), (-0.3, 1.0)]
+        for (w0, y0), (w1, y1) in zip(P, P[1:]):
+            n = (0, w0 - w1 + 1e-6, y1 - y0)
+            add("sillares", [(-L / 2 - max(w0, 0), y + y0, w0), (L / 2 + max(w0, 0), y + y0, w0), (L / 2 + max(w1, 0), y + y1, w1), (-L / 2 - max(w1, 0), y + y1, w1)], c, n)
 
 
-def rect(x0, x1, z0, z1):
-    return [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
-
-
-def courses(ring, y0, y1, step=0.5, c=JOINT, eps=0.012):
-    """Thin joints between the stone courses (horizontal bands just proud of the wall)."""
-    out = []
-    o = offset(ring, eps)
-    for y in np.arange(y0 + step, y1 - 0.1, step):
-        out.append(walls(o, y - 0.015, y + 0.015, c))
-    return out
-
-
-def banded(ring, y0, y1, step=0.5, base=SAND, k=0.045):
-    """Walls built course by course, each course a slightly different sandstone (old and restored blocks)."""
-    out = []
-    ys = list(np.arange(y0, y1, step)) + [y1]
-    for a, b in zip(ys[:-1], ys[1:]):
-        if b - a > 1e-6:
-            out.append(walls(ring, a, b, sc(base, k)))
-    return merge(out)
-
-
-def cavetto(x0, x1, z, y0, h, proj, c, seg=6, side=1):
-    """Egyptian gorge cornice along x on the face z (facing side): a quarter-round flaring out, with a flat
-    top slab; ends closed."""
-    prof = [(proj * (1 - math.cos(t * math.pi / 2)), y0 + h * math.sin(t * math.pi / 2)) for t in np.linspace(0, 1, seg + 1)]
-    V, F = [], []
-    for d, y in prof:
-        V += [(x0 - d, y, z + side * d), (x1 + d, y, z + side * d)]
-    for i in range(seg):
-        a = 2 * i
-        F += [(a, a + 1, a + 3), (a, a + 3, a + 2)]
-    m = Mesh(V, F, c)
-    v = m.v[m.f[0]]
-    n = np.cross(v[1] - v[0], v[2] - v[0])
-    if n[2] * side < 0:
-        m.f = m.f[:, ::-1]
-    return m
-
-
-def gorge_box(x0, x1, z0, z1, y0, h, proj, c):
-    """A cavetto cornice running round a rectangle (four flaring faces + the top)."""
-    prof = [(proj * (1 - math.cos(t * math.pi / 2)), y0 + h * math.sin(t * math.pi / 2)) for t in np.linspace(0, 1, 7)]
-    rings = [[(x0 - d, z0 - d), (x1 + d, z0 - d), (x1 + d, z1 + d), (x0 - d, z1 + d)] for d, _ in prof]
-    V, F = [], []
-    for (d, y), r in zip(prof, rings):
-        V += [(x, y, z) for x, z in r]
-    for i in range(len(prof) - 1):
-        for j in range(4):
-            a, b = i * 4 + j, i * 4 + (j + 1) % 4
-            F += [(a, b, b + 4), (a, b + 4, a + 4)]
-    m = Mesh(V, F, c)
-    v = m.v[m.f[0]]; ctr = np.array([(x0 + x1) / 2, 0, (z0 + z1) / 2])
-    n = np.cross(v[1] - v[0], v[2] - v[0])
-    if np.dot(n, v[0] - ctr) < 0:
-        m.f = m.f[:, ::-1]
-    top = prof[-1]
-    slab = B(x0 - proj - 0.05, x1 + proj + 0.05, top[1], top[1] + 0.18, z0 - proj - 0.05, z1 + proj + 0.05, c)
-    return [m, slab]
-
-
-def torus_edges(x0, x1, z0, z1, y0, y1, c, r=0.13):
-    """The round mouldings on the four vertical edges."""
-    return [cyl(r, r, y1 - y0, c, 8).T(x, y0, z) for x in (x0, x1) for z in (z0, z1)]
-
-
-# ── The terrace, the causeway and the pool ──────────────────────────────────
-def site():
-    out = []
-    out.append(extrude(TERRACE, FOUND, PT - 0.25, GRANITE, top=False))
-    out.append(extrude(offset(TERRACE, 0.05), PT - 0.25, PT, sc(KERB, 0.0), top_c=PAVE))
-    # steps down from the terrace to the causeway
-    n = 5
-    for i in range(n):
-        z0 = 18.62 + i * 0.466
-        out.append(B(-5.8 + 0.03 * i, 7.75 + 0.03 * i, -0.5, PT - (i + 1) * (PT - CW) / n, z0, z0 + 0.466 + (0.01 if i < n - 1 else 0), sc(KERB, 0.01)))
-    # the causeway (starts after the steps)
-    cw = [(-5.75, 20.95), (7.75, 20.95), (9.2, 72.4), (-7.0, 72.2)]
-    out.append(extrude(cw, -1.0, CW, GRANITE, top_c=PAVE))
-    # the kerb round the pool and the water
-    out.append(extrude(offset(POOL, 0.6), -1.0, CW + 0.05, KERB, holes=[POOL]))
-    return out
-
-
-def water():
-    U = [(-19.6, 18.75), (-5.7, 18.75), (-7.0, 72.2), (9.2, 72.4), (7.7, 18.75), (21.6, 18.75), (21.6, 87.0), (-19.6, 87.0)]
-    return cap(U, WL, WATER)
-
-
-# ── The temple ───────────────────────────────────────────────────────────────
-ZP = 6.9          # back of the pronaos (front of the closed rooms)
-ZF = 9.4          # front of the temple
+def ring_at(R, d):
+    return [tuple(p) for p in grow(R, d)][::-1]
 
 
 def temple():
-    out = []
-    x0, x1, z0, z1 = -5.4, 7.2, -10.6, ZF
-    # the closed body (to the back of the pronaos) and the two front piers (antae) of the pronaos
-    body = rect(x0, x1, z0, ZP)
-    out.append(walls(body, PT - 0.3, PT, sc(SAND, 0.0)))
-    out.append(banded(body, PT, TOP))
-    out += courses(body, PT, TOP)
-    for a, b in ((x0, -3.5), (5.3, x1)):
-        out.append(B(a, b, PT - 0.3, TOP, ZP - 0.01, z1, sc(SAND, 0.01)))
-        out.append(banded(offset(rect(a, b, ZP + 0.02, z1), 0.006), PT, TOP))
-        out += courses(rect(a, b, ZP + 0.02, z1), PT, TOP)
-    out += torus_edges(x0 - 0.02, x1 + 0.02, z0 - 0.02, z1 + 0.02, PT, TOP - 0.05, SAND_L)
-    # pronaos: dark back wall with the doorway, four columns with floral capitals, screen walls between them
-    out.append(B(-3.5, 5.3, PT, TOP - 0.6, ZP - 0.2, ZP + 0.01, DARK))
-    out.append(B(AX - 0.8, AX + 0.8, PT, PT + 3.6, ZP + 0.01, ZP + 0.06, (0.16, 0.13, 0.10)))
-    cols = [AX - 3.3, AX - 1.1, AX + 1.1, AX + 3.3]
-    zc = ZF - 0.5
-    for x in cols:
-        out.append(B(x - 0.5, x + 0.5, PT, PT + 0.15, zc - 0.5, zc + 0.5, SAND_L))
-        out.append(cyl(0.42, 0.40, 4.2, sc(SAND_L, 0.02), 14).T(x, PT + 0.15, zc))
-        out.append(lathe([(0.40, 0), (0.5, 0.35), (0.68, 0.75), (0.74, 0.95), (0, 0.95)], SAND_L, 14).T(x, PT + 4.35, zc))   # bell capital
-        for k in range(8):
-            t = k * math.pi / 4
-            out.append(box(0.2, 0.7, 0.12, SAND).R(0.25 * math.sin(t), 0, -0.25 * math.cos(t)).T(x + 0.55 * math.cos(t), PT + 4.55, zc + 0.55 * math.sin(t)))
-        out.append(B(x - 0.45, x + 0.45, PT + 5.3, TOP - 0.7, zc - 0.45, zc + 0.45, SAND))               # abacus block
-    # screen walls (half height) between the columns and the antae, except the doorway in the middle
-    for a, b in ((-3.5, cols[0]), (cols[0], cols[1]), (cols[2], cols[3]), (cols[3], 5.3)):
-        out.append(B(a, b, PT, PT + 2.7, zc - 0.25, zc + 0.25, sc(SAND, 0.01)))
-        out.append(cavetto(a + 0.05, b - 0.05, zc + 0.25, PT + 2.7, 0.35, 0.18, SAND_L))
-        out.append(B(a, b, PT + 2.7, PT + 2.95, zc - 0.3, zc + 0.25, SAND_L))
-    # the doorway between the two middle columns: jambs and a broken lintel (the usual Ptolemaic screen door)
-    for a, b in ((cols[1] + 0.35, AX - 0.6), (AX + 0.6, cols[2] - 0.35)):
-        out.append(B(a, b, PT, PT + 2.95, zc - 0.25, zc + 0.25, sc(SAND, 0.01)))
-    # architrave over the columns, cavetto cornice across the front, its top slab
-    out.append(B(-3.5, 5.3, TOP - 0.7, TOP, ZP, zc + 0.5, sc(SAND, 0.01)))
-    out.append(B(x0 - 0.15, x1 + 0.15, TOP - 0.85, TOP - 0.7, z1 - 0.05, z1 + 0.12, SAND_L))       # torus band
-    out.append(cavetto(x0 - 0.15, x1 + 0.15, z1 + 0.12, TOP, 0.85, 0.55, sc(SAND_L, 0.0)))
-    out.append(B(x0 - 0.75, x1 + 0.75, TOP + 0.85, TOP + 1.05, z1 - 2.5, z1 + 0.72, SAND_L))
-    out.append(B(x0, x1, TOP, TOP + 0.85, ZP, z1 + 0.11, sc(SAND, 0.0)))                          # behind the cornice
-    # winged sun disc over the doorway
-    out.append(cyl(0.32, 0.32, 0.1, (0.62, 0.48, 0.28), 14).R(math.pi / 2, 0, 0).T(AX, TOP - 0.35, zc + 0.62))
-    for s in (-1, 1):
-        out.append(B(AX + s * 0.3 - (1.3 if s < 0 else 0), AX + s * 0.3 + (1.3 if s > 0 else 0), TOP - 0.45, TOP - 0.25, zc + 0.5, zc + 0.56, (0.62, 0.48, 0.28)))
-    # coping round the rest of the top, the low protective roof
-    out.append(B(x0 - 0.12, x1 + 0.12, TOP, TOP + 0.35, z0 - 0.12, z1 - 2.5, SAND_L))
-    out.append(hip(x0 + 0.3, x1 - 0.3, z0 + 0.3, z1 - 2.8, TOP + 0.2, 0.2, ROOF))
-    out.append(B(AX - 0.6, AX + 0.6, TOP + 1.0, TOP + 1.25, -6.0, -4.8, (0.90, 0.91, 0.92)))       # skylights
-    out.append(B(AX - 0.6, AX + 0.6, TOP + 1.0, TOP + 1.25, 0.6, 1.8, (0.90, 0.91, 0.92)))
-    # the annex on the south side (Roman-period rooms), lower
-    ax0, ax1, az0, az1 = -11.3, -5.4, 3.8, 8.3
-    at = PT + 4.7
-    out.append(walls(rect(ax0, ax1 + 0.01, az0, az1), PT - 0.3, PT, sc(SAND_L, 0.0)))
-    out.append(banded(rect(ax0, ax1 + 0.01, az0, az1), PT, at, base=np.array(SAND_L)))
-    out += courses(rect(ax0, ax1, az0, az1), PT, at)
-    out.append(B(ax0 - 0.1, ax1 - 0.02, at, at + 0.3, az0 - 0.1, az1 + 0.1, SAND_L))
-    out.append(cap(rect(ax0 + 0.05, ax1 - 0.05, az0 + 0.05, az1 - 0.05), at + 0.31, ROOF))
-    out += torus_edges(ax0 - 0.02, ax0 - 0.02, az0 - 0.02, az1 + 0.02, PT, at - 0.05, SAND_L)[:2]
-    return out
+    yb = TOP - 1.0                                              # top of the battered wall, under the roll
+    B = -BAT * (yb - PT)
+    a, b, c, d = TEMPLE                                         # rear left, rear right, front right, front left
+    wall_course(b, a, PT, yb, SA, 1, 1); wall_course(c, b, PT, yb, SA, 1, 1); wall_course(a, d, PT, yb, SA, 1, 1)
+    q = [(a[0] - B, a[1] - B), (b[0] + B, b[1] - B), (c[0] + B, c[1] + B), (d[0] - B, d[1] + B)]
+    for i, j in ((1, 0), (2, 1), (0, 3), (3, 2)):
+        cornice_run(q[i], q[j], yb, SA * 1.02)
+    # the front with its wide opening
+    zf = d[1]
+    x0, x1, yo = AX - 4.45, AX + 4.45, 5.75
+    f = lambda y: zf - BAT * (y - PT)                           # noqa: E731
+    e = lambda y, s: (d[0] - (-BAT) * (y - PT)) if s < 0 else (c[0] - BAT * (y - PT))  # noqa: E731
+    for s, xi in ((-1, x0), (1, x1)):
+        for k in range(9):
+            p, r = PT + (yo - PT) * k / 9, PT + (yo - PT) * (k + 1) / 9
+            add("sillares", [(e(p, s), p, f(p)), (xi, p, f(p)), (xi, r, f(r)), (e(r, s), r, f(r))], SA * rng.uniform(0.95, 1.05), (0, 0, 1))
+        add("sillares", [(xi, PT, f(PT)), (xi, PT, 6.4), (xi, yo, 6.4), (xi, yo, f(yo))], SA * 0.93, (-s, 0, 0))
+    add("sillares", [(e(yo, -1), yo, f(yo)), (e(yo, 1), yo, f(yo)), (e(yb, 1), yb, f(yb)), (e(yb, -1), yb, f(yb))], SA, (0, 0, 1))
+    add("sillares", [(x0, yo, f(yo)), (x1, yo, f(yo)), (x1, yo, 6.4), (x0, yo, 6.4)], SA * 0.85, (0, -1, 0))
+    add("sillares", [(x0, PT, 6.4), (x1, PT, 6.4), (x1, yo, 6.4), (x0, yo, 6.4)], SA * 0.62, (0, 0, 1))
+    up("suelo", [(x0, PT + 0.02, 6.4), (x1, PT + 0.02, 6.4), (x1, PT + 0.02, zf), (x0, PT + 0.02, zf)], PV * 0.8)
+    rect("madera", AX - 0.65, AX + 0.65, PT, PT + 3.0, DK, 6.42)
+    zc = zf - 0.75
+    C = [AX - 3.3, AX - 1.2, AX + 1.2, AX + 3.3]
+    for k, x in enumerate(C):
+        lat("sillares", [(0.47, PT), (0.46, PT + 0.2), (0.43, PT + 1.8), (0.40, 4.35)], SA * 0.97, 14, x, zc)
+        for i in range(5):
+            lat("sillares", [(0.41, 4.35 + 0.07 * i), (0.44, 4.385 + 0.07 * i), (0.41, 4.42 + 0.07 * i)], SA * 0.97, 12, x, zc)
+        lat("sillares", [(0.41, 4.7), (0.5, 4.95), (0.62, 5.2), (0.72, 5.42), (0.7, 5.48), (0.3, 5.5)], SA, 8 if k in (0, 3) else 16, x, zc)
+        for j in range(8):                                      # leaves of the composite capital
+            t = math.radians(45 * j + (22.5 if k in (0, 3) else 0))
+            ball("sillares", x + 0.55 * math.sin(t), 5.27, zc + 0.55 * math.cos(t), 0.2, SA * 1.02, 5, (1, 1.15, 1))
+            t += math.radians(22.5)
+            ball("sillares", x + 0.47 * math.sin(t), 4.95, zc + 0.47 * math.cos(t), 0.13, SA, 4, (1, 1.2, 1))
+        bx("sillares", x - 0.4, x + 0.4, 5.48, yo + 0.02, zc - 0.4, zc + 0.4, SA * 0.95, "xXzZ")
+    for u0, u1 in ((x0, C[0] - 0.3), (C[0] + 0.3, C[1] - 0.45), (C[2] + 0.45, C[3] - 0.3), (C[3] + 0.3, x1)):
+        bx("sillares", u0, u1, PT, 3.0, zc - 0.25, zc + 0.3, SA, "zZ"); bx("sillares", u0, u1, 3.0, 3.1, zc - 0.3, zc + 0.36, SA, "yZz")
+        add("sillares", [(u0, 3.1, zc + 0.3), (u1, 3.1, zc + 0.3), (u1, 3.42, zc + 0.52), (u0, 3.42, zc + 0.52)], SA * 1.02, (0, -0.5, 1)); bx("sillares", u0, u1, 3.42, 3.52, zc - 0.3, zc + 0.52, SA * 1.02, "ZzYy")
+        rect("sillares", u0 + 0.15, u1 - 0.15, 1.6, 2.8, SA * 0.95, zc + 0.32)
+    for s in (-1, 1):                                           # the doorway between the middle columns
+        u0, u1 = sorted((AX + s * 0.62, AX + s * 1.12))
+        bx("sillares", u0, u1, PT, 3.95, zc - 0.3, zc + 0.62, SA, "xXzZ"); bx("sillares", *sorted((AX + s * 0.42, AX + s * 1.2)), 3.95, 4.2, zc - 0.35, zc + 0.75, SA * 1.02, "xXzZyY")
+        rect("glass", *sorted((AX + s * 0.05, AX + s * 0.62)), PT, 3.7, (0.24, 0.24, 0.23), zc - 0.1)
+    disc("sillares", AX, TOP - 0.45, 0.24, SA * 0.9, zf + BAT * (PT - TOP) + 0.42, 12)
+    bx("sillares", AX - 0.35, AX + 0.35, 6.55, 7.1, zf - 0.5, zf - 0.12, SA * 0.95, "xXZy")
+    # the modern roof
+    q = [(p[0] * 0.965 + 0.03, p[1] * 0.965) for p in q]
+    up("lead", [(x, TOP - 0.12, z) for x, z in q], (0.66, 0.67, 0.66))
+    for x in np.linspace(-4.4, 6.2, 12):
+        bx("lead", x - 0.04, x + 0.04, TOP - 0.12, TOP - 0.04, -9.8, 8.4, (0.72, 0.73, 0.72), "xXY")
+    for z in (-6.6, -0.3):
+        bx("glass", AX - 0.9, AX + 0.9, TOP - 0.12, TOP + 0.2, z - 0.35, z + 0.35, (0.74, 0.79, 0.80), "xXzZY")
 
 
-def hip(x0, x1, z0, z1, y0, k, c):
-    """Hipped roof, ridge along the longer side, pitch k."""
-    if (x1 - x0) < (z1 - z0):
-        m = hip(z0, z1, x0, x1, y0, k, c)
-        m.v = m.v[:, [2, 1, 0]]; m.f = m.f[:, ::-1]
-        return m
-    W = z1 - z0
-    h = k * W / 2
-    zc = (z0 + z1) / 2
-    r0, r1 = x0 + W / 2, x1 - W / 2
-    V = [(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1), (r0, y0 + h, zc), (r1, y0 + h, zc)]
-    F = [(0, 4, 5), (0, 5, 1), (3, 2, 5), (3, 5, 4), (0, 3, 4), (1, 5, 2)]
-    return Mesh(V, F, c)
+def annex():
+    a, b, c, d = ANNEX
+    yb = AN - 0.35
+    B = BAT * (yb - PT)
+    wall_course(b, a, PT, yb, SA * 0.98, 0, 1); wall_course(a, d, PT, yb, SA * 0.98, 1, 1); wall_course(d, c, PT, yb, SA * 0.98, 1, 0)
+    q = [(a[0] + B, a[1] + B), (b[0], b[1] + B), (c[0], c[1] - B), (d[0] + B, d[1] - B)]
+    mould("sillares", q, [(0.0, yb), (0.1, yb + 0.04), (0.1, yb + 0.16), (0.02, yb + 0.2), (0.12, AN), (-0.3, AN), (-0.3, AN - 0.15)], SA, top=np.array((0.68, 0.69, 0.68)))
 
 
-# ── The gateways ─────────────────────────────────────────────────────────────
-def gateway(x0, x1, z0, z1, h, ow, oh, broken=False):
-    out = []
+def gate(x0, x1, z0, z1, y, broken):
+    """A gateway: battered rough walls, a through passage, the roll and cavetto cornice, in ruins on some sides."""
+    H, ow, oh = 5.9, 1.45, 4.45
     xc = (x0 + x1) / 2
-    y0 = CW
-    body = h - 0.65
-    for a, b in ((x0, xc - ow / 2), (xc + ow / 2, x1)):
-        out.append(B(a, b, FOUND, y0 + body, z0, z1, sc(SAND, 0.02)))
-        out.append(banded(offset(rect(a, b, z0, z1), 0.006), y0, y0 + body, step=0.52))
-        out += courses(rect(a, b, z0, z1), y0, y0 + body, step=0.52)
-    out.append(B(xc - ow / 2 - 0.01, xc + ow / 2 + 0.01, y0 + oh, y0 + body, z0, z1, sc(SAND, 0.02)))  # lintel
-    out.append(banded(offset(rect(xc - ow / 2, xc + ow / 2, z0, z1), 0.009), y0 + oh, y0 + body, step=0.52))
-    out += courses(rect(xc - ow / 2, xc + ow / 2, z0, z1), y0 + oh, y0 + body, step=0.52)
-    out.append(B(xc - ow / 2 + 0.01, xc + ow / 2 - 0.01, y0 - 0.02, y0 + 0.08, z0 + 0.01, z1 - 0.01, SAND_L))  # threshold
-    out += torus_edges(x0 - 0.03, x1 + 0.03, z0 - 0.03, z1 + 0.03, y0, y0 + body - 0.1, SAND_L, r=0.1)
-    out.append(B(x0 - 0.08, x1 + 0.08, y0 + body - 0.12, y0 + body - 0.01, z0 - 0.08, z1 + 0.08, SAND_L))  # torus band
-    g = gorge_box(x0, x1, z0, z1, y0 + body, 0.45, 0.35, sc(SAND_L, 0.0))
-    if broken:                     # a missing block at one end of the cornice slab (as on the eastern gate)
-        g[-1] = B(x0 - 0.4, x1 - 0.9, y0 + body + 0.45, y0 + body + 0.63, z0 - 0.4, z1 + 0.4, SAND_L)
-    out += g
-    # the sun disc on the gorge over the passage, both faces
-    for z, s in ((z1 + 0.2, 1), (z0 - 0.2, -1)):
-        out.append(cyl(0.22, 0.22, 0.08, (0.66, 0.52, 0.32), 12).R(math.pi / 2, 0, 0).T(xc, y0 + body + 0.25, z - s * 0.04))
-    return out
+    ys = y + 4.75
+    B = BAT * (ys - y)
+    for s in (-1, 1):                                           # long outer sides, rough
+        x = x0 if s < 0 else x1
+        a, b = ((x, z0), (x, z1)) if s < 0 else ((x, z1), (x, z0))
+        wall_course(a, b, y, ys, SD, 1, 1, 0.11, 0.42)
+    for s, z in ((1, z1), (-1, z0)):                            # the faces with the doorway
+        n = 11
+        for k in range(n):
+            p, r = y + (ys - y) * k / n, y + (ys - y) * (k + 1) / n
+            fp, fr = z - s * BAT * (p - y), z - s * BAT * (r - y)
+            for q in (-1, 1):
+                ex = lambda t: (x0 + BAT * (t - y)) if q < 0 else (x1 - BAT * (t - y))  # noqa: E731,B023
+                if p < y + oh - 0.01:
+                    r2 = min(r, y + oh)
+                    f2 = z - s * BAT * (r2 - y)
+                    add("sillares", [(ex(p), p, fp), (xc + q * ow / 2, p, fp), (xc + q * ow / 2, r2, f2), (ex(r2), r2, f2)], SD * rng.uniform(0.93, 1.07), (0, 0, s))
+        f1, f2 = z - s * BAT * oh, z - s * BAT * (ys - y)
+        add("sillares", [(x0 + BAT * oh, y + oh, f1), (x1 - BAT * oh, y + oh, f1), (x1 - B, ys, f2), (x0 + B, ys, f2)], SD * 1.05, (0, 0, s))
+    za, zb = z0, z1
+    for q in (-1, 1):                                           # the passage, wider inside
+        x = xc + q * ow / 2
+        for u, v, dx in ((za, za + 0.75, 0), (za + 0.75, zb - 0.75, 0.3), (zb - 0.75, zb, 0)):
+            i0, i1 = u + (BAT * oh if u == za else 0), v - (BAT * oh if v == zb else 0)
+            add("sillares", [(x + q * dx, y, u), (x + q * dx, y, v), (x + q * dx, y + oh, i1), (x + q * dx, y + oh, i0)], SD * 0.95, (-q, 0, 0))
+        for u, s in ((za + 0.75, 1), (zb - 0.75, -1)):
+            add("sillares", [(x, y, u), (x + q * 0.3, y, u), (x + q * 0.3, y + oh, u), (x, y + oh, u)], SD * 0.9, (0, 0, s))
+    add("sillares", [(xc - 1.05, y + oh, za + 0.2), (xc + 1.05, y + oh, za + 0.2), (xc + 1.05, y + oh, zb - 0.2), (xc - 1.05, y + oh, zb - 0.2)], SD * 0.8, (0, -1, 0))
+    p0, p1, w0, w1 = x0 + B, x1 - B, z0 + B, z1 - B
+    if broken:                                                  # cornice only partly left
+        bx("sillares", p0, p1, ys, ys + 0.62, w0, w1, SD, "xXzZY"); cornice_run((p0, w0), (p0, w0 + 1.1), ys, SD * 0.98, 0.5); bx("sillares", p0 + 0.02, p0 + 1.5, ys + 0.6, ys + 0.98, w0 + 0.1, w0 + 1.1, SD, "XzZY")
+        for x in (p1 - 1.0, p1 - 0.3):
+            bx("sillares", x - 0.3, x + 0.33, ys + 0.6, ys + rng.uniform(0.78, 0.95), w0 + 0.1, w1 - 0.15, SD * rng.uniform(0.95, 1.05), "xXzZY")
+    else:
+        bx("sillares", p0, p1, ys, ys + 0.55, w0, w1, SD, "xXzZ")
+        for (a, b, h) in (((p0, w1), (p1, w1), 0), ((p1, w0), (p0, w0), 0), ((p0, w0), (p0, w1 - 1.2), -0.02)):
+            cornice_run(a, b, ys, SD * rng.uniform(0.97, 1.04), 0.6)
+        up("sillares", [(p0, y + H - 0.15, w0), (p1, y + H - 0.15, w0), (p1, y + H - 0.15, w1), (p0, y + H - 0.15, w1)], SD * 0.9); bx("sillares", p1 - 0.35, p1 - 0.02, ys + 0.5, y + H - 0.15, w0, w1, SD * 0.95, "X")
+        bx("sillares", xc - 0.38, xc + 0.38, ys + 0.3, ys + 0.72, w1, w1 + 0.24, SD * 1.03, "xXyYZ")
 
 
-def main():
-    out = ROOT / "models" / "Q1140249"
-    out.mkdir(parents=True, exist_ok=True)
-    stone = merge(site() + temple()
-                  + gateway(*GATES[0], h=5.5, ow=1.3, oh=3.6)
-                  + gateway(*GATES[1], h=6.0, ow=1.4, oh=3.8, broken=True))
-    w = water()
-    parts = [("templo_de_debod", stone), ("pool", w, {"material": "water"})]
-    tris, size = write_glb(out / "model.glb", parts, roughness=0.9, materials={"water": GLASS})
-    allv = np.vstack([p[1].v for p in parts])
-    lo, hi = allv.min(0), allv.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
-    # footprint: convex hull of the terrace, the annex and the pool kerb, grown by 1 m
-    pts = np.array(TERRACE + ANNEX + offset(POOL, 0.6))
-    hull = convex_hull(pts)
-    fp = [(round(x, 2), round(z, 2)) for x, z in offset(hull, 1.0)]
-    print("footprint:", fp)
+def prism(ring, y0, y1, c, ct, mat="sillares", cap_mat="suelo"):
+    mould(mat, ring, [(0, y0), (0, y1)], c)
+    cap(cap_mat, ring, y1, ct) if False else up(cap_mat, [(x, y1, z) for x, z in ring], ct)
 
 
-def convex_hull(P):
-    P = sorted(map(tuple, P))
-    def half(seq):
-        h = []
-        for p in seq:
-            while len(h) >= 2 and (h[-1][0] - h[-2][0]) * (p[1] - h[-2][1]) - (h[-1][1] - h[-2][1]) * (p[0] - h[-2][0]) <= 0:
-                h.pop()
-            h.append(p)
-        return h
-    lower, upper = half(P), half(P[::-1])
-    return lower[:-1] + upper[:-1]
+def basin(ring, w=0.9, skip=False):
+    """Pool: granite kerb, sloping stone bed and the sheet of water."""
+    O = [tuple(p) for p in grow(ring, w)]
+    I = [tuple(p) for p in grow(ring, 0)]
+    n = len(I)
+    for i in range(n):
+        j = (i + 1) % n
+        if skip and abs(I[i][1] - 18.7) < 0.1 and abs(I[j][1] - 18.7) < 0.1:
+            continue
+        a, b, c, d = I[i], I[j], O[j], O[i]
+        up("sillares", [(a[0], 0.4, a[1]), (b[0], 0.4, b[1]), (c[0], 0.4, c[1]), (d[0], 0.4, d[1])], GR)
+        with side(*((d, c) if True else (c, d))):
+            L = math.dist(d, c)
+            for s in (1,):
+                rect("sillares", -L / 2, L / 2, FND, 0.4, GR * 0.95)
+        L = math.dist(a, b)
+        with side(b, a):
+            rect("sillares", -L / 2, L / 2, -0.4, 0.4, GR * 0.8)
+    up("empedrado", [(x, -0.25, z) for x, z in I], BED)
+    up("water", [(x, WL, z) for x, z in I], WA)
 
 
-if __name__ == "__main__":
-    main()
+temple(); annex()
+prism(TERR, FND, PT, GR, PV)
+bx("sillares", -15.3, 17.7, LT, LT + 0.15, 14.75, 15.15, GR, "xXZY")
+prism(LAND, FND, LT, GR, PV)
+# the causeway climbs a little towards the temple
+(ax, az), (bx_, bz), (cx, cz), (dx, dz) = CAUSE
+up("suelo", [(ax, CW1, az), (bx_, CW1, bz), (cx, CW0, cz), (dx, CW0, dz)], PV)
+for (x0, z0, y0), (x1, z1, y1), n in (((ax, az, CW1), (dx, dz, CW0), (-1, 0, 0)), ((cx, cz, CW0), (bx_, bz, CW1), (1, 0, 0)), ((dx, dz, CW0), (cx, cz, CW0), (0, 0, 1))):
+    add("sillares", [(x0, FND, z0), (x1, FND, z1), (x1, y1, z1), (x0, y0, z0)], GR, n)
+hy = lambda z: CW0 + (CW1 - CW0) * (72.3 - z) / 53.6            # noqa: E731
+gate(-0.7, 2.9, 37.6, 40.3, hy(39) - 0.03, True)
+gate(-0.85, 3.1, 57.9, 61.0, hy(59.5) - 0.03, False)
+basin(POOL, 0.9, True); basin(REAR, 0.9)
+for x, z, a, c in ((5.6, 46, 200, (0.4, 0.45, 0.6)), (-3.4, 50, 160, (0.7, 0.35, 0.3)), (4.4, 24, 190, (0.8, 0.78, 0.72)), (-9.5, 16.8, 170, (0.35, 0.4, 0.38)), (11, 11.5, 215, (0.62, 0.5, 0.36))):
+    person("tela", x, hy(z) if z > 19 else LT if z > 15 else PT, z, 1.72, np.array(c), a)
+
+F = [(-16.9, 17.6), (-14.6, -17.0), (-12.8, -27.0), (-11.0, -57.2)] + [(0.7 + 11.7 * math.cos(t), -57.0 - 11.3 * math.sin(t)) for t in np.linspace(math.pi, 0, 9)[1:-1]] + [(12.4, -57.2), (14.8, -27.0), (16.4, -17.0), (19.0, 17.6), (22.8, 88.1), (-20.8, 88.1)]
+save("Q1140249", footprint=F)

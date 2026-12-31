@@ -73,10 +73,18 @@
     {
       "title": "Wikidata Q211250 (architects)",
       "url": "https://www.wikidata.org/wiki/Q211250"
+    },
+    {
+      "title": "IGN surface model MDS05, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es) — heights of roofs and eaves",
+      "url": "https://www.scne.es"
+    },
+    {
+      "title": "Wikimedia Commons — photographs consulted when it was rebuilt in December 2026: «East facade of the Teatro Real de Madrid, 2016 01.jpg», «222 Teatro Real (Madrid), angle nord-oest, c. Felipe V, 1 - pl. de Oriente, 5.jpg», «Fachada Oeste del Teatro Real de Madrid en Ópera.jpg», «Madrid-panorama-170116.jpg», «Fachada Este - Teatro Real - Madrid 01.jpg», «Teatro Real (5184908481).jpg», «Madrid Opera House.JPG»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Teatro_Real,_Madrid"
     }
   ],
-  "triangles": 17838,
-  "notes": "Built by code (model_sources/Q211250_teatro_real.py, tools/meshkit.py) with AI assistance. Plan from OpenStreetMap: the elongated hexagon of the outer range (walls to 26 m, a rounded lead roof whose crest reaches the OSM 30 m, computed across the varying width of the range), the inner block with a flat roof at 27 m and a few plant rooms, the auditorium roof (low gable, 31 m), the stage tower (walls 35 m, gabled to 40 m, ridge east–west as OSM says, a raised strip along it to 42 m) and the arcaded porch on the Plaza de Oriente (9.5 m, carrying the balcony); the west front follows the shallow concave arc of the OSM outline. Elevations measured on near-frontal photos (±5 %): granite ground storey to 9.5 m, main floor to 17.5 m, cornice 26 m; an attic colonnade on the east and side fronts, large windows between pilasters and a balustrade on the west front. Stylised: windows with flat pediments and balconies, 8-sided columns, oculi, pilasters and the big arched windows of the stage-tower gables; window counts are approximate. Uncertain: the exact profile of the curved roofs, the height of the stage-tower walls (35 m, from the OSM roof height) and the plant rooms on the inner roof (placed by eye).",
+  "triangles": 39599,
+  "notes": "Built by code (model_sources/Q211250_teatro_real.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The two fronts (Plaza de Oriente and Plaza de Isabel II), the side ranges, the lead roof and the stage tower. Plan from OpenStreetMap; heights from a photograph whose camera was solved with the plan (22 points) and from the IGN surface model: the previous version had the outer range and the stage tower several metres too low. Estimated: the bays of the two long sides. The posters of the east front are left out. Not modelled: interiors.",
   "ground": "keep",
   "seat": {
     "v": 1,
@@ -86,16 +94,28 @@
   "ground_hole": [
     [
       [
-        -13.2,
+        -11.2,
         -56.0
+      ],
+      [
+        -11.8,
+        -56.0
+      ],
+      [
+        -13.2,
+        -54.0
       ],
       [
         -13.8,
-        -56.0
+        -54.0
       ],
       [
         -14.0,
-        -55.2
+        -54.8
+      ],
+      [
+        -15.2,
+        -55.0
       ],
       [
         -19.0,
@@ -166,6 +186,10 @@
         -44.0
       ],
       [
+        -26.0,
+        -42.5
+      ],
+      [
         -26.2,
         -42.0
       ],
@@ -175,63 +199,67 @@
       ],
       [
         -27.0,
-        -39.8
+        -40.5
       ],
       [
-        -27.5,
-        -38.8
+        -27.2,
+        -40.0
       ],
       [
-        -28.5,
-        -38.2
+        -27.8,
+        -40.0
+      ],
+      [
+        -28.0,
+        -38.5
+      ],
+      [
+        -28.2,
+        -38.0
+      ],
+      [
+        -28.8,
+        -38.0
       ],
       [
         -29.0,
-        -37.2
+        -36.5
       ],
       [
-        -29.0,
-        -35.8
+        -29.2,
+        -36.0
       ],
       [
-        -31.0,
-        -33.2
+        -29.8,
+        -36.0
+      ],
+      [
+        -30.0,
+        -34.5
+      ],
+      [
+        -30.2,
+        -34.0
+      ],
+      [
+        -30.8,
+        -34.0
       ],
       [
         -31.2,
-        -31.0
+        -32.0
       ],
       [
         -31.8,
-        -31.0
+        -32.0
       ],
       [
         -32.0,
-        -29.5
-      ],
-      [
-        -32.2,
-        -29.0
-      ],
-      [
-        -32.8,
-        -29.0
-      ],
-      [
-        -33.0,
-        -27.5
-      ],
-      [
-        -33.2,
-        -27.0
-      ],
-      [
-        -33.8,
-        -27.0
+        -29.8
       ],
       [
         -34.0,
-        -25.5
+        -27.2
       ],
       [
         -34.2,
@@ -260,10 +288,6 @@
       [
         -36.8,
         -21.0
-      ],
-      [
-        -37.0,
-        -19.2
       ],
       [
         -36.8,
@@ -430,39 +454,39 @@
         51.0
       ],
       [
-        -22.8,
-        56.0
-      ],
-      [
-        -22.2,
-        56.0
-      ],
-      [
         -21.8,
-        62.0
+        61.0
       ],
       [
         -21.2,
-        62.0
+        61.0
       ],
       [
-        -19.5,
-        64.0
-      ],
-      [
-        -18.5,
-        64.0
-      ],
-      [
-        -17.8,
-        63.5
-      ],
-      [
-        -17.2,
+        -20.2,
         62.5
       ],
       [
-        -16.0,
+        -18.0,
+        63.2
+      ],
+      [
+        -18.0,
+        63.8
+      ],
+      [
+        -17.5,
+        64.0
+      ],
+      [
+        -16.5,
+        64.0
+      ],
+      [
+        -14.5,
+        62.0
+      ],
+      [
+        -13.5,
         62.0
       ],
       [
@@ -478,84 +502,124 @@
         63.0
       ],
       [
-        -12.0,
+        -10.8,
+        63.0
+      ],
+      [
+        -9.8,
+        62.5
+      ],
+      [
+        -8.8,
+        61.0
+      ],
+      [
+        -8.2,
+        61.0
+      ],
+      [
+        -6.5,
+        63.0
+      ],
+      [
+        -5.5,
+        63.0
+      ],
+      [
+        -3.5,
+        61.0
+      ],
+      [
+        -2.5,
+        61.0
+      ],
+      [
+        -0.5,
+        63.0
+      ],
+      [
+        1.0,
+        62.8
+      ],
+      [
+        1.0,
         62.2
       ],
       [
-        -6.8,
-        62.0
-      ],
-      [
-        -5.0,
-        61.8
-      ],
-      [
-        -5.0,
+        2.5,
         61.2
       ],
       [
-        -4.0,
-        61.0
+        3.2,
+        61.5
       ],
       [
-        -2.0,
-        61.0
+        3.8,
+        62.5
       ],
       [
-        -1.0,
-        61.2
+        4.5,
+        63.0
       ],
       [
-        -1.0,
-        61.8
+        5.5,
+        63.0
+      ],
+      [
+        6.0,
+        62.8
       ],
       [
         6.0,
         62.2
       ],
       [
-        6.2,
-        63.0
-      ],
-      [
         6.8,
-        63.0
-      ],
-      [
-        7.0,
-        62.2
-      ],
-      [
-        10.0,
         62.0
       ],
       [
-        11.2,
+        8.2,
+        62.0
+      ],
+      [
+        9.2,
         62.5
       ],
       [
-        11.8,
+        9.8,
         63.5
       ],
       [
-        12.5,
+        10.5,
         64.0
       ],
       [
-        13.5,
+        11.5,
         64.0
       ],
       [
-        14.5,
+        12.0,
+        63.8
+      ],
+      [
+        12.0,
+        63.2
+      ],
+      [
+        14.0,
         62.8
       ],
       [
-        15.5,
+        14.0,
         62.2
       ],
       [
+        15.5,
+        61.2
+      ],
+      [
         16.0,
-        60.8
+        60.0
       ],
       [
         16.2,
@@ -567,19 +631,15 @@
       ],
       [
         17.0,
-        54.8
+        55.5
       ],
       [
         17.2,
-        54.0
+        55.0
       ],
       [
         17.8,
-        54.0
-      ],
-      [
-        18.0,
-        51.8
+        55.0
       ],
       [
         18.2,
@@ -590,6 +650,10 @@
         51.0
       ],
       [
+        19.0,
+        48.8
+      ],
+      [
         19.2,
         48.0
       ],
@@ -598,28 +662,24 @@
         48.0
       ],
       [
+        20.0,
+        45.8
+      ],
+      [
         20.2,
-        44.0
+        45.0
       ],
       [
         20.8,
-        44.0
-      ],
-      [
-        21.0,
-        41.8
+        45.0
       ],
       [
         21.2,
-        41.0
+        42.0
       ],
       [
         21.8,
-        41.0
-      ],
-      [
-        22.0,
-        38.8
+        42.0
       ],
       [
         22.2,
@@ -654,6 +714,10 @@
         32.0
       ],
       [
+        25.0,
+        29.8
+      ],
+      [
         25.2,
         29.0
       ],
@@ -663,15 +727,11 @@
       ],
       [
         26.2,
-        25.0
+        26.0
       ],
       [
         26.8,
-        25.0
-      ],
-      [
-        27.0,
-        22.8
+        26.0
       ],
       [
         27.2,
@@ -842,12 +902,20 @@
         -20.0
       ],
       [
+        38.0,
+        -20.8
+      ],
+      [
         37.8,
-        -22.0
+        -23.0
       ],
       [
         37.2,
-        -22.0
+        -23.0
+      ],
+      [
+        37.0,
+        -24.5
       ],
       [
         36.8,
@@ -858,10 +926,6 @@
         -25.0
       ],
       [
-        36.0,
-        -26.5
-      ],
-      [
         35.8,
         -27.0
       ],
@@ -870,12 +934,28 @@
         -27.0
       ],
       [
+        35.0,
+        -29.2
+      ],
+      [
         34.8,
-        -29.0
+        -30.0
       ],
       [
         34.2,
-        -29.0
+        -30.0
+      ],
+      [
+        34.0,
+        -30.5
+      ],
+      [
+        33.8,
+        -32.0
+      ],
+      [
+        33.2,
+        -32.0
       ],
       [
         32.8,
@@ -898,6 +978,10 @@
         -37.0
       ],
       [
+        31.0,
+        -38.5
+      ],
+      [
         30.8,
         -39.0
       ],
@@ -907,15 +991,15 @@
       ],
       [
         29.8,
-        -42.0
+        -41.0
       ],
       [
         29.2,
-        -42.0
+        -41.0
       ],
       [
         29.0,
-        -43.5
+        -43.2
       ],
       [
         28.8,
@@ -924,6 +1008,10 @@
       [
         28.2,
         -44.0
+      ],
+      [
+        28.0,
+        -44.5
       ],
       [
         27.8,
@@ -962,96 +1050,104 @@
         -54.5
       ],
       [
-        16.5,
+        16.2,
         -55.0
-      ],
-      [
-        15.5,
-        -55.0
-      ],
-      [
-        15.0,
-        -54.8
-      ],
-      [
-        15.0,
-        -54.2
       ],
       [
         14.0,
+        -54.8
+      ],
+      [
+        14.0,
+        -54.2
+      ],
+      [
+        13.5,
+        -54.0
+      ],
+      [
+        12.5,
         -54.0
       ],
       [
         12.0,
-        -54.0
-      ],
-      [
-        11.0,
         -54.2
       ],
       [
-        11.0,
+        12.0,
         -54.8
       ],
       [
-        -1.0,
-        -55.2
+        7.5,
+        -54.2
+      ],
+      [
+        5.8,
+        -54.5
+      ],
+      [
+        5.2,
+        -55.5
+      ],
+      [
+        4.2,
+        -56.0
+      ],
+      [
+        3.2,
+        -54.5
+      ],
+      [
+        2.2,
+        -54.0
+      ],
+      [
+        1.2,
+        -55.5
+      ],
+      [
+        0.2,
+        -56.0
       ],
       [
         -1.2,
         -56.0
       ],
       [
-        -1.8,
+        -2.2,
+        -55.5
+      ],
+      [
+        -3.2,
+        -54.0
+      ],
+      [
+        -3.8,
+        -54.0
+      ],
+      [
+        -5.5,
         -56.0
       ],
       [
-        -2.0,
-        -55.2
-      ],
-      [
-        -3.0,
-        -55.0
-      ],
-      [
-        -6.0,
-        -55.2
-      ],
-      [
-        -6.0,
+        -7.0,
         -55.8
       ],
       [
-        -6.5,
-        -56.0
-      ],
-      [
-        -7.5,
-        -56.0
-      ],
-      [
-        -8.0,
-        -55.8
-      ],
-      [
-        -8.0,
+        -7.0,
         -55.2
+      ],
+      [
+        -8.5,
+        -54.2
       ],
       [
         -9.0,
-        -55.0
+        -54.2
       ],
       [
-        -11.0,
-        -55.0
-      ],
-      [
-        -12.0,
+        -9.5,
         -55.2
-      ],
-      [
-        -12.2,
-        -56.0
       ]
     ]
   ]

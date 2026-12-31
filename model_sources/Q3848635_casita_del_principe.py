@@ -47,6 +47,10 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from meshkit import Mesh, merge, box, cyl, lathe, tube, quad, extrude, offset, crumple, noise3, write_glb  # noqa: E402
+import archkit as A  # noqa: E402
+from archkit import add, at, bx, column, disc, limb as rod, mould, op, prism, rect as rc_, recess, up, wall  # noqa: E402
+import villakit  # noqa: E402
+from villakit import GS, WH, courses, frame4, hiproof, lantern, lerp, louvres, quoin, rail, sash, slope, win  # noqa: E402
 
 rng = np.random.default_rng(1772)
 
@@ -82,42 +86,9 @@ def B(x0, x1, y0, y1, z0, z1, c):
     return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
 
 
-def mirror_x(m):
-    n = m.copy(); n.v[:, 0] *= -1; n.f = n.f[:, ::-1]; return n
-
-
-def both_x(ms):
-    ms = [m for m in ms if m is not None]
-    return ms + [mirror_x(m) for m in ms]
-
-
 def sphere(r, c, seg=12, rings=7):
     prof = [(r * math.sin(t), -r * math.cos(t)) for t in np.linspace(0, math.pi, rings + 1)]
     return lathe(prof, c, seg)
-
-
-def frustum(ax, az, y0, bx, bz, y1, c, top=True):
-    """A roof from a rectangle ±ax × ±az at y0 up to ±bx × ±bz at y1 (bx or bz may be 0: a ridge)."""
-    lo = [(-ax, y0, -az), (ax, y0, -az), (ax, y0, az), (-ax, y0, az)]
-    hi = [(-bx, y1, -bz), (bx, y1, -bz), (bx, y1, bz), (-bx, y1, bz)]
-    V = lo + hi
-    F = []
-    for i in range(4):
-        j = (i + 1) % 4
-        F += [(i, 4 + j, j), (i, 4 + i, 4 + j)]
-    if top and bx > 0 and bz > 0:
-        F += [(4, 6, 5), (4, 7, 6)]
-    return Mesh(V, F, c)
-
-
-def hip(x0, x1, z0, z1, y0, y1, c, over=0.35):
-    """A hipped roof over the rectangle, with its eaves standing out `over` m; ridge along the long side."""
-    w, d = (x1 - x0) / 2 + over, (z1 - z0) / 2 + over
-    if w >= d:
-        r = frustum(w, d, y0, w - d, 0.0, y1, c)
-    else:
-        r = frustum(w, d, y0, 0.0, d - w, y1, c)
-    return r.T((x0 + x1) / 2, 0, (z0 + z1) / 2)
 
 
 def rect_ring(x, z):
@@ -129,280 +100,255 @@ def rect(x0, x1, z0, z1):
 
 
 # ── Openings ─────────────────────────────────────────────────────────────────
-def window(x, y0, y1, zf, side, w=1.3, hood=True, axis="z", shutters=True):
-    """A window with white louvred shutters closed, a granite frame and sill, and a hood moulding."""
-    out = []
-    n = ("+z" if side > 0 else "-z") if axis == "z" else ("+x" if side > 0 else "-x")
-    h = y1 - y0
-
-    def Q(cx, cy, ww, hh, c, eps):
-        if axis == "z":
-            return quad(cx, cy, zf, ww, hh, n, c, eps=eps)
-        return quad(zf, cy, cx, ww, hh, n, c, eps=eps)
-
-    def BX(a0, a1, b0, b1, d0, d1, c):            # a box in "along the façade, up, out of it" coordinates
-        o0, o1 = sorted((zf + d0 * side, zf + d1 * side))
-        if axis == "z":
-            return B(a0, a1, b0, b1, o0, o1, c)
-        return B(o0, o1, b0, b1, a0, a1, c)
-
-    out.append(BX(x - w / 2 - 0.15, x + w / 2 + 0.15, y0 - 0.1, y1 + 0.1, 0, 0.05, granite(1.05)))   # frame
-    if shutters:
-        out.append(Q(x, (y0 + y1) / 2, w, h, SHUTTER, 0.07))
-        for k in range(1, 12):                                                        # louvres
-            out.append(Q(x, y0 + h * k / 12, w * 0.98, 0.025, (0.74, 0.74, 0.72), 0.08))
-        out.append(Q(x, (y0 + y1) / 2, 0.03, h, (0.6, 0.6, 0.58), 0.085))
-    else:
-        out.append(Q(x, (y0 + y1) / 2, w, h, GLASS, 0.07))
-    out.append(BX(x - w / 2 - 0.25, x + w / 2 + 0.25, y0 - 0.2, y0 - 0.06, 0, 0.16, granite(1.07)))   # sill
-    if hood:
-        out.append(BX(x - w / 2 - 0.4, x + w / 2 + 0.4, y1 + 0.22, y1 + 0.38, 0, 0.24, granite(1.08)))
-        out.append(BX(x - w / 2 - 0.25, x + w / 2 + 0.25, y1 + 0.1, y1 + 0.22, 0, 0.1, granite(1.03)))
-    return out
+# ── The house (from the photographs of its fronts) ─────────────────────────────────────────────────────────────────
+GN, OC = np.array((0.80, 0.745, 0.645)), np.array((0.87, 0.785, 0.67))
+LD, LB = np.array((0.50, 0.49, 0.515)), np.array((0.44, 0.46, 0.49))
+villakit.STONE, villakit.JOINTS = "arenisca", False            # the game draws the joints of the ashlar
+F, G, AT, E = FLOOR, GF_CORN, 6.35, EAVE               # floor, ground-floor cornice, foot of the attic, its eave
+GB = np.array((0.36, 0.47, 0.48))                       # the painted iron of the balcony
 
 
-def door(x, y0, w, h, zf, side, arched=False, c=DOOR):
-    """A glazed door (white frame) in a granite frame; arched=True gives it a round head."""
-    n = "+z" if side > 0 else "-z"
-    out = []
-    hr = h - (w / 2 if arched else 0)
-    out.append(quad(x, y0 + hr / 2, zf, w, hr, n, c, eps=0.06))
-    out.append(quad(x - w * 0.22, y0 + hr * 0.55, zf, w * 0.3, hr * 0.7, n, GLASS, eps=0.07))
-    out.append(quad(x + w * 0.22, y0 + hr * 0.55, zf, w * 0.3, hr * 0.7, n, GLASS, eps=0.07))
-    if arched:
-        r = w / 2; seg = 12
-        V = [(x, y0 + hr, zf + 0.06 * side)] + [(x + r * math.cos(a), y0 + hr + r * math.sin(a), zf + 0.06 * side)
-                                               for a in np.linspace(0, math.pi, seg + 1)]
-        m = Mesh(V, [(0, i + 1, i + 2) for i in range(seg)], (0.96, 0.96, 0.94))
-        if side < 0:
-            m.f = m.f[:, ::-1]
-        out.append(m)
-        out.append(tube([(x + (r + 0.12) * math.cos(a), y0 + hr + (r + 0.12) * math.sin(a), zf + 0.05 * side)
-                         for a in np.linspace(0, math.pi, 10)], 0.12, granite(1.07), 6))
+def ashlar(L, y0, y1, al, corners=(True, True), fl=F):
+    """A granite wall with its plinth, joints and corner strips; al = the windows, already made."""
+    wall("arenisca", -L / 2, L / 2, y0, y1, GN, 0, al)
+    bx("arenisca", -L / 2, L / 2, FOUND, y0, 0, 0.1, GN * 0.92, "xXZY")
+    courses(-L / 2, L / 2, y0, y1, GN, 0.40, gaps=[(o[0] - o[1] / 2 - 0.24, o[0] + o[1] / 2 + 0.24, o[2] - 0.25, o[3] + 0.8) for o in al])
+    for t, on in zip((-1, 1), corners):
+        if on:
+            quoin(*sorted((t * L / 2, t * (L / 2 - 0.75))), y0, y1, GN * 1.02, 0.40)
+
+
+def attic(L, us, y0=AT, y1=E - 0.2, w=1.1, h=0.75):
+    al = [win(u, y0 + 0.08, w, h, GN, fr=0, sill=False, d=0.08) for u in us]
+    wall("arenisca", -L / 2, L / 2, y0, y1, GN * 0.99, 0, al)
+
+
+def body(s):
+    """A side body: ground floor, cornice, low attic and hipped roof."""
+    L = XB - XT
+    cx = s * (XB + XT) / 2
+    D = ZF - ZR
+    for sg in (1, -1):
+        with at(0 if sg > 0 else 180, cx, ZF if sg > 0 else ZR):
+            o = s * sg                                        # +1: the outer end is on the right
+            us = [o * v for v in ((-3.4, 0.1, 3.5) if sg > 0 else (-0.6, 3.0))]
+            al = [win(u, F + 1.35, 1.15, 1.85, GN, True, shut=("louvre", "louvre", "open")[k % 3] if sg > 0 else "louvre") for k, u in enumerate(us)]
+            if sg < 0:
+                al.append(win(-o * 4.0, F + 1.7, 0.6, 1.2, GN, False))
+            ashlar(L, F + 0.35, G - 0.6, al, (o < 0, o > 0))
+    with at(90 * s, s * XB, (ZF + ZR) / 2):
+        ashlar(D, F + 0.35, G - 0.6, [win(u, F + 1.35, 1.15, 1.85, GN, True) for u in ((-2.0, 2.0) if True else ())])
+    P = [(s * XT, ZF), (s * XB, ZF), (s * XB, ZR), (s * XT, ZR)]
+    mould("arenisca", P, [(0.0, G - 0.6), (0.06, G - 0.6), (0.06, G - 0.38), (0.02, G - 0.38), (0.02, G - 0.22), (0.3, G - 0.12), (0.34, G)], GN * 1.03)
+    mould("lead", P, [(0.34, G), (0.0, AT)], LB)
+    q = [(s * XT, ZF - 0.1), (s * (XB - 0.1), ZF - 0.1), (s * (XB - 0.1), ZR + 0.1), (s * XT, ZR + 0.1)]
+    for sg in (1, -1):
+        with at(0 if sg > 0 else 180, cx, (ZF - 0.1) if sg > 0 else (ZR + 0.1)):
+            attic(L - 0.2, [s * sg * v for v in ((-3.4, 0.1, 3.5) if sg > 0 else (-0.6, 3.0))])
+    with at(90 * s, s * (XB - 0.1), (ZF + ZR) / 2):
+        attic(D - 0.2, (-2.0, 2.0))
+    mould("arenisca", q, [(0.0, E - 0.24), (0.12, E - 0.2), (0.24, E - 0.08), (0.26, E)], GN * 1.05)
+    x0, x1 = s * (XT - 0.3), s * (XB + 0.2)
+    k = (D + 0.2) / 2
+    zm, y1 = (ZF + ZR) / 2, E + 1.55
+    a, b = (x0, E, ZF + 0.16), (x1, E, ZF + 0.16)
+    slope((a, b), ((x0, y1, zm), (x1 - s * k, y1, zm)), LD, 11, (0, 1, 1), rows=4)
+    slope(((x0, E, ZR - 0.16), (x1, E, ZR - 0.16)), ((x0, y1, zm), (x1 - s * k, y1, zm)), LD, 11, (0, 1, -1), rows=4)
+    slope((b, (x1, E, ZR - 0.16)), ((x1 - s * k, y1, zm), (x1 - s * k, y1, zm)), LD, 7, (s, 1, 0), seam=False)
+    for z in (ZF + 0.16, ZR - 0.16):
+        rod("lead", (x1, E + 0.03, z), (x1 - s * k, y1 + 0.03, zm), 0.07, 0.07, LB, 4)
+    rod("lead", (x0, y1 + 0.03, zm), (x1 - s * k, y1 + 0.03, zm), 0.08, 0.08, LB, 4)
+    bx("arenisca", *sorted((s * 9.4, s * 10.4)), E + 0.6, E + 2.0, ZR + 0.9, ZR + 1.6, GN * 0.95)          # a chimney
+    bx("lead", *sorted((s * 9.3, s * 10.5)), E + 2.0, E + 2.12, ZR + 0.8, ZR + 1.7, LB, "xXzZYy")
+    bx("lead", *sorted((s * XT, s * 5.7)), E, E + 1.35, -0.6, 3.6, LD, "xXzZ")                             # the raised roofs beside the tower
+    frame4(1.15, 2.3, E + 1.35, 0.75, 1.7, E + 1.65, LB, (3, 5), cx=s * 4.75, cz=1.5, seam=False)
+    up("lead", [(s * 4.75 - 0.75, E + 1.65, -0.2), (s * 4.75 + 0.75, E + 1.65, -0.2), (s * 4.75 + 0.75, E + 1.65, 3.2), (s * 4.75 - 0.75, E + 1.65, 3.2)], LB * 1.05)
+
+
+def tower():
+    T, zt = T_CORN, 0.45                                       # the tower goes from the front back to the rear wing
+    D = ZF - ZR
+    # ground floor behind the portico
+    with at(0, 0, ZF):
+        d = op(0, 1.75, F + 0.02, F + 3.45, 0)
+        al = [win(t * 2.3, F + 1.3, 1.05, 1.75, GN, False, shut="open" if t < 0 else "sash") for t in (-1, 1)]
+        wall("arenisca", -XT, XT, F, G - 0.3, GN, 0, al + [d])
+        recess("arenisca", d, 0.3, GN, GS)
+        sash(0, 1.75, F + 0.02, 3.4, -0.28, WH, 4, 2)
+        rc_("madera", -0.85, 0.85, F + 0.02, F + 0.95, WH, -0.2)
+        for t in (-1, 1):
+            bx("arenisca", t * 2.3 - 0.65, t * 2.3 + 0.65, F + 3.6, F + 4.05, 0, 0.05, GN * 1.05, "xXZYy")   # carved panels
+            for k in (-0.35, 0.35):
+                A.ring("arenisca", t * 2.3 + k, F + 3.82, 0.07, 0.14, GN * 0.8, 0.056, 10)
+            rc_("arenisca", t * 2.3 - 0.15, t * 2.3 + 0.15, F + 3.79, F + 3.85, GN * 0.75, 0.056)
+            rc_("arenisca", t * 2.3 - 0.03, t * 2.3 + 0.03, F + 3.67, F + 3.97, GN * 0.75, 0.056)
+            bx("arenisca", t * 2.3 - 0.6, t * 2.3 + 0.6, F, F + 0.5, 0, 0.45, GN, "xXZY")
+        # the portico
+        PD, HW = 1.9, 3.75
+        for x in (-3.3, -1.32, 1.32, 3.3):
+            column("arenisca", x, PD - 0.45, F, F + 4.35, 0.32, GN * 1.02, order="tuscan", seg=14, flutes=False)
+        bx("arenisca", -HW, HW, F + 4.35, F + 4.95, 0, PD - 0.1, GN, "xXZy")
+        with at(0, 0, 0):
+            mould("arenisca", [(-HW, PD - 0.1), (HW, PD - 0.1), (HW, 0), (-HW, 0)], [(0, F + 4.95), (0.05, F + 4.98), (0.28, F + 5.08), (0.32, F + 5.2)], GN * 1.05, top=GN * 0.95)
+        for k in range(4):                                      # the steps on three sides
+            q = 0.34 * k
+            bx("arenisca", -HW - 0.1 - q, HW + 0.1 + q, FOUND, F - 0.02 - 0.2 * k, 0.05, PD + 0.1 + q, GN * (1.0 + 0.02 * k), "xXZY")
+        yb = F + 5.2
+        rail(-HW, HW, yb, PD + 0.12, 1.05, GB, 0.17)
+        for t in (-1, 1):
+            with at(90 * t, t * HW, PD / 2 + 0.06):
+                rail(-PD / 2, PD / 2, yb, 0, 1.05, GB, 0.17)
+            for x in (t * HW, t * 2.3):
+                bx("hierro", x - 0.05, x + 0.05, yb, yb + 1.15, PD + 0.07, PD + 0.17, GB, "xXzZY")
+            for k in range(7):
+                A.ring("hierro", t * 3.45, yb + 0.16 + 0.12 * k, 0.04, 0.09, GB, PD + 0.135, 6)
+    # the upper floor
+    W = XT - 0.2
+    with at(0, 0, ZF - 0.1):
+        al = [win(t * 2.35, yb + 0.5, 1.0, 1.75, GN) for t in (-1, 1)]
+        d = op(0, 2.3, yb - 0.05, yb + 2.45, 0)
+        wall("arenisca", -W, W, yb - 0.2, T - 0.5, GN, 0, al + [d])
+        recess("arenisca", d, 0.75, GN * 0.95, GS)
+        louvres(0, 1.1, yb, 2.3, -0.7)
+        for t in (-1, 1):
+            louvres(t * 0.9, 0.4, yb, 2.3, -0.7)
+            column("arenisca", t * 0.68, -0.22, yb, yb + 2.45, 0.17, GN * 1.03, order="ionic", seg=10)
+            quoin(*sorted((t * W, t * (W - 0.55))), yb - 0.2, T - 0.5, GN * 1.02, 0.40)
+            A.slab("arenisca", [(t * (W + 0.02), G + 0.35), (t * (W + 0.75), G + 0.35), (t * (W + 0.7), G + 0.75), (t * (W + 0.3), G + 0.95), (t * (W + 0.02), G + 1.5)], -0.35, 0.0, GN)
+            A.ring("arenisca", t * (W + 0.42), G + 0.66, 0.07, 0.24, GN * 0.82, 0.012, 12)
     for s in (-1, 1):
-        out.append(B(x + s * (w / 2 + 0.12) - 0.12, x + s * (w / 2 + 0.12) + 0.12, y0, y0 + hr, zf, zf + 0.09 * side, granite(1.07)))
-    if not arched:
-        out.append(B(x - w / 2 - 0.24, x + w / 2 + 0.24, y0 + h, y0 + h + 0.24, zf, zf + 0.09 * side, granite(1.07)))
-    return out
+        with at(90 * s, s * W, (ZF + ZR) / 2):
+            rc_("arenisca", -D / 2 + 0.1, D / 2 - 0.1, E - 0.4, T - 0.5, GN, 0)
+            courses(-D / 2 + 0.1, D / 2 - 0.1, E, T - 0.5, GN, 0.4)
+    with at(180, 0, ZR + 0.1):
+        al = [win(u, E + 0.65, w, 1.15, GN) for u, w in ((-2.6, 0.95), (-1.25, 0.6), (1.25, 0.6), (2.6, 0.95))]
+        wall("arenisca", -W, W, E - 0.6, T - 0.5, GN, 0, al)
+        A.slab("arenisca", [(0.75 * math.cos(t), T - 0.55 + 0.95 * math.sin(t)) for t in np.linspace(0, math.pi, 13)], -0.3, 0.16, GN * 1.04)
+        disc("arenisca", 0, T - 0.2, 0.42, GN * 0.85, 0.17, 16)
+    q = [(-W, ZF - 0.1), (W, ZF - 0.1), (W, ZR + 0.1), (-W, ZR + 0.1)]
+    mould("arenisca", q, [(0, T - 0.5), (0.06, T - 0.48), (0.06, T - 0.3), (0.32, T - 0.12), (0.36, T)], GN * 1.05, top=LB)
+    zc, h = (ZF + ZR) / 2, D / 2 - 0.1
+    frame4(W + 0.3, h + 0.3, T, W + 0.02, h + 0.02, T + 0.28, LB, (26, 26), cz=zc)
+    frame4(W + 0.12, h + 0.12, T + 0.3, W - 0.3, h - 0.3, T + 0.62, LB * 1.05, (26, 26), cz=zc)
+    frame4(W - 0.3, h - 0.3, T + 0.62, W - 0.62, h - 0.62, T + 1.2, LB * 1.1, (26, 26), cz=zc)
+    frame4(W - 0.62, h - 0.62, T + 1.2, 0.3, 0.3, T + 1.75, LD, (8, 8), cz=zc)
+    y = T + 1.6                                                 # the spire
+    prism("lead", 0.42, 0.42, y, y + 0.75, LB, 4, 0, zc)
+    prism("lead", 0.5, 0.5, y + 0.75, y + 0.9, LB * 1.1, 4, 0, zc, caps="tb")
+    prism("lead", 0.33, 0.13, y + 0.9, y + 3.1, LB * 1.05, 4, 0, zc)
+    prism("lead", 0.17, 0.1, y + 3.1, y + 3.3, LB * 1.2, 4, 0, zc, caps="tb")
+    rod("hierro", (0, y + 3.3, zc), (0, y + 4.5, zc), 0.025, 0.02, GS, 4)
+    with at(0, 0, zc):
+        A.ring("hierro", 0, y + 4.1, 0.13, 0.17, GS, 0.0, 12)
+        for n in (1, -1):
+            add("hierro", [(-0.45, y + 4.08, 0), (0.45, y + 4.08, 0), (0.45, y + 4.12, 0), (-0.45, y + 4.12, 0)], GS, (0, 0, n))
 
 
-def column(x, z, y0, y1, r=0.28, c=None):
-    """A Tuscan column: square plinth, torus base, tapering shaft, echinus and abacus."""
-    c = c or granite(1.06)
-    out = [B(x - r - 0.08, x + r + 0.08, y0, y0 + 0.18, z - r - 0.08, z + r + 0.08, c),
-           cyl(r + 0.06, r + 0.02, 0.12, c, 14).T(x, y0 + 0.18, z),
-           cyl(r, r * 0.86, y1 - y0 - 0.62, c, 14, caps=False).T(x, y0 + 0.3, z),
-           cyl(r * 0.9, r + 0.08, 0.16, c, 14).T(x, y1 - 0.32, z),
-           B(x - r - 0.1, x + r + 0.1, y1 - 0.16, y1, z - r - 0.1, z + r + 0.1, c)]
-    return out
-
-
-def joints(x0, x1, y0, y1, zf, side, step=0.46, axis="z"):
-    """Horizontal joints of the ashlar: thin darker bands on a façade."""
-    out = []
-    y = y0 + step
-    while y < y1 - 0.1:
-        if axis == "z":
-            out.append(B(x0, x1, y, y + 0.03, zf, zf + 0.015 * side, granite(0.85)))
-        else:
-            out.append(B(zf, zf + 0.015 * side, y, y + 0.03, x0, x1, granite(0.85)))
-        y += step
-    return out
-
-
-def chimney(x, z, y0, h=1.4):
-    return [B(x - 0.4, x + 0.4, y0, y0 + h, z - 0.3, z + 0.3, granite(0.98)),
-            B(x - 0.5, x + 0.5, y0 + h, y0 + h + 0.15, z - 0.4, z + 0.4, granite(1.05))]
-
-
-# ── The house ────────────────────────────────────────────────────────────────
-def main_block():
-    parts = []
-    # side bodies (x from ±XT to ±XB): two floors of granite ashlar
+def rear():
+    """The rear wing with its porch in antis."""
+    L = ZR - ZW_END
     for s in (-1, 1):
-        xa, xb = s * XT, s * XB
-        parts.append(B(xa, xb, FOUND, EAVE - 0.3, ZR, ZF, granite()))
-        parts.append(B(xa, xb + s * 0.08, FOUND, FLOOR + 0.3, ZR - 0.08, ZF + 0.08, granite(0.94)))        # plinth
-        parts.append(B(xa, xb + s * 0.3, GF_CORN - 0.35, GF_CORN, ZR - 0.3, ZF + 0.3, granite(1.07)))     # cornice
-        parts.append(B(xa, xb + s * 0.12, GF_CORN - 0.6, GF_CORN - 0.35, ZR - 0.12, ZF + 0.12, granite(1.02)))
-        parts.append(B(xa, xb + s * 0.4, EAVE - 0.3, EAVE, ZR - 0.4, ZF + 0.4, granite(1.08)))             # eave
-        for zf, sd in ((ZF, 1), (ZR, -1)):
-            parts += joints(min(xa, xb), max(xa, xb), FLOOR + 0.3, GF_CORN - 0.6, zf, sd)
-        parts += joints(ZR, ZF, FLOOR + 0.3, GF_CORN - 0.6, xb, s, axis="x")
-        # corners: rusticated quoins
-        for zc in (ZR, ZF):
-            for k in range(9):
-                y = FLOOR + 0.3 + k * 0.52
-                ww = 0.75 if k % 2 == 0 else 0.5
-                parts.append(B(xb - s * ww, xb + s * 0.05, y, y + 0.48, zc, zc + (0.05 if zc > 0 else -0.05), granite(1.04)))
-        # windows: three bays each side, both façades; the upper floor has small square windows
-        for x in (5.6, 9.4, 13.0):
-            for zf, sd in ((ZF, 1), (ZR, -1)):
-                parts += window(s * x, 2.05, 4.0, zf, sd)
-                parts += window(s * x, 6.3, 7.0, zf, sd, w=1.05, hood=False)
-        # end façades (±x): two windows
-        for z in (-0.2, 3.5):
-            parts += window(z, 2.05, 4.0, xb, s, axis="x")
-            parts += window(z, 6.3, 7.0, xb, s, w=1.05, hood=False, axis="x")
-        # hipped roof of the side body, against the tower
-        r = hip(min(xa, xb), max(xa, xb), ZR, ZF, EAVE, EAVE + 1.15, SLATE, over=0.4)
-        parts.append(r)
-        parts += chimney(s * 9.0, ZR + 2.2, EAVE + 0.4, 1.5)
-        parts += chimney(s * 9.0, ZF - 2.2, EAVE + 0.4, 1.5)
-    # the central tower, full depth, rising above the side roofs
-    parts.append(B(-XT, XT, FOUND, T_CORN - 0.45, ZR, ZF, granite()))
-    parts.append(B(-XT - 0.08, XT + 0.08, FOUND, FLOOR + 0.3, ZR - 0.08, ZF + 0.08, granite(0.94)))
-    parts.append(B(-XT - 0.12, XT + 0.12, GF_CORN - 0.6, GF_CORN, ZR - 0.12, ZF + 0.12, granite(1.04)))
-    parts.append(B(-XT - 0.2, XT + 0.2, T_CORN - 0.45, T_CORN - 0.2, ZR - 0.2, ZF + 0.2, granite(1.05)))
-    parts.append(B(-XT - 0.42, XT + 0.42, T_CORN - 0.2, T_CORN, ZR - 0.42, ZF + 0.42, granite(1.09)))
-    for zf, sd in ((ZF, 1), (ZR, -1)):
-        parts += joints(-XT, XT, EAVE, T_CORN - 0.45, zf, sd)
+        with at(90 * s, s * XT, (ZR + ZW_END) / 2):
+            us = [-5.9, -2.4, 1.1, 5.0]
+            al = [win(u * -s, F + 1.35, 1.1, 2.0, GN, True, shut="louvre" if k % 3 else "open") for k, u in enumerate(us)]
+            ashlar(L, F + 0.35, G - 0.6, al, (s > 0, s < 0))
+            quoin(-3.05 * s - 0.8 if s > 0 else 2.25, -3.05 * s + 0.8 if s > 0 else 3.85, F + 0.35, G - 0.6, GN * 1.02) if False else None
+    P = [(-XT, ZR), (XT, ZR), (XT, ZW_END), (-XT, ZW_END)]
+    mould("arenisca", P, [(0.0, G - 0.6), (0.06, G - 0.6), (0.06, G - 0.38), (0.02, G - 0.38), (0.02, G - 0.22), (0.3, G - 0.12), (0.34, G)], GN * 1.03, skip=(0, 2))
+    zb, y1 = ZW_END - 0.1, G + 1.9
     for s in (-1, 1):
-        parts += joints(ZR, ZF, EAVE + 1.2, T_CORN - 0.45, s * XT, s, axis="x")
-        for k in range(4):                                     # quoins of the tower
-            y = EAVE + 0.1 + k * 0.6
-            for zc, sz in ((ZF, 1), (ZR, -1)):
-                parts.append(B(s * (XT - (0.7 if k % 2 == 0 else 0.45)), s * (XT + 0.04), y, y + 0.55, zc, zc + 0.04 * sz, granite(1.04)))
-    # upper windows of the tower: front, the door to the balcony between two small columns
-    for x in (-2.45, 2.45):
-        parts += window(x, 6.75, 8.75, ZF, 1, w=1.15)
-        parts += window(x, 6.75, 8.75, ZR, -1, w=1.15)
-    parts += door(0.0, 6.4, 1.3, 2.4, ZF, 1)
-    for x in (-1.15, 1.15):
-        parts += column(x, ZF + 0.25, 6.4, 8.9, r=0.16)
-    parts += window(0.0, 6.75, 8.75, ZR, -1, w=1.15)
-    # the lead roof of the tower (a low hip with a flat top), the spire with its ball and vane
-    parts.append(frustum(XT + 0.5, (ZF - ZR) / 2 + 0.5, T_CORN, XT - 1.1, (ZF - ZR) / 2 - 1.1, T_CORN + 0.85, LEAD).T(0, 0, (ZF + ZR) / 2))
-    parts.append(frustum(XT - 1.1, (ZF - ZR) / 2 - 1.1, T_CORN + 0.85, 1.2, 1.2, T_CORN + 1.2, LEAD).T(0, 0, (ZF + ZR) / 2))
-    zc = (ZF + ZR) / 2
-    parts.append(B(-0.55, 0.55, T_CORN + 1.0, T_CORN + 1.9, zc - 0.55, zc + 0.55, LEAD))
-    parts.append(lathe([(0.5, 0), (0.42, 0.15), (0.3, 0.5), (0.16, 1.5), (0.07, 2.6), (0.0, 2.75)], LEAD, 10).T(0, T_CORN + 1.9, zc))
-    parts.append(sphere(0.14, (0.55, 0.48, 0.3), 8, 5).T(0, T_CORN + 4.75, zc))
-    parts.append(B(-0.02, 0.02, T_CORN + 4.85, T_CORN + 5.7, zc - 0.02, zc + 0.02, IRON))
-    parts.append(B(-0.3, 0.3, T_CORN + 5.25, T_CORN + 5.28, zc - 0.015, zc + 0.015, IRON))
-    parts.append(B(-0.015, 0.015, T_CORN + 5.25, T_CORN + 5.28, zc - 0.3, zc + 0.3, IRON))
-    parts.append(Mesh([(0.03, T_CORN + 5.4, zc), (0.45, T_CORN + 5.47, zc), (0.03, T_CORN + 5.58, zc)], [(0, 1, 2), (0, 2, 1)], IRON))
-    for x, z in ((-2.6, ZR + 0.8), (2.6, ZR + 0.8), (-2.6, ZF - 0.8), (2.6, ZF - 0.8)):
-        parts += chimney(x, z, T_CORN + 0.3, 1.0)
-
-    # ── The portico (east): four Tuscan columns, entablature, balcony ──
-    zp = ZF + 1.8
-    parts.append(B(-3.95, 3.95, FOUND, FLOOR, ZF, zp, granite(1.03)))                              # its floor
-    for x in (-3.3, -1.35, 1.35, 3.3):
-        parts += column(x, zp - 0.4, FLOOR, 5.3)
-    parts.append(B(-3.95, 3.95, 5.3, 5.85, ZF, zp, granite(1.05)))                                  # architrave
-    parts.append(B(-4.05, 4.05, 5.85, 6.15, ZF, zp + 0.1, granite(1.02)))                           # frieze
-    parts.append(B(-4.2, 4.2, 6.15, 6.4, ZF, zp + 0.25, granite(1.09)))                             # cornice / floor
-    for x in (-3.0, 3.0):                                                                           # pilasters on the wall
-        parts.append(B(x - 0.3, x + 0.3, FLOOR, 5.3, ZF, ZF + 0.12, granite(1.04)))
-    parts += door(0.0, FLOOR, 1.6, 3.0, ZF, 1)
-    for x in (-2.05, 2.05):
-        parts += window(x, 2.0, 3.7, ZF, 1, w=0.95, hood=False, shutters=False)
-        parts.append(B(x - 0.55, x + 0.55, 4.2, 4.7, ZF, ZF + 0.06, granite(1.1)))                  # carved panels
-    # balcony: posts, rails and the balusters of painted iron
-    rail_pts = [(-4.05, ZF + 0.05), (-4.05, zp + 0.1), (4.05, zp + 0.1), (4.05, ZF + 0.05)]
-    for (xa, za), (xb, zb) in zip(rail_pts, rail_pts[1:]):
-        L = math.hypot(xb - xa, zb - za)
-        n = max(2, int(L / 0.14))
-        for k in range(n + 1):
-            x, z = xa + (xb - xa) * k / n, za + (zb - za) * k / n
-            parts.append(B(x - 0.015, x + 0.015, 6.4, 7.35, z - 0.015, z + 0.015, RAIL))
-        for y in (6.5, 7.0, 7.35):
-            parts.append(tube([(xa, y, za), (xb, y, zb)], 0.035 if y > 7.3 else 0.02, RAIL, 5))
-    # steps from the portico down to the walk (two flights with a landing)
-    for k in range(3):
-        parts.append(B(-4.2, 4.2, FOUND, FLOOR - 0.17 * (k + 1) + 0.17, zp, zp + 0.35 * (k + 1), granite(1.0 + 0.02 * k)))
-    for k in range(3):
-        top = 0.5 - 0.17 * k
-        parts.append(B(-5.0, 5.0, FOUND, top, zp + 1.05, zp + 2.1 + 0.4 * k, granite(1.0 + 0.02 * k)))
-    # granite curbs beside the steps
-    for s in (-1, 1):
-        parts.append(B(s * 4.95, s * 5.4, FOUND, 1.15, ZF, zp + 1.0, granite(1.04)))
-    return merge(parts)
+        slope(((s * (XT + 0.34), G, zb), (s * (XT + 0.34), G, ZR)), ((0, y1, zb), (0, y1, ZR + 0.2)), LD, 16, (s, 1, 0), rows=4)
+        for z in (-15.5, -12, -8.5, -5):
+            A.add("lead", [(s * 2.7, G + 0.62, z - 0.2), (s * 2.7, G + 0.62, z + 0.2), (s * 2.55, G + 1.0, z)], LB * 0.8, (s, 0.3, 0))
+    rod("lead", (0, y1 + 0.03, zb), (0, y1 + 0.03, ZR), 0.09, 0.09, LB, 4)
+    # the porch: broad piers, two Tuscan columns, arched door, attic
+    dz = ZW_END - ZW_PORCH
+    H = 5.15                                                      # soffit
+    with at(180, 0, ZW_PORCH):
+        for t in (-1, 1):
+            a, b = sorted((t * 2.55, t * (XT + 0.15)))
+            bx("arenisca", a, b, FOUND, H, -dz, 0, GN, "xXZ")
+            courses(a, b, F, H, GN, 0.4)
+            for x in (t * (XT + 0.15),):
+                with at(90 * t, x, -dz / 2):
+                    courses(-dz / 2, dz / 2, F, H, GN, 0.4)
+            column("arenisca", t * 1.02, -0.35, F, H, 0.27, GN * 1.03, order="tuscan", seg=14)
+        bx("arenisca", -2.55, 2.55, FOUND, F, -dz, 0.12, GN * 1.02, "ZY")
+        rc_("arenisca", -2.55, 2.55, F, H, GN * 0.95, -dz)
+        rc_("arenisca", 0, 0.001, F, F + 0.01, GN, -dz)
+        d = op(0, 1.55, F, F + 3.35, 0.775)
+        A.flat("madera", A.shape(d, 0, 6), WH, -dz + 0.05)
+        A.band("arenisca", d, 0.16, GN * 1.05, -dz + 0.08, n=6)
+        for t in (-1, 1):
+            rc_("glass", *sorted((t * 0.12, t * 0.62)), F + 0.95, F + 2.4, GS * 2.2, -dz + 0.07)
+            rc_("madera", *sorted((t * 0.02, t * 0.03)), F, F + 2.5, WH * 0.6, -dz + 0.07)
+            louvres(t * 1.85, 1.15, F + 1.05, 1.75, -dz + 0.06)
+        rc_("madera", -0.775, 0.775, F + 2.5, F + 2.62, WH * 0.9, -dz + 0.08)
+        add("arenisca", [(-2.55, H, 0), (2.55, H, 0), (2.55, H, -dz), (-2.55, H, -dz)], GN * 0.85, (0, -1, 0))
+        rc_("arenisca", -XT - 0.15, XT + 0.15, H, G - 0.3, GN, 0)
+        for t in (-1, 1):
+            with at(90 * t, t * (XT + 0.15), -dz / 2):
+                rc_("arenisca", -dz / 2, dz / 2, H, G - 0.3, GN, 0)
+        W2 = XT + 0.15
+        mould("arenisca", [(-W2, 0), (W2, 0), (W2, -dz), (-W2, -dz)], [(0, G - 0.3), (0.3, G - 0.12), (0.36, G)], GN * 1.04)
+        mould("lead", [(-W2, 0), (W2, 0), (W2, -dz), (-W2, -dz)], [(0.36, G), (0, G + 0.1)], LB)
+        bx("arenisca", -W2 + 0.05, W2 - 0.05, G, G + 1.3, -dz, -0.05, GN, "xXzZ")
+        courses(-W2 + 0.05, W2 - 0.05, G, G + 1.3, GN, 0.4, -0.04)
+        bx("arenisca", -1.5, 1.5, G + 0.35, G + 0.95, -0.05, 0.0, GN * 1.06, "xXZYy")
+        mould("arenisca", [(-W2 + 0.05, -0.05), (W2 - 0.05, -0.05), (W2 - 0.05, -dz), (-W2 + 0.05, -dz)], [(0, G + 1.3), (0.12, G + 1.38), (0.14, G + 1.45)], GN * 1.05)
+        for t in (-1, 1):
+            slope(((t * (W2 + 0.05), G + 1.45, 0.05), (t * (W2 + 0.05), G + 1.45, -dz - 0.3)), ((0, G + 1.95, 0.05), (0, G + 1.95, -dz - 0.3)), LD, 3, (t, 2, 0))
+        add("lead", [(-W2, G + 1.45, 0.05), (W2, G + 1.45, 0.05), (0, G + 1.95, 0.05)], LB, (0, 0, 1))
 
 
-def rear_wing():
-    """The rear wing of 1781–84 (west): one tall floor under a hipped roof, and its porch in antis."""
-    parts = []
-    z0, z1 = ZW_END, ZR
-    parts.append(B(-XT, XT, FOUND, 5.3, z0, z1, granite()))
-    parts.append(B(-XT - 0.08, XT + 0.08, FOUND, FLOOR + 0.3, z0, z1, granite(0.94)))
-    parts.append(B(-XT - 0.3, XT + 0.3, 5.3, 5.6, z0 - 0.3, z1, granite(1.08)))
-    parts.append(hip(-XT, XT, z0, z1, 5.6, 7.0, SLATE, over=0.35))
-    for s in (-1, 1):
-        parts += joints(z0, z1, FLOOR + 0.3, 5.2, s * XT, s, axis="x")
-        for z in (-5.4, -9.0, -12.6, -16.0):
-            parts += window(z, 1.9, 4.1, s * XT, s, w=1.2, axis="x")
-    # the porch: two broad rusticated piers, two Tuscan columns, entablature and attic
-    zp = ZW_PORCH
-    for s in (-1, 1):
-        parts.append(B(s * 2.35, s * XT, FOUND, 4.4, zp, z0, granite(1.02)))
-        parts += joints(2.35, XT, FLOOR, 4.3, zp, -1, step=0.4) if s > 0 else joints(-XT, -2.35, FLOOR, 4.3, zp, -1, step=0.4)
-        parts += column(s * 1.05, zp + 0.45, FLOOR, 4.4, r=0.26)
-        parts.append(B(s * 1.45, s * 2.3, 1.4, 3.3, z0, z0 - 0.07, SHUTTER))                       # white panels
-    parts.append(B(-XT, XT, FOUND, FLOOR, zp, z0, granite(1.03)))                                   # floor of the porch
-    parts.append(B(-XT - 0.05, XT + 0.05, 4.4, 5.2, zp - 0.05, z0, granite(1.05)))                  # entablature
-    parts.append(B(-XT - 0.25, XT + 0.25, 5.2, 5.45, zp - 0.25, z0, granite(1.09)))
-    parts.append(B(-XT + 0.1, XT - 0.1, 5.45, 6.55, zp + 0.05, z0, granite()))                      # attic
-    parts.append(B(-XT + 0.1, XT - 0.1, 6.55, 6.75, zp - 0.1, z0 + 0.15, granite(1.08)))
-    parts.append(B(-2.4, 2.4, 5.7, 6.3, zp + 0.05, zp - 0.0, granite(1.1)))                        # its panel
-    parts.append(B(-XT + 0.1, XT - 0.1, 6.75, 6.95, zp + 0.1, z0, LEAD))
-    parts += door(0.0, FLOOR, 1.5, 3.3, z0, -1, arched=True)
-    for k in range(2):
-        parts.append(B(-2.3, 2.3, FOUND, FLOOR - 0.33 * (k + 1) + 0.33, zp - 0.4 * (k + 1), zp, granite(1.01 + 0.02 * k)))
-    return merge(parts)
-
-
-def end_wing(s):
-    """A long one-floor end wing (s = +1 north, −1 south): ochre render, granite plinth and pilasters."""
-    parts = []
-    x0, x1 = s * XE0, s * XE1
-    xa, xb = sorted((x0, x1))
-    parts.append(B(xa, xb, FOUND, E_EAVE - 0.3, ZR, ZE_F, RENDER))
-    parts.append(B(xa - 0.06, xb + 0.06, FOUND, FLOOR + 0.25, ZR - 0.06, ZE_F + 0.06, granite(0.95)))
-    parts.append(B(xa - 0.35, xb + 0.35, E_EAVE - 0.3, E_EAVE, ZR - 0.35, ZE_F + 0.35, granite(1.07)))
-    parts.append(hip(xa, xb, ZR, ZE_F, E_EAVE, E_EAVE + 1.9, SLATE_L, over=0.45))
-    bays = np.linspace(xa + 1.7, xb - 1.7, 7)
-    for k, x in enumerate(bays):
-        for zf, sd in ((ZE_F, 1), (ZR, -1)):
-            parts += window(x, 1.6, 3.6, zf, sd, w=1.15)
-            if k < len(bays) - 1:                                                                  # pilasters
-                xm = (x + bays[k + 1]) / 2
-                parts.append(B(xm - 0.3, xm + 0.3, FLOOR + 0.25, E_EAVE - 0.3, zf, zf + 0.06 * sd, granite(1.02)))
-    for xc in (xa, xb):                                                                            # corner pilasters
-        for zf, sd in ((ZE_F, 1), (ZR, -1)):
-            parts.append(B(xc - 0.45, xc + 0.45, FLOOR + 0.25, E_EAVE - 0.3, zf - 0.02 * sd, zf + 0.06 * sd, granite(1.02)))
-    xend = x1
-    for z in (0.0, 4.2):
-        parts += window(z, 1.6, 3.6, xend, s, w=1.15, axis="x")
-    parts += chimney(s * 26.0, 2.2, E_EAVE + 0.8, 1.4)
-    parts += chimney(s * 35.0, 2.2, E_EAVE + 0.8, 1.4)
-    return merge(parts)
-
-
-def link(s):
-    """The low bridge over the passage between the main block and an end wing (OSM min_level 1)."""
-    parts = []
-    xa, xb = sorted((s * XB, s * XE0))
-    z0, z1 = ZR, 1.0
-    parts.append(B(xa, xb, 3.7, 4.9, z0, z1, granite()))
-    parts.append(B(xa, xb, 4.9, 5.1, z0 - 0.2, z1 + 0.2, granite(1.08)))
-    r = frustum((xb - xa) / 2, (z1 - z0) / 2 + 0.25, 5.1, (xb - xa) / 2, 0.0, 5.7, SLATE).T((xa + xb) / 2, 0, (z0 + z1) / 2)
-    parts.append(r)
-    # the arch under it, seen from the walk
-    for zf in (z0, z1):
-        sd = 1 if zf > 0 else -1
-        parts.append(tube([((xa + xb) / 2 + 1.75 * math.cos(a), 3.0 + 0.7 * math.sin(a), zf + 0.04 * sd)
-                           for a in np.linspace(0, math.pi, 10)], 0.16, granite(1.07), 6))
-        parts.append(B(xa, xb, 3.0, 3.7, zf, zf + 0.02 * sd, granite(0.98)))
-    # steps up from the walk (0) to the rear garden (FLOOR) under it
+def wing(s):
+    """An end wing: one floor of ochre render on a granite plinth, its long slate-grey roof."""
+    x0, x1 = sorted((s * XE0, s * XE1))
+    L, D, cx, cz, H = x1 - x0, ZE_F - ZR, (x0 + x1) / 2, (ZE_F + ZR) / 2, 4.6
+    for k, (ang, x, z, l) in enumerate(((0, cx, ZE_F, L), (180, cx, ZR, L), (90, x1, cz, D), (-90, x0, cz, D))):
+        with at(ang, x, z):
+            us = [-9.8, -6.9, -3.6, 3.6, 6.9, 9.8] if k < 2 else [-2.4, 2.4]
+            al = [win(u, 1.95, 0.95, 1.35, GN, fr=0.0, sill=False, d=0.1) for u in us]
+            if k < 2:
+                d = op(0, 1.2, F if k else 0.12, 3.35, 0)
+                recess("plaster", d, 0.14, OC, OC * 0.9)
+                bx("madera", -0.58, 0.58, d[2], 3.3, -0.14, -0.1, OC * 0.82, "Z")
+                A.band("arenisca", d, 0.2, GN, 0.05)
+                al.append((d[0], d[1], 1.5, d[3], 0))
+                for u in (-1.9, 1.9):
+                    lantern(u, 2.6)
+            wall("plaster", -l / 2, l / 2, 1.5, H - 0.25, OC, 0, al)
+            for a, b in ((-l / 2, -0.6), (0.6, l / 2)) if k < 2 else ((-l / 2, l / 2),):
+                bx("plaster", a, b, FOUND, 1.5, 0, 0.03, OC * 0.97, "Z")
+                bx("arenisca", a, b, 1.5, 1.72, 0, 0.07, GN, "xXZYy")
+            for t in (-1, 1):
+                quoin(*sorted((t * l / 2, t * (l / 2 - 0.6))), 0, H - 0.25, GN, 0.4)
+    P = [(x0, ZE_F), (x1, ZE_F), (x1, ZR), (x0, ZR)]
+    mould("arenisca", P, [(0, H - 0.3), (0.05, H - 0.28), (0.25, H - 0.1), (0.28, H)], GN * 1.04)
+    hiproof(x0, x1, ZR, ZE_F, H, 1.75, LD * 1.08, (20, 7), over=0.3, rows=4)
+    a = (L + 0.6) / 2 - (D + 0.6) / 2
+    rod("lead", (cx - a, H + 1.78, cz), (cx + a, H + 1.78, cz), 0.08, 0.08, LB, 4)
+    # the covered passage to the house: a low lead roof on two columns
+    p0, p1 = sorted((s * XB, s * XE0))
+    m = (p0 + p1) / 2
+    for z, sg in ((1.2, 1), (ZR + 0.1, -1)):
+        column("arenisca", m, z - sg * 0.2, F, 3.75, 0.17, GN, order="tuscan", seg=10)
+        with at(0 if sg > 0 else 180, m, z):
+            bx("arenisca", -(p1 - p0) / 2, (p1 - p0) / 2, 3.75, 4.15, -0.4, 0, GN, "zZy")
+            for k in (-1.0, 1.0):
+                rail(k - 0.95, k + 0.95, F, -0.2, 2.1, (0.12, 0.13, 0.13), 0.2)
+    for sg, z in ((1, 1.45), (-1, ZR - 0.15)):
+        slope(((p0, 4.15, z), (p1, 4.15, z)), ((p0, 4.75, -0.5), (p1, 4.75, -0.5)), LB, 5, (0, 1, sg))
     for k in range(5):
-        parts.append(B(xa, xb, FOUND, 0.2 * (k + 1), z1 - 0.6 * (k + 1) + 0.6, z1 - 0.6 * (k + 1), granite(1.0 + 0.01 * k)))
-    return merge(parts)
+        bx("arenisca", p0, p1, FOUND, 0.2 * (k + 1), 3.6 - 0.6 * (k + 1), 4.2 - 0.6 * (k + 1), GN * 1.03, "ZY")
 
 
 def house():
-    return merge([main_block(), rear_wing(), end_wing(1), end_wing(-1), link(1), link(-1)])
+    for s in (-1, 1):
+        body(s)
+        wing(s)
+    tower()
+    rear()
 
 
 # ── The gardens ──────────────────────────────────────────────────────────────
@@ -478,10 +424,7 @@ def hedge_line(pts, h=0.8, w=0.5, c=BOX, closed=True, lv=None, piece=3.0):
 
 
 def shrub(x, z, y, r, h, c, seed):
-    m = lathe([(0.0, 0.0), (r * 0.8, 0.05), (r, h * 0.4), (r * 0.75, h * 0.85), (0.0, h)], c, 7)
-    k = 0.9 + 0.2 * np.random.default_rng(seed).random()
-    m.c = np.clip(m.c * k, 0, 1)
-    return m.T(x, y, z)
+    A.clump(x, y + h * 0.42, z, r * 1.05, c, seed, 4, 0.9)
 
 
 def parterre(ring, y, fill, seed, hedge_h=0.6):
@@ -493,15 +436,10 @@ def parterre(ring, y, fill, seed, hedge_h=0.6):
     x0, x1, z0, z1 = min(xs), max(xs), min(zs), max(zs)
     if fill == "lavender":
         out.append(extrude(inner, y - 0.05, y + 0.08, (0.42, 0.44, 0.33)))
-        k = 0
-        z = z0 + 0.9
-        while z < z1 - 0.6:                                     # rows of lavender
-            pts = [(x, z) for x in np.arange(x0 + 0.8, x1 - 0.5, 0.6)]
-            run = [p for p in pts if inside(p[0], p[1], inner)]
-            if len(run) > 1:
-                out.append(B(run[0][0] - 0.25, run[-1][0] + 0.25, y, y + 0.45, z - 0.3, z + 0.3,
-                             LAVENDER if k % 2 == 0 else (0.45, 0.47, 0.42)))
-            z += 1.0; k += 1
+        for x in np.arange(x0 + 0.9, x1 - 0.5, 1.5):                 # rose bushes in rows
+            for k, z in enumerate(np.arange(z0 + 0.9, z1 - 0.5, 1.35)):
+                if inside(x, z, offset(inner, -0.4)):
+                    A.pad(x + r.normal(0, 0.12), y + 0.42, z + r.normal(0, 0.12), r.uniform(0.42, 0.62), ((0.33, 0.42, 0.24), (0.40, 0.46, 0.28), (0.72, 0.68, 0.58))[int(r.integers(7)) // 3], seed + k, 5, 0.32, 0.5, core=0.7)
     else:
         out.append(extrude(inner, y - 0.05, y + 0.07, GRASS))
         if fill in ("shrubs", "trees"):
@@ -510,9 +448,9 @@ def parterre(ring, y, fill, seed, hedge_h=0.6):
                 for z in np.arange(z0 + step / 2, z1, step):
                     if inside(x, z, offset(inner, -0.6)):
                         if fill == "shrubs":
-                            out.append(shrub(x, z, y, 0.55, 1.1, (0.24, 0.36, 0.17), seed + int(x * 7 + z)))
+                            (shrub(x, z, y, 0.55, 1.1, (0.24, 0.36, 0.17), seed + int(x * 7 + z)))
                         else:
-                            out.append(shrub(x, z, y, 0.9, 2.2, (0.22, 0.34, 0.16), seed + int(x * 7 + z)))
+                            (shrub(x, z, y, 0.9, 2.2, (0.22, 0.34, 0.16), seed + int(x * 7 + z)))
         elif fill == "flowers":
             for k in range(6):
                 cx, cz = r.uniform(x0 + 1.5, x1 - 1.5), r.uniform(z0 + 1.5, z1 - 1.5)
@@ -675,91 +613,44 @@ def broderie(ring, seed):
 
 
 # ── Trees (positions, heights and crowns from OpenStreetMap) ────────────────
-def blob(cx, cy, cz, r, flat, col, seed, seg=9, rings=5):
-    m = sphere(r, col, seg, rings).S(1, flat, 1)
-    crumple(m, r * 0.32, 1.3 / r, seed)
-    m.T(cx, cy, cz)
-    c = np.asarray(col, float)
-    lo = cy - r * flat
-
-    def tint(v):
-        t = np.clip((v[:, 1] - lo) / (2 * r * flat + 1e-6), 0, 1)
-        k = 0.66 + 0.44 * t + 0.16 * (noise3(v, 0.9, seed) - 0.5)
-        return np.clip(np.outer(k, c), 0, 1)
-    return m.paint(tint)
+def bush(x, z, y, r, c, seed):
+    for k, (dx, dz, hh, q) in enumerate(((0, 0, 0.5, 0.9), (0.4, 0.2, 0.9, 0.6), (-0.35, -0.2, 1.05, 0.6), (0, 0.1, 1.5, 0.45))):
+        A.clump(x + dx * r, y + hh * r, z + dz * r, r * q, c, seed + k, 7)
 
 
-def limb(p0, p1, r0, r1, col, seg=6, bend=0.0, n=3):
-    """A bough or trunk from p0 to p1, tapering from r0 to r1, with a slight bend upwards."""
-    p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
-    out = []
-    pts = [p0 + (p1 - p0) * t + np.array([0, bend * math.sin(math.pi * t), 0]) for t in np.linspace(0, 1, n + 1)]
-    for k in range(n):
-        r = r0 + (r1 - r0) * (k + 0.5) / n
-        out.append(tube([pts[k], pts[k + 1]], r, col, seg))
-    return out
+def giant_sequoia(x, z, y, h, crown, seed, girth=6.0):
+    """Giant sequoia: a straight red trunk with a flared foot, short drooping boughs and a narrow spire."""
+    prism("madera", girth / 5, girth / 10, y - 0.2, y + 2.6, (0.50, 0.29, 0.19), 9, x, z)
+    A.fir(x, z, y, h, crown * 0.5, (0.22, 0.33, 0.18), seed, 20, 8, 0.12, 0.62, 0.55, (0.50, 0.29, 0.19))
 
 
-def bark(col, seed):
-    rr = np.random.default_rng(seed)
-    return tuple(np.clip(np.asarray(col) * (0.92 + 0.16 * rr.random()), 0, 1))
-
-
-def giant_sequoia(x, z, y, h, crown, seed, girth=8.5):
-    """Giant sequoia: a huge, fluted, cinnamon-red trunk flaring at the foot, bare for its lower part, then a
-    dense, broad cone of short up-curving boughs with clumps of foliage, rounded at the top in old trees."""
-    rr = np.random.default_rng(seed)
-    BK = bark((0.55, 0.30, 0.18), seed)
-    FOL = (0.20, 0.31, 0.15)
-    r0 = girth / (2 * math.pi)
-    out = [lathe([(r0 * 1.7, 0.0), (r0 * 1.25, 1.0), (r0 * 1.05, 2.5), (r0, 3.5)], BK, 12).T(x, y - 0.3, z)]
-    out += limb((x, y + 3.3, z), (x, y + h * 0.96, z), r0, 0.2, BK, 10, n=5)
-    t0 = 0.2
-    for k in range(95):
-        t = t0 + (1 - t0) * rr.random() ** 0.9
-        R = crown / 2 * ((1 - t) / (1 - t0)) ** 0.75 + 0.8
-        yb = y + h * t
-        a = rr.uniform(0, 2 * math.pi)
-        d = R * (0.45 + 0.5 * rr.random())
-        tip = (x + d * math.cos(a), yb + 0.8 + 0.6 * rr.random(), z + d * math.sin(a))
-        if k % 3 == 0 and t < 0.8:
-            out += limb((x, yb, z), tip, 0.28, 0.1, BK, 5, bend=-0.4, n=2)
-        out.append(blob(tip[0], tip[1], tip[2], max(1.0, R * (0.38 + 0.22 * rr.random())), 0.8, FOL, seed + k, seg=7, rings=4))
-    out.append(blob(x, y + h * 0.95, z, 1.6, 1.2, FOL, seed + 999))
-    return out
-
-
-def fir(x, z, y, h, crown, seed, col=(0.13, 0.24, 0.14), stiff=False):
-    """Firs (Abies): a straight grey trunk hidden in a dense, narrow, regular cone of whorled tiers of boughs that
-    reach almost to the ground, a pointed leader at the top. Pinsapo (stiff=True): bluer, the boughs short and
-    stiff, the cone broader and fuller."""
-    rr = np.random.default_rng(seed)
-    BK = bark((0.42, 0.38, 0.35), seed)
-    out = limb((x, y, z), (x, y + h * 0.97, z), 0.5, 0.08, BK, 8, n=4)
-    tiers = 22
-    base = 0.04
-    for k in range(tiers):
-        t = base + (0.93 - base) * k / (tiers - 1)
-        R = crown / 2 * (1 - (t - base) / (1 - base)) ** (0.85 if not stiff else 0.7) + 0.3
-        yb = y + h * t
-        n = 4 if R > 1.5 else 3
+def cedar(x, z, y, h, crown, seed):
+    """Lebanon cedar: a massive trunk, great ascending limbs and wide flat tables of blue-green foliage."""
+    r = np.random.default_rng(seed)
+    bk = np.array((0.40, 0.34, 0.29))
+    fork = (x, y + h * 0.2, z)
+    rod("madera", (x, y - 0.3, z), fork, 1.25, 1.0, bk, 9)
+    rod("madera", fork, (x, y + h * 0.92, z), 0.85, 0.15, bk, 7)
+    for t, n, R in ((0.27, 7, 0.40), (0.38, 7, 0.38), (0.50, 7, 0.34), (0.61, 6, 0.29), (0.72, 5, 0.22), (0.83, 4, 0.14), (0.93, 2, 0.05)):
         for j in range(n):
-            a = j * 2 * math.pi / n + k * 1.3 + rr.normal(0, 0.3)
-            d = R * (0.45 + 0.3 * rr.random())
-            tip = (x + d * math.cos(a), yb - (0.25 if not stiff else 0.1) * R, z + d * math.sin(a))
-            out.append(blob(*tip, max(0.55, R * 0.55), 0.6, col, seed + k * 13 + j, seg=7, rings=4))
-        if k % 2 == 0:
-            out.append(blob(x, yb + 0.3, z, max(0.5, R * 0.5), 0.8, col, seed + k * 13 + 11, seg=7, rings=4))
-    out.append(blob(x, y + h * 0.965, z, 0.45, 2.4, col, seed + 777, seg=6, rings=4))
-    return out
+            a = j * 2 * math.pi / n + t * 9 + r.normal(0, 0.2)
+            d = crown * R * r.uniform(0.75, 1.1)
+            p = np.array((x + d * math.cos(a), y + h * t + r.normal(0, 0.45), z + d * math.sin(a)))
+            rod("madera", (x, y + h * (t - 0.09), z), p, 0.3 * (1.2 - t), 0.07, bk, 4)
+            for q, w in ((1.0, 0.105), (0.72, 0.1), (0.42, 0.09)):
+                A.pad(x + (p[0] - x) * q, p[1] + 0.25 - (1 - q) * 0.8, z + (p[2] - z) * q, crown * w * r.uniform(0.85, 1.15) * (1.15 - 0.45 * t), (0.26, 0.36, 0.29), int(r.integers(1 << 30)), 15, 0.13, 0.06, core=0.8)
 
 
 def abies_nordmanniana(x, z, y, h, crown, seed):
-    return fir(x, z, y, h, crown, seed, (0.12, 0.23, 0.13))
+    A.fir(x, z, y, h, crown * 0.52, (0.18, 0.29, 0.18), seed, 17, 9, 0.06, 0.8, 0.3)
 
 
 def abies_pinsapo(x, z, y, h, crown, seed):
-    return fir(x, z, y, h, crown, seed, (0.20, 0.30, 0.25), stiff=True)
+    A.fir(x, z, y, h, crown * 0.52, (0.26, 0.36, 0.30), seed, 15, 9, 0.08, 0.8, 0.15)
+
+
+def broad(x, z, y, h, crown, seed):
+    A.leafy(x, z, y, h, crown * 0.55, np.array((0.27, 0.37, 0.18)) * np.random.default_rng(seed).uniform(0.85, 1.12), seed, 20)
 
 
 TREES = [  # (x, z, kind, height, crown, girth)  — OSM nodes
@@ -770,6 +661,9 @@ TREES = [  # (x, z, kind, height, crown, girth)  — OSM nodes
     (-38.2, 38.2, abies_nordmanniana, 31, 10.5, 3.45),    # Abeto del Cáucaso I (7895989406)
     (-38.2, 25.8, abies_nordmanniana, 32, 9.5, 2.85),     # … II (7895989407)
     (32.4, 61.1, abies_pinsapo, 29, 13.5, 3.7),           # Pinsapo de la Casita del Príncipe (7895737867)
+    # the big trees of the rear garden, from the orthophoto
+    (-33.0, -38.0, cedar, 24, 23, 0), (9.0, -38.0, giant_sequoia, 32, 15, 6.0), (22.0, -30.0, broad, 17, 17, 0),
+    (36.0, -17.5, broad, 15, 13, 0), (-39.5, -10.5, cedar, 19, 14, 0), (-14.0, 26.0, broad, 14, 15, 0),
 ]
 
 
@@ -857,20 +751,33 @@ def garden():
     for i, (x, z, kind, h, crown, girth) in enumerate(TREES):
         y = level(x, z)
         if kind is giant_sequoia:
-            parts += kind(x, z, y, h, crown, 700 + 37 * i, girth)
+            kind(x, z, y, h, crown, 700 + 37 * i, girth)
         else:
-            parts += kind(x, z, y, h, crown, 700 + 37 * i)
+            kind(x, z, y, h, crown, 700 + 37 * i)
     return merge(parts)
 
 
+MATS = [("jardin", BOX), ("jardin", BOX_D), ("jardin", GRASS), ("jardin", FLOWER), ("jardin", FLOWER_Y), ("jardin", (0.42, 0.44, 0.33)), ("jardin", (0.80, 0.62, 0.62)), ("suelo", SAND), ("losas", PAVE), ("water", WATER), ("hierro", IRON), ("arenisca", tuple(granite()))]
+
+
+def lay(m):
+    """Share the faces of the garden out among the materials, by their colour."""
+    c = m.c[m.f].mean(1)
+    green = (c[:, 1] > c[:, 0] * 1.05) & (c[:, 1] > c[:, 2] * 1.05)
+    d = np.stack([np.abs(c - np.array(q)).sum(1) for _, q in MATS], 1)
+    k = np.array([n for n, _ in MATS], object)[d.argmin(1)]
+    brown = (c[:, 0] > c[:, 2] * 1.25) & (c.sum(1) < 1.35)
+    k[green | brown | (d.min(1) > 0.6)] = "jardin"
+    for n in set(k):
+        f = m.f[k == n]
+        u, inv = np.unique(f, return_inverse=True)
+        A.mesh(n, Mesh(m.v[u], inv.reshape(-1, 3), m.c[u]))
+
+
 def main():
-    out = ROOT / "models" / "Q3848635"
-    out.mkdir(parents=True, exist_ok=True)
-    m = merge([house(), garden()])
-    tris, size = write_glb(out / "model.glb", [("casita_del_principe", m)], roughness=0.9)
-    lo, hi = m.v.min(0), m.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
+    house()
+    lay(garden())
+    A.save("Q3848635", vary=0.1)
 
 
 if __name__ == "__main__":

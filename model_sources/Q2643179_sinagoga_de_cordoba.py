@@ -2,31 +2,20 @@
 Sinagoga de Córdoba (Q2643179) — built by code.
 
 Author: Álvaro C. Chulvi (with AI assistance). Licence of the resulting model: CC BY 4.0.
-The monument: the small Mudéjar synagogue of the Jewish quarter, built in 1315 (5075) by the master builder Isaac
-Moheb, as its foundation inscription says; after 1492 a hospital (Santa Quiteria), from 1588 the hermitage of San
-Crispín, then a school; its Hebrew inscriptions found again in 1884; Monumento Nacional in 1885. Public domain.
-
-Plan (Wikipedia es, «Sinagoga de Córdoba»): from the street (calle Judíos, on the east) a door leads into a small
-trapezoidal courtyard of a little more than 25 m² (walls 5.5, 5.5, 3.5 and 6 m); on its north side the façade, with
-a door and two windows, opens into the vestibule (7 × 3–3.4 m, wooden ceiling at 2.3 m) with the stair to the women's
-gallery above it, which looks into the hall through three arches; then the prayer hall, almost square, 6.95 × 6.37 m,
-very high (11.5 m to the gable, a wooden ceiling), with the hejal (Torah niche) in its east wall under a lobed arch in
-an alfiz, Mudéjar plasterwork on all the walls above about 2 m, and high windows.
+The monument: the small Mudéjar synagogue of the Jewish quarter, built in 1315 by Isaac Moheb: a courtyard on the
+street, a vestibule with the women's gallery above, and a tall, almost square prayer hall. Public domain.
 
 Measurements (see meta.json for the sources):
-- OpenStreetMap way 1393104957 (disused:building=synagogue): the whole building, 7.4 m wide (x −4.15 to 3.2) and
-  12.6 m long (z −6.25 to 6.4), the long axis at 147°; a narrow wing (the stair, 2.8 m) on its east side following the
-  street. So the hall is x −4.1 to 3.0, z −6.25 to 1.2 (6.4 × 6.95 m inside walls of about 0.5 m), the vestibule and
-  the gallery z 1.2 to 6.4. The courtyard: south of it, between the street wall (way 1393104925) and the next houses
-  (ways 1393104949, 1393104960): z 6.4 to 9.0–11.5, about 25 m².
-- PNOA orthophoto: a hipped tiled roof over the hall, a lower roof over the vestibule wing.
-- Heights from Wikipedia (11.5 m to the gable inside) and the photos on Commons (±10 %): the hall's walls 10 m to the
-  eaves with a ring of small arched windows near the top, the ridge at 12.2 m; the vestibule wing 7–8.2 m; the
-  courtyard walls about 4.5 m; the façade door 1.5 × 3.0 m (round arch with a wooden lattice), two small windows.
-Brick and rubble masonry, plain outside.
+- OpenStreetMap way 1393104957: the building, 7.4 x 12.6 m, with the narrow stair wing along the street; the courtyard
+  between ways 1393104925, 1393104949 and 1393104960.
+- PNOA orthophoto (IGN, CC BY 4.0): one hipped roof with its peak over the hall, whose southern slope runs on without
+  a step down to the courtyard front; the stair wing under its own lower slope.
+- Wikipedia (es): the hall 6.95 x 6.37 m and 11.5 m high; the courtyard, a little over 25 m².
+- Photographs on Wikimedia Commons: pale brick and rubble, the arched door with its wooden lattice, two small windows
+  with wooden lintels, the shuttered window above, the pebble floor in black and cream, plaque, pots, creeper, the
+  studded door to the street.
 
-Axes (docs/MODEL_SPEC.md): +Y up, the façade on the courtyard faces +Z (147°, south-south-east); +X to 57° (the
-street); origin on the ground at the centroid of the OSM outline.
+Axes (docs/MODEL_SPEC.md): +Y up, the front on the courtyard +Z (147°); +X to 57° (the street).
 
     python model_sources/Q2643179_sinagoga_de_cordoba.py   -> models/Q2643179/model.glb
 """
@@ -40,216 +29,177 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, extrude, offset, triangulate, fbm, write_glb  # noqa: E402
+import archkit as A  # noqa: E402
 
-WALL = np.array((0.80, 0.72, 0.58))       # rubble and brick, limewashed long ago
-BRICK = np.array((0.68, 0.46, 0.32))
-TILE = np.array((0.64, 0.37, 0.26))
-WOOD = np.array((0.30, 0.19, 0.12))
-DARK = np.array((0.13, 0.11, 0.10))
-FLOOR = np.array((0.70, 0.66, 0.60))      # the courtyard's pebble and tile paving
-PLANT = np.array((0.33, 0.45, 0.24))
-FOUND = -2.5
-
-HALL = [(-4.14, 1.2), (-4.14, -5.11), (-4.06, -6.25), (3.22, -6.16), (2.93, -3.77), (2.9, 1.2)]
-WING = [(-4.14, 1.2), (4.45, 1.2), (3.11, 5.17), (2.81, 6.37), (-3.33, 6.39), (-3.27, 5.78), (-4.15, 5.65)]
+QID = "Q2643179"
+arr = np.array
+WALL = arr((0.90, 0.835, 0.715))
+BRICK = arr((0.88, 0.775, 0.655))
+RED = arr((0.80, 0.62, 0.50))
+TILE = arr((0.78, 0.59, 0.47))
+WOOD = arr((0.27, 0.20, 0.16))
+DARK = arr((0.10, 0.09, 0.09))
+POT = arr((0.76, 0.48, 0.35))
+PLANT = arr((0.28, 0.40, 0.20))
+B_, M_ = "ladrillo", "mamposter"
+FOUND = -2.0
+AX, AZ, AY, K = -0.5, -2.45, 12.1, 0.58                  # the peak of the roof and its slope
+BODY = [(-4.14, -6.2), (-4.14, 1.19), (-4.14, 6.39), (2.81, 6.37), (3.11, 5.17), (4.45, 1.2), (2.95, 1.2), (3.2, -6.16)]
 STAIR = [(2.93, -3.77), (5.73, -2.59), (4.45, 1.2), (2.9, 1.2)]
 PATIO = [(-3.33, 6.39), (2.81, 6.37), (1.13, 11.46), (-1.83, 11.17), (-1.53, 9.0), (-3.41, 8.69)]
-EAVES, RIDGE = 10.0, 12.2
-ZF = 6.38                                  # the façade on the courtyard
 
 
-def tint(c, v, seed, amp=0.10, freq=0.5):
-    n = fbm(v, freq, seed, 3)
-    return np.clip(np.asarray(c)[None, :] * (1 - amp / 2 + amp * n[:, None]), 0, 1)
+def roof(x, z):
+    return AY - K * max(abs(x - AX), z - AZ, AZ - z) if z < 1.5 else AY - K * (z - AZ)
 
 
-def paint(m, c, seed, amp=0.10):
-    m.c = tint(c, m.v, seed, amp)
-    return m
-
-
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
-
-
-def prism_xy(poly, z0, z1, c):
-    pts, tris = triangulate([(x, y) for x, y in poly])
-    n = len(pts)
-    ring = [tuple(p) for p in pts]
-    area = sum(ring[i][0] * ring[(i + 1) % n][1] - ring[(i + 1) % n][0] * ring[i][1] for i in range(n))
-    side = []
+def slab(P, t, c, r):
+    """A sloping tiled plane with its thickness at the eaves."""
+    A.up("teja", P, c)
+    n = len(P)
     for i in range(n):
-        j = (i + 1) % n
-        (xa, ya), (xb, yb) = ring[i], ring[j]
-        q = [(xa, ya, z0), (xb, yb, z0), (xb, yb, z1), (xa, ya, z1)]
-        f = [(0, 1, 2), (0, 2, 3)] if area > 0 else [(0, 2, 1), (0, 3, 2)]
-        side.append(Mesh(q, f, c))
-    cap0 = Mesh([(x, y, z0) for x, y in pts], tris if area > 0 else tris[:, ::-1], c)
-    cap1 = Mesh([(x, y, z1) for x, y in pts], tris[:, ::-1] if area > 0 else tris, c)
-    return merge(side + [cap0, cap1])
+        p, q = P[i], P[(i + 1) % n]
+        m = arr(((p[0] + q[0]) / 2 - sum(v[0] for v in P) / n, 0, (p[2] + q[2]) / 2 - sum(v[2] for v in P) / n))
+        A.add("teja", [p, q, (q[0], q[1] - t, q[2]), (p[0], p[1] - t, p[2])], c * 0.85, m)
+    A.add("madera", [(p[0], p[1] - t, p[2]) for p in P], WOOD * 1.5, (0, -1, 0))
 
 
-def prism_zy(poly, x0, x1, c):
-    m = prism_xy(poly, x0, x1, c)
-    m.v = m.v[:, [2, 1, 0]]
-    m.f = m.f[:, ::-1]
-    return m
+def body():
+    r = np.random.default_rng(1315)
+    for a, b, L in A.sides(BODY):
+        m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        front = m[1] > 6.2
+        with A.side(a, b):
+            top = lambda u: roof(a[0] + (b[0] - a[0]) * (u / L + 0.5), a[1] + (b[1] - a[1]) * (u / L + 0.5)) - 0.12  # noqa: E731,B023
+            if front:
+                x0 = (a[0] + b[0]) / 2
+                door = A.op(0.3 - x0, 1.5, 0.0, 3.0, 0.75)
+                wins = [A.op(u - x0, 0.72, 1.35, 2.3, 0) for u in (-2.0, 2.0)]
+                up_ = A.op(0.3 - x0 - 0.001, 0.95, 4.45, 5.8, 0)
+                A.wall(M_, -L / 2, L / 2, FOUND, 3.75, WALL, 0, [door] + wins, top=lambda u: 3.75)
+                A.wall(B_, -L / 2, L / 2, 3.75, 9, BRICK, 0, [up_], top=top)
+                A.recess(B_, door, 0.45, BRICK * 0.9, DARK, 0)
+                A.band(B_, door, 0.28, RED * 1.1, 0.05)
+                A.band(B_, A.op(door[0], 2.06, 0, 3.28, 1.03), 0.16, BRICK * 1.04, 0.1)
+                A.flat("madera", [(door[0] - 0.75, 2.2), (door[0] + 0.75, 2.2)] + [(door[0] + 0.75 * math.cos(t), 2.25 + 0.75 * math.sin(t)) for t in np.linspace(0, math.pi, 13)], WOOD, -0.15)
+                for u in np.linspace(-0.6, 0.6, 7):                                    # the lattice
+                    h = 2.25 + math.sqrt(0.75 ** 2 - u * u)
+                    A.rect("madera", door[0] + u - 0.025, door[0] + u + 0.025, 2.25, h - 0.03, WOOD * 1.9, -0.12)
+                for y in (2.4, 2.6, 2.8):
+                    q = math.sqrt(max(0.01, 0.75 ** 2 - (y - 2.25) ** 2))
+                    A.rect("madera", door[0] - q, door[0] + q, y - 0.02, y + 0.02, WOOD * 1.7, -0.1)
+                for o in wins:
+                    A.recess(M_, o, 0.4, WALL * 0.85, DARK, 0)
+                    A.bx("madera", o[0] - 0.6, o[0] + 0.6, 2.3, 2.48, -0.1, 0.05, WOOD, "xXyYZ")
+                    A.lat("barro", [(0.1, 0), (0.17, 0.25), (0.0, 0.25)], POT, 8, o[0], -0.15, 1.35)
+                    A.clump(o[0], 1.75, -0.15, 0.2, PLANT * 1.2, 3, 5, 1.4)
+                A.bx("madera", up_[0] - 0.47, up_[0] + 0.47, 4.45, 5.8, -0.1, 0.04, arr((0.56, 0.42, 0.30)), "xXyYZ")
+                for u in (-0.23, 0.0, 0.23):
+                    A.rect("madera", up_[0] + u - 0.012, up_[0] + u + 0.012, 4.5, 5.75, (0.36, 0.26, 0.19), 0.07)
+                A.bx(B_, up_[0] - 0.6, up_[0] + 0.6, 5.8, 5.98, 0, 0.05, RED * 1.08, "xXyYZ")
+                for u, y, s in ((-1.5, 3.5, 0.55), (-0.7, 3.9, 0.6), (0.5, 3.95, 0.6), (1.4, 3.6, 0.55), (-2.0, 2.9, 0.35), (1.9, 3.0, 0.3)):
+                    A.clump(u, y, 0.2, s, PLANT * r.uniform(1.1, 1.5), int(r.integers(999)), 7, 0.9)
+                continue
+            hall = m[1] < 1.1 and L > 5
+            n = 0 if not hall else 4
+            long_w = b[0] < -4 and a[0] < -4                                                            # the west side: the hall and the wing in one
+            us = [] if not n else ([-(z - m[1]) * (1 if b[1] < a[1] else -1) for z in (-5.2, -3.8, -2.4, -1.0, 0.4)] if long_w else list(np.linspace(-L / 2 + 1.2, L / 2 - 1.2, 4)))
+            al = [A.op(u, 0.6, 7.6, 8.75, 0.3) for u in us]
+            A.wall(M_, -L / 2, L / 2, FOUND, 4.0, WALL * r.uniform(0.96, 1.0), 0, [], top=lambda u: 4.0)
+            if long_w:
+                A.wall(B_, -L / 2, L / 2, 4.0, 9, BRICK * 0.98, 0, al, top=top)
+            else:
+                A.wall(B_, -L / 2, L / 2, 4.0, 9, BRICK * r.uniform(0.96, 1.0), 0, al, top=top)
+            for o in al:
+                A.recess(B_, o, 0.25, BRICK * 0.85, DARK, 0)
+                A.band(B_, o, 0.13, RED * 1.1, 0.04)
+            for y in (4.0, 6.9):
+                A.bx(B_, -L / 2, L / 2, y, y + 0.14, -0.05, 0.05, RED * 1.08, "yYZ") if hall else None
+    # the four slopes
+    e = 0.38
+    x0, x1, zn, zs = -4.14 - e, 3.15 + e, -6.2 - e, 6.4 + e
+    y = lambda d: AY - K * d + 0.1                                                     # noqa: E731
+    P = (AX, AY + 0.1, AZ)
+    dl, dr, dn = AX - x0, x1 - AX, AZ - zn
+    slab([P, (x0, y(dl), AZ - dl), (x0, y(dl), AZ + dl)], 0.16, TILE * 0.97, r)
+    slab([P, (x1, y(dr), AZ + dr), (x1, y(dr), AZ - dr)], 0.16, TILE * 1.03, r)
+    slab([P, (x1, y(dr), AZ - dr), (x1 - 0.0, y(dn), zn), (x0, y(dn), zn), (x0, y(dl), AZ - dl)], 0.16, TILE, r)
+    slab([P, (x0, y(dl), AZ + dl), (x0, y(zs - AZ), zs), (2.95 + e, y(zs - AZ), zs), (4.6 + e, y(1.1 - AZ + 0.55), 1.65), (x1, y(dr), AZ + dr)], 0.16, TILE * 1.02, r)
+    for q in ((x0, y(dl), AZ - dl), (x1, y(dr), AZ - dr), (x0, y(dl), AZ + dl), (x1, y(dr), AZ + dr)):
+        A.limb("teja", (P[0], P[1] + 0.04, P[2]), (q[0], q[1] + 0.04, q[2]), 0.12, 0.12, TILE * 1.08, 5)
+    for x in np.arange(x0 + 0.3, 3.2, 0.42):                                           # ends of the tiles on the courtyard side
+        A.limb("teja", (x, y(zs - AZ) + 0.05, zs + 0.05), (x, y(zs - AZ - 0.9) + 0.05, zs - 0.9), 0.08, 0.08, TILE * r.uniform(0.9, 1.1), 5)
+    A.limb("zinc", (3.1, 6.7, 6.55), (3.1, 0.4, 6.55), 0.06, 0.06, (0.30, 0.45, 0.55), 6)
+    A.limb("zinc", (x0, y(zs - AZ) - 0.1, zs + 0.09), (3.1, y(zs - AZ) - 0.1, zs + 0.09), 0.08, 0.08, (0.30, 0.45, 0.55), 5)
 
 
-def arch_shape(w, y0, h, n=8):
-    a = w / 2
-    return [(-a, y0)] + [(a * math.cos(t), y0 + h - a + a * math.sin(t)) for t in np.linspace(math.pi, 0, n + 1)] + [(a, y0)]
-
-
-def z_plate(x, z, y0, w, h, c, d, arched=True):
-    """A thin plate on a face normal to +z (an opening, a frame), centred on x."""
-    pts = arch_shape(w, y0, h) if arched else [(-w / 2, y0), (-w / 2, y0 + h), (w / 2, y0 + h), (w / 2, y0)]
-    return prism_xy([(px + x, py) for px, py in pts], z, z + d, c)
-
-
-def x_plate(x, sg, z, y0, w, h, c, d=0.05):
-    """The same on a face normal to x (sg = +1 for a +x face), centred on z."""
-    pts = arch_shape(w, y0, h)
-    xa, xb = sorted((x, x + sg * d))
-    return prism_zy([(pz + z, py) for pz, py in pts], xa, xb, c)
-
-
-def sloped(plan, y_lo, fn, c, seed):
-    """A body on plan from y_lo whose top follows fn(x, z) (a lean-to)."""
-    m = extrude(plan, y_lo, 1.0, c)
-    top = m.v[:, 1] > 0.5
-    m.v[top, 1] = fn(m.v[top, 0], m.v[top, 2])
-    return paint(m, c, seed)
-
-
-def hip_roof(x0, x1, z0, z1, y0, h, c, over=0.4):
-    x0, x1, z0, z1 = x0 - over, x1 + over, z0 - over, z1 + over
-    half = abs((z1 - z0) - (x1 - x0)) / 2
-    xm, zm = (x0 + x1) / 2, (z0 + z1) / 2
-    if z1 - z0 >= x1 - x0:
-        r0, r1 = (xm, zm - half), (xm, zm + half)
-    else:
-        r0, r1 = (xm - half, zm), (xm + half, zm)
-    E = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
-    near = lambda p: r0 if math.dist(p, r0) <= math.dist(p, r1) else r1
-    V, F = [], []
-    for i in range(4):
-        a, b = E[i], E[(i + 1) % 4]
-        ra, rb = near(a), near(b)
-        o = len(V)
-        V += [(a[0], y0, a[1]), (b[0], y0, b[1]), (rb[0], y0 + h, rb[1])]
-        F.append((o, o + 1, o + 2))
-        if ra != rb:
-            o = len(V)
-            V += [(a[0], y0, a[1]), (rb[0], y0 + h, rb[1]), (ra[0], y0 + h, ra[1])]
-            F.append((o, o + 1, o + 2))
-    m = Mesh(V, F, c)
-    a, b, cc = m.v[m.f[:, 0]], m.v[m.f[:, 1]], m.v[m.f[:, 2]]
-    down = np.cross(b - a, cc - a)[:, 1] < 0
-    m.f[down] = m.f[down][:, ::-1]
-    under = Mesh([(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)], [(0, 1, 2), (0, 2, 3)], c)
-    return merge([m, under])
-
-
-def tile_rows(m, pitch=0.35, k=0.85):
-    """Darker lines along the eaves on a roof (rows of tiles), by height."""
-    band = (np.floor(m.v[:, 1] / pitch) % 2) == 0
-    m.c[band] *= k
-    return m
-
-
-def synagogue():
-    parts = []
-    # the prayer hall: high walls, a hipped tiled roof
-    parts.append(paint(extrude(HALL, FOUND, EAVES, WALL), WALL, 1))
-    parts.append(paint(extrude(offset(HALL, 0.12), EAVES - 0.35, EAVES - 0.1, BRICK), BRICK, 2))       # brick eaves course
-    roof = hip_roof(-4.14, 3.1, -6.22, 1.2, EAVES - 0.1, RIDGE - EAVES + 0.1, TILE, 0.45)
-    parts.append(tile_rows(paint(roof, TILE, 3, 0.12)))
-    # the vestibule and women's-gallery wing: a lean-to from the hall's south wall down to the courtyard
-    wing_top = lambda x, z: 8.2 - (z - 1.2) / (ZF - 1.2) * 1.2
-    parts.append(sloped(WING, FOUND, wing_top, WALL * 0.98, 4))
-    r = sloped(offset(WING, 0.35), 0.0, lambda x, z: wing_top(x, np.minimum(z, ZF)) + 0.2 - 0.12 * np.clip(z - ZF, 0, 1), TILE, 5)
-    r.v[r.v[:, 1] < 1.0, 1] = wing_top(r.v[r.v[:, 1] < 1.0, 0], np.minimum(r.v[r.v[:, 1] < 1.0, 2], ZF)) - 0.05
-    parts.append(tile_rows(r))
-    # the stair wing along the street, a lean-to falling to the street
-    stair_top = lambda x, z: 7.0 - (x - 2.9) / 2.8 * 0.9
-    parts.append(sloped(STAIR, FOUND, stair_top, WALL * 0.96, 6))
-    r = sloped(offset(STAIR, 0.25), 0.0, lambda x, z: stair_top(x, z) + 0.18, TILE, 7)
-    r.v[r.v[:, 1] < 1.0, 1] = stair_top(r.v[r.v[:, 1] < 1.0, 0], r.v[r.v[:, 1] < 1.0, 2]) - 0.05
-    parts.append(tile_rows(r))
-
-    # brick lacing courses on the hall's walls above the wing roofs (seen from the courtyard and the street)
-    for y in np.arange(8.6, EAVES - 0.4, 0.45):
-        parts.append(B(-4.18, -4.14, y, y + 0.05, -6.2, 1.2, BRICK))
-        parts.append(B(-4.06, 3.22, y, y + 0.05, -6.29, -6.25, BRICK))
-
-    # the high arched windows of the hall (restored in 2018), on its west, north and east walls
-    for z in np.linspace(-5.3, 0.3, 5):
-        parts.append(x_plate(-4.14, -1, z, 8.3, 0.55, 1.15, DARK))
-        parts.append(x_plate(-4.14, -1, z, 8.2, 0.8, 1.35, BRICK, 0.03))
-        parts.append(x_plate(2.92, 1, z + 0.2, 8.3, 0.55, 1.15, DARK))
-    for x in np.linspace(-3.0, 2.0, 4):
-        parts.append(z_plate(x, -6.3, 8.3, 0.55, 1.15, DARK, 0.05).S(1, 1, 1))
-    # the façade on the courtyard: the arched door with its wooden lattice, two windows, a small lattice window above
-    parts.append(z_plate(0.3, ZF, 0.0, 2.0, 3.45, BRICK, 0.08))
-    parts.append(z_plate(0.3, ZF, 0.0, 1.5, 3.0, DARK, 0.1))
-    parts.append(z_plate(0.3, ZF, 2.35, 1.5, 0.65, WOOD, 0.11))
-    for x in (-2.0, 2.0):
-        parts.append(z_plate(x, ZF, 1.25, 0.9, 1.1, BRICK, 0.06, arched=False))
-        parts.append(z_plate(x, ZF, 1.35, 0.7, 0.9, DARK, 0.08, arched=False))
-    parts.append(z_plate(0.3, ZF, 4.5, 0.9, 1.3, WOOD, 0.08, arched=False))
-    parts.append(B(-3.3, 2.8, 3.7, 3.78, ZF, ZF + 0.12, BRICK))                                       # a brick string course
-    return parts
+def stair():
+    for a, b, L in A.sides(STAIR):
+        if max(a[0], b[0]) < 3.2:
+            continue
+        with A.side(a, b):
+            f = lambda u: 7.1 - 0.32 * (a[0] + (b[0] - a[0]) * (u / L + 0.5) - 2.9)    # noqa: E731,B023
+            o = [A.op(0.3, 0.5, 4.6, 5.5, 0)] if L > 3.5 else []
+            A.wall(M_, -L / 2, L / 2, FOUND, 7, WALL * 0.98, 0, o, top=f)
+            for q in o:
+                A.recess(M_, q, 0.25, WALL * 0.85, DARK, 0)
+    P = [(2.8, -4.1), (6.1, -2.75), (4.75, 1.3), (2.8, 1.3)]
+    slab([(x, 7.22 - 0.32 * (x - 2.9), z) for x, z in P], 0.14, TILE * 0.98, None)
 
 
 def courtyard():
-    parts = []
-    # paving
-    parts.append(paint(extrude(PATIO, -0.3, 0.04, FLOOR), FLOOR, 20, 0.15))
-    # its walls: the street wall with the entrance (east), the walls of the houses (south and west)
-    H = 4.5
-    (xa, za), (xb, zb) = (2.81, 6.37), (1.13, 11.46)
-    L = math.hypot(xb - xa, zb - za)
-    ux, uz = (xb - xa) / L, (zb - za) / L
-    nx, nz = uz, -ux                                                # outward (to the street)
-    ang = math.atan2(-uz, ux)
-
-    def seg(t0, t1, y0, y1, d0, d1, c):
-        tm, dm = (t0 + t1) / 2, (d0 + d1) / 2
-        return box((t1 - t0) * L, y1 - y0, d1 - d0, c).R(0, ang, 0).T(xa + ux * L * tm + nx * dm, y0, za + uz * L * tm + nz * dm)
-
-    g0, g1 = 0.33, 0.70                                             # the gate, about 2 m wide
-    parts.append(paint(seg(0.0, g0, FOUND, H, -0.5, 0.0, WALL), WALL, 21))
-    parts.append(paint(seg(g1, 1.0, FOUND, H, -0.5, 0.0, WALL), WALL, 22))
-    parts.append(paint(seg(g0, g1, 3.2, H, -0.5, 0.0, WALL), WALL, 23))
-    parts.append(seg(g0 - 0.06, g1 + 0.06, 0.0, 3.4, 0.0, 0.1, BRICK))                      # brick jambs and lintel
-    parts.append(seg(g0, g1, 0.0, 3.2, -0.05, 0.12, WOOD))                                  # the wooden gate (shut)
-    parts.append(seg(0.0, 1.0, H, H + 0.15, -0.6, 0.1, BRICK))                              # coping
-    for (pa, pb) in (((1.13, 11.46), (-1.83, 11.17)), ((-1.83, 11.17), (-1.53, 9.0)), ((-1.53, 9.0), (-3.41, 8.69)),
-                     ((-3.41, 8.69), (-3.33, 6.39))):
-        (x0, z0), (x1, z1) = pa, pb
-        Lw = math.hypot(x1 - x0, z1 - z0)
-        a = math.atan2(-(z1 - z0), x1 - x0)
-        m = box(Lw + 0.4, H - FOUND, 0.45, WALL * 0.95).R(0, a, 0)
-        # the wall stands outside the courtyard: shift it half its thickness outwards (to the right of a -> b)
-        ox, oz = (z1 - z0) / Lw * 0.22, -(x1 - x0) / Lw * 0.22
-        parts.append(paint(m.T((x0 + x1) / 2 + ox, FOUND, (z0 + z1) / 2 + oz), WALL * 0.95, 24))
-    # potted plants along the walls
-    for x, z in ((-2.9, 7.2), (-2.9, 8.0), (2.2, 7.0), (-1.2, 10.6), (0.6, 10.9)):
-        parts.append(B(x - 0.18, x + 0.18, 0.04, 0.4, z - 0.18, z + 0.18, BRICK * 1.1))
-        parts.append(paint(box(0.6, 0.8, 0.6, PLANT).T(x, 0.4, z), PLANT, 25, 0.3))
-    return parts
+    r = np.random.default_rng(5)
+    # the pebble floor, black squares in cream circles
+    A.deck("empedrado", PATIO if A.ring_area(PATIO) > 0 else PATIO[::-1], 0.03, (0.80, 0.75, 0.66))
+    zl = lambda z: (-3.41 if z < 8.69 else -1.6 if z < 11 else -1.8)                   # noqa: E731
+    zr = lambda z: 2.81 - (z - 6.37) * 1.68 / 5.09                                     # noqa: E731
+    s = 0.46
+    for i in range(12):
+        z = 6.75 + i * s
+        for j in range(14):
+            x = -3.05 + j * s
+            if zl(z + 0.2) + 0.25 < x < zr(z + 0.2) - 0.45 and z < 10.95:
+                k = 0.16
+                A.add("empedrado", [(x - k, 0.075, z - k), (x + k, 0.075, z - k), (x + k, 0.075, z + k), (x - k, 0.075, z + k)], (0.27, 0.27, 0.28), (0, 1, 0))
+    H = 4.4
+    sd = list(A.sides(PATIO))
+    for a, b, L in sd:
+        m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        if m[1] < 6.5:
+            continue
+        street = m[0] > 1.5
+        h = H if street else H + 0.6
+        gate = [A.op(-0.1, 1.9, 0.0, 3.1, 0)] if street else []
+        for w, (p, q), c in ((0.45, (a, b), 0.98), (0.0, (b, a), 1.0)):
+            with A.side(p, q):
+                g = [A.op(o[0] if p == a else -o[0], *o[1:]) for o in gate]
+                A.wall(M_ if street else B_, -L / 2 - (0.4 if p == a else 0), L / 2 + (0.4 if p == a else 0), FOUND if p == a else 0, h, (WALL if street else BRICK) * c, w, g)
+                if p == a:
+                    for o in g:
+                        A.recess(B_, o, 0.45, RED * 1.1, DARK, w, pane=False)
+                        A.band(B_, o, 0.25, RED * 1.08, w + 0.04)
+                        A.bx("teja", -L / 2 - 0.4, L / 2 + 0.4, h, h + 0.18, -0.1, w + 0.12, TILE, "xXyYZz")
+                        for u, k in ((o[0] - 0.95, 1), (o[0] + 0.95, -1)):             # the studded leaves, open inwards
+                            A.bx("madera", *sorted((u, u + k * 0.09)), 0.05, 3.05, -1.0, -0.02, WOOD * 0.8, "xXzZY")
+                else:
+                    if not street:
+                        A.bx("teja", -L / 2, L / 2, h, h + 0.16, -0.45, 0.1, TILE, "xXyYZz")
+        if not street and L > 2.2 and m[0] < -2:                                       # the plaque on the west wall
+            with A.side(b, a):
+                A.bx("marmol", -0.6, 0.6, 2.3, 3.1, 0, 0.05, (0.93, 0.92, 0.88), "xXyYZ")
+                for u, y in ((-0.7, 1.6), (0.0, 1.75), (0.75, 1.55), (0.4, 1.1)):
+                    A.lat("barro", [(0.07, 0), (0.11, 0.18), (0.0, 0.18)], POT, 7, u, 0.14, y)
+                    A.clump(u, y + 0.32, 0.18, 0.2, PLANT * r.uniform(1.2, 1.6), int(r.integers(99)), 5, 1.0)
+    for x, z, t in ((-2.95, 6.85, 0.24), (-2.9, 7.6, 0.2), (-3.0, 8.3, 0.22), (2.1, 6.85, 0.24), (-1.2, 9.6, 0.2), (-1.3, 10.6, 0.24), (0.3, 10.95, 0.2)):
+        A.lat("barro", [(t * 0.6, 0), (t, t * 1.4), (t * 0.8, t * 1.9), (t, t * 2.1), (0, t * 2.1)], POT * r.uniform(0.9, 1.08), 9, x, z, 0.03)
+        A.clump(x, t * 2.1 + 0.35, z, r.uniform(0.35, 0.5), PLANT * r.uniform(1.0, 1.5), int(r.integers(999)), 7, r.uniform(1.0, 1.7))
 
 
 def main():
-    out = ROOT / "models" / "Q2643179"
-    out.mkdir(parents=True, exist_ok=True)
-    m = merge(synagogue() + courtyard())
-    tris, size = write_glb(out / "model.glb", [("sinagoga_de_cordoba", m)], roughness=0.9)
-    lo, hi = m.v.min(0), m.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
+    body()
+    stair()
+    courtyard()
+    A.save(QID, vary=0.12, freq=0.5)
 
 
 if __name__ == "__main__":

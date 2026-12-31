@@ -34,20 +34,20 @@
       "url": "https://es.wikipedia.org/wiki/Cristo_de_la_Luz"
     },
     {
-      "title": "Wikimedia Commons — «Fachada sudoeste de la Mezquita del Cristo de la Luz (Toledo).jpg» (frontal photo, heights measured on it, ±5 %), «Exterior de la Mezquita Cristo de la Luz (Toledo).jpg», «Mezquita de Bab al-Mardum (Toledo).jpg», «Apse of Cristo de la Luz, Toledo, Spain.jpg», «Mosque of Bab Mardum, Toledo, showing later Mudejar apse of Church of Cristo de la Luz (29206808740).jpg»",
-      "url": "https://commons.wikimedia.org/wiki/File:Fachada_sudoeste_de_la_Mezquita_del_Cristo_de_la_Luz_(Toledo).jpg"
-    },
-    {
       "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 — the patio, the garden and its trees",
       "url": "https://www.ign.es/wms-inspire/pnoa-ma"
     },
     {
-      "title": "Terrain: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py) — also the levels of the patio and of the garden terraces",
-      "url": "https://centrodedescargas.cnig.es"
+      "title": "IGN/CNIG (Spain) — terrain model MDT and lidar surface MDS: ground levels and heights, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es)",
+      "url": "https://centrodedescargas.cnig.es/CentroDescargas/"
+    },
+    {
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: Cristo de la Luz 2025 Apse.jpg; Cristo de la Luz 2025 Façade.jpg; Exterior de la Mezquita Cristo de la Luz (Toledo).jpg; Fachada sudoeste de la Mezquita del Cristo de la Luz (Toledo).jpg; Mezquita del Cristo de la Luz 01, Toledo.jpg; Mezquita del Cristo de la Luz 02, Toledo.jpg; Mezquita del Cristo de la Luz 05, Toledo.jpg; Mezquita del Cristo de la Luz 07, Toledo.jpg; Mezquita del Cristo de la Luz 08, Toledo.jpg; Toledo - Mezquita Cristo de la Luz 1.JPG; Toledo - Mezquita Cristo de la Luz 5.JPG; Cabecera de la Ermita de Cristo de la Luz, Toledo.jpg; KM16ToledoMezquitaCDLL1.jpg; KM16ToledoMezquitaCDLL3.jpg; Mezquita Bab al-Mardûm. Ábside.jpg; Toledo Capital - 062 (37538650604).jpg",
+      "url": "https://commons.wikimedia.org/wiki/Category:Cristo_de_la_Luz_%28Toledo%29%2C_exteriors"
     }
   ],
-  "triangles": 17452,
-  "notes": "Built by code (model_sources/Q1324080_mezquita_del_cristo_de_la_luz.py, tools/meshkit.py) with AI assistance. The mosque of 999 in brick and masonry: on the south-west façade the three doorways (horseshoe and lobed arches with their alfiz), the band of interlaced blind arches, the sebka lattice, the brick inscription and the corbelled cornice, with the iron railing in front; on the north-west façade the three horseshoe arches inside round ones and the polylobed arches with two-colour voussoirs; blind arches on the south-east side. The Mudéjar apse of about 1187 with its straight bay and two tiers of blind arcades on a masonry plinth. The roofs are rarely seen and are estimated: a low tiled hip with the central bay raised a little, a half cone over the apse. The patio along the north-west façade (with the well and a palm) and the garden of Cristo de la Luz going down the slope in three terraces (levels from the IGN MDT05, ±1 m), with steps, a railing, the crossing paths and small pool of the chahar bagh and the trees from the orthophoto (positions ±2 m). The mirador over the Puerta del Sol and the inside (the nine vaults) are not modelled.",
+  "triangles": 22227,
+  "notes": "Built by code (model_sources/Q1324080_mezquita_del_cristo_de_la_luz.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The mosque of 999 with the interlaced arches, the brick lattice and the inscription (its letters simplified), the patio front with its red and white voussoirs, the Mudéjar apse with its two tiers of arches, the corbelled cornices, the raised middle bay; the patio with its well, the wall behind it and the terraced garden. Uncertain: the south-east side and the garden, simplified.",
   "ground": "keep",
   "ground_at": [
     0.0,
@@ -270,6 +270,10 @@
         5.8
       ],
       [
+        7.0,
+        -2.8
+      ],
+      [
         6.8,
         -7.0
       ],
@@ -290,52 +294,44 @@
         -8.8
       ],
       [
-        4.2,
-        -9.0
-      ],
-      [
-        4.0,
-        -9.8
-      ],
-      [
-        3.2,
-        -10.0
+        3.0,
+        -10.2
       ],
       [
         3.0,
         -10.8
       ],
       [
+        4.0,
+        -11.5
+      ],
+      [
+        3.8,
+        -13.0
+      ],
+      [
+        3.2,
+        -13.0
+      ],
+      [
         2.2,
-        -11.0
+        -14.5
       ],
       [
-        2.0,
-        -11.8
+        -0.8,
+        -15.0
       ],
       [
-        1.2,
-        -12.0
-      ],
-      [
-        0.2,
-        -13.5
-      ],
-      [
-        -2.2,
-        -14.0
-      ],
-      [
-        -6.8,
-        -14.0
+        -6.2,
+        -15.0
       ],
       [
         -9.0,
-        -14.8
+        -15.5
       ],
       [
         -9.0,
-        -16.2
+        -16.5
       ],
       [
         -8.8,
@@ -347,7 +343,7 @@
       ],
       [
         -8.0,
-        -18.2
+        -20.8
       ],
       [
         -7.8,
@@ -359,7 +355,7 @@
       ],
       [
         -7.0,
-        -25.0
+        -23.0
       ],
       [
         -6.8,

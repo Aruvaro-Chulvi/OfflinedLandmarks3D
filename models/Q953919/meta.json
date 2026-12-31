@@ -44,16 +44,16 @@
       "url": "https://es.wikipedia.org/wiki/Casita_del_Infante_(San_Lorenzo_de_El_Escorial)"
     },
     {
-      "title": "Wikimedia Commons — «Casita de Arriba.jpg» (entrance façade) and «Casa del Infante Don Gabriel-Escorial-II.JPG» (garden façade), heights measured on them (±5 %)",
-      "url": "https://commons.wikimedia.org/wiki/Category:Casita_del_Infante"
+      "title": "IGN/CNIG (Spain) — terrain model MDT and lidar surface MDS: ground levels and heights, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es)",
+      "url": "https://centrodedescargas.cnig.es/CentroDescargas/"
     },
     {
-      "title": "Terrain: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py)",
-      "url": "https://centrodedescargas.cnig.es"
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: Casa del Infante Don Gabriel-Escorial-II.JPG; Casa del Infante Don Gabriel-Escorial.JPG; Casita de Arriba.jpg; Casita del Infante 65 (14153726005).jpg; Casita del Infante o de Arriba (1) San Lorenzo de El Escorial.jpg; Casita del Infante o de Arriba (2) San Lorenzo de El Escorial.jpg; Casita del Infante o de Arriba (3) San Lorenzo de El Escorial.jpg; Casita del Infante o de Arriba (4) San Lorenzo de El Escorial.jpg",
+      "url": "https://commons.wikimedia.org/wiki/Category:Casita_del_Infante"
     }
   ],
-  "triangles": 81397,
-  "notes": "Built by code (model_sources/Q953919_casita_del_infante.py, tools/meshkit.py) with AI assistance. Entrance (north-west): recessed porch with two columns and an iron grille, arched doors, round plaque on the attic, steps between two Egyptian-style sphinxes. Garden (south-east): arched door under a small pediment. Granite central bodies, corners, plinth, frieze and cornice; pale pink render on the side bodies; slate mansards with dormers, lead hipped roof and lantern with its oculus. The Italian terraced gardens are included: the central terrace with the house (0 m), the side terraces (−1 m) and the upper ones (−2 m) with their retaining walls and steps (levels from the IGN MDT05), boxwood parterres (shapes from the PNOA orthophoto, grid of paths from OSM), the round fountains and the garden fence. The trees are the ones mapped in OSM (Lebanon cedar 27 m, Sabine pine 25 m, two Jeffrey pines, four coast redwoods and three more conifers), each built from boughs and irregular clumps of foliage with the habit of its species; unmapped trees are left out. The porters' lodges by the gate are separate buildings.",
+  "triangles": 36660,
+  "notes": "Built by code (model_sources/Q953919_casita_del_infante.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The small granite house with its recessed porch, roofs and lantern, and the terraced Italian garden with its walls, steps, box parterres, fountains, fence and the trees mapped in OpenStreetMap. Heights from the IGN lidar surface. Uncertain: the south-west side, seen on few photographs.",
   "ground": "keep",
   "ground_at": [
     0,
@@ -199,27 +199,19 @@
       ],
       [
         48.0,
-        8.8
+        8.5
       ],
       [
         48.2,
-        -34.0
-      ],
-      [
-        48.8,
-        -34.0
+        -35.0
       ],
       [
         49.0,
-        -34.5
+        -35.2
       ],
       [
         49.0,
-        -35.5
-      ],
-      [
-        48.8,
-        -36.0
+        -35.8
       ],
       [
         48.2,

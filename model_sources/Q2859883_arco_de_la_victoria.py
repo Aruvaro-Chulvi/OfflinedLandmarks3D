@@ -8,21 +8,16 @@ of the Ciudad Universitaria; attic reliefs by Moisés de Huerta (died 1962), key
 Rights: protected (free in 2065).
 
 Measurements (see meta.json for the sources):
-- OpenStreetMap way 193326001 and its parts 335507047 / 335507337 (the two piers, 6.9 × 8.8 m each) and 335507048
-  (the span, 9.8 m): 23.6 × 8.8 m in all, long axis at 34.5°, so the south-east front (the inscription
-  «MVNIFICENTIA REGIA CONDITA…», towards Moncloa and Calle de la Princesa) faces 124.5° = +Z. The size of the top
-  checked on the PNOA orthophoto (IGN, CC BY 4.0): about 22–24 × 8–9 m.
-- The elevation measured on near-frontal photos (Wikimedia Commons «Arco de la Victoria - Madrid 01.jpg», «Arco de
-  la Victoria (Madrid) 05.jpg», «Madrid - Arco de la Victoria y Faro de Moncloa.jpg»), scaled by the OSM width
-  (the piers and the span measured on the photo match the OSM parts within 2 %): plinth 1.3 m, the round arch
-  7.8 m wide with its crown at 16.2 m, the archivolt 10 m wide, impost line 19.7 m, frieze and cornice to 23.1 m,
-  the attic with the inscription between two relief panels to 27.8 m, its cornice and the top step to 29.1 m,
-  the quadriga of Minerva to about 35 m.
-  The published heights (40–42 m for the arch, 49 m with the quadriga) do not fit the OSM footprint and the
-  orthophoto with the proportions on the photos; the measured proportions were kept (see meta.json, notes).
+- OpenStreetMap way 193326001 and its parts: 23.6 × 8.8 m in all, long axis at 34.5°; the south-east front
+  («MVNIFICENTIA REGIA CONDITA…») faces 124.5° = +Z.
+- Heights measured on the frontal photo «Arco de la Victoria - Madrid 01.jpg» scaled by those 23.6 m (±2 %):
+  plinth 1.2 m; arch 9.5 m wide with its crown at 18.4 m; top of the piers 19.8 m; cornice 22.2–23.2 m; attic panels
+  to 26.8 m; upper cornice 27.9 m; steps 28.4 and 29.1 m; Minerva ~34 m. The IGN surface model gives 28–33 m, so the
+  published 40–42 m (49 m with the quadriga) are not possible.
+The reliefs, the Victories and the quadriga are stylised.
 
 Axes (docs/MODEL_SPEC.md): +Y up, the south-east front faces +Z, +X points north-east, origin on the ground at the
-centroid of the OSM outline (40.4359063, −3.7201974).
+centroid of the outline.
 
     python model_sources/Q2859883_arco_de_la_victoria.py   -> models/Q2859883/model.glb
 """
@@ -34,232 +29,149 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import METAL, Mesh, box, cyl, lathe, merge, write_glb  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from archkit import (add, at, ball, bx, curve, disc, lat, letters, limb, mould, op, person, rect, ring, save, slab, strip, wall)  # noqa: E402
 
-rng = np.random.default_rng(1956)
-
-GRAN = np.array((0.70, 0.685, 0.65))     # the grey granite cladding
-GRAN_D = np.array((0.62, 0.61, 0.58))    # recessed panels, plinth
-RELIEF = (0.76, 0.75, 0.71)
-DARKV = (0.42, 0.41, 0.39)               # the coffered vault in shadow
-BRONZE = (0.33, 0.55, 0.48)              # green patina of the quadriga
-STAT = (0.80, 0.79, 0.75)                # the stone Victories
-FOUND = -3.0
-
-W2 = 11.8          # half width
-D2 = 4.4           # half depth
-SPAN2 = 4.9        # half width of the span between the piers (OSM)
-OPEN2 = 3.9        # half width of the opening (intrados)
-SPRING = 12.3      # springing of the arch
-ARCH_O = 5.0       # outer radius of the archivolt
-IMPOST = 19.7
-CORN0, CORN1 = 21.9, 23.1
-ATTIC = 27.8
-TOP = 29.1
+G = np.array((0.85, 0.835, 0.81))         # granite cladding
+S = np.array((0.95, 0.935, 0.895))        # limestone: panels, reliefs, medallions
+BR = np.array((0.45, 0.68, 0.60))         # green bronze
+INK = (0.34, 0.33, 0.31)
+FND = -3.0
+W, D = 11.8, 4.4
+R, AP = 4.75, 18.4
+YS = AP - R
+PIER, FR, ATT, TOP = 19.8, 22.2, 23.2, 27.9
 
 
-def jit(c, k=0.012):
-    return tuple(np.clip(np.asarray(c) * (1 + rng.normal(0, k)), 0, 1))
+def figures(u0, u1, w, n, seed):
+    """A row of draped figures in relief, each in its own pose."""
+    rng = np.random.default_rng(seed)
+    for k in range(n):
+        u = u0 + (k + 0.5) * (u1 - u0) / n
+        h, a = 2.75 + rng.uniform(-0.2, 0.15), rng.uniform(-0.14, 0.14)
+        y = 23.68
+        slab("marmol", [(u - 0.33, y), (u + 0.33, y), (u + 0.36 + a, y + h * 0.5), (u + 0.33 + a, y + h * 0.8), (u + 0.1 + a, y + h * 0.86), (u - 0.1 + a, y + h * 0.86), (u - 0.33 + a, y + h * 0.8), (u - 0.28 + a, y + h * 0.5)], w, w + 0.13, S, back=False)
+        ball("marmol", u + a, y + h * 0.93, w + 0.08, 0.2, S, 6, (0.9, 1.1, 0.8))
+        for d in (-0.16, 0.05, 0.2):
+            limb("marmol", (u + d, y + 0.05, w + 0.14), (u + d + a, y + h * rng.uniform(0.45, 0.7), w + 0.14), 0.07, 0.05, S * 0.97, 4)
+        q = rng.choice((-1, 1)); limb("marmol", (u + a + q * 0.3, y + h * 0.76, w + 0.15), (u + a - q * 0.12, y + h * 0.56, w + 0.19), 0.09, 0.07, S, 4)
+        if k % 3 == 1:
+            lat_ = [(u + 0.3 * math.cos(t), y + 0.55 + 0.5 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 9)[:-1]]
+            slab("marmol", lat_, w + 0.1, w + 0.22, S * 1.02, back=False)
 
 
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
+def wreath(u, y, r, w, k=1.0):
+    P = [(u + k * r * math.cos(t), y + r * math.sin(t), w) for t in np.linspace(0, 2 * math.pi, 15)]
+    for a, b in zip(P, P[1:]):
+        limb("marmol", a, b, 0.13, 0.13, S, 4)
 
 
-def arch_body():
-    """The block with the round arch cut through it: front/back faces with the arched hole, the vault, the piers."""
-    ms = []
-    seg = 24
-    # front and back faces (z = ±D2): the outline of the block minus the arch, as a fan of quads
-    for s in (1, -1):
-        V, F = [], []
-        ang = np.linspace(0, math.pi, seg + 1)
-        arc = [(OPEN2 * math.cos(a), SPRING + OPEN2 * math.sin(a)) for a in ang]       # right to left over the top
-        # the face above and around the arch, from y = FOUND to IMPOST (above that the frieze block takes over)
-        # right pier face
-        V += [(OPEN2, FOUND), (W2, FOUND), (W2, IMPOST), (OPEN2, SPRING)]
-        F += [(0, 1, 2), (0, 2, 3)]
-        # spandrel: each arc segment joined to the top edge
-        o = len(V)
-        for i, (x, y) in enumerate(arc):
-            V.append((x, y))
-            V.append((W2 - 2 * W2 * i / seg, IMPOST))
-        for i in range(seg):
-            a, b, c, d = o + 2 * i, o + 2 * i + 1, o + 2 * i + 3, o + 2 * i + 2
-            F += [(a, b, c), (a, c, d)]
-        o = len(V)
-        V += [(-W2, FOUND), (-OPEN2, FOUND), (-OPEN2, SPRING), (-W2, IMPOST)]
-        F += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-        V3 = [(x, y, s * D2) for x, y in V]
-        m = Mesh(V3, F, jit(GRAN))
-        if s > 0:
-            m.f = m.f[:, ::-1]
-        ms.append(m)
-    # sides (x = ±W2) and the opening's inner faces
-    ms.append(B(-W2, -W2 + 0.01, FOUND, IMPOST, -D2, D2, jit(GRAN)))
-    ms.append(B(W2 - 0.01, W2, FOUND, IMPOST, -D2, D2, jit(GRAN)))
-    for sx in (1, -1):
-        V = [(sx * OPEN2, FOUND, -D2), (sx * OPEN2, FOUND, D2), (sx * OPEN2, SPRING, D2), (sx * OPEN2, SPRING, -D2)]
-        ms.append(Mesh(V, [(0, 1, 2), (0, 2, 3)], jit(GRAN_D)))
-    # the coffered barrel vault: dark soffit with coffer ribs
-    ang = np.linspace(0, math.pi, seg + 1)
-    V, F = [], []
-    for a in ang:
-        x, y = OPEN2 * math.cos(a), SPRING + OPEN2 * math.sin(a)
-        V += [(x, y, -D2), (x, y, D2)]
-    for i in range(seg):
-        a, b = 2 * i, 2 * i + 2
-        F += [(a, a + 1, b + 1), (a, b + 1, b)]
-    ms.append(Mesh(V, F, DARKV))
-    for k in range(-3, 4):
-        z = k * D2 / 3.6
-        prof = [(OPEN2 * math.cos(a), SPRING + OPEN2 * math.sin(a), z) for a in ang]
-        ms.append(tube_ring(prof, 0.12, jit(GRAN_D)))
-    return ms
+def face(text, years, seed):
+    o = op(0, 2 * R, FND, AP, R)
+    wall("sillares", -6.0, 6.0, FND, PIER, G, D - 0.14, [o], n=12)
+    strip("sillares", curve(2 * R, AP, R, 0, 12), curve(2 * R + 0.8, AP + 0.4, R + 0.4, 0, 12), G * 1.05, D - 0.06)
+    for q in (-1, 1):
+        rect("sillares", *sorted((q * (R + 0.4), q * R)), 1.2, YS, G * 1.05, D - 0.06)
+        # the pier: two pilaster strips with a groove between them
+        for x0, x1, w in ((6.0, 8.85, D), (8.85, 9.2, D - 0.22), (9.2, W, D)):
+            a, b = sorted((q * x0, q * x1)); bx("sillares", a, b, FND, PIER, D - 0.3, w, G * (0.86 if w < D else 1.0), "xXZ")
+        a, b = sorted((q * R, q * (W + 0.15))); bx("sillares", a, b, FND, 1.2, D - 0.2, D + 0.15, G * 0.93, "xXZY")
+        # medallion with its wreath and year
+        u = q * 4.95; slab("marmol", [(u + 0.88 * math.cos(t), 18.25 + 0.88 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 19)[:-1]], D - 0.14, D - 0.02, S, back=False)
+        wreath(u, 18.25, 0.84, D); letters("ANNO", 18.52, D + 0.04, 0.034, INK, u=u); letters(years[q > 0], 18.18, D + 0.04, 0.03, INK, u=u)
+        figures(*sorted((q * 6.3, q * 11.5)), D - 0.08, 6, seed + q)
+    # Victory on the keystone
+    bx("marmol", -0.4, 0.4, 17.95, 18.5, D - 0.2, D + 0.28, S)
+    person("marmol", 0, 18.45, D + 0.28, 3.45, S, 0, "stand", 0, wings=True)
+    # inscription between frames
+    bx("marmol", -6.1, 6.1, ATT + 0.25, 26.95, D - 0.1, D + 0.06, S * 0.98, "xXZY")
+    rect("marmol", -5.7, 5.7, ATT + 0.55, 26.65, S * 0.94, D + 0.07)
+    for k, t in enumerate(text):
+        letters(t, 26.0 - k * 0.72, D + 0.13, 0.062, INK)
 
 
-def tube_ring(pts, r, c):
-    from meshkit import tube
-    return tube(pts, r, c, seg=4)
+def vault():
+    """The coffered barrel vault and the jambs with their low doors."""
+    n, m = 12, 5
+    T = np.linspace(0, math.pi, n + 1)
+    dz = 2 * D / m
+    p = lambda t, r, z: (r * math.cos(t), YS + r * math.sin(t), z)  # noqa: E731
+    for i in range(n):
+        t0, t1 = T[i], T[i + 1]; c = (math.cos((t0 + t1) / 2), math.sin((t0 + t1) / 2)); N = (-c[0], -c[1], 0)
+        e = (t1 - t0) * 0.16
+        for j in range(m):
+            z0, z1 = -D + j * dz, -D + (j + 1) * dz; f = 0.26
+            A = [p(t0, R, z0), p(t1, R, z0), p(t1, R, z1), p(t0, R, z1)]
+            B = [p(t0 + e, R, z0 + f), p(t1 - e, R, z0 + f), p(t1 - e, R, z1 - f), p(t0 + e, R, z1 - f)]
+            C = [p(t0 + e, R + 0.22, z0 + f), p(t1 - e, R + 0.22, z0 + f), p(t1 - e, R + 0.22, z1 - f), p(t0 + e, R + 0.22, z1 - f)]
+            for k in range(4):
+                add("sillares", [A[k], A[(k + 1) % 4], B[(k + 1) % 4], B[k]], G * 0.92, N)
+                mid = np.mean([B[k], B[(k + 1) % 4]], axis=0); cen = np.mean(B, axis=0)
+                add("sillares", [B[k], B[(k + 1) % 4], C[(k + 1) % 4], C[k]], G * 0.78, cen - mid)
+            add("sillares", C, G * 0.7, N)
+    for q in (-1, 1):
+        with at(-90 * q, q * R):
+            rect("sillares", -D, D, FND, YS, G * 0.96)
+            bx("sillares", -D, D, FND, 1.2, 0, 0.12, G * 0.9, "xXZY"); bx("sillares", -D, D, YS - 0.35, YS, 0, 0.14, G, "xXZYy")
+            bx("sillares", -0.95, 0.95, 0, 4.6, 0, 0.16, G * 1.04, "xXZY"); rect("bronce", -0.6, 0.6, 0.15, 3.6, (0.25, 0.27, 0.25), 0.17)
+            bx("sillares", -1.15, 1.15, 4.3, 4.7, 0, 0.4, G, "xXZYy")
+            wreath(0, 7.0, 0.8, 0.08, 0.8)
 
 
-def front_details(s):
-    """Pilasters, archivolt, medallions, the Victory keystone, frieze, cornice and attic of one front (s = ±1)."""
-    st, rel = [], []
-    zf = s * D2
-
-    def slab(x0, x1, y0, y1, d, c):
-        z0, z1 = (zf, zf + d) if s > 0 else (zf - d, zf)
-        return B(x0, x1, y0, y1, z0, z1, c)
-
-    # plinth all round
-    st.append(slab(-W2 - 0.35, -OPEN2, FOUND, 1.3, 0.35, jit(GRAN_D)))
-    st.append(slab(OPEN2, W2 + 0.35, FOUND, 1.3, 0.35, jit(GRAN_D)))
-    # corner and inner pilasters of each pier
-    for sx in (1, -1):
-        for (a, b) in ((W2 - 2.8, W2), (SPAN2 + 0.0, SPAN2 + 1.0)):
-            st.append(slab(sx * a if sx > 0 else -b, sx * b if sx > 0 else -a, 1.3, IMPOST, 0.3, jit(GRAN)))
-        # a recessed panel between them
-        st.append(slab(sx * (SPAN2 + 1.0) if sx > 0 else -(W2 - 2.8), sx * (W2 - 2.8) if sx > 0 else -(SPAN2 + 1.0),
-                       1.3, IMPOST, 0.05, jit(GRAN_D)))
-        # medallion with the year (ANNO …)
-        med = cyl(0.95, 0.95, 0.42, jit(RELIEF), seg=16).R(math.pi / 2, 0, 0)
-        st.append(med.T(sx * 4.5, 17.9, zf if s > 0 else zf - 0.42))
-    # archivolt: a raised ring round the arch
-    ang = np.linspace(0, math.pi, 25)
-    V, F = [], []
-    for a in ang:
-        V += [(OPEN2 * math.cos(a), SPRING + OPEN2 * math.sin(a)), (ARCH_O * math.cos(a), SPRING + ARCH_O * math.sin(a) * 1.0)]
-    d = 0.3
-    V3 = [(x, y, zf + s * d) for x, y in V]
-    for i in range(24):
-        a = 2 * i
-        F += [(a, a + 2, a + 3), (a, a + 3, a + 1)] if s > 0 else [(a, a + 3, a + 2), (a, a + 1, a + 3)]
-    st.append(Mesh(V3, F, jit(GRAN)))
-    # the archivolt's edges
-    for r in (OPEN2, ARCH_O):
-        V, F = [], []
-        for a in ang:
-            x, y = r * math.cos(a), SPRING + r * math.sin(a)
-            V += [(x, y, zf), (x, y, zf + s * d)]
-        for i in range(24):
-            a = 2 * i
-            F += [(a, a + 2, a + 3), (a, a + 3, a + 1)]
-        st.append(Mesh(V, F, jit(GRAN)))
-    # keystone Victory (winged figure) over the arch
-    vic = lathe([(0, 0), (0.45, 0.0), (0.5, 1.2), (0.35, 2.0), (0.22, 2.3), (0.25, 2.6), (0, 2.8)], STAT, 8)
-    st.append(vic.S(1, 1, 0.6).T(0, 17.6, zf + s * 0.55))
-    for sx in (1, -1):
-        st.append(B(-0.15, 0.15, 0, 1.6, -0.12, 0.12, STAT).R(0, 0, sx * 0.55).T(sx * 0.45, 19.0, zf + s * 0.5))
-    # impost band, frieze, cornice
-    st.append(slab(-W2 - 0.1, W2 + 0.1, IMPOST - 0.35, IMPOST, 0.4, jit(GRAN)))
-    st.append(slab(-W2 - 0.6, W2 + 0.6, CORN0, CORN1, 0.75, jit(GRAN)))
-    # attic: the inscription panel in the middle, relief panels (rows of figures) left and right
-    st.append(slab(-6.6, 6.6, 24.0, 27.3, 0.08, jit(RELIEF)))
-    for k in range(4):
-        st.append(slab(-6.0, 6.0, 24.6 + k * 0.7, 24.75 + k * 0.7, 0.12, jit(GRAN_D)))     # lines of letters
-    for sx in (1, -1):
-        x0, x1 = sx * 7.0, sx * 11.3
-        a, b = min(x0, x1), max(x0, x1)
-        st.append(slab(a, b, 24.0, 27.3, 0.03, jit(GRAN_D)))
-        for k in range(5):
-            x = a + (b - a) * (k + 0.5) / 5
-            fig = lathe([(0, 0), (0.32, 0.0), (0.3, 1.6), (0.22, 2.3), (0.2, 2.6), (0, 2.85)], jit(RELIEF), 8)
-            rel.append(fig.S(1, 1, 0.45).T(x, 24.2, zf + s * 0.1))
-    st.append(slab(-W2 - 0.4, W2 + 0.4, ATTIC, ATTIC + 0.6, 0.45, jit(GRAN)))
-    return st, rel
+def flank(q):
+    with at(90 * q, q * W):
+        for a, b, w in ((-D, -1.75, 0), (-1.75, 1.75, -0.18), (1.75, D, 0)):
+            bx("sillares", a, b, FND, PIER, -0.3, w, G * (1.0 if w == 0 else 0.93), "xXZ")
+        bx("sillares", -D - 0.15, D + 0.15, FND, 1.2, -0.3, 0.15, G * 0.93, "xXZY")
+        wreath(0, 16.7, 0.95, -0.1, 0.75)
+        for s in (-1, 1):
+            limb("marmol", (s * 0.1, 15.75, -0.05), (s * 0.7, 15.45, -0.05), 0.1, 0.07, S, 4)
+        figures(-4.0, 4.0, -0.08, 9, 40 + q)
 
 
-def upper_block():
-    ms = []
-    ms.append(B(-W2, W2, IMPOST, CORN0, -D2, D2, jit(GRAN)))             # frieze
-    ms.append(B(-W2 - 0.6, W2 + 0.6, CORN0, CORN1, -D2 - 0.6, D2 + 0.6, jit(GRAN)))
-    ms.append(B(-W2 + 0.2, W2 - 0.2, CORN1, ATTIC, -D2 + 0.2, D2 - 0.2, jit(GRAN)))
-    ms.append(B(-W2 - 0.2, W2 + 0.2, ATTIC, ATTIC + 0.6, -D2 - 0.2, D2 + 0.2, jit(GRAN)))
-    ms.append(B(-W2 + 0.3, W2 - 0.3, ATTIC + 0.6, TOP, -D2 + 0.3, D2 - 0.3, jit(GRAN)))
-    ms.append(B(-4.2, 4.2, TOP, TOP + 0.5, -2.4, 2.4, jit(GRAN_D)))    # pedestal of the quadriga
-    return ms
-
-
-def horse(c):
-    """A stylised rearing horse facing +Z, about 2.6 m long and 2.4 m high at the head."""
-    body = cyl(0.42, 0.42, 1.9, c, seg=8).R(math.pi / 2, 0, 0).T(0, 1.45, -0.95)
-    neck = cyl(0.3, 0.22, 1.0, c, seg=6).R(-0.6, 0, 0).T(0, 1.55, 0.85)
-    head = box(0.3, 0.32, 0.7, c).R(0.5, 0, 0).T(0, 2.25, 1.25)
-    legs = []
-    for lx in (-0.22, 0.22):
-        legs.append(box(0.14, 1.2, 0.14, c).T(lx, 0.0, -0.75))              # hind legs
-        legs.append(box(0.14, 0.9, 0.14, c).R(-1.0, 0, 0).T(lx, 1.15, 0.55))  # forelegs raised
-    return merge([body, neck, head] + legs)
+def horse(x, z, ang, k=1.0):
+    """A prancing horse 3 m tall facing +z turned by ang."""
+    B = BR * k
+    with at(ang, x, z, TOP + 1.2):
+        limb("patina", (0, 1.75, 0.75), (0, 1.55, -0.85), 0.42, 0.40, B, 8); ball("patina", 0, 1.55, -0.95, 0.44, B, 7); ball("patina", 0, 1.72, 0.8, 0.43, B, 7)
+        limb("patina", (0, 1.85, 0.9), (0, 2.85, 1.3), 0.36, 0.2, B, 7); limb("patina", (0, 2.95, 1.2), (0, 2.6, 1.85), 0.21, 0.12, B, 6)
+        limb("patina", (0, 2.1, 0.72), (0, 3.08, 1.12), 0.1, 0.09, B * 0.9, 4)
+        for s in (-1, 1):
+            limb("patina", (s * 0.1, 3.05, 1.18), (s * 0.12, 3.3, 1.15), 0.06, 0.01, B, 4)
+            limb("patina", (s * 0.22, 1.35, -0.95), (s * 0.24, 0.75, -1.2), 0.2, 0.1, B, 5); limb("patina", (s * 0.24, 0.75, -1.2), (s * 0.24, 0.0, -1.05), 0.09, 0.09, B, 5)
+        limb("patina", (0.22, 1.45, 0.9), (0.24, 0.8, 1.0), 0.17, 0.09, B, 5); limb("patina", (0.24, 0.8, 1.0), (0.24, 0.0, 0.95), 0.08, 0.09, B, 5)
+        limb("patina", (-0.22, 1.45, 0.95), (-0.24, 1.15, 1.6), 0.17, 0.1, B, 5); limb("patina", (-0.24, 1.15, 1.6), (-0.24, 0.6, 1.5), 0.09, 0.08, B, 5)
+        limb("patina", (0, 1.8, -1.3), (0, 0.75, -1.65), 0.13, 0.1, B * 0.92, 5)
 
 
 def quadriga():
-    c = BRONZE
-    ms = []
-    y0 = TOP + 0.5
-    for k, x in enumerate((-1.35, -0.45, 0.45, 1.35)):
-        ms.append(horse(jit(c)).T(x, y0, 0.8 + (0.15 if k in (1, 2) else 0.0)))
-    # the chariot (a round-fronted box with two wheels) and Minerva standing in it, spear raised
-    ms.append(cyl(0.9, 0.9, 1.1, jit(c), seg=12).S(1.1, 1, 0.8).T(0, y0, -1.6))
-    for sx in (1, -1):
-        ms.append(cyl(0.75, 0.75, 0.12, jit(c), seg=12).R(0, 0, math.pi / 2).T(sx * 1.05, y0 + 0.75, -1.8))
-    fig = lathe([(0, 0), (0.45, 0), (0.5, 0.9), (0.35, 1.9), (0.42, 2.5), (0.2, 2.9), (0.0, 2.95)], jit(c), 10).T(0, y0 + 1.0, -1.7)
-    head = lathe([(0, 0), (0.18, 0.05), (0.2, 0.25), (0.12, 0.45), (0, 0.55)], jit(c), 8).T(0, y0 + 3.9, -1.7)
-    crest = box(0.06, 0.35, 0.5, jit(c)).T(0, y0 + 4.35, -1.75)
-    spear = cyl(0.05, 0.05, 3.6, jit(c), seg=4).T(0.55, y0 + 1.5, -1.6)
-    shield = cyl(0.55, 0.55, 0.08, jit(c), seg=12).R(0, 0, math.pi / 2).T(-0.55, y0 + 2.2, -1.6)
-    ms += [fig, head, crest, spear, shield]
-    return ms
+    """Minerva on her chariot, four horses fanning out towards the north-west (−Z)."""
+    y = TOP + 1.2
+    bx("patina", -5.7, 5.7, y - 0.06, y, -2.9, 2.6, BR * 0.9)
+    with at(180):
+        for x, z, a in ((-3.6, 0.7, -30), (-1.5, 1.2, -10), (1.5, 1.2, 10), (3.6, 0.7, 30)):
+            horse(x, z, a, 1.0 - 0.04 * (abs(x) > 2))
+        # chariot, seen from behind: drum, wheels and pole with a ram's head
+        lat("patina", [(1.0, 0.45), (1.15, 0.5), (1.15, 1.45), (1.22, 1.55), (1.05, 1.55), (1.05, 0.8), (0.0, 0.8)], BR * 0.95, 14, 0, -1.3, y)
+        limb("patina", (0, y + 0.6, -0.3), (0, y + 1.75, 1.6), 0.13, 0.1, BR, 5); ball("patina", 0, y + 1.8, 1.65, 0.2, BR, 6)
+        for s in (-1, 1):
+            with at(90 * s, s * 1.3, -1.3, y):
+                ring("patina", 0, 0.75, 0.6, 0.75, BR * 0.9, 0.06, 14); ring("patina", 0, 0.75, 0.0, 0.16, BR, 0.1, 8)
+                for t in np.linspace(0, math.pi, 5)[:-1]:
+                    limb("patina", (0.65 * math.cos(t), 0.75 + 0.65 * math.sin(t), 0.05), (-0.65 * math.cos(t), 0.75 - 0.65 * math.sin(t), 0.05), 0.05, 0.05, BR, 4)
+        person("patina", 0, y + 0.8, -1.3, 3.3, BR, 0, "stand", 1)
+        lat("patina", [(0.3, 0), (0.3, 0.2), (0.16, 0.42), (0.0, 0.45)], BR, 8, 0, -1.25, y + 3.9)
+        limb("patina", (0, y + 4.0, -1.55), (0, y + 4.6, -1.15), 0.05, 0.15, BR, 4)
+        limb("patina", (0.68, y + 0.7, -1.0), (0.62, y + 5.3, -1.0), 0.045, 0.02, BR, 4)
 
-
-def main():
-    out = ROOT / "models" / "Q2859883"
-    out.mkdir(parents=True, exist_ok=True)
-    stone, rel = [], []
-    stone += arch_body()
-    stone += upper_block()
-    for s in (1, -1):
-        a, b = front_details(s)
-        stone += a; rel += b
-    # short sides: corner pilasters and a recessed panel
-    for sx in (1, -1):
-        x = sx * W2
-        x0, x1 = (x, x + 0.3) if sx > 0 else (x - 0.3, x)
-        for z0, z1 in ((-D2, -D2 + 2.2), (D2 - 2.2, D2)):
-            stone.append(B(x0, x1, 1.3, IMPOST, z0, z1, jit(GRAN)))
-        stone.append(B(x0 - 0.05 * sx, x1, FOUND, 1.3, -D2 - 0.35, D2 + 0.35, jit(GRAN_D)))
-        stone.append(B(x0, x1, IMPOST - 0.35, IMPOST, -D2 - 0.1, D2 + 0.1, jit(GRAN)))
-    m_stone, m_rel, m_br = merge(stone), merge(rel), merge(quadriga())
-    tris, size = write_glb(out / "model.glb", [("arco_de_la_victoria", m_stone), ("reliefs", m_rel),
-                                               ("quadriga", m_br, {"material": "bronze"})],
-                           roughness=0.85, materials={"bronze": METAL})
-    allv = np.vstack([m_stone.v, m_rel.v, m_br.v])
-    lo, hi = allv.min(0), allv.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
-
-
-if __name__ == "__main__":
-    main()
+face(("MVNIFICENTIA REGIA CONDITA", "AB HISPANORVM DVCE RESTAVRATA", "AEDES STVDIORVM MATRITENSIS", "FLORESCIT IN CONSPECTV DEI"), ("MCMXXVII", "MCMLVI"), 11)
+with at(180):
+    face(("ARMIS HIC VICTRICIBVS", "MENS IVGITER VICTVRA", "MONVMENTVM HOC", "D D D"), ("MCMXXXVI", "MCMXXXIX"), 21)
+vault(); flank(1); flank(-1); quadriga()
+Q = [(-W, -D), (W, -D), (W, D), (-W, D)]
+mould("sillares", Q, [(-0.3, PIER), (0.07, PIER), (0.07, PIER + 0.3), (0.0, PIER + 0.32), (0.0, FR), (0.12, FR + 0.02), (0.2, FR + 0.25), (0.85, FR + 0.45), (0.95, FR + 0.5), (0.95, FR + 0.85), (0.8, ATT), (0.0, ATT + 0.02)], G)
+mould("marmol", Q, [(0.0, ATT + 0.02), (0.0, ATT + 0.45), (-0.08, ATT + 0.46), (-0.08, 26.75), (0.0, 26.77)], S * 0.97)
+mould("sillares", Q, [(0.0, 26.77), (0.0, 26.95), (0.14, 27.05), (0.2, 27.25), (0.6, 27.42), (0.68, 27.45), (0.68, 27.78), (0.6, TOP), (-0.15, TOP + 0.02)], G)
+bx("sillares", -W + 0.12, W - 0.12, TOP, 28.45, -D + 0.12, D - 0.12, G); bx("sillares", -6.0, 6.0, 28.4, 29.04, -3.3, 3.0, G * 1.02)
+bx("sillares", -5.0, 5.0, FND, 0.05, -D, D, G * 0.9)
+save("Q2859883", look={"patina": {"roughness": 0.6}})

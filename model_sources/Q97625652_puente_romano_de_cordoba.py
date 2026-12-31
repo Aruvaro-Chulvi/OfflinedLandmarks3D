@@ -2,33 +2,21 @@
 Puente romano de Córdoba (Q97625652) — built by code.
 
 Author: Álvaro C. Chulvi (with AI assistance). Licence of the resulting model: CC BY 4.0.
-The monument: the old bridge over the Guadalquivir, the city's only bridge for twenty centuries. Probably first built
-under Augustus; rebuilt by the governor al-Samh about 720 and again and again after floods (in the caliphal period,
-after 1236, in 1927); restored in 2006–2008. 16 arches (17 at first), some of them pointed, piers with pointed
-cutwaters upstream and rounded buttresses downstream. At its city end the Puerta del Puente (1572, Hernán Ruiz III,
-a Renaissance gate with Doric columns, Q1105932); in the middle of the downstream parapet the Triunfo de San Rafael
-(1651, Bernabé Gómez del Río). The Torre de la Calahorra at the south end is a separate model (Q97625199): the bridge
-stops at its face. Public domain.
+The monument: the old bridge over the Guadalquivir, probably first built under Augustus, rebuilt many times, restored in
+2006–2008; at its city end the Puerta del Puente (1572, Hernán Ruiz III), on the upstream parapet the Triunfo de San
+Rafael (1651, Bernabé Gómez del Río). The Torre de la Calahorra is a separate model (Q97625199). Public domain.
 
 Measurements (see meta.json for the sources):
-- OpenStreetMap way 403272673 (man_made=bridge, «Puente Romano»): 289.6 m from the north bank (x −143) to the face of
-  the Calahorra (x 146.5), the deck 9.1 m wide in the middle (7.4–8.6 m at the ends, slightly bent), axis at 135.4°;
-  the 15 piers seen from above, each with its pointed cutwater upstream (out to 4–11 m) and its rounded buttress
-  downstream (out to 3–7 m); the rectangular downstream platform of the Triunfo de San Rafael at x 5.8–12.2. So 16
-  arches of 7.6–12.3 m between the piers and the two banks.
-- Way 86304862 (Puerta del Puente, building): 16.9 × 8.6 m, its long side at 63.2°, so its bridge face points to 153.2°;
-  21 m beyond the north end of the bridge, across the little square.
-- IGN MDT05 (tools/terrain.py -> terrain.json): the river at 87 m downstream and 89 m upstream of the bridge (the old
-  weir), the square of the Puerta del Puente and the street at the Calahorra at 96 m, the deck at about 97.5 m in the
-  middle. y = 0 is 88.0 m (the river under the bridge): the deck runs from +8.0 at the ends to +9.5 in the middle.
-- Photos on Commons (heights by proportion, ±10 %): semicircular arches springing about 2 m over the water; the
-  cutwaters and buttresses about 4 m high under conical / pyramidal caps reaching 6–6.3 m; parapets about 1.1 m;
-  the Puerta del Puente about 13.5 m high: pedestals 2.5 m, four fluted Doric columns of 7.5 m, entablature 2.1 m and
-  a segmental crown with the city's arms, a lintelled passage of 4 × 7 m, reliefs between the columns.
+- OpenStreetMap way 403272673: the outline of the deck, of the pointed cutwaters (upstream) and of the rounded ones
+  (downstream): 16 arches of 7.6–12.3 m; way 86304862: the Puerta del Puente, 16.9 x 8.6 m.
+- PNOA orthophoto (IGN, CC BY 4.0): the archangel stands upstream at x = 28.4, the square bastion with its pillar
+  upstream at x = 9.8, the half-round balcony downstream at x = 28.3, the terrace before the Calahorra.
+- IGN MDT05: water at 87 m downstream and 89 m upstream, the deck at 97.7 m in the middle, 96.3 m at both ends.
+- Photographs on Wikimedia Commons: two rings of voussoirs, the stepped stone roofs of the cutwaters, the smooth pale
+  parapets of 2008, the box lamps, the gate (columns of 7.4 m on pedestals of 2.6 m, entablature 2.1 m, bronze panel).
 
-Axes (docs/MODEL_SPEC.md): +Y up, y = 0 the river (88.0 m); the bridge runs along X (+X to 135.4°, south-east,
-towards the Calahorra), the downstream (south-west) face faces +Z (225.4°); origin at the centroid of the OSM
-outline, on the water under the middle of the bridge.
+Axes (docs/MODEL_SPEC.md): +Y up, y = 0 the river (88.0 m); the bridge along X (+X to 135.4°, towards the
+Calahorra); the downstream face is +Z (225.4°).
 
     python model_sources/Q97625652_puente_romano_de_cordoba.py   -> models/Q97625652/model.glb
 """
@@ -42,17 +30,23 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, lathe, extrude, triangulate, fbm, normals, write_glb  # noqa: E402
+import archkit as A  # noqa: E402
+import bridgekit as K  # noqa: E402
+import damkit  # noqa: E402
+from ground_fill import terrain_height  # noqa: E402
 
-STONE = np.array((0.80, 0.68, 0.49))      # the golden calcarenite ashlar, cleaned in 2008
-STONE_D = np.array((0.70, 0.58, 0.41))    # lower courses, wet and older
-VOUSS = np.array((0.84, 0.74, 0.56))
-PAVING = np.array((0.66, 0.58, 0.55))     # the pink granite paving of 2008
-LIGHT = np.array((0.88, 0.84, 0.75))      # the white stone of the triumph and the gate's sculpture
-GATE = np.array((0.83, 0.74, 0.58))
-DARK = np.array((0.16, 0.14, 0.12))
-FOUND = -3.0
-X_NW, X_SE = -143.0, 146.5
+QID = "Q97625652"
+arr = np.array
+STONE = arr((0.90, 0.84, 0.73))        # golden calcarenite
+CLEAN = arr((0.94, 0.90, 0.81))        # the parapets and copings of 2008
+WET = arr((0.64, 0.60, 0.52))
+PAVE = arr((0.74, 0.645, 0.60))        # pink granite
+GATE = arr((0.93, 0.87, 0.76))
+WHITE = arr((0.93, 0.91, 0.85))
+BRONZE = (0.20, 0.21, 0.21)
+S_, P_, F_ = "stone", "losas", "arenisca"
+X0, X1 = -143.0, 146.5
+W = 4.6
 
 # deck edges from the OSM outline: upstream (−z) and downstream (+z)
 UP = [(-143, -4.3), (-121, -5.5), (-112.4, -5.0), (-102.6, -4.4), (-93.3, -4.2), (-85, -3.6), (-75.7, -3.3),
@@ -109,282 +103,252 @@ OUTLINE = [(-142.3, -4.3), (-141.5, -8.7), (-127.9, -6.7), (-124.9, -11.6), (-12
 ARCHES = [(-140.5, -129.6), (-121.5, -113.9), (-102.8, -93.5), (-85.0, -75.8), (-64.4, -54.6), (-45.5, -34.2),
           (-26.4, -15.0), (-5.3, 5.9), (12.3, 23.4), (30.2, 42.5), (48.8, 58.0), (64.4, 74.3), (82.7, 92.7),
           (100.2, 110.3), (118.4, 128.6), (137.4, 145.0)]
-DECK = [(-180.0, 8.0), (X_NW, 8.0), (-100.0, 8.8), (-50.0, 9.3), (0.0, 9.5), (50.0, 9.3), (100.0, 8.8), (X_SE, 8.0)]
-PIER_TOP = 4.0                                   # cutwaters and buttresses, then their caps
+DECK = [(-180, 8.3), (X0, 8.3), (-120, 8.6), (-95, 9.1), (-50, 9.6), (0, 9.8), (50, 9.6), (95, 9.0), (120, 8.6), (X1, 8.25)]
+# the relief keeps the bridge as a dyke across the river: down to the bed, except at the two banks
+damkit.lower(QID, lambda x, z: (x > -136) & (x < 122) & (z < 0) & (z > -24), 88.0)
+damkit.lower(QID, lambda x, z: (x > -136) & (x < 128) & (z >= 0) & (z < 24), 87.0)
+damkit.lower(QID, lambda x, z: (x > 118) & (x < 143) & (z > -13) & (z < 14), 90.0)
+TH = terrain_height(QID)
 
 
-def interp(tab, x):
-    xs, ys = zip(*tab)
-    return float(np.interp(x, xs, ys))
-
-
-def deck(x):
-    return interp(DECK, x)
+def gy(x, z):
+    return float(np.asarray(TH(x, z)).ravel()[0]) - float(np.asarray(TH(-180.0, 0.0)).ravel()[0]) + 8.2
 
 
 def zu(x):
-    return interp(UP, x)
+    return np.interp(x, *zip(*UP))
 
 
 def zd(x):
-    return interp(DOWN, x)
+    return np.interp(x, *zip(*DOWN))
 
 
-def tint(c, v, seed, amp=0.10, freq=0.3):
-    n = fbm(v, freq, seed, 3)
-    return np.clip(np.asarray(c)[None, :] * (1 - amp / 2 + amp * n[:, None]), 0, 1)
+def deck(x):
+    return float(np.interp(x, *zip(*DECK)))
 
 
-def paint(m, c, seed, amp=0.10):
-    m.c = tint(c, m.v, seed, amp)
-    return m
-
-
-def wet(m, seed):
-    """Darker near the water, lighter higher up."""
-    k = np.clip(0.86 + 0.05 * m.v[:, 1], 0.86, 1.04)[:, None]
-    m.c = np.clip(m.c * k, 0, 1)
-    return m
-
-
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
-
-
-def sphere(r, c, seg=10, rings=6):
-    prof = [(r * math.sin(t), -r * math.cos(t)) for t in np.linspace(0, math.pi, rings + 1)]
-    return lathe(prof, c, seg)
-
-
-def prism_xy(poly, z0, z1, c):
-    pts, tris = triangulate([(x, y) for x, y in poly])
-    n = len(pts)
-    ring = [tuple(p) for p in pts]
-    area = sum(ring[i][0] * ring[(i + 1) % n][1] - ring[(i + 1) % n][0] * ring[i][1] for i in range(n))
-    side = []
-    for i in range(n):
-        j = (i + 1) % n
-        (xa, ya), (xb, yb) = ring[i], ring[j]
-        q = [(xa, ya, z0), (xb, yb, z0), (xb, yb, z1), (xa, ya, z1)]
-        f = [(0, 1, 2), (0, 2, 3)] if area > 0 else [(0, 2, 1), (0, 3, 2)]
-        side.append(Mesh(q, f, c))
-    cap0 = Mesh([(x, y, z0) for x, y in pts], tris if area > 0 else tris[:, ::-1], c)
-    cap1 = Mesh([(x, y, z1) for x, y in pts], tris[:, ::-1] if area > 0 else tris, c)
-    return merge(side + [cap0, cap1])
-
-
-def bend(m):
-    """Body built straight with z in −1..1 across the deck: bend it onto the OSM deck edges."""
-    x = m.v[:, 0]
-    u = np.interp(x, *zip(*UP)); d = np.interp(x, *zip(*DOWN))
-    m.v[:, 2] = (u + d) / 2 + m.v[:, 2] * (d - u) / 2
-    return m
-
-
-def semi(xa, xb, ys, n=16, extra=0.0):
-    xc, r = (xa + xb) / 2, (xb - xa) / 2 + extra
-    return [(xc + r * math.cos(a), ys + r * math.sin(a)) for a in np.linspace(math.pi, 0, n + 1)]
-
-
-def springing(xa, xb):
-    r = (xb - xa) / 2
-    return min(2.0, deck((xa + xb) / 2) - 1.05 - r)
-
-
-def loft(P, y0, y1, k, c):
-    """A cap over the plan P from y0 up to y1, shrinking towards its centre to the scale k (cone / pyramid)."""
-    P = np.asarray(P, float)
-    cen = P.mean(0)
-    Q = cen + (P - cen) * k
-    n = len(P)
-    area = 0.5 * np.sum(P[:, 0] * np.roll(P[:, 1], -1) - np.roll(P[:, 0], -1) * P[:, 1])
-    V, F = [], []
-    for i in range(n):
-        j = (i + 1) % n
-        o = len(V)
-        V += [(P[i][0], y0, P[i][1]), (P[j][0], y0, P[j][1]), (Q[j][0], y1, Q[j][1]), (Q[i][0], y1, Q[i][1])]
-        F += [(o, o + 2, o + 1), (o, o + 3, o + 2)] if area > 0 else [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-    side = Mesh(V, F, c)
-    pts, tris = triangulate([tuple(q) for q in Q])
-    top = Mesh([(p[0], y1, p[1]) for p in pts], tris[:, ::-1], c)
-    m = merge([side, top])
-    # wind every face outwards (away from the centre line of the cap)
-    a, b, cc = m.v[m.f[:, 0]], m.v[m.f[:, 1]], m.v[m.f[:, 2]]
-    nr = np.cross(b - a, cc - a)
-    ctr = (a + b + cc) / 3 - np.array([cen[0], (y0 + y1) / 2, cen[1]])
-    inward = np.einsum("ij,ij->i", nr, ctr) < 0
-    m.f[inward] = m.f[inward][:, ::-1]
-    return m
-
-
-# ── The body: arches, spandrels, deck, parapets ─────────────────────────────
 def body():
-    parts = []
-    top = [(x, deck(x)) for x in np.arange(X_NW, X_SE, 3.0)] + [(X_SE, deck(X_SE))]
-    bot = [(X_SE, FOUND)]
-    for xa, xb in reversed(ARCHES):
-        ys = springing(xa, xb)
-        bot += [(xb, FOUND), (xb, ys)] + semi(xa, xb, ys, 18)[::-1][1:-1] + [(xa, ys), (xa, FOUND)]
-    bot.append((X_NW, FOUND))
-    m = prism_xy(top + bot, -1.0, 1.0, STONE)
-    paint(m, STONE, 3)
-    n = normals(m)
-    up = n[:, 1] > 0.8
-    m.c[up] = tint(PAVING, m.v[up], 4, 0.06)
-    parts.append(wet(bend(m), 3))
-    # voussoirs, a little proud of the faces
-    for k, (xa, xb) in enumerate(ARCHES):
-        ys = springing(xa, xb)
-        ring = semi(xa, xb, ys, 18, 0.85) + semi(xa, xb, ys, 18)[::-1]
-        parts.append(bend(paint(prism_xy(ring, -1.025, 1.025, VOUSS), VOUSS, 10 + k)))
-        for x0, x1 in ((xa - 0.45, xa + 0.05), (xb - 0.05, xb + 0.45)):            # imposts
-            parts.append(bend(B(x0, x1, ys - 0.3, ys, -1.03, 1.03, VOUSS * 1.03)))
-    # string course under the parapets, the parapets with their coping
-    xs = np.arange(X_NW, X_SE + 0.01, 3.0)
-    for s in (-1, 1):
-        band = [(x, deck(x) - 0.55) for x in xs] + [(x, deck(x) - 0.3) for x in xs[::-1]]
-        parts.append(bend(prism_xy(band, *sorted((s * 1.0, s * 1.03)), VOUSS)))
-        for xa, xb in ((X_NW, 5.8), (12.2, X_SE)) if s > 0 else ((X_NW, X_SE),):
-            xx = np.linspace(xa, xb, max(3, int((xb - xa) / 3)))
-            wall = [(x, deck(x) - 0.05) for x in xx] + [(x, deck(x) + 0.95) for x in xx[::-1]]
-            parts.append(bend(paint(prism_xy(wall, *sorted((s * 0.9, s * 1.0)), STONE * 1.03), STONE * 1.03, 20)))
-            cope = [(x, deck(x) + 0.95) for x in xx] + [(x, deck(x) + 1.12) for x in xx[::-1]]
-            parts.append(bend(prism_xy(cope, *sorted((s * 0.88, s * 1.01)), VOUSS * 1.04)))
-    # modern lamps along the parapets (low, every 15 m)
-    for x in np.arange(X_NW + 8, X_SE - 5, 15.0):
-        for s in (-1, 1):
-            z = (zu(x) + zd(x)) / 2 + s * ((zd(x) - zu(x)) / 2 - 0.6)
-            parts.append(cyl(0.09, 0.09, 1.0, DARK * 1.6, 6).T(x, deck(x), z))
-    return parts
+    r = np.random.default_rng(97625652)
+    top = lambda x: deck(x) - 0.05                                                     # noqa: E731
+    bays = []
+    for a, b in ARCHES:
+        crown = deck((a + b) / 2) - 1.35
+        rise = min((b - a) / 2 * 1.04, crown - 1.6)
+        bays.append(K.Bay(a, b, crown - rise, rise))
+    X = [X0] + [(p.b + q.a) / 2 for p, q in zip(bays, bays[1:])] + [X1]
+    base = [bays[0].ys] + [min(p.ys, q.ys) for p, q in zip(bays, bays[1:])] + [bays[-1].ys]
+    for i, b in enumerate(bays):
+        c = STONE * r.uniform(0.985, 1.015)
+        y = min(base[i], base[i + 1])
+        K.spandrel(S_, b, X[i], X[i + 1], 0, 0, y, c, W, top)
+        inner = K.Bay(b.a, b.b, b.ys, b.rise)
+        I = K.voussoirs("dovela", inner, 0.62, CLEAN * 0.97, W, r, 0.7, 0.06)
+        O = K.curve(b.a - 0.62, b.b + 0.62, b.ys, b.rise + 0.62, len(I) - 1)            # the hood over the ring
+        H = K.curve(b.a - 0.95, b.b + 0.95, b.ys, b.rise + 0.95, len(I) - 1)
+        for s in (1, -1):
+            for (p, q), (u, v) in zip(zip(O, O[1:]), zip(H, H[1:])):
+                A.add(S_, [(*p, s * (W + 0.16)), (*q, s * (W + 0.16)), (*v, s * (W + 0.16)), (*u, s * (W + 0.16))], STONE * 1.02, (0, 0, s))
+                A.add(S_, [(*p, s * (W + 0.16)), (*q, s * (W + 0.16)), (*q, s * W), (*p, s * W)], STONE * 0.95, ((b.a + b.b) / 2 - p[0], -1, 0))
+                A.add(S_, [(*u, s * (W + 0.16)), (*v, s * (W + 0.16)), (*v, s * W), (*u, s * W)], STONE, (u[0] - (b.a + b.b) / 2, 1, 0))
+        P = [(b.a, y)] * (y < b.ys - 0.02) + I + [(b.b, y)] * (y < b.ys - 0.02)
+        K.vault(S_, P, STONE * 0.9, W, ((b.a + b.b) / 2, b.ys))
+    ends = [X0] + [v for b in bays for v in (b.a, b.b)] + [X1]
+    for i, (a, b) in enumerate(zip(ends[::2], ends[1::2])):                            # the piers between the arches
+        y = base[i]
+        A.bx(S_, a - 0.12 * (i > 0), b + 0.12 * (i < 16), -3.0, 1.5, -W, W, WET * 1.12, "xXzZ")
+        A.bx(S_, a - 0.12 * (i > 0), b + 0.12 * (i < 16), 1.5, y, -W - 0.05, W + 0.05, STONE * 0.94, "xXzZY")
+        for s in (1, -1):                                                              # the string at the springing
+            A.bx(S_, a - 0.2, b + 0.2, y - 0.02, y + 0.26, *sorted((s * (W - 0.1), s * (W + 0.24))), CLEAN * 0.95, "xXY" + ("Z" if s > 0 else "z") + "y")
 
 
-# ── Cutwaters (upstream) and buttresses (downstream), from the OSM outline ──
-def piers():
-    parts = []
-    pts = OUTLINE
-    n = len(pts)
-    flags = []
-    for x, z in pts:
-        if z > zd(x) + 0.25:
-            flags.append(1)
-        elif z < zu(x) - 0.25:
-            flags.append(-1)
-        else:
-            flags.append(0)
-    runs, i = [], 0
+def top_side():
+    r = np.random.default_rng(20)
+    K.road(P_, X0, X1, 12, -W + 0.4, W - 0.4, PAVE, deck, 0.02)
+    gaps = {-1: [(8.1, 11.6), (26.9, 30.0)], 1: [(26.6, 30.2)]}
+    for s in (1, -1):
+        e = [X0] + [v for g in gaps[s] for v in g] + [128.6 if s < 0 else X1]
+        for a, b in zip(e[::2], e[1::2]):
+            K.along(F_, a, b, 7, [(W + 0.06, -0.55), (W + 0.06, 0.95)], CLEAN, deck, s, r, 0.02)
+            K.along(F_, a, b, 7, [(W - 0.5, 0.0), (W - 0.5, 0.95)], CLEAN * 0.98, deck, -s)
+            K.along(F_, a, b, 7, [(W - 0.54, 0.95), (W - 0.3, 1.1), (W + 0.12, 0.95)], CLEAN * 1.02, deck, s, r, 0.02)
+            K.along(S_, a, b, 14, [(W, -0.75), (W + 0.18, -0.62), (W + 0.18, -0.5), (W, -0.5)], CLEAN * 0.95, deck, s)
+        for i, x in enumerate(np.arange(-134, 128, 9.2)):                              # the box lamps
+            if any(a - 1 < x < b + 1 for a, b in gaps[s]):
+                continue
+            z = s * (W - 1.25)
+            y = deck(x)
+            A.bx("hierro", x - 0.2, x + 0.2, y, y + 0.14, z - 0.13, z + 0.13, (0.2, 0.2, 0.2), "xXzZ")
+            A.bx("vidrio", x - 0.18, x + 0.18, y + 0.14, y + 1.12, z - 0.11, z + 0.11, (0.62, 0.74, 0.71), "xXzZ")
+            A.bx("hierro", x - 0.2, x + 0.2, y + 1.12, y + 1.22, z - 0.13, z + 0.13, (0.2, 0.2, 0.2), "xXzZY")
+
+
+def prows():
+    """The cutwaters on their real plan (OSM)."""
+    r = np.random.default_rng(4)
+    side = [1 if z > zd(x) + 0.25 else -1 if z < zu(x) - 0.25 else 0 for x, z in OUTLINE]
+    i, n = 0, len(OUTLINE)
     while i < n:
-        if flags[i] == 0:
-            i += 1; continue
-        s, j = flags[i], i
-        while j + 1 < n and flags[j + 1] == s:
-            j += 1
-        runs.append((s, i, j)); i = j + 1
-    for k, (s, i, j) in enumerate(runs):
-        a, b = pts[i - 1], pts[(j + 1) % n]
-        poly = [pts[t] for t in range(i, j + 1)]
-        base = lambda x: (zd(x) - 0.5) if s > 0 else (zu(x) + 0.5)
-        P = [(a[0], base(a[0]))] + poly + [(b[0], base(b[0]))]
-        xmin = min(p[0] for p in P); xmax = max(p[0] for p in P)
-        if s > 0 and 5.0 < xmin and xmax < 13.0:           # the platform of the Triunfo de San Rafael
-            parts += triunfo(P)
+        s = side[i]
+        if not s:
+            i += 1
             continue
-        c = STONE_D if s < 0 else STONE
-        parts.append(wet(paint(extrude(P, FOUND, PIER_TOP, c, top=False), c, 40 + k), 40 + k))
-        parts.append(paint(extrude(P, PIER_TOP - 0.3, PIER_TOP, VOUSS, top=False), VOUSS, 60 + k))
-        hcap = 2.3 if s < 0 else 2.0
-        parts.append(paint(loft(P, PIER_TOP, PIER_TOP + hcap, 0.22, STONE * 0.97), STONE * 0.97, 80 + k))
-    return parts
+        j = i
+        while j + 1 < n and side[j + 1] == s:
+            j += 1
+        a, b = OUTLINE[i - 1], OUTLINE[(j + 1) % n]
+        e = (lambda x: float(zd(x)) - 0.1) if s > 0 else (lambda x: float(zu(x)) + 0.1)
+        P = [(a[0], e(a[0]))] + OUTLINE[i:j + 1] + [(b[0], e(b[0]))]
+        m = sum(p[0] for p in P) / len(P)
+        i = j + 1
+        if s < 0 and m < -130:
+            continue                                                                   # the quay wall of the map
+        d = deck(m)
+        if s > 0:
+            K.prow(S_, P, -3.0, 3.5, d - 3.5 - 2.7, STONE, r, steps=5, cdark=WET * 1.15)
+        else:
+            K.prow(S_, P, -3.0, 4.3, d - 4.3 - 2.0, STONE * 0.94, r, steps=7, cdark=WET)
 
 
-# ── The Triunfo de San Rafael (1651) on its platform in the downstream parapet ──
-def triunfo(P):
-    parts = []
-    yd = deck(9.0)
-    parts.append(wet(paint(extrude(P, FOUND, yd - 0.02, STONE, top_c=PAVING), STONE, 90), 90))
-    x0, x1 = 5.95, 12.05
-    z0, z1 = zd(9.0) - 0.4, 9.25
-    for xa, xb, za, zb in ((x0, x1, z1 - 0.4, z1), (x0, x0 + 0.4, z0, z1), (x1 - 0.4, x1, z0, z1)):
-        parts.append(B(xa, xb, yd - 0.05, yd + 0.95, za, zb, STONE * 1.03))
-        parts.append(B(xa - 0.05, xb + 0.05, yd + 0.95, yd + 1.12, za - 0.05, zb + 0.05, VOUSS * 1.04))
-    xc, zc = 9.0, 7.9
-    parts.append(B(xc - 1.0, xc + 1.0, yd, yd + 0.5, zc - 1.0, zc + 1.0, LIGHT * 0.95))           # steps
-    parts.append(B(xc - 0.75, xc + 0.75, yd + 0.5, yd + 1.6, zc - 0.75, zc + 0.75, LIGHT))           # pedestal
-    parts.append(B(xc - 0.5, xc + 0.5, yd + 1.6, yd + 3.6, zc - 0.5, zc + 0.5, LIGHT))                # its shaft
-    parts.append(B(xc - 0.68, xc + 0.68, yd + 3.6, yd + 3.85, zc - 0.68, zc + 0.68, LIGHT * 1.03))     # cornice
-    y = yd + 3.85                                                                                      # the archangel
-    robe = lathe([(0.38, 0.0), (0.34, 0.5), (0.27, 1.2), (0.25, 1.45), (0.2, 1.6), (0.0, 1.65)], LIGHT, 12)
-    parts.append(robe.T(xc, y, zc))
-    parts.append(sphere(0.14, LIGHT, 10, 6).T(xc, y + 1.78, zc))
-    for s in (-1, 1):                                                                                  # wings
-        w = Mesh([(0, 0, 0), (s * 0.15, 0.9, -0.05), (s * 0.55, 0.35, -0.2)], [(0, 1, 2), (0, 2, 1)], LIGHT)
-        parts.append(w.T(xc, y + 1.0, zc - 0.2))
-    parts.append(cyl(0.025, 0.025, 1.9, LIGHT * 0.9, 5).T(xc + 0.4, y, zc + 0.1))                      # staff
-    return parts
+def saint():
+    """The Triunfo de San Rafael on the upstream parapet, the pillar facing it and the square bastion."""
+    x, z = 28.45, float(zu(28.45)) - 0.55
+    y = deck(x)
+    L = WHITE
+    for (a, b, ya), (c, d, yb) in zip([(1.5, 1.5, 6.0), (1.62, 1.55, y - 0.1), (1.18, 1.05, y + 1.5)], [(1.62, 1.55, y - 0.1), (1.18, 1.05, y + 1.5), (1.02, 0.95, y + 2.1)]):
+        q = lambda u, v, h: [(x - u, h, z - v), (x + u, h, z - v), (x + u, h, z + v), (x - u, h, z + v)]  # noqa: E731
+        lo, hi = q(a, b, ya), q(c, d, yb)
+        for k in range(4):
+            m = (k + 1) % 4
+            A.add(F_, [lo[k], lo[m], hi[m], hi[k]], L * 0.97, ((lo[k][0] + lo[m][0]) / 2 - x, 0.2, (lo[k][2] + lo[m][2]) / 2 - z))
+    for y0, y1, e in ((2.1, 2.22, 0.12), (2.22, 2.4, 0.3), (2.4, 2.52, 0.16)):
+        A.bx(F_, x - 1.02 - e, x + 1.02 + e, y + y0, y + y1, z - 0.95 - e, z + 0.95 + e, L, "xXzZYy")
+    A.lat("marmol", [(0.95, 2.52), (0.95, 2.75), (0.72, 3.0), (0.42, 3.2), (0.42, 3.3), (0.62, 3.6), (0.66, 3.95), (0.5, 4.1), (0.55, 4.25), (0.0, 4.25)], L, 14, x, z, y)
+    A.person("marmol", x, y + 4.25, z, 2.7, L, 180, "stand", 1, False, True)
+    for k in (-1, 1):                                                                  # the wings, folded down the back
+        for (a0, b0, r0), (a1, b1, r1) in zip([(0.2, 6.1, 0.1), (0.42, 6.35, 0.17), (0.4, 5.6, 0.17)], [(0.42, 6.35, 0.17), (0.4, 5.6, 0.17), (0.22, 4.75, 0.04)]):
+            A.limb("marmol", (x + k * a0, y + b0, z - 0.3), (x + k * a1, y + b1, z - 0.36), r0, r1, L, 6)
+    with A.at(180, x, z):
+        A.ring("gilt", 0, y + 6.95, 0.27, 0.33, (0.55, 0.45, 0.25), -0.05, 12)
+        A.disc("marmol", 0.75, y + 3.2, 0.45, L, 0.55, 12)
+    A.bx("hierro", x - 0.5, x + 0.5, y + 0.3, y + 1.6, z + 1.0, z + 1.32, (0.2, 0.17, 0.15), "xXZY")   # the shrine
+    for u in np.linspace(-1.3, 1.3, 9):
+        A.bx("hierro", x + u - 0.02, x + u + 0.02, y, y + 0.9, z + 2.1, z + 2.14, (0.15, 0.15, 0.15), "xXzZ")
+    A.bx("tela", x - 1.2, x + 1.2, y + 0.9, y + 1.05, z + 1.95, z + 2.25, (0.62, 0.08, 0.07), "xXzZYy")
+    # downstream: a half-round balcony on a moulded corbel, with a pillar
+    x = 28.4
+    z, y = float(zd(x)) - 0.1, deck(x)
+    a = np.linspace(0, math.pi, 11)
+    for (r0, y0), (r1, y1) in zip([(0.9, y - 1.9), (1.2, y - 1.5), (1.55, y - 0.9), (1.7, y - 0.55), (1.7, y - 0.35)], [(1.2, y - 1.5), (1.55, y - 0.9), (1.7, y - 0.55), (1.7, y - 0.35), (1.6, y - 0.35)]):
+        for p, q in zip(a, a[1:]):
+            A.add(S_, [(x + r0 * math.cos(p), y0, z + r0 * math.sin(p)), (x + r0 * math.cos(q), y0, z + r0 * math.sin(q)),
+                       (x + r1 * math.cos(q), y1, z + r1 * math.sin(q)), (x + r1 * math.cos(p), y1, z + r1 * math.sin(p))], CLEAN, (math.cos(p), -0.3 if r1 >= r0 else 1, math.sin((p + q) / 2)))
+    A.bx(F_, x - 1.8, x + 1.8, y - 0.4, y + 0.98, z - 0.35, z + 0.2, CLEAN, "xXzZY")
+    A.bx(F_, x - 0.95, x + 0.95, y - 0.35, y + 2.7, z - 0.2, z + 1.35, CLEAN * 1.01, "xXzZ")
+    A.bx(F_, x - 1.05, x + 1.05, y + 2.7, y + 2.9, z - 0.3, z + 1.45, CLEAN * 1.03, "xXzZYy")
+    # upstream: the square bastion that rises over its cutwater
+    x, y = 9.85, deck(9.85)
+    z = float(zu(x))
+    A.bx(S_, x - 1.9, x + 1.9, 3.0, y - 0.05, z - 2.1, z + 0.1, STONE, "xXz")
+    A.add(P_, [(x - 1.8, y + 0.02, z - 2.0), (x + 1.8, y + 0.02, z - 2.0), (x + 1.8, y + 0.02, z + 0.5), (x - 1.8, y + 0.02, z + 0.5)], PAVE, (0, 1, 0))
+    for u0, u1, w0, w1, h in ((-1.95, 1.95, -2.15, -1.65, 2.5), (-1.95, -1.45, -1.65, 0.45, 1.05), (1.45, 1.95, -1.65, 0.45, 1.05)):
+        A.bx(F_, x + u0, x + u1, y - 0.1, y + h, z + w0, z + w1, CLEAN, "xXzZY")
 
 
-# ── The Puerta del Puente (1572), across the square at the north end ────────
-def puerta_del_puente():
-    parts = []
-    W, D, Y = 8.45, 4.3, 8.0                  # half width, half depth, the square's level
-    body = []
-    # the block pierced by the lintelled passage (4.0 × 7.0 m), up to the entablature
-    hole = [(-2.0, Y), (-2.0, Y + 7.0), (2.0, Y + 7.0), (2.0, Y)]
-    poly = [(-W, Y - 3.0), (-2.0, Y - 3.0)] + hole + [(2.0, Y - 3.0), (W, Y - 3.0), (W, Y + 11.4), (-W, Y + 11.4)]
-    body.append(paint(prism_xy(poly, -D + 0.6, D - 0.6, GATE), GATE, 100))
-    body.append(B(-2.0, 2.0, Y - 3.0, Y + 0.02, -D, D, PAVING))
-    for s in (-1, 1):                         # both faces (the bridge face +z, the city face −z)
-        zf = s * (D - 0.6)
+def gate():
+    """The Puerta del Puente: two blocks with a pair of fluted Doric columns on each face, a recessed middle."""
+    r = np.random.default_rng(1572)
+    Y = gy(-165.6, -9.25) - 0.05
+    HP, HC, HE = 2.6, 7.4, 2.1
+    ang = math.degrees(math.atan2(0.952, 0.306))
+    with A.at(ang, -165.6, -9.25, Y):
+        A.bx(P_, -9.6, 9.6, -1.5, 0.08, -5.4, 5.4, PAVE, "xXzZY")
+        T = HP + HC
+        for s in (-1, 1):
+            x0, x1 = sorted((s * 2.55, s * 7.75))
+            A.bx(F_, x0, x1, HP - 0.1, T, -2.7, 2.7, GATE, "xXzZ")
+            q = sorted((s * 2.75, s * 8.35))
+            for k in range(4):                                                         # the rusticated pedestals
+                y0 = 0.35 + k * 0.5
+                A.bx("sillares", q[0], q[1], y0, y0 + 0.5, -3.75, 3.75, GATE * r.uniform(0.94, 1.02), "xXzZ")
+            for y0, y1, e in ((0.05, 0.35, 0.16), (2.35, 2.6, 0.14)):
+                A.bx(F_, q[0] - e, q[1] + e, y0, y1, -3.75 - e, 3.75 + e, GATE * 1.03, "xXzZYy")
+            # entablature: architrave, frieze with triglyphs, cornice
+            b = sorted((s * 2.7, s * 8.3))
+            for y0, y1, e, k in ((0, 0.55, 0, 1.0), (0.55, 0.66, 0.07, 1.04), (0.66, 1.4, 0, 0.97), (1.4, 1.62, 0.22, 1.03), (1.62, 1.88, 0.55, 1.05), (1.88, 2.1, 0.68, 1.06)):
+                A.bx(F_, b[0] - e, b[1] + e, T + y0, T + y1, -3.72 - e, 3.72 + e, GATE * k, "xXzZYy")
+            for f in (0, 180):
+                with A.at(f):
+                    g = s if f == 0 else -s
+                    for u in (3.45, 4.75, 6.05, 7.4):
+                        A.bx(F_, g * u - 0.25, g * u + 0.25, T + 0.66, T + 1.4, 3.7, 3.8, GATE * 1.04, "xXZ")
+                        for d in (-0.12, 0.06):
+                            A.rect(F_, g * u + d, g * u + d + 0.06, T + 0.72, T + 1.32, GATE * 0.7, 3.83)
+                    for u in (3.55, 7.45):
+                        A.column(F_, g * u, 3.05, HP, T, 0.56, GATE * 1.02, "tuscan", 16, flutes=True)
+                        A.pilaster(F_, g * u, HP, T, 0.95, 0.12, GATE, 2.7, "tuscan")
+                    A.bx(F_, g * 5.5 - 0.95, g * 5.5 + 0.95, T - 2.2, T - 0.3, 2.68, 2.8, GATE * 1.04, "xXyYZ")
+                    A.ball("marmol", g * 5.5, T - 1.15, 2.85, 0.42, GATE * 0.95, 7, (1.0, 1.2, 0.4))
+                    A.ball("marmol", g * 5.5 + 0.25, T - 0.75, 2.88, 0.2, GATE * 0.95, 6, (1, 1.1, 0.7))
+                    A.rect(F_, g * 5.5 - 0.95, g * 5.5 + 0.95, HP + 0.4, T - 2.6, GATE * 0.93, 2.72)
+        # the middle: jambs, flat arch, bronze panel, its own entablature and the crown with the arms
+        door = 6.05
+        for s in (-1, 1):
+            for k in range(11):
+                A.bx("sillares", *sorted((s * 1.95, s * 2.8)), 0.05 + k * 0.6, min(door + 0.6, 0.05 + (k + 1) * 0.6), -1.85, 1.85, GATE * r.uniform(0.95, 1.03), "xXzZ")
+        A.bx(F_, -2.8, 2.8, door + 0.6, T, -1.75, 1.75, GATE, "zZ")
+        A.bx(F_, -1.95, 1.95, door, door + 0.62, -1.8, 1.8, GATE * 0.9, "y")
+        for y0, y1, e, k in ((0, 0.55, 0, 1.0), (0.55, 0.66, 0.07, 1.04), (0.66, 1.4, 0, 0.97), (1.4, 1.62, 0.2, 1.03), (1.62, 2.0, 0.42, 1.05)):
+            A.bx(F_, -2.75, 2.75, T + y0, T + y1, -1.95 - e, 1.95 + e, GATE * k, "zZYy")
+        for f in (0, 180):
+            with A.at(f):
+                for k in range(-5, 6):                                                 # the voussoirs of the flat arch
+                    a, b = k * 0.36 - 0.17, k * 0.36 + 0.17
+                    A.flat("dovela", [(a, door), (b, door), (b * 1.35, door + 1.25), (a * 1.35, door + 1.25)], GATE * r.uniform(0.96, 1.05), 1.9)
+                A.bx("bronce", -2.65, 2.65, door + 1.5, T - 0.35, 1.74, 1.9, BRONZE, "xXyYZ")
+                for u, w in ((-1.9, 0.5), (-0.7, 0.6), (0.6, 0.6), (1.85, 0.5)):
+                    A.ball("bronce", u, door + 2.5, 1.9, w, arr(BRONZE) * 1.5, 6, (1, 0.9, 0.25))
+                C = [(2.95 * math.cos(t), T + 2.0 + 2.35 * math.sin(t)) for t in np.linspace(0, math.pi, 17)]
+                A.flat(F_, C, GATE * 1.03, 0.7)
+                D = [(u * 0.88, T + 2.0 + (v - T - 2.0) * 0.86) for u, v in C]
+                A.strip(F_, C, D, GATE * 1.06, 0.88)
+                for (p, q) in zip(C, C[1:]):
+                    A.add(F_, [(*p, 0.88), (*q, 0.88), (*q, -0.05), (*p, -0.05)], GATE * 1.05, (p[0], p[1] - T - 1.5, 0))
+                for (p, q) in zip(D, D[1:]):
+                    A.add(F_, [(*p, 0.88), (*q, 0.88), (*q, 0.7), (*p, 0.7)], GATE * 0.9, (-p[0], T + 1.5 - p[1], 0))
+                A.ball("marmol", 0, T + 3.05, 0.75, 0.62, WHITE, 9, (0.85, 1.1, 0.35))
+                for u in (-1.35, 1.35):                                                # the two supporters
+                    A.ball("marmol", u, T + 2.75, 0.75, 0.42, WHITE, 7, (0.7, 1.6, 0.5))
+                    A.ball("marmol", u * 0.95, T + 3.6, 0.78, 0.18, WHITE, 6)
 
-        def zb(a, b):
-            return sorted((zf + s * a, zf + s * b))
 
-        for xa, xb in ((-W, -2.0), (2.0, W)):
-            body.append(B(xa, xb, Y - 3.0, Y + 2.5, *zb(0.0, 0.6), GATE * 0.97))                 # plinth
-        for xc in (-7.2, -3.4, 3.4, 7.2):
-            body.append(B(xc - 0.85, xc + 0.85, Y, Y + 2.5, *zb(0.0, 0.95), GATE * 1.02))        # pedestals
-            body.append(B(xc - 0.95, xc + 0.95, Y + 2.35, Y + 2.55, *zb(0.0, 1.05), GATE * 1.06))
-            col = lathe([(0.55, 0.0), (0.55, 0.25), (0.48, 0.35), (0.47, 6.8), (0.6, 6.95), (0.6, 7.3), (0.0, 7.3)], GATE * 1.05, 16)
-            body.append(col.T(xc, Y + 2.55, zf + s * 0.55))
-            for a in np.linspace(0, 2 * math.pi, 10, endpoint=False):                          # flutes (dark lines)
-                body.append(B(-0.03, 0.03, 0.0, 6.2, -0.03, 0.03, GATE * 0.78).T(xc + 0.475 * math.cos(a), Y + 2.9, zf + s * 0.55 + 0.475 * math.sin(a)))
-            body.append(B(xc - 0.75, xc + 0.75, Y + 9.85, Y + 10.1, *zb(-0.2, 1.3), GATE * 1.06))  # abacus
-        for xa, xb, ya in ((-W, -2.0, Y + 2.5), (2.0, W, Y + 2.5), (-2.0, 2.0, Y + 7.0)):
-            body.append(B(xa, xb, ya, Y + 9.85, *zb(0.0, 0.12), GATE))
-        # the lintel of the passage in voussoirs, the inscription tablet, the reliefs between the columns
-        body.append(B(-2.6, 2.6, Y + 7.0, Y + 7.9, *zb(0.1, 0.3), GATE * 1.08))
-        body.append(B(-2.3, 2.3, Y + 8.1, Y + 9.6, *zb(0.1, 0.32), LIGHT * 0.95))
-        for xc in (-5.3, 5.3):
-            body.append(B(xc - 0.8, xc + 0.8, Y + 6.3, Y + 8.4, *zb(0.1, 0.3), LIGHT * 0.97))
-            body.append(sphere(0.45, LIGHT, 8, 5).S(1.0, 1.4, 0.4).T(xc, Y + 7.35, zf + s * 0.32))
-        # entablature (architrave, frieze, cornice), stepping out over each pair of columns
-        body.append(B(-W, W, Y + 10.1, Y + 10.6, *zb(0.0, 1.35), GATE * 1.04))
-        body.append(B(-W, W, Y + 10.6, Y + 11.4, *zb(0.0, 1.3), GATE))
-        body.append(B(-W - 0.2, W + 0.2, Y + 11.4, Y + 11.8, *zb(-0.2, 1.6), GATE * 1.07))
-        # the segmental crown with the arms, and the broken ends over the outer columns
-        crown = [(3.4 * math.cos(a), Y + 11.8 + 1.8 * math.sin(a)) for a in np.linspace(0, math.pi, 13)]
-        body.append(prism_xy(crown, *zb(0.2, 1.0), GATE * 1.03))
-        body.append(sphere(0.6, LIGHT, 10, 6).S(0.9, 1.1, 0.4).T(0, Y + 12.6, zf + s * 1.0))
-        for xc in (-7.2, 7.2):
-            body.append(B(xc - 1.0, xc + 1.0, Y + 11.8, Y + 12.3, *zb(0.2, 1.2), GATE * 1.03))
-            body.append(sphere(0.35, GATE * 1.05, 8, 5).T(xc, Y + 12.65, zf + s * 0.7))
-    # the attic between the two faces
-    body.append(B(-W, W, Y + 11.4, Y + 12.0, -D + 0.6, D - 0.6, GATE * 0.98))
-    m = merge(body)
-    # into the bridge's axes: the gate's bridge face (+z here) points to 153.2°, its centre at (−165.6, −9.25)
-    ang = math.atan2(0.952, 0.306)
-    m.R(0, ang, 0).T(-165.6, 0.0, -9.25)
-    parts.append(m)
-    return parts
+def terrace():
+    """The approach between the upstream parapet and the Calahorra."""
+    y = deck(138)
+    P = [(128.6, float(zu(128.6))), (138.2, -16.2), (145.8, -25.0), (150.0, -14.6), (146.4, -13.0), (146.4, float(zu(X1)))]
+    A.add(P_, [(x, y, z) for x, z in P], PAVE * 0.98, (0, 1, 0))
+    for a, b in zip(P[:2], P[1:3]):
+        d = arr(b) - arr(a)
+        L = float(np.hypot(*d))
+        n = arr((d[1], -d[0])) / L
+        if n[0] > 0:
+            n = -n
+        i, j = arr(a) - n * 0.45, arr(b) - n * 0.45
+        g = min(gy(*(arr(a) + n * 2)), gy(*(arr(b) + n * 2))) - 1.2
+        A.add(S_, [(a[0], g, a[1]), (b[0], g, b[1]), (b[0], y, b[1]), (a[0], y, a[1])], STONE, (n[0], 0, n[1]))
+        for p, q, m in ((a, b, n), (i, j, -n)):
+            A.add(F_, [(p[0], y, p[1]), (q[0], y, q[1]), (q[0], y + 1.0, q[1]), (p[0], y + 1.0, p[1])], CLEAN, (m[0], 0, m[1]))
+        A.add(F_, [(a[0], y + 1, a[1]), (b[0], y + 1, b[1]), (j[0], y + 1, j[1]), (i[0], y + 1, i[1])], CLEAN * 1.03, (0, 1, 0))
 
 
 def main():
-    out = ROOT / "models" / "Q97625652"
-    out.mkdir(parents=True, exist_ok=True)
-    m = merge(body() + piers() + puerta_del_puente())
-    tris, size = write_glb(out / "model.glb", [("puente_romano_de_cordoba", m)], roughness=0.9)
-    lo, hi = m.v.min(0), m.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
+    body()
+    top_side()
+    K.bend(lambda x: (zu(x) + zd(x)) / 2, lambda x: (zd(x) - zu(x)) / (2 * W))
+    prows()
+    saint()
+    gate()
+    terrace()
+    A.save(QID, vary=0.09, freq=0.12)
 
 
 if __name__ == "__main__":

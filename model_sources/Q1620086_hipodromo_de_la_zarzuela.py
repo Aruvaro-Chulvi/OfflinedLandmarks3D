@@ -75,6 +75,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from meshkit import Mesh, merge, box, cyl, triangulate, offset, walls, cap, ring_area, write_glb  # noqa: E402
 from ground_fill import terrain_height  # noqa: E402
+import archkit as K  # noqa: E402
 
 QID = "Q1620086"
 HERE = Path(__file__).resolve().parent
@@ -232,123 +233,147 @@ def arch_poly(xc, w, ys, n=10):
     return pts
 
 
-# ── The shells ──────────────────────────────────────────────────────────────────────────────────────
-def shell(x0, nmod, zr, zf):
-    """The roof of one grandstand: nmod hyperboloid lobes between nmod + 1 frames."""
-    zc = zf - CANT
-    NU, NV_F, NV_R = 8, 10, 8
-    zs = list(np.linspace(zr, zc, NV_R + 1)) + list(np.linspace(zc, zf, NV_F + 1))[1:]
-    zs = np.array(zs)
+# ── The grandstands ────────────────────────────────────────────────────────────────────────────────────────────────
+# Each one in its own frame (u along it, w towards the track): angle, centre of the front edge of its roof, modules, and
+# the modules whose rear arm is cut short (PNOA orthophoto: the three stands follow the curve of the pelouse).
+PL = [(3.6, -55.2, 10.1, 12, (3, 8)), (0.6, 15.2, 7.5, 6, (2, 3)), (-4.3, 86.0, 9.7, 12, (3, 8))]
+REAR, SHORT = -24.6, -20.6                   # the rear edge of the shells, from the front one
+YC, YF, YR = 9.9, 11.3, 10.9                 # underside of the valleys at the column, the front and the rear edge
+YD, YG = 4.4, 8.0                            # the terrace over the arcade, the gallery behind the seats
+FN = -2.0
 
-    def under(z):
-        if z >= zc:
-            t = (z - zc) / (zf - zc)
-            return Y_COL + (Y_FRONT - Y_COL) * t ** 1.6, t
-        t = (zc - z) / (zc - zr)
-        return Y_COL + (Y_REAR - Y_COL) * t ** 1.6, t
 
-    def thick(t):
-        return T_EDGE + (T_COL - T_EDGE) * (1 - t) ** 2.2
+def slab(mat, u0, u1, w0, w1, y, c):
+    K.add(mat, [(u0, y, w0), (u1, y, w0), (u1, y, w1), (u0, y, w1)], c, (0, 1, 0))
 
-    def rise(t):
-        return 0.55 + 0.75 * t
 
-    ms = []
-    for m in range(nmod):
-        xa = x0 + m * MOD
-        us = np.linspace(0, 1, NU + 1)
-        top = np.zeros((len(zs), NU + 1, 3))
-        bot = np.zeros((len(zs), NU + 1, 3))
-        for i, z in enumerate(zs):
-            yb, t = under(z)
-            th = thick(t)
-            for j, u in enumerate(us):
-                lob = rise(t) * 4 * u * (1 - u)
-                x = xa + u * MOD
-                bot[i, j] = (x, yb + lob, z)
-                top[i, j] = (x, yb + lob + th + 0.25 * (1 - t) * (1 - 4 * u * (1 - u)), z)
-        for grid_, col, up in ((top, SHELL_TOP, True), (bot, SHELL_UNDER, False)):
-            v, f = [], []
-            for i in range(len(zs) - 1):
-                for j in range(NU):
-                    q = [grid_[i, j], grid_[i, j + 1], grid_[i + 1, j + 1], grid_[i + 1, j]]
-                    o = len(v)
-                    v += q
-                    f += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-            sm = Mesh(np.array(v), np.array(f), col)
-            nn = np.cross(sm.v[sm.f[:, 1]] - sm.v[sm.f[:, 0]], sm.v[sm.f[:, 2]] - sm.v[sm.f[:, 0]])
-            flip = (nn[:, 1] < 0) if up else (nn[:, 1] > 0)
-            sm.f[flip] = sm.f[flip][:, ::-1]
-            ms.append(sm)
-        # edges: front and rear arches, and the two sides of the end lobes
-        for i in (0, len(zs) - 1):
-            v, f = [], []
+def shells(n, short):
+    """Hyperboloid lobes, one per module, thin at the edges."""
+    NU = 6
+    us = np.linspace(0, 1, NU + 1)
+    lob = 4 * us * (1 - us)
+    for m in range(n):
+        wr = SHORT if short[0] <= m <= short[1] else REAR
+        ws = np.concatenate([np.linspace(wr, -CANT, 4), np.linspace(-CANT, 0, 5)[1:]])
+        t = np.where(ws > -CANT, (ws + CANT) / CANT, (-CANT - ws) / (-CANT - REAR))
+        yb = YC + (np.where(ws > -CANT, YF, YR) - YC) * t ** 1.35
+        rise = 0.55 + 0.75 * t
+        th = 0.10 + 0.55 * (1 - t) ** 2.2
+        x = (m - n / 2 + us) * MOD
+        B_ = np.stack([np.tile(x, (8, 1)), yb[:, None] + rise[:, None] * lob, np.tile(ws[:, None], (1, NU + 1))], -1)
+        T_ = B_.copy()
+        T_[..., 1] += th[:, None] + 0.25 * (1 - t[:, None]) * (1 - lob)
+        for i in range(7):
             for j in range(NU):
-                q = [bot[i, j], bot[i, j + 1], top[i, j + 1], top[i, j]]
-                o = len(v)
-                v += q
-                f += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-            ms.append(Mesh(np.array(v), np.array(f), WHITE))
-        for j in ((0,) if m == 0 else ()) + ((NU,) if m == nmod - 1 else ()):
-            v, f = [], []
-            for i in range(len(zs) - 1):
-                q = [bot[i, j], bot[i + 1, j], top[i + 1, j], top[i, j]]
-                o = len(v)
-                v += q
-                f += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-            ms.append(Mesh(np.array(v), np.array(f), WHITE))
-    # the frames: a column under the low point of every frame, a steel tie behind it
-    for k in range(nmod + 1):
-        x = x0 + k * MOD
-        x = min(max(x, x0 + 0.3), x0 + nmod * MOD - 0.3)
-        ms.append(cyl(0.22, 0.45, Y_COL - Y_TERR + 0.1, CONC, seg=8, sx=1.0).T(x, Y_TERR, zc))
-        zt = zc - 6.5
-        yt, _ = under(zt)
-        ms.append(B(x - 0.06, x + 0.06, Y_TERR, yt + 0.05, zt - 0.06, zt + 0.06, STEEL))
-    return merge(ms)
+                c = 1.0 - 0.10 * abs(us[j] + us[j + 1] - 1)              # the valleys are streaked by the rain
+                K.add("hormigon", [T_[i, j], T_[i, j + 1], T_[i + 1, j + 1], T_[i + 1, j]], np.array((0.86, 0.85, 0.82)) * c, (0, 1, 0))
+                K.add("plaster", [B_[i, j], B_[i, j + 1], B_[i + 1, j + 1], B_[i + 1, j]], np.array((0.80, 0.775, 0.73)) * c, (0, -1, 0))
+        for i, s in ((0, -1), (7, 1)):
+            for j in range(NU):
+                K.add("plaster", [B_[i, j], B_[i, j + 1], T_[i, j + 1], T_[i, j]], (0.93, 0.92, 0.89), (0, 0, s))
+        for j, s in ((0, -1), (NU, 1)):
+            out_ = (m == 0 and s < 0) or (m == n - 1 and s > 0)
+            for i in range(7):
+                if out_ or (i < 3 and m in short):
+                    K.add("plaster", [B_[i, j], B_[i + 1, j], T_[i + 1, j], T_[i, j]], (0.93, 0.92, 0.89), (s, 0, 0))
+    for k in range(n + 1):                                               # columns, and the ties behind them
+        u = (k - n / 2) * MOD
+        u = min(max(u, -n * MOD / 2 + 0.35), n * MOD / 2 - 0.35)
+        K.limb("plaster", (u, YG, -CANT), (u, YC + 0.15, -CANT), 0.42, 0.26, WHITE, 6)
+        K.bx("hierro", u - 0.07, u + 0.07, YG, YC + 0.35, -CANT - 5.6, -CANT - 5.46, STEEL, "xXzZ")
 
 
-# ── The grandstand under it ─────────────────────────────────────────────────────────────────────────
-def grandstand(x0, nmod, zr, zf):
-    zc = zf - CANT
-    x1 = x0 + nmod * MOD
-    zb = zr + 2.5                                   # back wall (the arcade to the paddock)
-    rows = 16
-    rise = (Y_TERR - 1.0) / rows
-    depth = (zf + 1.5 - (zc + 1.0)) / rows
-    pc = [((zb, FOUND), WHITE), ((zf + 4.5, FOUND), WHITE), ((zf + 4.5, 1.2), WHITE), ((zf + 4.2, 1.2), WHITE),
-          ((zf + 4.2, 0.9), STEP)]
-    z, y = zf + 1.5, 0.9
-    for k in range(rows):
-        pc.append(((z, y), RISER))
-        y += rise
-        pc.append(((z, y), SEATS if k < 4 else STEP))
-        z -= depth
-    # the upper gallery: a low wall at the back of the terraces, then the floor to the back wall
-    pc += [((z, y), STEP), ((zc + 0.3, Y_TERR), WHITE), ((zc + 0.3, Y_TERR + 1.1), WHITE), ((zc - 0.3, Y_TERR + 1.1), WHITE),
-           ((zc - 0.3, Y_TERR), STEP), ((zb + 0.4, Y_TERR), WHITE), ((zb + 0.4, Y_TERR + 1.0), WHITE),
-           ((zb, Y_TERR + 1.0), WHITE)]
-    prof = [p for p, _ in pc]
-    cols = [c for _, c in pc]
-    m = [prism_x(prof, x0 + 0.2, x1 - 0.2, cols)]
-    # the arcade on the back wall: one arch per module, dark openings
-    for k in range(nmod):
-        xc = x0 + (k + 0.5) * MOD
-        gb = max(0.0, float(G(xc, zb - 0.5)))              # the paddock side is higher than the pelouse
-        m.append(plate_z([(px, py + gb) for px, py in arch_poly(xc, 3.4, 3.3)], zb, DARK, -1))
-    # glazed booths under the rear arm of the shell (upper gallery)
-    m.append(B(x0 + 0.6, x1 - 0.6, Y_TERR, Y_TERR + 2.6, zb + 2.0, zb + 2.3, GLASS))
-    # round stair towers at both ends
-    for xe in (x0 - 2.2, x1 + 2.2):
-        m.append(cyl(3.2, 3.2, 9.5 - FOUND, WHITE, seg=20).T(xe, FOUND, zc - 5.0))
-    return merge(m)
+def railing(u0, u1, y, w, c=(0.30, 0.42, 0.33), h=1.0):
+    n = max(1, round((u1 - u0) / 2.5))
+    for y0, y1 in ((y + h - 0.1, y + h), (y + 0.42, y + 0.5)):
+        K.bx("hierro", u0, u1, y0, y1, w - 0.03, w + 0.03, c, "zZY")
+    for i in range(n + 1):
+        u = u0 + (u1 - u0) * i / n
+        K.bx("hierro", u - 0.05, u + 0.05, y, y + h, w - 0.05, w + 0.05, c, "xXzZ")
 
 
-def fillers():
-    """The low white blocks of the OSM building between the grandstands and at the south end."""
-    return merge([B(32.0, 56.6, FOUND, 4.0, 3.5, 7.5, WHITE),
-                  B(-23.0, -0.2, FOUND, 4.0, -6.0, 8.0, WHITE),
-                  B(-113.0, -88.0, FOUND, 3.5, -10.0, 12.5, WHITE)])
+def arcade(u0, u1, w, y1, depth=3.2, gb=0.4):
+    """The white wall of round arches, with thick rounded jambs and the dark gallery behind."""
+    n = max(1, round((u1 - u0) / MOD))
+    m = (u1 - u0) / n
+    al = [K.op(u0 + (k + 0.5) * m, min(3.3, 0.66 * m), gb, 3.45, min(3.3, 0.66 * m) / 2) for k in range(n)]
+    K.wall("plaster", u0, u1, FN, y1, WHITE, w, al, n=5)
+    for o in al:
+        K.recess("plaster", o, 0.8, np.array(WHITE) * 0.92, (0.17, 0.165, 0.16), w, 0.9, n=5)
+
+
+def stand(ang, x, z, n, short):
+    L = n * MOD / 2
+    W = np.array(WHITE)
+    with K.at(ang, x, z):
+        shells(n, short)
+        wa = -1.2                                                        # face of the arcade
+        arcade(-L, L, wa, YD + 0.55)
+        K.bx("plaster", -L, L, YD, YD + 0.55, wa - 0.25, wa, W, "zY")
+        railing(-L + 0.2, L - 0.2, YD + 0.55, wa - 0.12, h=0.6)
+        w0 = wa - 3.1
+        slab("hormigon", -L, L, w0, wa - 0.2, YD, STEP)
+        rows = 9
+        for k in range(rows):                                            # the seats
+            y0, y1 = YD + (YG - YD) * k / rows, YD + (YG - YD) * (k + 1) / rows
+            a, b = w0 - (CANT - 1.0 + w0) * k / rows, w0 - (CANT - 1.0 + w0) * (k + 1) / rows
+            K.rect("hormigon", -L + 0.3, L - 0.3, y0, y1, RISER, a)
+            slab("hormigon", -L + 0.3, L - 0.3, b, a, y1, STEP)
+            for i in range(n // 2):
+                u = -L + 0.3 + (2 * L - 0.6) * i / (n // 2)
+                u2 = u + (2 * L - 0.6) / (n // 2)
+                K.rect("tela", u + 0.6, u2 - 0.6, y1 + 0.03, y1 + 0.42, np.array(SEATS) * (1.05 if k % 2 else 0.95), b + 0.18)
+                slab("tela", u + 0.6, u2 - 0.6, b + 0.18, b + 0.6, y1 + 0.2, np.array(SEATS) * 1.1)
+        K.bx("plaster", -L, L, YG, YG + 1.0, -CANT + 0.75, -CANT + 1.0, W, "zZY")
+        back = SHORT + 0.8
+        slab("hormigon", -L, L, back, -CANT + 0.8, YG, STEP)
+        railing(-L + 0.3, L - 0.3, YG, back + 0.15, c=(0.62, 0.62, 0.60))
+        K.bx("glass", -L + 1.2, L - 1.2, YG, YC - 0.2, back + 2.2, back + 2.4, GLASS, "zZ")   # the bar under the rear arm
+        for s in (-1, 1):                                                # the ends: seats' flank and the round stair
+            prof = [(w0, YD), (-CANT + 0.8, YG + 1.0), (-CANT + 0.8, FN), (w0, FN)]
+            K.add("plaster", [(s * L, y, w) for w, y in prof], W, (s, 0, 0))
+            K.add("plaster", [(s * L, FN, w0), (s * L, FN, wa), (s * L, YD + 0.55, wa), (s * L, YD + 0.55, w0)], W, (s, 0, 0))
+            K.add("plaster", [(s * L, FN, back), (s * L, FN, -CANT + 0.8), (s * L, YG, -CANT + 0.8), (s * L, YG, back)], W, (s, 0, 0))
+            c0, r = s * (L + 0.2), 3.3
+            P = [(c0 + r * math.sin(2 * math.pi * k / 18), -CANT - 2.6 + r * math.cos(2 * math.pi * k / 18)) for k in range(18)]
+            Q_ = [(c0 + (a - c0) * 0.9, -CANT - 2.6 + (b + CANT + 2.6) * 0.9) for a, b in P]
+            K.loop("plaster", P, FN, P, YG + 1.0, W, "out")
+            K.loop("plaster", Q_, YG + 1.0, P, YG + 1.0, W, "up")
+            K.loop("plaster", Q_, YG + 0.2, Q_, YG + 1.0, W * 0.85, "in")
+            K.deck("hormigon", Q_, YG + 0.2, STEP)
+            with K.at(s * 90, s * (L + 0.2), -CANT - 2.6):
+                for y in (5.0, 6.6):
+                    K.rect("glass", -0.9, 0.9, y, y + 0.9, GLASS, 3.3)
+        with K.at(180, 0, back):                                         # towards the paddock
+            K.wall("plaster", -L, L, FN, YG, W * 0.98, 0)
+            for k in range(n):
+                u = -L + (k + 0.5) * MOD
+                K.rect("glass", u - 1.7, u + 1.7, 4.2, 6.4, GLASS, 0.05)
+                K.bx("plaster", u - 1.9, u + 1.9, 6.4, 6.6, 0, 0.7, W, "xXyYZ")
+        a, b = (-L + short[0] * MOD, -L + (short[1] + 1) * MOD)          # the white canopy where the rear arm is short
+        K.bx("plaster", a, b, YG + 1.6, YG + 1.8, REAR + 1.9, SHORT - 0.1, W, "xXzZyY")
+        for u in np.arange(a + 0.5, b, MOD):
+            K.bx("hierro", u - 0.06, u + 0.06, FN, YG + 1.6, REAR + 2.2, REAR + 2.34, STEEL, "xXzZ")
+
+
+def between():
+    """The terraces between the stands and at the south end, on the same arcade."""
+    W = np.array(WHITE)
+    for x0, x1, z0, z1, y in ((-25.0, 0.0, -9.0, 6.6, 3.95), (-116.0, -85.5, 3.0, 11.8, 4.0)):
+        with K.at(0, 0, z1):
+            arcade(x0, x1, 0, y)
+            slab("suelo", x0, x1, z0 - z1, 0, y, (0.80, 0.77, 0.72))
+            railing(x0 + 0.2, x1 - 0.2, y, -0.12)
+        for x, s in ((x0, -1), (x1, 1)):
+            K.add("plaster", [(x, FN, z0), (x, FN, z1), (x, y, z1), (x, y, z0)], W, (s, 0, 0))
+        K.add("plaster", [(x0, FN, z0), (x1, FN, z0), (x1, y, z0), (x0, y, z0)], W, (0, 0, -1))
+    with K.at(0, 0, 6.4):                                                # the walkway to the north stand
+        arcade(30.4, 56.0, 0, 4.4)
+        slab("suelo", 30.4, 56.0, -3.2, 0, 4.4, (0.80, 0.77, 0.72))
+        railing(30.6, 55.8, 4.4, -0.12)
+        railing(30.6, 55.8, 4.4, -3.1)
+    with K.at(180, 43.2, 3.2):
+        K.wall("plaster", -12.8, 12.8, FN, 4.4, W * 0.97, 0)
 
 
 # ── Ground pieces laid on the real ground ───────────────────────────────────────────────────────────────────────
@@ -552,9 +577,9 @@ def turf_out_trimmed(S):
 
 def course():
     S = spine()
-    Si = spine(step=4.0, dth=3.0)
+    Si = spine(step=9.0, dth=6.0)
     So = spine(OVAL_C, OVAL_A, (1.0, 0.0), OVAL_H, step=5.0, dth=6.0)
-    infield = band(Si, 0.0, 77.0, lambda x, z: ORTHO.colour(x, z, blur=3), 0.03, maxw=4.0)
+    infield = band(Si, 0.0, 77.0, lambda x, z: ORTHO.colour(x, z, blur=6), 0.03, maxw=8.0)
     rings = [band(S, 77.0, 89.5, SAND2, 0.06), band(S, 89.5, 96.5, DRY, 0.06), band(S, 96.5, 121.5, SAND, 0.06),
              band(S, 121.5, turf_out_trimmed(S), TURF, 0.06, maxw=7.0), band(So, OVAL_R[0], OVAL_R[1], SAND2, 0.15, maxw=7.0)]
     return merge([infield] + rings + [chute(NORTH_IN, NORTH_OUT), chute(SOUTH_IN, SOUTH_OUT)])
@@ -745,8 +770,8 @@ def roof_colour(outer, holes):
     if k.sum() < 4:
         return (0.62, 0.38, 0.28)
     c = np.median(ORTHO.colour(X[k], Z[k], blur=0), axis=0)
-    c = c.mean() + (c - c.mean()) * 1.9                            # the orthophoto greys the tiles
-    return tuple(np.clip(c * 1.04, 0, 1))
+    k = np.clip(c.mean() / 0.55, 0.85, 1.12)
+    return tuple(np.array((0.62, 0.43, 0.34) if c[0] > 1.08 * c[2] else (0.66, 0.65, 0.63)) * k)
 
 
 def _strip(A, B, yA, yB, col):
@@ -841,12 +866,25 @@ def _hull(P):
     return lo[:-1] + up[:-1]
 
 
+def garden(x, z):
+    """Lawn or beaten earth, whichever the orthophoto shows (its own colours carry the shadows of the trees)."""
+    c = ORTHO.colour(x, z, blur=4)
+    k = np.clip((c[:, 1] - np.maximum(c[:, 0], c[:, 2]) - 0.0) / 0.03, 0, 1)[:, None]
+    return np.array((0.35, 0.45, 0.25)) * k + np.array((0.75, 0.70, 0.60)) * (1 - k)
+
+
 def ground():
     """The paddock and the pelouse (orthophoto colours), the yards round the stables, the roads and paths."""
     ms = []
     zt = lambda x: TC[1] + (-160.5 + (x - TC[0]) * math.sin(TA)) / math.cos(TA)
     paddock = [(-178.0, -142.0), (152.0, -142.0), (152.0, float(zt(152.0))), (-178.0, float(zt(-178.0)))]
-    ms.append(drape_quad(paddock, lambda x, z: ORTHO.colour(x, z, blur=2), 0.03, 4.0))
+    ms.append(drape_quad(paddock, garden, 0.03, 5.0))
+    xs = np.arange(-122.0, 122.1, 6.0)                              # the paved strip and the lawn before the stands
+    e0 = np.interp(xs, [-122, -86, -25, 0, 30, 56, 122], [15.0, 11.0, 7.4, 6.2, 6.4, 6.6, 11.5])
+    e1 = np.interp(xs, [-122, -80, -20, 5, 37, 60, 105, 122], [21.0, 17.0, 14.0, 13.5, 14.0, 14.0, 19.0, 26.0])
+    e2 = np.interp(xs, [-122, -80, -40, 0, 40, 122], [32.0, 28.0, 30.5, 34.0, 37.5, 41.0])
+    for a, b, c in ((e0, e1, (0.74, 0.71, 0.66)), (e1, e2, np.array(TURF) * 1.12), (e2, e2 + 2.0, (0.74, 0.71, 0.66))):
+        ms.append(drape_grid(np.stack([xs, xs, xs], 1), np.stack([a, (a + b) / 2, b], 1), c, 0.12))
     for side in (lambda c: c[0] > 200, lambda c: c[0] < -300):
         pts = np.vstack([b["outer"] for b in BUILDINGS if side(b["outer"].mean(0))])
         if len(pts) >= 3:
@@ -896,7 +934,7 @@ def oak_spots():
     mx = np.asarray(Image.fromarray((sm * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9)), float) / 255
     jj, ii = np.nonzero((np.abs(sm - mx) < 1e-6) & (sm > 0.45))
     order = np.argsort(-sm[jj, ii])
-    cell = 4.0 / px
+    cell = 5.6 / px
     taken, keep = {}, []
     for k in order:
         j, i = jj[k], ii[k]
@@ -922,14 +960,34 @@ def oaks():
     y0 = G(x, z)
     v, f, c = [], [], []
     for k in range(len(x)):
-        r = float(rad[k]) * rng.uniform(0.9, 1.1)
+        r = float(rad[k]) * rng.uniform(1.0, 1.25)
         X, Z, Y = float(x[k]), float(z[k]), float(y0[k])
-        yb = Y + 1.2 + 0.15 * r
+        yb = Y + 1.3                                             # clear of the ground, or tools/seat.py takes each oak for a building
         yt = Y + 2.0 + 1.25 * r
         ym = yb + 0.42 * (yt - yb)
         col = np.asarray(OAK) * rng.uniform(0.85, 1.12)
         o = len(v)
         a0 = rng.uniform(0, 2 * math.pi)
+        if -190 < X < 190 and -190 < Z < 60:                       # rounder ones round the stands
+            v += [(X, yb, Z), (X, yt, Z)]
+            c += [col * 0.55, col * 1.18]
+            for y, q in ((yb + 0.18 * (yt - yb), 0.8), (yb + 0.55 * (yt - yb), 1.0), (yb + 0.86 * (yt - yb), 0.6)):
+                for i in range(6):
+                    a = a0 + math.pi * (i + rng.uniform(-0.15, 0.15)) / 3
+                    v.append((X + q * r * rng.uniform(0.88, 1.1) * math.cos(a), y, Z + q * r * rng.uniform(0.88, 1.1) * math.sin(a)))
+                    c.append(col * rng.uniform(0.88, 1.08) * (0.8 + 0.3 * q if y < yb + 1 else 1.0))
+            for i in range(6):
+                j = (i + 1) % 6
+                f += [(o, o + 2 + i, o + 2 + j), (o + 1, o + 14 + j, o + 14 + i)]
+                for g in (2, 8):
+                    f += [(o + g + i, o + g + 6 + i, o + g + 6 + j), (o + g + i, o + g + 6 + j, o + g + j)]
+            w = 0.16 + 0.03 * r                                    # and with a trunk
+            for ax, az in ((w, 0.0), (0.0, w)):
+                p = len(v)
+                v += [(X - ax, Y - 0.4, Z - az), (X + ax, Y - 0.4, Z + az), (X + ax, yb + 0.4, Z + az), (X - ax, yb + 0.4, Z - az)]
+                c += [BARK] * 4
+                f += [(p, p + 1, p + 2), (p, p + 2, p + 3), (p, p + 2, p + 1), (p, p + 3, p + 2)]
+            continue
         v += [(X, yb, Z), (X, yt, Z)]
         c += [col * 0.55, col * 1.18]
         for i in range(5):
@@ -940,12 +998,6 @@ def oaks():
         for i in range(5):
             j = (i + 1) % 5
             f += [(o, o + 2 + i, o + 2 + j), (o + 1, o + 2 + j, o + 2 + i)]
-        w = 0.14 + 0.03 * r
-        for ax, az in ((w, 0.0), (0.0, w)):
-            p = len(v)
-            v += [(X - ax, Y - 0.4, Z - az), (X + ax, Y - 0.4, Z + az), (X + ax, yb + 0.4, Z + az), (X - ax, yb + 0.4, Z - az)]
-            c += [BARK] * 4
-            f += [(p, p + 1, p + 2), (p, p + 2, p + 3)]
     return Mesh(np.array(v), np.array(f), np.clip(np.array(c), 0, 1)), len(x)
 
 
@@ -970,7 +1022,7 @@ def stands_lod():
                            (zr + 2.5, Y_TERR + 1.0)], x0, x1, [WHITE, WHITE, STEP, WHITE, WHITE, WHITE]))
         ms.append(prism_x([(zr, Y_REAR), (zc, Y_COL), (zf, Y_FRONT), (zf, Y_FRONT + 0.4), (zc, Y_COL + 0.9), (zr, Y_REAR + 0.4)],
                           x0, x1, [SHELL_UNDER, SHELL_UNDER, WHITE, SHELL_TOP, SHELL_TOP, WHITE]))
-    return merge(ms + [fillers()])
+    return merge(ms)
 
 
 def oak_clumps(cell=40.0):
@@ -1017,25 +1069,18 @@ def lod():
 def main():
     out = ROOT / "models" / QID
     out.mkdir(parents=True, exist_ok=True)
-    shells = merge([shell(x0, n, zr, zf) for _, x0, n, zr, zf in STANDS])
-    stands = merge([grandstand(x0, n, zr, zf) for _, x0, n, zr, zf in STANDS] + [fillers()])
-    bld = buildings()
-    rl = rails()
-    gr = merge([course(), ground()])
-    trees, ntrees = oaks()
-    parts = [("shells", shells), ("grandstands", stands), ("buildings", bld), ("rails", rl), ("ground", gr), ("trees", trees)]
-    tris, size = write_glb(out / "model.glb", parts, roughness=0.9)
-    for name, m in parts:
-        print(f"  {name}: {len(m.f):,} triangles")
-    allv = np.vstack([m.v for _, m in parts])
-    lo, hi = allv.min(0), allv.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, {len(BUILDINGS)} buildings, {ntrees} holm oaks, "
-          f"extent x {lo[0]:.1f}..{hi[0]:.1f}, y {lo[1]:.1f}..{hi[1]:.1f}, z {lo[2]:.1f}..{hi[2]:.1f}")
+    print("holm oaks", (tr := oaks())[1], "buildings", len(BUILDINGS))
+    for q in PL:
+        stand(*q)
+    between()
+    bd = buildings()
+    top = np.cross(bd.v[bd.f[:, 1]] - bd.v[bd.f[:, 0]], bd.v[bd.f[:, 2]] - bd.v[bd.f[:, 0]])[:, 1] > 1e-6
+    K.mesh("teja", Mesh(bd.v, bd.f[top], bd.c)); K.mesh("plaster", Mesh(bd.v, bd.f[~top], bd.c))
+    K.mesh("metal", rails()); K.mesh("cesped", course()); K.mesh("suelo", ground()); K.mesh("jardin", tr[0])
+    K.save(QID, footprint=FP, vary=0.05)
     lparts = lod()
     ltris, lsize = write_glb(out / "lod.glb", lparts, roughness=0.9)
     print(f"lod.glb: {ltris:,} triangles, {lsize / 2**10:.0f} KB (" + ", ".join(f"{n} {len(m.f):,}" for n, m in lparts) + ")")
-    if "--footprint" in sys.argv:
-        print(json.dumps([[round(float(x), 1), round(float(z), 1)] for x, z in FP]))
 
 
 if __name__ == "__main__":

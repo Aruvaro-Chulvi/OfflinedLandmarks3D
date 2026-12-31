@@ -47,10 +47,18 @@
     {
       "title": "PNOA orthophoto, Instituto Geográfico Nacional (roof layout)",
       "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "IGN surface model MDS05, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es) — heights of roofs and eaves",
+      "url": "https://www.scne.es"
+    },
+    {
+      "title": "Wikimedia Commons — photographs consulted when it was rebuilt in December 2026: «Biblioteca Nacional de España (Madrid) 10.jpg», «Biblioteca Nacional (10).jpg», «Plaza de Colón (Madrid) 02.jpg», «Biblioteca Nacional de Madrid.jpg», «Museo Arqueológico Nacional de España 01.jpg», «Museo Arqueológico Nacional (35259956002).jpg», «Biblioteca Nacional de España, techo, Madrid, 2015.JPG»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Biblioteca_Nacional_de_España"
     }
   ],
-  "triangles": 13210,
-  "notes": "Built by code (model_sources/Q6057871_biblioteca_y_museos_nacionales.py, tools/meshkit.py) with AI assistance. Outline, the three open courtyards and the inner blocks from the OpenStreetMap relation and its building:part ways; OSM levels mapped to heights (3 → 16 m, 4 → 22 m, 5 → 25 m for the corner pavilions); the roof layout from the PNOA orthophoto (hipped metal roofs on the perimeter ranges and inner blocks, curved slate roofs with lanterns on the pavilions, glass hipped roofs over the two rear courts, the pyramidal roof with a glazed apex over the central hall). Recoletos front measured on photos (±8 %): doors on a 3 m podium, ground storey to 10.6 m, eight Corinthian columns 11.4–20.4 m, entablature to 22.3 m, pediment apex 28.3 m; the stair, the two seated statues (San Isidoro, Alfonso X), the four standing statues and the pediment sculpture are stylised. Simplified: one window rhythm (4.3 m bays) on every front, a generic portal with four columns on Calle de Serrano, no garden, railings or Altamira replica. Uncertain: the heights of the inner blocks and pavilion roofs (±2 m), the column count (eight assumed, two hidden in the photos). y = 0 is the street level on Recoletos; the ground rises towards Serrano, so the foundations go 4 m down.",
+  "triangles": 42248,
+  "notes": "Built by code (model_sources/Q6057871_biblioteca_y_museos_nacionales.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The portico of the Recoletos front with its steps, columns, pediment and statues, the fronts of the Library and of the Archaeological Museum with their corner pavilions, the glazed domes and roofs. Plan from OpenStreetMap; heights from two photographs whose cameras were solved with the plan (27 points): parapet 24.0 m, apex of the pediment 27.8 m. Sculpture and sphinxes are simplified. Estimated: inner courts and part of the roofs. Not modelled: interiors, the gardens and railings.",
   "ground": "keep",
   "seat": {
     "v": 1,
@@ -60,36 +68,52 @@
   "ground_hole": [
     [
       [
-        -11.2,
-        -67.0
+        -8.2,
+        -71.0
       ],
       [
-        -11.8,
-        -67.0
+        -8.8,
+        -71.0
+      ],
+      [
+        -9.0,
+        -70.2
+      ],
+      [
+        -10.5,
+        -69.2
+      ],
+      [
+        -11.0,
+        -68.2
+      ],
+      [
+        -11.0,
+        -66.8
       ],
       [
         -12.0,
-        -66.2
-      ],
-      [
-        -12.8,
         -66.0
       ],
       [
-        -13.8,
-        -64.5
+        -15.0,
+        -65.8
       ],
       [
-        -14.8,
-        -64.0
+        -15.0,
+        -65.2
       ],
       [
-        -17.0,
-        -63.8
+        -15.8,
+        -65.0
       ],
       [
-        -17.0,
-        -63.2
+        -16.8,
+        -63.5
+      ],
+      [
+        -26.2,
+        -63.0
       ],
       [
         -44.8,
@@ -104,176 +128,156 @@
         -63.8
       ],
       [
-        -57.2,
+        -57.5,
         -64.0
       ],
       [
-        -63.8,
+        -64.5,
         -64.0
-      ],
-      [
-        -67.0,
-        -63.8
-      ],
-      [
-        -67.0,
-        -63.2
-      ],
-      [
-        -68.5,
-        -62.2
-      ],
-      [
-        -69.0,
-        -57.5
-      ],
-      [
-        -69.0,
-        -48.5
-      ],
-      [
-        -68.8,
-        -44.0
-      ],
-      [
-        -68.2,
-        -44.0
       ],
       [
         -68.0,
-        24.2
+        -63.8
+      ],
+      [
+        -68.0,
+        -63.2
+      ],
+      [
+        -69.5,
+        -62.2
+      ],
+      [
+        -70.0,
+        -57.5
+      ],
+      [
+        -70.0,
+        -48.5
+      ],
+      [
+        -69.5,
+        -43.8
+      ],
+      [
+        -68.5,
+        -43.2
+      ],
+      [
+        -68.0,
+        -20.2
+      ],
+      [
+        -68.0,
+        25.2
       ],
       [
         -68.2,
-        47.0
+        48.0
       ],
       [
         -68.8,
-        47.0
+        48.0
       ],
       [
-        -69.2,
-        50.5
+        -69.0,
+        51.2
       ],
       [
-        -69.8,
-        61.0
-      ],
-      [
-        -69.2,
+        -68.8,
         61.0
       ],
       [
         -68.2,
+        61.0
+      ],
+      [
+        -67.2,
         62.5
       ],
       [
-        -56.0,
+        -54.0,
         63.0
       ],
       [
-        -32.0,
-        63.0
+        -15.0,
+        63.2
       ],
       [
-        -20.0,
-        65.2
+        -15.0,
+        63.8
       ],
       [
-        -19.8,
-        72.0
+        -15.8,
+        64.0
       ],
       [
-        -19.2,
-        72.0
+        -16.0,
+        66.8
       ],
       [
-        -18.2,
-        73.5
+        -15.8,
+        75.0
       ],
       [
-        -7.8,
-        74.5
+        -15.2,
+        75.0
       ],
       [
-        -7.2,
-        75.5
+        -14.2,
+        76.5
       ],
       [
-        -6.2,
-        76.0
+        -13.2,
+        77.0
       ],
       [
-        -4.8,
-        76.0
+        -11.0,
+        77.2
       ],
       [
-        -3.8,
-        75.5
+        -11.0,
+        77.8
       ],
       [
-        -3.2,
-        74.5
+        -5.5,
+        78.0
       ],
       [
-        -1.8,
-        74.0
+        11.0,
+        77.8
       ],
       [
-        0.8,
-        74.0
+        11.0,
+        77.2
       ],
       [
-        2.2,
-        74.5
+        13.0,
+        76.8
       ],
       [
-        2.8,
-        75.5
+        13.0,
+        76.2
       ],
       [
-        3.8,
-        76.0
+        14.5,
+        75.2
       ],
       [
-        5.2,
-        76.0
-      ],
-      [
-        6.2,
-        75.5
-      ],
-      [
-        6.8,
-        74.5
-      ],
-      [
-        9.5,
-        74.0
-      ],
-      [
-        17.0,
-        73.8
-      ],
-      [
-        17.0,
-        73.2
-      ],
-      [
-        18.5,
+        15.0,
         72.2
       ],
       [
-        19.0,
-        69.8
+        14.8,
+        64.0
       ],
       [
-        19.0,
-        65.2
+        14.2,
+        64.0
       ],
       [
-        31.0,
-        63.0
+        14.0,
+        63.2
       ],
       [
         67.0,
@@ -321,51 +325,83 @@
       ],
       [
         69.0,
-        -48.2
+        -48.5
       ],
       [
         68.8,
-        -61.0
+        -62.0
       ],
       [
         68.2,
-        -61.0
+        -62.0
       ],
       [
         67.2,
-        -62.5
+        -63.5
       ],
       [
-        54.2,
-        -63.0
-      ],
-      [
-        16.0,
-        -63.2
-      ],
-      [
-        16.0,
-        -63.8
-      ],
-      [
-        15.2,
+        63.8,
         -64.0
       ],
       [
-        15.0,
-        -64.8
+        57.2,
+        -64.0
+      ],
+      [
+        54.0,
+        -63.8
+      ],
+      [
+        54.0,
+        -63.2
+      ],
+      [
+        44.8,
+        -63.0
+      ],
+      [
+        17.0,
+        -63.2
+      ],
+      [
+        17.0,
+        -63.8
+      ],
+      [
+        14.8,
+        -64.5
       ],
       [
         14.2,
-        -65.0
+        -65.5
       ],
       [
         13.2,
-        -66.5
+        -66.0
       ],
       [
-        7.0,
-        -67.0
+        11.8,
+        -66.0
+      ],
+      [
+        11.0,
+        -66.8
+      ],
+      [
+        10.8,
+        -69.0
+      ],
+      [
+        10.2,
+        -69.0
+      ],
+      [
+        9.2,
+        -70.5
+      ],
+      [
+        4.8,
+        -71.0
       ]
     ]
   ]

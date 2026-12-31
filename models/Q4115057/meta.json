@@ -36,19 +36,19 @@
       "url": "https://es.wikipedia.org/wiki/Madraza_de_Granada"
     },
     {
-      "title": "Wikimedia Commons — «Madraza de Granada, fachada.jpg», «Palacio de la Madraza de Granada 01.jpg», «Palacio de la Madraza - Granada.jpg», «Palais Madraza - Grenade (ES61) - 2023-04-27 - 1.jpg» (the front, measured ±10 %)",
-      "url": "https://commons.wikimedia.org/wiki/Category:Madraza_de_Granada"
-    },
-    {
       "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 — roofs, courtyards and the plan of the block",
       "url": "https://www.ign.es/wms-inspire/pnoa-ma"
     },
     {
-      "title": "Terrain and ground levels: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py)",
-      "url": "https://centrodedescargas.cnig.es"
+      "title": "IGN/CNIG (Spain) — terrain model MDT and lidar surface MDS: ground levels and heights, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es)",
+      "url": "https://centrodedescargas.cnig.es/CentroDescargas/"
+    },
+    {
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: Madraza de Granada, fachada.jpg; Palacio de la Madraza - Granada.jpg; Palais Madraza - Grenade (ES61) - 2023-04-27 - 5.jpg; ES Granada 1106 (16) (16625821103).jpg; Granada madraza.jpg; Palacio de la Madraza de Granada 01.jpg; Granada, Madraza de Granada.jpg; Ayuntamiento viejo de Granada 3.jpg",
+      "url": "https://commons.wikimedia.org/wiki/Category:Exterior_of_the_Madraza_de_Granada"
     }
   ],
-  "notes": "Built by code (model_sources/Q4115057_madraza_de_granada.py, tools/meshkit.py) with AI assistance. Includes the Baroque front on Calle Oficios facing the Capilla Real (grey painted ashlar with white joints, carved cream window frames, balconies, barred windows, the portal, the arms, wooden eaves), the projecting range of the Sala de los Caballeros XXIV, the tiled hipped roofs, the patio (pool, galleries on columns, the glazed octagonal lantern seen on the orthophoto) and the Nasrid oratory at its back with its octagonal drum and low dome. The patio is the notch of the OSM outline between the building parts and is included. Uncertain: which roof belongs to the oratory (the round dome on the orthophoto is taken as its cupola, the glazed octagon as the cover of the patio), the number and place of the front bays and of the portal, the heights (±10 %). Built to fit its neighbours in the same block: the Catedral de Granada (Q5419362), the Capilla Real (Q429192) and the Madraza (Q4115057) use the same OpenStreetMap nodes for their shared walls, nothing of one model enters the outline of another, and all three have their ground_elev measured on the same IGN MDT05 (they were rendered together to check it).",
+  "notes": "Built by code (model_sources/Q4115057_madraza_de_granada.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The painted ashlar of the front, the carved window frames and balconies, the marble portal, the lantern of the oratory and the glass roof of the courtyard. Uncertain: the rear sides, hidden by the houses.",
   "ground": "keep",
   "ground_at": [
     0,
@@ -58,87 +58,79 @@
   "ground_elev": 684.35,
   "footprint": [
     [
-      2.63,
-      12.17
+      2.6,
+      12.3
     ],
     [
-      -9.04,
-      12.29
+      -8.9,
+      12.4
     ],
     [
-      -9.08,
-      16.57
+      -9.0,
+      16.8
     ],
     [
-      -14.99,
-      16.32
+      -15.2,
+      16.5
     ],
     [
-      -14.59,
-      7.84
+      -14.8,
+      7.8
     ],
     [
-      -11.45,
-      7.97
+      -11.4,
+      8.0
     ],
     [
-      -10.92,
+      -10.9,
       -1.1
     ],
     [
-      -16.45,
-      -1.23
+      -16.6,
+      -1.1
     ],
     [
-      -16.5,
-      -6.6
+      -16.6,
+      -6.7
     ],
     [
-      -14.37,
-      -6.58
+      -14.5,
+      -6.7
     ],
     [
-      -14.3,
-      -15.29
+      -14.4,
+      -15.4
     ],
     [
-      -2.54,
-      -15.19
+      4.8,
+      -15.9
     ],
     [
-      4.85,
-      -15.75
+      12.7,
+      -15.2
     ],
     [
-      12.52,
-      -15.07
+      12.6,
+      -12.8
     ],
     [
-      12.5,
-      -12.87
+      11.3,
+      -12.6
     ],
     [
-      11.1,
-      -12.69
+      11.3,
+      -6.5
     ],
     [
-      11.14,
-      -6.38
+      22.6,
+      -6.5
     ],
     [
-      11.33,
-      2.25
-    ],
-    [
-      22.41,
-      2.09
-    ],
-    [
-      22.39,
-      12.18
+      22.6,
+      12.3
     ]
   ],
-  "triangles": 5820,
+  "triangles": 13354,
   "seat": {
     "v": 1,
     "skirt": 8.0,
@@ -231,27 +223,27 @@
         18.5
       ],
       [
-        -13.2,
+        -13.5,
         19.0
       ],
       [
-        -8.0,
+        -9.0,
         18.8
       ],
       [
-        -8.0,
+        -9.0,
         18.2
       ],
       [
-        -6.0,
+        -7.0,
         16.5
       ],
       [
-        -6.0,
+        -7.0,
         15.5
       ],
       [
-        1.2,
+        0.5,
         15.0
       ],
       [
@@ -268,35 +260,35 @@
       ],
       [
         25.0,
-        10.2
+        8.0
       ],
       [
         24.8,
-        2.0
+        -7.0
       ],
       [
         24.2,
-        2.0
+        -7.0
       ],
       [
         23.2,
-        0.5
+        -8.5
       ],
       [
         20.8,
-        0.0
+        -9.0
       ],
       [
         16.2,
-        0.0
-      ],
-      [
-        14.0,
-        -3.0
-      ],
-      [
-        14.0,
         -9.0
+      ],
+      [
+        14.0,
+        -9.8
+      ],
+      [
+        14.0,
+        -11.2
       ],
       [
         14.2,

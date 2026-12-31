@@ -69,7 +69,11 @@ This is not legal advice; it is how the project chooses to work.
   - Spain — **MDT05 © Instituto Geográfico Nacional de España**, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
     (scne.es), from the WCS https://servicios.idee.es/wcs-inspire/mdt.
   - United States — **USGS 3D Elevation Program (3DEP)**, public domain: "3DEP data courtesy of the U.S. Geological Survey".
-  - Elsewhere — **Terrain Tiles** on AWS Open Data (https://registry.opendata.aws/terrain-tiles/, Tilezen joerd): "SRTM,
+  - Elsewhere, unless the model says otherwise — **GEDTM30 v1.2**, the global 30 m bare-earth terrain model of OpenGeoHub (Ho, Hengl et al.),
+    [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), https://doi.org/10.5281/zenodo.18887460; resampled and
+    cropped around each model. In the model of Q79961 (Cristo Redentor) the top of Corcovado, which GEDTM30 misses, is
+    rebuilt from its published height.
+  - Models with `"terrain_source": "tiles"` — **Terrain Tiles** on AWS Open Data (https://registry.opendata.aws/terrain-tiles/, Tilezen joerd): "SRTM,
     GMTED2010 and 3DEP courtesy of the U.S. Geological Survey; ETOPO1 U.S. National Oceanic and Atmospheric
     Administration"; in Europe also "EU-DEM produced using Copernicus data and information funded by the European
     Union". Required attributions: https://github.com/tilezen/joerd/blob/master/docs/attribution.md

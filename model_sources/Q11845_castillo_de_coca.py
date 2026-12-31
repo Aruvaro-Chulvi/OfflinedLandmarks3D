@@ -51,27 +51,34 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, lathe, cap, walls, offset, ring_area, fbm, write_glb  # noqa: E402
+from meshkit import Mesh, cyl, cap, walls, offset, ring_area, triangulate, fbm, sstep, write_glb  # noqa: E402
 from review_ground import load_terrain  # noqa: E402
 
 QID = "Q11845"
 HEADING = 181.5
 GROUND_AT = (0.0, 46.0)
-rng = np.random.default_rng(1473)
 
-BRICK = (0.80, 0.55, 0.42)       # the warm pink-orange brick
-BRICK_D = (0.70, 0.47, 0.36)     # older, weathered brick (talus, counterscarp)
-LIME = (0.89, 0.81, 0.69)        # lime courses and light bands
-BRICK_L = (0.86, 0.66, 0.53)     # the light flutes of the garitones
-STONE = (0.92, 0.89, 0.82)       # limestone frames of the arrow slits
-TALUS = (0.66, 0.51, 0.40)
-GRASS = (0.50, 0.50, 0.31)       # dry grass of the moat floor
-GRAVEL = (0.76, 0.68, 0.56)      # liza, walks
-APRON = (0.62, 0.58, 0.45)
-TILE = (0.66, 0.37, 0.27)
-PAVING = (0.72, 0.62, 0.52)
-DARK = (0.10, 0.08, 0.07)
-DOOR = (0.26, 0.18, 0.12)
+BRICK = (0.80, 0.63, 0.50)       # sandy pink brick with its lime joints
+BRICK_D = (0.66, 0.49, 0.38)     # the same in the shade of arcades and passages
+DARK_B = (0.27, 0.19, 0.15)
+LIME = (0.87, 0.77, 0.64)        # the wide light courses
+LIME_D = (0.82, 0.70, 0.56)
+PLASTER = (0.86, 0.75, 0.61)     # the smooth shafts of the garitones
+FLUTE = (0.72, 0.53, 0.41)       # fluted brick of parapets and merlons
+CAP, CAP_D = (0.56, 0.50, 0.41), (0.47, 0.42, 0.35)       # weathered stepped tops
+STONE, STONE_D = (0.92, 0.89, 0.82), (0.74, 0.70, 0.62)
+TALUS, TALUS_W, TALUS_G = (0.62, 0.52, 0.43), (0.76, 0.60, 0.47), (0.52, 0.48, 0.42)
+GRASS, GRASS_D = (0.49, 0.53, 0.30), (0.36, 0.44, 0.22)
+GRAVEL = (0.74, 0.70, 0.63)
+COPING = (0.84, 0.81, 0.74)
+FLOOR_W = (0.80, 0.76, 0.68)
+PAVING, FLAT_C = (0.67, 0.63, 0.57), (0.52, 0.49, 0.42)
+TILE, TILE_D = (0.63, 0.43, 0.34), (0.50, 0.30, 0.22)
+PATIO_C = (0.80, 0.57, 0.45)
+RUBBLE, ASHLAR = (0.60, 0.53, 0.43), (0.78, 0.69, 0.53)
+DARK, DOOR = (0.10, 0.08, 0.07), (0.26, 0.18, 0.12)
+IRON, CYPRESS = (0.16, 0.16, 0.17), (0.13, 0.24, 0.12)
+FLAG_R, FLAG_Y = (0.72, 0.10, 0.12), (0.95, 0.74, 0.12)
 
 # ── Data (OpenStreetMap © OpenStreetMap contributors, ODbL), metres in the model axes (heading 181.5°) ─────────
 OUT_RAW = [[-29.804, -29.082], [-30.126, -27.918], [-19.473, -28.908], [-18.535, -28.988], [-18.399, -29.881], [-17.773, -30.642], [-16.803, -30.767], [-15.755, -30.45], [-15.413, -29.548], [-5.99, -30.772], [-5.908, -31.474], [-5.395, -32.377], [-4.112, -33.032], [-2.848, -32.832], [-2.068, -32.186], [-1.657, -31.241], [10.747, -32.955], [11.213, -33.745], [11.649, -34.1], [12.2, -34.17], [13.07, -33.949], [13.631, -33.341], [23.022, -34.809], [22.813, -36.404], [23.145, -38.434], [24.21, -40.395], [25.875, -41.85], [27.759, -42.61], [30.443, -42.647], [32.528, -41.824], [34.595, -39.756], [35.47, -37.435], [35.284, -34.619], [34.027, -32.32], [33.332, -31.624], [31.573, -30.556], [29.529, -30.103], [31.314, -13.196], [32.014, -13.381], [32.736, -13.367], [33.429, -13.163], [34.043, -12.779], [34.518, -12.258], [34.854, -11.633], [35.006, -10.938], [34.966, -10.237], [34.765, -9.587], [34.394, -9.011], [33.977, -8.6], [33.49, -8.298], [33.615, -6.08], [33.869, -4.398], [34.4, -4.278], [34.901, -4.058], [35.595, -3.487], [36.068, -2.722], [36.259, -1.849], [36.157, -0.958], [35.742, -0.114], [35.055, 0.537], [34.192, 0.916], [34.918, 11.64], [36.8, 12.712], [37.095, 15.338], [27.924, 17.511], [28.137, 18.927], [31.909, 19.117], [33.132, 20.652], [34.874, 20.551], [35.731, 24.772], [31.383, 31.407], [32.332, 32.06], [33.197, 33.082], [33.825, 34.632], [33.854, 36.375], [33.235, 38.024], [31.937, 39.425], [30.187, 40.193], [27.895, 40.12], [26.143, 39.199], [24.884, 37.554], [24.476, 36.099], [24.585, 34.485], [25.517, 32.605], [15.845, 32.592], [15.486, 33.945], [14.356, 34.064], [13.464, 33.643], [12.655, 32.531], [3.229, 32.333], [3.026, 34.172], [1.968, 35.421], [0.269, 35.588], [-0.781, 34.905], [-1.499, 33.09], [-2.627, 32.32], [-13.136, 32.395], [-13.41, 33.48], [-14.872, 34.007], [-16.23, 33.421], [-16.913, 32.327], [-27.156, 32.318], [-26.834, 33.398], [-26.922, 35.489], [-27.733, 37.188], [-29.085, 38.434], [-30.979, 39.128], [-32.818, 39.054], [-34.593, 38.245], [-35.756, 37.076], [-36.551, 35.219], [-36.566, 33.375], [-35.954, 31.748], [-34.757, 30.384], [-33.043, 29.517], [-32.217, 29.351], [-30.874, 29.393], [-32.17, 18.973], [-33.669, 17.468], [-32.666, 15.087], [-33.582, 6.356], [-34.961, 6.237], [-35.889, 5.717], [-36.201, 4.725], [-35.943, 3.652], [-35.326, 3.191], [-34.125, 2.604], [-34.099, 1.06], [-35.414, -10.093], [-36.699, -11.737], [-35.888, -13.458], [-36.426, -17.999], [-37.098, -18.026], [-37.641, -24.644], [-38.542, -25.087], [-39.466, -25.785], [-40.753, -27.54], [-41.292, -29.515], [-41.31, -30.214], [-40.805, -32.383], [-39.69, -34.023], [-37.371, -35.483], [-35.096, -35.765], [-32.967, -35.187], [-31.109, -33.747], [-30.118, -32.085], [-29.727, -29.973]]
@@ -100,17 +107,23 @@ def G(x, z):
 
 
 # ── Levels (m above the moat floor in front of the south front) ───────────────
-LIZA = 13.0
-OW_TAL = 8.5                  # top of the talus of the outer enclosure
-OW_WALK = 17.4                # outer wall walk
-OW_PAR = OW_WALK + 1.0
-IN_TAL = 15.0
-IN_WALK = 27.9
-IN_PAR = IN_WALK + 1.0
-EAVES, RIDGE = 26.2, 28.2
-PATIO = 14.0
-K_TOP = 35.4                  # keep: top of the walls (parapet)
-K_TUR = 37.6                  # keep: corner turrets
+LIZA = 14.2                   # the gravel between both enclosures
+O_TAL = 11.5                  # top of the talus of the outer enclosure
+O_A = 16.0                    # foot of its corbel arcade (every crown is measured from the foot of its arcade)
+O_WALK = 15.4
+OT_A = 17.6                   # outer corner towers
+GATE_A = 18.3
+I_A = 27.9                    # inner curtains
+I_WALK = 28.3
+IT_A = 29.2                   # inner corner towers
+K_A = 35.8                    # keep
+RIDGE, EAVE, FLAT = 28.9, 25.8, 25.0
+PATIO = 14.3
+DECK = 14.3                   # bridge and gate
+CREST = 10.4                  # the counterscarp is never lower than this (on the west it stands free above the valley)
+
+ARC, PARA, BODY = 0.85, 1.7, 3.0        # above the foot of the arcade: its top, the low parapet, the body of the merlons
+OUTW = 0.35                             # how far the arcade hangs out of the wall
 
 
 # ── Small helpers ────────────────────────────────────────────────────────────
@@ -121,9 +134,7 @@ def ccw(P):
 
 def fit_circle(P):
     P = np.asarray(P, float)
-    A = np.c_[2 * P, np.ones(len(P))]
-    b = (P ** 2).sum(1)
-    c = np.linalg.lstsq(A, b, rcond=None)[0]
+    c = np.linalg.lstsq(np.c_[2 * P, np.ones(len(P))], (P ** 2).sum(1), rcond=None)[0]
     return float(c[0]), float(c[1]), float(math.sqrt(c[2] + c[0] ** 2 + c[1] ** 2))
 
 
@@ -131,8 +142,7 @@ def line_x(a, b, c, d):
     a, b, c, d = (np.asarray(p, float) for p in (a, b, c, d))
     r, s = b - a, d - c
     cr = lambda u, v: u[0] * v[1] - u[1] * v[0]  # noqa: E731
-    t = cr(c - a, s) / cr(r, s)
-    return tuple(a + r * t)
+    return tuple(a + r * cr(c - a, s) / cr(r, s))
 
 
 def circle(cx, cz, r, n=16, a0=0.0):
@@ -141,680 +151,778 @@ def circle(cx, cz, r, n=16, a0=0.0):
 
 def inside(x, z, P):
     ins = False
-    n = len(P)
-    for i in range(n):
+    for i in range(len(P)):
         (xi, zi), (xj, zj) = P[i], P[i - 1]
         if (zi > z) != (zj > z) and x < (xj - xi) * (z - zi) / (zj - zi) + xi:
             ins = not ins
     return ins
 
 
-def flip_up(m):
-    a, b, c = m.v[m.f[:, 0]], m.v[m.f[:, 1]], m.v[m.f[:, 2]]
-    down = np.cross(b - a, c - a)[:, 1] < 0
-    m.f[down] = m.f[down][:, ::-1]
-    return m
+class Bag:
+    """Triangles by material: every face is given with the side it looks to."""
+    def __init__(self):
+        self.d = {}
+
+    def add(self, mat, P, col, n):
+        """A flat convex polygon P [(x, y, z)…] facing n; col: one colour or one per point."""
+        V, F, C = self.d.setdefault(mat, ([], [], []))
+        P = np.asarray(P, float)
+        k = np.cross(P[1] - P[0], P[2] - P[0])
+        if len(P) > 3 and np.linalg.norm(k) < 1e-9:
+            k = np.cross(P[2] - P[0], P[3] - P[0])
+        if np.dot(k, n) < 0:
+            P = P[::-1]
+            if np.ndim(col) == 2:
+                col = col[::-1]
+        o = len(V)
+        V += [tuple(p) for p in P]
+        C += [tuple(c) for c in col] if np.ndim(col) == 2 else [tuple(col)] * len(P)
+        F += [(o, o + i, o + i + 1) for i in range(1, len(P) - 1)]
+
+    def mesh(self, mat, m):
+        V, F, C = self.d.setdefault(mat, ([], [], []))
+        o = len(V)
+        V += [tuple(p) for p in m.v]; C += [tuple(c) for c in m.c]; F += [tuple(int(i) + o for i in f) for f in m.f]
+
+
+BR, FL, ST = "ladrillo", "ladrillo_acanalado", "stone"      # brick, fluted brick, everything else
+B = Bag()
+UP = (0, 1, 0)
 
 
 class Face:
     """Local frame on a wall: u along it, y up, w outwards."""
-    def __init__(self, a, t, n):
-        self.a, self.t, self.n = np.asarray(a, float), np.asarray(t, float), np.asarray(n, float)
+    def __init__(self, a, b):
+        self.a, b = np.asarray(a, float), np.asarray(b, float)
+        self.L = float(np.linalg.norm(b - self.a))
+        self.t = (b - self.a) / self.L
+        self.n = np.array([self.t[1], -self.t[0]])
 
-    def P(self, u, y, w):
+    def P(self, u, y, w=0.0):
         p = self.a + self.t * u + self.n * w
         return (p[0], y, p[1])
 
-    def poly(self, pts, c, w=0.05):
-        V = [self.P(u, y, w) for u, y in pts]
-        F = [(0, i, i + 1) for i in range(1, len(V) - 1)]
-        m = Mesh(V, F, c)
-        a, b, cc = np.array(V[0]), np.array(V[1]), np.array(V[2])
-        nn = np.cross(b - a, cc - a)
-        if np.dot([nn[0], nn[2]], self.n) < 0:
-            m.f = m.f[:, ::-1]
-        return m
+    @property
+    def N(self):
+        return (self.n[0], 0.0, self.n[1])
 
-    def slab(self, u0, u1, y0, y1, w0, w1, c):
-        P = [self.P(u, y, w) for w in (w0, w1) for y in (y0, y1) for u in (u0, u1)]
-        quads = [(4, 5, 7, 6), (1, 0, 2, 3), (0, 4, 6, 2), (5, 1, 3, 7), (6, 7, 3, 2), (0, 1, 5, 4)]
-        V, F = [], []
-        for q in quads:
-            o = len(V); V += [P[k] for k in q]; F += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-        m = Mesh(V, F, c)
-        ctr = np.mean(np.array(P), 0)
-        for k in range(0, len(F), 2):
-            a, b, cc = (np.array(V[i]) for i in F[k])
-            if np.dot(np.cross(b - a, cc - a), (a + b + cc) / 3 - ctr) < 0:
-                m.f[k] = m.f[k][::-1]; m.f[k + 1] = m.f[k + 1][::-1]
-        return m
+    def quad(self, mat, u0, u1, y0, y1, c, w=0.0):
+        B.add(mat, [self.P(u0, y0, w), self.P(u1, y0, w), self.P(u1, y1, w), self.P(u0, y1, w)], c, self.N)
 
-    def pyramid(self, u0, u1, y, w0, w1, h, c):
-        P = [self.P(u0, y, w0), self.P(u1, y, w0), self.P(u1, y, w1), self.P(u0, y, w1)]
-        top = self.P((u0 + u1) / 2, y + h, (w0 + w1) / 2)
-        return flip_up(Mesh(P + [top], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], c))
+    def poly(self, mat, pts, c, w=0.0):
+        B.add(mat, [self.P(u, y, w) for u, y in pts], c, self.N)
+
+    def box(self, mat, u0, u1, y0, y1, w0, w1, c, faces="fbsst"):
+        """f front, b back, s both sides, t top, d underside."""
+        T = (self.t[0], 0, self.t[1]); mT = (-self.t[0], 0, -self.t[1]); mN = tuple(-k for k in self.N)
+        P = self.P
+        if "f" in faces:
+            B.add(mat, [P(u0, y0, w1), P(u1, y0, w1), P(u1, y1, w1), P(u0, y1, w1)], c, self.N)
+        if "b" in faces:
+            B.add(mat, [P(u0, y0, w0), P(u1, y0, w0), P(u1, y1, w0), P(u0, y1, w0)], c, mN)
+        if "s" in faces:
+            B.add(mat, [P(u0, y0, w0), P(u0, y0, w1), P(u0, y1, w1), P(u0, y1, w0)], c, mT)
+            B.add(mat, [P(u1, y0, w0), P(u1, y0, w1), P(u1, y1, w1), P(u1, y1, w0)], c, T)
+        if "t" in faces:
+            B.add(mat, [P(u0, y1, w0), P(u1, y1, w0), P(u1, y1, w1), P(u0, y1, w1)], c, UP)
+        if "d" in faces:
+            B.add(mat, [P(u0, y0, w0), P(u1, y0, w0), P(u1, y0, w1), P(u0, y0, w1)], c, (0, -1, 0))
 
 
-def edges(P):
-    P = ccw(P)
-    for i in range(len(P)):
-        a, b = np.array(P[i], float), np.array(P[(i + 1) % len(P)], float)
-        L = float(np.linalg.norm(b - a))
-        if L < 1e-3:
+def faces(ring):
+    P = ccw(ring)
+    return [Face(P[i], P[(i + 1) % len(P)]) for i in range(len(P)) if math.dist(P[i], P[(i + 1) % len(P)]) > 1e-3]
+
+
+def slit(f, u, y, w=0.0, s=1.0):
+    """Cross-and-orb arrow slit in its white stone frame."""
+    f.quad(ST, u - 0.3 * s, u + 0.3 * s, y - 0.5 * s, y + 0.5 * s, STONE, w + 0.04)
+    f.quad(ST, u - 0.05 * s, u + 0.05 * s, y - 0.1 * s, y + 0.36 * s, DARK, w + 0.07)
+    f.quad(ST, u - 0.17 * s, u + 0.17 * s, y + 0.1 * s, y + 0.2 * s, DARK, w + 0.09)
+    f.poly(ST, [(u - 0.12 * s, y - 0.25 * s), (u, y - 0.36 * s), (u + 0.12 * s, y - 0.25 * s), (u, y - 0.1 * s)], DARK, w + 0.07)
+
+
+def window(f, u, y, wd=0.9, h=1.3, w=0.0, frame=STONE):
+    f.quad(ST, u - wd / 2 - 0.18, u + wd / 2 + 0.18, y - 0.2, y + h + 0.2, frame, w + 0.04)
+    f.quad(ST, u - wd / 2, u + wd / 2, y, y + h, DARK, w + 0.08)
+
+
+def brick(f, y0, y1, bands=(), u0=0.0, u1=None, c=BRICK, light=LIME):
+    """A brick wall with its wide light courses: bands = [(ya, yb)]."""
+    u1 = f.L if u1 is None else u1
+    y = y0
+    for a, b in sorted(bands):
+        a, b = max(a, y0), min(b, y1)
+        if b <= a:
             continue
-        t = (b - a) / L
-        yield a, b, L, t, np.array([t[1], -t[0]])
+        if a > y:
+            f.quad(BR, u0, u1, y, a, c)
+        f.quad(BR, u0, u1, a, b, light); y = b
+    if y < y1:
+        f.quad(BR, u0, u1, y, y1, c)
 
 
-def arch_pts(u, y0, ys, half, seg=6):
-    pts = [(u - half, y0), (u + half, y0)]
-    pts += [(u + half * math.cos(a), ys + half * math.sin(a)) for a in np.linspace(0, math.pi, seg + 1)[1:-1]]
-    return pts
+# ── The crown of every wall and tower: arcade on corbels, fluted parapet, merlons with stepped tops ─────────
+def arcade(f, A, u0=0.0, u1=None, arches=True):
+    """f runs along the outer face of the arcade; the wall is OUTW behind it."""
+    u1 = f.L if u1 is None else u1
+    ym, yt = A + 0.4, A + ARC
+    f.quad(BR, u0, u1, ym, yt, BRICK_D)
+    B.add(BR, [f.P(u0, ym, 0), f.P(u1, ym, 0), f.P(u1, ym, -OUTW), f.P(u0, ym, -OUTW)], DARK_B, (0, -1, 0))
+    if not arches:
+        return
+    k = max(1, int(round((u1 - u0) / 0.82)))
+    p = (u1 - u0) / k
+    for j in range(k):
+        u = u0 + (j + 0.5) * p
+        h = min(0.23, p * 0.3)
+        f.poly(BR, [(u - h, ym), (u + h, ym), (u + h * 0.8, ym + 0.2), (u, ym + 0.3), (u - h * 0.8, ym + 0.2)], DARK_B, 0.03)
+        v = u0 + j * p
+        if j == 0:
+            continue
+        a, b = v - 0.13, v + 0.13
+        B.add(BR, [f.P(a, A, -OUTW), f.P(b, A, -OUTW), f.P(b, ym, 0.02), f.P(a, ym, 0.02)], BRICK, (f.n[0], -0.5, f.n[1]))
+        for uu, s in ((a, -1), (b, 1)):
+            B.add(BR, [f.P(uu, A, -OUTW), f.P(uu, ym, 0.02), f.P(uu, ym, -OUTW)], BRICK_D, (s * f.t[0], 0, s * f.t[1]))
 
 
-def bands(y0, y1, period, lw, base=BRICK, light=LIME, phase=0.0):
-    """Horizontal courses: [(ya, yb, colour)] from y0 to y1, a light course of lw every period."""
-    cuts = []
-    k = math.floor((y0 - phase) / period)
-    while True:
-        a = phase + k * period
-        if a >= y1:
+def stepped(f, u0, u1, y, w0, w1, h=0.95):
+    """The weathered stepped top of a merlon."""
+    u, hw, wm, hd = (u0 + u1) / 2, (u1 - u0) / 2, (w0 + w1) / 2, (w1 - w0) / 2
+    for k, (s, e) in enumerate(((1.06, 0.34), (0.72, 0.33), (0.4, 0.33))):
+        y1 = y + e * h
+        f.box(BR, u - hw * s, u + hw * s, y, y1, wm - hd * max(s, 0.55), wm + hd * max(s, 0.55), CAP if k else CAP_D)
+        y = y1
+
+
+def merlon(f, u, wd, A, depth=0.9, sl=False, cap_h=0.95):
+    u0, u1 = u - wd / 2, u + wd / 2
+    f.box(FL, u0, u1, A + PARA, A + BODY, -depth, 0.0, FLUTE, "fbs")
+    stepped(f, u0, u1, A + BODY, -depth, 0.0, cap_h)
+    if sl:
+        slit(f, u, A + 1.85)
+
+
+def crown(f, A, walk, u0=0.0, u1=None, pitch=3.0, wd=2.1, depth=0.9, merlons=True, sl=2, arches=True):
+    """Arcade, parapet and merlons along a stretch of wall (f on the outer face of the arcade)."""
+    u1 = f.L if u1 is None else u1
+    if u1 - u0 < 0.3:
+        return
+    arcade(f, A, u0, u1, arches)
+    f.quad(FL, u0, u1, A + ARC, A + PARA, FLUTE)
+    B.add(BR, [f.P(u0, walk, -depth), f.P(u1, walk, -depth), f.P(u1, A + PARA, -depth), f.P(u0, A + PARA, -depth)], BRICK_D,
+          tuple(-k for k in f.N))
+    B.add(BR, [f.P(u0, A + PARA, 0), f.P(u1, A + PARA, 0), f.P(u1, A + PARA, -depth), f.P(u0, A + PARA, -depth)], CAP, UP)
+    if not merlons:
+        return
+    k = max(1, int(round((u1 - u0) / pitch)))
+    p = (u1 - u0) / k
+    for j in range(k):
+        merlon(f, u0 + (j + 0.5) * p, min(wd, p * 0.74), A, depth, sl and j % sl == 0)
+
+
+def ring_top(ring, y, c, mat=BR):
+    B.mesh(mat, cap(ring, y, c))
+
+
+def garita(cx, cz, r, A, out=None, shaft=4.7, cone=1.9, seg=8, host=None, a0=None, down=None, c=PLASTER, sl=True, bands=()):
+    """A garitón: a half-round or half-octagonal turret on a pointed corbel (or down to the ground: down = y), with
+    its own arcade, fluted body and stepped top. out: outward direction; host: outline of the tower it grows from."""
+    a0 = math.pi / seg if a0 is None else a0
+    R = ccw(circle(cx, cz, r, seg, a0))
+    y0 = A - shaft if down is None else down
+    apex = None
+    if down is None:
+        o = np.asarray(out if out is not None else (0, 0), float)
+        apex = np.array([cx, cz]) - o * 0.55 * r
+    for f in faces(R):
+        m = f.a + f.t * f.L / 2 + f.n * 0.05
+        if host is None or not inside(m[0], m[1], host):
+            brick(f, y0, A, bands, c=c)
+            if apex is not None:
+                B.add(BR, [f.P(0, y0), f.P(f.L, y0), (apex[0], y0 - cone, apex[1])], LIME_D, (f.n[0], -0.6, f.n[1]))
+    O = ccw(offset(R, OUTW * 0.6))
+    for k, f in enumerate(faces(O)):
+        arcade(f, A, arches=f.L > 0.7)
+        f.quad(FL, 0, f.L, A + ARC, A + BODY, FLUTE)
+        if sl and out is not None and np.dot(f.n, out) > 0.9:
+            slit(f, f.L / 2, A + 1.85, s=min(1.0, f.L / 0.8))
+    y = A + BODY
+    for s, h in ((r * 1.24, 0.34), (r * 0.9, 0.38), (r * 0.55, 0.4)):
+        S = ccw(circle(cx, cz, s, seg, a0))
+        B.mesh(BR, walls(S, y, y + h, CAP_D if s > r else CAP)); y += h
+        ring_top(S, y, CAP)
+
+
+def refine(m, d):
+    """Splits long edges (the same way on both sides) so no triangle is longer than d: big floors are lit well."""
+    v, f, c = [tuple(p) for p in m.v], [tuple(t) for t in m.f], [tuple(p) for p in m.c]
+    for _ in range(12):
+        mid, out, cut = {}, [], False
+
+        def half(a, b):
+            nonlocal cut
+            if math.dist(v[a], v[b]) <= d:
+                return None
+            cut = True
+            k = (min(v[a], v[b]), max(v[a], v[b]))
+            if k not in mid:
+                mid[k] = len(v)
+                v.append(tuple((p + q) / 2 for p, q in zip(v[a], v[b]))); c.append(tuple((p + q) / 2 for p, q in zip(c[a], c[b])))
+            return mid[k]
+        for t in f:
+            L = [math.dist(v[t[k]], v[t[(k + 1) % 3]]) for k in range(3)]
+            k = int(np.argmax(L)); a, b, e = t[k], t[(k + 1) % 3], t[(k + 2) % 3]
+            h = half(a, b)
+            out += [t] if h is None else [(a, h, e), (h, b, e)]
+        f = out
+        if not cut:
             break
-        if a + lw > y0:
-            cuts.append((max(a, y0), min(a + lw, y1), light))
-        k += 1
-    out, y = [], y0
-    for a, b, c in cuts:
-        if a > y + 1e-6:
-            out.append((y, a, base))
-        out.append((a, b, c)); y = b
-    if y < y1 - 1e-6:
-        out.append((y, y1, base))
-    return out
-
-
-def striped_walls(ring, y0, y1, period, lw, base=BRICK, light=LIME, hole=False, phase=0.0):
-    return merge([walls(ring, a, b, c, hole=hole) for a, b, c in bands(y0, y1, period, lw, base, light, phase)])
-
-
-def ribbed(ring, y0, y1, c1=BRICK, c2=LIME):
-    """Walls round a small ring with alternate faces in two colours (the fluted brick of the garitones)."""
-    m = walls(ring, y0, y1, c1)
-    for k in range(len(ring)):
-        if k % 2:
-            m.c[4 * k:4 * k + 4] = c2
-    return m
-
-
-def zigzag(ring, ya, yb, step=1.1, c1=BRICK, c2=LIME, w=0.06):
-    """A saw-tooth (diamond) frieze: a row of triangles of two colours along the outer face of a ring."""
-    V, F, C = [], [], []
-    for a, b, L, t, n in edges(ring):
-        k = max(1, int(round(L / step)))
-        for j in range(k):
-            u0, u1 = j * L / k, (j + 1) * L / k
-            um = (u0 + u1) / 2
-            p = lambda u, y: (a[0] + t[0] * u + n[0] * w, y, a[1] + t[1] * u + n[1] * w)  # noqa: E731
-            for tri, col in (((p(u0, ya), p(um, yb), p(u1, ya)), c2), ((p(u0, ya), p(u0, yb), p(um, yb)), c1),
-                             ((p(um, yb), p(u1, yb), p(u1, ya)), c1)):
-                o = len(V); V += list(tri); F.append((o, o + 1, o + 2)); C += [col] * 3
-    m = Mesh(V, F, np.array(C))
-    # wind outwards
-    v = m.v; f = m.f
-    nn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
-    ctr = np.mean(np.array(ring), 0)
-    mid = (v[f[:, 0]] + v[f[:, 1]] + v[f[:, 2]]) / 3
-    out = (mid[:, 0] - ctr[0]) * nn[:, 0] + (mid[:, 2] - ctr[1]) * nn[:, 2] < 0
-    m.f[out] = m.f[out][:, ::-1]
-    return m
-
-
-def parapet_ring(P, y0, y1, th, c=BRICK):
-    I = offset(P, -th)
-    return merge([walls(P, y0, y1, c), walls(I, y0, y1, c, hole=True), cap(P, y1, LIME, holes=[I])])
-
-
-def taper(Pin, Pout, y0, y1, c, y_out=None):
-    """Sloping faces from ring Pin at y0 to ring Pout at y1 (same vertex count); y_out: per-vertex y1."""
-    Pin, Pout = ccw(Pin), ccw(Pout)
-    V, F = [], []
-    n = len(Pin)
-    yo = [y1] * n if y_out is None else y_out
-    for i in range(n):
-        j = (i + 1) % n
-        o = len(V)
-        V += [(Pin[i][0], y0, Pin[i][1]), (Pin[j][0], y0, Pin[j][1]), (Pout[j][0], yo[j], Pout[j][1]), (Pout[i][0], yo[i], Pout[i][1])]
-        F += [(o, o + 2, o + 1), (o, o + 3, o + 2)]
-    return Mesh(V, F, c)
-
-
-def band(P, y0, h, d, c=LIME):
-    """A projecting band: ring d out from P, tapering in below (corbels), h tall."""
-    O = offset(P, d)
-    return merge([walls(O, y0 + 0.45 * h, y0 + h, c), cap(O, y0 + h, c, holes=[P]), taper(P, O, y0, y0 + 0.45 * h, BRICK_D)])
-
-
-def merlons_poly(P, y, depth=0.6, h=1.2, step=2.3, mw=1.1, c=BRICK, caps=True, skip=None, minlen=0.0):
-    out = []
-    for a, b, L, t, n in edges(P):
-        if L < minlen or (skip and skip(a, b, n)):
-            continue
-        f = Face(a, t, n)
-        k = int(L / step)
-        if k == 0:
-            if L < mw + 0.2:
-                continue
-            k = 1
-        for j in range(k):
-            u = (j + 0.5) * L / k
-            out.append(f.slab(u - mw / 2, u + mw / 2, y, y + h, -depth, 0.0, c))
-            if caps:
-                out.append(f.pyramid(u - mw / 2, u + mw / 2, y + h, -depth, 0.0, 0.45, LIME))
-    return out
-
-
-def merlons_circle(cx, cz, r, y, step=2.0, mw=0.9, depth=0.55, h=1.1, c=BRICK):
-    n = max(4, int(round(2 * math.pi * r / step)))
-    out = []
-    for k in range(n):
-        th = 2 * math.pi * (k + 0.5) / n
-        nn = np.array([math.cos(th), math.sin(th)])
-        f = Face(np.array([cx, cz]) + nn * r, np.array([-nn[1], nn[0]]), nn)
-        out.append(f.slab(-mw / 2, mw / 2, y, y + h, -depth, 0.0, c))
-        out.append(f.pyramid(-mw / 2, mw / 2, y + h, -depth, 0.0, 0.4, LIME))
-    return out
-
-
-def garita(cx, cz, yb, yt, r=1.0, seg=8):
-    """A garitón: fluted round turret on a pointed corbel (point at yb − 2.4 r), cornice and four small merlons."""
-    out = [lathe([(0.0, yb - 2.4 * r), (0.55 * r, yb - 1.2 * r), (r, yb)], LIME, seg)]
-    ring = circle(cx, cz, r, seg, math.pi / seg)
-    out[0].T(cx, 0, cz)
-    out.append(ribbed(ring, yb, yt - 0.45, BRICK, BRICK_L))
-    out.append(cyl(r + 0.15, r + 0.15, 0.45, LIME, seg).T(cx, yt - 0.45, cz))
-    for k in range(4):
-        th = math.pi / 4 + k * math.pi / 2
-        nn = np.array([math.cos(th), math.sin(th)])
-        f = Face(np.array([cx, cz]) + nn * (r + 0.15), np.array([-nn[1], nn[0]]), nn)
-        out.append(f.slab(-0.28, 0.28, yt, yt + 0.75, -0.45, 0.0, BRICK))
-        out.append(f.pyramid(-0.28, 0.28, yt + 0.75, -0.45, 0.0, 0.3, LIME))
-    return out
-
-
-def slit(f, u, y, frame=STONE):
-    """A cross-shaped arrow slit in a light stone frame."""
-    return [f.poly([(u - 0.35, y - 0.6), (u + 0.35, y - 0.6), (u + 0.35, y + 0.6), (u - 0.35, y + 0.6)], frame, 0.05),
-            f.poly([(u - 0.06, y - 0.45), (u + 0.06, y - 0.45), (u + 0.06, y + 0.45), (u - 0.06, y + 0.45)], DARK, 0.08),
-            f.poly([(u - 0.22, y + 0.08), (u + 0.22, y + 0.08), (u + 0.22, y + 0.2), (u - 0.22, y + 0.2)], DARK, 0.08)]
+    return Mesh(v, f, c)
 
 
 # ── Plan ─────────────────────────────────────────────────────────────────────
-# the outer way without the short cross wall it takes in at the south-east
-_cut = [p for p in OUT_RAW if not (27.0 < p[0] < 37.2 and 12.0 < p[1] < 21.0)]
-OUT = ccw(_cut)
-
-
 def _sel(fn):
     return [p for p in OUT_RAW if fn(*p)]
 
 
-CORNERS = {
-    "nw": fit_circle(_sel(lambda x, z: x < -29.0 and z < -24.6)),
-    "ne": fit_circle(_sel(lambda x, z: x > 22.7 and z < -30.4)),
-    "se": fit_circle(_sel(lambda x, z: x > 24.0 and z > 31.3)),
-    "sw": fit_circle(_sel(lambda x, z: x < -26.7 and z > 29.3)),
-}
-# semicircular turrets along the fronts (fitted by eye to the OSM bumps): (x, z, r)
-TURRETS = [(-17.0, -29.7, 1.6), (-3.9, -31.0, 2.2), (12.2, -33.0, 1.4), (32.6, -10.8, 2.4), (34.2, -1.8, 2.3),
-           (14.3, 32.7, 1.5), (0.9, 33.2, 2.4), (-15.0, 32.7, 1.8), (-32.6, 17.0, 1.4), (-34.6, 4.4, 1.9),
-           (-35.6, -11.8, 1.3)]
-# straight lines of the outer faces -> the core quadrilateral of the outer enclosure
-CORE = ccw([line_x((-30.126, -27.918), (23.022, -34.809), (-30.874, 29.393), (-37.641, -24.644)),
-            line_x((-30.126, -27.918), (23.022, -34.809), (29.529, -30.103), (34.918, 11.64)),
-            line_x((25.517, 32.605), (-27.156, 32.318), (29.529, -30.103), (34.918, 11.64)),
-            line_x((25.517, 32.605), (-27.156, 32.318), (-30.874, 29.393), (-37.641, -24.644))])
-LZ = ccw(offset(CORE, -2.6))                 # inner face of the outer wall: the edge of the liza
-
-IN_C = {"nw": (-23.0, -19.4), "ne": (22.9, -19.2), "se": (22.5, 17.5), "sw": (-19.4, 17.5)}
-IN = ccw([IN_C["nw"], IN_C["ne"], IN_C["se"], IN_C["sw"]])
-COURT = ccw(COURT_RAW)
-KEEP_T = [fit_circle([p for p in KEEP_RAW if math.dist(p, c) < 2.6]) for c in
-          ((9.1, -24.8), (22.0, -26.9), (23.0, -14.0), (10.7, -13.6))]
+CORNERS = {"nw": fit_circle(_sel(lambda x, z: x < -29.0 and z < -24.6)), "ne": fit_circle(_sel(lambda x, z: x > 22.7 and z < -30.4)),
+           "se": fit_circle(_sel(lambda x, z: x > 24.0 and z > 31.3)), "sw": fit_circle(_sel(lambda x, z: x < -26.7 and z > 29.3))}
+# straight lines of the outer faces -> the core quadrilateral of the outer enclosure (N, E, S, W lines)
+_N, _E, _S, _W = ((-30.126, -27.918), (23.022, -34.809)), ((29.529, -30.103), (34.918, 11.64)), ((25.517, 32.605), (-27.156, 32.318)), \
+    ((-30.874, 29.393), (-37.641, -24.644))
+CORE = ccw([line_x(*_N, *_W), line_x(*_N, *_E), (36.3, 22.4), (30.0, 32.63), line_x(*_S, *_W)])      # cut at the south-east (OSM)
+LZ = ccw(offset(CORE, -2.6))
+# turrets of the outer fronts: hanging garitones and the round ones that go down to the moat (OSM)
+HANG = [(-17.0, -29.3, 1.45), (12.2, -33.4, 1.4), (14.3, 32.7, 1.45), (-15.0, 32.6, 1.5), (-32.4, 17.0, 1.4), (-36.1, -11.8, 1.4),
+        (31.2, -20.6, 1.4), (34.6, 9.4, 1.4)]
+ROUND = [(-3.9, -31.0, 2.2), (0.9, 33.2, 2.4), (-34.6, 4.4, 2.0)]
+GATE = [(33.2, -11.0, 2.5), (34.4, -1.9, 2.5)]
+IN_C = {"nw": (-22.6, -19.6), "se": (22.3, 17.8), "sw": (-19.4, 17.6)}
+# inner castle (PNOA orthophoto): the north range ends before the keep and leaves a small yard
+IN = ccw([(-21.6, -18.9), (4.2, -18.9), (4.2, -13.4), (18.9, -13.4), (19.4, 18.3), (-20.8, 17.9)])
+COURT = COURT_RAW                                           # sw, nw, ne, se
+KEEP_T = [fit_circle([p for p in KEEP_RAW if math.dist(p, c) < 2.6]) for c in ((9.1, -24.8), (22.0, -26.9), (23.0, -14.0), (10.7, -13.6))]
 KEEP = ccw([(x, z) for x, z, r in KEEP_T])
 FOSO = ccw(FOSO_RAW)
 
-OCC = []                      # outlines where no slits go (towers in front)
+# the floor of the moat: the relief there is smoothed by the walls, so a gentle surface is fitted to its clear part
+_fx, _fz = np.meshgrid(np.arange(-60, 61, 2.0), np.arange(-66, 67, 2.0))
+_in = ccw(offset(FOSO, -8.0)); _co = ccw(offset(CORE, 4.0))
+_sel_p = np.array([inside(x, z, _in) and not inside(x, z, _co) for x, z in zip(_fx.ravel(), _fz.ravel())])
+_px, _pz = _fx.ravel()[_sel_p], _fz.ravel()[_sel_p]
+_A = lambda x, z: np.stack([np.ones_like(x), x, z, x * z, x * x, z * z], -1)  # noqa: E731
+_py = G(_px, _pz)
+_ok = np.ones(len(_px), bool)
+for _ in range(6):                                          # leaves out the points on the walls
+    _q = np.linalg.lstsq(_A(_px[_ok], _pz[_ok]), _py[_ok], rcond=None)[0]
+    _ok = _py - _A(_px, _pz) @ _q < 0.8
+
+
+def M(x, z):
+    """Floor of the moat."""
+    x, z = np.asarray(x, float), np.asarray(z, float)
+    return _A(x, z) @ _q
 
 
 # ── The moat ─────────────────────────────────────────────────────────────────
-def smooth(a, k=2):
-    a = np.asarray(a, float)
-    return np.array([np.mean(np.take(a, range(i - k, i + k + 1), mode="wrap")) for i in range(len(a))])
+def patchy(p, seed=5):
+    """Weathered brick of the taluses: grey, ochre and pink patches."""
+    p = np.atleast_2d(np.asarray(p, float))
+    a, b = fbm(p, 0.11, seed, 3), fbm(p, (0.05, 0.3, 0.05), seed + 9, 3)
+    k, j = sstep(0.4, 0.66, a)[:, None], sstep(0.45, 0.7, b)[:, None]
+    c = np.array(TALUS) * (1 - k) + np.array(TALUS_W) * k
+    return c * (1 - 0.6 * j) + np.array(TALUS_G) * 0.6 * j
+
+
+def slope(top, foot, n, rows=3, seed=5):
+    """A battered wall between two polylines of points (same length), facing n(i): cells with their own tone."""
+    for i in range(len(top) - 1):
+        for r in range(rows):
+            q = [np.array(top[i + k]) * (1 - s) + np.array(foot[i + k]) * s for k, s in
+                 ((0, r / rows), (1, r / rows), (1, (r + 1) / rows), (0, (r + 1) / rows))]
+            B.add(BR, q, patchy(q, seed), n(i))
+
+
+def street():
+    return max(float(G(51.0, -6.9)), DECK)
 
 
 def moat():
-    out = []
-    # counterscarp: battered brick from the floor (1.3 m in) up to the ground outside (sampled 5 m out)
-    top_ring = FOSO
-    bot_ring = ccw(offset(FOSO, -1.3))
-    far = ccw(offset(FOSO, 5.0))
-    floor_b = np.array([G(x, z) for x, z in ccw(offset(FOSO, -4.0))])
-    ytop = smooth([G(x, z) for x, z in far], 1)
-    ytop = np.maximum(ytop, smooth(floor_b, 1) + 1.2)
-    ybot = floor_b - 1.0
-    V, F = [], []
-    n = len(top_ring)
+    n = len(FOSO)
+    niche = [(-6.0, -51.0, 5.5), (0.3, 63.5, 5.2), (-56.5, 7.5, 5.0)]            # the small round recesses: hardly battered
+    f_in = ccw(offset(FOSO, -1.0))
+    dirs = [np.array(q) - np.array(p) for p, q in zip(FOSO, f_in)]
+    dirs = [d / max(np.linalg.norm(d), 1e-6) for d in dirs]
+    run = [0.7 if any(math.dist(p, c[:2]) < c[2] for c in niche) else 3.8 for p in FOSO]
+    run = [min(r, 2.0) if FOSO[i][0] > 45 and -13 < FOSO[i][1] < 2 else r for i, r in enumerate(run)]
+    far = [np.array(p) - d * 4.5 for p, d in zip(FOSO, dirs)]
+    gy = np.array([float(G(*p)) for p in far])
+    y = np.maximum(gy, [11.5 if p[0] < -45 else CREST for p in FOSO])
+    y = np.array([0.25 * y[i - 1] + 0.5 * y[i] + 0.25 * y[(i + 1) % n] for i in range(n)])
+    for i, p in enumerate(FOSO):
+        if p[0] > 44 and -11.5 < p[1] < -2:                 # where the bridge lands
+            y[i] = street()
+    foot = [np.array(p) + d * r for p, d, r in zip(FOSO, dirs, run)]
+    top3 = [(p[0], yy, p[1]) for p, yy in zip(FOSO, y)]
+    foot3 = [(p[0], float(M(*p)) - 0.5, p[1]) for p in foot]
+    out = [np.array(p) - d * 2.2 for p, d in zip(FOSO, dirs)]
+    cop = [np.array(p) - d * 0.6 for p, d in zip(FOSO, dirs)]
+    # outside: level with the path where the ground is up there, a wall down to the valley where it is not
+    yo = np.where(y - gy > 1.6, y, gy)
     for i in range(n):
         j = (i + 1) % n
-        o = len(V)
-        V += [(bot_ring[i][0], ybot[i], bot_ring[i][1]), (bot_ring[j][0], ybot[j], bot_ring[j][1]),
-              (top_ring[j][0], ytop[j], top_ring[j][1]), (top_ring[i][0], ytop[i], top_ring[i][1])]
-        F += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-    cs = Mesh(V, F, BRICK_D)
-    # face it towards the castle (inwards)
-    m = cs.v[cs.f].mean(1)
-    nn = np.cross(cs.v[cs.f[:, 1]] - cs.v[cs.f[:, 0]], cs.v[cs.f[:, 2]] - cs.v[cs.f[:, 0]])
-    bad = m[:, 0] * nn[:, 0] + m[:, 2] * nn[:, 2] > 0
-    cs.f[bad] = cs.f[bad][:, ::-1]
-    out.append(cs)
-    # coping wall on top (not across the bridge) and the strip of ground outside
-    cop_o = ccw(offset(FOSO, 0.0)); cop_i = ccw(offset(FOSO, -0.6))
-    apron = ccw(offset(FOSO, 3.0))
-    Vc, Fc, Va, Fa = [], [], [], []
-    for i in range(n):
-        j = (i + 1) % n
-        mid = ((top_ring[i][0] + top_ring[j][0]) / 2, (top_ring[i][1] + top_ring[j][1]) / 2)
-        bridge = mid[0] > 44 and -9.5 < mid[1] < -4.5
+        L = math.dist(FOSO[i], FOSO[j])
+        m = (np.array(FOSO[i]) + np.array(FOSO[j])) / 2
+        d = (dirs[i] + dirs[j]) / 2
+        k = max(1, int(round(L / 3.5)))
+        lerp = lambda a, b: [tuple(np.array(a) * (1 - s / k) + np.array(b) * (s / k)) for s in range(k + 1)]  # noqa: E731
+        slope(lerp(top3[i], top3[j]), lerp(foot3[i], foot3[j]), lambda _: (d[0], 0.3, d[1]), seed=31)
+        q = lambda a, h, idx, yy: (a[idx][0], yy[idx] + h, a[idx][1])  # noqa: E731
+        bridge = m[0] > 44 and -9.4 < m[1] < -4.2
         if not bridge:
-            yc0, yc1 = ytop[i], ytop[j]
-            q = [(cop_i[i], yc0), (cop_i[j], yc1), (cop_o[j], yc1), (cop_o[i], yc0)]
-            o = len(Vc)
-            # top of the coping
-            Vc += [(p[0], y + 0.9, p[1]) for p, y in q]; Fc += [(o, o + 2, o + 1), (o, o + 3, o + 2)]
-            # inner face of the coping
-            o = len(Vc)
-            Vc += [(cop_i[i][0], yc0 - 0.2, cop_i[i][1]), (cop_i[j][0], yc1 - 0.2, cop_i[j][1]),
-                   (cop_i[j][0], yc1 + 0.9, cop_i[j][1]), (cop_i[i][0], yc0 + 0.9, cop_i[i][1])]
-            Fc += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-            o = len(Vc)
-            Vc += [(cop_o[i][0], yc0 - 0.2, cop_o[i][1]), (cop_o[j][0], yc1 - 0.2, cop_o[j][1]),
-                   (cop_o[j][0], yc1 + 0.9, cop_o[j][1]), (cop_o[i][0], yc0 + 0.9, cop_o[i][1])]
-            Fc += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-        o = len(Va)
-        Va += [(top_ring[i][0], ytop[i], top_ring[i][1]), (top_ring[j][0], ytop[j], top_ring[j][1]),
-               (apron[j][0], ytop[j] - 0.05, apron[j][1]), (apron[i][0], ytop[i] - 0.05, apron[i][1])]
-        Fa += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-    cop = Mesh(Vc, Fc, LIME)
-    mm = cop.v[cop.f].mean(1)
-    nn = np.cross(cop.v[cop.f[:, 1]] - cop.v[cop.f[:, 0]], cop.v[cop.f[:, 2]] - cop.v[cop.f[:, 0]])
-    vert = np.abs(nn[:, 1]) < 0.5 * np.linalg.norm(nn, axis=1)
-    # vertical faces: inner one faces the castle, outer one faces out — decide by which ring they sit on
-    d_in = np.array([min(math.dist((p[0], p[2]), q) for q in cop_i[::3]) for p in mm])
-    d_out = np.array([min(math.dist((p[0], p[2]), q) for q in cop_o[::3]) for p in mm])
-    want_in = d_in < d_out
-    radial = mm[:, 0] * nn[:, 0] + mm[:, 2] * nn[:, 2]
-    bad = vert & ((want_in & (radial > 0)) | (~want_in & (radial < 0)))
-    cop.f[bad] = cop.f[bad][:, ::-1]
-    out.append(flip_up_only(cop, ~vert))
-    out.append(flip_up(Mesh(Va, Fa, APRON)))
-    # the floor: a height field on the real ground, from under the counterscarp to under the outer talus
-    step = 2.5
-    xs = np.arange(-66.0, 66.01, step)
-    X, Z = np.meshgrid(xs, xs)
-    Y = G(X, Z)
-    nx = len(xs)
-    hole = ccw(offset(CORE, -4.0))
-    V, F = [], []
-    vid = {}
+            B.add(ST, [q(FOSO, .85, i, y), q(FOSO, .85, j, y), q(cop, .85, j, y), q(cop, .85, i, y)], COPING, UP)
+            B.add(ST, [q(FOSO, 0, i, y), q(FOSO, 0, j, y), q(FOSO, .85, j, y), q(FOSO, .85, i, y)], COPING, (d[0], 0, d[1]))
+            B.add(ST, [q(cop, -.1, i, y), q(cop, -.1, j, y), q(cop, .85, j, y), q(cop, .85, i, y)], COPING, (-d[0], 0, -d[1]))
+            B.add(ST, [q(cop, 0, i, y), q(cop, 0, j, y), q(out, 0, j, yo), q(out, 0, i, yo)], GRAVEL, UP)
+        else:
+            B.add(ST, [q(FOSO, 0, i, y), q(FOSO, 0, j, y), q(out, 0, j, yo), q(out, 0, i, yo)], GRAVEL, UP)
+        low = [min(gy[i], yo[i]) - 1.5, min(gy[j], yo[j]) - 1.5]
+        a, b = (out[i][0], low[0], out[i][1]), (out[j][0], low[1], out[j][1])
+        P = [a, b, q(out, 0, j, yo), q(out, 0, i, yo)]
+        B.add(BR, P, patchy(P, 41), (-d[0], 0, -d[1]))
+    # the floor: grass, from the foot of the counterscarp to under the taluses
+    step = 3.0
+    ring = [tuple(np.array(p) + d * max(r - 1.7, 0.1)) for p, d, r in zip(FOSO, dirs, run)]
+    hole = ccw(offset(CORE, 3.0))
+    xs = np.arange(-60, 60.1, step); zs = np.arange(-66, 66.1, step)
+    X, Z = np.meshgrid(xs, zs); Y = M(X, Z)
+    V, F, vid = [], [], {}
 
     def vix(i, j):
         if (i, j) not in vid:
             vid[(i, j)] = len(V); V.append((X[j, i], Y[j, i], Z[j, i]))
         return vid[(i, j)]
-    for j in range(nx - 1):
-        for i in range(nx - 1):
-            cx, cz = X[j, i] + step / 2, Z[j, i] + step / 2
-            corners = [(X[j, i], Z[j, i]), (X[j, i + 1], Z[j, i + 1]), (X[j + 1, i], Z[j + 1, i]), (X[j + 1, i + 1], Z[j + 1, i + 1])]
-            if not any(inside(x, z, FOSO) for x, z in corners):
+    for j in range(len(zs) - 1):
+        for i in range(len(xs) - 1):
+            cs = [(X[b, a], Z[b, a]) for b in (j, j + 1) for a in (i, i + 1)]
+            if not any(inside(x, z, ring) for x, z in cs) or all(inside(x, z, hole) for x, z in cs):
                 continue
-            if inside(cx, cz, hole):
-                continue
-            a, b, c, d = vix(i, j), vix(i + 1, j), vix(i, j + 1), vix(i + 1, j + 1)
-            F += [(a, c, b), (b, c, d)]
-    fl = flip_up(Mesh(V, F, GRASS))
-    k = 0.9 + 0.18 * fbm(fl.v, 0.06, 7, 3)
-    fl.c = np.clip(fl.c * k[:, None], 0, 1)
-    out.append(fl)
-    return out
-
-
-def flip_up_only(m, sel):
-    a, b, c = m.v[m.f[:, 0]], m.v[m.f[:, 1]], m.v[m.f[:, 2]]
-    down = (np.cross(b - a, c - a)[:, 1] < 0) & sel
-    m.f[down] = m.f[down][:, ::-1]
-    return m
+            # corners that fall outside the foot of the wall are pulled in: nothing shows behind it
+            F += [(vix(i, j), vix(i, j + 1), vix(i + 1, j)), (vix(i + 1, j), vix(i, j + 1), vix(i + 1, j + 1))]
+    R = np.array(ring)
+    for k, p in enumerate(V):
+        if not inside(p[0], p[2], ring):
+            a, b = R, np.roll(R, -1, 0); t = b - a
+            s = np.clip(((np.array([p[0], p[2]]) - a) * t).sum(1) / np.maximum((t * t).sum(1), 1e-9), 0, 1)
+            c = a + t * s[:, None]; c = c[np.argmin(((c - [p[0], p[2]]) ** 2).sum(1))]
+            V[k] = (c[0], float(M(*c)), c[1])
+    fl = Mesh(V, F, GRASS)
+    a, b = fbm(fl.v, 0.05, 7, 3), fbm(fl.v, 0.16, 19, 2)
+    k = sstep(0.42, 0.62, a)[:, None]
+    fl.c = (np.array(GRASS) * k + np.array(GRASS_D) * (1 - k)) * (0.88 + 0.24 * b)[:, None]
+    B.mesh(ST, fl)
 
 
 # ── The outer enclosure ──────────────────────────────────────────────────────
-def outer_enclosure():
-    out = []
-    P = OUT
-    foot = ccw(offset(P, 1.4))
-    yfoot = [float(G(x, z)) - 1.2 for x, z in foot]
-    # talus: from the foot (on the moat floor) up to OW_TAL, then the wall
-    out.append(taper(P, foot, OW_TAL, 0, TALUS, y_out=yfoot))
-    out.append(striped_walls(P, OW_TAL, OW_WALK - 0.9, 2.4, 0.3, phase=OW_TAL))
-    out.append(walls(P, OW_TAL - 0.4, OW_TAL, LIME))
-    out.append(cap(P, OW_WALK, GRAVEL, holes=[LZ]))
-    out.append(walls(LZ, LIZA - 0.5, OW_WALK, BRICK, hole=True))
-    out.append(band(P, OW_WALK - 0.9, 0.9, 0.35))
-    BO = ccw(offset(P, 0.35))
-    out.append(parapet_ring(BO, OW_WALK, OW_PAR, 0.55))
-    out += merlons_poly(BO, OW_PAR, depth=0.55, h=1.3, step=2.6, mw=1.2, minlen=3.0)
-    # the liza
-    out.append(cap(LZ, LIZA, GRAVEL))
-    # arrow slits with their light frames on the straight fronts
-    sl = []
-    for a, b, L, t, n in edges(P):
-        if L < 6:
+def spans_of(f, block):
+    """The stretches of a wall that no tower or turret (x, z, r) interrupts."""
+    out, u0 = [], None
+    for u in np.arange(0, f.L + 0.01, 0.2):
+        free = not any(math.dist(f.a + f.t * u, t[:2]) < t[2] for t in block)
+        if free and u0 is None:
+            u0 = max(u - 0.2, 0)
+        if u0 is not None and (not free or u > f.L - 0.2):
+            out.append((u0, min(u, f.L))); u0 = None
+    return [q for q in out if q[1] - q[0] > 0.6]
+
+
+def outer_walls():
+    foot = ccw(offset(CORE, 4.6))
+    towers = [(c[0], c[1], c[2] - 1.2) for c in CORNERS.values()]
+    CP = ccw(CORE)
+    for i in range(len(CP)):
+        j = (i + 1) % len(CP)
+        f, a2, b2 = Face(CP[i], CP[j]), np.array(foot[i]), np.array(foot[j])
+        # from tower to tower
+        k = max(1, int(round(f.L / 3.4)))
+        s = np.linspace(0, 1, k + 1)
+        T = [f.P(f.L * q, O_TAL) for q in s]
+        Fo = [a2 * (1 - q) + b2 * q for q in s]
+        slope(T, [(p[0], float(M(*p)) - 0.7, p[1]) for p in Fo], lambda _: (f.n[0], 0.5, f.n[1]), rows=4)
+        brick(f, O_TAL, O_A + 0.4, [(12.5, 12.9)]) if f.n[0] < 0.9 else None
+        if f.n[0] > 0.9:                                    # the gate and its two towers interrupt the east wall
+            g0, g1 = sorted(float((np.array((33.9, z)) - f.a) @ f.t) for z in (-10.6, -2.2))
+            f.quad(BR, g0, g1, O_TAL, DECK, BRICK)
+            for a, b in ((0, g0), (g1, f.L)):
+                brick(f, O_TAL, O_A + 0.4, [(12.5, 12.9)], a, b)
+        fo = Face(f.a + f.n * OUTW, f.a + f.t * f.L + f.n * OUTW)
+        for a, b in spans_of(f, towers + [(x, z, rr * 0.95) for x, z, rr in ROUND + GATE] + [(33.9, -6.4, 3.4)] + [(x, z, rr * 0.85) for x, z, rr in HANG]):
+            crown(fo, O_A, O_WALK, a, b)
+            m = max(1, int((b - a) / 5.2))
+            for j in range(m if b - a > 3 else 0):
+                slit(f, a + (j + 0.5) * (b - a) / m, 14.4, s=0.85)
+                if j % 3 == 1:                              # low gun ports
+                    f.quad(ST, a + (j + 0.98) * (b - a) / m - 0.5, a + (j + 0.98) * (b - a) / m + 0.5, 13.2, 13.7, STONE, 0.04)
+                    f.quad(ST, a + (j + 0.98) * (b - a) / m - 0.32, a + (j + 0.98) * (b - a) / m + 0.32, 13.3, 13.6, DARK, 0.08)
+    walk = cap(CORE, O_WALK, GRAVEL, holes=[LZ])
+    B.mesh(ST, refine(walk, 9.0))
+    B.mesh(BR, walls(LZ, LIZA - 0.1, O_WALK, BRICK_D, hole=True))
+    B.mesh(ST, refine(cap(LZ, LIZA, GRAVEL, holes=[ccw(offset(IN, -1.2))]), 9.0))
+
+
+def oct_tower(cx, cz, ap, A, walk, foot=None, low=None, bands=(), gr=1.4, floor=FLOOR_W, skip=lambda n: False, shaft=4.7):
+    """An octagonal tower wrapped in garitones, one on each face; foot: radius of its round flared base in the moat."""
+    R8 = ap / math.cos(math.pi / 8)
+    O8 = ccw(circle(cx, cz, R8, 8))
+    y0 = low
+    if foot:
+        y0 = 10.4
+        # the shaft opens from the octagon to a circle at the bottom, in two slopes
+        def ring(t):
+            P = []
+            for k in range(16):
+                th = 2 * math.pi * k / 16
+                r8 = ap / math.cos((th % (math.pi / 4)) - math.pi / 8)
+                P.append((cx + (r8 * (1 - t) + foot * t) * math.cos(th), cz + (r8 * (1 - t) + foot * t) * math.sin(th)))
+            return P
+        r0, r1, r2 = ring(0.0), ring(0.32), ring(1.0)
+        yb = [float(M(*p)) - 0.6 for p in r2]
+        for k in range(16):
+            j = (k + 1) % 16; th = 2 * math.pi * (k + 0.5) / 16; nn = (math.cos(th), 0.3, math.sin(th))
+            ym = lambda i: y0 - 0.45 * (y0 - yb[i])  # noqa: E731
+            q = [(r0[k][0], y0, r0[k][1]), (r0[j][0], y0, r0[j][1]), (r1[j][0], ym(j), r1[j][1]), (r1[k][0], ym(k), r1[k][1])]
+            B.add(BR, q, np.array([BRICK, BRICK, TALUS_W, TALUS_W], float), nn)
+            q = [q[3], q[2], (r2[j][0], yb[j], r2[j][1]), (r2[k][0], yb[k], r2[k][1])]
+            B.add(BR, q, patchy(q, 77), nn)
+    for f in faces(O8):
+        brick(f, y0, A + 0.4, bands)
+    P8 = ccw(offset(O8, OUTW))
+    for f in faces(P8):
+        crown(f, A, A + 0.3, merlons=False)
+        u = f.a + f.t * f.L / 2 + f.n * (0.35 - OUTW)
+        host = O8
+        if skip(f.n):
+            merlon(f, f.L / 2, 1.9, A)
             continue
-        f = Face(a, t, n)
-        k = int(L // 6.5)
-        for j in range(k):
-            u = (j + 0.5) * L / k
-            sl += slit(f, u, OW_TAL + 4.2)
-    out.append(merge(sl))
-    return out
+        garita(u[0], u[1], gr, A + 0.02, out=f.n, host=host, a0=math.atan2(f.n[1], f.n[0]) + math.pi / 8, shaft=shaft)
+    ring_top(ccw(offset(O8, -0.5)), A + 0.3, floor, ST)
 
 
-def corner_tower(name):
-    cx, cz, r = CORNERS[name]
-    out = []
-    seg = 16
-    R = circle(cx, cz, r, seg)
-    Rf = circle(cx, cz, r + 1.8, seg)
-    yf = [float(G(x, z)) - 1.2 for x, z in Rf]
-    out.append(taper(R, Rf, OW_TAL + 1.5, 0, TALUS, y_out=yf))
-    top = OW_WALK + 1.6
-    out.append(striped_walls(R, OW_TAL + 1.5, top - 1.0, 1.7, 0.35, phase=0.3))
-    out.append(zigzag(R, top - 2.4, top - 1.6, step=1.2))
-    out.append(band(R, top - 1.0, 1.0, 0.4))
-    RO = circle(cx, cz, r + 0.4, seg)
-    out.append(parapet_ring(RO, top, top + 1.0, 0.55))
-    out.append(cap(circle(cx, cz, r, seg), top, GRAVEL))
-    # the crown of garitones round the top
-    ng = 6 if r > 4.5 else 5
-    ang0 = math.atan2(cz, cx)
-    for k in range(ng):
-        th = ang0 + (k - (ng - 1) / 2) * (2 * math.pi * 0.62 / ng)      # on the outer side of the tower
-        gx, gz = cx + (r + 0.25) * math.cos(th), cz + (r + 0.25) * math.sin(th)
-        out += garita(gx, gz, top - 5.0, top + 2.4, 1.0)
-    out += merlons_circle(cx, cz, r + 0.4, top + 1.0, step=2.4)
-    for k in range(3):
-        th = ang0 + (k - 1) * 0.7
-        nn = np.array([math.cos(th), math.sin(th)])
-        f = Face(np.array([cx, cz]) + nn * r, np.array([-nn[1], nn[0]]), nn)
-        out += slit(f, 0.0, OW_TAL + 4.0 + 0.0 * k)
-    return out
+def outer_towers():
+    ctr = np.zeros(2)
+    for cx, cz, r in CORNERS.values():
+        o = np.array([cx, cz]) - ctr; o /= np.linalg.norm(o)
+        # the faces towards the ward carry plain merlons
+        oct_tower(cx, cz, r - 0.9, OT_A, OT_A + .3, foot=r + 1.7, bands=[(10.9, 11.3)], skip=lambda n: float(n @ o) < -0.55)
+    for x, z, r in HANG:
+        o = np.array(min((f for f in faces(CORE)), key=lambda f: abs(float((np.array([x, z]) - f.a) @ f.n))).n)
+        garita(x, z, r, O_A + 0.55, out=o, host=CORE, shaft=2.9, cone=1.9, a0=math.atan2(o[1], o[0]) + math.pi / 8)
+    for x, z, r in ROUND:
+        o = np.array(min((f for f in faces(CORE)), key=lambda f: abs(float((np.array([x, z]) - f.a) @ f.n))).n)
+        P = ccw(circle(x, z, r + 0.28, 14))
+        for f in faces(P):
+            y = float(M(x, z)) - 0.5
+            brick(f, y, 12.6, [(9.4, 9.7), (12.0, 12.6)], light=TALUS_W)
+        ring_top(P, 12.6, CAP)
+        big_turret(x, z, r, O_A + 0.9, 12.6, o, bands=[(12.6, 15.0)])
+        slit(front_face(x, z, r + 0.28, o), 0.5, 10.8, s=0.9)
 
 
-def turrets():
-    out = []
-    for x, z, r in TURRETS:
-        seg = 10
-        R = circle(x, z, r, seg)
-        Rf = circle(x, z, r + 0.9, seg)
-        yf = [float(G(px, pz)) - 1.2 for px, pz in Rf]
-        out.append(taper(R, Rf, OW_TAL, 0, TALUS, y_out=yf))
-        top = OW_WALK + 0.8
-        out.append(striped_walls(R, OW_TAL, top, 1.7, 0.3, phase=0.3))
-        out.append(cap(circle(x, z, r, seg), top, GRAVEL))
-        out.append(band(R, top - 0.6, 0.6, 0.25))
-        out += merlons_circle(x, z, r + 0.25, top, step=1.8, mw=0.8, depth=0.45, h=1.4)
-    return out
+def front_face(x, z, r, o):
+    """A 1 m wide frame touching a round turret on its outer side."""
+    o = np.asarray(o, float); t = np.array([-o[1], o[0]]); c = np.array([x, z]) + o * r
+    return Face(c - t * 0.5, c + t * 0.5)
 
 
-def east_gate_and_bridge():
-    out = []
-    # the gate between the two turrets on the east front: an arch over the deck
-    a, b = np.array((33.49, -8.298)), np.array((33.869, -4.398))
-    t = (b - a) / np.linalg.norm(b - a)
-    n = np.array([t[1], -t[0]])
-    if n[0] < 0:
-        n = -n; a, b = b, a; t = -t
-    L = float(np.linalg.norm(b - a))
-    f = Face(a, t, n)
-    deck0 = LIZA + 0.4
-    out.append(f.poly(arch_pts(L / 2, deck0, deck0 + 2.6, 1.4, 8), DOOR, 0.06))
-    out.append(f.poly(arch_pts(L / 2, deck0 - 0.05, deck0 + 2.75, 1.7, 8), STONE, 0.04))
-    # the bridge: deck from the gate to the street, two brick arches on piers
-    x0, x1 = 34.2, 48.5
-    z0, z1 = -8.65, -5.15
-    y1 = float(G(51.0, -6.9))
-    y1 = max(y1, deck0 + 0.3)
-    nseg = 6
-    V, F = [], []
-    for s in range(nseg + 1):
-        x = x0 + (x1 - x0) * s / nseg
-        y = deck0 + (y1 - deck0) * s / nseg
-        V += [(x, y, z0), (x, y, z1)]
-    for s in range(nseg):
-        o = 2 * s
-        F += [(o, o + 1, o + 3), (o, o + 3, o + 2)]
-    out.append(flip_up(Mesh(V, F, GRAVEL)))
-    # the body under the deck (sides), arches as dark openings
-    for zz, sgn in ((z0, -1), (z1, 1)):
-        Vs, Fs = [], []
-        for s in range(nseg + 1):
-            x = x0 + (x1 - x0) * s / nseg
-            y = deck0 + (y1 - deck0) * s / nseg
-            Vs += [(x, float(G(x, zz)) - 1.0, zz), (x, y + 1.0, zz)]
-        for s in range(nseg):
-            o = 2 * s
-            Fs += [(o, o + 2, o + 1), (o + 1, o + 2, o + 3)] if sgn > 0 else [(o, o + 1, o + 2), (o + 1, o + 3, o + 2)]
-        out.append(Mesh(Vs, Fs, BRICK_D))
-        # parapet top
-        Vp, Fp = [], []
-        for s in range(nseg + 1):
-            x = x0 + (x1 - x0) * s / nseg
-            y = deck0 + (y1 - deck0) * s / nseg
-            Vp += [(x, y + 1.0, zz), (x, y + 1.0, zz - sgn * 0.45)]
-        for s in range(nseg):
-            o = 2 * s
-            Fp += [(o, o + 1, o + 3), (o, o + 3, o + 2)]
-        out.append(flip_up(Mesh(Vp, Fp, LIME)))
-        Vq, Fq = [], []
-        for s in range(nseg + 1):
-            x = x0 + (x1 - x0) * s / nseg
-            y = deck0 + (y1 - deck0) * s / nseg
-            Vq += [(x, y, zz - sgn * 0.45), (x, y + 1.0, zz - sgn * 0.45)]
-        for s in range(nseg):
-            o = 2 * s
-            Fq += [(o, o + 1, o + 2), (o + 1, o + 3, o + 2)] if sgn > 0 else [(o, o + 2, o + 1), (o + 1, o + 2, o + 3)]
-        out.append(Mesh(Vq, Fq, BRICK))
-        # two arches
-        for xc in (38.6, 43.6):
-            yb = float(G(xc, zz)) + 0.2
-            ys = deck0 + (y1 - deck0) * (xc - x0) / (x1 - x0) - 2.0
-            hw = 1.9
-            pts = arch_pts(0.0, yb, ys, hw, 8)
-            V2 = [(xc + u, y, zz + sgn * 0.05) for u, y in pts]
-            F2 = [(0, i, i + 1) for i in range(1, len(V2) - 1)]
-            m = Mesh(V2, F2, DARK)
-            nn = np.cross(np.array(V2[1]) - np.array(V2[0]), np.array(V2[2]) - np.array(V2[0]))
-            if nn[2] * sgn < 0:
-                m.f = m.f[:, ::-1]
-            out.append(m)
-    return out
+def big_turret(x, z, r, A, y0, o, bands=(), seg=14, c=BRICK, k=5):
+    """A round turret with its arcade, fluted parapet and merlons round the top."""
+    R = ccw(circle(x, z, r, seg))
+    for f in faces(R):
+        brick(f, y0, A + 0.4, bands, c=c)
+    O = ccw(circle(x, z, r + OUTW, seg))
+    for f in faces(O):
+        crown(f, A, A + 0.3, merlons=False, depth=0.6)
+    ring_top(ccw(circle(x, z, r - 0.15, seg)), A + 0.3, FLOOR_W, ST)
+    a0 = math.atan2(o[1], o[0])
+    for j in range(k):
+        th = a0 + 2 * math.pi * j / k
+        n = np.array([math.cos(th), math.sin(th)]); t = np.array([-n[1], n[0]])
+        cc = np.array([x, z]) + n * (r + OUTW - 0.02)
+        w = min(1.9, 2 * math.pi * (r + OUTW) / k * 0.68)
+        merlon(Face(cc - t * w / 2, cc + t * w / 2), w / 2, w, A, 0.75, sl=j == 0)
+
+
+def arch(u, y0, ys, h, seg=8):
+    """Points of an arched opening from (u-h, y0) over the top to (u+h, y0)."""
+    return [(u - h, y0)] + [(u + h * math.cos(a), ys + h * math.sin(a)) for a in np.linspace(math.pi, 0, seg + 1)] + [(u + h, y0)]
+
+
+def pierced(mat, f, u0, u1, y0, y1, ops, th, c, soffit, back=True):
+    """A wall with arched openings that go through it: ops = [(u, foot, springing, half width)]; the foot of every opening
+    must reach y0. y1 may be a function of u (the slope of a deck)."""
+    top = y1 if callable(y1) else (lambda u: y1)
+    line = [(u0, y0)]
+    for u, yf, ys, h in ops:
+        A = arch(u, y0, ys, h)
+        line += A
+        for a, b in zip(A[:-1], A[1:]):
+            mid = (np.array(a) + b) / 2 - np.array([u, ys - 0.5])
+            nn = -(f.t[0] * mid[0]), -mid[1], -(f.t[1] * mid[0])
+            B.add(mat, [f.P(*a, 0), f.P(*b, 0), f.P(*b, -th), f.P(*a, -th)], soffit, nn)
+    line += [(u1, y0), (u1, top(u1)), (u0, top(u0))]
+    pts, tri = triangulate(line)
+    for w, s in ((0.0, 1), (-th, -1)) if back else ((0.0, 1),):
+        for t in tri:
+            B.add(mat, [f.P(*pts[i], w) for i in t], c, tuple(s * k for k in f.N))
+
+
+
+
+def east_gate():
+    for x, z, r in GATE:
+        O8 = ccw(circle(x, z, r / math.cos(math.pi / 8), 8, math.pi / 8 + 0.03))
+        for f in faces(O8):
+            brick(f, float(M(x, z)) - 0.6, GATE_A + 0.4, [(12.4, GATE_A + 0.4)])
+        for f in faces(ccw(offset(O8, OUTW))):
+            crown(f, GATE_A, GATE_A + 0.3, pitch=9, depth=0.75, sl=0)
+        ring_top(ccw(offset(O8, -0.3)), GATE_A + 0.3, FLOOR_W, ST)
+        ff = front_face(x, z, r, (1.0, 0.03))
+        ff.poly(ST, [(0.1, 17.3), (0.9, 17.3), (0.9, 16.6), (0.5, 16.1), (0.1, 16.6)], STONE, 0.05)       # coat of arms
+        slit(ff, 0.5, 14.6)
+    # the gate itself: an arch through the wall, with merlons on top
+    f = Face((33.1, -8.9), (33.6, -4.0))
+    if f.n[0] < 0:
+        f = Face((33.6, -4.0), (33.1, -8.9))
+    pierced(BR, f, 0, f.L, DECK - 0.1, 18.0, [(f.L / 2, DECK, DECK + 1.95, 1.45)], 2.2, LIME, BRICK_D)
+    crown(Face(f.P(0, 0, OUTW)[::2], f.P(f.L, 0, OUTW)[::2]), 17.6, 17.6, pitch=2.2, wd=1.5, sl=1)
+    B.add(BR, [f.P(0, 18.0), f.P(f.L, 18.0), f.P(f.L, 18.0, -2.2), f.P(0, 18.0, -2.2)], GRAVEL, UP)
+    # the bridge: two brick arches over the moat
+    x0, x1, z0, z1 = 33.4, 47.3, -8.55, -4.95
+    y1 = street()
+    dk = lambda x: DECK + (y1 - DECK) * np.clip((x - x0) / (x1 - x0), 0, 1)  # noqa: E731
+    yb = float(M(40.0, -6.8)) - 0.6
+    ops = [(37.7, yb, 11.0, 2.15), (43.0, yb, 11.0, 2.15)]
+    s = Face((x0, z1), (x1, z1)); s = s if s.n[1] > 0 else Face((x1, z1), (x0, z1))
+    loc = [((o[0] - x0) if s.t[0] > 0 else (x1 - o[0]), *o[1:]) for o in sorted(ops, reverse=bool(s.t[0] < 0))]
+    ux = (lambda u: x0 + u) if s.t[0] > 0 else (lambda u: x1 - u)
+    pierced(BR, s, 0, s.L, yb, lambda u: float(dk(ux(u))) + 0.55, loc, z1 - z0, BRICK, BRICK_D)
+    B.add(ST, [(x0 - 2.4, DECK, z0), (x0 - 2.4, DECK, z1), (x1, y1, z1), (x1, y1, z0)], GRAVEL, UP)
+    for z, d in ((z1, -1), (z0, 1)):
+        B.add(ST, [(x0, DECK + .55, z), (x1, y1 + .55, z), (x1, y1 + .55, z + d * .4), (x0, DECK + .55, z + d * .4)], COPING, UP)
+        B.add(BR, [(x0, DECK, z + d * .4), (x1, y1, z + d * .4), (x1, y1 + .55, z + d * .4), (x0, DECK + .55, z + d * .4)], BRICK_D, (0, 0, d))
+        for h in (1.05, 1.5):                              # iron railing
+            B.add(ST, [(x0, DECK + h, z + d * .2), (x1, y1 + h, z + d * .2), (x1, y1 + h + .06, z + d * .2), (x0, DECK + h + .06, z + d * .2)], IRON, (0, 0, -d))
+    # the cypress by the bridge
+    y = float(M(40.0, -14.2))
+    for r0, r1, a, b in ((0.5, 1.7, -0.3, 2.2), (1.7, 1.35, 2.2, 5.6), (1.35, 0.0, 5.6, 10.5)):
+        m = cyl(r0, r1, b - a, CYPRESS, 9, caps=False).T(40.0, y + a, -14.2)
+        m.c = m.c * (0.75 + 0.5 * fbm(m.v, 0.7, 3, 2))[:, None]
+        B.mesh(ST, m)
+
+
+def town_wall():
+    """The stump of the town wall that reaches the castle at the south-east: rubble core, dressed stone turret."""
+    T = ccw([(35.7, 17.0), (52.6, 9.4), (53.2, 16.5), (47.0, 20.6), (41.0, 25.0), (37.6, 26.2), (35.6, 24.0)])
+    hy = lambda x: float(np.interp(x, [35, 39, 43, 47, 53], [21.0, 20.6, 18.6, 16.0, 14.6]))  # noqa: E731
+    P = []
+    for i in range(len(T)):                                 # denser outline for a broken top
+        a, b = np.array(T[i]), np.array(T[(i + 1) % len(T)]); k = max(1, int(math.dist(a, b) / 1.7))
+        P += [tuple(a + (b - a) * j / k) for j in range(k)]
+    pr = np.array([(p[0], 0, p[1]) for p in P])
+    y = np.array([hy(p[0]) for p in P]) + (fbm(pr, 0.35, 3, 2) - 0.5) * 2.4
+    ft = ccw(offset(P, 1.6)) if len(offset(P, 1.6)) == len(P) else P
+    n = len(P)
+    m = np.mean(P, 0)
+    for i in range(n):
+        j = (i + 1) % n
+        f = Face(P[i], P[j])
+        base = [max(float(M(*ft[k])), -1.0) - 0.6 for k in (i, j)]
+        ym = [min(12.6, y[k] - 0.8) for k in (i, j)]
+        up = [(P[i][0], y[i], P[i][1]), (P[j][0], y[j], P[j][1]), (P[j][0], ym[1], P[j][1]), (P[i][0], ym[0], P[i][1])]
+        c = np.array(RUBBLE) * (0.8 + 0.45 * fbm(np.array(up), 0.5, 9, 2))[:, None]
+        B.add(ST, up, c, f.N)
+        lo = [up[3], up[2], (ft[j][0], base[1], ft[j][1]), (ft[i][0], base[0], ft[i][1])]
+        B.add(BR, lo, patchy(lo, 91) * 0.92, f.N)
+    pts, tri = triangulate(P)
+    top = refine(Mesh([(p[0], 0.0, p[1]) for p in pts], tri[:, ::-1], RUBBLE), 2.0)
+    edge = {(round(p[0], 4), round(p[1], 4)): yy for p, yy in zip(P, y)}
+    N1, N2 = fbm(top.v, 0.35, 3, 2), fbm(top.v, 0.2, 12, 2)
+    top.v[:, 1] = [edge.get((round(p[0], 4), round(p[2], 4)), hy(p[0]) + (a - 0.5) * 2.4 + 0.35) for p, a in zip(top.v, N1)]
+    k = sstep(0.56, 0.7, N2)[:, None] * 0.8
+    top.c = np.array(RUBBLE) * (1 - k) + np.array(GRASS) * k
+    B.mesh(ST, top)
+    B.mesh(ST, cyl(1.95, 1.9, 9.0, ASHLAR, 12, caps=False).T(36.4, 12.6, 25.6))
+    B.mesh(BR, cyl(2.3, 1.95, 12.6 + 0.6 - float(M(36.4, 25.6)), TALUS, 12, caps=False).T(36.4, float(M(36.4, 25.6)) - 0.6, 25.6))
+    B.mesh(ST, cap(circle(36.4, 25.6, 1.9, 12), 21.6, RUBBLE))
 
 
 # ── The inner castle ─────────────────────────────────────────────────────────
+I_BANDS = [(18.6, 19.2), (22.0, 22.7), (25.0, 25.8)]
+
+
 def inner_castle():
-    out = []
-    P = IN
-    foot = ccw(offset(P, 1.1))
-    out.append(taper(P, foot, IN_TAL, LIZA - 0.3, TALUS))
-    out.append(walls(P, IN_TAL - 0.3, IN_TAL, LIME))
-    out.append(striped_walls(P, IN_TAL, IN_WALK - 2.2, 2.2, 0.3, phase=IN_TAL))
-    out.append(zigzag(P, IN_WALK - 2.2, IN_WALK - 1.0, step=1.2))
-    out.append(walls(P, IN_WALK - 2.2, IN_WALK - 1.0, BRICK))
-    out.append(band(P, IN_WALK - 1.0, 1.0, 0.45))
-    PO = ccw(offset(P, 0.45))
-    out.append(parapet_ring(PO, IN_WALK, IN_PAR, 0.6))
-    out += merlons_poly(PO, IN_PAR, depth=0.6, h=1.3, step=2.3, mw=1.2,
-                        skip=lambda a, b, n: False)
-    # the walk round the roofs, the palace ranges and the patio
-    E = ccw(offset(P, -3.4))
-    out.append(cap(P, IN_WALK, PAVING, holes=[E]))
-    out.append(walls(E, EAVES, IN_WALK, BRICK, hole=True))
-    C = COURT
-    # pair each corner of E with the nearest corner of the patio
-    Cc = list(C)
-    k0 = min(range(4), key=lambda k: math.dist(Cc[k], E[0]))
-    Cc = Cc[k0:] + Cc[:k0]
-    Rm = [((e[0] + c[0]) / 2, (e[1] + c[1]) / 2) for e, c in zip(E, Cc)]
-    roof = merge([taper(E, Rm, EAVES, RIDGE, TILE), taper(Rm, Cc, RIDGE, EAVES, TILE)])
-    out.append(flip_up(roof))
-    # the patio: walls down to the floor, two storeys of arcades
-    out.append(walls(C, PATIO, EAVES, BRICK, hole=True))
-    out.append(cap(C, PATIO, PAVING))
-    for a, b, L, t, n in edges(C):
-        f = Face(a, -t, -n)
-        k = max(3, int(L / 2.9))
+    host_t = {k: (v[0], v[1], 3.4) for k, v in IN_C.items()}
+    for i, f in enumerate(faces(IN)):
+        # the footing: grey brick, a little battered
+        a, b = f.P(-0.4, LIZA - 0.1, 0.45), f.P(f.L + 0.4, LIZA - 0.1, 0.45)
+        B.add(BR, [a, b, f.P(f.L, 15.9), f.P(0, 15.9)], TALUS, (f.n[0], 0.3, f.n[1]))
+        brick(f, 15.9, I_A + 0.4, I_BANDS)
+        fo = Face(f.a + f.n * OUTW, f.a + f.t * f.L + f.n * OUTW)
+        c = f.a + f.t * f.L * (0.5 if f.n[1] < 0.9 else 0.52)
+        yard = f.L < 6 or (f.n[1] < -0.9 and f.a[1] > -15)
+        turret = [] if yard else [(c[0], c[1], 1.3)]
+        sp = spans_of(f, list(host_t.values()) + turret)
+        for a, b in sp:
+            crown(fo, I_A, I_WALK, a, b, merlons=not yard, arches=not yard)
+        if yard:
+            continue
+        k = int(f.L / 7.5)
         for j in range(k):
-            u = -(j + 0.5) * L / k
-            hw = L / k * 0.34
-            out.append(f.poly(arch_pts(u, PATIO, PATIO + 3.4, hw, 5), DARK, 0.05))
-            out.append(f.poly(arch_pts(u, PATIO + 5.6, PATIO + 8.0, hw * 0.85, 5), DARK, 0.05))
-    # garitones along the fronts and a few slits
-    for a, b, L, t, n in edges(P):
-        f = Face(a, t, n)
-        k = max(1, int(L / 8.5))
-        for j in range(k):
-            u = (j + 0.5) * L / k
-            if L > 30 and abs(u - L / 2) < 3 and n[1] > 0.9:
-                continue                                 # the round turret in the middle of the south front
-            p = a + t * u + n * 1.05
-            if inside(p[0], p[1], KEEP) or math.dist(p, IN_C["ne"]) < 8:
-                continue
-            out += garita(p[0], p[1], IN_WALK - 5.5, IN_PAR + 1.2, 0.95)
-        for j in range(max(1, int(L / 6.0))):
-            u = (j + 0.75) * L / max(1, int(L / 6.0))
-            if u > L - 2:
-                continue
-            p = a + t * u
-            if inside(p[0], p[1], KEEP):
-                continue
-            out += slit(f, u, IN_TAL + 4.5)
+            u = sp[0][0] + (j + 0.5) * (sp[-1][1] - sp[0][0]) / k
+            slit(f, u, 17.2)
             if j % 2 == 0:
-                out += slit(f, u - 2.0, IN_TAL + 8.8)
-    return out
+                slit(f, u + 2.2, 24.0, s=0.8)
+        window(f, f.L * (0.62 if f.n[1] > 0 else 0.36), 19.9)
+        if f.n[1] > 0.9:                                    # the round turret of the south front goes down to the ground
+            q = c + f.n * 0.9
+            big_turret(q[0], q[1], 1.95, I_A + 1.0, LIZA - 0.1, f.n, bands=I_BANDS + [(15.9, 16.4)])
+        else:
+            q = c + f.n * 0.35
+            garita(q[0], q[1], 1.55, I_A + 0.45, out=f.n, host=IN, shaft=7.4 if f.n[0] > 0.9 else 5.8, cone=2.2, seg=10, c=BRICK, bands=I_BANDS)
+    # gate of the yard, in the short wall next to the keep
+    f = [f for f in faces(IN) if f.n[1] < -0.9 and f.a[1] > -15][0]
+    f.poly(ST, arch(f.L - 2.8, LIZA, LIZA + 2.9, 1.5)[0:], STONE, 0.5)
+    f.poly(ST, arch(f.L - 2.8, LIZA, LIZA + 2.9, 1.15)[0:], DOOR, 0.54)
+    # the wall walk, the tile roofs of the palace and its flat edge round the courtyard
+    O = [(-19.3, -16.8), (2.9, -16.8), (2.9, -11.6), (16.2, -11.6), (16.4, 13.2), (-19.3, 13.2)]
+    I = [(-10.17, -9.0), (8.0, -9.4), (8.7, 6.495), (-10.1, 8.2)]
+    B.mesh(ST, refine(cap(IN, I_WALK, PAVING, holes=[O]), 9.0))
+    B.mesh(BR, walls(O, I_WALK, RIDGE, BRICK))
+    o3 = lambda k: (O[k][0], RIDGE, O[k][1]); i3 = lambda k: (I[k][0], EAVE, I[k][1])  # noqa: E731
+    v = (2.9, EAVE, -9.29)
+    for q in ([o3(0), o3(1), v, i3(0)], [o3(2), o3(3), i3(1), v], [o3(3), o3(4), i3(2), i3(1)], [o3(4), o3(5), i3(3), i3(2)], [o3(5), o3(0), i3(0), i3(3)]):
+        q = np.array(q)
+        for t in ((0, 1, 2), (0, 2, 3)):
+            m = refine(Mesh(q[list(t)], [(0, 1, 2)], TILE), 7.0)
+            m.c = m.c * (0.86 + 0.3 * fbm(m.v, 0.2, 23, 2))[:, None]
+            if np.cross(q[t[1]] - q[t[0]], q[t[2]] - q[t[0]])[1] < 0:
+                m.f = m.f[:, ::-1]
+            B.mesh(ST, m)
+    B.add(BR, [o3(1), o3(2), v], BRICK, (-1, 0, 0))
+    B.mesh(ST, cap([I[0], I[1], I[2], COURT[3], COURT[2], COURT[1]], FLAT, FLAT_C))
+    for k in (0, 1, 2):
+        a, b = I[k], I[k + 1] if k < 2 else COURT[3]
+        nn = ((0, 0, 1), (-1, 0, 0), (0, 0, -1))[k]
+        B.add(ST, [(a[0], FLAT, a[1]), (b[0], FLAT, b[1]), (b[0], EAVE, b[1]), (a[0], EAVE, a[1])], TILE_D, nn)
+    # the courtyard: brick walls with windows; on its west side the double gallery
+    sw, nw, ne, se = [np.array(p) for p in COURT]
+    B.mesh(ST, cap(COURT, PATIO, PAVING))
+    for a, b, top, kind in ((sw, nw, EAVE, "gallery"), (nw, ne, FLAT + 0.7, "w"), (ne, se, FLAT + 0.7, "w"), (se, sw, EAVE, "w")):
+        f = Face(a, b)
+        if f.n @ (np.mean(COURT, 0) - a) < 0:
+            f = Face(b, a)
+        if kind == "w":
+            f.quad(BR, 0, f.L, PATIO, top, PATIO_C)
+            k = 5
+            for j in range(k):
+                for y in (15.3, 18.6, 21.9):
+                    window(f, (j + 0.5) * f.L / k, y, 0.9, 1.2, frame=(0.78, 0.68, 0.58))
+            if top < EAVE:                                  # the low parapet between the court and the flat roof
+                f.box(BR, -0.45, f.L + 0.45, FLAT, top, -0.45, 0.0, BRICK, "b")
+                f.quad(ST, -0.45, f.L + 0.45, top - 0.02, top + 0.02, COPING, 0.02)
+                B.add(ST, [f.P(-.45, top + .02, .02), f.P(f.L + .45, top + .02, .02), f.P(f.L + .45, top + .02, -.45), f.P(-.45, top + .02, -.45)], COPING, UP)
+        else:
+            k = 5; p = f.L / k
+            pierced(BR, f, 0, f.L, PATIO, 18.3, [((j + 0.5) * p, PATIO, PATIO + 2.2, p * 0.38) for j in range(k)], 0.5, PATIO_C, BRICK_D, back=False)
+            pierced(ST, f, 0, f.L, 18.3, 22.0, [((j + 0.5) * p, 18.3, 20.4, p * 0.43) for j in range(k)], 0.4, STONE, STONE, back=False)
+            f.quad(ST, 0, f.L, 18.35, 19.2, STONE_D, -0.2)
+            for y0, y1 in ((PATIO, 18.3), (18.3, 22.0)):
+                f.quad(BR, 0, f.L, y0, y1, (0.42, 0.29, 0.23), -2.6)
+            for y in (PATIO, 18.3):
+                for u, nn in ((0, f.t), (f.L, -f.t)):
+                    B.add(BR, [f.P(u, y, -.4), f.P(u, y, -2.6), f.P(u, y + 4, -2.6), f.P(u, y + 4, -.4)], PATIO_C, (nn[0], 0, nn[1]))
+            B.add(ST, [f.P(0, PATIO, 0), f.P(f.L, PATIO, 0), f.P(f.L, PATIO, -2.6), f.P(0, PATIO, -2.6)], PAVING, UP)
+            B.add(ST, [f.P(0, 18.3, -.4), f.P(f.L, 18.3, -.4), f.P(f.L, 18.3, -2.6), f.P(0, 18.3, -2.6)], PAVING, UP)
+            B.add(ST, [f.P(0, 22.0, .25), f.P(f.L, 22.0, .25), f.P(f.L, 22.7, -1.0), f.P(0, 22.7, -1.0)], TILE, UP)
+            f.quad(BR, 0, f.L, 22.7, EAVE + 0.25, PATIO_C, -1.0)
+            for u, nn in ((0, f.t), (f.L, -f.t)):           # its ends, over the lean-to roof
+                B.add(BR, [f.P(u, 21.9, 0), f.P(u, 21.9, -1.0), f.P(u, EAVE + .3, -1.0), f.P(u, EAVE, 0)], PATIO_C, (nn[0], 0, nn[1]))
+            for j in range(k):
+                window(f, (j + 0.5) * p, 23.3, 0.9, 1.3, w=-1.0, frame=(0.78, 0.68, 0.58))
 
 
-def inner_tower(name):
-    cx, cz = IN_C[name]
-    r = 4.4
-    out = []
-    R = circle(cx, cz, r, 8, math.pi / 8)
-    Rf = circle(cx, cz, r + 1.2, 8, math.pi / 8)
-    out.append(taper(R, Rf, IN_TAL, LIZA - 0.3, TALUS))
-    top = IN_PAR + 1.5
-    out.append(striped_walls(R, IN_TAL, top - 1.0, 1.9, 0.35, phase=0.2))
-    out.append(zigzag(R, top - 3.2, top - 2.2, step=1.15))
-    out.append(band(R, top - 1.0, 1.0, 0.45))
-    RO = circle(cx, cz, r + 0.45, 8, math.pi / 8)
-    out.append(parapet_ring(RO, top, top + 0.9, 0.55))
-    out.append(cap(R, top, PAVING))
-    out += merlons_poly(RO, top + 0.9, depth=0.5, h=1.1, step=2.2, mw=1.0)
-    # wrapped in garitones (one on each outer face, a pair on the corner)
-    ang_out = math.atan2(cz, cx)
-    for k in range(8):
-        th = math.pi / 8 + k * math.pi / 4 + math.pi / 8
-        if math.cos(th - ang_out) < -0.35:
-            continue                                   # not on the side towards the patio
-        gx, gz = cx + (r * math.cos(math.pi / 8) + 0.55) * math.cos(th), cz + (r * math.cos(math.pi / 8) + 0.55) * math.sin(th)
-        out += garita(gx, gz, top - 6.0, top + 2.0, 1.0)
-    return out
+def inner_towers():
+    for k, (cx, cz) in IN_C.items():
+        o = np.array([cx, cz]); o = o / np.linalg.norm(o)
+        oct_tower(cx, cz, 3.75, IT_A, IT_A + .3, low=LIZA - 0.1, bands=I_BANDS + [(14.1, 15.9)], gr=1.32, skip=lambda n: float(n @ o) < -0.55)
+        R = 3.75 / math.cos(math.pi / 8)
+        a, b = ccw(circle(cx, cz, R + 0.7, 8)), ccw(circle(cx, cz, R + 0.02, 8))
+        for i in range(8):
+            j = (i + 1) % 8; th = math.pi / 4 * (i + .5)
+            B.add(BR, [(a[i][0], LIZA - .1, a[i][1]), (a[j][0], LIZA - .1, a[j][1]), (b[j][0], 16.2, b[j][1]), (b[i][0], 16.2, b[i][1])],
+                  TALUS, (math.cos(th), .3, math.sin(th)))
 
 
-def middle_turret():
-    """The round turret in the middle of the south front of the inner castle."""
-    a, b = np.array(IN_C["sw"]), np.array(IN_C["se"])
-    c = (a + b) / 2
-    r = 2.6
-    out = []
-    R = circle(c[0], c[1] + 1.0, r, 14)
-    out.append(striped_walls(R, LIZA - 0.3, IN_PAR + 1.6, 1.7, 0.35, phase=0.2))
-    out.append(band(R, IN_PAR + 1.6, 0.8, 0.3))
-    out.append(cap(circle(c[0], c[1] + 1.0, r + 0.3, 14), IN_PAR + 2.4, PAVING))
-    out += merlons_circle(c[0], c[1] + 1.0, r + 0.3, IN_PAR + 2.4, step=1.9, mw=0.85)
-    f = Face(np.array([c[0], c[1] + 1.0 + r]), np.array([1.0, 0.0]), np.array([0.0, 1.0]))
-    out += slit(f, 0.0, IN_TAL + 6.0)
-    out.append(f.poly([(-0.45, IN_WALK - 4.0), (0.45, IN_WALK - 4.0), (0.45, IN_WALK - 2.6), (-0.45, IN_WALK - 2.6)], DARK, 0.06))
-    return out
+K_BANDS = [(K_A - 7.4, K_A - 6.4), (K_A - 10.7, K_A - 9.7), (K_A - 14.0, K_A - 13.2), (K_A - 17.3, K_A - 16.6)]
 
 
 def keep():
-    out = []
-    K = KEEP
-    out.append(taper(K, ccw(offset(K, 1.0)), IN_TAL, LIZA - 0.3, TALUS))
-    out.append(striped_walls(K, IN_TAL, K_TOP - 3.4, 1.9, 0.32, phase=0.1))
-    out.append(zigzag(K, K_TOP - 3.4, K_TOP - 2.0, step=1.25))
-    out.append(walls(K, K_TOP - 3.4, K_TOP - 2.0, BRICK))
-    out.append(walls(K, K_TOP - 2.0, K_TOP - 1.0, BRICK))
-    out.append(band(K, K_TOP - 1.0, 1.0, 0.5))
-    KO = ccw(offset(K, 0.5))
-    out.append(parapet_ring(KO, K_TOP, K_TOP + 1.0, 0.6))
-    out.append(cap(K, K_TOP, PAVING))
-    out += merlons_poly(KO, K_TOP + 1.0, depth=0.55, h=1.2, step=2.3, mw=1.1)
-    # the four round corner turrets, banded, rising above the walls
+    for f in faces(KEEP):
+        brick(f, LIZA - 0.1, K_A + 0.4, K_BANDS)
+        fo = Face(f.a + f.n * OUTW, f.a + f.t * f.L + f.n * OUTW)
+        crown(fo, K_A, K_A + 0.4, 1.9, f.L - 1.9, merlons=False)
+        for s in (0.36, 0.64):
+            q = f.a + f.t * f.L * s + f.n * 0.35
+            garita(q[0], q[1], 0.95, K_A + 0.02, out=f.n, host=KEEP, shaft=4.7, cone=2.0, c=BRICK, sl=False, a0=math.atan2(f.n[1], f.n[0]) + math.pi / 8)
+        for u in (0.22, 0.5, 0.78):
+            merlon(fo, f.L * u, 1.25, K_A, 0.8)
+        window(f, f.L * 0.235, K_A - 2.9, 0.75, 1.2)
+        window(f, f.L * 0.765, K_A - 2.9, 0.75, 1.2)
+        window(f, f.L * 0.7, K_A - 8.6, 0.8, 1.2)
+        slit(f, f.L * 0.35, 21.0)
+    ctr = np.mean(KEEP, 0)
     for x, z, r in KEEP_T:
-        R = circle(x, z, r, 12)
-        out.append(striped_walls(R, LIZA - 0.3, K_TUR - 0.8, 1.9, 0.32, phase=0.1))
-        out.append(band(R, K_TUR - 0.8, 0.8, 0.3))
-        out.append(cap(circle(x, z, r + 0.3, 12), K_TUR, PAVING))
-        out += merlons_circle(x, z, r + 0.3, K_TUR, step=1.7, mw=0.8, depth=0.45)
-    # a garitón in the middle of each face, slits and windows
-    for a, b, L, t, n in edges(K):
-        f = Face(a, t, n)
-        p = a + t * (L / 2) + n * 1.0
-        out += garita(p[0], p[1], K_TOP - 6.5, K_TOP + 2.0, 1.0)
-        out += slit(f, L * 0.28, IN_TAL + 5.0)
-        out += slit(f, L * 0.72, IN_TAL + 10.0)
-        out.append(f.poly([(L * 0.3 - 0.5, K_TOP - 7.0), (L * 0.3 + 0.5, K_TOP - 7.0), (L * 0.3 + 0.5, K_TOP - 5.6),
-                           (L * 0.3 - 0.5, K_TOP - 5.6)], DARK, 0.05))
-    return out
+        o = np.array([x, z]) - ctr; o /= np.linalg.norm(o)
+        big_turret(x, z, r, K_A + 0.03, LIZA - 0.1, o, bands=K_BANDS, k=5)
+    ring_top(ccw(offset(KEEP, -0.1)), K_A + 0.35, PAVING, ST)
+    # the flag
+    x, z = 21.0, -16.0
+    B.mesh(ST, cyl(0.06, 0.05, 6.5, (0.8, 0.8, 0.8), 6).T(x, K_A + 0.35, z))
+    for a, b, c in ((0.0, 0.4, FLAG_R), (0.4, 1.2, FLAG_Y), (1.2, 1.6, FLAG_R)):
+        B.add(ST, [(x, K_A + 5.1 + a, z), (x + 2.4, K_A + 4.95 + a, z + .3), (x + 2.4, K_A + 4.95 + b, z + .3), (x, K_A + 5.1 + b, z)], c, (0, 0, 1))
 
 
 def build():
-    parts = [("moat", merge(moat())),
-             ("outer_enclosure", merge(outer_enclosure() + turrets())),
-             ("outer_towers", merge(sum((corner_tower(k) for k in CORNERS), []))),
-             ("east_gate_bridge", merge(east_gate_and_bridge())),
-             ("inner_castle", merge(inner_castle() + middle_turret())),
-             ("inner_towers", merge(sum((inner_tower(k) for k in ("nw", "se", "sw")), []))),
-             ("keep", merge(keep()))]
+    global B
+    parts = []
+    for name, fn in (("keep", [keep]), ("inner_castle", [inner_castle, inner_towers]), ("outer_enclosure", [outer_walls, outer_towers, east_gate]),
+                     ("moat", [town_wall, moat])):
+        B = Bag()
+        for g in fn:
+            g()
+        for mat, (V, F, C) in B.d.items():
+            m = Mesh(V, F, np.array(C))
+            if name != "moat":
+                m.c = m.c * (0.94 + 0.12 * fbm(m.v, 0.12, 11, 2))[:, None]
+            if mat != ST:                                   # Offlined shows warm colours more vivid than they are here
+                L = m.c @ np.array([0.299, 0.587, 0.114])
+                m.c = (L[:, None] + (m.c - L[:, None]) * 0.55) * 1.08
+            m.c = np.clip(m.c, 0, 1)
+            parts.append((f"{name}_{mat}", m, {"material": mat}))
     return parts
 
 
 def main():
     parts = build()
     out_dir = ROOT / "models" / QID
-    out_dir.mkdir(parents=True, exist_ok=True)
-    named = []
-    for name, m in parts:
-        if name != "moat":
-            k = 0.95 + 0.07 * fbm(m.v, 0.12, 11, 2)
-            m.c = np.clip(m.c * k[:, None], 0, 1)
-        named.append((name, m))
-    tris, size = write_glb(out_dir / "model.glb", named, roughness=0.92)
+    tris, size = write_glb(out_dir / "model.glb", parts, roughness=0.92, materials={BR: {"roughness": 0.92}, FL: {"roughness": 0.92}})
     meta = out_dir / "meta.json"
-    if meta.exists():
-        mj = json.loads(meta.read_text(encoding="utf-8"))
-        mj["triangles"] = int(tris)
-        meta.write_bytes((json.dumps(mj, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+    mj = json.loads(meta.read_text(encoding="utf-8"))
+    mj["triangles"] = int(tris)
+    meta.write_bytes((json.dumps(mj, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     print(f"{tris} triangles, {size / 1e6:.2f} MB, y0 = {Y0:.2f} m")
-    for name, m in named:
+    for name, m, _ in parts:
         print(f"  {name}: {m.tris} tris, y {m.v[:, 1].min():.1f}..{m.v[:, 1].max():.1f}")
 
 

@@ -30,6 +30,9 @@ Models built by code keep their script in `model_sources/<Q…>_<name>.py` (see 
   (`tools/build_release.py` with `tools/meshopt/compress.mjs`: "mo" in the manifest), which Offlined 4.x downloads.
 - Materials: PBR metallic-roughness (the glTF default). Vertex colours (`COLOR_0`) are welcome: they cost
   nothing and fit the illustrated look of 3D Map Flight. No lights, cameras or animations.
+  The **name of the material** picks the finish Offlined gives it: `concrete` (board marks and pours), `plaster`
+  (smooth painted walls, never bricks or ashlar), `slate` (roofs in small overlapping slates), `brick` (thin courses with lime
+  joints, also on battered walls; `brick_fluted` adds upright flutes), `rough_ashlar` (big bossed blocks laid dry, with rounded edges), `rubble` (small uneven stones), `voussoirs` (only the grain: the joints are modelled), `marble` (large blocks with thin joints, veins and a different tone for each piece; also right on domes, round towers and floors), `inlay` (dark stone scrolls and flowers set in a pale ground; give it the average grey, which is what shows from far away), `sandstone` (smooth ashlar with thin joints, whatever its colour), `glass`; with any other name the finish follows the colour and the slope (Spanish tiles, lead, ashlar, brick).
 - Textures: JPEG, PNG or WebP, **2048 × 2048 px at most**, and no more than two of that size in all.
 
 ## 3. Scale, axes and origin
@@ -88,7 +91,7 @@ Your model cannot rely on the terrain having the right shape; it has to bring th
    anything standing over water or over a void: the terrain is left exactly as it is (fitting it would raise
    the ground up to the deck).
 
-**The real ground of its area.** `python tools/terrain.py Q…` saves in `terrain.json` the detailed terrain around it (IGN MDT05 in Spain, 3DEP in the USA, SRTM elsewhere) and `python tools/review_ground.py Q…` tells how much your model floats or is buried on it (report for all of them in [GROUND_REVIEW.md](GROUND_REVIEW.md)).
+**The real ground of its area.** `python tools/terrain.py Q…` saves in `terrain.json` the detailed terrain around it (IGN MDT05 in Spain, 3DEP in the USA, GEDTM30 elsewhere) and `python tools/review_ground.py Q…` tells how much your model floats or is buried on it (report for all of them in [GROUND_REVIEW.md](GROUND_REVIEW.md)).
 
 **Common mistakes** (`tools/validate.py` warns about them):
 - A model whose base goes far below `y = 0` (it follows a slope) left on **flat**: it sinks. Use `keep`.
@@ -111,7 +114,7 @@ they stand on the ground (rule 8).
   never moves. Outwards it reaches the terrain Offlined really draws, over 3 to 8 m, and goes on 15 cm under it.
 
 **Rules for making one**
-1. Get the ground first: `python tools/terrain.py Q…` (IGN MDT05 in Spain, 3DEP in the USA, SRTM elsewhere),
+1. Get the ground first: `python tools/terrain.py Q…` (IGN MDT05 in Spain, 3DEP in the USA, GEDTM30 elsewhere),
    and build on it. `"ground": "keep"` and `ground_at` in `meta.json`. It must reach past the whole model, its
    skirt and 200 m more (where Offlined blends it into its own relief): for a model wider than about 2 km set
    `"terrain_radius"` (metres, default 1200). `seat.py` stops and tells you the value when it falls short.
@@ -121,8 +124,11 @@ they stand on the ground (rule 8).
    pieces at their own levels (terraces with retaining walls), never one tilted building.
 4. Walls go down to the ground under them. `seat.py` adds a plinth wherever the model stays above its edge, down
    to 1 m under the ground there.
+   Name natural rock nodes `rock…`: under them that plinth is rock too (`seat_rock`), and where the rim of the rock
+   (4 m) lies more than 0.2 m under the terrain, the terrain is what shows.
 5. The whole outline needs a floor (open courtyards included). `seat.py` lays one on `terrain.json` wherever
-   nothing of the model covers the ground it hides. A space the model closes in counts as a courtyard when it is
+   nothing of the model covers the ground it hides (within 2.5 m of the outline that filling belongs to the skirt,
+   so it follows the terrain). A space the model closes in counts as a courtyard when it is
    under 10,000 m² or the model covers most of it. A bigger open precinct (a park inside walls, a town inside its
    walls) stays the map's terrain, and the skirt runs along its inner edge too.
 6. Run `python tools/seat.py Q…` after the generator and after `terrain.py`. It adds the nodes `seat_floor`,
@@ -177,7 +183,12 @@ they stand on the ground (rule 8).
 | `ground_elev` | no | The height above sea level (m) of the ground where `y = 0` goes (at `ground_at` with `"keep"`, at the lowest point of the footprint with `"flatten"`), actually measured: a 1–5 m DTM (IGN, USGS 3DEP…) or a survey. Give it where Offlined's relief (90 m, or 450 m where there is no detailed relief) is far off: crests, cliffs, summits. Cite where it comes from in `sources`. |
 | `terrain_radius` | no | Half-width (m, 300–5000; default 1200) of the detailed terrain `tools/terrain.py` makes around the model (`terrain.json`). Larger for a monument in the mountains (Machu Picchu: 2500). |
 | `surround` | no | The vegetation around it even where the map does not have it: `{"kind": "rainforest" \| "forest" \| "conifer" \| "woodland" \| "palms" \| "garden", "radius": m, "clear"?: m, "density"?: 0–1}`. Offlined paints the ground in that colour and plants those trees in a circle of `radius` (full up to half of it, fading out to the edge), with a clearing of `clear` m next to the model; roads, buildings and water still take them out. Only where it really is like that (Machu Picchu in its mountain forest); not in a city. |
-| `terrain_cut` | no | `false` so that `tools/terrain.py` does not cut the building out of a surface model (SRTM): only for models that follow a hill with no building to remove. Default `true`. |
+| `terrain_cut` | no | `false` so that `tools/terrain.py` does not cut the building out of a 30 m model (GEDTM30, SRTM): only for models that follow a hill with no building to remove. Default `true`. |
+| `terrain_source` | no | `"tiles"`: `tools/terrain.py` takes the AWS Terrain Tiles here instead of GEDTM30. Compare both with `tools/review_ground.py` and keep the one the model sits better on. |
+| `terrain_summit` | no | `{"height": m above sea level, "flat": m, "slope": [N, E, S, W], "source"}`: a peak that the 30 m relief misses (Corcovado): `tools/terrain.py` raises it to its published height, falling away with those slopes (metres per metre). |
+| `terrain_dam` | no | Dams on a bare-earth relief: `[[[x, z] foot, [x, z] crest, [x, z] shore], …]`, sections along the dam in model metres. The relief takes the dam out as a ramp that climbs its downstream face or sinks the water beside the wall. Between foot and crest `terrain.py` leaves the ground of the foot; between crest and shore (optional), that of the shore. Put the crest point half way through the dam |
+| `terrain_lake` | no | With `terrain_dam`: level (m) of the reservoir. The water of the relief from the shore on, up to 4 m under it, goes to that level (surveys join flights with the water at different heights) |
+| `terrain_cell` | no | Cell of `terrain.json` in metres (8 or 15 by default); 4 for a thin dam |
 | `collision` | no | Only to tune the collision volume, which is made by itself from the model when the release is built: the model turned into boxes (cubes of about 1.5–4 m merged), what a plane can really hit — arches, the space under a bridge deck and the gaps between towers stay open, closed insides are solid. `{"voxel": metres, "close": metres, "add": [[x0, y0, z0, x1, y1, z1], …], "remove": […]}`: cube size, gaps narrower than `close` metres that are closed (default 6: the smallest plane in 3D Map Flight has a span of 8 m, so none gets through), and boxes in model metres made solid or open by hand. `"skip": ["ground", "trees", …]` leaves those parts (glTF node names) out of it: ground laid on the terrain, lawns, trees, rails — the terrain already stops a plane there, and as boxes they would make the cubes coarser for the rest. The web viewer shows it with «Collision». |
 | `based_on` | no | If the model adapts someone else's work: `{ "title", "author", "url", "license" }` — that licence must be CC-BY-4.0 or CC0-1.0 too. |
 | `ground_fit` | no | With `"ground": "keep"`: `false` for bridges, dams and anything over water or a void — Offlined does not reshape the terrain to the model (§3.1). Default `true`. |

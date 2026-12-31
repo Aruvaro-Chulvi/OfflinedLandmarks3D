@@ -2,32 +2,17 @@
 Depósito elevado de Chamberí (Q5803317), Madrid — built by code.
 
 Author: Álvaro C. Chulvi (with AI assistance). Licence of the resulting model: CC BY 4.0.
-The monument: the first elevated water tank of the Canal de Isabel II, Calle de Santa Engracia 125, built
-1907–1911 (in service 1912–1952) to a design by Luis Moya Idígoras (died 1953), the pumping plant by Ramón de
-Aguinaga; turned into an exhibition hall in 1986 by Antonio Lopera and Javier Alau. Protected (20th century).
+The monument: the first elevated water tank of the Canal de Isabel II, Calle de Santa Engracia 125, 1907–1911, by Luis Moya
+Idígoras; exhibition hall since 1986 (Antonio Lopera and Javier Alau).
 
 Measurements (see meta.json for the sources):
-- OpenStreetMap way 48238313 (building=water_tower): a circle 24 m across (area 446 m²) — the twelve-sided
-  plinth at the foot of the tower; the 1911 vertical section of the Canal (Wikimedia Commons, «Depósito elevado,
-  sección vertical, Madrid.jpg») scaled by those 24 m: the plinth up to 7.1 m, the battered brick shaft from
-  about 10.9 m (radius) at its foot to 9.9 m at 20 m, the brick gallery up to 22.9 m, the steel tank (radius
-  9.2 m) with its shoulder at 29.9 m and the top of its roof at 36.6 m (Wikipedia: water raised to 36 m,
-  1500 m³).
-- Photos on Commons (see meta.json): a twelve-sided brick shaft with a pier at every corner; tall recessed bays
-  of windows between them (pale panels, brick mullions, curved transoms), a hood over each bay, a band of slit
-  openings with brick crosses under a corbelled cornice; the piers rise above it with small caps. The tank is
-  clad in zinc (diamond scales, plain straps) with two round windows per side, a heavy cornice, a ribbed zinc
-  dome with a low ring on top and a finial. Round the foot, the plinth with slate lean-to roofs and twelve small
-  brick pavilions with tiled gables (one in front of each pier), on a granite socle; the door in the bay facing
-  the square.
-- Orthophoto PNOA: the twelve pavilions at bearings about 26° + 30°·k, so the sides face 11° + 30°·k; the side
-  with the door is taken as the main façade, facing 191°.
-Red brick, grey granite socle, grey slate, red tiles, zinc.
+- OpenStreetMap way 48238313: a circle 24 m across, the twelve-sided plinth at the foot.
+- IGN: ground 693 m, lidar surface 727 m on the roof of the tank, so 34 m to the ring on top of the dome.
+- 1911 photograph of the Canal (Wikimedia Commons, «CYII (1911-1912) 85.jpg») for the proportions between those two heights,
+  «Depósito elevado de Chamberí (Madrid) 01.jpg» for the foot and «…, Madrid.jpg» for the gallery and the tank.
+- PNOA orthophoto: the pavilions at bearings of about 26° + 30°·k, so one side faces 191°.
 
-Axes (docs/MODEL_SPEC.md): +Y up, the side with the door faces +Z (191°), origin on the ground at the centre of
-the OSM outline.
-
-    python model_sources/Q5803317_deposito_elevado_de_chamberi.py   -> models/Q5803317/model.glb
+Axes (docs/MODEL_SPEC.md): +Y up, the side with the door faces +Z (191°), origin on the ground at the centre.
 """
 from __future__ import annotations
 
@@ -37,326 +22,164 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, lathe, fbm, noise3, write_glb  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from archkit import add, at, bx, disc, limb, loop, rect, save  # noqa: E402
 
-OUT = ROOT / "models" / "Q5803317"
-rng = np.random.default_rng(1911)
-
-BRICK = np.array((0.58, 0.31, 0.21))
-BRICK_D = np.array((0.47, 0.22, 0.15))
-PANEL = (0.78, 0.72, 0.60)          # pale panels of the windows
-DARK = (0.10, 0.09, 0.09)
-GRANITE = np.array((0.60, 0.59, 0.56))
-SLATE = np.array((0.30, 0.32, 0.35))
-TILE = np.array((0.62, 0.29, 0.20))
-ZINC = np.array((0.52, 0.56, 0.58))
-ZINC_D = np.array((0.42, 0.46, 0.48))
-FOUND = -3.0
-
-N = 12
-STEP = 2 * math.pi / N
-TAN = math.tan(STEP / 2)
-COS = math.cos(STEP / 2)
+BR = np.array((0.60, 0.335, 0.235))
+BD = BR * 0.80
+PAN = np.array((0.76, 0.69, 0.57))
+GR = np.array((0.62, 0.60, 0.56))
+SL = np.array((0.33, 0.34, 0.36))
+TI = np.array((0.68, 0.31, 0.20))
+ZN = np.array((0.50, 0.53, 0.55))
+DK = (0.09, 0.08, 0.08)
+FND = -2.5
+T15 = math.tan(math.radians(15))
+A = lambda y: 10.55 - 0.118 * (y - 6.0)  # noqa: E731   apothem of the wall between the piers
 
 
-def apo(y):
-    """Apothem of the brick faces of the shaft at height y (battered: 10.45 m at 7 m, 9.6 m at 20 m)."""
-    return 10.45 - 0.065 * (np.asarray(y, float) - 7.0)
+def ring(a, n=12, off=15.0):
+    """Corners of the n-sided plan of apothem a (one side facing +Z)."""
+    r = a / math.cos(math.pi / n)
+    return [(r * math.sin(math.radians(off + k * 360 / n)), r * math.cos(math.radians(off + k * 360 / n))) for k in range(n)]
 
 
-A_REF = 10.0                          # details are built at this apothem and then warped onto the batter
+def circ(r, n=36):
+    return [(r * math.sin(2 * math.pi * k / n), r * math.cos(2 * math.pi * k / n)) for k in range(n)]
 
 
-def batter(m):
-    """Scale x and z about the axis so that a piece built at apothem A_REF follows the batter of the shaft."""
-    s = apo(np.clip(m.v[:, 1], 0.0, 23.0)) / A_REF
-    m.v[:, 0] *= s; m.v[:, 2] *= s
-    return m
+def quad(mat, y0, y1, u0, u1, d0, d1, c):
+    """A leaning panel on the side in use, d metres in front of the wall."""
+    add(mat, [(u0, y0, A(y0) + d0), (u1, y0, A(y0) + d0), (u1, y1, A(y1) + d1), (u0, y1, A(y1) + d1)], c, (0, 0.1, 1))
 
 
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
+# ── The foot: socle, walls, slate lean-to roofs, pavilions ─────────────────────────────────────────────────────────
+loop("stone", ring(12.0), FND, ring(12.0), 1.3, GR, "out")
+loop("stone", ring(12.0), 1.3, ring(11.7), 1.5, GR * 1.08, "up")
+loop("stone", ring(11.7), 1.5, ring(11.3), 1.5, GR, "up")
+loop("ladrillo", ring(11.3), 1.5, ring(11.3), 4.3, BR, "out")
+loop("slate", ring(11.75), 4.2, ring(A(8.0)), 8.0, SL, "up")
+loop("slate", ring(11.75), 4.05, ring(11.75), 4.2, SL * 0.7, "out")
+loop("slate", ring(11.3), 4.3, ring(11.75), 4.05, SL * 0.5, "down")
+for k in range(12):
+    with at(k * 30.0):
+        if k == 0:                                                   # the door
+            rect("hierro", -1.15, 1.15, 0.0, 2.7, DK, 12.03)
+            disc("hierro", 0, 2.7, 1.15, DK, 12.03, 14)
+            for s in (-1, 1):
+                bx("ladrillo", s * 1.5 - 0.35, s * 1.5 + 0.35, 0, 3.9, 11.0, 12.15, BD, "xXZY")
+            bx("ladrillo", -1.85, 1.85, 3.85, 4.15, 11.0, 12.2, BD, "xXZYy")
+        else:
+            rect("glass", -1.5, 1.5, 1.7, 3.9, (0.17, 0.20, 0.21), 11.33)
+            for u in (-0.5, 0.5):
+                bx("hierro", u - 0.05, u + 0.05, 1.7, 3.9, 11.3, 11.4, DK, "xXZ")
+    with at(k * 30.0 + 15.0):
+        z0, z1 = 10.2, 12.75
+        bx("ladrillo", -1.15, 1.15, FND, 6.6, z0, z1, BR, "xXZ")     # pavilion in front of the pier
+        bx("stone", -1.22, 1.22, FND, 1.3, z0, z1 + 0.07, GR, "xXZY")
+        rect("hierro", -0.42, 0.42, 1.5, 2.9, DK, z1 + 0.03)
+        disc("hierro", 0, 2.9, 0.42, DK, z1 + 0.03, 10)
+        for u in (-0.75, 0, 0.75):                                   # corbels under the gable
+            bx("ladrillo", u - 0.17, u + 0.17, 5.7, 6.5, z1, z1 + 0.18, BD, "xXZy")
+        bx("ladrillo", -1.3, 1.3, 6.5, 6.8, z0, z1 + 0.22, BD, "xXZy")
+        add("ladrillo", [(-1.3, 6.8, z1 + 0.2), (1.3, 6.8, z1 + 0.2), (0, 7.85, z1 + 0.2)], BR, (0, 0, 1))
+        for s in (-1, 1):
+            add("teja", [(s * 1.45, 6.75, z1 + 0.4), (s * 1.45, 6.75, 9.8), (0, 8.0, 9.8), (0, 8.0, z1 + 0.4)], TI, (s * 0.6, 0.8, 0))
+            add("ladrillo", [(s * 1.45, 6.6, z1 + 0.4), (0, 7.85, z1 + 0.4), (0, 8.0, z1 + 0.4), (s * 1.45, 6.75, z1 + 0.4)], TI * 0.8, (0, 0, 1))
 
+# ── The shaft: battered wall, bays of three lights on four floors, stepped piers ───────────────────────────────────
+TOP = 20.6
+loop("ladrillo", ring(A(4)), 4.0, ring(A(TOP)), TOP, BR, "out")
+FL = [8.6, 11.35, 14.0, 16.6, 19.1]
+for k in range(12):
+    with at(k * 30.0):
+        w = 1.22
+        quad("hierro", FL[0], FL[-1], -w, w, 0.02, 0.02, np.array(DK) * 1.6)
+        for f0, f1 in zip(FL, FL[1:]):
+            for u in (-0.82, 0.0, 0.82):
+                quad("plaster", f0 + 0.18, f1 - 0.42, u - 0.27, u + 0.27, 0.05, 0.05, PAN)
+            y = f1 - 0.36                                            # bowed transom
+            for u0, u1, d0, d1 in ((-w, -0.45, 0.10, 0.34), (-0.45, 0.45, 0.34, 0.34), (0.45, w, 0.34, 0.10)):
+                a = A(y)
+                add("ladrillo", [(u0, y, a + d0), (u1, y, a + d1), (u1, y + 0.36, a + d1), (u0, y + 0.36, a + d0)], BR * 1.06, (0, 0, 1))
+                add("ladrillo", [(u0, y + 0.36, a + d0), (u1, y + 0.36, a + d1), (u1, y + 0.36, a - 0.1), (u0, y + 0.36, a - 0.1)], BR * 1.1, (0, 1, 0))
+        for u in (-0.41, 0.41):
+            quad("ladrillo", FL[0], FL[-1], u - 0.12, u + 0.12, 0.16, 0.16, BR)
+        for s in (-1, 1):                                            # jambs
+            quad("ladrillo", FL[0] - 0.4, FL[-1], *sorted((s * w, s * (w + 0.55))), 0.30, 0.30, BR * 0.96)
+            y0, y1 = FL[0] - 0.4, FL[-1]
+            add("ladrillo", [(s * w, y0, A(y0)), (s * w, y0, A(y0) + 0.3), (s * w, y1, A(y1) + 0.3), (s * w, y1, A(y1))], BD, (-s, 0, 0))
+        P = [(-w - 0.55, 19.0), (-w * 0.55, 19.55), (0, 19.75), (w * 0.55, 19.55), (w + 0.55, 19.0)]
+        a = A(19.4)                                                  # hood over the bay
+        for (u0, y0), (u1, y1) in zip(P, P[1:]):
+            add("ladrillo", [(u0, y0, a + 0.62), (u1, y1, a + 0.62), (u1, y1 + 0.42, a + 0.62), (u0, y0 + 0.42, a + 0.62)], BR * 1.05, (0, 0, 1))
+            add("ladrillo", [(u0, y0 + 0.42, a + 0.62), (u1, y1 + 0.42, a + 0.62), (u1, y1 + 0.8, a - 0.1), (u0, y0 + 0.8, a - 0.1)], BR * 1.1, (0, 1, 0))
+            add("ladrillo", [(u0, y0, a + 0.62), (u1, y1, a + 0.62), (u1, y1, a - 0.1), (u0, y0, a - 0.1)], BD * 0.8, (0, -1, 0))
+    with at(k * 30.0 + 15.0):
+        for hw, d, yt in ((1.05, 0.35, 19.4), (0.72, 0.72, 20.4)):   # the pier in two steps, up to the gallery
+            r0, r1 = A(4) / math.cos(math.radians(15)) + d, A(yt) / math.cos(math.radians(15)) + d
+            for s in (-1, 1):
+                add("ladrillo", [(s * hw, 4, r0), (s * hw, 4, r0 - 1.3), (s * hw, yt, r1 - 1.3), (s * hw, yt, r1)], BD * 1.08, (s, 0, 0))
+            add("ladrillo", [(-hw, 4, r0), (hw, 4, r0), (hw, yt, r1), (-hw, yt, r1)], BR, (0, 0.1, 1))
+            add("ladrillo", [(-hw, yt, r1), (hw, yt, r1), (hw, yt + 0.5, r1 - 0.6), (-hw, yt + 0.5, r1 - 0.6)], BR * 1.1, (0, 1, 0.4))
 
-def around(ms, offset=0.0):
-    """Copies of a piece built on the +Z side, turned to all twelve sides."""
-    ms = [m for m in ms if m is not None]
-    one = merge(ms)
-    return merge([one.copy().R(0, offset + k * STEP, 0) for k in range(N)])
+# ── The gallery of slits and its cornice ───────────────────────────────────────────────────────────────────────────
+G0, G1, AG = TOP, 24.3, 9.05
+loop("ladrillo", ring(AG), G0 - 0.4, ring(AG), G1, BR, "out")
+loop("ladrillo", ring(AG + 0.3), G0, ring(AG + 0.3), G0 + 0.35, BR * 1.05, "out")
+loop("ladrillo", ring(AG + 0.3), G0 + 0.35, ring(AG), G0 + 0.4, BR * 1.1, "up")
+loop("ladrillo", ring(A(TOP) - 0.1), G0 - 0.05, ring(AG + 0.3), G0, BD, "down")
+for a, y0, y1 in ((AG + 0.18, G1 - 0.65, G1 - 0.3), (AG + 0.42, G1 - 0.3, G1)):
+    loop("ladrillo", ring(a), y0, ring(a), y1, BR * 1.05, "out")
+    loop("ladrillo", ring(a - 0.3), y0, ring(a), y0, BD * 0.8, "down")
+loop("ladrillo", ring(AG + 0.42), G1, ring(8.4), G1 + 0.1, BR, "up")
+for k in range(12):
+    with at(k * 30.0):
+        for j in range(6):
+            u = -1.45 + 0.58 * j
+            rect("hierro", u - 0.15, u + 0.15, G0 + 0.75, G0 + 2.15, DK, AG + 0.03)
+            if j < 5:                                                # brick crosses between the heads
+                rect("hierro", u + 0.29 - 0.08, u + 0.29 + 0.08, G0 + 2.3, G0 + 2.8, DK, AG + 0.03)
+                rect("hierro", u + 0.29 - 0.2, u + 0.29 + 0.2, G0 + 2.47, G0 + 2.63, DK, AG + 0.035)
+    with at(k * 30.0 + 15.0):
+        r = AG / math.cos(math.radians(15))
+        bx("ladrillo", -0.62, 0.62, G0 - 0.3, 25.4, r - 1.1, r + 0.55, BR, "xXZz")
+        bx("ladrillo", -0.72, 0.72, 25.4, 25.75, r - 1.2, r + 0.65, BR * 1.08, "xXzZYy")
+        rect("ladrillo", -0.22, 0.22, G0 + 0.6, 25.0, BD, r + 0.58)
 
-
-def brick(base=BRICK, seed=3):
-    base = np.asarray(base, float)
-
-    def fn(v):
-        n1 = fbm(v, 0.25, seed, 3) - 0.5
-        n2 = noise3(v, 1.3, seed + 7) - 0.5
-        k = 1 + 0.16 * n1 + 0.08 * n2
-        return np.clip(np.outer(k, base), 0, 1)
-    return fn
-
-
-def tone(base, amp=0.08, seed=5, freq=0.4):
-    base = np.asarray(base, float)
-    return lambda v: np.clip(np.outer(1 + amp * (fbm(v, freq, seed, 2) - 0.5) * 2, base), 0, 1)
-
-
-def ngon_band(a0, a1, y0, y1, c, n=N, rot=0.0, top=False):
-    """A band of an n-sided prism (apothem a0 at y0, a1 at y1), each side its own quad; sides face 0 + k·360/n."""
-    st = 2 * math.pi / n
-    t = math.tan(st / 2)
-    V, F = [], []
-    for k in range(n):
-        p = rot + k * st
-        nx, nz = math.sin(p), math.cos(p)
-        tx, tz = math.cos(p), -math.sin(p)
-        q = [(a0, -1, y0), (a0, 1, y0), (a1, 1, y1), (a1, -1, y1)]
-        o = len(V)
-        for a, s, y in q:
-            w = a * t * s
-            V.append((nx * a + tx * w, y, nz * a + tz * w))
-        F += [(o, o + 2, o + 1), (o, o + 3, o + 2)]
-    m = Mesh(V, F, c)
-    _out(m)
-    if top:
-        ring = [(a1 / math.cos(st / 2) * math.sin(rot + (k + 0.5) * st), a1 / math.cos(st / 2) * math.cos(rot + (k + 0.5) * st)) for k in range(n)]
-        Vc = [(x, y1, z) for x, z in ring] + [(0, y1, 0)]
-        Fc = [(n, (k + 1) % n, k) for k in range(n)]
-        mc = Mesh(Vc, Fc, c)
-        _up(mc)
-        m = merge([m, mc])
-    return m
-
-
-def _out(m):
-    """Make every face point away from the axis."""
-    a, b, c = m.v[m.f[:, 0]], m.v[m.f[:, 1]], m.v[m.f[:, 2]]
-    nrm = np.cross(b - a, c - a)
-    ctr = (a + b + c) / 3
-    flip = (nrm[:, 0] * ctr[:, 0] + nrm[:, 2] * ctr[:, 2]) < 0
-    m.f[flip] = m.f[flip][:, ::-1]
-    return m
-
-
-def _up(m):
-    a, b, c = m.v[m.f[:, 0]], m.v[m.f[:, 1]], m.v[m.f[:, 2]]
-    flip = np.cross(b - a, c - a)[:, 1] < 0
-    m.f[flip] = m.f[flip][:, ::-1]
-    return m
-
-
-def sphere(r, c, seg=12, rings=7):
-    prof = [(r * math.sin(t), -r * math.cos(t)) for t in np.linspace(0, math.pi, rings + 1)]
-    return lathe(prof, c, seg)
-
-
-# ── The plinth: granite socle, brick wall, slate lean-to roofs, twelve pavilions ──────────────────────────
-A_PL = 11.75          # apothem of the plinth (circumradius 12.2 m: the 446 m² of the OSM outline)
-Y_EAVE, Y_PL = 4.6, 7.1
-
-
-def plinth():
-    out = []
-    out.append(ngon_band(A_PL + 0.15, A_PL + 0.15, FOUND, 0.0, GRANITE * 0.85))
-    out.append(ngon_band(A_PL + 0.15, A_PL + 0.05, 0.0, 1.0, GRANITE).paint(tone(GRANITE, 0.12, 4, 1.2)))
-    out.append(ngon_band(A_PL + 0.05, A_PL + 0.05, 1.0, 1.15, GRANITE * 1.05, top=False))
-    out.append(ngon_band(A_PL, A_PL, 1.0, Y_EAVE - 0.3, BRICK).paint(brick(BRICK, 11)))
-    out.append(ngon_band(A_PL + 0.25, A_PL + 0.25, Y_EAVE - 0.3, Y_EAVE, BRICK_D).paint(brick(BRICK_D, 12)))
-    # the lean-to roof up to the shaft
-    out.append(ngon_band(A_PL + 0.45, float(apo(Y_PL)) - 0.05, Y_EAVE, Y_PL, SLATE).paint(tone(SLATE, 0.1, 13, 0.8)))
-    return out
-
-
-def pavilion():
-    """The small brick pavilion in front of a pier (built on the corner at +Z, turned by 15° later)."""
-    a = A_PL / COS + 0.15       # its front, a little out of the plinth
-    w = 2.5
-    out = [B(-w / 2, w / 2, FOUND, 7.5, a - 3.2, a, BRICK_D).paint(brick(BRICK_D, 21)),
-           B(-w / 2 - 0.12, w / 2 + 0.12, 7.5, 7.75, a - 3.2, a + 0.12, BRICK).paint(brick(BRICK, 22)),
-           B(-0.35, 0.35, 0.0, 7.5, a, a + 0.18, BRICK_D)]
-    # the tiled gable roof, ridge pointing outwards
-    hw, y0, y1, z0, z1 = w / 2 + 0.25, 7.75, 8.75, a - 3.2, a + 0.3
-    V = [(-hw, y0, z0), (0, y1, z0), (hw, y0, z0), (-hw, y0, z1), (0, y1, z1), (hw, y0, z1)]
-    F = [(0, 4, 1), (0, 3, 4), (1, 4, 5), (1, 5, 2), (3, 0, 2), (3, 2, 5)]
-    roof = Mesh(V, F, TILE)
-    out.append(roof.paint(tone(TILE, 0.1, 23, 1.0)))
-    gab = Mesh([(-w / 2, 7.75, a + 0.02), (w / 2, 7.75, a + 0.02), (0, 8.6, a + 0.02)], [(0, 1, 2)], BRICK)
-    out.append(gab)
-    return out
-
-
-def door():
-    """The arched door in the plinth on the +Z side."""
-    z = A_PL + 0.03
-    out = [B(-1.5, 1.5, 0.0, 3.0, z - 0.2, z, DARK)]
-    arc = [(1.5 * math.cos(t), 3.0 + 0.9 * math.sin(t)) for t in np.linspace(0, math.pi, 10)]
-    V = [(x, y, z) for x, y in arc] + [(0, 3.0, z)]
-    F = [(len(arc), i, i + 1) for i in range(len(arc) - 1)]
-    out.append(Mesh(V, F, DARK))
-    out.append(B(-1.85, 1.85, 3.9, 4.15, z, z + 0.15, GRANITE))
-    return out
-
-
-# ── The shaft ─────────────────────────────────────────────────────────────────────────────────────────
-Y_BAY, Y_HOOD, Y_GAL, Y_TOP, Y_PIER = 8.9, 19.0, 19.7, 23.0, 24.3
-
-
-def shaft_core():
-    out = []
-    # full faces below the bays and around the gallery; in the zone of the bays the core is set back behind
-    # the window panels (the piers and the jambs close the sides)
-    for y0, y1, d in ((FOUND, 0.0, 0), (0.0, Y_BAY, 0), (Y_BAY, Y_HOOD, 0.62), (Y_HOOD, 19.7, 0), (19.7, Y_TOP, 0)):
-        out.append(ngon_band(float(apo(y0)) - d, float(apo(y1)) - d, y0, y1, BRICK,
-                             top=(y1 == Y_TOP)).paint(brick(BRICK, 31)))
-    return out
-
-
-def bay():
-    """The recessed window bay of a side, built at apothem A_REF on +Z (then battered)."""
-    a = A_REF
-    w = 2 * a * TAN - 2.6            # between the piers
-    hw = w / 2
-    out = [B(-hw - 0.1, hw + 0.1, Y_BAY - 0.3, Y_BAY, a - 0.7, a + 0.1, BRICK_D)]          # the sill of the bay
-    # the recess: pale panels set back 0.45 m, framed by brick
-    zb = a - 0.45
-    out.append(B(-hw, hw, Y_BAY, Y_HOOD, zb - 0.05, zb + 0.02, PANEL).paint(tone(PANEL, 0.05, 41, 0.5)))
-    # the jambs of the recess (cover the edge of the core)
-    out.append(B(-hw - 0.3, -hw + 0.12, Y_BAY, Y_HOOD, a - 0.7, a + 0.02, BRICK_D))
-    out.append(B(hw - 0.12, hw + 0.3, Y_BAY, Y_HOOD, a - 0.7, a + 0.02, BRICK_D))
-    # mullions
-    for x in (-hw / 3, hw / 3):
-        out.append(B(x - 0.2, x + 0.2, Y_BAY, Y_HOOD, zb, zb + 0.3, BRICK).paint(brick(BRICK, 42)))
-    # curved transoms (brick bands, bowed out)
-    for y in (Y_BAY, Y_BAY + 2.55, Y_BAY + 5.1, Y_BAY + 7.65):
-        n = 8
-        xs = np.linspace(-hw, hw, n + 1)
-        bow = 0.35 * (1 - (xs / hw) ** 2)
-        for i in range(n):
-            out.append(B(xs[i], xs[i + 1], y - 0.25, y, zb, zb + 0.25 + 0.5 * (bow[i] + bow[i + 1]) / 2, BRICK))
-    # the small iron grilles low in the lights of the two lower tiers
-    for y in (Y_BAY + 2.3, Y_BAY + 4.85):
-        for x0, x1 in ((-hw + 0.15, -hw / 3 - 0.2), (-hw / 3 + 0.2, hw / 3 - 0.2), (hw / 3 + 0.2, hw - 0.15)):
-            out.append(B(x0 + 0.1, x1 - 0.1, y - 0.7, y - 0.25, zb - 0.02, zb + 0.04, (0.36, 0.33, 0.30)))
-    # the hood over the bay: a bowed ledge
-    n = 10
-    xs = np.linspace(-hw - 0.1, hw + 0.1, n + 1)
-    bow = 0.55 * (1 - (xs / (hw + 0.1)) ** 2)
-    for i in range(n):
-        out.append(B(xs[i], xs[i + 1], Y_HOOD, Y_GAL, a - 0.7, a + 0.25 + (bow[i] + bow[i + 1]) / 2, BRICK_D).paint(brick(BRICK_D, 43)))
-    # the gallery: slit openings with brick crosses, corbels, cornice
-    gw = 2 * apo(21.0) / A_REF * a * TAN - 2.6
-    ghw = gw / 2
-    k = 7
-    xs = np.linspace(-ghw + 0.3, ghw - 0.3, k)
-    for x in xs:
-        out.append(B(x - 0.13, x + 0.13, 20.3, 21.9, a - 0.05, a + 0.02, DARK))
-        out.append(B(x - 0.22, x + 0.22, 22.15, 22.27, a - 0.05, a + 0.03, DARK))
-        out.append(B(x - 0.07, x + 0.07, 22.0, 22.45, a - 0.05, a + 0.03, DARK))
-    out.append(B(-ghw, ghw, 20.0, 20.3, a, a + 0.25, BRICK))                 # the sill of the gallery
-    for x in np.linspace(-ghw + 0.2, ghw - 0.2, 12):                          # corbels under the cornice
-        out.append(B(x - 0.1, x + 0.1, 22.55, 22.75, a, a + 0.25, BRICK_D))
-    out.append(B(-ghw - 0.1, ghw + 0.1, 22.75, Y_TOP, a - 0.1, a + 0.4, BRICK).paint(brick(BRICK, 44)))
-    return out
-
-
-def pier():
-    """The brick pier on a corner, built on the radial line at +Z (then turned by 15° and battered)."""
-    r = A_REF / COS
-    out = [B(-1.2, 1.2, FOUND, Y_PIER, r - 1.3, r + 0.45, BRICK).paint(brick(BRICK, 51))]
-    # two grooves up the front (the doubled pilasters)
-    for x in (-0.45, 0.45):
-        out.append(B(x - 0.06, x + 0.06, 7.5, 21.0, r + 0.44, r + 0.47, BRICK_D * 0.85))
-    # set-backs and cap
-    out.append(B(-1.3, 1.3, 7.1, 7.5, r - 0.5, r + 0.6, BRICK_D))
-    out.append(B(-1.3, 1.3, Y_PIER, Y_PIER + 0.25, r - 1.3, r + 0.6, BRICK_D))
-    out.append(B(-1.0, 1.0, Y_PIER + 0.25, Y_PIER + 0.55, r - 1.1, r + 0.4, BRICK).paint(brick(BRICK, 52)))
-    for x in (-0.4, 0.4):
-        out.append(B(x - 0.12, x + 0.12, 23.6, 23.95, r + 0.44, r + 0.5, DARK))
-    return out
-
-
-# ── The tank ──────────────────────────────────────────────────────────────────────────────────────────
-R_T = 9.25
-Y_T0, Y_SH, Y_DOME = 22.0, 28.0, 33.8
-
-
-def tank():
-    out = []
-    seg = 96
-    drum = cyl(R_T, R_T, Y_SH - Y_T0, ZINC, seg, caps=False).T(0, Y_T0, 0)
-
-    def scales(v):
-        ang = np.arctan2(v[:, 0], v[:, 2])
-        d = ((ang * R_T / 0.55) + v[:, 1] / 0.55)
-        e = ((ang * R_T / 0.55) - v[:, 1] / 0.55)
-        k = 1 + 0.05 * np.sign(np.sin(d * math.pi) * np.sin(e * math.pi)) + 0.07 * (fbm(v, 0.3, 61, 2) - 0.5)
-        return np.clip(np.outer(k, ZINC), 0, 1)
-    out.append(drum.paint(scales))
-    # plain straps at every side and a band at the foot of the drum
-    for k in range(N):
-        out.append(B(-0.35, 0.35, Y_T0, Y_SH, R_T - 0.05, R_T + 0.06, ZINC * 1.06).R(0, STEP / 2 + k * STEP, 0))
-    out.append(cyl(R_T + 0.06, R_T + 0.06, 0.9, ZINC_D, seg, caps=False).T(0, 23.0, 0))
-    # two round windows a side
-    for k in range(N):
-        for d in (-0.16, 0.16):
-            p = k * STEP + d
-            ring = cyl(0.5, 0.5, 0.18, ZINC_D, 14).R(math.pi / 2, 0, 0).T(0, 24.9, R_T - 0.02)
-            glass = cyl(0.36, 0.36, 0.05, DARK, 12).R(math.pi / 2, 0, 0).T(0, 24.9, R_T + 0.17)
-            out += [ring.R(0, p, 0), glass.R(0, p, 0)]
-    # the cornice
-    prof = [(R_T, Y_SH - 0.3), (R_T + 0.25, Y_SH - 0.1), (R_T + 0.25, Y_SH + 0.15), (R_T + 0.5, Y_SH + 0.35),
-            (R_T + 0.55, Y_SH + 0.6), (R_T + 0.3, Y_SH + 0.7), (R_T + 0.15, Y_SH + 0.75)]
-    out.append(lathe(prof, ZINC_D, seg))
-    # the ribbed dome
-    y0 = Y_SH + 0.75
-    ts = np.linspace(0, math.pi / 2, 9)
-    r_top = 4.6
-    prof = [(r_top + (R_T + 0.15 - r_top) * math.cos(t), y0 + (Y_DOME - y0) * math.sin(t)) for t in ts]
-    dome = lathe(prof, ZINC, seg)
-    ang = np.arctan2(dome.v[:, 0], dome.v[:, 2])
-    rib = (np.round(ang / (2 * math.pi / seg)).astype(int) % 2 == 0)
-    rr = np.hypot(dome.v[:, 0], dome.v[:, 2])
-    s = np.where(rib, (rr + 0.06) / np.maximum(rr, 1e-6), 1.0)
-    dome.v[:, 0] *= s; dome.v[:, 2] *= s
-    out.append(dome.paint(tone(ZINC, 0.08, 63, 0.4)))
-    # the ring on top (ventilation), its roof and the finial
-    out.append(cyl(r_top, r_top, 0.15, ZINC_D, 48).T(0, Y_DOME, 0))
-    out.append(cyl(r_top - 0.15, r_top - 0.15, 0.55, DARK, 48, caps=False).T(0, Y_DOME + 0.15, 0))
-    for k in range(24):
-        out.append(B(-0.06, 0.06, Y_DOME + 0.15, Y_DOME + 0.7, r_top - 0.2, r_top - 0.05, ZINC_D).R(0, k * 2 * math.pi / 24, 0))
-    out.append(lathe([(r_top + 0.2, Y_DOME + 0.7), (r_top + 0.2, Y_DOME + 0.85), (2.0, 34.95), (0.0, 35.15)], ZINC, 48))
-    out.append(cyl(0.12, 0.08, 0.6, ZINC_D, 8).T(0, 35.0, 0))
-    out.append(sphere(0.28, ZINC_D, 10, 6).T(0, 35.8, 0))
-    out.append(cyl(0.05, 0.01, 2.2, DARK, 6).T(0, 36.0, 0))
-    # the floor of the tank behind the brick (closes the drum at the bottom)
-    out.append(cyl(R_T, R_T, 0.2, ZINC_D, seg).T(0, Y_T0, 0))
-    return out
-
-
-def tower():
-    parts = []
-    parts += plinth()
-    parts.append(around(pavilion(), STEP / 2))
-    parts += door()
-    parts += shaft_core()
-    parts.append(around([batter(m) for m in bay()]))
-    parts.append(around([batter(m) for m in pier()], STEP / 2))
-    return merge(parts)
-
-
-def main():
-    OUT.mkdir(parents=True, exist_ok=True)
-    brickwork = tower()
-    zinc = merge(tank())
-    tris, size = write_glb(OUT / "model.glb", [("deposito_elevado", brickwork), ("deposito_cuba", zinc, {"material": "zinc"})],
-                           roughness=0.9, materials={"zinc": {"metallic": 0.35, "roughness": 0.55}})
-    m = merge([brickwork, zinc])
-    lo, hi = m.v.min(0), m.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
-
-
-if __name__ == "__main__":
-    main()
+# ── The tank: zinc drum, cornice, ribbed dome and its ring ─────────────────────────────────────────────────────────
+RT = 9.15
+SC = [ZN * (1.03 if i % 2 else 0.97) for i in range(36)]
+loop("lead", circ(RT), G1, circ(RT), 26.2, np.array(SC), "out")
+loop("lead", circ(RT + 0.08), 26.2, circ(RT + 0.08), 26.4, ZN * 0.85, "out")
+loop("lead", circ(RT), 26.4, circ(RT), 28.4, np.array(SC[::-1]), "out")
+for r, y0, y1, c in ((RT + 0.16, 28.4, 28.75, 0.9), (RT + 0.3, 28.75, 29.35, 1.0), (RT + 0.5, 29.35, 29.7, 1.1)):
+    loop("lead", circ(r), y0, circ(r), y1, ZN * c, "out")
+    loop("lead", circ(r - 0.25), y0, circ(r), y0, ZN * 0.6, "down")
+D = [(RT + 0.5, 29.7), (RT + 0.1, 30.1), (8.6, 31.2), (7.5, 32.3), (6.0, 33.15), (4.5, 33.6)]
+for (r0, y0), (r1, y1) in zip(D, D[1:]):
+    loop("lead", circ(r0), y0, circ(r1), y1, ZN * 1.08, "up")
+for i in range(36):                                                  # standing seams
+    with at(i * 10.0):
+        for (r0, y0), (r1, y1) in zip(D[1:], D[2:]):
+            for s in (-1, 1):
+                add("lead", [(s * 0.06, y0 - 0.02, r0), (s * 0.06, y0 + 0.12, r0 + 0.06), (s * 0.06, y1 + 0.12, r1 + 0.04), (s * 0.06, y1 - 0.02, r1)], ZN * 0.8, (s, 0, 0))
+            add("lead", [(-0.06, y0 + 0.12, r0 + 0.06), (0.06, y0 + 0.12, r0 + 0.06), (0.06, y1 + 0.12, r1 + 0.04), (-0.06, y1 + 0.12, r1 + 0.04)], ZN * 1.15, (0, 1, 0.6))
+loop("hierro", circ(4.4), 33.5, circ(4.4), 33.95, DK, "out")
+loop("lead", circ(4.4), 33.9, circ(4.8), 33.9, ZN * 0.5, "down")
+loop("lead", circ(4.8), 33.9, circ(4.8), 34.05, ZN * 0.95, "out")
+loop("lead", circ(4.8), 34.05, circ(0.4), 34.75, ZN * 0.9, "up")
+limb("steel", (0, 34.5, 0), (0, 35.6, 0), 0.4, 0.16, ZN, 8)
+limb("steel", (0, 35.6, 0), (0, 38.0, 0), 0.07, 0.03, ZN * 0.8, 5)
+for k in range(12):
+    with at(k * 30.0):
+        for u in (-0.85, 0.85):                                      # a pair of round windows on every side
+            z = math.sqrt(RT * RT - u * u) + 0.06
+            disc("lead", u, 25.35, 0.52, ZN * 1.15, z + 0.03, 14)
+            disc("hierro", u, 25.35, 0.37, DK, z + 0.08, 14)
+    with at(k * 30.0 + 15.0):                                        # ladders of straps over the piers
+        for u in (-0.5, 0.5):
+            bx("lead", u - 0.05, u + 0.05, 25.7, 28.4, RT - 0.1, RT + 0.12, ZN * 0.8, "xXZ")
+        for y in (26.9, 27.6):
+            bx("lead", -0.5, 0.5, y, y + 0.09, RT - 0.1, RT + 0.1, ZN * 0.8, "ZYy")
+save("Q5803317", footprint=ring(13.2), vary=0.10)

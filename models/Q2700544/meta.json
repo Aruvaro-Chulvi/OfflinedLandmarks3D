@@ -38,25 +38,25 @@
       "url": "https://en.wikipedia.org/wiki/Roman_Theatre_(M%C3%A9rida)"
     },
     {
-      "title": "Wikimedia Commons — «Teatro Romano de Mérida (Badajoz, España) 02.jpg» and «Teatro Romano de Mérida (1).JPG» (near-frontal views of the frons, heights measured on them, ±5 %), «Teatro romano de Mérida, España.jpg» (podium, statues, pulpitum front), «Teatro romano de Mérida. España-2.jpg» (cavea), «Visión panorámica del conjunto arqueológico de anfiteatro y teatro romano.jpg» (peristyle garden)",
-      "url": "https://commons.wikimedia.org/wiki/File:Teatro_Romano_de_M%C3%A9rida_(Badajoz,_Espa%C3%B1a)_02.jpg"
-    },
-    {
       "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 — plan of the frons, the garden, the rebuilt portico and the hall of the imperial cult",
       "url": "https://www.ign.es/wms-inspire/pnoa-ma"
     },
     {
-      "title": "Terrain: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py) — the orchestra is the lowest point, the street round the top of the cavea 10–12 m above it",
-      "url": "https://centrodedescargas.cnig.es"
+      "title": "IGN/CNIG (Spain) — terrain model MDT and lidar surface MDS: ground levels and heights, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es)",
+      "url": "https://centrodedescargas.cnig.es/CentroDescargas/"
+    },
+    {
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: Mérida 2024-08-20 - Teatro Romano 01.jpg; Mérida 2024-08-20 - Teatro Romano 02.jpg; Mérida 2024-08-20 - Teatro Romano 03.jpg; Mérida 2024-08-20 - Teatro Romano 04.jpg; Mérida 2024-08-20 - Teatro Romano 05.jpg; Mérida 2024-08-20 - Teatro Romano 06.jpg; J29 324 Außenseite mit Zuschauerzugang.jpg; J29 327 Zuschauerraum.jpg; J29 328 Bühnenhaus.jpg; Ancient Roman theatre in Mérida 2023.jpg; Mérida - Teatro - 01.jpg; Merida - 20240922133041.jpg; Merida - 20240922133425.jpg; Merida - 20240922140619.jpg; Merida - 20240922140912.jpg; Mérida-Teatro-1.jpg; GradasTeatroRomano.JPG; Roman Theatre Merida 2.jpg",
+      "url": "https://commons.wikimedia.org/wiki/Category:Ancient_Roman_theatre_of_M%C3%A9rida"
     }
   ],
-  "notes": "Built by code (model_sources/Q2700544_teatro_romano_de_merida.py, tools/meshkit.py) with AI assistance. The theatre as it stands today: the orchestra with its white and bluish marble slabs, the three seats of honour and the marble parapet; the ima cavea (22 rows, six stairways) with the vomitoria in its balteus, the media cavea (5 rows), and the summa cavea as seven ruined masses of Roman concrete between the vomitoria («Las Siete Sillas») behind a broken outer wall; the cavea ends and the parodoi with their arched outer gates; the pulpitum with its front of rectangular and semicircular niches and the small stairs; the restored scaenae frons — podium, two Corinthian orders with blue-grey shafts and white capitals and entablatures, statues between the lower columns, the semicircular exedra with the valva regia and the two valvae hospitales, the broken pediment, the upper order complete only on the north-east half and free-standing columns on the south-west end; the rooms of the postscaenium; the porticus post scaenam garden with its beds, lawns, round basin and trees, the stumps of the double colonnade, the rebuilt roofed stretch and the hall of the imperial cult. Simplified or uncertain: the exact layout of the columns of the frons (from photos, not from a survey), the heights of the seats (published row counts; the MDT05 smooths the cavea), the inner vaults and corridors of the cavea (not modelled), the festival equipment (left out), the ruined tops of the walls (approximate). Neighbouring ruins (Casa-basílica, latrines) are not included.",
+  "notes": "Built by code (model_sources/Q2700544_teatro_romano_de_merida.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The stage front with its projecting and curved bodies, each column placed from a frontal photograph, the statues, the broken pediment and the masonry behind; the seats with their stairs and openings, the ruined top of the cavea, the side entrances, the orchestra and the garden with its porticoes. Uncertain: the rooms behind the stage, simplified, and the height of each broken column of the garden.",
   "ground": "keep",
   "ground_at": [
     0,
     6
   ],
-  "triangles": 38492,
+  "triangles": 57934,
   "seat": {
     "v": 1,
     "skirt": 8.0,
@@ -66,163 +66,127 @@
     [
       [
         -5.2,
-        -78.0
+        -80.0
       ],
       [
         -5.8,
-        -78.0
+        -80.0
       ],
       [
         -6.0,
-        -77.2
+        -79.2
       ],
       [
         -7.5,
-        -76.2
+        -78.2
       ],
       [
         -8.0,
-        -75.2
+        -76.8
       ],
       [
         -8.0,
-        -73.8
+        -74.2
       ],
       [
-        -15.2,
+        -15.5,
         -73.0
       ],
       [
-        -37.0,
+        -38.0,
         -72.8
       ],
       [
-        -37.0,
+        -38.0,
         -72.2
       ],
       [
-        -38.5,
-        -71.2
+        -40.0,
+        -70.5
       ],
       [
-        -39.0,
-        -57.2
+        -40.0,
+        -69.5
+      ],
+      [
+        -39.8,
+        -69.0
+      ],
+      [
+        -39.2,
+        -69.0
       ],
       [
         -38.8,
-        -16.0
+        -7.0
       ],
       [
         -38.2,
-        -16.0
+        -7.0
       ],
       [
         -37.2,
-        -14.5
+        -5.5
       ],
       [
         -36.2,
-        -14.0
+        -5.0
       ],
       [
         -34.8,
-        -14.0
+        -5.0
       ],
       [
         -34.0,
-        -10.8
+        -4.5
       ],
       [
         -34.0,
-        -4.2
+        -3.5
       ],
       [
-        -35.8,
-        -1.0
+        -36.0,
+        -3.0
       ],
       [
-        -41.0,
-        -1.2
+        -42.0,
+        -2.8
       ],
       [
-        -41.0,
-        -1.8
+        -42.0,
+        -2.2
       ],
       [
-        -42.5,
+        -42.8,
         -2.0
       ],
       [
-        -47.0,
-        -1.8
-      ],
-      [
-        -47.0,
+        -43.0,
         -1.2
       ],
       [
-        -48.5,
+        -44.5,
         -0.2
       ],
       [
-        -49.0,
-        1.2
-      ],
-      [
-        -49.0,
-        3.8
-      ],
-      [
-        -48.8,
-        5.0
-      ],
-      [
-        -48.2,
-        5.0
-      ],
-      [
-        -47.2,
-        6.5
-      ],
-      [
-        -46.5,
-        7.0
-      ],
-      [
-        -45.5,
-        7.0
+        -45.0,
+        1.8
       ],
       [
         -45.0,
-        7.5
-      ],
-      [
-        -45.0,
-        8.5
+        5.2
       ],
       [
         -44.8,
-        9.0
+        7.0
       ],
       [
         -44.2,
-        9.0
-      ],
-      [
-        -44.0,
-        10.0
+        7.0
       ],
       [
         -43.8,
-        13.0
-      ],
-      [
-        -43.2,
-        13.0
-      ],
-      [
-        -43.0,
-        14.5
+        9.0
       ],
       [
         -42.8,
@@ -233,60 +197,64 @@
         15.0
       ],
       [
-        -41.8,
-        18.0
+        -42.0,
+        17.2
       ],
       [
-        -41.2,
-        18.0
+        -41.5,
+        18.2
       ],
       [
-        -39.5,
-        22.2
+        -40.5,
+        18.8
       ],
       [
-        -38.5,
+        -40.0,
+        19.8
+      ],
+      [
+        -39.8,
+        22.0
+      ],
+      [
+        -39.2,
+        22.0
+      ],
+      [
+        -39.0,
         22.8
       ],
       [
-        -38.0,
-        23.5
+        -37.5,
+        23.8
       ],
       [
-        -37.8,
-        25.0
+        -36.8,
+        26.0
       ],
       [
-        -37.2,
-        25.0
+        -36.2,
+        26.0
       ],
       [
-        -37.0,
-        25.8
-      ],
-      [
-        -35.5,
+        -36.0,
         26.8
       ],
       [
-        -34.8,
-        29.0
+        -35.2,
+        27.0
       ],
       [
-        -34.2,
-        29.0
+        -35.0,
+        27.8
       ],
       [
-        -34.0,
-        29.8
+        -33.5,
+        28.8
       ],
       [
-        -33.2,
-        30.0
-      ],
-      [
-        -33.0,
-        30.8
+        -32.8,
+        31.0
       ],
       [
         -32.2,
@@ -301,192 +269,180 @@
         32.0
       ],
       [
-        -31.0,
-        32.8
-      ],
-      [
         -30.2,
-        33.0
+        33.5
       ],
       [
-        -30.0,
-        33.8
+        -28.0,
+        34.2
       ],
       [
-        -29.2,
-        34.0
+        -28.0,
+        34.8
       ],
       [
-        -28.2,
-        35.5
+        -27.2,
+        35.0
       ],
       [
-        -27.5,
+        -27.0,
+        35.8
+      ],
+      [
+        -26.2,
         36.0
-      ],
-      [
-        -26.5,
-        36.0
-      ],
-      [
-        -25.8,
-        36.5
       ],
       [
         -25.2,
         37.5
       ],
       [
-        -24.5,
-        38.0
+        -23.0,
+        38.2
       ],
       [
-        -23.5,
-        38.0
+        -23.0,
+        38.8
+      ],
+      [
+        -22.5,
+        39.0
       ],
       [
         -21.5,
-        40.0
+        39.0
       ],
       [
-        -20.5,
-        40.0
+        -20.8,
+        39.5
       ],
       [
-        -20.0,
-        40.2
+        -20.2,
+        40.5
       ],
       [
-        -20.0,
-        40.8
-      ],
-      [
-        -18.5,
+        -19.2,
         41.0
       ],
       [
-        -18.0,
+        -17.8,
+        41.0
+      ],
+      [
+        -17.0,
         41.2
       ],
       [
-        -18.0,
+        -17.0,
         41.8
       ],
       [
-        -16.0,
+        -16.5,
+        42.0
+      ],
+      [
+        -15.0,
         42.2
       ],
       [
-        -16.0,
+        -15.0,
         42.8
       ],
       [
-        -13.8,
+        -12.8,
         43.0
       ],
       [
-        -13.0,
+        -12.0,
         43.2
       ],
       [
-        -13.0,
+        -12.0,
         43.8
       ],
       [
-        -12.0,
+        -11.0,
         44.0
       ],
       [
-        -9.0,
+        -8.0,
         44.2
       ],
       [
-        -9.0,
+        -8.0,
         44.8
       ],
       [
-        9.0,
+        8.0,
         44.8
       ],
       [
-        9.0,
+        8.0,
         44.2
       ],
       [
         12.0,
-        44.0
-      ],
-      [
-        13.0,
         43.8
       ],
       [
-        13.0,
+        12.0,
         43.2
       ],
       [
-        13.8,
-        43.0
-      ],
-      [
-        16.0,
+        15.0,
         42.8
       ],
       [
-        16.0,
+        15.0,
         42.2
       ],
       [
-        17.5,
+        16.5,
         42.0
       ],
       [
-        18.0,
+        17.0,
         41.8
       ],
       [
-        18.0,
+        17.0,
         41.2
       ],
       [
-        22.2,
-        39.5
+        19.2,
+        41.0
       ],
       [
-        22.8,
-        38.5
+        22.0,
+        38.8
       ],
       [
-        23.5,
-        38.0
+        25.0,
+        37.8
       ],
       [
-        24.5,
-        38.0
+        25.0,
+        37.2
       ],
       [
-        26.5,
+        25.8,
+        37.0
+      ],
+      [
+        26.0,
+        36.2
+      ],
+      [
+        26.8,
         36.0
       ],
       [
-        28.0,
-        35.8
+        27.8,
+        34.5
       ],
       [
-        28.0,
-        35.2
-      ],
-      [
-        28.8,
-        35.0
-      ],
-      [
-        29.0,
-        34.2
-      ],
-      [
-        29.8,
-        34.0
+        30.0,
+        33.8
       ],
       [
         30.0,
@@ -501,76 +457,64 @@
         32.2
       ],
       [
-        31.8,
-        32.0
-      ],
-      [
-        32.0,
+        32.5,
         31.2
       ],
       [
-        32.8,
-        31.0
+        33.2,
+        29.0
       ],
       [
-        33.0,
-        30.2
+        33.8,
+        29.0
       ],
       [
-        34.5,
-        29.2
+        34.0,
+        28.2
       ],
       [
-        35.2,
-        27.0
+        34.8,
+        28.0
       ],
       [
-        35.8,
-        27.0
+        35.0,
+        27.2
       ],
       [
-        36.0,
+        36.5,
         26.2
       ],
       [
-        37.5,
-        25.2
+        37.2,
+        24.0
+      ],
+      [
+        37.8,
+        24.0
       ],
       [
         38.0,
-        24.5
-      ],
-      [
-        38.0,
-        23.5
-      ],
-      [
-        38.5,
-        22.8
+        23.2
       ],
       [
         39.5,
         22.2
       ],
       [
-        40.2,
-        20.0
+        40.0,
+        21.2
       ],
       [
-        40.8,
-        20.0
+        40.0,
+        19.8
       ],
       [
-        41.0,
-        19.5
+        42.0,
+        17.2
       ],
       [
-        41.2,
-        18.0
-      ],
-      [
-        41.8,
-        18.0
+        42.0,
+        15.8
       ],
       [
         42.2,
@@ -581,124 +525,84 @@
         15.0
       ],
       [
-        43.0,
-        13.5
-      ],
-      [
         43.2,
-        13.0
+        12.0
       ],
       [
         43.8,
-        13.0
+        12.0
       ],
       [
         44.0,
-        10.0
+        8.2
       ],
       [
         44.2,
-        9.0
-      ],
-      [
-        44.8,
-        9.0
-      ],
-      [
-        45.0,
-        8.5
-      ],
-      [
-        45.0,
-        7.5
-      ],
-      [
-        45.5,
         7.0
       ],
       [
-        47.0,
-        6.8
+        44.8,
+        7.0
       ],
       [
-        47.0,
-        6.2
-      ],
-      [
-        48.5,
+        45.0,
         5.2
       ],
       [
-        49.0,
-        3.8
-      ],
-      [
-        49.0,
-        1.2
-      ],
-      [
-        48.8,
+        44.8,
         0.0
       ],
       [
-        48.2,
+        44.2,
         0.0
       ],
       [
-        47.2,
-        -1.5
+        44.0,
+        -0.8
       ],
       [
-        45.5,
-        -2.0
-      ],
-      [
-        42.5,
-        -2.0
-      ],
-      [
-        41.0,
-        -1.8
-      ],
-      [
-        41.0,
-        -1.2
-      ],
-      [
-        39.2,
+        43.2,
         -1.0
       ],
       [
-        35.8,
-        -1.0
-      ],
-      [
-        34.0,
-        -4.2
-      ],
-      [
-        34.0,
-        -10.8
-      ],
-      [
-        35.0,
-        -14.0
-      ],
-      [
-        38.0,
-        -14.2
-      ],
-      [
-        38.0,
-        -14.8
-      ],
-      [
-        39.5,
-        -15.8
+        42.2,
+        -2.5
       ],
       [
         40.0,
-        -29.8
+        -3.0
+      ],
+      [
+        36.0,
+        -3.0
+      ],
+      [
+        34.0,
+        -3.5
+      ],
+      [
+        34.0,
+        -4.5
+      ],
+      [
+        35.0,
+        -5.0
+      ],
+      [
+        38.0,
+        -5.2
+      ],
+      [
+        38.0,
+        -5.8
+      ],
+      [
+        39.5,
+        -6.8
+      ],
+      [
+        40.0,
+        -23.0
       ],
       [
         39.8,
@@ -722,23 +626,23 @@
       ],
       [
         8.0,
-        -73.8
+        -74.2
       ],
       [
         7.8,
-        -76.0
+        -78.0
       ],
       [
         7.2,
-        -76.0
+        -78.0
       ],
       [
         6.2,
-        -77.5
+        -79.5
       ],
       [
         3.2,
-        -78.0
+        -80.0
       ]
     ]
   ]

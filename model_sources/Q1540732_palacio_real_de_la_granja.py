@@ -16,21 +16,16 @@ statues, plus the paved terrace in front of it. Not modelled: the gardens, the C
 Canónigos, the Antigua Casa de las Damas and the other buildings of the town.
 
 Measurements (see meta.json for the sources):
-- OpenStreetMap relation 1253415 (the palace: outline 154.8 × 81 m, the inner courtyard, 58 building:part pieces
-  with their heights, roof shapes and roof directions) and way 83805660 (the Real Colegiata, 31 building:parts:
-  central dome to 27 m, lantern to 33 m and spire to 44 m; towers to 15 m, cupolas to 20.5 m, spires to 26 m).
-  The volumes and roofs of the model are those pieces, as mapped (© OpenStreetMap contributors, ODbL). Two blocks
-  beside the central body that have no building:part (between the courtyards) take 13 m walls and a hipped roof
-  to 17 m, as the PNOA orthophoto shows them roofed like the rest.
-- The long axis of the palace is at 38.84° (the roof directions of the OSM parts): the garden façade faces 128.84°
-  (south-east), towards the parterre and the Cascada Nueva; the town front with the Colegiata faces 308.84°.
-- PNOA orthophoto (IGN): the two open courtyards, the paved terrace in front of the garden façade (≈ 14 m deep,
-  then the parterre) and the railings across the open ends of the courtyards.
-- Photos (Wikimedia Commons) for the façades: ground floor, main floor with balconies and a mezzanine; granite
-  dressings on a pink/ochre render; the giant order of the garden façade from the plinth to the cornice
-  (≈ 12.6 m), balustrade with urns, the central attic with statues to ≈ 20 m; slate mansard roofs with dormers.
-Colours: pink-ochre render (#cfac84 in OSM, pinker on the Colegiata), light grey granite of the Guadarrama for
-pilasters, cornices, quoins and plinths, dark slate roofs.
+- OpenStreetMap relation 1253415 and way 83805660: the outlines of the palace, its inner courtyard, its wings and the
+  Colegiata, read as the walls of the model (© OpenStreetMap contributors, ODbL), and the direction of the long axis,
+  38.84°: the garden front faces 128.84°, the town front 308.84°.
+- IGN building heights (MDSnE, 2.5 m) for the eaves and ridges: wings 12 and 17 m, inner wings 13.5, belvederes beside the
+  garden front 21, stair pavilions 18 and 24 without the spire, transept 16, dome and lantern above 38 m; PNOA orthophoto
+  for the roofs, the lantern of the east block and the clock tower over the Patio de la Herradura.
+- Photographs (Wikimedia Commons) for the fronts: Juvarra's centre with its giant order, attic, clocks, arms and
+  trophies; the wings with two orders, pediments, balconies and round-hooded dormers; the horseshoe bay with its clock
+  tower between two pavilions with oval windows; the arcaded front of the Patio de Coches; the towers, the drum with its
+  ribs and the tall lantern of the Colegiata. Heights of the spires scaled from them (±1.5 m).
 
 Axes (docs/MODEL_SPEC.md): +Y up, the garden façade faces +Z (heading 128.84°), +X to the north-east (Patio de
 Coches); origin on the ground at the centroid of the OSM outline of the palace.
@@ -46,541 +41,673 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, lathe, triangulate, ring_area, cap, walls, offset, write_glb  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from archkit import *  # noqa: E402,F403
+from archkit import op  # noqa: E402
 
-QID = "Q1540732"
-OUT = ROOT / "models" / QID / "model.glb"
-HEADING = 128.84
-rng = np.random.default_rng(1721)
-
-# ── Colours ──────────────────────────────────────────────────────────────────
-RENDER = (0.90, 0.78, 0.66)            # pink-ochre render of the palace
-RENDER_C = (0.92, 0.74, 0.64)          # pinker render of the Colegiata
-GRANITE = (0.76, 0.745, 0.71)          # Guadarrama granite dressings
-GRANITE_D = (0.64, 0.63, 0.60)         # plinths, foundations
-SLATE = (0.30, 0.32, 0.36)
-SLATE_L = (0.38, 0.40, 0.44)
-LEAD = (0.45, 0.47, 0.50)
-GLASS = (0.14, 0.15, 0.17)
-SHUTTER = (0.88, 0.88, 0.85)           # white shutters of the windows
-IRON = (0.10, 0.10, 0.11)
-MARBLE = (0.92, 0.91, 0.88)
-PAVE = (0.80, 0.77, 0.70)              # granite setts of the courtyards
-PAVE_T = (0.84, 0.80, 0.72)            # the terrace on the garden side
-GILT = (0.70, 0.58, 0.30)
-
-FOUND = -3.5
-
-D = json.loads((Path(__file__).with_name(QID + "_osm.json")).read_text("utf-8"))
-OUTLINE = [tuple(p) for p in D["palace"]["outline"][0]]
-COURT = [tuple(p) for p in D["palace"]["courts"][0]]
-COL_OUT = [tuple(p) for p in D["colegiata"]["outline"][0]]
-COURT_X = offset(COURT, 3.2)          # the inner courtyard with its ground-floor galleries
+PL, GR, ST, SL, LE, GL, FE, WD = "plaster", "sillares", "stone", "pizarra", "lead", "glass", "hierro", "madera"
+OCHRE, PINK, YELLOW = (0.89, 0.805, 0.70), (0.885, 0.765, 0.68), (0.89, 0.80, 0.65)
+GRAN, GRAN_L, GRAN_D = (0.78, 0.755, 0.705), (0.855, 0.83, 0.775), (0.64, 0.62, 0.58)
+SLATE, SLATE_D, LEAD = (0.335, 0.345, 0.37), (0.265, 0.275, 0.30), (0.50, 0.52, 0.545)
+PANE, SHUT, IRON, WOOD = (0.13, 0.14, 0.16), (0.87, 0.87, 0.855), (0.12, 0.12, 0.13), (0.24, 0.17, 0.11)
+SETTS, SAND, BRICK = (0.70, 0.67, 0.61), (0.76, 0.70, 0.60), (0.60, 0.33, 0.24)
+F0 = -3.5
 
 
-# ── Small helpers ────────────────────────────────────────────────────────────
-def tint(c, k=0.02):
-    return tuple(np.clip(np.array(c) * (1 + rng.normal(0, k)), 0, 1))
-
-
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
-
-
-def sphere(r, c, seg=10, rings=6):
-    prof = [(r * math.sin(t), -r * math.cos(t)) for t in np.linspace(0, math.pi, rings + 1)]
-    return lathe(prof, c, seg)
-
-
-def ccw(P):
-    P = [tuple(p) for p in P]
-    if len(P) > 1 and math.dist(P[0], P[-1]) < 1e-6:
-        P = P[:-1]
-    return P if ring_area(P) > 0 else P[::-1]
-
-
-def centroid(P):
-    P = np.array(P, float)
-    x, z = P[:, 0], P[:, 1]
-    a = x * np.roll(z, -1) - np.roll(x, -1) * z
-    A = a.sum() / 2
-    if abs(A) < 1e-9:
-        return tuple(P.mean(0))
-    return (float(((x + np.roll(x, -1)) * a).sum() / (6 * A)), float(((z + np.roll(z, -1)) * a).sum() / (6 * A)))
-
-
-def inside(x, z, P):
-    ins = False
-    for i in range(len(P)):
-        (xi, zi), (xj, zj) = P[i], P[i - 1]
-        if (zi > z) != (zj > z) and x < (xj - xi) * (z - zi) / (zj - zi) + xi:
-            ins = not ins
-    return ins
-
-
-def clip(P, axis, val, keep_less):
-    out = []
-    n = len(P)
-    for i in range(n):
-        a, b = P[i], P[(i + 1) % n]
-        ia = (a[axis] <= val) if keep_less else (a[axis] >= val)
-        ib = (b[axis] <= val) if keep_less else (b[axis] >= val)
-        if ia:
-            out.append(a)
-        if ia != ib:
-            t = (val - a[axis]) / (b[axis] - a[axis])
-            out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
-    return out
-
-
-def clip_rect(P, x0, x1, z0, z1):
-    for ax, v, k in ((0, x0, False), (0, x1, True), (1, z0, False), (1, z1, True)):
-        P = clip(P, ax, v, k)
-    return P
-
-
-def outward(m, cx, cy, cz):
-    """Turn every triangle so that it faces away from the point (cx, cy, cz) (domes, pyramids)."""
-    a, b, c = m.v[m.f[:, 0]], m.v[m.f[:, 1]], m.v[m.f[:, 2]]
-    n = np.cross(b - a, c - a)
-    flip = np.einsum("ij,ij->i", n, (a + b + c) / 3 - np.array([cx, cy, cz])) < 0
-    m.f[flip] = m.f[flip][:, ::-1]
-    return m
-
-
-def compass_vec(deg):
-    """A compass direction in the model's (x, z): +Z = HEADING, +X = HEADING − 90°."""
-    a = math.radians(deg - HEADING)
-    return np.array([-math.sin(a), math.cos(a)])
-
-
-class Face:
-    """A wall plane: a = start point (x, z), t = direction along the wall, n = outward normal; local (u, y, w)."""
-
-    def __init__(self, a, t, n):
-        self.a, self.t, self.n = np.asarray(a, float), np.asarray(t, float), np.asarray(n, float)
-
-    def P(self, u, y, w):
-        p = self.a + self.t * u + self.n * w
-        return (p[0], y, p[1])
-
-    def poly(self, pts, c, w=0.05):
-        V = [self.P(u, y, w) for u, y in pts]
-        F = [(0, i, i + 1) for i in range(1, len(V) - 1)]
-        m = Mesh(V, F, c)
-        a, b, cc = np.array(V[0]), np.array(V[1]), np.array(V[2])
-        nn = np.cross(b - a, cc - a)
-        if np.dot([nn[0], nn[2]], self.n) < 0:
-            m.f = m.f[:, ::-1]
-        return m
-
-    def slab(self, u0, u1, y0, y1, w0, w1, c):
-        P = [self.P(u, y, w) for w in (w0, w1) for y in (y0, y1) for u in (u0, u1)]
-        quads = [(4, 5, 7, 6), (1, 0, 2, 3), (0, 4, 6, 2), (5, 1, 3, 7), (6, 7, 3, 2), (0, 1, 5, 4)]
-        V, F = [], []
-        for q in quads:
-            o = len(V); V += [P[k] for k in q]; F += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-        m = Mesh(V, F, c)
-        ctr = np.mean(np.array(P), 0)
-        for k in range(0, len(F), 2):
-            a, b, cc = (np.array(V[i]) for i in F[k])
-            if np.dot(np.cross(b - a, cc - a), (a + b + cc) / 3 - ctr) < 0:
-                m.f[k] = m.f[k][::-1]; m.f[k + 1] = m.f[k + 1][::-1]
-        return m
-
-
-def arch_pts(u, y0, ys, half, seg=6):
-    pts = [(u - half, y0), (u + half, y0)]
-    pts += [(u + half * math.cos(a), ys + half * math.sin(a)) for a in np.linspace(0, math.pi, seg + 1)]
-    return pts
-
-
-def rect_pts(u, y, w, h):
-    return [(u - w / 2, y - h / 2), (u + w / 2, y - h / 2), (u + w / 2, y + h / 2), (u - w / 2, y + h / 2)]
-
-
-def urn(x, y, z, s=1.0, c=GRANITE):
-    return lathe([(0.0, 0.0), (0.28 * s, 0.0), (0.18 * s, 0.25 * s), (0.34 * s, 0.6 * s), (0.2 * s, 0.95 * s),
-                  (0.1 * s, 1.05 * s), (0.12 * s, 1.25 * s), (0.0, 1.3 * s)], c, 8).T(x, y, z)
-
-
-def statue(x, y, z, h=2.4, c=MARBLE, seg=8):
-    k = h / 4.2
-    body = lathe([(0.0, 0.0), (0.62, 0.0), (0.62, 0.25), (0.55, 0.3), (0.62, 1.6), (0.55, 2.6), (0.62, 3.05),
-                  (0.42, 3.35), (0.18, 3.45), (0.0, 3.46)], c, seg)
-    head = sphere(0.3, c, seg, 5).T(0, 3.72, 0)
-    return merge([body, head]).S(k).T(x, y, z)
-
-
-# ── OSM building parts → volumes ─────────────────────────────────────────────
-def roof_volume(P, y0, h, shape, rh, direction, wall_c, roof_c):
-    """Walls from y0 and the roof of an OSM building:part (flat, skillion, pyramidal, dome, gabled ≈ hipped)."""
-    P = ccw(P)
-    if shape in (None, "flat") or rh <= 0:
-        shape, rh = "flat", 0.0
-    E = h - rh
-    out = []
-    if shape == "skillion":
-        d = compass_vec(direction if direction is not None else HEADING)
-        s = np.array([np.dot(p, d) for p in P])
-        t = (s - s.min()) / max(s.max() - s.min(), 1e-6)
-        ys = h - rh * t
-        lo = max(min(E, h), y0)
-        for c, ya, yb in ((wall_c, lambda i: y0, lambda i: lo), (roof_c, lambda i: lo, lambda i: ys[i])):
-            V, F = [], []
-            for i in range(len(P)):
-                j = (i + 1) % len(P)
-                (xa, za), (xb, zb) = P[i], P[j]
-                if yb(i) - ya(i) < 0.01 and yb(j) - ya(j) < 0.01:
-                    continue
-                o = len(V)
-                V += [(xa, ya(i), za), (xb, ya(j), zb), (xb, yb(j), zb), (xa, yb(i), za)]
-                F += [(o, o + 2, o + 1), (o, o + 3, o + 2)]
-            if V:
-                out.append(Mesh(V, F, c))
-        pts, tris = triangulate(P)
-        yv = []
-        for q in pts:
-            k = min(range(len(P)), key=lambda i: math.dist(P[i], q))
-            yv.append(ys[k])
-        out.append(Mesh(np.stack([pts[:, 0], yv, pts[:, 1]], 1), tris[:, ::-1], roof_c))
-        return out
-    if shape == "flat" and y0 < 0 and h > 14.5:
-        # tall flat-topped parts stand above the mansards round them: their top storey is slate-hung
-        out += [walls(P, y0, h - 4.0, wall_c), walls(P, h - 4.0, h, roof_c)]
-    elif E - y0 > 0.05:
-        out.append(walls(P, y0, E, wall_c))
-    if shape == "flat":
-        out.append(cap(P, h, roof_c))
-        return out
-    cx, cz = centroid(P)
-    if shape in ("pyramidal", "gabled", "hipped"):
-        V, F = [], []
-        for i in range(len(P)):
-            j = (i + 1) % len(P)
-            o = len(V)
-            V += [(P[i][0], E, P[i][1]), (P[j][0], E, P[j][1]), (cx, h, cz)]
-            F.append((o, o + 1, o + 2))
-        return out + [outward(Mesh(V, F, roof_c), cx, E - 1.0, cz)]
-    if shape in ("dome", "onion"):
-        K = 6
-        A = np.linspace(0, math.pi / 2, K + 1)
-        Pn = np.array(P, float)
-        n = len(Pn)
-        V, F = [], []
-        for a in A[:-1]:
-            k = math.cos(a)
-            for p in Pn:
-                V.append((cx + (p[0] - cx) * k, E + rh * math.sin(a), cz + (p[1] - cz) * k))
-        top = len(V); V.append((cx, h, cz))
-        for r in range(K - 1):
-            for i in range(n):
-                j = (i + 1) % n
-                a0, a1, b0, b1 = r * n + i, r * n + j, (r + 1) * n + i, (r + 1) * n + j
-                F += [(a0, a1, b1), (a0, b1, b0)]
-        for i in range(n):
-            F.append(((K - 1) * n + i, (K - 1) * n + (i + 1) % n, top))
-        return out + [outward(Mesh(V, F, roof_c), cx, E - 0.5, cz)]
-    out.append(cap(P, h, roof_c))
-    return out
-
-
-def part_volumes(parts, wall_c, roof_c):
-    out = []
-    for p in parts:
-        t = p["t"]
-        h = float(t.get("height", 10))
-        mh = float(t.get("min_height", 0))
-        y0 = FOUND if mh == 0 else mh
-        shape = t.get("roof:shape")
-        rh = float(t.get("roof:height", 0) or 0)
-        dr = float(t["roof:direction"]) if "roof:direction" in t else None
-        rc = tint(roof_c, 0.03) if shape not in ("dome",) else tint(LEAD if h > 20 else roof_c, 0.03)
-        if t.get("building:part") == "roof":
-            wc = rc
-        else:
-            wc = tint(wall_c, 0.015)
-        out += roof_volume(p["p"], y0, h, shape, rh, dr, wc, rc)
-    return out
-
-
-# ── Dressing of the walls: windows, pilasters, cornices ──────────────────────
-FLOORS3 = [("rect", 1.2, 1.5, 2.7, False), ("rect", 5.6, 1.5, 3.0, True), ("rect", 9.9, 1.3, 1.6, False)]
-FLOORS2 = [("rect", 1.2, 1.5, 2.6, False), ("rect", 5.4, 1.5, 2.9, True)]
-COURT_FLOORS = [("arch", 0.0, 2.2, 3.9, False), ("arch", 5.6, 1.6, 3.3, True)]
-
-
-def window(f, u, y0, w, h, balcony, kind="rect"):
-    out = []
-    if kind == "arch":
-        out.append(f.poly(arch_pts(u, y0 - 0.2, y0 + h - w / 2, w / 2 + 0.28), GRANITE, 0.03))
-        out.append(f.poly(arch_pts(u, y0, y0 + h - w / 2, w / 2), GLASS, 0.06))
+def shutters(u, y, w, h, d=0.05, arch=False):
+    """White louvred shutters in two leaves with their frame."""
+    if arch:
+        flat(WD, [(u - w / 2, y), (u + w / 2, y), (u + w / 2, y + h - w / 2)] + [(u + w / 2 * math.cos(t), y + h - w / 2 + w / 2 * math.sin(t)) for t in (0.8, 1.57, 2.34)] + [(u - w / 2, y + h - w / 2)], SHUT, d)
     else:
-        out.append(f.poly(rect_pts(u, y0 + h / 2, w + 0.55, h + 0.5), GRANITE, 0.03))
-        out.append(f.poly(rect_pts(u, y0 + h / 2, w, h), GLASS, 0.06))
-        out.append(f.poly(rect_pts(u - w * 0.36, y0 + h / 2, w * 0.24, h * 0.94), SHUTTER, 0.07))
-        out.append(f.poly(rect_pts(u + w * 0.36, y0 + h / 2, w * 0.24, h * 0.94), SHUTTER, 0.07))
-    if balcony:
-        out.append(f.slab(u - w / 2 - 0.4, u + w / 2 + 0.4, y0 - 0.25, y0, 0.0, 0.7, GRANITE))
-        out.append(f.slab(u - w / 2 - 0.3, u + w / 2 + 0.3, y0 + 0.9, y0 + 0.97, 0.56, 0.64, IRON))
-        out.append(f.slab(u - w / 2 - 0.3, u + w / 2 + 0.3, y0, y0 + 0.97, 0.59, 0.61, (0.16, 0.16, 0.17)))
-        out.append(f.slab(u - w / 2 - 0.35, u + w / 2 + 0.35, y0 + h + 0.25, y0 + h + 0.55, -0.02, 0.32, GRANITE))
-    return out
+        rect(WD, u - w / 2, u + w / 2, y, y + h, SHUT, d)
+    for s in (-1, 1):
+        rect(WD, *sorted((u + s * 0.12 * w, u + s * 0.42 * w)), y + 0.10 * h, y + 0.46 * h, (0.70, 0.70, 0.69), d + 0.02)
+        rect(WD, *sorted((u + s * 0.12 * w, u + s * 0.42 * w)), y + 0.53 * h, y + (0.80 if arch else 0.92) * h, (0.70, 0.70, 0.69), d + 0.02)
 
 
-def dress(f, L, E, floors, step=4.3, giant=False):
-    """Granite plinth, cornice, pilaster strips between the bays (giant fluted pilasters on the garden front)
-    and the windows of each floor."""
-    out = [f.slab(-0.1, L + 0.1, FOUND, 0.8, -0.05, 0.2, GRANITE_D),
-           f.slab(-0.3, L + 0.3, E - 0.8, E, -0.05, 0.55, GRANITE)]
-    if E > 9.5 and not giant:
-        out.append(f.slab(-0.15, L + 0.15, 4.75, 5.05, -0.05, 0.22, GRANITE))
-    n = max(1, int(round((L - 1.0) / step)))
-    s = L / n
-    pw = 0.95 if giant else 0.6
-    for k in range(n + 1):
-        u = s * k
-        u = min(max(u, pw / 2), L - pw / 2)
-        out.append(f.slab(u - pw / 2, u + pw / 2, 0.8, E - 0.8, -0.05, 0.35 if giant else 0.14, GRANITE))
-        if giant:
-            out.append(f.slab(u - pw / 2 - 0.15, u + pw / 2 + 0.15, E - 1.9, E - 0.8, -0.05, 0.5, MARBLE))
-    if s < 2.2:
-        return out
-    for k in range(n):
-        u = s * (k + 0.5)
-        for kind, y0, w, h, bal in floors:
-            if y0 + h > E - 1.0:
-                continue
-            out += window(f, u, y0, w, h, bal, kind)
-    return out
+def frame(u, y, w, h, t=0.26, d=0.10, c=GRAN):
+    rect(ST, u - w / 2 - t, u + w / 2 + t, y - 0.12, y + h + t, c, 0.03)
 
 
-def exterior_edges(P, solid, courts=()):
-    """The edges of the ring P whose outer side is open air (outside the solid outline, or in a courtyard)."""
-    P = ccw(P)
-    res = []
-    for i in range(len(P)):
-        a, b = np.array(P[i]), np.array(P[(i + 1) % len(P)])
-        L = float(np.linalg.norm(b - a))
-        if L < 3.0:
-            continue
-        t = (b - a) / L
-        n = np.array([t[1], -t[0]])
-        ok = True
-        for frac in (0.25, 0.5, 0.75):
-            m = a + t * L * frac + n * 0.9
-            ins = any(inside(m[0], m[1], S) for S in solid) and not any(inside(m[0], m[1], C) for C in courts)
-            if ins:
-                ok = False
-                break
-        if ok:
-            res.append((Face(a, t, n), L))
-    return res
+def balcony(u, y, w):
+    bx(ST, u - w / 2, u + w / 2, y - 0.24, y, 0.0, 0.62, GRAN_L, "xXZYy")
+    for v in (0.12, 0.92):
+        bx(FE, u - w / 2 + 0.05, u + w / 2 - 0.05, y + v, y + v + 0.06, 0.52, 0.58, IRON, "ZY")
+    n = max(4, int(w / 0.32))
+    for i in range(n + 1):
+        x = u - w / 2 + 0.05 + (w - 0.16) * i / n
+        rect(FE, x, x + 0.05, y + 0.15, y + 0.93, IRON, 0.56)
 
 
-# ── The palace ───────────────────────────────────────────────────────────────
-SIDE_BLOCKS = [(-32.0, -11.5, -13.5, 19.0), (21.5, 42.0, -13.5, 19.0)]
+def pediment(u, y, w, curved, h=0.62, d=0.36):
+    top = [(u + w / 2 * math.cos(t), y + h * math.sin(t)) for t in (0.7, 1.57, 2.44)] if curved else [(u, y + h)]
+    slab(ST, [(u - w / 2, y - 0.16), (u + w / 2, y - 0.16), (u + w / 2, y)] + top + [(u - w / 2, y)], 0.0, d, GRAN_L, back=False, skip=())
 
 
-def palace():
-    out = part_volumes(D["palace"]["parts"], RENDER, SLATE)
-    # the ground-floor galleries round the inner courtyard (their roofs are OSM parts from 4 to 5 m)
-    out.append(merge([walls(OUTLINE, FOUND, 4.0, tint(RENDER)), walls(COURT, FOUND, 4.0, tint(RENDER), hole=True),
-                      cap(OUTLINE, 4.0, SLATE, holes=[COURT])]))
-    # the two tall pavilions over the main staircases: cornice, corner strips and a window on each side
-    for p in D["palace"]["parts"]:
-        if p["t"].get("roof:shape") == "pyramidal" and float(p["t"].get("height", 0)) >= 24:
-            Pp = ccw(p["p"])
-            for i in range(len(Pp)):
-                a, b = np.array(Pp[i]), np.array(Pp[(i + 1) % len(Pp)])
-                L = float(np.linalg.norm(b - a)); t = (b - a) / L
-                f = Face(a, t, np.array([t[1], -t[0]]))
-                out += [f.slab(-0.2, L + 0.2, 17.4, 18.0, -0.05, 0.45, GRANITE),
-                        f.slab(0, 0.7, 12.0, 17.4, -0.05, 0.15, GRANITE), f.slab(L - 0.7, L, 12.0, 17.4, -0.05, 0.15, GRANITE)]
-                out += window(f, L / 2, 14.2, 1.3, 2.2, False)
-    # the two roofed blocks without building:parts beside the central body
-    for x0, x1, z0, z1 in SIDE_BLOCKS:
-        P = clip_rect(OUTLINE, x0, x1, z0, z1)
-        out.append(walls(P, FOUND, 13.0, tint(RENDER)))
-        out.append(cap(P, 13.0, SLATE_L))
-        bx0, bx1 = max(x0, min(p[0] for p in P)), min(x1, max(p[0] for p in P))
-        out += roof_volume([(bx0 + 1, z0 + 1.5), (bx1 - 1, z0 + 1.5), (bx1 - 1, z1 - 1.5), (bx0 + 1, z1 - 1.5)],
-                           12.9, 17.0, "pyramidal", 4.1, None, SLATE, tint(SLATE, 0.03))
-    return out
+def pilaster(u, y0, y1, w=0.62, d=0.20, cap_=True):
+    bx(ST, u - w / 2, u + w / 2, y0, y1, 0.0, d, GRAN, "xXZ")
+    if cap_:
+        bx(ST, u - w / 2 - 0.12, u + w / 2 + 0.12, y1 - 0.42, y1, 0.0, d + 0.13, GRAN_L, "xXZy")
+        bx(ST, u - w / 2 - 0.09, u + w / 2 + 0.09, y0, y0 + 0.32, 0.0, d + 0.09, GRAN, "xXZY")
 
 
-def palace_dressing():
-    solid = [OUTLINE, COL_OUT]
-    out = []
-    rings = [(p["p"], float(p["t"].get("height", 0)), float(p["t"].get("roof:height", 0) or 0))
-             for p in D["palace"]["parts"] if float(p["t"].get("min_height", 0)) == 0]
-    rings += [(clip_rect(OUTLINE, *b), 17.0, 4.0) for b in SIDE_BLOCKS]
-    for P, h, rh in rings:
-        E = h - rh if rh > 0 else (h - 4.0 if h > 14.5 else h)
-        if E < 6:
-            continue
-        for f, L in exterior_edges(P, solid, [COURT_X]):
-            mid = f.a + f.t * L / 2
-            in_court = inside(mid[0] + f.n[0] * 0.9, mid[1] + f.n[1] * 0.9, COURT_X)
-            behind_gallery = in_court and not inside(mid[0] + f.n[0] * 0.9, mid[1] + f.n[1] * 0.9, COURT)
-            garden = f.n[1] > 0.9 and mid[1] > 15
-            open_court = (abs(mid[1]) < 20 and (mid[0] > 38 or mid[0] < -25)) or (f.n[1] < -0.9 and -30 < mid[1] < 0)
-            open_court = open_court or (f.n[1] > 0.9 and -20 < mid[1] < 12)
-            if behind_gallery:
-                fl = [("rect", 5.6, 1.5, 3.0, True), ("rect", 9.9, 1.3, 1.6, False)]
-            elif in_court:
-                fl = COURT_FLOORS
-            elif E < 13.5:
-                fl = FLOORS2 if E < 12 else FLOORS3
+def dormer(u, y, w0, s=1.0, round_=True):
+    """A slate dormer with its little window and the round hood of the palace; w0 = its face."""
+    bx(SL, u - 0.72 * s, u + 0.72 * s, y - 0.5, y + 1.25 * s, w0 - 1.9 * s, w0, SLATE_D, "xXZ")
+    rect(WD, u - 0.52 * s, u + 0.52 * s, y + 0.28 * s, y + 1.12 * s, SHUT, w0 + 0.03)
+    for v in (-0.25, 0.25):
+        rect(GL, u + v * s - 0.19 * s, u + v * s + 0.19 * s, y + 0.36 * s, y + 1.04 * s, PANE, w0 + 0.05)
+    if round_:
+        P = [(u - 0.95 * s, y + 1.2 * s), (u + 0.95 * s, y + 1.2 * s), (u + 0.62 * s, y + 1.68 * s), (u, y + 1.86 * s), (u - 0.62 * s, y + 1.68 * s)]
+        slab(SL, P, w0 - 2.4 * s, w0 + 0.3 * s, SLATE_D, back=False)
+        prism(LE, 0.10 * s, 0.0, y + 1.8 * s, y + 2.45 * s, LEAD, 4, u, w0 - 0.4 * s)
+    else:
+        slab(SL, [(u - 0.9 * s, y + 1.2 * s), (u + 0.9 * s, y + 1.2 * s), (u, y + 2.0 * s)], w0 - 2.4 * s, w0 + 0.2 * s, SLATE_D, back=False)
+
+
+def urn(u, y, w, s=1.0, mat=ST, c=GRAN_L):
+    lat(mat, [(0.24 * s, y), (0.15 * s, y + 0.22 * s), (0.36 * s, y + 0.62 * s), (0.30 * s, y + 0.88 * s), (0.10 * s, y + 1.02 * s), (0.0, y + 1.38 * s)], c, 7, u, w)
+
+
+def body(L, E, c, y1=None):
+    rect(PL, -L / 2, L / 2, 0.8, E, c)
+    bx(GR, -L / 2 - 0.12, L / 2 + 0.12, F0, 0.8, -0.2, 0.18, GRAN_D, "xXZY")
+
+
+def eave(L, E, d=0.55, h=0.7):
+    cornice(ST, -L / 2 - d * 0.8, L / 2 + d * 0.8, E - h, h, d, GRAN_L, ends=True)
+
+
+def wing(a, b, E=12.0, step=4.75, c=OCHRE, dorm=True, arches=False, rise=5.0, half=6.0):
+    """The two-order wings of the garden side: pilasters, pediments and balconies, a blind attic and the dormers."""
+    L = math.dist(a, b)
+    with side(a, b):
+        body(L, E, c)
+        n = max(1, round(L / step))
+        g = L / n
+        for k in range(n + 1):
+            u = min(max(-L / 2 + k * g, -L / 2 + 0.5), L / 2 - 0.5)
+            pilaster(u, 0.8, 4.75)
+            pilaster(u, 5.35, 10.0)
+            bx(ST, u - 0.42, u + 0.42, 10.0, E - 0.55, 0.0, 0.16, GRAN, "xXZ")
+        cornice(ST, -L / 2 - 0.3, L / 2 + 0.3, 4.75, 0.6, 0.42, GRAN_L, ends=True)
+        cornice(ST, -L / 2 - 0.4, L / 2 + 0.4, 10.0, 0.75, 0.50, GRAN_L, ends=True)
+        eave(L, E, 0.45, 0.4)
+        for k in range(n):
+            u = -L / 2 + (k + 0.5) * g
+            if arches:
+                rect(ST, u - 1.35, u + 1.35, 0.8, 4.0, GRAN, 0.03)
+                shutters(u, 0.95, 1.7, 2.9, 0.07, arch=True)
             else:
-                fl = FLOORS3
-            if open_court and not garden and not in_court and E <= 13.5:
-                fl = [("arch", 1.2, 1.5, 3.0, False), ("rect", 5.6, 1.5, 2.9, True)]
-            out += dress(f, L, E, fl, giant=garden)
-    return out
+                frame(u, 1.1, 1.45, 2.6)
+                rect(GL, u - 0.72, u + 0.72, 1.1, 3.7, PANE, 0.05)
+                for v in (-0.36, 0.0, 0.36):
+                    rect(FE, u + v - 0.03, u + v + 0.03, 1.1, 3.7, IRON, 0.10)
+                bx(ST, u - 1.15, u + 1.15, 4.0, 4.2, 0.0, 0.24, GRAN_L, "xXZYy")
+            frame(u, 5.45, 1.5, 3.15)
+            shutters(u, 5.45, 1.5, 3.1)
+            balcony(u, 5.38, 2.5)
+            pediment(u, 9.05, 2.5, k % 2 == 1)
+            rect(ST, u - 1.35, u + 1.35, 10.95, E - 0.6, tuple(np.array(GRAN) * 0.97), 0.02)
+            if dorm:
+                dormer(u, E + 0.55, -0.35 * half * 0.35 - 0.2)
 
 
-def garden_front():
-    """Juvarra's central body: eight detached giant columns, the entablature, the attic with the royal arms,
-    statues and urns, and the balustrade along the whole garden façade."""
-    out = []
-    # the central body front (OSM: the part projecting to z ≈ 30.3 between x ≈ −3 and 12.6)
-    zf, x0, x1 = 30.32, -3.03, 12.56
-    xs = np.linspace(x0 + 0.7, x1 - 0.7, 8)
-    for x in xs:
-        out.append(cyl(0.75, 0.75, 0.9, GRANITE_D, 12).T(x, 0, zf + 1.0))
-        out.append(cyl(0.55, 0.48, 10.6, tint(GRANITE, 0.01), 14).T(x, 0.9, zf + 1.0))
-        out.append(cyl(0.5, 0.7, 1.1, MARBLE, 12).T(x, 11.5, zf + 1.0))
-    out.append(B(x0 - 0.3, x1 + 0.3, 12.6, 14.0, zf - 0.2, zf + 1.9, GRANITE))
-    out.append(B(x0 - 0.5, x1 + 0.5, 14.0, 14.4, zf - 0.2, zf + 2.1, GRANITE))
-    # attic: ~14.4 to 19 m, with the royal arms in the middle and statues on its pedestals
-    out.append(B(x0 + 1.0, x1 - 1.0, 14.4, 18.4, zf - 3.0, zf + 0.6, tint(RENDER, 0.01)))
-    out.append(B(x0 + 0.7, x1 - 0.7, 18.4, 18.9, zf - 3.2, zf + 0.9, GRANITE))
-    xm = (x0 + x1) / 2
-    out.append(B(xm - 1.6, xm + 1.6, 14.8, 18.0, zf + 0.6, zf + 1.0, MARBLE))
-    out.append(cyl(0.9, 0.0, 1.2, GILT, 8).T(xm, 17.9, zf + 0.8))
-    for x in xs[[0, 2, 5, 7]]:
-        out.append(B(x - 0.5, x + 0.5, 14.4, 18.4, zf + 0.6, zf + 1.4, GRANITE))
-        out.append(statue(x, 18.9, zf + 0.2, 2.5))
-    for k in range(5):
-        out.append(urn(x0 + 1.2 + (x1 - x0 - 2.4) * k / 4, 18.9, zf - 2.9, 1.0))
-    # balustrade with urns along the top of the garden façade (OSM parts at z ≈ 28.6–29.2)
-    for xa, xb, z in ((-71.4, -3.03, 28.75), (12.56, 81.8, 28.9)):
-        f = Face((xa, z), (1.0, 0.0), (0.0, 1.0))
+def court_front(a, b, E=10.6, step=5.0, c=PINK, dorm=True, open_=(), plain=False, attic=False, oval=False):
+    """The fronts of the courtyards and the town: a granite ground floor with arches and gates, balconies above."""
+    L = math.dist(a, b)
+    with side(a, b):
+        body(L, E, c)
+        n = max(1, round(L / step))
+        g = L / n
+        if not plain:
+            rect(GR, -L / 2, L / 2, 0.8, 4.55, GRAN)
+        for k in range(n + 1):
+            u = min(max(-L / 2 + k * g, -L / 2 + 0.42), L / 2 - 0.42)
+            if plain:
+                if k in (0, n):
+                    rect(ST, u - 0.42, u + 0.42, 0.8, E - 0.5, GRAN, 0.05)
+            else:
+                pilaster(u, 0.8, 4.55, 0.55, 0.16)
+                pilaster(u, 5.2, 9.1, 0.55, 0.18)
+        cornice(ST, -L / 2, L / 2, 4.55, 0.55, 0.32, GRAN_L)
+        if attic:
+            cornice(ST, -L / 2, L / 2, 9.3, 0.5, 0.34, GRAN_L)
+        eave(L, E)
+        for k in range(n):
+            u = -L / 2 + (k + 0.5) * g
+            if k in open_:                                             # a deep gate
+                w = 2.5
+                o = [(u - w / 2, 0.0), (u + w / 2, 0.0), (u + w / 2, 2.6), (u + 0.88, 3.48), (u, 3.85), (u - 0.88, 3.48), (u - w / 2, 2.6)]
+                flat(ST, [(x + (x - u) * 0.28, y * 1.07) for x, y in o], GRAN_L, 0.05)
+                flat(GL, o, (0.09, 0.085, 0.08), 0.08)
+            else:
+                frame(u, 1.2, 1.25, 2.1)
+                rect(GL, u - 0.62, u + 0.62, 1.2, 3.3, PANE, 0.06)
+                for v in (-0.3, 0.0, 0.3):
+                    rect(FE, u + v - 0.03, u + v + 0.03, 1.2, 3.3, IRON, 0.10)
+            frame(u, 5.35, 1.4, 2.9)
+            shutters(u, 5.35, 1.4, 2.85)
+            balcony(u, 5.25, 2.2)
+            if attic:
+                frame(u, 10.15, 1.3, 0.75, 0.2)
+                rect(GL, u - 0.65, u + 0.65, 10.15, 10.9, PANE, 0.06)
+            if dorm and k % 2 == (n // 2) % 2:
+                dormer(u, E + 0.5, -0.9, 0.95)
+
+
+def roof(x0, x1, z0, z1, E, h, inset=(None, None), c=SLATE, over=0.5):
+    """A hipped slate roof on a rectangle, the ridge along the longer side."""
+    x0, x1, z0, z1 = x0 - over, x1 + over, z0 - over, z1 + over
+    if x1 - x0 >= z1 - z0:
+        Q = [(x0, z1), (x1, z1), (x1, z0), (x0, z0)]
+    else:
+        Q = [(x0, z0), (x0, z1), (x1, z1), (x1, z0)]
+    r = hip(SL, Q, E, h, c, inset=inset)
+    if r is not None:
+        a, b = r
+        tube_ridge(a, b, E + h)
+
+
+def tube_ridge(a, b, y):
+    L = math.dist(a, b)
+    if L > 0.5:
+        for p, q in ((a, b), (b, a)):
+            with side(p, q):
+                add(LE, [(-L / 2, y - 0.12, 0.2), (L / 2, y - 0.12, 0.2), (L / 2, y + 0.1, 0.0), (-L / 2, y + 0.1, 0.0)], LEAD, (0, 1, 1))
+
+
+def chimney(x, z, y0, y1, s=0.55):
+    with at(0, x, z):
+        bx("ladrillo", -s, s, y0, y1, -s * 0.7, s * 0.7, BRICK, "xXzZ")
+        bx(ST, -s - 0.12, s + 0.12, y1, y1 + 0.25, -s * 0.7 - 0.12, s * 0.7 + 0.12, GRAN_D, "xXzZYy")
+
+
+# ── The garden side ──────────────────────────────────────────────────────────
+def garden():
+    """Juvarra's centre, x -27 to 36: the giant order, the entablature with its balustrade, and the raised attic."""
+    E = 13.2
+    for (xa, xb, z, n) in ((-27.0, -3.0, 29.1, 5), (-3.0, 12.6, 30.3, 3), (12.6, 36.3, 29.1, 5)):
         L = xb - xa
-        out += [f.slab(0, L, 13.0, 13.25, -0.4, 0.05, GRANITE), f.slab(0, L, 13.25, 14.0, -0.3, -0.1, tint(GRANITE)),
-                f.slab(0, L, 14.0, 14.2, -0.4, 0.05, GRANITE)]
-        for k in range(int(L / 8.6) + 1):
-            p = f.P(0.4 + k * (L - 0.8) / int(L / 8.6), 14.2, -0.2)
-            out.append(urn(p[0], 14.2, p[2], 0.9))
-    return out
-
-
-def colegiata():
-    out = part_volumes(D["colegiata"]["parts"], RENDER_C, SLATE)
-    out.append(merge([walls(COL_OUT, FOUND, 9.9, tint(RENDER_C)), cap(COL_OUT, 9.9, SLATE)]))
-    # granite corner pilasters, plinth and cornice on its exterior walls
-    for f, L in exterior_edges(COL_OUT, [OUTLINE]):
-        out += [f.slab(-0.05, L + 0.05, FOUND, 1.2, -0.05, 0.25, GRANITE_D),
-                f.slab(-0.2, L + 0.2, 9.3, 9.9, -0.05, 0.45, GRANITE),
-                f.slab(0, 0.8, 1.2, 9.3, -0.05, 0.2, GRANITE), f.slab(L - 0.8, L, 1.2, 9.3, -0.05, 0.2, GRANITE)]
-        if L > 4:
-            u = L / 2
-            out += window(f, u, 1.5, 1.4, 2.6, False) + window(f, u, 5.4, 1.3, 2.6, False, "arch")
-    # crosses and balls on the three spires (OSM tops: 44 m and 26 m)
-    for p in D["colegiata"]["parts"]:
-        t = p["t"]
-        if t.get("roof:shape") == "pyramidal" and float(t.get("height", 0)) > 25:
-            cx, cz = centroid(p["p"])
-            h = float(t["height"])
-            out.append(sphere(0.45, GILT, 8, 5).T(cx, h + 0.3, cz))
-            out.append(B(cx - 0.08, cx + 0.08, h + 0.6, h + 2.4, cz - 0.08, cz + 0.08, IRON))
-            out.append(B(cx - 0.6, cx + 0.6, h + 1.7, h + 1.85, cz - 0.08, cz + 0.08, IRON))
-        if t.get("roof:shape") == "dome" and 15 <= float(t.get("min_height", 0)) <= 26.5:
-            # bell openings of the towers and windows of the lantern
-            pass
-    # bell-storey openings of the two towers (OSM parts 10–15 m)
-    for p in D["colegiata"]["parts"]:
-        t = p["t"]
-        if t.get("min_height") == "10" and t.get("height") == "15":
-            Pt = ccw(p["p"])
-            for i in range(len(Pt)):
-                a, b = np.array(Pt[i]), np.array(Pt[(i + 1) % len(Pt)])
-                L = float(np.linalg.norm(b - a))
-                if L < 2.0:
-                    continue
-                tt = (b - a) / L
-                f = Face(a, tt, np.array([tt[1], -tt[0]]))
-                out.append(f.poly(arch_pts(L / 2, 10.8, 13.4 - min(L, 3) * 0.25, min(L, 3.0) * 0.25), GLASS, 0.05))
-    return out
-
-
-# ── Courtyards, terrace and railings ─────────────────────────────────────────
-def grounds():
-    out = []
-    # inner courtyard
-    out.append(cap(COURT, 0.03, PAVE))
-    # Patio de la Herradura (west): between the wings, from the open end to the horseshoe bay
-    herr = [(-71.5, -14.0), (-27.0, -14.0), (-27.0, 8.0), (-71.5, 8.0)]
-    out.append(merge([cap(herr, 0.03, tint(PAVE, 0.01)), walls(herr, -0.8, 0.03, PAVE)]))
-    # Patio de Coches (east): between the wings, open towards the north-east
-    coch = [(41.0, -16.0), (82.0, -16.0), (82.0, 17.3), (41.0, 17.3)]
-    out.append(merge([cap(coch, 0.03, tint(PAVE, 0.01)), walls(coch, -0.8, 0.03, PAVE)]))
-    # the paved terrace in front of the garden façade, down to the edge of the parterre
-    terr = [(-71.5, 28.6), (82.0, 28.6), (82.0, 43.0), (-71.5, 43.0)]
-    out.append(merge([cap(terr, 0.05, PAVE_T), walls(terr, -1.0, 0.05, GRANITE_D)]))
-    # railings across the open ends of the two courtyards, with granite gate piers
-    for x, z0, z1 in ((-71.0, -13.5, 7.5), (81.6, -15.5, 16.8)):
-        out.append(B(x - 0.3, x + 0.3, 0.0, 0.6, z0, z1, GRANITE_D))
-        out.append(B(x - 0.05, x + 0.05, 0.6, 2.6, z0, z1, IRON))
-        for z in np.linspace(z0, z1, 6):
-            out.append(B(x - 0.5, x + 0.5, 0.0, 3.2, z - 0.5, z + 0.5, GRANITE))
-            out.append(urn(x, 3.2, z, 0.8))
-    return out
-
-
-def dormers():
-    """Dormer windows on the outer slopes of the mansard roofs (OSM skillion parts that fall towards open air)."""
-    out = []
-    solid = [OUTLINE, COL_OUT]
-    for p in D["palace"]["parts"]:
-        t = p["t"]
-        if t.get("roof:shape") != "skillion" or float(t.get("min_height", 0)) > 0:
-            continue
-        h, rh = float(t["height"]), float(t.get("roof:height", 0) or 0)
-        if rh < 2.5:
-            continue
-        E = h - rh
-        d = compass_vec(float(t["roof:direction"]))
-        for f, L in exterior_edges(p["p"], solid, [COURT]):
-            if np.dot(f.n, d) < 0.9 or L < 8:
-                continue
-            n = int(L // 4.3)
+        mid = n == 3
+        with side((xa, z), (xb, z)):
+            body(L, E, OCHRE)
+            g = (L - (0 if mid else 1.2)) / n
+            sh = 0 if mid else (-0.6 if xa < 0 else 0.6)
+            us = [sh - g * n / 2 + g * k for k in range(n + 1)]
+            for k, u in enumerate(us):
+                u = min(max(u, -L / 2 + 0.7), L / 2 - 0.7)
+                if mid:                                                # engaged columns
+                    prism(ST, 0.62, 0.52, 1.0, 10.1, GRAN, 12, u, 0.45, "")
+                    bx(ST, u - 0.85, u + 0.85, 0.0, 1.0, 0, 1.3, GRAN_D, "xXZY")
+                    lat(ST, [(0.55, 10.0), (0.62, 10.4), (0.92, 11.0), (0.92, 11.25)], GRAN_L, 12, u, 0.45)
+                    bx(ST, u - 0.9, u + 0.9, 11.2, E, 0, 1.25, GRAN, "xXZ")
+                else:
+                    pilaster(u, 0.9, 11.2, 1.1, 0.36, False)
+                    bx(ST, u - 0.72, u + 0.72, 10.0, 11.2, 0.0, 0.55, GRAN_L, "xXZy")
+                    bx(ST, u - 0.7, u + 0.7, 0.8, 1.3, 0.0, 0.5, GRAN_D, "xXZY")
+                    bx(ST, u - 0.6, u + 0.6, 11.2, 12.4, 0.0, 0.42, GRAN, "xXZ")
+            w = 0.95 if mid else 0.0
+            bx(ST, -L / 2, L / 2, 11.2, 11.75, 0, 0.22 + w * 0.5, GRAN, "xXZy")
+            rect(ST, -L / 2, L / 2, 11.75, 12.4, GRAN, 0.16)
+            cornice(ST, -L / 2 - 0.3, L / 2 + 0.3, 12.3, 0.9, 0.95 + w, GRAN_L, ends=True)
             for k in range(n):
-                u = (L - (n - 1) * 4.3) / 2 + k * 4.3
-                w0 = -rh * 0.35
-                y0 = E + rh * 0.3
-                out.append(f.slab(u - 0.7, u + 0.7, y0 - 0.2, y0 + 1.6, w0 - 1.2, w0 + 0.1, tint(RENDER, 0.01)))
-                out.append(f.poly(rect_pts(u, y0 + 0.65, 0.8, 1.1), GLASS, w0 + 0.12))
-                cxz = f.P(u, 0, w0 - 0.55)
-                out.append(roof_volume([(cxz[0] + dx, cxz[2] + dz) for dx, dz in
-                                        ((-0.8, -0.8), (0.8, -0.8), (0.8, 0.8), (-0.8, 0.8))],
-                                       y0 + 1.6, y0 + 2.3, "pyramidal", 0.7, None, SLATE, SLATE)[-1])
-    return out
+                u = (us[k] + us[k + 1]) / 2
+                frame(u, 0.9, 1.7, 3.3, 0.3)
+                rect(GL, u - 0.85, u + 0.85, 0.9, 4.2, PANE, 0.06)
+                for s in (-1, 1):
+                    rect(WD, *sorted((u + s * 0.06, u + s * 0.12)), 0.9, 4.2, SHUT, 0.09)
+                rect(WD, u - 0.85, u + 0.85, 3.1, 3.2, SHUT, 0.09)
+                frame(u, 5.9, 1.7, 3.3, 0.3)
+                shutters(u, 5.9, 1.7, 3.3, 0.07)
+                balcony(u, 5.75, 2.7 if not mid else 3.0)
+                bx(ST, u - 1.3, u + 1.3, 9.5, 9.75, 0.0, 0.34, GRAN_L, "xXZYy")
+                bar(ST, (u - 0.9, 5.2), (u + 0.9, 5.2), 0.3, GRAN_L, 0.08)
+            if not mid:                                                # balustrade with urns
+                bx(ST, -L / 2, L / 2, E, E + 0.3, -0.5, 0.35, GRAN, "zZY")
+                balustrade(ST, -L / 2, L / 2, E + 0.3, 1.0, GRAN_L, 0.25, 0.62, 0.3)
+                for u in us:
+                    u = min(max(u, -L / 2 + 0.6), L / 2 - 0.6)
+                    bx(ST, u - 0.55, u + 0.55, E + 0.3, E + 1.4, -0.2, 0.42, GRAN_L, "xXzZY")
+                    urn(u, E + 1.4, 0.1, 1.25)
+            else:                                                      # the attic: clocks, arms and trophies
+                A = 18.6
+                bx(ST, -L / 2 + 0.2, L / 2 - 0.2, E, E + 0.55, -6.0, 0.9, GRAN, "xXZY")
+                bx(ST, -L / 2 + 0.6, L / 2 - 0.6, E + 0.5, A - 0.6, -6.0, 0.0, OCHRE, "xXzZ")
+                cornice(ST, -L / 2 + 0.3, L / 2 - 0.3, A - 0.8, 0.8, 0.75, GRAN_L, ends=True)
+                deck(LE, [(-L / 2 + 0.6, -6.0), (L / 2 - 0.6, -6.0), (L / 2 - 0.6, 0.0), (-L / 2 + 0.6, 0.0)], A, LEAD)
+                for u in us:
+                    u = min(max(u, -L / 2 + 1.1), L / 2 - 1.1)
+                    bx(ST, u - 0.6, u + 0.6, E + 0.5, A - 0.7, 0.0, 0.45, GRAN, "xXZ")
+                    lat(ST, [(0.40, E + 0.7), (0.52, E + 1.9), (0.40, E + 3.1), (0.26, E + 3.5), (0.32, E + 3.8), (0.0, E + 4.1)], GRAN_L, 8, u, 0.75)
+                    bx(ST, u - 0.6, u + 0.6, A, A + 1.2, -0.7, 0.35, GRAN_L, "xXzZY")
+                    lat(ST, [(0.62, A + 1.2), (0.72, A + 1.8), (0.42, A + 2.6), (0.22, A + 2.8), (0.28, A + 3.15), (0.0, A + 3.45)], GRAN_L, 8, u, -0.15)
+                balustrade(ST, -L / 2 + 0.6, L / 2 - 0.6, A, 1.0, GRAN_L, 0.2, 0.62, 0.3)
+                for s in (-1, 1):
+                    disc(ST, s * g, E + 2.6, 1.15, GRAN_L, 0.10)
+                    disc(ST, s * g, E + 2.6, 0.85, (0.86, 0.84, 0.79), 0.14)
+                slab(ST, [(-1.3, E + 1.2), (-0.7, E + 0.8), (0.7, E + 0.8), (1.3, E + 1.2), (1.55, E + 3.0), (0.9, E + 4.1), (0, E + 4.6), (-0.9, E + 4.1), (-1.55, E + 3.0)], 0, 0.42, GRAN_L, back=False)
+                disc(ST, 0, E + 2.5, 0.78, GRAN_D, 0.45, 10)
+    roof(-26.5, 35.8, 14.6, 28.6, E + 0.25, 4.9, (6.5, 6.5), over=0.0)
+    for x0, x1 in ((-21.5, -12.5), (21.8, 30.8)):                      # the belvederes with their balustrades
+        R = [(x0, 13.0), (x1, 13.0), (x1, 22.0), (x0, 22.0)]
+        for a, b, L in sides(R):
+            with side(a, b):
+                rect(SL, -L / 2, L / 2, 12.5, 19.6, SLATE)
+                cornice(ST, -L / 2 - 0.3, L / 2 + 0.3, 19.6, 0.6, 0.4, GRAN_L, ends=True)
+                balustrade(ST, -L / 2, L / 2, 20.2, 1.0, GRAN_L, 0.0, 0.7, 0.28)
+                for u in (-L / 2 + 0.35, 0.0, L / 2 - 0.35):
+                    bx(ST, u - 0.35, u + 0.35, 20.2, 21.35, -0.4, 0.1, GRAN_L, "xXzZY")
+        deck(LE, R, 20.2, (0.56, 0.46, 0.38))
+    for x, z in ((-19, 25), (31.5, 21), (5.0, 17.0)):
+        chimney(x, z, 14.0, 20.2)
+    # the two long wings and the pavilion that closes the west one
+    wing((-71.5, 28.7), (-27.0, 28.7), step=4.95, arches=False)
+    wing((36.3, 28.9), (81.8, 28.9), step=5.05)
+    wing((81.8, 28.9), (81.8, 17.4), step=5.7, half=5.0)
+    court_front((81.8, 17.4), (41.0, 17.3), 12.0, 5.1, OCHRE, attic=True, open_=(1, 2, 3, 4, 5, 6))
+    roof(36.0, 81.8, 17.4, 28.9, 12.0, 4.6, (0.02, None))
+    roof(-71.5, -26.5, 14.0, 28.7, 12.0, 4.8, (6.5, 0.02))
+    roof(-71.5, -56.4, 7.8, 28.6, 12.02, 5.2)
+
+
+# ── The Patio de la Herradura ────────────────────────────────────────────────
+def pavilion_front(a, b):
+    """The end pavilions seen from the west gardens: two bays of windows and two of ovals, in pairs of pilasters."""
+    L = math.dist(a, b)
+    E = 12.0
+    with side(a, b):
+        body(L, E, OCHRE)
+        n = 4
+        g = L / n
+        for k in range(n + 1):
+            for d in ((-0.5, 0.5) if 0 < k < n else ((0.45, 1.35) if k == 0 else (-0.45, -1.35))):
+                u = -L / 2 + k * g + d
+                pilaster(u, 0.8, 4.75, 0.55)
+                pilaster(u, 5.35, 10.0, 0.55)
+        cornice(ST, -L / 2 - 0.3, L / 2 + 0.3, 4.75, 0.6, 0.42, GRAN_L, ends=True)
+        cornice(ST, -L / 2 - 0.4, L / 2 + 0.4, 10.0, 0.75, 0.50, GRAN_L, ends=True)
+        eave(L, E, 0.45, 0.4)
+        flip = 1 if (a[1] + b[1]) / 2 > 0 else -1                      # ovals towards the courtyard
+        for k in range(n):
+            u = -L / 2 + (k + 0.5) * g
+            oval = (k > 1) if flip < 0 else (k < 2)
+            if oval:
+                frame(u, 1.3, 1.5, 1.0); rect(GL, u - 0.75, u + 0.75, 1.3, 2.3, PANE, 0.06)
+                rect(ST, u - 1.15, u + 1.15, 2.9, 5.0, GRAN_L, 0.03)
+                shutters(u, 2.7, 1.6, 3.4, 0.3, arch=True); balcony(u, 2.7, 2.2)
+                P = lambda r, d: [(u + r * 1.15 * math.cos(t), 8.2 + r * 0.85 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 13)[:-1]]
+                flat(ST, P(1.05, 0), GRAN_L, 0.05); flat(GL, P(0.68, 0), PANE, 0.09)
+                pediment(u, 9.2, 2.0, True, 0.6)
+            else:
+                frame(u, 1.1, 1.5, 2.6); rect(GL, u - 0.75, u + 0.75, 1.1, 3.7, PANE, 0.06)
+                for v in (-0.36, 0.0, 0.36):
+                    rect(FE, u + v - 0.03, u + v + 0.03, 1.1, 3.7, IRON, 0.10)
+                frame(u, 5.45, 1.5, 3.15); shutters(u, 5.45, 1.5, 3.1); balcony(u, 5.38, 2.4); pediment(u, 9.05, 2.4, k % 2 == 1)
+        for u in (-L / 5, L / 5):
+            dormer(u, E + 0.7, -1.4)
+
+
+def horseshoe():
+    pavilion_front((-71.5, 7.8), (-71.5, 28.7))
+    pavilion_front((-71.6, -29.3), (-71.6, -10.3))
+    court_front((-56.4, 7.8), (-71.5, 7.8), 12.0, 5.0, OCHRE, dorm=False, open_=())
+    court_front((-71.6, -10.3), (-56.4, -10.2), 12.0, 5.0, OCHRE, dorm=False)
+    for a, b in (((-56.4, 13.8), (-56.4, 7.8)), ((-56.4, -10.2), (-56.4, -14.7))):
+        with side(a, b):
+            body(math.dist(a, b), 12.0, OCHRE); eave(math.dist(a, b), 12.0, 0.45, 0.4)
+    court_front((-31.6, 13.8), (-56.4, 13.8), 11.0, 4.96, OCHRE, open_=())
+    court_front((-56.4, -14.7), (-31.6, -14.6), 11.0, 4.96, OCHRE, open_=())
+    with side((-56.4, -14.7), (-31.6, -14.6)):                          # small roofs that lift the lower eaves to the ridge
+        add(SL, [(-12.4, 11.0, 0.4), (12.4, 11.0, 0.4), (12.4, 12.6, -2.2), (-12.4, 12.6, -2.2)], SLATE, (0, 1, 1))
+    roof(-71.6, -56.4, -29.3, -10.2, 12.02, 5.2)
+    roof(-71.5, -26.9, -29.2, -14.9, 12.0, 4.8, (6.5, 6.5))
+    # the concave bay: an arc in five flats, two orders of columns, arched windows
+    C = [(-31.6, -14.6), (-31.6, -7.7), (-28.6, -5.0), (-27.2, -1.2), (-27.2, 0.6), (-28.6, 4.2), (-31.6, 6.7), (-31.6, 13.8)]
+    for k, (a, b) in enumerate(zip(C, C[1:])):
+        L = math.dist(a, b)
+        with side(a, b):
+            body(L, 10.6, (0.79, 0.745, 0.665))
+            cornice(ST, -L / 2, L / 2, 4.75, 0.6, 0.42, GRAN_L)
+            cornice(ST, -L / 2, L / 2, 9.7, 0.9, 0.55, GRAN_L)
+            for s in (-1, 1):
+                for y0, y1 in ((0.8, 4.75), (5.35, 9.75)):
+                    prism(ST, 0.27, 0.24, y0, y1, GRAN_L, 8, s * (L / 2 - 0.45), 0.25, "")
+            if L > 2.5:
+                for y, h, sh in ((0.9, 3.3, False), (5.5, 3.6, True)):
+                    o = [(-0.95, y), (0.95, y), (0.95, y + h - 0.95), (0.62, y + h - 0.3), (0, y + h), (-0.62, y + h - 0.3), (-0.95, y + h - 0.95)]
+                    flat(ST, [(x * 1.35, y + (v - y) * 1.09) for x, v in o], GRAN_L, 0.04)
+                    if sh:
+                        shutters(0, y, 1.8, h, 0.08, arch=True)
+                    else:
+                        flat(GL, o, PANE, 0.08)
+                balcony(0, 5.4, 2.3)
+        up(SL, [(a[0] - 0.4, 10.6, a[1]), (b[0] - 0.4, 10.6, b[1]), (-24.0, 13.6, b[1] * 0.93), (-24.0, 13.6, a[1] * 0.93)], SLATE)
+    with side((-27.6, -3.0), (-27.6, 3.0)):                             # the scrolled gable over the middle
+        slab(ST, [(-1.9, 10.6), (1.9, 10.6), (1.7, 11.7), (1.0, 12.6), (0, 13.1), (-1.0, 12.6), (-1.7, 11.7)], -0.3, 0.35, GRAN_L)
+        disc(GL, 0, 11.7, 0.6, PANE, 0.38, 12)
+    # the attic behind it and the clock tower
+    for a, b in (((-24.0, -10.5), (-24.0, 12.8)),):
+        L = math.dist(a, b)
+        with side(a, b):
+            rect(ST, -L / 2, L / 2, 13.0, 16.2, GRAN)
+            cornice(ST, -L / 2, L / 2, 15.8, 0.5, 0.35, GRAN_L)
+            for u in (-8.2, 8.2):
+                bx(ST, u - 1.6, u + 1.6, 13.0, 16.8, 0, 0.35, GRAN_L, "xXZY")
+            for u in (-5.6, 5.6):
+                rect(ST, u - 1.2, u + 1.2, 13.8, 15.4, GRAN_D, 0.04)
+    deck(LE, [(-24.0, -10.5), (-13.0, -10.5), (-13.0, 12.8), (-24.0, 12.8)], 16.0, LEAD)
+    R = [(-25.0, -4.6), (-19.6, -4.6), (-19.6, 1.8), (-25.0, 1.8)]
+    for a, b, L in sides(R):
+        with side(a, b):
+            rect(ST, -L / 2, L / 2, 12.5, 19.6, GRAN)
+            for s in (-1, 1):
+                bx(ST, *sorted((s * (L / 2 - 0.9), s * L / 2)), 13.0, 19.4, 0, 0.18, GRAN_L, "xXZ")
+            cornice(ST, -L / 2 - 0.3, L / 2 + 0.3, 19.4, 0.6, 0.45, GRAN_L, ends=True)
+            disc(ST, 0, 18.2, 1.0, GRAN_L, 0.08); disc(WD, 0, 18.2, 0.82, (0.88, 0.87, 0.83), 0.12)
+            bar(FE, (0, 18.2), (0, 18.85), 0.08, IRON, 0.15); bar(FE, (0, 18.2), (0.45, 18.2), 0.08, IRON, 0.15)
+            rect(GL, -0.6, 0.6, 13.6, 16.2, PANE, 0.06)
+    cx, cz = -22.3, -1.4
+    prev = None
+    for hx, hz, y in ((2.9, 3.4, 20.0), (2.7, 3.2, 20.9), (2.1, 2.6, 21.6), (0.9, 1.1, 22.0), (0.0, 0.0, 22.1)):
+        q = [(cx - hx, y, cz - hz), (cx + hx, y, cz - hz), (cx + hx, y, cz + hz), (cx - hx, y, cz + hz)]
+        if prev:
+            for i in range(4):
+                up(LE, [prev[i], prev[(i + 1) % 4], q[(i + 1) % 4], q[i]] if hx else [prev[i], prev[(i + 1) % 4], q[0]], LEAD)
+        prev = q
+    for i in range(4):                                                 # iron belfry
+        with at(45 + 90 * i, cx, cz):
+            bx(FE, -0.06, 0.06, 22.0, 24.4, 0.75, 0.87, IRON, "xXzZ")
+            add(FE, [(-0.06, 24.4, 0.87), (0.06, 24.4, 0.87), (0.06, 25.3, 0.05), (-0.06, 25.3, 0.05)], IRON, (0, 1, 1))
+    lat("bronce", [(0.42, 22.8), (0.28, 23.2), (0.2, 23.7), (0.0, 23.8)], (0.30, 0.26, 0.18), 8, cx, cz)
+    prism(FE, 0.09, 0.02, 25.2, 28.6, IRON, 4, cx, cz)
+    lat(FE, [(0, 25.9), (0.2, 26.1), (0, 26.3)], IRON, 6, cx, cz)
+
+
+# ── The middle: inner courtyard, stair towers, east block ────────────────────
+def inner():
+    ring_ = [(-3.1, -2.5), (12.5, -2.5), (12.5, 13.1), (-3.1, 13.1)]
+    out = [(-6.0, -5.2), (15.2, -5.2), (15.2, 16.0), (-6.0, 16.0)]
+    deck("empedrado", out, 0.05, SETTS)
+    for a, b, L in sides(ring_):                                       # the gallery round the court (faces look inwards)
+        with side(b, a):
+            n = 5
+            g = L / n
+            for k in range(n):
+                u = -L / 2 + (k + 0.5) * g
+                o = [(u - 1.05, 0.0), (u + 1.05, 0.0), (u + 1.05, 2.7), (u + 0.74, 3.44), (u, 3.75), (u - 0.74, 3.44), (u - 1.05, 2.7)]
+                flat(GR, [(u - g / 2, 0.0), o[0], o[6], o[5], o[4], (u, 4.6), (u - g / 2, 4.6)], GRAN, 0.0)
+                flat(GR, [(u + g / 2, 0.0), (u + g / 2, 4.6), (u, 4.6), o[4], o[3], o[2], o[1]], GRAN, 0.0)
+                bx(ST, u - g / 2 - 0.25, u - g / 2 + 0.25, 0, 4.4, 0, 0.18, GRAN_L, "xXZ")
+            cornice(ST, -L / 2, L / 2, 4.4, 0.5, 0.3, GRAN_L)
+    for (a, b, L), (c, d, _) in zip(sides(ring_), sides(out)):
+        q = [(a[0], 4.9, a[1]), (b[0], 4.9, b[1]), (d[0], 5.6, d[1]), (c[0], 5.6, c[1])]
+        up(SL, q, SLATE)
+    for a, b, L in sides(out):
+        E = 13.2 if a[1] > 15 and b[1] > 15 else 10.2
+        with side(b, a):
+            rect(PL, -L / 2, L / 2, 0.0, E, PINK)
+            eave(L, E, 0.4, 0.5)
+            for k in range(5):
+                u = (k - 2) * L / 5
+                frame(u, 6.0, 1.4, 2.8); shutters(u, 6.0, 1.4, 2.75)
+    # the four wings round it
+    for x0, x1, z0, z1, E, h, ins in ((-13.0, 22.0, -12.0, -5.2, 10.2, 3.4, (3.6, 3.6)), (-13.0, -6.0, -12.0, 16.0, 10.2, 3.4, (3.6, 0.02)), (15.2, 22.4, -12.0, 16.0, 10.2, 3.6, (3.6, 0.02))):
+        roof(x0, x1, z0, z1, E, h, ins, over=0.15)
+    for a, b in (((-13.0, 13.0), (-13.0, -12.0)), ((22.4, -12.0), (-13.0, -12.0))):
+        L = math.dist(a, b)
+        with side(b, a) if a[0] == b[0] else side(a, b):
+            rect(PL, -L / 2, L / 2, 0.0, 10.2, YELLOW)
+            for k in range(int(L / 5)):
+                u = -L / 2 + (k + 0.5) * L / int(L / 5)
+                rect(GL, u - 0.6, u + 0.6, 6.0, 8.4, PANE, 0.05)
+    # stair towers with their stepped slate spires
+    for x0, x1 in ((-22.0, -13.1), (22.1, 31.0)):
+        R = [(x0, -23.2), (x1, -23.2), (x1, -14.2), (x0, -14.2)]
+        cx, cz = (x0 + x1) / 2, -18.7
+        for a, b, L in sides(R):
+            with side(a, b):
+                rect(PL, -L / 2, L / 2, 0.0, 18.0, (0.80, 0.74, 0.64))
+                for s in (-1, 1):
+                    for i in range(9):
+                        w = 0.85 if i % 2 else 0.6
+                        rect(ST, *sorted((s * (L / 2 - w), s * L / 2)), 9.0 + i, 9.94 + i, GRAN, 0.04)
+                cornice(ST, -L / 2 - 0.3, L / 2 + 0.3, 17.3, 0.8, 0.6, GRAN_L, ends=True)
+                for u in (-1.6, 1.6):
+                    for y, h in ((10.6, 1.8), (13.6, 1.9)):
+                        frame(u, y, 1.15, h); rect(GL, u - 0.57, u + 0.57, y, y + h, PANE, 0.06)
+                        rect(WD, u - 0.05, u + 0.05, y, y + h, SHUT, 0.08)
+                    disc(GL, u, 16.5, 0.36, PANE, 0.05, 8)
+                dormer(0.0, 18.9, -0.35, 0.9, False)
+        with at(0, cx, cz):
+            prism(SL, 5.0, 1.55, 18.05, 24.3, SLATE, 4, 0, 0, "")
+            for r0, r1, y0, y1, c in ((1.95, 2.05, 24.2, 24.7, LEAD), (1.75, 1.05, 24.7, 25.9, SLATE_D), (1.35, 1.4, 25.9, 26.3, LEAD), (1.2, 0.55, 26.3, 27.4, SLATE_D), (0.9, 0.95, 27.4, 27.7, LEAD), (0.62, 0.30, 27.7, 29.2, SLATE_D), (0.30, 0.10, 29.2, 32.2, SLATE_D)):
+                prism(SL if c is SLATE_D else LE, r0, r1, y0, y1, c, 4 if r0 > 0.7 else 8, 0, 0, "t")
+        finial(cx, cz, 32.0, 0.34)
+    # lower blocks between the towers and the Colegiata
+    court_front((-5.7, -28.7), (-26.9, -29.2), 9.6, 5.2, YELLOW, dorm=False, plain=True)
+    roof(-26.9, -5.7, -29.2, -23.2, 9.6, 2.6, (0.02, 0.02))
+    up(SL, [(-26.9, 9.6, -23.2), (-5.7, 9.6, -23.2), (-5.7, 12.0, -12.0), (-26.9, 12.0, -12.0)], SLATE)
+    court_front((36.4, -28.8), (15.8, -28.8), 9.6, 5.1, YELLOW, dorm=False, plain=True)
+    roof(15.8, 36.4, -28.8, -23.2, 9.6, 2.6, (0.02, 0.02))
+    up(SL, [(15.0, 9.6, -23.2), (41.0, 9.6, -23.2), (41.0, 11.8, -11.0), (15.0, 11.8, -11.0)], SLATE)
+    # east block on the Patio de Coches with the lead-topped lantern
+    court_front((41.0, 17.3), (41.0, -16.2), 10.6, 4.79, PINK, open_=(2, 3, 4, 6))
+    up(SL, [(41.5, 10.6, 17.3), (41.5, 10.6, -16.2), (35.5, 13.6, -10.5), (35.5, 13.6, 14.0)], SLATE)
+    for a, b, L in sides([(22.4, -10.5), (35.5, -10.5), (35.5, 14.0), (22.4, 14.0)]):
+        with side(a, b):
+            rect(PL, -L / 2, L / 2, 10.0, 15.0, OCHRE)
+            cornice(ST, -L / 2 - 0.2, L / 2 + 0.2, 14.6, 0.5, 0.35, GRAN_L, ends=True)
+    roof(22.4, 35.5, -10.5, 14.0, 15.1, 3.1)
+    cx, cz = 28.9, 2.0
+    prism(ST, 3.0, 2.8, 16.6, 17.6, GRAN, 8, cx, cz, "")
+    prism(ST, 2.6, 2.6, 17.6, 21.0, (0.80, 0.77, 0.71), 8, cx, cz, "")
+    for i in range(8):
+        with at(45 * i, cx, cz):
+            rect(WD, -0.62, 0.62, 18.6, 20.2, SHUT, 2.63); rect(GL, -0.5, 0.5, 18.7, 20.1, PANE, 2.66)
+    lat(LE, [(2.9, 20.9), (3.1, 21.1), (3.1, 21.4), (2.6, 21.7), (2.2, 22.7), (1.3, 23.6), (0.5, 24.0), (0.42, 24.5), (0.62, 24.7), (0.3, 25.0), (0.0, 26.6)], LEAD, 16, cx, cz)
+
+
+def finial(x, z, y, r=0.35, h=2.6):
+    lat(LE, [(0.0, y), (r * 0.8, y + r * 0.35), (r, y + r), (r * 0.7, y + r * 1.75), (0.0, y + 2 * r)], (0.28, 0.29, 0.31), 8, x, z)
+    prism(FE, 0.06, 0.04, y + 1.8 * r, y + h, IRON, 4, x, z)
+    with at(0, x, z):
+        bx(FE, -0.45, 0.45, y + h * 0.72, y + h * 0.72 + 0.1, -0.04, 0.04, IRON, "zZYyxX")
+
+
+# ── The town side ────────────────────────────────────────────────────────────
+def town():
+    court_front((-26.9, -29.2), (-52.0, -29.2), 12.0, 5.0, OCHRE, attic=True, open_=(1, 2, 3))
+    court_front((-60.0, -29.3), (-71.6, -29.3), 12.0, 5.8, OCHRE, attic=True)
+    court_front((82.0, -28.6), (36.4, -28.9), 12.0, 5.07, OCHRE, attic=True, open_=(3, 4, 5))
+    court_front((36.4, -16.2), (82.0, -16.1), 12.0, 5.07, OCHRE, attic=True, open_=(1, 2, 3, 4, 5, 6, 7))
+    wing((82.0, -16.1), (82.0, -28.6), step=6.2)
+    roof(36.4, 82.0, -28.8, -16.1, 12.0, 4.8)
+    # the link to the outbuildings on the west
+    court_front((-52.0, -29.2), (-52.1, -50.5), 9.0, 5.3, YELLOW, plain=True, open_=(2,))
+    court_front((-60.0, -50.4), (-60.0, -29.3), 9.0, 5.3, YELLOW, plain=True, open_=(1,))
+    with side((-52.1, -50.5), (-60.0, -50.4)):
+        body(8.0, 9.0, YELLOW); eave(8.0, 9.0)
+    roof(-60.0, -52.0, -50.5, -28.0, 9.0, 4.0, (None, 0.02))
+
+
+def church():
+    """The Colegiata: transept, nave and aisles, the two towers with the bowed front between them, the great dome."""
+    P = PINK
+    def plain(a, b, E, y0=0.0, q=True, base=True):
+        L = math.dist(a, b)
+        with side(a, b):
+            rect(PL, -L / 2, L / 2, y0, E, P)
+            if base:
+                bx(GR, -L / 2 - 0.1, L / 2 + 0.1, F0, 0.9, -0.2, 0.16, GRAN_D, "xXZY")
+            if q:
+                for s in (-1, 1):
+                    for i in range(int((E - y0 - 1) / 0.95)):
+                        w = 1.0 if i % 2 else 0.7
+                        rect(ST, *sorted((s * (L / 2 - w), s * L / 2)), y0 + 0.9 + i * 0.95, y0 + 1.8 + i * 0.95, GRAN, 0.04)
+            cornice(ST, -L / 2 - 0.3, L / 2 + 0.3, E - 0.7, 0.7, 0.45, GRAN_L, ends=True)
+        return L
+    for s, x in ((-1, -6.5), (1, 15.8)):                               # transept arms with their tall blank walls
+        a, b = ((x, -40.4), (x, -28.7)) if s < 0 else ((x, -28.7), (x, -40.4))
+        plain(a, b, 14.2)
+        with side(a, b):
+            frame(0, 9.6, 1.3, 2.3); rect(GL, -0.65, 0.65, 9.6, 11.9, PANE, 0.06)
+        # the little domed porches
+        px = x + s * 1.4
+        R = [(px - 1.4, -36.7), (px + 1.4, -36.7), (px + 1.4, -32.5), (px - 1.4, -32.5)]
+        for c, d, L in sides(R):
+            with side(c, d):
+                rect(ST, -L / 2, L / 2, F0, 4.6, GRAN)
+                cornice(ST, -L / 2 - 0.2, L / 2 + 0.2, 4.2, 0.5, 0.3, GRAN_L, ends=True)
+        with side(a, b):
+            flat(ST, [(-1.9, 4.7), (1.9, 4.7), (0, 5.8)], GRAN_L, 2.95)
+            rect(GL, -0.75, 0.75, 0.1, 3.0, (0.2, 0.17, 0.14), 2.85)
+            bx(ST, -1.1, 1.1, 3.0, 3.3, 2.8, 3.0, GRAN_L, "xXZYy")
+        lat(SL, [(1.9, 4.7), (1.75, 5.6), (1.2, 6.5), (0.4, 7.0), (0.0, 7.4)], SLATE_D, 12, px, -34.6)
+        # aisles in three storeys
+        xa = -6.2 if s < 0 else 15.4
+        a, b = ((xa, -49.9), (xa, -40.4)) if s < 0 else ((xa, -40.4), (xa, -49.9))
+        L = plain(a, b, 10.3, q=False)
+        with side(a, b):
+            cornice(ST, -L / 2, L / 2, 4.3, 0.4, 0.25, GRAN_L)
+            cornice(ST, -L / 2, L / 2, 7.5, 0.4, 0.25, GRAN_L)
+            for u in (-3.1, 0.0, 3.1):
+                frame(u, 1.4, 1.1, 1.5, 0.2); rect(GL, u - 0.55, u + 0.55, 1.4, 2.9, PANE, 0.06)
+                frame(u, 4.9, 1.2, 2.3, 0.2); rect(GL, u - 0.6, u + 0.6, 4.9, 7.2, PANE, 0.06); rect(WD, u - 0.05, u + 0.05, 4.9, 7.2, SHUT, 0.09)
+                frame(u, 8.2, 1.2, 0.9, 0.2); rect(GL, u - 0.6, u + 0.6, 8.2, 9.1, PANE, 0.06)
+        q = [(xa + s * 0.5, 10.3, -49.9), (xa + s * 0.5, 10.3, -40.4), (4.65 + s * 6.25, 13.0, -40.4), (4.65 + s * 6.25, 13.0, -49.9)]
+        up(SL, q, SLATE)
+        with side(a, b):
+            dormer(0, 11.0, -0.9, 0.8)
+    for a, b in (((15.8, -40.4), (-6.5, -40.4)), ((-6.5, -28.7), (15.8, -28.7))):
+        plain(a, b, 14.2)
+    for s, x in ((-1, -1.6), (1, 10.9)):
+        for z0, z1 in ((-51.0, -40.4), (-28.7, -12.2)):
+            a, b = ((x, z0), (x, z1)) if s < 0 else ((x, z1), (x, z0))
+            plain(a, b, 14.0, 8.0, q=False, base=False)
+    roof(-6.5, 15.8, -40.4, -28.7, 14.2, 3.0)
+    roof(-1.6, 10.9, -52.0, -40.0, 14.0, 2.8, (0.02, 0.02))
+    roof(-1.6, 10.9, -28.7, -12.4, 14.0, 2.8, (0.02, None))
+    # the great dome
+    cx, cz = 4.65, -34.7
+    prism(PL, 6.3, 6.3, 14.0, 20.6, P, 8, cx, cz, "")
+    for i in range(8):
+        with at(45 * i, cx, cz):
+            frame(0, 16.2, 1.5, 2.5); rect(GL, -0.75, 0.75, 16.2, 18.7, (0.30, 0.36, 0.38), 6.36)
+            rect(ST, -1.0, 1.0, 16.0, 19.0, GRAN_L, 6.33)
+            for s in (-1, 1):
+                bx(ST, *sorted((s * 1.75, s * 2.6)), 15.4, 19.7, 6.3, 6.62, GRAN, "xXZ")
+            cornice(ST, -2.75, 2.75, 19.6, 1.0, 0.75, GRAN_L, 6.3)
+        with at(45 * i + 22.5, cx, cz):
+            urn(0, 20.6, 7.1, 1.0)
+    prism(ST, 7.05, 7.05, 20.5, 20.62, GRAN_L, 8, cx, cz)
+    prev = (6.55, 20.62)
+    for r, y in ((6.35, 21.9), (5.7, 23.4), (4.6, 24.8), (3.3, 25.8), (2.5, 26.2)):
+        prism(SL, prev[0], r, prev[1], y, SLATE, 8, cx, cz, "")
+        prev = (r, y)
+    prism(ST, 2.75, 2.75, 26.1, 26.7, GRAN_L, 8, cx, cz)
+    prism(ST, 2.05, 2.0, 26.7, 31.8, (0.82, 0.755, 0.655), 8, cx, cz, "")
+    for i in range(8):
+        with at(45 * i, cx, cz):
+            rect(GL, -0.42, 0.42, 27.4, 30.0, PANE, 2.08)
+            rect(ST, -0.6, 0.6, 30.3, 31.1, GRAN_L, 2.07)
+        with at(45 * i + 22.5, cx, cz):
+            bx(ST, -0.24, 0.24, 26.7, 31.4, 1.95, 2.5, GRAN, "xXZ")
+    prism(ST, 2.35, 2.6, 31.4, 32.0, GRAN_L, 8, cx, cz)
+    for (r0, y0), (r1, y1), m in (((2.35, 32.0), (1.5, 33.0), SL), ((1.5, 33.0), (0.75, 33.9), SL), ((0.55, 33.9), (0.55, 34.5), LE), ((0.85, 34.5), (0.8, 34.8), LE), ((0.6, 34.8), (0.42, 35.8), SL), ((0.42, 35.8), (0.12, 40.4), SL)):
+        prism(m, r0, r1, y0, y1, SLATE_D if m == SL else LEAD, 8, cx, cz)
+    finial(cx, cz, 40.3, 0.55, 3.8)
+    # the towers
+    for s, x0, x1 in ((-1, -6.5, 0.2), (1, 9.1, 15.8)):
+        cx, cz = (x0 + x1) / 2, -53.3
+        R = [(x0, -56.6), (x1, -56.6), (x1, -50.0), (x0, -50.0)]
+        for a, b, L in sides(R):
+            with side(a, b):
+                rect(PL, -L / 2, L / 2, F0, 17.0, P)
+                rect(GR, -L / 2, L / 2, F0, 4.2, GRAN, 0.05)
+                for y0, y1 in ((0.0, 4.2), (4.6, 7.6), (7.9, 10.5), (11.0, 16.0)):
+                    for q in (-1, 1):
+                        bx(ST, *sorted((q * (L / 2 - 1.35), q * (L / 2 - 0.05))), y0, y1, 0.0, 0.28, GRAN, "xXZ")
+                for y, d in ((4.2, 0.4), (7.5, 0.35), (10.5, 0.6), (16.0, 0.6)):
+                    cornice(ST, -L / 2 - d * 0.6, L / 2 + d * 0.6, y, 0.55, d, GRAN_L, ends=True)
+                for y, h in ((1.4, 1.9), (5.1, 2.0), (8.5, 1.1)):
+                    frame(0, y, 1.2, h, 0.25); rect(GL, -0.6, 0.6, y, y + h, PANE, 0.09)
+                o = [(-0.85, 11.4), (0.85, 11.4), (0.85, 13.9), (0.6, 14.5), (0, 14.75), (-0.6, 14.5), (-0.85, 13.9)]
+                flat(ST, [(u * 1.35, 11.4 + (y - 11.4) * 1.12) for u, y in o], GRAN_L, 0.05)
+                flat(GL, o, (0.10, 0.09, 0.08), 0.09)
+                lat("bronce", [(0.42, 12.2), (0.3, 12.7), (0.22, 13.3), (0.0, 13.4)], (0.33, 0.27, 0.17), 8, 0, 0.0)
+                slab(ST, [(-1.7, 16.5), (1.7, 16.5), (1.2, 17.1), (0, 17.5), (-1.2, 17.1)], -0.3, 0.45, GRAN_L)
+        deck(ST, R, 16.6, GRAN)
+        prism(ST, 2.85, 2.85, 16.6, 18.0, P, 8, cx, cz, "")
+        prism(ST, 3.0, 3.2, 18.0, 18.5, GRAN_L, 8, cx, cz)
+        prev = (2.9, 18.5)
+        for r, y in ((2.75, 19.4), (2.2, 20.5), (1.3, 21.3), (0.65, 21.7)):
+            prism(SL, prev[0], r, prev[1], y, SLATE, 8, cx, cz, "")
+            prev = (r, y)
+        for r0, r1, y0, y1 in ((0.75, 0.7, 21.6, 22.0), (0.45, 0.42, 22.0, 22.6), (0.6, 0.5, 22.6, 22.85), (0.30, 0.08, 22.85, 25.6)):
+            prism(LE if r0 > 0.32 else SL, r0, r1, y0, y1, LEAD if r0 > 0.32 else SLATE_D, 8, cx, cz)
+        finial(cx, cz, 25.5, 0.32, 2.3)
+    # the bowed front between them
+    F = [(9.1, -56.2), (7.4, -57.7), (5.6, -58.3), (3.7, -58.3), (1.9, -57.7), (0.2, -56.2)]
+    for k, (a, b) in enumerate(zip(F, F[1:])):
+        L = math.dist(a, b)
+        with side(a, b):
+            rect(PL, -L / 2, L / 2, F0, 13.4, P)
+            rect(GR, -L / 2, L / 2, F0, 4.2, GRAN, 0.05)
+            for s in (-1, 1):
+                rect(ST, *sorted((s * (L / 2 - 0.3), s * L / 2)), 0, 13.0, GRAN, 0.1)
+            for y, d in ((4.2, 0.4), (7.5, 0.35), (10.5, 0.5), (13.0, 0.6)):
+                cornice(ST, -L / 2 - 0.15, L / 2 + 0.15, y, 0.5, d, GRAN_L)
+            if k % 2 == 0:
+                for y, h in (((1.0, 2.6), (5.0, 2.0), (8.4, 1.3)) if k != 2 else ((0.1, 3.4), (5.0, 2.2), (8.4, 1.4))):
+                    frame(0, y, 1.0, h, 0.2); rect(GL, -0.5, 0.5, y, y + h, PANE, 0.08)
+        up(SL, [(a[0], 13.4, a[1]), (b[0], 13.4, b[1]), (4.65, 15.0, -52.5)], SLATE)
+
+
+def filling():
+    """The flat valleys under the roofs, on the mapped outlines, so that no gap is left between one roof and the next."""
+    D = json.loads(Path(__file__).with_name("Q1540732_osm.json").read_text("utf-8"))
+    deck(SL, D["palace"]["outline"][0], 8.85, SLATE_D, holes=[[(-6.0, -5.2), (15.2, -5.2), (15.2, 16.0), (-6.0, 16.0)]])
+    deck(SL, D["colegiata"]["outline"][0], 8.85, SLATE_D)
+
+
+def grounds():
+    deck("empedrado", [(-71.4, -14.4), (-24.5, -14.4), (-24.5, 13.8), (-71.4, 13.8)], 0.05, SETTS)
+    deck("empedrado", [(41.0, -16.1), (82.0, -16.1), (82.0, 17.4), (41.0, 17.4)], 0.05, SETTS)
+    for k in range(5):                                                 # pale lines of the paving
+        z = -10.0 + 5.2 * k
+        add("suelo", [(43.0, 0.09, z), (80.0, 0.09, z), (80.0, 0.09, z + 0.5), (43.0, 0.09, z + 0.5)], (0.80, 0.77, 0.70), (0, 1, 0))
+        if abs(z) < 9:
+            add("suelo", [(-69.0, 0.09, z), (-34.0, 0.09, z), (-34.0, 0.09, z + 0.5), (-69.0, 0.09, z + 0.5)], (0.80, 0.77, 0.70), (0, 1, 0))
+    T = [(-71.5, 28.5), (82.0, 28.5), (82.0, 38.0), (-71.5, 38.0)]
+    deck("suelo", T, 0.06, SAND)
+    for a, b, L in sides(T):
+        with side(a, b):
+            rect(GR, -L / 2, L / 2, F0, 0.06, GRAN_D)
+    with side((-3.0, 31.6), (12.6, 31.6)):                              # steps before the middle doors
+        for i in range(3):
+            bx(GR, -8.6 - 0.4 * i, 8.6 + 0.4 * i, 0.0, 0.5 - 0.16 * i, 0.4 * i - 1.0, 0.4 * (i + 1), GRAN, "xXZY")
+    for x, z0, z1 in ((-71.4, -10.0, 7.6), (81.8, -16.0, 17.2)):       # the railings of the two open courtyards
+        a, b = ((x, z0), (x, z1)) if x < 0 else ((x, z1), (x, z0))
+        L = math.dist(a, b)
+        with side(a, b):
+            bx(GR, -L / 2, L / 2, 0.0, 0.7, -0.3, 0.3, GRAN, "zZY")
+            for y in (0.95, 2.7):
+                bx(FE, -L / 2, L / 2, y, y + 0.08, -0.04, 0.04, (0.10, 0.16, 0.13), "zZY")
+            for i in range(int(L / 0.45)):
+                u = -L / 2 + 0.2 + i * 0.45
+                rect(FE, u, u + 0.05, 0.7, 3.0, (0.10, 0.16, 0.13), 0.0)
+            for i in range(5):
+                u = -L / 2 + 0.6 + i * (L - 1.2) / 4
+                bx(GR, u - 0.55, u + 0.55, 0, 3.3, -0.55, 0.55, GRAN_L, "xXzZ")
+                bx(ST, u - 0.7, u + 0.7, 3.3, 3.6, -0.7, 0.7, GRAN_L, "xXzZYy")
+                urn(u, 3.6, 0, 1.1)
 
 
 def main():
-    groups = [("palace", merge(palace())), ("dressing", merge(palace_dressing())),
-              ("garden_front", merge(garden_front())), ("dormers", merge(dormers())),
-              ("colegiata", merge(colegiata())), ("grounds", merge(grounds()))]
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    tris, size = write_glb(str(OUT), groups)
-    allv = np.vstack([m.v for _, m in groups])
-    print(f"{OUT}: {tris} triangles, {size / 1e6:.2f} MB")
-    print("extent x %.1f..%.1f  y %.1f..%.1f  z %.1f..%.1f" % (allv[:, 0].min(), allv[:, 0].max(), allv[:, 1].min(),
-                                                             allv[:, 1].max(), allv[:, 2].min(), allv[:, 2].max()))
+    for f in (garden, horseshoe, inner, town, church, filling, grounds):
+        f()
+    save("Q1540732", None, vary=0.07, freq=0.05)
 
 
 if __name__ == "__main__":

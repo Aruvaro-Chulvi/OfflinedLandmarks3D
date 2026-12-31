@@ -2,271 +2,156 @@
 Torre Picasso (Q1364394), Madrid — built by code.
 
 Author: Álvaro C. Chulvi (with AI assistance). Licence of the resulting model: CC BY 4.0.
-The building: Minoru Yamasaki (1912–1986), design 1974, built 1980–1988 (opened January 1989); final design and
-site work by Genaro Alas and Pedro Casariego. Protected (Spain: 80 years after the architect's death).
+The building: Minoru Yamasaki (1912–1986), design 1974, built 1980–1988; final design and site work by Genaro Alas and
+Pedro Casariego. Protected (Spain: 80 years after the architect's death).
 
 Measurements (see meta.json for the sources):
-- OpenStreetMap way 11089668 (height 157 m, 47 levels): main body 37.5 × 49.6 m (es.wikipedia: 38 × 50 m), long
-  axis at 4.0°, with notched corners (~1.45 m) and, on the west face, the narrow addition with the extra stairs
-  and the ventilation shaft (4.0 × 21.5 m, es.wikipedia). The main façade faces the Plaza de Pablo Ruiz Picasso
-  (south, 184.0°): it has the great entrance arch "that carries the whole façade" (es.wikipedia).
-- Heights: roof of the crown 157 m (OSM, es.wikipedia). Measured on photos (Wikimedia Commons «Madrid Torre
-  Picasso.jpg», «Madrid - AZCA. Torre Picasso 1/3/6.jpg», «Plaza de Pablo Ruiz Picasso, Madrid
-  (27994224413).jpg»), ±5 %: stone podium 10.5 m, white crown band 147.5–157 m with a small outward flare at the
-  top, west addition up to 146 m.
-- Façade: white aluminium piers with narrow recessed window strips (two narrow lights and a white mullion each,
-  «Detalle de Torre Picasso.jpg»); 13 strips on the short faces, 17 on the long ones, dark glass in the corner
-  notches. Podium in light stone tiles: the big elliptical arch on the south, a row of small round-headed
-  windows on the other sides. On the roof, the top slab of the lift block is a heliport (es.wikipedia; OSM
-  way 393341921).
+- OpenStreetMap way 11089668 (157 m, 47 levels): 37.5 × 49.6 m with cut corners of 1.5 m and, on the west, the narrow
+  addition of 4.0 × 21.5 m with the extra stairs (es.wikipedia).
+- From photos (Wikimedia Commons «Madrid - AZCA. Torre Picasso 1/3/6/8.jpg», «Detalle de Torre Picasso.jpg»): podium
+  10.5 m with the great arch on the south, crown 147.5–157 m flaring at the top, addition up to 146 m; 13 window strips on
+  the short faces and 17 on the long ones, each of two dark lights with a white post, between projecting white piers.
+- Roof from the IGN orthophoto: heliport of 18.5 × 27 m over a dark red structure, plant at both ends.
 
-Axes (docs/MODEL_SPEC.md): +Y up, the south (entrance) façade faces +Z, +X points east (94°), origin on the
-ground at the centroid of the OSM outline.
-
-    python model_sources/Q1364394_torre_picasso.py   -> models/Q1364394/model.glb
+Axes (docs/MODEL_SPEC.md): +Y up, the south (entrance) façade faces +Z (184°), +X points east, origin on the ground.
 """
 from __future__ import annotations
 
-import math
 import sys
 from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, quad, tube, extrude, cap, walls, offset, write_glb, GLASS  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from archkit import add, at, bx, deck, op, rect, recess, save, side, sides, wall  # noqa: E402
 
-WHITE = (0.93, 0.93, 0.91)            # white lacquered aluminium
-WHITE_D = (0.84, 0.845, 0.84)         # mullions, grooves in the crown
-STONE = (0.83, 0.82, 0.79)            # podium tiles
-GLASS_C = (0.17, 0.19, 0.25)          # dark tinted glass
-INK = (0.11, 0.12, 0.14)
-ROOF = (0.50, 0.50, 0.50)
-PAD = (0.32, 0.33, 0.34)
-FOUND = -3.0
-
-# Main body in model x/z (from osm.py way 11089668 --heading 184)
-X0, X1, Z0, Z1 = -17.84, 19.67, -24.77, 24.79
-NOTCH = 1.45
-INSET = 0.35                          # depth of the window strips (glass plane behind the piers)
-Y_POD, Y_CROWN, Y_TOP = 10.5, 147.5, 157.0
-ADD_X0, ADD_Z0, ADD_Z1, ADD_TOP = -21.82, -10.65, 10.85, 146.0
-WW = 1.05                             # window strip width (two narrow lights and a mullion)
+W = np.array((0.88, 0.875, 0.85))
+WD = W * 0.8
+TILE = np.array((0.88, 0.855, 0.825))
+GL = np.array((0.15, 0.165, 0.20))
+FND, Y0, Y1, Y2 = -6.0, 10.5, 147.5, 157.0
+rng = np.random.default_rng(1988)
 
 
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
+def plan(d=0.0, ch=1.5):
+    x0, x1, z0, z1 = -17.8 - d, 19.6 + d, -24.8 - d, 24.8 + d
+    return [(x0 + ch, z0), (x1 - ch, z0), (x1, z0 + ch), (x1, z1 - ch), (x1 - ch, z1), (x0 + ch, z1), (x0, z1 - ch), (x0, z0 + ch)]
 
 
-def notched(x0, x1, z0, z1, n):
-    """Rectangle with square re-entrant notches at the corners, counter-clockwise in (x, z)."""
-    return [(x0 + n, z0), (x1 - n, z0), (x1 - n, z0 + n), (x1, z0 + n), (x1, z1 - n), (x1 - n, z1 - n),
-            (x1 - n, z1), (x0 + n, z1), (x0 + n, z1 - n), (x0, z1 - n), (x0, z0 + n), (x0 + n, z0 + n)]
+FL = np.linspace(Y0, Y1, 19)                                         # joints every two floors
+for a, b, L in sides(plan()):
+    with side(a, b):
+        if L < 3:                                                    # the cut corners are dark glass
+            for y0, y1 in zip(FL, FL[1:]):
+                rect("glass", -L / 2, L / 2, y0, y1, GL * rng.uniform(0.85, 1.2), -0.25)
+            for u in (-L / 2, L / 2 - 0.12):
+                rect("steel", u, u + 0.12, Y0, Y1, W, -0.2)
+            continue
+        n = 13 if L < 40 else 17
+        p = L / (n + 0.42)                                           # pier + strip; the strips take 47 %
+        s = 0.47 * p
+        ed = [(-L / 2 + 0.42 * p / 2 + (k + 0.5) * p - s / 2, -L / 2 + 0.42 * p / 2 + (k + 0.5) * p + s / 2) for k in range(n)]
+        west = a[0] < -17 and b[0] < -17
+        lo = -L / 2
+        for e0, e1 in ed + [(L / 2, None)]:                          # piers: front in plates, with a joint down the middle
+            m = (lo + e0) / 2
+            if not (west and abs(m) < 10.2):
+                for y0, y1 in zip(FL, FL[1:]):
+                    rect("steel", lo, e0, y0, y1, W * rng.uniform(0.96, 1.03))
+                rect("steel", m - 0.03, m + 0.03, Y0, Y1, WD, 0.03)
+            if e1 is None:
+                break
+            lo = e1
+            if west and abs(m) < 9:
+                continue
+            for u, nn in ((e0, 1), (e1, -1)):                        # splayed sides of the recess
+                v = u + nn * 0.13
+                add("steel", [(u, Y0, 0), (v, Y0, -0.55), (v, Y1, -0.55), (u, Y1, 0)], W * 0.93, (nn, 0, 0.2))
+            f = rng.uniform(0.85, 1.15)
+            for y0, y1 in zip(FL[::3], FL[3::3]):
+                rect("glass", e0 + 0.13, e1 - 0.13, y0, y1, GL * f * rng.uniform(0.9, 1.12), -0.55)
+            c = (e0 + e1) / 2
+            bx("steel", c - 0.07, c + 0.07, Y0, Y1, -0.55, -0.25, W, "xXZ")
+        rect("steel", -L / 2, L / 2, Y0, Y0 + 0.06, WD, -0.5)
 
+# the crown: plates that flare out towards the top, and the parapet seen from inside
+P0, P1, P2 = plan(0.05), plan(0.15), plan(0.95, 1.9)
+for A, B, y0, y1, c in ((P0, P1, Y1, 154.6, W), (P1, P2, 154.6, 156.5, W * 0.97), (P2, P2, 156.5, Y2, W * 1.02)):
+    n = len(A)
+    for i in range(n):
+        a, b, e, f = np.array(A[i]), np.array(A[(i + 1) % n]), np.array(B[(i + 1) % n]), np.array(B[i])
+        k = 1 if np.hypot(*(b - a)) < 3 else (14 if np.hypot(*(b - a)) < 40 else 18)
+        m = (a + b) / 2
+        nn = np.array((m[0] - 0.9, m[1]))
+        for j in range(k):
+            t0, t1 = (j + 0.03) / k, (j + 1) / k
+            q = [(*(a + (b - a) * t0), y0), (*(a + (b - a) * t1), y0), (*(f + (e - f) * t1), y1), (*(f + (e - f) * t0), y1)]
+            add("steel", [(x, y, z) for x, z, y in q], c * rng.uniform(0.97, 1.02), (nn[0] / 18.7, -0.2, nn[1] / 24.8) if k > 1 else (nn[0], 0, nn[1]))
+        w0, w1 = np.array(P0[i]), np.array(P0[(i + 1) % n])
+        if y0 == 154.6:
+            add("steel", [(w0[0] * 0.965, 151.4, w0[1] * 0.965), (w1[0] * 0.965, 151.4, w1[1] * 0.965), (w1[0] * 0.965, Y2, w1[1] * 0.965), (w0[0] * 0.965, Y2, w0[1] * 0.965)],
+                WD, (-nn[0], 0, -nn[1]))
+            add("steel", [(w0[0] * 0.965, Y2, w0[1] * 0.965), (w1[0] * 0.965, Y2, w1[1] * 0.965), (e[0], Y2, e[1]), (f[0], Y2, f[1])], W, (0, 1, 0))
+deck("lead", plan(-0.3), 151.4, (0.40, 0.40, 0.40))
+bx("lead", -7.4, 9.2, 151.4, 156.2, -12.4, 12.4, (0.42, 0.20, 0.17), "xXzZ")
+bx("lead", -8.35, 10.15, 156.2, 156.8, -13.5, 13.5, (0.66, 0.67, 0.67), "xXzZyY")
+with at(0, 0.9, 0):
+    for r0, r1, c in ((4.9, 5.4, (0.80, 0.70, 0.42)),):
+        t = np.linspace(0, 2 * np.pi, 25)
+        for p, q in zip(t, t[1:]):
+            add("plaster", [(r * np.sin(z), 156.86, r * np.cos(z)) for r, z in ((r0, p), (r1, p), (r1, q), (r0, q))], c, (0, 1, 0))
+    for x0, x1, z0, z1 in ((-1.4, -1.0, -1.7, 1.7), (1.0, 1.4, -1.7, 1.7), (-1.0, 1.0, -0.2, 0.2)):
+        bx("plaster", x0, x1, 156.8, 156.86, z0, z1, (0.88, 0.88, 0.86), "Y")
+for z in (-18.6, 18.6):
+    for x in (-5.3, 7.1):
+        bx("steel", x - 5.4, x + 5.4, 151.4, 154.2, z - 2.0, z + 2.0, (0.60, 0.60, 0.60), "xXzZY")
+        bx("hierro", x - 5.0, x + 5.0, 154.2, 154.28, z - 1.6, z + 1.6, (0.17, 0.18, 0.2), "Y")
 
-def loft(rings, c):
-    """Side walls between rings of the same length [(ring, y), …] (cornices, flares)."""
-    out = []
-    for (A, ya), (Bq, yb) in zip(rings, rings[1:]):
-        v, f = [], []
-        n = len(A)
+# the addition on the west: blank plates between three narrow strips
+AD = [(-17.8, -10.7), (-21.8, -10.7), (-21.8, 10.8), (-17.8, 10.8)]
+for a, b, L in sides(AD):
+    if a[0] == b[0] == -17.8:
+        continue
+    with side(a, b):
+        n = 9 if L > 10 else 2
         for i in range(n):
-            j = (i + 1) % n
-            o = len(v)
-            v += [(A[i][0], ya, A[i][1]), (A[j][0], ya, A[j][1]), (Bq[j][0], yb, Bq[j][1]), (Bq[i][0], yb, Bq[i][1])]
-            f += [(o, o + 2, o + 1), (o, o + 3, o + 2)]
-        out.append(Mesh(v, f, c))
-    return merge(out)
+            u0, u1 = -L / 2 + L * i / n, -L / 2 + L * (i + 1) / n
+            for y0, y1 in zip(FL, [*FL[1:-1], 146.0]):
+                rect("steel", u0 + 0.03, u1 - 0.03, y0, y1, W * rng.uniform(0.94, 1.01))
+        rect("steel", -L / 2, L / 2, Y0, 146.0, WD, -0.03)
+        rect("steel", -L / 2, L / 2, 146.0, 147.0, W, 0.0)
+deck("lead", AD, 147.0, (0.55, 0.55, 0.55))
 
-
-def strips(L, n, ww):
-    """Centres of n window strips spread over a face of length L with equal piers at both ends."""
-    pw = (L - n * ww) / (n + 1)
-    return [pw + ww / 2 + i * (pw + ww) for i in range(n)], pw
-
-
-# ── The shaft ────────────────────────────────────────────────────────────────
-def shaft():
-    glass, white = [], []
-    core = notched(X0 + INSET, X1 - INSET, Z0 + INSET, Z1 - INSET, NOTCH - INSET)
-    glass.append(extrude(core, Y_POD, Y_CROWN, GLASS_C, top=False))
-    # Piers on the four faces: face = (axis, fixed coordinate, outward sign, a0, a1, number of strips)
-    faces = [("z", Z1, +1, X0 + NOTCH, X1 - NOTCH, 13), ("z", Z0, -1, X0 + NOTCH, X1 - NOTCH, 13),
-             ("x", X1, +1, Z0 + NOTCH, Z1 - NOTCH, 17), ("x", X0, -1, Z0 + NOTCH, Z1 - NOTCH, 17)]
-    for ax, c0, s, a0, a1, n in faces:
-        L = a1 - a0
-        cs, pw = strips(L, n, WW)
-        edges = [a0] + [a0 + c + k for c in cs for k in (-WW / 2, WW / 2)] + [a1]
-        d0, d1 = (c0 - s * INSET, c0) if s > 0 else (c0, c0 - s * INSET)
-        for k in range(0, len(edges), 2):
-            e0, e1 = edges[k], edges[k + 1]
-            if ax == "z":
-                white.append(B(e0, e1, Y_POD, Y_CROWN, d0, d1, WHITE))
-            else:
-                white.append(B(d0, d1, Y_POD, Y_CROWN, e0, e1, WHITE))
-        for cc in cs:                                     # the mullion between the two narrow lights
-            m0, m1 = c0 - s * INSET, c0 - s * 0.2
-            m0, m1 = min(m0, m1), max(m0, m1)
-            if ax == "z":
-                white.append(B(a0 + cc - 0.06, a0 + cc + 0.06, Y_POD, Y_CROWN, m0, m1, WHITE_D))
-            else:
-                white.append(B(m0, m1, Y_POD, Y_CROWN, a0 + cc - 0.06, a0 + cc + 0.06, WHITE_D))
-    # The notches: two narrow white mullions in each, up the corner glass
-    for sx, sz in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
-        xc = (X1 if sx > 0 else X0) - sx * NOTCH
-        zc = (Z1 if sz > 0 else Z0) - sz * NOTCH
-        white.append(B(min(xc, xc + sx * 0.12), max(xc, xc + sx * 0.12), Y_POD, Y_CROWN,
-                       min(zc, zc + sz * NOTCH), max(zc, zc + sz * NOTCH), WHITE))
-        white.append(B(min(xc, xc + sx * NOTCH), max(xc, xc + sx * NOTCH), Y_POD, Y_CROWN,
-                       min(zc, zc + sz * 0.12), max(zc, zc + sz * 0.12), WHITE))
-    return merge(glass), merge(white)
-
-
-def crown():
-    out = []
-    base = offset(notched(X0, X1, Z0, Z1, NOTCH), 0.0)
-    body = extrude(base, Y_CROWN, 155.6, WHITE, top=False)
-    out.append(body)
-    flare = [(offset(base, d), y) for d, y in ((0.0, 155.6), (0.12, 156.15), (0.32, 156.55), (0.55, 156.8), (0.7, 156.92))]
-    out.append(loft(flare, WHITE))
-    outer = flare[-1][0]
-    inner = offset(base, -0.6)
-    out.append(walls(outer, 156.92, Y_TOP, WHITE))
-    out.append(cap(outer, Y_TOP, WHITE, holes=[inner]))
-    out.append(walls(inner, 154.5, Y_TOP, WHITE_D, hole=True))
-    out.append(cap(inner, 154.5, ROOF))
-    # light grey grooves continuing the window strips up the crown
-    grooves = []
-    for ax, c0, s, a0, a1, n in [("z", Z1, +1, X0 + NOTCH, X1 - NOTCH, 13), ("z", Z0, -1, X0 + NOTCH, X1 - NOTCH, 13),
-                                 ("x", X1, +1, Z0 + NOTCH, Z1 - NOTCH, 17), ("x", X0, -1, Z0 + NOTCH, Z1 - NOTCH, 17)]:
-        cs, _ = strips(a1 - a0, n, WW)
-        for cc in cs:
-            if ax == "z":
-                grooves.append(quad(a0 + cc, (Y_CROWN + 155.4) / 2, c0, 0.5, 155.4 - Y_CROWN - 0.3, "+z" if s > 0 else "-z", WHITE_D, eps=0.03))
-            else:
-                grooves.append(quad(c0, (Y_CROWN + 155.4) / 2, a0 + cc, 0.5, 155.4 - Y_CROWN - 0.3, "+x" if s > 0 else "-x", WHITE_D, eps=0.03))
-    # a dark band where the notches stop under the crown (the corner glass ends there)
-    return merge(out), merge(grooves)
-
-
-def heliport():
-    out = [B(-7.6, 9.4, 154.5, 156.4, -12.5, 12.5, ROOF)]
-    xc, zc, y = 0.9, 0.0, 156.4
-    a = np.linspace(0, 2 * math.pi, 41)
-    ring = [(xc + 7.0 * math.cos(t), y + 0.03, zc + 7.0 * math.sin(t)) for t in a]
-    out.append(tube(ring, 0.18, WHITE, 4).S(1, 1, 1))
-    for dx in (-1.6, 1.6):
-        out.append(quad(xc + dx, y, zc, 0.7, 5.0, "+y", WHITE, eps=0.03))
-    out.append(quad(xc, y, zc, 2.6, 0.7, "+y", WHITE, eps=0.04))
-    pad = quad(xc, y, zc, 15.5, 22.0, "+y", PAD, eps=0.015)
-    out.append(pad)
-    out.append(cyl(0.08, 0.05, 6.0, WHITE_D, 6).T(xc - 6.5, Y_TOP, zc - 11.0))      # small mast
-    return merge(out)
-
-
-# ── The west addition (stairs and ventilation shaft) ─────────────────────────
-def addition():
-    out = [B(ADD_X0, X0 + 0.1, FOUND, ADD_TOP, ADD_Z0, ADD_Z1, WHITE),
-           B(ADD_X0 - 0.15, X0 + 0.1, ADD_TOP, ADD_TOP + 0.6, ADD_Z0 - 0.15, ADD_Z1 + 0.15, WHITE_D)]
-    for z in np.linspace(ADD_Z0 + 3.0, ADD_Z1 - 3.0, 4):
-        out.append(quad(ADD_X0, (Y_POD + ADD_TOP - 1) / 2, z, 0.6, ADD_TOP - Y_POD - 3, "-x", INK, eps=0.03))
-    return merge(out)
-
-
-# ── The podium ───────────────────────────────────────────────────────────────
-ARCH_W, ARCH_H, ARCH_X = 22.0, 9.2, 0.915
-POD_IN = 0.3
-
-
-def arch_y(dx):
-    return ARCH_H * math.sqrt(max(0.0, 1 - (dx / (ARCH_W / 2)) ** 2))
-
-
-def podium():
-    YP = Y_POD - 0.2                                      # tucked under the ledge
-    out, dark, glass = [], [], []
-    px0, px1, pz0, pz1 = X0 + POD_IN, X1 - POD_IN, Z0 + POD_IN, Z1 - POD_IN
-    DEPTH = 3.2                                           # the arch is cut this deep into the podium
-    out.append(B(px0, px1, FOUND, YP, pz0, pz1 - DEPTH, STONE))
-    # front slab with the elliptical arch: left and right blocks, then the spandrel over the arch
-    a0, a1 = ARCH_X - ARCH_W / 2, ARCH_X + ARCH_W / 2
-    out.append(B(px0, a0, FOUND, YP, pz1 - DEPTH, pz1, STONE))
-    out.append(B(a1, px1, FOUND, YP, pz1 - DEPTH, pz1, STONE))
-    seg = 32
-    xs = np.linspace(a0, a1, seg + 1)
-    for z in (pz1, pz1 - DEPTH):                          # front and back faces of the spandrel
-        V = [(x, arch_y(x - ARCH_X), z) for x in xs] + [(a0, YP, z), (a1, YP, z)]
-        TL, TR = seg + 1, seg + 2
-        F = [(TL, i + 1, i) for i in range(seg // 2)] + [(TL, TR, seg // 2)] + [(TR, i + 1, i) for i in range(seg // 2, seg)]
-        m = Mesh(V, F, STONE)
-        if z < pz1:
-            m.f = m.f[:, ::-1]
-        out.append(m)
-    V, F = [], []                                         # the soffit
-    for x in xs:
-        V += [(x, arch_y(x - ARCH_X), pz1), (x, arch_y(x - ARCH_X), pz1 - DEPTH)]
-    for i in range(seg):
-        a = 2 * i; F += [(a, a + 3, a + 1), (a, a + 2, a + 3)]
-    out.append(Mesh(V, F, STONE))
-    # glazed screen at the back of the arch, with its mullions
-    V = [(ARCH_X, 0.0, pz1 - DEPTH + 0.03)] + [(x, arch_y(x - ARCH_X), pz1 - DEPTH + 0.03) for x in xs]
-    F = [(0, i + 1, i + 2) for i in range(seg)]
-    gm = Mesh(V, F, GLASS_C); gm.f = gm.f[:, ::-1]
-    glass.append(gm)
-    for x in np.linspace(a0 + 2.0, a1 - 2.0, 9):
-        h = arch_y(x - ARCH_X)
-        out.append(B(x - 0.07, x + 0.07, 0, h, pz1 - DEPTH, pz1 - DEPTH + 0.15, WHITE_D))
-    out.append(B(a0 + 0.5, a1 - 0.5, 3.4, 3.55, pz1 - DEPTH, pz1 - DEPTH + 0.11, WHITE_D))
-    # the raised white band round the arch
-    ra, rb = ARCH_W / 2 + 0.3, ARCH_H + 0.3
-    pts = [(ARCH_X - ra * math.cos(t), rb * math.sin(t), pz1 + 0.1) for t in np.linspace(0, math.pi, 41)]
-    out.append(tube(pts, 0.3, WHITE, 8))
-    # ledge between podium and shaft
-    out.append(extrude(offset([(X0, Z0), (X1, Z0), (X1, Z1), (X0, Z1)], 0.05), Y_POD - 0.45, Y_POD, WHITE, bottom=True))
-    # round-headed windows on the east, north and west sides
-    def arched_window(u, face):
-        w, h0, h1 = 1.3, 1.0, 3.6
-        n = 10
-        pts2 = [(u - w / 2, h0), (u + w / 2, h0), (u + w / 2, h1)] + \
-               [(u + w / 2 * math.cos(t), h1 + w / 2 * math.sin(t)) for t in np.linspace(0, math.pi, n + 1)[1:-1]] + [(u - w / 2, h1)]
-        cx_, cy_ = u, (h0 + h1) / 2
-        V = [(cx_, cy_)] + pts2
-        F = [(0, i + 1, (i + 1) % len(pts2) + 1) for i in range(len(pts2))]
-        if face == "+x":
-            V3 = [(px1 + 0.04, y, z) for z, y in V]
-        elif face == "-x":
-            V3 = [(px0 - 0.04, y, z) for z, y in V]
-        else:
-            V3 = [(x, y, pz0 - 0.04) for x, y in V]
-        m = Mesh(V3, F, INK)
-        if face in ("+x",):
-            m.f = m.f[:, ::-1]
-        return m
-    for z in np.arange(pz0 + 2.6, pz1 - 2.0, 2.7):
-        dark.append(arched_window(z, "+x"))
-        if not (ADD_Z0 - 1.0 < z < ADD_Z1 + 1.0):
-            dark.append(arched_window(z, "-x"))
-    for x in np.arange(px0 + 2.4, px1 - 2.0, 2.7):
-        dark.append(arched_window(x, "-z"))
-    return merge(out), merge(dark), merge(glass)
-
-
-def main():
-    out = ROOT / "models" / "Q1364394"
-    out.mkdir(parents=True, exist_ok=True)
-    g_shaft, w_shaft = shaft()
-    c_body, c_groove = crown()
-    p_stone, p_dark, p_glass = podium()
-    white = merge([w_shaft, c_body, c_groove, addition(), heliport(), p_stone, p_dark])
-    glass = merge([g_shaft, p_glass])
-    parts = [("torre_picasso", white), ("glass", glass, {"material": "glass"})]
-    tris, size = write_glb(out / "model.glb", parts, roughness=0.6, materials={"glass": GLASS})
-    allv = np.vstack([white.v, glass.v])
-    lo, hi = allv.min(0), allv.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
-
-
-if __name__ == "__main__":
-    main()
+# the podium: pale tiles, the great arch on the south, slender round-headed windows on the other faces
+for a, b, L in sides([(-18.1, -10.9), (-22.0, -10.9), (-22.0, 11.0), (-18.1, 11.0), (-18.1, 23.6), (-16.4, 25.1), (18.2, 25.1), (19.9, 23.4), (19.9, -23.4), (18.2, -25.1), (-16.4, -25.1), (-18.1, -23.6)]):
+    with side(a, b):
+        south = L > 30 and a[1] > 20 and b[1] > 20
+        al = []
+        if south:
+            al = [op(0, 21.0, 0.0, 8.3, 8.0)]
+        elif L > 11:
+            k = 6 if L > 40 else 4 if L > 30 else 3
+            al = [op(u + d, 0.95, 1.0 if a[1] > -20 else 4.6, 8.2, 0.475) for u in (np.arange(k) - (k - 1) / 2) * (L / (k + 0.35)) for d in (-0.9, 0.9)]
+        wall("sillares", -L / 2, L / 2, FND, Y0, TILE, 0.0, al)
+        for o in al:
+            recess("sillares", o, 3.2 if south else 0.35, TILE * 0.93, GL * 0.8, pane=True, pmat="glass", n=4)
+        rect("steel", -L / 2, L / 2, Y0 - 0.35, Y0, W, 0.06)
+        for y in np.arange(1.5, 10, 1.5):                            # tile joints
+            seg = [(-L / 2, L / 2)]
+            for o in ([(-10.5 * np.sqrt(max(0, 1 - (y / 8.3) ** 1.7)), 10.5 * np.sqrt(max(0, 1 - (y / 8.3) ** 1.7)))] if south and y < 8.3 else []):
+                seg = [(-L / 2, o[0] - 0.5), (o[1] + 0.5, L / 2)]
+            if al and not south:
+                continue
+            for u0, u1 in seg:
+                rect("sillares", u0, u1, y - 0.025, y + 0.025, TILE * 0.72, 0.02)
+        if south:
+            for u in np.linspace(-8, 8, 11):                         # lights of the great window and the white porch
+                bx("steel", u - 0.05, u + 0.05, 3.6, 8.2 - 6.4 * (u / 10.5) ** 2, -3.2, -3.0, W * 0.75, "xXZ")
+            rect("steel", -9.8, 9.8, 3.3, 3.6, W * 0.7, -3.05)
+            bx("steel", -2.6, 2.6, 0, 3.4, -3.1, -0.4, W, "xXY")
+            bx("steel", -2.6, 2.6, 2.7, 3.4, -0.5, -0.4, W, "Zy")
+            for u in (-2.35, 2.35):
+                bx("steel", u - 0.25, u + 0.25, 0, 2.7, -0.8, -0.4, W, "xXZ")
+            rect("glass", -2.1, 2.1, 0, 2.7, GL * 1.6, -0.8)
+deck("steel", [(-17.0, -25.1), (18.2, -25.1), (19.9, -23.4), (19.9, 23.4), (18.2, 25.1), (-16.4, 25.1), (-18.1, 23.6), (-18.1, 11), (-22, 11), (-22, -10.9), (-18.1, -10.9), (-18.1, -23.6)], Y0, W * 0.9)
+save("Q1364394", vary=0.04, look={"glass": {"roughness": 0.25}})

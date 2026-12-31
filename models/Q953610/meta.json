@@ -52,10 +52,18 @@
     {
       "title": "Wikimedia Commons — Torre de Cristal, Madrid (category of photos, for reference)",
       "url": "https://commons.wikimedia.org/wiki/Category:Torre_de_Cristal,_Madrid"
+    },
+    {
+      "title": "IGN relief and PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es) — ground levels and roofs",
+      "url": "https://www.scne.es"
+    },
+    {
+      "title": "Wikimedia Commons — photographs consulted when it was rebuilt in December 2026: «Madrid - CTBA, Torre de Cristal 01.JPG», «Madrid - CTBA, Torre de Cristal 07.JPG», «Madrid - CTBA, Torre de Cristal 13.JPG», «Madrid - CTBA, Torre de Cristal 20.jpg», «Bajos de la Torre de Cristal - panoramio.jpg», «CTBA (Madrid) 29.jpg»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Torre_de_Cristal,_Madrid"
     }
   ],
-  "triangles": 2424,
-  "notes": "Built by code (model_sources/Q953610_torre_de_cristal.py, tools/meshkit.py) with AI assistance. Geometry from the OpenStreetMap building:parts (made symmetric within 8 cm): a 32.5 × 49.5 m rectangle whose four corners are cut, from 12 m up, by sloping triangular facets that end in a pointed hexagon under one sloping top plane (249 m over the east point, 220 m over the west one). Flat glass faces with thin floor lines (46 office floors) and vertical mullions on the four vertical faces, a lighter crown above 208 m for the greenhouse with the garden, a dark sloping roof. The glass hall round the foot follows the OSM roofs (22 m against the tower on three sides, 12 m on the east, 4 m at the edge) and the east entrance pavilion. Main façade (+Z) = east, where the entrance pavilion is; the west side faces the Paseo de la Castellana. Uncertain: the sloping top (Arquitectura Viva speaks of a two-pitch roof over the greenhouse; OSM maps one plane), the exact height where the lighter crown glass starts, and the hall roofs.",
+  "triangles": 5152,
+  "notes": "Built by code (model_sources/Q953610_torre_de_cristal.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The faceted prism of blue glass with its floor lines, louvred bands, tall glazed crown and sloping roof, half panels and half open grid, and the glazed skirt and pavilion at the foot. Plan from OpenStreetMap, 249 m; y = 0 is the street. The signs are left out. Estimated: the division of the skirt.",
   "ground": "keep",
   "seat": {
     "v": 1,
@@ -66,67 +74,107 @@
     [
       [
         -18.2,
-        -29.0
+        -28.0
       ],
       [
         -18.8,
-        -29.0
+        -28.0
       ],
       [
         -19.0,
-        -28.2
-      ],
-      [
-        -20.5,
         -27.2
       ],
       [
-        -21.0,
-        -13.5
+        -20.5,
+        -26.2
       ],
       [
-        -20.8,
-        27.0
+        -21.0,
+        -13.2
+      ],
+      [
+        -21.2,
+        25.0
+      ],
+      [
+        -21.8,
+        25.0
+      ],
+      [
+        -22.0,
+        25.8
+      ],
+      [
+        -21.2,
+        26.0
+      ],
+      [
+        -21.0,
+        26.8
       ],
       [
         -20.2,
         27.0
       ],
       [
-        -19.2,
+        -18.8,
+        29.0
+      ],
+      [
+        -18.2,
+        29.0
+      ],
+      [
+        -18.0,
+        28.2
+      ],
+      [
+        -16.2,
+        28.0
+      ],
+      [
+        -12.8,
+        28.0
+      ],
+      [
+        -10.8,
         28.5
       ],
       [
-        -16.8,
-        29.0
-      ],
-      [
-        -12.2,
-        29.0
-      ],
-      [
-        -10.0,
-        29.2
-      ],
-      [
-        -10.0,
-        29.8
+        -10.2,
+        29.5
       ],
       [
         -5.0,
         30.0
       ],
       [
-        10.0,
-        29.8
+        5.0,
+        30.0
       ],
       [
-        10.0,
-        29.2
+        10.2,
+        29.5
       ],
       [
-        19.0,
+        10.8,
+        28.5
+      ],
+      [
+        12.8,
+        28.0
+      ],
+      [
+        18.0,
+        28.2
+      ],
+      [
+        18.0,
         28.8
+      ],
+      [
+        18.8,
+        29.0
       ],
       [
         19.0,
@@ -138,24 +186,28 @@
       ],
       [
         21.0,
-        13.5
+        13.8
       ],
       [
         20.8,
-        -27.0
+        -26.0
       ],
       [
         20.2,
-        -27.0
+        -26.0
       ],
       [
         19.2,
-        -28.5
+        -27.5
       ],
       [
         9.8,
-        -29.0
+        -28.0
       ]
     ]
+  ],
+  "ground_at": [
+    0,
+    36
   ]
 }

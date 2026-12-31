@@ -26,15 +26,13 @@ Measurements (see meta.json for the sources):
   30th, 72nd and 81st floors, en.wikipedia).
 - Published heights (en.wikipedia, Empire State Building): roof 1,250 ft = 381 m, top floor (102nd) 1,224 ft =
   373 m, antenna tip 1,454 ft = 443.2 m, 86th-floor observatory 320 m. The OSM tag of the base (17 m) is too low
-  for five storeys with the three-storey-high lobby: the base is modelled 21 m high (ground floor 6 m + 4 ×
-  3.75 m), an estimate (±15 %). The mast (330 → 381 m) is modelled from photos: an octagonal shaft with four
-  stepped Art Deco buttresses on its diagonals, the glazed upper floors, the 102nd-floor observatory ring and a
-  stepped cap; its widths follow the OSM octagons (±1 m). The antenna (381 → 443.2 m) is a tapering steel mast
-  with two small platforms (diameters estimated ±30 %).
-- Cladding (from the photos, Wikimedia Commons): Indiana limestone piers, the window columns with aluminium
-  spandrels and the bright chrome-nickel steel mullions running up the whole height, modelled economically as one
-  aluminium strip per window column with a dark pane per floor and two thin bright mullion lines — not 6,514
-  separate windows. The mast is aluminium, chrome-nickel steel and glass (material METAL).
+  for five storeys with the three-storey-high lobby: the base is modelled 21 m high, an estimate (±15 %).
+- Mast (332 → 381 m), read on Wikimedia Commons photographs (±1 m): the stepped glass and steel block on the deck, a
+  round shaft with dark glazed strips, four stepped wings on its diagonals, the 102nd-floor ring, the open ring above
+  it and the cap; then the lattice antenna, thinner in three stages.
+- Cladding (from the photographs): Indiana limestone; the windows go in pairs, 5.7 m from pair to pair, between bright
+  chrome-nickel mullions that run up the whole height and end in a fan, with aluminium spandrels; fluted limestone
+  piers between them. One pane per floor stands for each pair of windows.
 
 Axes (docs/MODEL_SPEC.md): +Y up, the Fifth Avenue front faces +Z (heading 299.0°), +X points to 209° (towards
 33rd Street), origin = centroid of the OSM outline of the lot, y = 0 the ground there.
@@ -43,17 +41,15 @@ Axes (docs/MODEL_SPEC.md): +Y up, the Fifth Avenue front faces +Z (heading 299.0
 """
 from __future__ import annotations
 
-import json
 import math
 import sys
 from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import (GLASS, METAL, Mesh, box, cap, cyl, merge, offset, ring_area,  # noqa: E402
-                     walls, write_glb)
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from archkit import *  # noqa: E402,F403
+from meshkit import offset, ring_area  # noqa: E402
 
 # ── OpenStreetMap (© OpenStreetMap contributors, ODbL), model metres for heading 299.0 and origin
 #    40.748442, -73.9856588 (tools/osm.py way 34633854 --heading 299) ───────────────────────────────────────
@@ -89,377 +85,330 @@ P142 = [(-6.29, 18.36), (11.61, 18.49), (12.92, 17.1), (13.02, -17.12), (11.5, -
         (-7.78, -17.3), (-7.87, 16.82)]
 MAST_C = (2.56, -0.45)               # centre of the mast octagons (ways 265932618, 137425145)
 
-# ── Heights ──────────────────────────────────────────────────────────────────
-BASE = 21.0                          # five-storey base (estimate, see the docstring)
-G0 = 6.0                             # ground floor with the lobby
-FOUND = -4.0
-OBS86 = 320.0                        # 86th-floor open-air observatory
-ROOF = 381.0                         # roof of the mast (published)
-F102 = 373.0                         # 102nd floor (published)
-TIP = 443.2                          # antenna tip (published, OSM)
 
-# (name, outline, bottom, top, floors) — OSM building:part ways
-TOWER = [("w131", P131, BASE, 75.0, 15), ("w133", P133, 75.0, 90.0, 4), ("w128", P128, 90.0, 115.0, 5),
-         ("w127", P127, 115.0, 255.0, 42), ("w129", P129, 255.0, 290.0, 9), ("w125", P125, 290.0, 310.0, 5),
-         ("w144", P144, 310.0, OBS86, 1)]
+BASE, FOUND, DECK, TIP = 21.0, -4.0, 320.0, 443.2
+# (outline, bottom, top, floors) — OSM building:part ways
+TIERS = [(P131, BASE, 75.0, 15), (P133, 75.0, 90.0, 4), (P128, 90.0, 115.0, 5), (P127, 115.0, 255.0, 42), (P129, 255.0, 290.0, 9)]
 
-# ── Colours ──────────────────────────────────────────────────────────────────
-LIME = np.array((0.80, 0.775, 0.715))      # Indiana limestone
-LIME_L = np.array((0.86, 0.84, 0.79))      # copings, cornices
-LIME_D = np.array((0.70, 0.67, 0.61))      # granite-ish plinth, shadows
-TERR = (0.56, 0.52, 0.48)                  # setback roofs (OSM roof:colour #A98A7B / #b0a5a3)
-ALU = (0.63, 0.64, 0.65)                  # aluminium spandrels
-CHROME = (0.90, 0.91, 0.92)                # chrome-nickel mullions
-PANE = (0.15, 0.18, 0.22)                  # window glass
-SHOP = (0.12, 0.14, 0.16)
-MAST = (0.78, 0.79, 0.80)                  # aluminium / steel of the mast
-MAST_D = (0.60, 0.62, 0.64)
-LIT = (0.93, 0.88, 0.70)                   # the lit glazing of the upper floors of the mast
-ANT = (0.68, 0.69, 0.70)
-
-PITCH = 2.85                               # window columns (one column = a pair of sashes; stylised)
+ST, MT, AL, GL = "stone", "metal", "steel", "glass"
+LIME, LIGHT, SHADE = (0.80, 0.76, 0.69), (0.86, 0.825, 0.755), (0.70, 0.665, 0.60)
+GRANITE, ROOF_C = (0.42, 0.40, 0.38), (0.52, 0.49, 0.46)
+ALU, CHROME, DULL = (0.42, 0.43, 0.445), (0.87, 0.88, 0.89), (0.60, 0.61, 0.62)
+PANE, SHOP = (0.15, 0.18, 0.215), (0.10, 0.11, 0.125)
+ANT = (0.36, 0.34, 0.34)
+PITCH = 5.7                                            # from one pair of windows to the next
+CX, CZ = MAST_C
 
 
-# ── Geometry helpers ─────────────────────────────────────────────────────────
-def ccw(P):
-    P = [tuple(map(float, p)) for p in P]
-    return P if ring_area(P) > 0 else P[::-1]
-
-
-def pip(pts, poly):
-    P = np.asarray(poly, float)
-    x, z = pts[:, 0][:, None], pts[:, 1][:, None]
-    xi, zi = P[:, 0][None, :], P[:, 1][None, :]
-    xj, zj = np.roll(P[:, 0], 1)[None, :], np.roll(P[:, 1], 1)[None, :]
-    with np.errstate(divide="ignore", invalid="ignore"):
-        hit = ((zi > z) != (zj > z)) & (x < (xj - xi) * (z - zi) / (zj - zi) + xi)
-    return (np.sum(hit, 1) % 2) == 1
-
-
-class Solids:
-    def __init__(self):
-        self.items = []
-
-    def add(self, poly, y0, y1):
-        self.items.append((np.asarray(poly, float), float(y0), float(y1)))
-
-    def inside(self, pts, y):
-        pts = np.asarray(pts, float).reshape(-1, 2)
-        occ = np.zeros(len(pts), bool)
-        for poly, y0, y1 in self.items:
-            if y0 <= y < y1:
-                occ |= pip(pts, poly)
-        return occ
-
-
-def edges(P):
-    """(a, unit direction, outward normal, length) of a counter-clockwise ring, merging straight runs."""
-    P = [np.array(p, float) for p in P]
-    keep = []
+def inside(x, z, P):
+    c = False
     for i in range(len(P)):
-        d0 = P[i] - P[i - 1]; d1 = P[(i + 1) % len(P)] - P[i]
-        l0, l1 = np.linalg.norm(d0), np.linalg.norm(d1)
-        if l0 < 1e-6 or l1 < 1e-6:
-            continue
-        if abs(d0[0] * d1[1] - d0[1] * d1[0]) / (l0 * l1) > 0.02 or np.dot(d0, d1) < 0:
-            keep.append(P[i])
+        (x0, z0), (x1, z1) = P[i - 1], P[i]
+        if (z0 > z) != (z1 > z) and x < (x1 - x0) * (z - z0) / (z1 - z0) + x0:
+            c = not c
+    return c
+
+
+def merged(P):
+    """The outline without the points in the middle of a straight run."""
     out = []
-    for i in range(len(keep)):
-        a, b = keep[i], keep[(i + 1) % len(keep)]
-        L = float(np.linalg.norm(b - a))
-        if L > 1e-6:
-            e = (b - a) / L
-            out.append((a, e, np.array([e[1], -e[0]]), L))
+    for i in range(len(P)):
+        a, b, c = np.array(P[i - 1]), np.array(P[i]), np.array(P[(i + 1) % len(P)])
+        u, v = b - a, c - b
+        if abs(u[0] * v[1] - u[1] * v[0]) / max(np.hypot(*u) * np.hypot(*v), 1e-9) > 0.03:
+            out.append(tuple(P[i]))
     return out
 
 
-def wall_quad(a, e, n, s0, s1, y0, y1, off, c):
-    p0 = a + e * s0 + n * off; p1 = a + e * s1 + n * off
-    V = [(p0[0], y0, p0[1]), (p1[0], y0, p1[1]), (p1[0], y1, p1[1]), (p0[0], y1, p0[1])]
-    return Mesh(V, [(0, 2, 1), (0, 3, 2)], c)
+def bays(a, b, L):
+    """Axes of the pairs of windows along a wall, on a lattice common to every tier."""
+    k = 0 if abs(b[0] - a[0]) > abs(b[1] - a[1]) else 1
+    if min(abs(b[0] - a[0]), abs(b[1] - a[1])) > 0.05 * L:
+        return []
+    s = 1 if b[k] > a[k] else -1
+    out = []
+    for i in range(-14, 15):
+        u = ((MAST_C[k] + i * PITCH) - a[k]) * s - L / 2
+        if abs(u) <= L / 2 - 2.0:
+            out.append(u)
+    return out or ([0.0] if L > 4.2 else [])
 
 
-def edge_box(a, e, n, s0, s1, y0, y1, o0, o1, c):
-    m = box(s1 - s0, y1 - y0, o1 - o0, c)
-    m.R(0, math.atan2(-e[1], e[0]), 0)
-    cx = a + e * (s0 + s1) / 2 + n * (o0 + o1) / 2
-    return m.T(cx[0], y0, cx[1])
+def hidden(a, b, L, u, y, solid):
+    e = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+    t = u + L / 2
+    x, z = a[0] + e[0] * t - e[1] * 0.4, a[1] + e[1] * t + e[0] * 0.4
+    return any(y0 <= y < y1 and inside(x, z, P) for P, y0, y1, _ in solid)
 
 
-def runs(flags):
-    out, i0 = [], None
-    for i, f in enumerate(list(flags) + [False]):
-        if f and i0 is None:
-            i0 = i
-        elif not f and i0 is not None:
-            out.append((i0, i)); i0 = None
-    return out
+def fan(u, y, s, w=0.42):
+    """The bright fan at the head of the mullions."""
+    flat(MT, [(u - 0.35 * s, y), (u + 0.35 * s, y), (u + 1.0 * s, y + 0.9 * s), (u + 0.55 * s, y + 1.35 * s), (u, y + 1.75 * s),
+              (u - 0.55 * s, y + 1.35 * s), (u - 1.0 * s, y + 0.9 * s)], CHROME, w)
 
 
-def column_positions(a, e, L, margin):
-    """Window columns on a global lattice (so that they line up across setbacks); local ones on chamfers."""
-    if abs(e[0]) > 0.98 or abs(e[1]) > 0.98:
-        ax = 0 if abs(e[0]) > 0.98 else 1
-        org = MAST_C[ax]
-        c0, c1 = sorted((a[ax] + margin * np.sign(e[ax]), a[ax] + (L - margin) * np.sign(e[ax])))
-        k0, k1 = math.ceil((c0 - org) / PITCH - 0.5), math.floor((c1 - org) / PITCH - 0.5)
-        cs = org + (np.arange(k0, k1 + 1) + 0.5) * PITCH
-        return np.sort((cs - a[ax]) / e[ax])
-    if L < 2.6:
-        return np.zeros(0)
-    n = max(1, int((L - 2 * margin * 0.5) // PITCH))
-    return (np.arange(n) + 0.5) * L / n
+def column(u, y0, y1, n, w=1.72, head=True):
+    """A pair of windows a floor, up the whole tier."""
+    top = y1 - (2.6 if head else 0.6)
+    rect(AL, u - w, u + w, y0 + 0.3, top, ALU, 0.05)
+    h = (y1 - y0) / n
+    for i in range(n):
+        y = y0 + i * h
+        if y + 2.6 > top:
+            break
+        rect(GL, u - w + 0.12, u + w - 0.12, y + 0.95, min(y + 2.75, top - 0.1), PANE, 0.1)
+    for s, d in ((-1, 0.24), (0, 0.24), (1, 0.24)):
+        bx(MT, u + s * w - 0.12, u + s * w + 0.12, y0 + 0.2, top + 0.35, 0.0, d, CHROME, "xXZ")
+    if head:
+        fan(u, top, 0.95, 0.3)
 
 
-# ── The building ─────────────────────────────────────────────────────────────
-def facade_columns(stone, metal, glass, a, e, n, L, y0, y1, nfl, solids, margin=1.1):
-    """Window columns of one wall: aluminium strip, a pane per floor, two chrome mullion lines."""
-    fh = (y1 - y0) / nfl
-    for s in column_positions(a, e, L, margin):
-        if s < 0.9 or s > L - 0.9:
-            continue
-        q = a + e * s + n * 0.5
-        if solids.inside(q[None], (y0 + y1) / 2)[0]:
-            continue
-        w = 1.35
-        metal.append(wall_quad(a, e, n, s - w / 2, s + w / 2, y0 + 0.5, y1 - 0.7, 0.04, ALU))
-        for side in (-1, 1):
-            metal.append(wall_quad(a, e, n, s + side * (w / 2 + 0.06) - 0.06, s + side * (w / 2 + 0.06) + 0.06,
-                                   y0 + 0.3, y1 - 0.5, 0.06, CHROME))
-        sp = s + PITCH / 2                              # the limestone pier between two columns, in relief
-        if sp < L - 1.0 and not solids.inside((a + e * sp + n * 0.5)[None], (y0 + y1) / 2)[0]:
-            stone.append(edge_box(a, e, n, sp - 0.22, sp + 0.22, y0 + 0.2, y1 - 0.5, -0.05, 0.16, LIME_L))
-        for k in range(nfl):
-            fy = y0 + k * fh
-            if fy + 2.3 > y1 - 0.6:
-                continue
-            glass.append(wall_quad(a, e, n, s - 0.52, s + 0.52, fy + 0.85, fy + min(2.5, fh - 0.6), 0.08, PANE))
+def tower():
+    for k, (P, y0, y1, n) in enumerate(TIERS):
+        R = merged(P)
+        deck(ST, R, y1, ROOF_C)
+        above = TIERS[k + 1:k + 2]
+        for a, b, L in sides(R):
+            with side(a, b):
+                rect(ST, -L / 2, L / 2, y0, y1, LIME)
+                ax = [u for u in bays(a, b, L) if not hidden(a, b, L, u, (y0 + y1) / 2, TIERS)]
+                wide = L > 2.0
+                free = [i for i in range(max(1, int(L / 1.4))) if not hidden(a, b, L, -L / 2 + (i + 0.5) * L / max(1, int(L / 1.4)), y1 + 0.5, above)
+                        ]
+                m = max(1, int(L / 1.4))
+                i = 0
+                while i < len(free):                                   # the coping where the roof is open
+                    j = i
+                    while j + 1 < len(free) and free[j + 1] == free[j] + 1:
+                        j += 1
+                    u0, u1 = -L / 2 + free[i] * L / m, -L / 2 + (free[j] + 1) * L / m
+                    # is it the edge of the tier above that goes on in the same plane?
+                    e = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+                    t = (u0 + u1) / 2 + L / 2
+                    q = (a[0] + e[0] * t + e[1] * 0.5, a[1] + e[1] * t - e[0] * 0.5)
+                    if not (above and inside(q[0], q[1], above[0][0])):
+                        bx(ST, u0, u1, y1 - 0.9, y1 + 1.1, -0.45, 0.28, LIGHT, "xXzZYy")
+                    i = j + 1
+                for u in ax:
+                    column(u, y0, y1, n)
+                ed = [-L / 2 - 1.72] + ax + [L / 2 + 1.72]             # fluted piers between the pairs
+                for u0, u1 in zip(ed, ed[1:]):
+                    if not wide or not ax:
+                        continue
+                    w0, w1 = u0 + 1.72 + 0.35, u1 - 1.72 - 0.35
+                    if w1 - w0 < 0.5 or hidden(a, b, L, (w0 + w1) / 2, (y0 + y1) / 2, TIERS):
+                        continue
+                    c = (w0 + w1) / 2
+                    q = min((w1 - w0) / 2, 0.62)
+                    bx(ST, c - q, c + q, y0, y1 - 1.0, 0.0, 0.32, LIGHT, "xXZ")
+                    bx(ST, c - q * 0.42, c + q * 0.42, y0, y1 - 1.5, 0.32, 0.5, LIME, "xXZ")
 
 
-def tower(solids):
-    stone, metal, glass = [], [], []
-    for name, P, y0, y1, nfl in TOWER:
-        G = ccw(P)
-        stone.append(walls(G, y0, y1, LIME))
-        stone.append(cap(G, y1, TERR))
-    # the 86th-floor observatory block (way 137425142): glazed all round
-    G = ccw(P142)
-    stone.append(walls(G, OBS86, 330.0, LIME))
-    stone.append(cap(G, 330.0, TERR))
-
-    for name, P, y0, y1, nfl in TOWER:
-        G = ccw(P)
-        for a, e, n, L in edges(G):
-            if L < 0.8:
-                continue
-            # coping / parapet on the open roof edges
-            ns = max(1, int(round(L / 0.7)))
-            ss = (np.arange(ns) + 0.5) * L / ns
-            pts = a + np.outer(ss, e) - n * 0.3
-            open_top = ~solids.inside(pts, y1 + 0.5)
-            for i0, i1 in runs(open_top):
-                s0, s1 = i0 * L / ns - (0.25 if i0 == 0 else 0), i1 * L / ns + (0.25 if i1 == ns else 0)
-                h = 1.6 if name == "w144" else 1.1
-                stone.append(edge_box(a, e, n, s0, s1, y1 - 0.5, y1 + h, -0.35, 0.25, LIME_L))
-            # Art Deco band under the coping
-            for i0, i1 in runs(open_top):
-                s0, s1 = i0 * L / ns, i1 * L / ns
-                stone.append(edge_box(a, e, n, s0, s1, y1 - 1.6, y1 - 0.5, -0.05, 0.12, LIME_D))
-            if name != "w144":
-                facade_columns(stone, metal, glass, a, e, n, L, y0, y1, nfl, solids)
-            else:
-                facade_columns(stone, metal, glass, a, e, n, L, y0, y1, 2, solids)
-    # observatory block windows
-    for a, e, n, L in edges(ccw(P142)):
-        cs = column_positions(a, e, L, 0.8)
-        for s in cs:
-            if 0.8 < s < L - 0.8:
-                glass.append(wall_quad(a, e, n, s - 1.1, s + 1.1, OBS86 + 1.0, 328.6, 0.05, PANE))
-        stone.append(edge_box(a, e, n, -0.2, L + 0.2, 329.4, 330.8, -0.3, 0.2, LIME_L))
-    return stone, metal, glass
-
-
-def deck_fence(stone, metal):
-    """The parapet and the curved steel safety fence of the 86th-floor deck (posts and rails)."""
-    G = ccw(offset(ccw(P144), -0.5))
-    for a, e, n, L in edges(G):
-        k = max(2, int(L // 1.8) + 1)
-        for s in np.linspace(0.2, L - 0.2, k):
-            p = a + e * s
-            metal.append(box(0.12, 2.6, 0.12, MAST_D).T(p[0], OBS86 + 1.4, p[1]))
-            # the inward curving top of the fence
-            q = p - n * 0.6
-            metal.append(box(0.1, 0.1, 0.1, MAST_D).T(q[0], OBS86 + 3.9, q[1]))
-        for y in (OBS86 + 2.6, OBS86 + 3.9):
-            off = -0.6 if y > OBS86 + 3 else 0.0
-            metal.append(edge_box(a, e, n, 0.0, L, y, y + 0.08, off - 0.05, off + 0.05, MAST_D))
-    return stone, metal
+def crown():
+    """Floors 81 to 86: broad piers, three bays a side under bright fans, small windows above."""
+    for P, y0, y1 in ((P125, 290.0, 310.0), (P144, 310.0, DECK)):
+        R = merged(P)
+        deck(ST, R, y1, ROOF_C)
+        for a, b, L in sides(R):
+            with side(a, b):
+                rect(ST, -L / 2, L / 2, y0, y1, LIME)
+                bx(ST, -L / 2, L / 2, y1 - 0.6, y1 + 1.2, -0.4, 0.2, LIGHT, "xXzZY")
+                n = 5 if L > 30 else 3 if L > 18 else 0
+                if not n:
+                    if 5 < L:
+                        bx(ST, -L / 2 + 0.8, L / 2 - 0.8, y0, y1 - 0.8, 0.0, 0.25, LIGHT, "xXZ")
+                    continue
+                g = L / n
+                for i in range(n):
+                    u = -L / 2 + (i + 0.5) * g
+                    if y0 < 300:
+                        rect(AL, u - 1.5, u + 1.5, y0, y0 + 13.4, ALU, 0.05)
+                        for y in (0.9, 4.9, 8.9):
+                            rect(GL, u - 1.4, u + 1.4, y0 + y, y0 + y + 2.4, PANE, 0.1)
+                        for s in (-1, 0, 1):
+                            bx(MT, u + s * 1.5 - 0.13, u + s * 1.5 + 0.13, y0, y0 + 13.6, 0.0, 0.3, CHROME, "xXZ")
+                        for s, h in ((-1.1, 2.4), (1.1, 2.4), (-0.55, 4.0), (0.55, 4.0), (0.0, 5.3)):
+                            slab(MT, [(u + s - 0.42, y0 + 13.4), (u + s + 0.42, y0 + 13.4), (u + s + 0.42, y0 + 13.0 + h), (u + s, y0 + 13.6 + h), (u + s - 0.42, y0 + 13.0 + h)],
+                                 0.0, 0.62 - 0.22 * abs(s), CHROME, back=False, skip=(0,))
+                    else:
+                        rect(GL, u - 0.7, u + 0.7, y0 + 3.4, y0 + 5.8, PANE, 0.08)
+                        slab(ST, [(u - 1.0, y0 + 5.9), (u + 1.0, y0 + 5.9), (u, y0 + 6.9)], 0.0, 0.3, LIGHT, back=False, skip=(0,))
+                for i in range(n + 1):
+                    u = min(max(-L / 2 + i * g, -L / 2 + 1.0), L / 2 - 1.0)
+                    bx(ST, u - 1.0, u + 1.0, y0, y1 + 0.4, 0.0, 0.42, LIGHT, "xXZY")
+                    bx(ST, u - 0.4, u + 0.4, y0, y1 + 0.7, 0.42, 0.68, LIME, "xXZY")
+    R = offset(merged(P144) if ring_area(merged(P144)) > 0 else merged(P144)[::-1], -0.35)
+    for a, b, L in sides(R):                                           # the safety fence of the deck
+        with side(a, b):
+            n = max(1, int(L / 2.6))
+            for i in range(n):
+                u = -L / 2 + (i + 0.5) * L / n
+                bx(AL, u - 0.06, u + 0.06, DECK + 1.1, DECK + 3.6, -0.06, 0.06, DULL, "xXzZ")
+            for y in (1.9, 2.75, 3.6):
+                bx(AL, -L / 2, L / 2, DECK + y, DECK + y + 0.07, -0.05, 0.05, DULL, "zZY")
 
 
-def base(solids):
-    """The five-storey base filling the lot, with the Fifth Avenue entrance and the shop fronts."""
-    stone, metal, glass = [], [], []
-    G = ccw(LOT)
-    stone.append(walls(G, FOUND, BASE, LIME))
-    stone.append(cap(G, BASE, TERR))
-    for a, e, n, L in edges(G):
-        # granite plinth, cornice, parapet
-        stone.append(edge_box(a, e, n, -0.3, L + 0.3, FOUND, 0.9, -0.2, 0.15, LIME_D))
-        stone.append(edge_box(a, e, n, -0.35, L + 0.35, G0 - 0.4, G0 + 0.4, -0.1, 0.35, LIME_L))
-        stone.append(edge_box(a, e, n, -0.4, L + 0.4, BASE - 0.6, BASE + 1.2, -0.3, 0.4, LIME_L))
-        front = n[1] > 0.9
-        side = abs(n[0]) > 0.9
-        # shop fronts between granite piers
-        pitch = 4.6
-        k = int((L - 2.0) // pitch)
-        for i in range(k):
-            s = 1.0 + (L - 2.0 - k * pitch) / 2 + (i + 0.5) * pitch
-            p = a + e * s
-            if front and -6.5 < p[0] < 10.5:
-                continue
-            if side and abs(p[1]) < 4.0:
-                continue
-            glass.append(wall_quad(a, e, n, s - 1.7, s + 1.7, 0.9, G0 - 0.9, 0.05, SHOP))
-            metal.append(wall_quad(a, e, n, s - 1.7, s + 1.7, G0 - 1.4, G0 - 1.1, 0.08, CHROME))
-        # floors 2-5: window columns
-        for s in column_positions(a, e, L, 1.6):
-            if s < 1.2 or s > L - 1.2:
-                continue
-            p = a + e * s
-            if front and -4.6 < p[0] < 8.6:
-                continue
-            metal.append(wall_quad(a, e, n, s - 0.75, s + 0.75, G0 + 0.8, BASE - 1.0, 0.04, ALU))
-            for f in range(4):
-                fy = G0 + f * 3.75
-                glass.append(wall_quad(a, e, n, s - 0.6, s + 0.6, fy + 0.9, fy + 2.9, 0.08, PANE))
-        # entrances on 33rd and 34th Streets, midblock
-        if side:
-            # the point of the edge at z = 0
-            t = (0.0 - a[1]) / e[1] if abs(e[1]) > 1e-6 else L / 2
-            stone.append(edge_box(a, e, n, t - 4.0, t + 4.0, 0.0, 13.0, 0.0, 0.5, LIME_L))
-            glass.append(wall_quad(a, e, n, t - 2.6, t + 2.6, 0.0, 9.5, 0.55, SHOP))
-            metal.append(edge_box(a, e, n, t - 3.4, t + 3.4, 5.6, 6.0, 0.5, 2.4, CHROME))
-    # the Fifth Avenue entrance: a projecting limestone frontispiece rising above the base, the tall recessed
-    # portal (OSM marks it between x = -0.7 and 4.53) with its transom window, and the steel canopy
-    zf = 64.74
-    cx = 1.9
-    stone.append(box(14.0, BASE + 4.5 - FOUND, 0.9, LIME_L).T(cx, FOUND, zf + 0.45))
-    stone.append(box(9.0, 1.2, 0.5, LIME).T(cx, BASE + 4.5, zf + 0.25))
-    glass.append(box(6.0, 16.5, 0.2, SHOP).T(cx, 0.0, zf + 0.82))
-    for dx in (-2.0, 0.0, 2.0):                              # mullions of the tall window
-        metal.append(box(0.14, 9.5, 0.1, CHROME).T(cx + dx, 7.0, zf + 0.95))
-    metal.append(box(7.2, 0.45, 2.6, CHROME).T(cx, 5.2, zf + 2.2))         # canopy
-    metal.append(box(12.0, 0.6, 0.12, CHROME).T(cx, 18.4, zf + 0.95))     # lettering band
-    for dx in (-5.6, 5.6):                                   # flanking pylons
-        stone.append(box(1.6, BASE + 6.0, 1.3, LIME_L).T(cx + dx, 0.0, zf + 0.65))
-        metal.append(cyl(0.08, 0.05, 6.0, CHROME, 6).T(cx + dx, BASE + 6.0, zf + 0.65))    # flagpoles
-    return stone, metal, glass
-
-
-def octagon(r_flat, y0, y1, c, caps=True):
-    R = r_flat / math.cos(math.pi / 8)
-    m = cyl(R, R, y1 - y0, c, 8, caps)
-    return m.R(0, math.pi / 8, 0).T(MAST_C[0], y0, MAST_C[1])
+def glazed_block():
+    """The stepped glass and steel block on the deck, under the mast."""
+    R = merged(P142)
+    x0, x1 = min(p[0] for p in R), max(p[0] for p in R)
+    z0, z1 = min(p[1] for p in R), max(p[1] for p in R)
+    S = [(R, DECK, 324.0)]
+    for i, (k, y0, y1) in enumerate(((0.86, 324.0, 326.8), (0.73, 326.8, 329.4), (0.60, 329.4, 332.0))):
+        hx = max((x1 - x0) / 2 * (k + 0.16), 7.6)
+        hz = max((z1 - z0) / 2 * k, 7.6)
+        c = 1.6
+        S.append(([(CX - hx + c, CZ - hz), (CX + hx - c, CZ - hz), (CX + hx, CZ - hz + c), (CX + hx, CZ + hz - c), (CX + hx - c, CZ + hz),
+                   (CX - hx + c, CZ + hz), (CX - hx, CZ + hz - c), (CX - hx, CZ - hz + c)], y0, y1))
+    for P, y0, y1 in S:
+        deck(AL, P, y1, DULL)
+        for a, b, L in sides(P):
+            with side(a, b):
+                rect(GL, -L / 2, L / 2, y0 + 0.5, y1 - 0.7, PANE)
+                rect(AL, -L / 2, L / 2, y0, y0 + 0.5, DULL, 0.05)
+                bx(AL, -L / 2, L / 2, y1 - 0.75, y1 + 0.15, -0.3, 0.22, DULL, "zZYy")
+                n = max(1, int(L / 2.4))
+                for i in range(n + 1):
+                    u = -L / 2 + i * L / n
+                    rect(AL, u - 0.1, u + 0.1, y0 + 0.4, y1 - 0.7, CHROME, 0.08)
 
 
 def mast():
-    """The mooring mast: octagonal shaft with four stepped buttresses, lit upper floors, 102nd floor, cap."""
-    mt, gl = [], []
-    cx, cz = MAST_C
-    mt.append(octagon(6.6, 330.0, 352.0, MAST))
-    mt.append(octagon(5.9, 352.0, 362.0, MAST))
-    mt.append(octagon(5.2, 362.0, F102, MAST))
-    # vertical ribs on the eight faces of the shaft
-    for i in range(8):
-        a = i * math.pi / 4
-        for dr, y0, y1, rf in ((0.3, 330.0, 352.0, 6.6), (0.25, 352.0, 362.0, 5.9), (0.2, 362.0, F102, 5.2)):
-            for t in (-1.6, 0.0, 1.6):
-                if rf < 5.5 and t:
-                    t *= 0.8
-                px = cx + math.cos(a) * rf + math.cos(a + math.pi / 2) * t
-                pz = cz + math.sin(a) * rf + math.sin(a + math.pi / 2) * t
-                rib = box(0.35, y1 - y0 - 0.6, 0.35 + 2 * dr, MAST_D).R(0, -a + math.pi / 2, 0)
-                mt.append(rib.T(px, y0 + 0.3, pz))
-            # the windows between the ribs: lit glazing of the upper floors
-            for t in (-0.8, 0.8):
-                px = cx + math.cos(a) * (rf + 0.06) + math.cos(a + math.pi / 2) * t * (rf / 6.6)
-                pz = cz + math.sin(a) * (rf + 0.06) + math.sin(a + math.pi / 2) * t * (rf / 6.6)
-                col = LIT if y0 >= 352.0 else PANE
-                pane = box(1.0 * rf / 6.6, y1 - y0 - 2.0, 0.08, col).R(0, -a + math.pi / 2, 0)
-                gl.append(pane.T(px, y0 + 1.0, pz))
-    # four stepped buttresses on the diagonals (the Art Deco wings of the crown)
+    y0 = 332.0
+    prism(MT, 5.15, 5.0, y0, 370.5, DULL, 16, CX, CZ, "")
     for i in range(4):
-        a = math.pi / 4 + i * math.pi / 2
-        for out, y1, w in ((9.5, 333.0, 3.4), (8.6, 338.0, 3.0), (7.8, 344.0, 2.6), (7.1, 351.0, 2.2),
-                           (6.5, 356.5, 1.8)):
-            b = box(out, y1 - 326.0, w, MAST).R(0, -a, 0)
-            mt.append(b.T(cx + math.cos(a) * out / 2, 326.0, cz + math.sin(a) * out / 2))
-        # small stepped finials on the shoulders
-        for out, y0, y1, w in ((9.0, 333.0, 334.2, 1.2), (8.1, 338.0, 339.2, 1.1), (7.3, 344.0, 345.2, 1.0)):
-            b = box(1.0, y1 - y0, w, MAST_D).R(0, -a, 0)
-            mt.append(b.T(cx + math.cos(a) * out, y0, cz + math.sin(a) * out))
-    # cornice rings
-    for y, r in ((352.0, 7.0), (362.0, 6.3)):
-        mt.append(octagon(r, y - 0.5, y + 0.4, MAST_D))
-    # 102nd-floor observatory: a glazed ring and the stepped cap up to the roof (381 m)
-    mt.append(octagon(5.6, F102 - 0.4, F102 + 0.3, MAST_D))
-    gl.append(octagon(4.3, F102 + 0.3, F102 + 3.6, PANE, caps=False))
-    for i in range(8):                                       # mullions of the 102nd floor
-        a = i * math.pi / 4 + math.pi / 8
-        R = 4.3 / math.cos(math.pi / 8) + 0.05
-        mt.append(box(0.18, 3.3, 0.18, CHROME).T(cx + math.cos(a) * R, F102 + 0.3, cz + math.sin(a) * R))
-    mt.append(octagon(4.6, F102 + 3.6, F102 + 4.4, MAST))
-    mt.append(octagon(3.7, F102 + 4.4, F102 + 6.4, MAST))
-    mt.append(octagon(2.8, F102 + 6.4, ROOF, MAST))
-    return mt, gl
+        with at(90 * i, CX, CZ):                                       # the glazed strips with their mullions
+            rect(GL, -2.3, 2.3, y0 + 0.4, 369.6, SHOP, 5.32)
+            for u in (-2.35, -1.2, 0.0, 1.2, 2.35):
+                bx(MT, u - 0.17, u + 0.17, y0, 370.4, 5.0, 5.62, CHROME, "xXZ")
+            bx(MT, -2.6, 2.6, 369.4, 370.4, 4.9, 5.7, CHROME, "xXZy")
+        with at(45 + 90 * i - 90, CX, CZ):                             # the four wings, in steps
+            prof = [(4.0, y0), (9.4, y0), (9.2, 338.4), (8.7, 339.4), (8.2, 339.4), (8.0, 345.2), (7.5, 346.4), (7.1, 346.4), (6.9, 352.2),
+                    (6.4, 353.4), (6.1, 353.4), (5.9, 362.0), (5.2, 366.5), (4.0, 366.5)]
+            slab(MT, prof, -0.45, 0.45, CHROME, skip=(0, 12, 13))
+            slab(MT, [(4.0, y0), (8.2, y0), (8.0, 337.0), (7.0, 343.5), (6.2, 350.5), (5.4, 358.0), (4.0, 358.0)], -1.35, 1.35, (0.78, 0.79, 0.80), skip=(0, 5, 6))
+    lat(MT, [(5.0, 370.4), (5.9, 370.9), (5.9, 371.7), (5.4, 372.0)], CHROME, 24, CX, CZ)
+    lat(GL, [(5.25, 372.0), (5.25, 373.9)], PANE, 24, CX, CZ)
+    for i in range(12):
+        with at(30 * i + 15, CX, CZ):
+            rect(MT, -0.13, 0.13, 372.0, 373.9, CHROME, 5.3)
+    lat(MT, [(5.4, 373.9), (5.75, 374.2), (5.75, 374.7), (5.2, 375.1), (5.2, 376.0), (5.45, 376.2), (5.45, 376.6), (4.9, 377.0), (4.7, 378.2),
+             (5.3, 379.5), (5.5, 379.6), (5.5, 380.2), (5.1, 380.2), (4.3, 379.0), (3.0, 380.4), (1.8, 381.0), (0.0, 381.0)], DULL, 24, CX, CZ)
 
 
 def antenna():
-    cx, cz = MAST_C
-    out = []
-    for r0, r1, y0, y1, seg in ((2.3, 2.0, ROOF, 385.0, 12), (1.5, 1.3, 385.0, 398.0, 10), (1.0, 0.85, 398.0, 412.0, 10),
-                                (0.65, 0.5, 412.0, 426.0, 8), (0.38, 0.25, 426.0, 436.0, 8), (0.16, 0.05, 436.0, TIP, 6)):
-        out.append(cyl(r0, r1, y1 - y0, ANT, seg).T(cx, y0, cz))
-    for y, r in ((394.0, 2.4), (409.0, 1.8), (423.0, 1.2)):         # small platforms / antenna arrays
-        out.append(cyl(r, r, 0.4, MAST_D, 12).T(cx, y, cz))
+    def lattice(r0, r1, y0, y1, n):
         for i in range(4):
-            a = i * math.pi / 2 + math.pi / 4
-            out.append(box(0.5, 3.0, 0.3, MAST_D).R(0, -a, 0).T(cx + math.cos(a) * r * 0.8, y + 0.4, cz + math.sin(a) * r * 0.8))
-    return out
+            with at(90 * i, CX, CZ):
+                add(AL, [(-r0, y0, r0), (-r0 + 0.24, y0, r0), (-r1 + 0.24, y1, r1), (-r1, y1, r1)], ANT, (0, 0, 1))
+                add(AL, [(r0, y0, r0), (r0 - 0.24, y0, r0), (r1 - 0.24, y1, r1), (r1, y1, r1)], ANT, (0, 0, 1))
+                for j in range(n):
+                    a, b = j / n, (j + 1) / n
+                    ra, rb = r0 + (r1 - r0) * a, r0 + (r1 - r0) * b
+                    ya, yb = y0 + (y1 - y0) * a, y0 + (y1 - y0) * b
+                    s = 1 if j % 2 else -1
+                    P = [(-s * ra, ya, ra), (-s * ra, ya + 0.3, ra), (s * rb, yb, rb), (s * rb, yb - 0.3, rb)]
+                    add(AL, P, ANT, (0, 0, 1)); add(AL, P, ANT, (0, 0, -1))
+                    Q = [(-rb, yb - 0.1, rb), (rb, yb - 0.1, rb), (rb, yb + 0.1, rb), (-rb, yb + 0.1, rb)]
+                    add(AL, Q, ANT, (0, 0, 1)); add(AL, Q, ANT, (0, 0, -1))
+    prism(AL, 0.55, 0.5, 381.0, 419.0, ANT, 5, CX, CZ, "")
+    lattice(1.45, 1.35, 381.0, 402.0, 8)
+    lattice(1.15, 1.05, 402.0, 419.0, 7)
+    lattice(0.62, 0.5, 419.8, 434.5, 7)
+    prism(AL, 0.3, 0.25, 419.8, 434.5, ANT, 4, CX, CZ, "")
+    prism(AL, 1.9, 1.9, 419.0, 419.8, ANT, 8, CX, CZ, "tb")
+    prism(AL, 0.24, 0.05, 434.5, TIP, ANT, 5, CX, CZ)
+    for a, y0, y1, r in ((40, 390, 402, 2.2), (130, 385, 396, 2.1), (220, 398, 408, 1.9), (310, 404, 415, 1.8), (85, 409, 417, 1.7)):
+        with at(a, CX, CZ):                                            # the long white panels of the stations
+            prism(MT, 0.24, 0.24, y0, y1, (0.80, 0.80, 0.79), 6, 0, r, "tb")
+            bx(AL, -0.06, 0.06, y0 + 1, y0 + 1.15, 0.8, r, ANT, "yYxX")
+            bx(AL, -0.06, 0.06, y1 - 1, y1 - 0.85, 0.8, r, ANT, "yYxX")
 
 
-FOOTPRINT = offset(ccw(LOT), 1.0)
+def base():
+    R = merged(LOT)
+    deck(ST, R, BASE, ROOF_C)
+    for a, b, L in sides(R):
+        with side(a, b):
+            front, back = (a[1] + b[1]) / 2 > 60, (a[1] + b[1]) / 2 < -60
+            mid = 0.0
+            if front:
+                mid = -(1.9 - (a[0] + b[0]) / 2) if b[0] < a[0] else 1.9 - (a[0] + b[0]) / 2
+            hw = 6.4 if front else 0.0 if back else 4.2
+            rect(ST, -L / 2, L / 2, 5.6, BASE, LIME)
+            rect("sillares", -L / 2, L / 2, FOUND, 0.9, GRANITE, 0.12)
+            rect(ST, -L / 2, L / 2, 0.9, 5.6, GRANITE)
+            n = int((L - 1.6) / PITCH)
+            ax = [(i - (n - 1) / 2) * PITCH for i in range(n)]
+            for u in ax:
+                if hw and abs(u - mid) < hw + 1.9:
+                    continue
+                rect(GL, u - 2.35, u + 2.35, 0.9, 4.7, SHOP, 0.06)
+                for s in (-2.35, -0.8, 0.8, 2.35):
+                    rect(MT, u + s - 0.06, u + s + 0.06, 0.9, 4.7, DULL, 0.1)
+                bx(MT, u - 2.4, u + 2.4, 4.7, 5.0, 0.0, 0.3, DULL, "xXZYy")
+                for y in (6.7, 10.3, 13.9):
+                    for s in (-1.0, 1.0):
+                        rect(GL, u + s - 0.72, u + s + 0.72, y, y + 2.2, PANE, 0.05)
+                        bx(ST, u + s - 0.85, u + s + 0.85, y - 0.25, y, 0.0, 0.16, LIGHT, "ZYy")
+                        rect(AL, u + s - 0.72, u + s + 0.72, y + 1.06, y + 1.16, ALU, 0.08)
+                for s in (-1.0, 1.0):
+                    rect(GL, u + s - 0.6, u + s + 0.6, 17.6, 19.3, PANE, 0.05)
+                bx(ST, u - 0.2, u + 0.2, 6.2, 16.6, 0.0, 0.28, LIGHT, "xXZY")
+            for i in range(n + 1):                                     # broad fluted piers
+                u = (i - n / 2) * PITCH
+                if hw and abs(u - mid) < hw + 0.8 or abs(u) > L / 2 - 0.7:
+                    continue
+                for s in (-0.42, 0.0, 0.42):
+                    bx(ST, u + s - 0.15, u + s + 0.15, 6.0, 16.9, 0.0, 0.3, LIGHT, "xXZY")
+            cornice(ST, -L / 2, L / 2, 5.3, 0.7, 0.35, LIGHT)
+            cornice(ST, -L / 2, L / 2, 16.9, 0.45, 0.35, LIGHT)
+            bx(ST, -L / 2, L / 2, BASE - 0.7, BASE + 1.1, -0.45, 0.3, LIGHT, "xXzZYy")
+            if front:
+                with at(0, mid):
+                    entrance()
+            elif not back:
+                with at(0, mid):
+                    bx(ST, -4.2, 4.2, 0.0, 14.5, 0.0, 0.7, LIGHT, "xXZY")
+                    rect(GL, -2.9, 2.9, 0.0, 10.5, SHOP, 0.76)
+                    for u in (-2.9, -1.0, 1.0, 2.9):
+                        rect(MT, u - 0.09, u + 0.09, 4.6, 10.5, CHROME, 0.8)
+                    for y in (6.4, 8.4, 10.5):
+                        rect(MT, -2.9, 2.9, y - 0.07, y + 0.07, CHROME, 0.8)
+                    bx(MT, -3.4, 3.4, 4.0, 4.6, 0.7, 3.0, CHROME, "xXZYy")
+
+
+def entrance():
+    """The Fifth Avenue front: stepped fluted pylons with the eagles, the tall window and the gilded name."""
+    hole = op(0.0, 5.8, 0.0, 15.6, 0.0)
+    wall(ST, -6.3, 6.3, 0.0, 23.6, LIGHT, 1.3, [hole])
+    recess(ST, hole, 1.1, SHADE, SHOP, 1.3, 1.0, True, GL)
+    bx(ST, -6.3, 6.3, 23.0, 23.6, -0.5, 1.3, LIGHT, "xXzY")
+    for s in (-1, 1):
+        add(ST, [(s * 6.3, 0, 0), (s * 6.3, 0, 1.3), (s * 6.3, 23.6, 1.3), (s * 6.3, 23.6, 0)], LIGHT, (s, 0, 0))
+        for i, (u, h) in enumerate(((3.5, 19.0), (4.25, 19.8), (5.0, 19.0), (5.75, 17.8))):
+            bx(ST, s * u - 0.3, s * u + 0.3, 0.0, h, 1.3, 1.95 - 0.12 * i, LIGHT, "xXZY")
+        slab(ST, [(s * 4.4 - 0.75, 19.8), (s * 4.4 + 0.75, 19.8), (s * 4.4 + 0.65, 21.2), (s * 4.4 + 0.2, 22.2), (s * 4.4 - 0.4, 22.4), (s * 4.4 - 0.7, 21.4)], 1.3, 2.0, LIGHT, back=False)
+        rect(GL, s * 1.35 - 0.7, s * 1.35 + 0.7, 17.2, 19.2, PANE, 1.36)
+        band(AL, op(s * 1.35, 1.4, 17.2, 19.2, 0.0), 0.12, (0.45, 0.16, 0.14), 1.38)
+    for u in (-0.97, 0.97):
+        bx(MT, u - 0.14, u + 0.14, 4.6, 15.6, 0.2, 0.55, CHROME, "xXZ")
+    for k in range(3):                                                 # leads in lozenges
+        u = (k - 1) * 1.95
+        for j in range(3):
+            y = 5.2 + j * 3.4
+            for q in ((u - 0.8, y, u, y + 1.7), (u + 0.8, y, u, y + 1.7), (u, y + 1.7, u - 0.8, y + 3.4), (u, y + 1.7, u + 0.8, y + 3.4)):
+                bar(MT, q[:2], q[2:], 0.09, CHROME, 0.26)
+    bx(MT, -3.6, 3.6, 4.0, 4.6, 0.3, 4.0, CHROME, "xXZYy")
+    for i, w in enumerate((0.5, 0.62, 0.42, 0.2, 0.5, 0.5, 0.0, 0.42, 0.5, 0.55, 0.5, 0.5)):   # EMPIRE STATE
+        if w:
+            rect("gilt", -3.3 + i * 0.6, -3.3 + i * 0.6 + w * 0.75, 20.6, 21.4, (0.80, 0.62, 0.26), 1.35)
 
 
 def main():
-    out = ROOT / "models" / "Q9188"
-    out.mkdir(parents=True, exist_ok=True)
-    solids = Solids()
-    solids.add(LOT, FOUND, BASE)
-    for name, P, y0, y1, nfl in TOWER:
-        solids.add(P, y0, y1)
-    solids.add(P142, OBS86, 330.0)
-    bs, bm, bg = base(solids)
-    ts, tm, tg = tower(solids)
-    ds, dm = deck_fence([], [])
-    ms, mg = mast()
-    an = antenna()
-    stone = merge(bs + ts + ds)
-    metal = merge(bm + tm + dm + ms + an)
-    glass = merge(bg + tg + mg)
-    parts = [("limestone", stone), ("metal", metal, {"material": "metal"}), ("glass", glass, {"material": "glass"})]
-    tris, size = write_glb(out / "model.glb", parts, materials={"glass": GLASS, "metal": METAL},
-                           roughness=0.85)
-    allv = np.vstack([stone.v, metal.v, glass.v])
-    lo, hi = allv.min(0), allv.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.1f}..{hi[0]:.1f}, "
-          f"y {lo[1]:.1f}..{hi[1]:.1f}, z {lo[2]:.1f}..{hi[2]:.1f}")
-    meta = out / "meta.json"
-    if meta.exists():
-        mj = json.loads(meta.read_text(encoding="utf-8"))
-        mj["triangles"] = tris
-        mj["footprint"] = [[round(x, 1), round(z, 1)] for x, z in FOOTPRINT]
-        meta.write_bytes((json.dumps(mj, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+    for f in (base, tower, crown, glazed_block, mast, antenna):
+        f()
+    save("Q9188", [[round(x, 1), round(z, 1)] for x, z in offset(LOT if ring_area(LOT) > 0 else LOT[::-1], 1.0)], vary=0.05, freq=0.02, plain=("gilt", "metal"))
 
 
 if __name__ == "__main__":

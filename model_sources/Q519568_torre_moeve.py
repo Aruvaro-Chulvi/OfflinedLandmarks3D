@@ -1,27 +1,18 @@
 """
-Torre Moeve (ex Torre Cepsa, also «Torre Foster»; Q519568), Cuatro Torres Business Area, Madrid — built by code.
+Torre Moeve (Q519568; former Torre Repsol, Torre Caja Madrid and Torre Cepsa), Cuatro Torres Business Area, Madrid — built by code.
 
 Author: Álvaro C. Chulvi (with AI assistance). Licence of the resulting model: CC BY 4.0.
-The building: Foster + Partners (Norman Foster, b. 1935), 2004–2008, opened 2009 — protected.
+The building: Norman Foster (1935, Foster + Partners) with Gonzalo Martínez-Pita, 2004–2009 — protected.
 
 Measurements (see meta.json for the sources):
-- OpenStreetMap way 188396764 and its 15 building:part ways (mapped with heights from the CTBUH data):
-  footprint 53.3 × 42.9 m; two concrete service cores at the east and west ends (each 13.3 × 23.5 m, clad in
-  stainless steel, a black strip 14.3 m wide down the middle of each end face), height 248.3 m (CTBUH, 2013).
-- Office floors hang between the cores in three blocks: 25.6–81.9, 92.1–153.5 and 163.7–220 m (11–12 floors each),
-  with the façade set back 2.7 m at the two transfer platforms between them (81.9–92.1 and 153.5–163.7 m), where
-  the steel trusses show. Below, the floors step back over the 13.85–15.3 m high entrance hall (atrium) between the
-  cores, which is glazed on both broad faces.
-- The «arch»: a void 19 m high between the top office floor (220 m) and the steel frame that ties the two cores
-  (239–248.3 m) — the gate-like silhouette seen from all over Madrid. The wind turbines in the void are omitted.
-Dark grey-blue glass with light floor lines on the offices, stainless steel on the cores and the frame.
+- OpenStreetMap way 188396764 and its 15 building:part ways: plan 53.3 × 42.9 m, two cores of 13.3 × 23.5 m, 248.3 m high; office
+  blocks at 25.6–81.9, 92.1–153.5 and 163.7–220 m, set back at the two platforms between them; frame above 240.4 m.
+- Photographs: 11, 12 and 11 office floors (34 in all), each a band of blue glass over a band of dark louvres; the platforms closed
+  with dark louvres; the end faces with a sunken ribbed strip between two bands of steel plates; the edge of the great opening at
+  the top is rounded, like a tube, along the beam and the two cores.
+Estimated: the radius of that rounded edge (4.2 m) and the entrance hall. Left out: the sign and the wind turbines.
 
-Heading: the two broad glass faces look north and south (Foster: the north–south orientation turns the cores to the
-low east and west sun and frames the views to the Sierra and to the city); the end faces towards the Paseo de la
-Castellana (west) are the blind steel cores. The main façade (+Z) is the south face, the one that faces the city
-centre and the approach along the Castellana: heading 191.6° (OSM long axis 101.6°).
-
-Axes (docs/MODEL_SPEC.md): +Y up, the south façade faces +Z, +X points east; origin = centroid of the OSM outline.
+Axes (docs/MODEL_SPEC.md): +Y up, the south façade faces +Z (heading 191.6°), +X points east; origin = centroid of the OSM outline.
 
     python model_sources/Q519568_torre_moeve.py   -> models/Q519568/model.glb
 """
@@ -33,168 +24,135 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, cap, tube, write_glb, GLASS, METAL, _orient  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from archkit import add, at, bx, rect, save, side, up  # noqa: E402
 
-FOUND = -3.0
-H_TOP = 248.3
-GLASS_C = (0.36, 0.43, 0.50)          # dark grey-blue office glass
-BAND_C = (0.56, 0.59, 0.61)           # floor edge / spandrel line
-LOBBY_C = (0.42, 0.50, 0.55)          # the clearer glass of the entrance hall
-STEEL = (0.74, 0.75, 0.76)            # stainless steel cladding of the cores and the frame
-STEEL_J = (0.69, 0.70, 0.71)          # joints between the steel plates
-BLACK = (0.19, 0.21, 0.24)            # the black strip on the core ends
-TRUSS = (0.36, 0.37, 0.39)            # transfer platforms
-SOFFIT = (0.55, 0.56, 0.57)
-
-# ── helpers (shared pattern: horizontal floor bands cut out of planar faces) ──
-def clip_y(poly, y, above):
-    out, n = [], len(poly)
-    for i in range(n):
-        a, b = poly[i], poly[(i + 1) % n]
-        ia = a[1] >= y if above else a[1] <= y
-        ib = b[1] >= y if above else b[1] <= y
-        if ia:
-            out.append(a)
-        if ia != ib:
-            t = (y - a[1]) / (b[1] - a[1])
-            out.append(tuple(a[k] + (b[k] - a[k]) * t for k in range(3)))
-    return out
+ST = np.array((0.80, 0.81, 0.82))         # stainless steel plates
+JT = ST * 0.86
+RB = np.array((0.55, 0.55, 0.54))         # ribbed strip of the end faces
+DK = np.array((0.13, 0.14, 0.16))         # dark louvres
+GL = np.array((0.27, 0.36, 0.48))
+FND, TOP = -6.0, 248.3
+CX0, CX1, CZ = 13.35, 26.65, 11.77
+XB, ZO, XM, ZM, ZS = 16.3, 21.45, 14.38, 18.8, 11.70
+BLOCKS = [(25.6, 81.9, 11), (92.1, 153.5, 12), (163.7, 220.0, 11)]
+XO, YO, RD = CX0 + 4.2, 244.6, 4.2        # where the rounded edge of the opening starts, and its radius
+Y3 = 220.0
+rng = np.random.default_rng(5)
 
 
-def fan(poly, c):
-    if len(poly) < 3:
-        return None
-    return Mesh(poly, [(0, i, i + 1) for i in range(1, len(poly) - 1)], c)
+def joints(u0, u1, y0, y1, w, step=4.68):
+    """The horizontal joints between the steel plates."""
+    for k in range(int(math.ceil(y0 / step)), int(y1 / step) + 1):
+        if y0 + 0.2 < k * step < y1 - 0.2:
+            rect("steel", u0, u1, k * step - 0.07, k * step + 0.07, JT, w + 0.05)
 
 
-def bands(lo, hi, levels, band):
-    """[(y0, y1, is_band)] covering lo..hi: a band of `band` m at the foot of each floor level."""
-    cuts = sorted({lo, hi} | {y for L in levels for y in (L, L + band) if lo < y < hi})
-    out = []
-    for a, b in zip(cuts, cuts[1:]):
-        m = (a + b) / 2
-        out.append((a, b, any(L <= m < L + band for L in levels)))
-    return out
+def core():
+    """The east core; the west one is the same, turned half a circle."""
+    with at(90):                                                       # end face: u from -CZ to CZ, w = x
+        for s in (-1, 1):
+            a, b = sorted((s * 7.15, s * CZ))
+            rect("steel", a, b, FND, TOP, ST, CX1)
+            joints(a, b, 0, TOP, CX1)
+            bx("steel", *sorted((s * 7.15, s * 7.2)), FND, TOP, CX1 - 0.8, CX1, JT, "x" if s > 0 else "X")
+        rect("steel", -7.15, 7.15, FND, TOP, RB, CX1 - 0.8)
+        for k in range(29):                                            # ribs
+            u = -7.0 + 0.5 * k
+            rect("steel", u - 0.08, u + 0.08, 0, TOP, RB * 1.28, CX1 - 0.62)
+        for k in range(1, 54):
+            rect("hierro", -7.15, 7.15, k * 4.68 - 0.1, k * 4.68 + 0.1, (0.30, 0.30, 0.30), CX1 - 0.56)
+    for t in (0, 180):                                                 # broad faces
+        s = 1 if t == 0 else -1
+        a, b = (CX0, CX1) if t == 0 else (-CX1, -CX0)
+        o0, o1 = (XO, CX1) if t == 0 else (-CX1, -XO)
+        with at(t):
+            rect("steel", a, b, FND, Y3, ST, CZ)
+            joints(*((XB, CX1) if t == 0 else (-CX1, -XB)), 0, Y3, CZ)
+            rect("steel", o0, o1, Y3, TOP, ST, CZ)
+            joints(o0, o1, Y3, TOP, CZ)
+    with at(-90):                                                      # inner face, seen above the offices
+        rect("steel", -CZ + RD, CZ - RD, Y3, YO - RD, ST * 0.95, -CX0)
+        rect("steel", -CZ, CZ, FND, 30, ST * 0.8, -CX0)
+    up("steel", [(CX0, TOP, -CZ), (CX1, TOP, -CZ), (CX1, TOP, CZ), (CX0, TOP, CZ)], ST * 0.92)
+    up("steel", [(CX0, Y3, -CZ), (XO, Y3, -CZ), (XO, Y3, CZ), (CX0, Y3, CZ)], ST * 0.8)
 
 
-def banded(poly, levels, band, cg, cb):
-    ys = [p[1] for p in poly]
-    ms = []
-    for a, b, isb in bands(min(ys), max(ys), levels, band):
-        q = clip_y(clip_y(poly, a, True), b, False)
-        ms.append(fan(q, cb if isb else cg))
-    return merge(ms)
+def frame():
+    """The beam between the cores and the rounded edge that runs along it and down the cores, on both faces."""
+    n = 6
+    prof = [(RD * math.sin(i / n * math.pi / 2), -RD * (1 - math.cos(i / n * math.pi / 2))) for i in range(n + 1)]
+    for t in (0, 180):
+        with at(t):
+            rect("steel", -XO, XO, YO, TOP, ST, CZ)
+            for k in range(-7, 8):
+                rect("steel", k * 2.3 - 0.05, k * 2.3 + 0.05, YO, TOP, JT, CZ + 0.05)
+            for (d0, w0), (d1, w1) in zip(prof, prof[1:]):
+                x0, x1, y0, y1 = XO - d0, XO - d1, YO - d0, YO - d1
+                z0, z1 = CZ + w0, CZ + w1
+                m = (d0 + d1) / 2 / RD
+                c = ST * (1.05 - 0.22 * m)
+                add("steel", [(-x0, y0, z0), (x0, y0, z0), (x1, y1, z1), (-x1, y1, z1)], c, (0, -(z0 - z1), d1 - d0))
+                for s in (-1, 1):
+                    add("steel", [(s * x0, Y3, z0), (s * x0, y0, z0), (s * x1, y1, z1), (s * x1, Y3, z1)], ST * (1.02 - 0.1 * m), (-s * (z0 - z1), 0, d1 - d0))
+    b = CZ - RD
+    add("steel", [(-CX0, YO - RD, -b), (CX0, YO - RD, -b), (CX0, YO - RD, b), (-CX0, YO - RD, b)], ST * 0.78, (0, -1, 0))
+    up("steel", [(-CX0, TOP, -CZ), (CX0, TOP, -CZ), (CX0, TOP, CZ), (-CX0, TOP, CZ)], ST * 0.92)
+    for x in (-20, 20):
+        bx("lead", x - 3, x + 3, TOP, TOP + 1.6, -4, 4, (0.52, 0.53, 0.54), "xXzZY")
 
 
-def wall_quads(ring, y0, y1):
-    """Outward-facing vertical quads along a ring (counter-clockwise in x/z)."""
-    P = _orient(ring, True)
-    out = []
-    for i in range(len(P)):
-        (x0, z0), (x1, z1) = P[i], P[(i + 1) % len(P)]
-        out.append((((x0, y0, z0), (x0, y1, z0), (x1, y1, z1), (x1, y0, z1)), (x0, z0, x1, z1)))
-    return out
+def ring(xw, zf):
+    """Half a storey beyond the cores, south side: from the core out to zf and back."""
+    return [(-xw, ZS), (-xw, zf), (xw, zf), (xw, ZS)]
 
 
-def prism(ring, y0, y1, cg, levels=(), band=0.0, cb=None, top=None, bottom=None, colour_of=None):
-    """Walls with floor bands; top/bottom = cap colour or None. colour_of(x0,z0,x1,z1) -> wall colour override."""
-    ms = []
-    for q, e in wall_quads(ring, y0, y1):
-        c = colour_of(*e) if colour_of else None
-        c = cg if c is None else c
-        ms.append(banded(list(q), levels, band, c, cb or c) if levels else fan(list(q), c))
-    if top is not None:
-        ms.append(cap(ring, y1, top, up=True))
-    if bottom is not None:
-        ms.append(cap(ring, y0, bottom, up=False))
-    return merge(ms)
+def walls(R):
+    for a, b in zip(R, R[1:]):
+        yield a, b, math.dist(a, b)
 
 
-def rect(x0, x1, z0, z1):
-    return [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
-
-
-def floors(y0, y1, n):
-    return [y0 + (y1 - y0) * k / n for k in range(n)]
-
-
-# ── the building ─────────────────────────────────────────────────────────────
-CX0, CX1 = 13.35, 26.65          # cores: |x| from the inner face to the end face
-CZ = 11.77                       # cores: half depth
-XI = 13.5                        # office floors reach 15 cm into the cores (no coplanar faces)
-ZO = 21.45                       # office blocks: outer face
-ZM = 18.8                        # set-back face (atrium storeys, transfer platforms)
-XB, XM = 16.3, 14.38             # half width of the office blocks / of the set-back storeys
-ZS = 11.74                       # where the office wings start beside the cores (3 cm inside them)
-BLOCKS = [(25.6, 81.9, 12), (92.1, 153.5, 13), (163.7, 220.0, 12)]
-PLATFORMS = [(81.9, 92.1), (153.5, 163.7)]
-
-
-def office_ring(xw, zf):
-    """Plan of an office storey: between the cores (|x| < XI) and, beyond them, wings to ±xw out to ±zf."""
-    return [(XI, -ZS), (xw, -ZS), (xw, -zf), (-xw, -zf), (-xw, -ZS), (-XI, -ZS),
-            (-XI, ZS), (-xw, ZS), (-xw, zf), (xw, zf), (xw, ZS), (XI, ZS)]
-
-
-def core(sx):
-    """One service core; sx = +1 east, -1 west. The middle of the end face is a black strip, 10 cm back."""
-    ring = [(CX0, -CZ), (CX1, -CZ), (CX1, -7.15), (CX1 - 0.1, -7.15), (CX1 - 0.1, 7.15), (CX1, 7.15), (CX1, CZ), (CX0, CZ)]
-    ring = [(sx * x, z) for x, z in ring]
-
-    def col(x0, z0, x1, z1):
-        if abs(abs(x0) - (CX1 - 0.1)) < 1e-6 and abs(abs(x1) - (CX1 - 0.1)) < 1e-6:
-            return BLACK
-        return None
-    lv = floors(0.0, H_TOP, 53)
-    return prism(ring, FOUND, H_TOP, STEEL, lv, 0.25, STEEL_J, top=STEEL, colour_of=col)
-
-
-def trusses(y0, y1):
-    """The steel diagonals of a transfer platform on both broad faces (a W of four panels)."""
-    ms = []
-    xs = np.linspace(-XB + 0.4, XB - 0.4, 5)
-    for sz in (-1, 1):
-        z = sz * (ZO - 0.3)
-        pts = [(x, y0 + 0.4 if k % 2 == 0 else y1 - 0.4, z) for k, x in enumerate(xs)]
-        ms.append(tube(pts, 0.35, TRUSS, 6))
-        ms.append(tube([(-XB + 0.3, (y0 + y1) / 2, z), (XB - 0.3, (y0 + y1) / 2, z)], 0.18, TRUSS, 6))
-    return ms
-
-
-def building():
-    glass, steel = [], []
-    steel += [core(1), core(-1)]
-    # entrance hall between the cores, glazed on both broad faces (two tall storeys)
-    glass.append(prism(rect(-XI, XI, -11.1, 11.1), FOUND, 15.3, LOBBY_C, [0.0, 7.65], 0.35, BAND_C))
-    # set-back storeys over the hall, then the three hanging blocks with the transfer platforms between them
-    ring_m, ring_b = office_ring(XM, ZM), office_ring(XB, ZO)
-    glass.append(prism(ring_m, 15.3, 25.6, GLASS_C, floors(15.3, 25.6, 2), 0.5, BAND_C, bottom=SOFFIT))
+def offices():
     for y0, y1, n in BLOCKS:
-        glass.append(prism(ring_b, y0, y1, GLASS_C, floors(y0, y1, n), 0.55, BAND_C, top=TRUSS, bottom=SOFFIT))
-    for y0, y1 in PLATFORMS:
-        steel.append(prism(ring_m, y0, y1, TRUSS, floors(y0, y1, 2), 0.6, (0.28, 0.29, 0.31)))
-        steel += trusses(y0, y1)
-    # the frame that closes the «arch»: a slab under it and the deep steel beam tying the tops of the cores
-    steel.append(prism(rect(-XI, XI, -11.1, 11.1), 239.0, 240.4, (0.30, 0.31, 0.33), bottom=SOFFIT))
-    steel.append(prism(rect(-XI, XI, -11.7, 11.7), 240.4, H_TOP - 0.05, STEEL, [240.4, 244.3], 0.25, STEEL_J,
-                       top=STEEL, bottom=SOFFIT))
-    return merge(glass), merge(steel)
+        h = (y1 - y0 - 0.9) / n
+        for a, b, L in walls(ring(XB, ZO)):
+            with side(a, b):
+                rect("hierro", -L / 2, L / 2, y0, y1, DK)
+                m = max(4, round(L / 1.63))
+                for f in range(n):
+                    y = y0 + 1.7 + f * h
+                    k = 0
+                    while k < m:                                       # runs of panes of slightly different tone
+                        j = min(m, k + int(rng.integers(2, 7)))
+                        rect("glass", -L / 2 + 0.08 + (L - 0.16) * k / m, -L / 2 + 0.08 + (L - 0.16) * j / m, y, y + h * 0.63, GL * rng.choice((0.86, 1.0, 1.0, 1.12, 1.3)), 0.06)
+                        k = j
+                for k in range(1, m):
+                    u = -L / 2 + 0.08 + (L - 0.16) * k / m
+                    rect("hierro", u - 0.05, u + 0.05, y0 + 1.7, y1 - 0.9, DK * 1.3, 0.11)
+        r = [(-XB, y1, ZS), (XB, y1, ZS), (XB, y1, ZO), (-XB, y1, ZO)]
+        up("lead", r, (0.36, 0.37, 0.38))
+        add("hierro", [(x, y0, z) for x, _, z in r], DK * 0.9, (0, -1, 0))
+    # set-back storeys: over the hall and the two platforms, closed with louvres
+    for y0, y1 in ((15.3, 25.6), (81.9, 92.1), (153.5, 163.7)):
+        for a, b, L in walls(ring(XM, ZM)):
+            with side(a, b):
+                rect("hierro", -L / 2, L / 2, y0, y1, DK * 0.75)
+                for k in range(9):
+                    y = y0 + 0.6 + k * (y1 - y0 - 0.8) / 9
+                    rect("hierro", -L / 2, L / 2, y, y + 0.42, DK * 1.9, 0.12)
+    add("hierro", [(-XM, 15.3, ZS), (XM, 15.3, ZS), (XM, 15.3, ZM), (-XM, 15.3, ZM)], DK, (0, -1, 0))
+    # the entrance hall between the cores
+    rect("glass", -CX0, CX0, FND, 15.3, (0.36, 0.44, 0.49), 11.1)
+    for k in range(-5, 6):
+        bx("steel", k * 2.4 - 0.07, k * 2.4 + 0.07, 0, 15.3, 11.1, 11.3, ST * 0.8, "xXZ")
+    for y in (4.2, 9.7):
+        rect("steel", -CX0, CX0, y, y + 0.2, ST * 0.8, 11.22)
 
 
-def main():
-    out = ROOT / "models" / "Q519568"
-    out.mkdir(parents=True, exist_ok=True)
-    g, s = building()
-    tris, size = write_glb(out / "model.glb", [("offices_glass", g, {"material": "glass"}),
-                                                ("cores_steel", s, {"material": "steel"})],
-                           materials={"glass": GLASS, "steel": METAL}, roughness=0.85)
-    m = merge([g, s])
-    lo, hi = m.v.min(0), m.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
-
-
-if __name__ == "__main__":
-    main()
+for t in (0, 180):
+    with at(t):
+        core(); offices()
+frame()
+up("lead", [(-CX0, Y3, -ZS), (CX0, Y3, -ZS), (CX0, Y3, ZS), (-CX0, Y3, ZS)], (0.36, 0.37, 0.38))
+bx("lead", -8, 8, Y3, Y3 + 3.0, -5, 5, (0.46, 0.47, 0.48), "xXzZY")
+save("Q519568", vary=0.05, look={"glass": {"roughness": 0.2}, "steel": {"roughness": 0.45}})

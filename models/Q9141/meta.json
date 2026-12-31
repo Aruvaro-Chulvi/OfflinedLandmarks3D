@@ -60,10 +60,14 @@
     {
       "title": "Wikidata Q9141 — architect and dates",
       "url": "https://www.wikidata.org/wiki/Q9141"
+    },
+    {
+      "title": "Photographs of the Taj Mahal complex on Wikimedia Commons (reference for proportions and detail only, not used in the files): tomb, dome, mosque, jawab, great gate, drum houses, corner towers, gardens from the air",
+      "url": "https://commons.wikimedia.org/wiki/Category:Taj_Mahal"
     }
   ],
-  "notes": "Built by code (model_sources/Q9141_taj_mahal.py, tools/meshkit.py) with AI assistance. The tomb with its plinth, iwans, niches, pinnacles, drum, onion dome, lotus crown and gilded finial with crescent, the four chhatris and the four minarets; the red sandstone terrace on the river with its octagonal towers; the mosque (west) and the jawab (east) with three white domes, corner towers and their tanks; the charbagh with the raised marble channels, the fountain jets, the central tank (al-Hawd al-Kawthar), cypress rows, sixteen sunken beds with trees, the pavilions of the cross axis, the crenellated walls with corner towers and the great gate (Darwaza-i rauza) with its rows of eleven chhatris. Heights from Koch / Wikipedia; estimated (±15–30 %): terrace 1.2 m above the garden, the side parapets of the tomb (24 m above the plinth; the 33 m of the pishtaqs taken from the terrace, as the OSM parts give), the bulb (27.4 m across on a 23 m drum), the chhatris, the mosque domes and their heights, walls 7 m, towers, pavilions and the gate's towers. OpenStreetMap draws the garden, its channels and the gate about 9 m east of the axis of the tomb, mosque and terrace; they were put back on the axis and made symmetric, with the south wall 296.3 m from the terrace (Koch). The minarets' slight outward lean, the inlay and carving, the forecourt (jilaukhana) south of the gate and the Mehtab Bagh are left out. y = 0 is the garden walks; the terrace is at +1.2 and its river face goes down to −10.",
-  "triangles": 84922,
+  "notes": "Built by code (model_sources/Q9141_taj_mahal.py, tools/meshkit.py) with AI assistance; remade on 2026-12-30 (it replaces the first version). The tomb with its real iwans and two storeys of vaulted niches cut into the walls, inlaid spandrels and the calligraphy band round every pishtaq, engaged pinnacles, drum, dome with its lotus and gilded finial with crescent, the four chhatris; the plinth with its blind arcade and the block of the two covered stairs; the minarets with their three galleries; the red sandstone terrace on the river with its octagonal towers; the mosque (west) and the jawab (east); the charbagh with its channels, cypresses, open lawns by the great channel and groves further out (as in aerial photographs), the central tank, the two drum houses, the crenellated walls and the great gate (Darwaza-i rauza) with its rows of eleven chhatris. The profile of the great dome (28.1 m across), the heights of drum and lotus, the side parapets (21.9 m over the plinth) and pishtaqs (27.1 m), the great arch and the panels were measured on frontal photographs from Wikimedia Commons, scaled with the 73 m of total height and the 56.9 m of the tomb (Koch). Estimated (±10–20 %): terrace 1.2 m above the garden, the mosque domes, walls 7 m, towers, drum houses and the gate's towers; the exact place of every tree. OpenStreetMap draws the garden, its channels and the gate about 9 m east of the axis of the tomb, mosque and terrace; they were put back on the axis and made symmetric, with the south wall 296.3 m from the terrace (Koch). The minarets' slight outward lean, the figures of the carved dados, the words of the calligraphy, the forecourt (jilaukhana) south of the gate and the Mehtab Bagh are left out. y = 0 is the garden walks; the terrace is at +1.2 and its river face goes down to −10.",
+  "triangles": 90271,
   "footprint": [
     [
       -157.0,
@@ -106,356 +110,292 @@
   "ground_hole": [
     [
       [
-        -154.2,
+        -139.2,
         -63.0
       ],
       [
-        -154.8,
+        -139.8,
         -63.0
       ],
       [
-        -155.0,
+        -140.0,
         -62.2
       ],
       [
-        -156.5,
-        -61.2
-      ],
-      [
-        -157.0,
-        44.8
-      ],
-      [
-        -156.8,
-        362.0
-      ],
-      [
-        -156.2,
-        362.0
-      ],
-      [
-        -156.0,
-        362.8
-      ],
-      [
-        -155.2,
-        363.0
+        -155.0,
+        -61.8
       ],
       [
         -155.0,
-        363.8
+        -61.2
       ],
       [
-        -154.2,
-        364.0
+        -156.5,
+        -60.2
       ],
       [
-        -154.0,
-        364.8
+        -157.0,
+        43.5
       ],
       [
-        -153.2,
-        365.0
+        -157.2,
+        354.0
       ],
       [
-        -152.2,
-        366.5
+        -157.8,
+        354.0
       ],
       [
-        -149.8,
-        367.0
+        -158.0,
+        356.0
       ],
       [
-        -143.0,
-        366.8
-      ],
-      [
-        -143.0,
-        366.2
-      ],
-      [
-        -142.2,
-        366.0
-      ],
-      [
-        -142.0,
-        365.2
-      ],
-      [
-        -141.2,
-        365.0
-      ],
-      [
-        -141.0,
-        364.2
-      ],
-      [
-        -140.2,
-        364.0
-      ],
-      [
-        -139.2,
-        362.5
-      ],
-      [
-        -110.0,
+        -157.8,
         362.0
       ],
       [
-        -52.0,
+        -157.2,
         362.0
       ],
       [
-        -23.0,
-        365.5
-      ],
-      [
-        -23.0,
-        372.5
-      ],
-      [
-        -23.2,
-        376.0
-      ],
-      [
-        -23.8,
-        376.0
-      ],
-      [
-        -24.0,
-        377.2
-      ],
-      [
-        -24.0,
-        379.8
-      ],
-      [
-        -23.8,
-        381.0
-      ],
-      [
-        -23.2,
-        381.0
-      ],
-      [
-        -23.0,
-        381.8
-      ],
-      [
-        -22.2,
-        382.0
-      ],
-      [
-        -21.2,
-        383.5
-      ],
-      [
-        -20.0,
-        384.0
-      ],
-      [
-        -18.0,
-        384.0
-      ],
-      [
-        -17.0,
-        383.8
-      ],
-      [
-        -17.0,
-        383.2
-      ],
-      [
-        -4.0,
-        382.8
-      ],
-      [
-        -4.0,
-        382.2
-      ],
-      [
-        -2.5,
-        381.2
-      ],
-      [
-        -2.0,
-        380.0
-      ],
-      [
-        -2.0,
-        378.0
-      ],
-      [
-        -1.0,
-        377.0
-      ],
-      [
-        1.0,
-        377.0
-      ],
-      [
-        2.0,
-        378.0
-      ],
-      [
-        2.2,
-        381.0
-      ],
-      [
-        2.8,
-        381.0
-      ],
-      [
-        3.8,
-        382.5
-      ],
-      [
-        7.2,
-        383.0
-      ],
-      [
-        17.0,
-        383.2
-      ],
-      [
-        17.0,
-        383.8
-      ],
-      [
-        18.0,
-        384.0
-      ],
-      [
-        21.0,
-        383.8
-      ],
-      [
-        21.0,
-        383.2
-      ],
-      [
-        21.8,
-        383.0
-      ],
-      [
-        22.0,
-        382.2
-      ],
-      [
-        22.8,
-        382.0
-      ],
-      [
-        23.0,
-        381.2
-      ],
-      [
-        24.5,
-        380.2
-      ],
-      [
-        25.0,
-        379.2
-      ],
-      [
-        25.0,
-        377.8
-      ],
-      [
-        24.5,
-        376.8
-      ],
-      [
-        23.5,
-        376.2
-      ],
-      [
-        23.0,
-        372.5
-      ],
-      [
-        23.0,
-        365.5
-      ],
-      [
-        52.0,
-        362.0
-      ],
-      [
-        139.0,
-        362.2
-      ],
-      [
-        139.0,
+        -157.0,
         362.8
       ],
       [
-        139.8,
+        -156.2,
         363.0
       ],
       [
-        140.0,
+        -156.0,
         363.8
       ],
       [
-        140.8,
+        -155.2,
         364.0
       ],
       [
-        141.0,
+        -155.0,
         364.8
       ],
       [
-        141.8,
+        -154.2,
         365.0
       ],
       [
-        142.8,
-        366.5
+        -154.0,
+        365.8
       ],
       [
-        145.2,
-        367.0
-      ],
-      [
-        152.0,
-        366.8
-      ],
-      [
-        152.0,
-        366.2
-      ],
-      [
-        152.8,
+        -153.2,
         366.0
       ],
       [
-        153.0,
+        -152.2,
+        367.5
+      ],
+      [
+        -149.8,
+        368.0
+      ],
+      [
+        -143.0,
+        367.8
+      ],
+      [
+        -143.0,
+        367.2
+      ],
+      [
+        -142.2,
+        367.0
+      ],
+      [
+        -142.0,
+        366.2
+      ],
+      [
+        -141.2,
+        366.0
+      ],
+      [
+        -141.0,
         365.2
       ],
       [
-        153.8,
+        -140.2,
         365.0
       ],
       [
-        154.0,
+        -140.0,
         364.2
       ],
       [
-        154.8,
+        -139.2,
         364.0
       ],
       [
-        155.0,
-        363.2
+        -138.2,
+        362.5
       ],
       [
-        156.5,
+        -109.5,
+        362.0
+      ],
+      [
+        -52.5,
+        362.0
+      ],
+      [
+        -24.0,
+        367.0
+      ],
+      [
+        -23.8,
+        382.0
+      ],
+      [
+        -23.2,
+        382.0
+      ],
+      [
+        -22.2,
+        383.5
+      ],
+      [
+        -11.0,
+        384.0
+      ],
+      [
+        22.0,
+        383.8
+      ],
+      [
+        22.0,
+        383.2
+      ],
+      [
+        23.5,
+        382.2
+      ],
+      [
+        24.0,
+        377.0
+      ],
+      [
+        24.0,
+        367.0
+      ],
+      [
+        52.5,
+        362.0
+      ],
+      [
+        138.0,
         362.2
       ],
       [
+        138.0,
+        362.8
+      ],
+      [
+        138.8,
+        363.0
+      ],
+      [
+        139.0,
+        363.8
+      ],
+      [
+        139.8,
+        364.0
+      ],
+      [
+        140.0,
+        364.8
+      ],
+      [
+        140.8,
+        365.0
+      ],
+      [
+        141.0,
+        365.8
+      ],
+      [
+        141.8,
+        366.0
+      ],
+      [
+        142.8,
+        367.5
+      ],
+      [
+        145.2,
+        368.0
+      ],
+      [
+        152.0,
+        367.8
+      ],
+      [
+        152.0,
+        367.2
+      ],
+      [
+        152.8,
+        367.0
+      ],
+      [
+        153.0,
+        366.2
+      ],
+      [
+        153.8,
+        366.0
+      ],
+      [
+        154.0,
+        365.2
+      ],
+      [
+        154.8,
+        365.0
+      ],
+      [
+        155.0,
+        364.2
+      ],
+      [
+        155.8,
+        364.0
+      ],
+      [
+        156.0,
+        363.2
+      ],
+      [
+        157.5,
+        362.2
+      ],
+      [
+        158.0,
+        360.0
+      ],
+      [
+        158.0,
+        356.0
+      ],
+      [
+        157.8,
+        354.0
+      ],
+      [
+        157.2,
+        354.0
+      ],
+      [
         157.0,
-        286.8
+        280.8
       ],
       [
         157.2,
@@ -482,227 +422,39 @@
         -62.5
       ],
       [
-        151.5,
+        154.2,
         -63.0
       ],
       [
-        138.0,
-        -62.8
-      ],
-      [
-        137.8,
-        -62.0
-      ],
-      [
-        137.2,
-        -62.0
-      ],
-      [
-        137.0,
-        -62.8
-      ],
-      [
-        136.0,
+        150.8,
         -63.0
       ],
       [
-        133.0,
+        149.0,
         -62.8
       ],
       [
-        132.8,
-        -62.0
-      ],
-      [
-        132.2,
-        -62.0
-      ],
-      [
-        132.0,
-        -62.8
-      ],
-      [
-        82.2,
-        -63.0
-      ],
-      [
-        -67.0,
-        -62.8
-      ],
-      [
-        -67.2,
-        -62.0
-      ],
-      [
-        -67.8,
-        -62.0
-      ],
-      [
-        -68.0,
-        -62.8
-      ],
-      [
-        -69.0,
-        -63.0
-      ],
-      [
-        -72.0,
-        -62.8
-      ],
-      [
-        -72.2,
-        -62.0
-      ],
-      [
-        -72.8,
-        -62.0
-      ],
-      [
-        -73.0,
-        -62.8
-      ],
-      [
-        -74.0,
-        -63.0
-      ],
-      [
-        -77.0,
-        -62.8
-      ],
-      [
-        -77.2,
-        -62.0
-      ],
-      [
-        -77.8,
-        -62.0
-      ],
-      [
-        -78.0,
-        -62.8
-      ],
-      [
-        -79.0,
-        -63.0
-      ],
-      [
-        -82.0,
-        -62.8
-      ],
-      [
-        -82.2,
-        -62.0
-      ],
-      [
-        -82.8,
-        -62.0
-      ],
-      [
-        -83.0,
-        -62.8
-      ],
-      [
-        -84.0,
-        -63.0
-      ],
-      [
-        -87.0,
-        -62.8
-      ],
-      [
-        -87.2,
-        -62.0
-      ],
-      [
-        -87.8,
-        -62.0
-      ],
-      [
-        -88.0,
-        -62.8
-      ],
-      [
-        -89.0,
-        -63.0
-      ],
-      [
-        -92.0,
-        -62.8
-      ],
-      [
-        -92.2,
-        -62.0
-      ],
-      [
-        -92.8,
-        -62.0
-      ],
-      [
-        -93.0,
-        -62.8
-      ],
-      [
-        -94.0,
-        -63.0
-      ],
-      [
-        -97.0,
-        -62.8
-      ],
-      [
-        -97.2,
-        -62.0
-      ],
-      [
-        -97.8,
-        -62.0
-      ],
-      [
-        -98.0,
-        -62.8
-      ],
-      [
-        -99.0,
-        -63.0
-      ],
-      [
-        -102.0,
-        -62.8
-      ],
-      [
-        -102.2,
-        -62.0
-      ],
-      [
-        -102.8,
-        -62.0
-      ],
-      [
-        -103.0,
-        -62.8
-      ],
-      [
-        -106.0,
-        -63.0
-      ],
-      [
-        -107.0,
-        -62.8
-      ],
-      [
-        -107.0,
+        149.0,
         -62.2
       ],
       [
-        -107.8,
+        146.8,
         -62.0
       ],
       [
-        -108.0,
+        142.2,
+        -62.0
+      ],
+      [
+        140.0,
+        -62.2
+      ],
+      [
+        140.0,
         -62.8
       ],
       [
-        -119.5,
+        70.2,
         -63.0
       ]
     ]

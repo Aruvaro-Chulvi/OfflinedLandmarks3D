@@ -26,9 +26,10 @@ Measurements (see meta.json for the sources):
   0.91 m; right arm 12.8 m, 3.66 m thick; tablet 7.19 × 4.14 × 0.61 m; crown with seven rays (~2.7 m) and 25
   windows. Colours: verdigris copper, gilded flame, Stony Creek granite pedestal, grey concrete terraces and
   granite fort walls, from photos (Wikimedia Commons).
-The statue is stylised: a robe lofted from the measured sections, with the folds of the chiton below the
-diagonal hem of the mantle and the diagonal folds of the mantle as relief; the face reduced to brow, eyes,
-nose, mouth and chin.
+- The drapery: a robe lofted from those sections, on which the hems of the mantle, its thrown-back end and the main
+  folds are laid as they are drawn on the four elevations of sheet 15 (each stroke acts on the side it was drawn from).
+  The face, the hair, the diadem and its seven rays, the sleeves, the hands, the tablet with its keystone corners and
+  the raised right heel follow the same sheet and HAER photographs NY-138-3 to 6.
 
 Axes (docs/MODEL_SPEC.md): +Y up, the statue faces +Z (heading 146.9°), +X is her left. Origin on the ground
 (the entrance level of the fort) at the centre of the pedestal.
@@ -37,35 +38,29 @@ Axes (docs/MODEL_SPEC.md): +Y up, the statue faces +Z (heading 146.9°), +X is h
 """
 from __future__ import annotations
 
-import json
 import math
 import sys
 from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, lathe, extrude, offset, write_glb, fbm, sstep  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from archkit import *  # noqa: E402,F403
+from archkit import op, wall  # noqa: E402
+from meshkit import Mesh, cap, fbm, offset, ring_area, sstep  # noqa: E402
 
-COPPER = np.array((0.42, 0.64, 0.56))      # verdigris
-COPPER_D = np.array((0.30, 0.48, 0.43))
-GOLD = (0.86, 0.66, 0.22)                 # gilded flame
-PLINTH = (0.52, 0.62, 0.56)               # the copper-stained top of the pedestal
-GRANITE = (0.70, 0.64, 0.56)              # Stony Creek granite, pinkish
-GRANITE_L = (0.75, 0.69, 0.61)
-GRANITE_D = (0.58, 0.53, 0.47)
-CONCRETE = (0.76, 0.73, 0.67)             # the terraces
-PAVE = (0.70, 0.68, 0.64)
-FORT = (0.64, 0.62, 0.58)                 # Fort Wood granite walls
-FORT_L = (0.74, 0.72, 0.67)
-DARK = (0.17, 0.16, 0.15)
+CU, GO, GR, FW, CO, PV, DK = "patina", "gilt", "sillares", "mamposteria", "hormigon", "suelo", "glass"
+COPPER = np.array((0.56, 0.74, 0.665))
+GOLD = (0.88, 0.68, 0.24)
+GRAN, GRAN_L, GRAN_D = (0.76, 0.715, 0.65), (0.82, 0.78, 0.715), (0.62, 0.58, 0.525)
+CONC, CONC_L, PAVE = (0.76, 0.735, 0.69), (0.82, 0.80, 0.755), (0.66, 0.635, 0.585)
+FORT, COPE = (0.70, 0.665, 0.61), (0.77, 0.745, 0.70)
+DARK, GRASS = (0.09, 0.09, 0.10), (0.30, 0.38, 0.20)
 FOUND = -3.0
 
 # Levels (HAER NY-138, metres above the entrance ground level)
-Y_FORT, Y_TER1, Y_TER2 = 8.69, 13.17, 16.21
-Y_ST = 43.49                              # bottom of the statue (top of the plinth)
-H_TER1, H_TER2 = 20.2, 13.0               # half-widths of the two terraces
+Y_FORT, Y_TER1, Y_TER2, Y_ST = 8.69, 13.17, 16.21, 43.49
+H_TER1, H_TER2 = 20.2, 13.0                             # half widths of the two terraces
 
 # Fort Wood, OSM way 32965412 in model x/z (heading 146.9, origin 40.689253, -74.0445321)
 STAR = [(-35.33, -18.85), (-35.09, -35.14), (-18.34, -34.23), (-13.99, -44.41), (-13.23, -46.09), (-12.83, -46.98),
@@ -75,488 +70,567 @@ STAR = [(-35.33, -18.85), (-35.09, -35.14), (-18.34, -34.23), (-13.99, -44.41), 
         (16.0, 35.18), (-0.6, 52.2), (-19.15, 33.3), (-35.49, 36.27), (-35.51, 16.94), (-49.18, 10.19),
         (-37.78, -0.65), (-49.21, -12.77)]
 
-# Body sections of the statue (HAER sheet 15): y above the bottom of the statue, x left/right (−x is her
-# right), z back/front, metres from the centre of the pedestal. Where the tablet and the raised sleeve hide
-# the body, the edge is interpolated.
-BODY = [
-    (-0.2, -5.70, 5.70, -4.70, 5.00), (0.8, -5.71, 5.71, -4.70, 4.98), (1.4, -5.25, 5.71, -4.75, 4.88),
-    (2.0, -4.88, 5.61, -4.75, 4.79), (2.6, -4.61, 5.61, -4.75, 4.79), (3.2, -4.52, 5.52, -4.70, 4.79),
-    (3.8, -4.52, 5.52, -4.60, 4.79), (4.4, -4.43, 5.52, -4.45, 4.79), (5.0, -4.34, 5.89, -4.06, 5.16),
-    (5.6, -4.34, 5.89, -3.97, 5.25), (6.2, -4.52, 5.80, -3.79, 5.25), (6.8, -4.52, 5.80, -3.61, 5.34),
-    (7.4, -4.43, 5.80, -3.42, 5.52), (8.0, -4.25, 5.89, -3.24, 6.07), (8.6, -4.06, 6.07, -3.15, 6.07),
-    (9.2, -4.15, 5.98, -3.06, 6.07), (9.8, -4.06, 6.30, -3.33, 6.07), (10.4, -3.79, 6.25, -3.24, 6.07),
-    (11.0, -3.70, 6.16, -3.15, 6.07), (11.6, -3.88, 6.16, -3.15, 6.07), (12.2, -3.97, 6.16, -3.79, 5.98),
-    (12.8, -3.97, 6.07, -3.79, 5.98), (13.4, -4.06, 6.07, -3.70, 5.98), (14.0, -4.25, 5.98, -3.70, 5.98),
-    (14.6, -4.34, 5.89, -3.61, 5.98), (15.2, -4.52, 5.80, -3.61, 5.98), (15.8, -4.34, 5.75, -3.51, 5.98),
-    (16.4, -4.06, 5.70, -3.51, 5.98), (17.0, -3.79, 5.65, -3.51, 5.98), (17.6, -3.79, 5.60, -3.61, 5.98),
-    (18.2, -4.25, 5.60, -3.70, 5.98), (18.8, -4.88, 5.60, -3.79, 5.89), (19.4, -4.88, 5.55, -3.97, 5.80),
-    (20.0, -4.70, 5.50, -3.97, 5.71), (20.6, -4.43, 5.45, -4.06, 5.71), (21.2, -4.06, 5.40, -4.15, 5.61),
-    (21.8, -3.80, 5.35, -4.15, 5.61), (22.4, -3.85, 5.30, -4.15, 5.61), (23.0, -3.97, 5.20, -3.97, 5.52),
-    (23.6, -4.34, 5.10, -3.61, 5.34), (24.2, -4.70, 5.00, -3.33, 5.16), (24.8, -4.61, 4.79, -3.15, 4.98),
-    (25.4, -4.65, 4.70, -3.06, 4.79), (26.0, -4.52, 4.52, -2.97, 4.55), (26.6, -4.45, 4.25, -2.60, 4.10),
-    (27.2, -4.05, 3.88, -2.33, 3.85), (27.8, -3.30, 3.15, -1.87, 3.50), (28.3, -2.20, 2.40, -1.10, 2.90),
-    (28.7, -1.00, 1.70, -0.40, 2.30),
-]
 
-# Head (HAER sheet 15): chin 28.6, top of the head 33.8 above the bottom of the statue
-HX, HY, HZ = 0.45, 31.2, 1.2
-# Right arm: shoulder, elbow, wrist (front view x, side view z)
-ARM = [(-3.1, 26.6, 1.5, 1.30), (-3.7, 28.8, 2.6, 1.22), (-4.0, 31.3, 3.65, 1.08), (-4.15, 33.6, 4.35, 1.0),
-       (-4.3, 35.4, 4.85, 0.9)]
-TX, TZ = -4.75, 6.42                      # axis of the torch
+# Sections of the robe: y above the foot of the statue, x right/left (her right is -x), z back/front
+BODY = [(-0.1, -5.0, 5.75, -4.3, 5.3), (0.8, -4.75, 5.45, -4.2, 5.0), (2.0, -4.6, 5.3, -4.2, 4.85), (3.2, -4.45, 5.25, -4.1, 4.8),
+        (4.6, -4.35, 5.25, -3.75, 4.85), (6.0, -4.35, 5.35, -3.5, 5.0), (7.6, -4.3, 5.5, -3.25, 5.3), (9.2, -4.05, 5.65, -3.1, 5.5),
+        (11.0, -3.75, 5.65, -3.15, 5.6), (13.0, -3.85, 5.55, -3.25, 5.65), (15.0, -4.15, 5.35, -3.2, 5.65), (17.0, -3.85, 5.15, -3.2, 5.6),
+        (19.0, -3.95, 5.0, -3.35, 5.45), (21.0, -3.85, 4.8, -3.55, 5.3), (23.0, -3.8, 4.55, -3.3, 4.95), (24.6, -4.0, 4.3, -2.8, 4.6),
+        (25.8, -4.0, 4.0, -2.45, 4.15), (26.6, -3.85, 3.65, -2.05, 3.7), (27.2, -3.5, 3.2, -1.65, 3.2), (27.7, -2.6, 2.5, -1.15, 2.75),
+        (28.05, -1.5, 1.95, -0.65, 2.35), (28.35, -0.75, 1.65, -0.3, 2.1)]
 
-
-def jit(c, s=0.015, rng=np.random.default_rng(1886)):
-    return tuple(np.clip(np.asarray(c) * (1 + rng.normal(0, s)), 0, 1))
-
-
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
-
-
-def sq(h, y0, y1, c):
-    """A square block, half-width h, centred on the axis."""
-    return box(2 * h, y1 - y0, 2 * h, c).T(0, y0, 0)
-
-
-def frustum(h0, h1, y0, y1, c):
-    """A square frustum (sloped cornice), each side its own quad so the edges stay sharp."""
-    v, f = [], []
-    for k in range(4):
-        a = k * math.pi / 2
-        ca, sa = math.cos(a), math.sin(a)
-
-        def P(h, y, s):                       # point on side k: outward (sa, ca) rotated, s along the side
-            return (h * sa + s * h * ca, y, h * ca - s * h * sa)
-        o = len(v)
-        v += [P(h0, y0, -1), P(h0, y0, 1), P(h1, y1, 1), P(h1, y1, -1)]
-        f += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-    m = Mesh(v, f, c)
-    m.f = _outward(m, np.array([0.0, (y0 + y1) / 2, 0.0]))
-    return merge([m, sq(h1, y1 - 0.001, y1, c)]) if h1 > 0 else m
+# The drawing, read in metres on each elevation of sheet 15 (h across the sheet from the axis, y): S front, N back, E her
+# right, W her left. h is model x on S and N, model z on E and W.
+VIEW = {"S": (0, 1, 0), "N": (0, -1, 0), "E": (-1, 0, 2), "W": (1, 0, 2)}     # outward x, z; axis of h
+HEM = {"S": [(-4.8, 3.0), (-2.9, 2.8), (-1.3, 4.2), (0.6, 5.0), (2.6, 6.5), (2.75, 8.3), (5.4, 9.9), (6.3, 9.7)],
+       "E": [(-5.0, 3.8), (-3.5, 2.2), (-1.5, 1.8), (0.5, 2.2), (4.0, 4.0), (5.6, 4.7)],
+       "N": [(-4.7, 4.2), (-3.5, 3.6), (-1.9, 2.4), (0.3, 3.8), (1.9, 5.0), (3.75, 2.9), (4.2, 4.4), (5.8, 4.9)],
+       "W": [(-4.6, 3.4), (-3.3, 2.9), (-1.05, 4.3), (-1.0, 5.7), (0.8, 4.1), (2.5, 6.0), (4.7, 9.5), (6.0, 8.0)]}
+TOP = {"S": [(-4.6, 21.0), (-3.6, 21.9), (2.3, 27.5), (3.0, 40.0)], "E": [(-3.5, 40.0), (-2.2, 27.0), (-1.5, 23.0), (-0.3, 20.5), (2.0, 20.7), (4.0, 23.0), (5.2, 26.0)],
+       "N": [(-4.6, 21.3), (0.4, 28.0), (1.2, 40.0)], "W": [(-5, 40.0), (6, 40.0)]}
+# pieces lying over the mantle: (view, outline, thickness)
+OVER = [("S", [(2.0, 25.5), (1.95, 18.0), (1.6, 7.4), (2.75, 8.3), (5.4, 9.9), (7.0, 10.2), (7.0, 25.5)], 0.30),
+        ("N", [(1.0, 28.5), (2.6, 27.3), (1.75, 17.0), (1.75, 11.6), (-1.35, 13.0), (-1.1, 19.0), (-0.2, 25.0)], 0.34),
+        ("N", [(1.75, 17.0), (4.0, 17.0), (6.5, 14.0), (6.5, 9.6), (4.0, 8.9), (2.6, 9.5), (0.9, 10.5)], 0.22),
+        ("W", [(2.6, 19.0), (2.7, 12.9), (0.5, 11.0), (-0.6, 9.6), (-0.9, 19.0)], 0.30),
+        ("W", [(-1.0, 16.0), (-1.0, 8.3), (-3.3, 7.0), (-4.5, 9.5), (-4.5, 16.0)], 0.26)]
+# folds: (view, height, half width, stroke)
+FOLD = [("S", .34, .42, [(2.2, 27.2), (-0.5, 24.7), (-3.3, 22.2), (-4.2, 20.4)]), ("S", .36, .44, [(2.3, 26.8), (0.0, 23.4), (-2.4, 20.5), (-4.4, 18.8)]),
+        ("S", .28, .36, [(2.3, 26.5), (0.3, 22.5), (-1.5, 19.5), (-4.0, 17.0)]), ("S", .32, .42, [(2.4, 26.0), (1.0, 22.0), (-1.0, 18.0), (-4.3, 15.3)]),
+        ("S", .22, .36, [(2.2, 24.5), (1.0, 19.0), (-1.0, 14.6), (-3.8, 12.7)]), ("S", .20, .34, [(1.5, 20.0), (0.4, 16.0), (-1.0, 12.4), (-3.7, 10.9)]),
+        ("S", .30, .42, [(1.8, 15.0), (0.2, 12.0), (-1.6, 9.9), (-4.3, 9.2)]), ("S", .24, .36, [(0.5, 12.5), (-0.6, 8.5), (-2.0, 5.6), (-4.2, 4.0)]),
+        ("S", .20, .34, [(0.0, 10.5), (-1.6, 7.6), (-4.3, 6.4)]), ("S", .16, .30, [(1.0, 12.5), (0.6, 8.5), (-0.6, 5.4)]), ("S", .2, .32, [(1.5, 13.5), (1.4, 9.0), (1.2, 6.2)]),
+        ("S", .22, .34, [(-1.2, 5.0), (-2.8, 3.8), (-4.6, 3.6)]), ("S", .22, .34, [(3.1, 24.0), (3.1, 14.0), (3.0, 9.2)]), ("S", .22, .36, [(4.1, 23.0), (4.6, 16.0), (4.8, 10.2)]),
+        ("S", .16, .24, [(-0.2, 27.3), (-1.3, 25.0), (-2.0, 23.8)]), ("S", .16, .24, [(-1.6, 27.8), (-2.5, 25.0), (-3.2, 22.8)]), ("S", .15, .24, [(-0.9, 27.7), (-1.9, 24.8), (-2.6, 23.2)]),
+        ("S", .15, .24, [(0.7, 27.4), (0.0, 26.0), (-0.6, 25.0)]), ("S", .16, .22, [(-1.6, 28.0), (0.5, 27.35), (2.2, 27.8)]),
+        ("E", .36, .44, [(-2.3, 26.0), (-1.7, 22.0), (0.0, 19.8), (2.5, 19.7), (5.0, 22.8)]), ("E", .36, .46, [(-3.0, 24.0), (-2.0, 20.5), (-0.3, 18.5), (2.6, 18.5), (5.4, 21.5)]),
+        ("E", .30, .42, [(-2.6, 20.0), (-1.0, 16.8), (1.3, 15.2), (3.5, 16.5), (5.6, 20.0)]), ("E", .24, .38, [(-2.2, 17.0), (-0.5, 12.6), (0.3, 11.2), (2.3, 13.0), (5.2, 17.5)]),
+        ("E", .22, .36, [(-1.8, 14.0), (0.0, 13.6), (2.5, 14.8), (5.0, 18.6)]), ("E", .34, .42, [(-3.0, 9.4), (-1.0, 9.1), (1.5, 9.1), (3.3, 9.5), (5.5, 11.2)]),
+        ("E", .20, .36, [(-3.2, 7.4), (-1.0, 7.0), (2.0, 8.0), (4.5, 10.0)]), ("E", .26, .38, [(-3.7, 5.0), (-1.0, 4.6), (1.5, 5.8), (4.5, 8.8)]),
+        ("E", .28, .38, [(-4.2, 4.0), (-2.5, 2.9), (-0.5, 2.6), (2.0, 4.2), (4.5, 8.0)]), ("E", .15, .24, [(-1.0, 25.0), (0.0, 23.0), (0.6, 21.0)]), ("E", .15, .24, [(1.5, 24.4), (1.8, 22.6), (2.0, 21.2)]),
+        ("N", .34, .42, [(1.6, 27.5), (-1.5, 23.7), (-4.4, 19.6)]), ("N", .32, .42, [(0.5, 25.5), (-1.6, 21.0), (-3.6, 18.4), (-4.6, 18.6)]), ("N", .28, .40, [(-1.0, 21.0), (-2.8, 17.6), (-4.6, 15.4)]),
+        ("N", .24, .34, [(0.9, 26.0), (0.6, 20.0), (0.5, 12.6)]), ("N", .26, .34, [(-0.2, 24.0), (-0.7, 18.0), (-0.9, 13.0)]), ("N", .22, .34, [(1.5, 24.0), (1.4, 18.0), (1.4, 11.8)]),
+        ("N", .26, .36, [(3.0, 17.0), (3.0, 12.0), (3.1, 9.2)]), ("N", .24, .36, [(4.1, 16.5), (4.4, 11.0), (4.5, 9.0)]), ("N", .22, .32, [(2.1, 16.0), (2.0, 11.5), (2.0, 9.8)]),
+        ("N", .30, .40, [(-1.3, 12.6), (-2.0, 9.7), (-4.4, 9.2)]), ("N", .24, .38, [(-0.8, 9.0), (-2.6, 7.0), (-4.8, 6.6)]), ("N", .24, .36, [(-0.4, 8.0), (-1.9, 5.2), (-4.6, 5.0)]), ("N", .26, .36, [(0.0, 5.6), (-1.8, 3.4), (-4.7, 4.2)]),
+        ("N", .28, .36, [(0.8, 9.6), (0.9, 7.0), (0.8, 4.8)]), ("N", .28, .36, [(2.2, 9.0), (2.3, 6.8), (2.6, 4.6)]), ("N", .24, .34, [(3.5, 8.8), (3.7, 5.6), (3.8, 3.4)]),
+        ("W", .24, .36, [(4.6, 26.0), (5.2, 20.0), (5.3, 9.0)]), ("W", .24, .36, [(3.6, 25.0), (3.7, 17.0), (3.5, 8.8)]), ("W", .26, .36, [(2.2, 18.0), (2.3, 13.2)]), ("W", .26, .36, [(1.0, 18.0), (0.9, 11.8)]),
+        ("W", .22, .34, [(-0.2, 18.0), (-0.3, 10.2)]), ("W", .24, .36, [(-1.6, 16.0), (-1.6, 8.6)]), ("W", .24, .36, [(-2.8, 16.0), (-3.0, 7.6)]), ("W", .26, .34, [(1.6, 11.8), (1.6, 5.4)]), ("W", .26, .34, [(0.3, 10.4), (0.2, 4.8)]),
+        ("W", .22, .32, [(-1.9, 7.8), (-2.2, 3.9)]), ("W", .22, .34, [(1.5, 27.0), (3.8, 23.6), (5.4, 18.0)]), ("W", .22, .34, [(0.2, 27.0), (-2.8, 24.2)])]
+SWELL = [("S", -1.6, 24.8, 1.15, .30), ("S", 1.7, 24.6, 1.2, .28), ("S", -2.3, 10.6, 1.9, .35), ("E", 3.6, 11.0, 2.2, .30), ("N", -2.6, 14.0, 1.9, .30), ("N", 1.4, 14.2, 1.9, .22)]
 
 
-def _outward(m, centre):
-    """Flip triangles whose normals point towards centre (for hand-built pieces)."""
-    a, b, c = m.v[m.f[:, 0]], m.v[m.f[:, 1]], m.v[m.f[:, 2]]
-    n = np.cross(b - a, c - a)
-    d = ((a + b + c) / 3 - centre)
-    bad = np.einsum("ij,ij->i", n, d) < 0
-    f = m.f.copy()
-    f[bad] = f[bad][:, ::-1]
-    return f
+def poly_dist(P, h, y):
+    d = np.full(h.shape, 1e9)
+    for (a, b), (c, e) in zip(P, P[1:]):
+        L = (c - a) ** 2 + (e - b) ** 2
+        t = np.clip(((h - a) * (c - a) + (y - b) * (e - b)) / L, 0, 1)
+        d = np.minimum(d, np.hypot(h - a - t * (c - a), y - b - t * (e - b)))
+    return d
 
 
-def rot_y(m, k):
-    return m.copy().R(0, k * math.pi / 2, 0)
+def in_poly(P, h, y):
+    c = np.zeros(h.shape, bool)
+    for i in range(len(P)):
+        (a, b), (d, e) = P[i - 1], P[i]
+        with np.errstate(divide="ignore", invalid="ignore"):
+            c ^= ((e > y) != (b > y)) & (h < (a - d) * (y - e) / ((b - e) if b != e else 1e-9) + d)
+    return c
 
 
-def four(ms):
-    """The same feature on the four faces of the pedestal (built on the +Z face)."""
-    m = merge(ms)
-    return merge([rot_y(m, k) for k in range(4)])
-
-
-def sphere(r, c, seg=16, rings=10):
-    prof = [(r * math.sin(t), -r * math.cos(t)) for t in np.linspace(0, math.pi, rings + 1)]
-    return lathe(prof, c, seg)
-
-
-def ell(rx, ry, rz, c, seg=16, rings=10):
-    return sphere(1.0, c, seg, rings).S(rx, ry, rz)
-
-
-def _align(m, p0, p1):
-    """Rotate a piece built along +y (from 0 to |p1 − p0|) onto the segment p0 → p1."""
-    p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
-    d = p1 - p0
-    L = float(np.linalg.norm(d))
-    y = np.array([0.0, 1.0, 0.0]); t = d / L
-    v = np.cross(y, t); s = np.linalg.norm(v); cth = float(np.dot(y, t))
-    if s > 1e-9:
-        k = v / s; K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
-        Rm = np.eye(3) + math.sin(math.atan2(s, cth)) * K + (1 - cth) * K @ K
-        m.v = m.v @ Rm.T
-    elif cth < 0:
-        m.v[:, 1] *= -1; m.f = m.f[:, ::-1]
-    return m.T(*p0)
-
-
-def limb(p0, p1, r0, r1, c, seg=10):
-    L = float(np.linalg.norm(np.asarray(p1, float) - np.asarray(p0, float)))
-    return _align(cyl(r0, r1, L, c, seg), p0, p1)
-
-
-def sweep(pts, radii, c, seg=16, caps=True, folds=(0, 0.0)):
-    """A tube of varying radius along a polyline (arms, locks, drapes), normals facing out; folds = (n, amp)
-    ripples the section into n folds."""
-    P = np.asarray(pts, float)
-    n = len(P)
-    T = np.array([P[min(i + 1, n - 1)] - P[max(i - 1, 0)] for i in range(n)])
-    T /= np.linalg.norm(T, axis=1, keepdims=True)
-    a = np.cross(T[0], [0, 0, 1] if abs(T[0][2]) < 0.9 else [1, 0, 0]); a /= np.linalg.norm(a)
-    v = []
-    for i in range(n):
-        if i:
-            a = a - T[i] * np.dot(a, T[i]); a /= np.linalg.norm(a)          # parallel transport
-        b = np.cross(T[i], a)
-        for k in range(seg):
-            th = 2 * math.pi * k / seg
-            r = radii[i] * (1 + folds[1] * math.sin(folds[0] * th + 0.7 * i))
-            v.append(P[i] + r * (math.cos(th) * a + math.sin(th) * b))
-    f = []
-    for i in range(n - 1):
-        for k in range(seg):
-            j = (k + 1) % seg
-            p, q = i * seg + k, i * seg + j
-            f += [(p, q, q + seg), (p, q + seg, p + seg)]
-    V = np.array(v)
-    if caps:
-        for i, end in ((0, False), (n - 1, True)):
-            o = len(V); V = np.vstack([V, P[i]])
-            for k in range(seg):
-                j = (k + 1) % seg
-                p, q = i * seg + k, i * seg + j
-                f.append((o, q, p) if end else (o, p, q))
-    m = Mesh(V, f, c)
-    # make every face look away from the polyline
-    a_, b_, c_ = m.v[m.f[:, 0]], m.v[m.f[:, 1]], m.v[m.f[:, 2]]
-    nrm = np.cross(b_ - a_, c_ - a_)
-    cen = (a_ + b_ + c_) / 3
-    near = np.array([P[np.argmin(np.linalg.norm(P - q, axis=1))] for q in cen])
-    bad = np.einsum("ij,ij->i", nrm, cen - near) < 0
-    if bad.mean() > 0.5:
-        m.f = m.f[:, ::-1]
-    return m
-
-
-def prism(pts2, depth, c):
-    """A flat piece from an outline in the x/y plane (gables, pediments), from z = 0 to z = depth."""
-    P = np.asarray(pts2, float)
-    n = len(P)
-    v, f = [], []
-    for z in (0.0, depth):
-        o = len(v); v += [(x, y, z) for x, y in P]
-        for i in range(1, n - 1):
-            f.append((o, o + i, o + i + 1))
-    for i in range(n):
-        j = (i + 1) % n
-        o = len(v)
-        v += [(P[i][0], P[i][1], 0), (P[j][0], P[j][1], 0), (P[j][0], P[j][1], depth), (P[i][0], P[i][1], depth)]
-        f += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-    m = Mesh(v, f, c)
-    cen = np.array([P[:, 0].mean(), P[:, 1].mean(), depth / 2])
-    m.f = _outward(m, cen)
-    return m
-
-
-# ── Fort Wood and the terraces ──────────────────────────────────────────────
-def fort():
-    out = [extrude(STAR, FOUND, Y_FORT - 0.38, jit(FORT), top=False)]
-    out.append(extrude(offset(STAR, 0.14), Y_FORT - 0.38, Y_FORT, jit(FORT_L), top_c=PAVE, bottom=True))      # coping + paving
-    # lower terrace with its vent grilles, upper terrace
-    out.append(sq(H_TER1, Y_FORT - 0.2, Y_TER1 - 0.23, jit(CONCRETE)))
-    out.append(sq(H_TER1 + 0.12, Y_TER1 - 0.25, Y_TER1, jit(CONCRETE, 0.01)))
-    g = []
-    for s in (-1, 1):
-        for x in (14.6, 16.2):
-            g.append(B(s * x - 0.55, s * x + 0.55, 9.05, 10.65, H_TER1 - 0.05, H_TER1 + 0.05, DARK))
-    out.append(four(g))
-    out.append(sq(H_TER2, Y_TER1 - 0.2, Y_TER2 - 0.23, jit(CONCRETE)))
-    out.append(sq(H_TER2 + 0.1, Y_TER2 - 0.25, Y_TER2, jit(CONCRETE, 0.01)))
-    out.append(B(-2.3, -0.1, 0.0, 4.2, -39.5, -39.3, DARK))           # the sally port, in the cut-off back point
-    return out
-
-
-# ── The pedestal (Richard Morris Hunt) ──────────────────────────────────────
-def pedestal():
-    out = []
-    G, GL, GD = GRANITE, GRANITE_L, GRANITE_D
-    # the stack of square blocks (half-width, bottom, top), HAER sheet 21
-    for h, y0, y1, c in ((9.75, Y_TER2 - 0.2, 19.30, G), (9.00, 19.30, 19.84, GL), (8.70, 19.84, 21.77, G),
-                         (8.95, 21.77, 22.30, GL), (8.35, 22.85, 23.92, G), (8.10, 23.92, 24.78, GL),
-                         (7.85, 24.78, 25.96, G), (7.50, 25.96, 29.08, G), (7.72, 29.08, 29.40, GL),
-                         (7.50, 29.40, 30.50, G), (6.40, 30.40, 34.44, DARK), (7.60, 34.40, 35.20, G),
-                         (7.92, 35.20, 35.96, GL), (8.22, 35.96, 36.93, G), (8.17, 36.93, 37.20, G),
-                         (6.75, 37.15, 39.73, G), (6.40, 39.73, 41.12, G), (6.62, 41.12, 41.60, GL)):
-        out.append(sq(h, y0 - (0.03 if y0 > 17 else 0), y1, jit(c, 0.01)))
-    out.append(frustum(8.95, 8.40, 22.30, 22.85, jit(GL)))
-    out.append(frustum(6.62, 6.20, 41.60, 42.09, jit(GL)))
-    out.append(sq(6.08, 42.05, Y_ST, PLINTH))                               # the plinth under her feet
-    # rusticated corner piers of the shaft (25.96–34.45): courses with sunk joints
-    piers = []
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            piers.append(B(*sorted((sx * 4.88, sx * 7.55)), 25.91, 34.46, *sorted((sz * 4.88, sz * 7.55)), G))
-            y = 26.0
-            while y < 34.3:
-                y1 = min(y + 0.56, 34.42)
-                piers.append(B(*sorted((sx * 4.80, sx * 7.63)), y, y1, *sorted((sz * 4.80, sz * 7.63)), jit(G, 0.03)))
-                y = y1 + 0.1
-    out += piers
-    # loggia: four columns on each face, with bases and capitals
-    cols = []
-    for x in (-4.34, -1.55, 1.40, 4.25):
-        cols.append(cyl(0.5, 0.45, 3.5, jit(GL), 14).T(x, 30.5, 6.95))
-        cols.append(B(x - 0.65, x + 0.65, 30.45, 30.75, 6.35, 7.53, GL))
-        cols.append(B(x - 0.68, x + 0.68, 33.95, 34.41, 6.32, 7.58, GL))
-    # panel under the loggia, the eight little gables, the ten discs, the entrance, the attic window
-    cols.append(B(-3.65, 3.65, 26.55, 28.45, 7.5, 7.56, GD))
-    for x in (-7.2, -5.15, -3.1, -1.05, 1.05, 3.1, 5.15, 7.2):
-        cols.append(prism([(x - 0.55, 22.95), (x + 0.55, 22.95), (x, 23.55)], 0.32, jit(GL)).T(0, 0, 8.3))
-    for i in range(10):
-        x = (i - 4.5) * 1.72
-        cols.append(cyl(0.66, 0.62, 0.16, jit(GL), 18).R(math.pi / 2, 0, 0).T(x, 20.8, 8.68))
-    cols.append(B(-2.15, 2.15, Y_TER2 - 0.1, 18.55, 9.6, 10.05, GL))                    # entrance aedicule
-    cols.append(prism([(-2.35, 18.55), (2.35, 18.55), (0, 19.45)], 0.5, GL).T(0, 0, 9.6))
-    cols.append(B(-0.6, 0.6, Y_TER2, 18.0, 10.03, 10.09, DARK))
-    for x in (-1.35, 1.35):
-        cols.append(cyl(0.38, 0.38, 0.04, DARK, 12).R(math.pi / 2, 0, 0).T(x, 17.4, 10.09))
-    cols.append(B(-1.2, 1.2, 37.15, 39.9, 6.6, 6.95, GL))                                # attic window
-    cols.append(prism([(-1.35, 39.9), (1.35, 39.9), (0, 40.5)], 0.42, GL).T(0, 0, 6.55))
-    cols.append(B(-0.55, 0.55, 37.25, 39.4, 6.93, 6.99, DARK))
-    out.append(four(cols))
-    # the balcony: parapet with round-topped posts, its floor
-    par = []
-    par.append(B(-7.77, 8.17, 36.90, 38.22, 7.77, 8.17, jit(G)))          # pinwheel: the four sides do not overlap
-    for x in (-7.92, -4.72, -1.6, 1.55, 4.69):
-        par.append(B(x - 0.3, x + 0.3, 36.93, 38.3, 7.74, 8.29, GL))
-        par.append(cyl(0.3, 0.3, 0.55, GL, 10).R(math.pi / 2, 0, 0).T(x, 38.3, 7.74))
-    out.append(four(par))
-    return out
-
-
-# ── The statue ───────────────────────────────────────────────────────────────
-def _hem(x, front):
-    """Height of the lower edge of the mantle: a diagonal from her right hip down to a point near her left
-    knee in front (HAER sheet 15), long at the back."""
-    hf = np.maximum(15.0 - (x + 4.3) * 1.686, 3.2 + (x - 2.7) * 6.0)
-    w = sstep(-0.35, 0.35, front)
-    return w * np.minimum(hf, 30.0) + (1 - w) * 4.6
-
-
-def body(N=112, dy=0.3, p=2.25):
+def robe(N=116, dy=0.33):
     T = np.array(BODY)
-    ys = np.arange(T[0, 0], T[-1, 0] + 1e-6, dy)
+    ys = np.linspace(T[0, 0], T[-1, 0], int((T[-1, 0] - T[0, 0]) / dy) + 1)
     cols = [np.interp(ys, T[:, 0], T[:, k]) for k in range(1, 5)]
-    k3 = np.array([0.25, 0.5, 0.25])
-    cols = [np.concatenate([c[:1], np.convolve(c, k3, "valid"), c[-1:]]) for c in cols]
-    xl, xr, zb, zf = cols
+    cols = [np.concatenate([c[:1], np.convolve(c, [0.25, 0.5, 0.25], "valid"), c[-1:]]) for c in cols]
     t = np.linspace(0, 2 * math.pi, N, endpoint=False)
-    ct, st = np.cos(t), np.sin(t)
-    S = lambda u: np.sign(u) * np.abs(u) ** (2 / p)
-    rings, cols_v = [], []
-    for i, y in enumerate(ys):
-        cx, ax = (xl[i] + xr[i]) / 2, (xr[i] - xl[i]) / 2
-        cz, az = (zb[i] + zf[i]) / 2, (zf[i] - zb[i]) / 2
-        X = cx + ax * S(ct); Z = cz + az * S(st)
-        # outward normal of the ring
-        tx = np.roll(X, -1) - np.roll(X, 1); tz = np.roll(Z, -1) - np.roll(Z, 1)
-        nx, nz = tz, -tx
-        ln = np.hypot(nx, nz) + 1e-9; nx /= ln; nz /= ln
-        flip = (nx * (X - cx) + nz * (Z - cz)) < 0
-        nx[flip] *= -1; nz[flip] *= -1
-        front = st                                    # +1 in front, −1 at the back
-        h = _hem(X, front)
-        mant = sstep(h - 0.05, h + 0.25, y)           # 1 on the mantle, 0 on the chiton below it
-        taper = sstep(28.4, 26.0, y)                  # no folds on the neck opening
-        # chiton: deep vertical folds, a little wavy
-        nz_ = fbm(np.stack([X, np.full(N, y), Z], 1), 0.35, 11, 2)
-        ch = (np.abs(np.sin(t * 11.5 + 0.6 * np.sin(y * 0.55 + t * 3) + 2.5 * nz_)) - 0.64) * 2             * (0.09 + 0.09 * sstep(14, 2, y)) - 0.1
-        # mantle: diagonal folds in front (from her left shoulder down to her right hip), vertical at the back
-        ph = 2 * math.pi * (y - 0.95 * (X - cx)) / 7.0 + 2.0 * nz_
-        md = (np.abs(np.sin(ph)) - 0.64) * 2 * 0.13 * sstep(-0.6, 0.2, front)
-        mb = (np.abs(np.sin(t * 7.5 + y * 0.12 + 2 * nz_)) - 0.64) * 2 * 0.09 * sstep(0.2, -0.6, front)
-        fold = (1 - mant) * ch + mant * (md + mb)
-        fold = fold * taper
-        X = X + nx * fold; Z = Z + nz * fold
-        rings.append(np.stack([X, np.full(N, y), Z], 1))
-        # colour: darker in the valleys and along the hem
-        val = np.clip(0.5 + (fold + 0.1 * (1 - mant)) * 2.6, 0, 1)
-        lip = sstep(h - 0.45, h - 0.05, y) * (1 - sstep(h - 0.05, h + 0.05, y))
-        k = (0.80 + 0.30 * val) * (1 - 0.25 * lip)
-        cols_v.append(np.clip(np.outer(k, COPPER), 0, 1))
-    V = np.vstack(rings)
-    C = np.vstack(cols_v)
-    f = []
-    for i in range(len(rings) - 1):
+    S = lambda u, p: np.sign(u) * np.abs(u) ** (2 / p)
+    xl, xr, zb, zf = (c[:, None] for c in cols)
+    X = (xl + xr) / 2 + (xr - xl) / 2 * S(np.sin(t), 2.35)[None]
+    Z = (zb + zf) / 2 + (zf - zb) / 2 * S(np.cos(t), 2.35)[None]
+    Y = np.repeat(ys[:, None], N, 1)
+    tx, tz = np.roll(X, -1, 1) - np.roll(X, 1, 1), np.roll(Z, -1, 1) - np.roll(Z, 1, 1)
+    nx, nz = -tz, tx
+    ln = np.hypot(nx, nz) + 1e-9
+    nx, nz = nx / ln, nz / ln
+    W = {v: np.maximum(nx * a + nz * b, 0) ** 3 for v, (a, b, _) in VIEW.items()}
+    tot = sum(W.values())
+    H = {v: X if k == 0 else Z for v, (_, _, k) in VIEW.items()}
+    hem = sum(W[v] * np.interp(H[v], *zip(*HEM[v])) for v in VIEW) / tot
+    top = sum(W[v] * np.minimum(np.interp(H[v], *zip(*TOP[v])), 31.0) for v in VIEW) / tot
+    D = 0.0
+    for v, a, w, P in FOLD:                                            # a crest with a hollow on each side
+        d = poly_dist(P, H[v], Y) / w
+        D = D + W[v] ** 0.6 * a * (1.30 * np.exp(-d ** 2) - 0.42 * np.exp(-(d / 2.1) ** 2))
+    for v, h, y, r, a in SWELL:
+        D = D + W[v] * a * np.exp(-((H[v] - h) ** 2 + (Y - y) ** 2) / r ** 2)
+    for v, P, a in OVER:
+        d = poly_dist(P + P[:1], H[v], Y) * np.where(in_poly(P, H[v], Y), 1, -1)
+        D = D + a * sstep(-0.10, 0.14, d) * sstep(0.25, 0.6, W[v])
+    low, high = sstep(hem + 0.12, hem - 0.12, Y), sstep(top - 0.12, top + 0.12, Y)
+    q = fbm(np.stack([X.ravel(), Y.ravel() * 0.4, Z.ravel()], 1), 0.45, 11, 2).reshape(X.shape)
+    arc = np.arctan2(X - 0.6, Z - 0.8)
+    fine = (np.abs(np.sin(arc * 14.5 + 2.6 * q + 0.10 * Y)) - 0.6)                 # the close folds of the tunic
+    D = D * (1 - 0.8 * low) + low * (fine * 0.40 - 0.30 + 0.25 * sstep(2.2, 0.0, Y)) + high * (fine * 0.16 - 0.24)
+    D = D * sstep(28.4, 27.6, Y)
+    X, Z = X + nx * D, Z + nz * D
+    V = np.stack([X, Y, Z], 2).reshape(-1, 3)
+    n = len(ys)
+    F = []
+    for i in range(n - 1):
         for j in range(N):
             k = (j + 1) % N
             a, b = i * N + j, i * N + k
-            f += [(a, a + N, b + N), (a, b + N, b)]
-    # caps: bottom (inside the plinth) and the neck opening at the top
-    for i, up in ((0, False), (len(rings) - 1, True)):
-        o = len(V); V = np.vstack([V, rings[i].mean(0)]); C = np.vstack([C, COPPER])
-        for j in range(N):
-            k = (j + 1) % N
-            f.append((o, i * N + k, i * N + j) if up else (o, i * N + j, i * N + k))
-    m = Mesh(V, f, C)
-    m.f = _orient_rings(m)
-    # patina streaks
-    s = fbm(m.v, (0.35, 0.04, 0.35), 5, 3)
-    m.c = np.clip(m.c * (0.92 + 0.16 * s[:, None]), 0, 1)
-    return m
+            F += [(a, b, b + N), (a, b + N, a + N)]
+    lap = D - (np.roll(D, 2, 1) + np.roll(D, -2, 1)) / 2                 # darker in the hollows, bright on the crests
+    s = 0.95 + np.clip(lap * 0.75, -0.30, 0.16) - 0.14 * low
+    C = np.clip(COPPER[None, None] * s[:, :, None], 0, 1).reshape(-1, 3)
+    st = fbm(V, (0.5, 0.05, 0.5), 5, 3)
+    C = np.clip(C * (0.90 + 0.20 * st[:, None]), 0, 1)
+    cu(Mesh(V, F, C))
 
 
-def _orient_rings(m):
-    """Make the loft's faces look away from its vertical axis (one check for the whole mesh)."""
-    a, b, c = m.v[m.f[:, 0]], m.v[m.f[:, 1]], m.v[m.f[:, 2]]
-    n = np.cross(b - a, c - a)
-    cen = (a + b + c) / 3
-    d = cen - np.stack([np.full(len(cen), 0.7), cen[:, 1], np.full(len(cen), 1.1)], 1)
-    side = np.abs(n[:, 1]) < 0.7 * np.linalg.norm(n, axis=1)
-    bad = (np.einsum("ij,ij->i", n, d) < 0) & side
-    return m.f[:, ::-1] if bad.mean() > 0.5 else m.f
+def cu(m):
+    m.v = m.v + np.array([0, Y_ST, 0])
+    mesh(CU, m)
+
+
+def tone(k):
+    return tuple(np.clip(COPPER * k, 0, 1))
+
+
+def tube(P, R, k=0.95, seg=12, ends=True, flat_=1.0, folds=None):
+    """A round limb through the points P with the radii R."""
+    P = [np.array(p, float) for p in P]
+    V, C = [], []
+    ref = None
+    for i, p in enumerate(P):
+        d = P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]
+        d = d / np.linalg.norm(d)
+        a = np.cross(d, (0, 0, 1)) if abs(d[2]) < 0.9 else np.cross(d, (1, 0, 0))
+        if ref is not None:
+            a = ref - d * np.dot(ref, d)
+        a = a / np.linalg.norm(a); ref = a
+        b = np.cross(d, a)
+        for j in range(seg):
+            t = 2 * math.pi * j / seg
+            r = R[i] * (1 + (folds[1] * math.sin(folds[0] * t + i) if folds else 0))
+            V.append(p + a * math.cos(t) * r + b * math.sin(t) * r * flat_)
+            C.append(tone(k * (1 + (0.8 * folds[1] * math.sin(folds[0] * t + i) if folds else 0))))
+    F = []
+    for i in range(len(P) - 1):
+        for j in range(seg):
+            q = (j + 1) % seg
+            F += [(i * seg + j, i * seg + q, (i + 1) * seg + q), (i * seg + j, (i + 1) * seg + q, (i + 1) * seg + j)]
+    if ends:
+        n = (len(P) - 1) * seg
+        F += [(0, j + 1, j) for j in range(1, seg - 1)] + [(n, n + j, n + j + 1) for j in range(1, seg - 1)]
+    cu(Mesh(V, F, C))
+
+
+def ball(c, r, k=0.95, seg=14, rows=8, R=None):
+    V, F = [], []
+    for i in range(rows + 1):
+        a = math.pi * i / rows
+        for j in range(seg):
+            t = 2 * math.pi * j / seg
+            V.append((r[0] * math.sin(a) * math.sin(t), -r[1] * math.cos(a), r[2] * math.sin(a) * math.cos(t)))
+    for i in range(rows):
+        for j in range(seg):
+            q = (j + 1) % seg
+            F += [(i * seg + j, i * seg + q, (i + 1) * seg + q), (i * seg + j, (i + 1) * seg + q, (i + 1) * seg + j)]
+    V = np.array(V)
+    if R is not None:
+        V = V @ np.array(R)
+    cu(Mesh(V + np.array(c), F, tone(k)))
+
+
+HX, HZ = 0.5, 1.15
 
 
 def head():
-    out = []
-    c, cd = jit(COPPER), tuple(COPPER_D)
-    sk = ell(1.5, 2.6, 1.85, c, 22, 14).T(HX, HY, HZ)
-
-    def jaw(v):
-        t = np.clip((HY - v[:, 1]) / 2.6, 0, 1)
-        v[:, 0] = HX + (v[:, 0] - HX) * (1 - 0.30 * t ** 2)
-        v[:, 2] = HZ + (v[:, 2] - HZ) * np.where(v[:, 2] > HZ, 0.93, 1.0)
-        return v
-    out.append(sk.warp(jaw))
-    out.append(ell(1.2, 0.2, 0.3, c).T(HX, 31.72, 2.62))                                  # brow
+    # the face and skull: rings with the profile of the west elevation and the features on top
+    prof = [(27.75, 1.75, 1.45, 1.75), (28.15, 1.08, 1.0, 1.3), (28.4, 0.94, 0.86, 1.2), (28.75, 0.94, 1.0, 1.25), (28.95, 0.80, 1.45, 1.3), (29.2, 0.95, 1.62, 1.35), (29.45, 1.14, 1.62, 1.4), (29.62, 1.19, 1.56, 1.4),
+            (29.78, 1.23, 1.63, 1.4), (29.92, 1.26, 1.62, 1.4), (30.1, 1.29, 1.60, 1.4), (30.3, 1.33, 1.62, 1.4), (30.5, 1.36, 1.64, 1.4), (30.75, 1.38, 1.65, 1.4), (31.0, 1.40, 1.63, 1.4),
+            (31.2, 1.41, 1.66, 1.4), (31.45, 1.42, 1.74, 1.4), (31.8, 1.42, 1.74, 1.4), (32.3, 1.38, 1.66, 1.4), (32.8, 1.2, 1.5, 1.3)]
+    ang = np.radians([-180, -140, -110, -90, -75, -62, -50, -40, -31, -23, -16, -10, -5, 0, 5, 10, 16, 23, 31, 40, 50, 62, 75, 90, 110, 140])
+    G = lambda u, y, u0, y0, su, sy: math.exp(-((u - u0) / su) ** 2 - ((y - y0) / sy) ** 2)
+    V, C, n = [], [], len(ang)
+    for y, rx, rf, rb in prof:
+        for a in ang:
+            s, c = math.sin(a), math.cos(a)
+            x, z = rx * s, (rf if c > 0 else rb) * c
+            k = 0.98
+            if c > 0 and y > 28.8:
+                u = x
+                nose = math.exp(-(u / (0.13 + 0.10 * max(0, min(1, (31.3 - y) / 1.1)))) ** 2) * max(0.0, min(1, (31.7 - y) / 1.5)) * (0.52 if y > 30.05 else 0.0)
+                z += nose + 0.13 * G(u, y, 0, 29.80, 0.40, 0.17) + 0.10 * G(u, y, 0, 29.15, 0.45, 0.22)
+                e = G(abs(u), y, 0.62, 31.08, 0.33, 0.24)
+                z += -0.36 * e + 0.10 * G(abs(u), y, 0.75, 30.45, 0.4, 0.4) + 0.12 * G(abs(u), y, 0.6, 31.48, 0.55, 0.16)
+                k -= 0.38 * e + 0.25 * G(u, y, 0, 29.80, 0.42, 0.10) + 0.12 * G(abs(u), y, 0.25, 30.1, 0.15, 0.12)
+            V.append((HX + x, y, HZ + z)); C.append(tone(k))
+    F = []
+    for i in range(len(prof) - 1):
+        for j in range(n):
+            q = (j + 1) % n
+            F += [(i * n + j, i * n + q, (i + 1) * n + q), (i * n + j, (i + 1) * n + q, (i + 1) * n + j)]
+    cu(Mesh(V, F, C))
+    # hair: the skull behind the face, waves parted over the brow, the knot and two locks on the shoulders
+    ball((HX, 31.75, HZ - 0.45), (1.72, 1.95, 1.72), 0.86, 20, 12)
     for s in (-1, 1):
-        out.append(ell(0.36, 0.19, 0.14, tuple(COPPER * 0.78), 12, 6).T(HX + s * 0.6, 31.38, 2.73))   # eyes
-    out.append(limb((HX, 31.6, 2.82), (HX, 30.32, 3.38), 0.2, 0.3, c, 6))                  # nose
-    out.append(ell(0.32, 0.16, 0.22, c, 10, 6).T(HX, 30.3, 3.3))
-    out.append(ell(0.46, 0.12, 0.1, tuple(COPPER * 0.82), 12, 6).T(HX, 29.75, 2.72))       # mouth
-    out.append(ell(0.5, 0.4, 0.4, c, 12, 8).T(HX, 29.1, 2.12))                             # chin
-    hair = jit(COPPER * 0.93)
-    out.append(ell(1.95, 2.1, 1.85, hair, 22, 12).T(HX, 31.6, 1.05))                       # hair, full at the temples
-    out.append(ell(0.95, 1.05, 0.8, hair, 14, 8).T(HX, 30.15, -0.45))                      # bun
-    for s in (-1, 1):                                                                      # locks on the shoulders
-        out.append(sweep([(HX + s * 1.45, 31.2, 0.75), (HX + s * 1.7, 29.6, 0.45), (HX + s * 1.95, 28.1, 0.15),
-                          (HX + s * 2.1, 27.3, 0.0)], [0.5, 0.48, 0.42, 0.3], hair, 10))
-    out.append(limb((HX, 27.4, 0.95), (HX, 29.4, 1.25), 1.05, 0.92, c, 14))                # neck
-    return out
+        tube([(HX - s * 0.06, 32.42, HZ + 1.55), (HX + s * 0.5, 32.32, HZ + 1.48), (HX + s * 1.02, 32.05, HZ + 1.12), (HX + s * 1.38, 31.6, HZ + 0.55), (HX + s * 1.48, 31.05, HZ - 0.1), (HX + s * 1.35, 30.5, HZ - 0.9)],
+             [0.30, 0.36, 0.40, 0.42, 0.42, 0.36], 0.90, 12, folds=(6, 0.09))
+        tube([(HX + s * 1.35, 30.6, HZ - 0.6), (HX + s * 1.62, 29.4, HZ - 0.75), (HX + s * 1.80, 28.3, HZ - 0.8), (HX + s * 1.95, 27.4, HZ - 0.6)], [0.32, 0.32, 0.27, 0.14], 0.88, 9, folds=(3, 0.10))
+        ball((HX + s * 1.36, 30.75, HZ + 0.15), (0.16, 0.36, 0.24), 0.92, 8, 5)
+    tube([(HX, 31.3, HZ - 1.7), (HX, 30.6, HZ - 2.25), (HX, 29.7, HZ - 2.05), (HX, 29.2, HZ - 1.5)], [0.95, 1.12, 0.92, 0.5], 0.86, 14, folds=(7, 0.06))
 
 
 def crown():
-    out = []
-    c = jit(COPPER * 1.04)
-    cx, cz, rx, rz = HX, 1.05, 1.86, 1.92
-    band = lathe([(1.0, 32.35), (1.07, 32.45), (1.07, 33.2), (1.03, 33.32), (0.88, 33.36)], c, 32).S(rx, 1, rz).T(cx, 0, cz)
-    out.append(band)
-    for a in np.radians(np.linspace(-72, 72, 25)):                                         # the 25 windows
-        x, z = cx + rx * 1.07 * math.sin(a), cz + rz * 1.07 * math.cos(a)
-        w = box(0.16, 0.36, 0.06, DARK, bottom=False).R(0, a, 0)
-        out.append(w.T(x, 32.85, z))
-    for phi, th in ((0, 55), (45, 22), (-45, 22), (85, 5), (-85, 5), (120, -10), (-120, -10)):  # the seven rays
-        p, t = math.radians(phi), math.radians(th)
-        b = np.array([cx + rx * 0.98 * math.sin(p), 33.05, cz + rz * 0.98 * math.cos(p)])
-        d = np.array([math.sin(p) * math.cos(t), math.sin(t), math.cos(p) * math.cos(t)])
-        out.append(limb(b, b + 2.85 * d, 0.27, 0.0, c, 4))
-    return out
+    """The diadem, tilted up over the brow, with its 25 windows and seven rays."""
+    tilt = math.radians(17)
+    cx, cy, cz = HX, 32.25, HZ - 0.12
+
+    def P(a, r, h):
+        x, y, z = r * math.sin(a), h, r * math.cos(a)
+        return (cx + x, cy + y * math.cos(tilt) + z * math.sin(tilt), cz + z * math.cos(tilt) - y * math.sin(tilt))
+    A = np.radians(np.linspace(-112, 112, 33))
+    prof = [(1.72, -0.15), (1.98, -0.12), (2.0, 0.10), (2.08, 0.12), (2.26, 0.78), (2.36, 0.82), (2.36, 1.02), (2.12, 1.06), (1.7, 0.95), (1.2, 1.0)]
+    V, C, F = [], [], []
+    for a in A:
+        w = math.cos(min(abs(a), 1.95) * 0.62)                          # lower towards the ears
+        for r, h in prof:
+            V.append(P(a, r, h * (0.45 + 0.55 * w))); C.append(tone(1.0))
+    m = len(prof)
+    for i in range(len(A) - 1):
+        for j in range(m - 1):
+            q = i * m + j
+            F += [(q, q + m, q + m + 1), (q, q + m + 1, q + 1)]
+    cu(Mesh(V, F, C))
+    for i in range(25):
+        a = math.radians(-84 + 7 * i)
+        w = 0.45 + 0.55 * math.cos(abs(a) * 0.62)
+        d = math.radians(2.3)
+        o = np.array([0, Y_ST, 0])
+        q = [np.array(P(a + s * d, r, h * w)) + o for s, r, h in ((-1, 2.13, 0.17), (1, 2.13, 0.17), (1, 2.27, 0.68), (-1, 2.27, 0.68))]
+        add(DK, q, DARK, (math.sin(a), 0.0, math.cos(a)))
+    for i in range(7):
+        a = math.radians(-81 + 27 * i)
+        w = 0.45 + 0.55 * math.cos(abs(a) * 0.62)
+        b, e = np.array(P(a, 2.2, 0.92 * w)), np.array(P(a, 5.0, 1.55 * w))
+        d = (e - b) / np.linalg.norm(e - b)
+        s = np.cross(d, (0, 1, 0)); s /= np.linalg.norm(s)
+        u = np.cross(s, d)
+        R = [b + s * 0.30, b + u * 0.24, b - s * 0.30, b - u * 0.24]
+        cu(Mesh(R + [e], [(j, (j + 1) % 4, 4) for j in range(4)] + [((j + 1) % 4, j, 4) for j in range(0)], tone(1.02)))
 
 
 def right_arm():
-    out = []
-    c = jit(COPPER)
-    P = [a[:3] for a in ARM]
-    out.append(sweep(P + [(-4.5, 36.4, 5.3)], [a[3] for a in ARM] + [0.85], c, 16))
-    # the loose sleeve hanging from the raised upper arm
-    sl = sweep([(-3.0, 26.2, 1.1), (-3.55, 27.6, 1.9), (-3.9, 29.0, 2.7), (-4.0, 30.2, 3.2), (-4.05, 31.2, 3.55),
-                (-4.08, 32.0, 3.85)], [1.2, 1.75, 1.85, 1.55, 1.15, 0.92], jit(COPPER * 0.97), 24, folds=(7, 0.07))
-    k = 0.9 + 0.1 * np.sin(np.arctan2(sl.v[:, 2] - 2, sl.v[:, 0] + 4) * 7)
-    sl.c = np.clip(sl.c * k[:, None], 0, 1)
-    out.append(sl)
-    # the fist round the torch handle, with the thumb over it
-    out.append(ell(1.05, 1.4, 1.2, c, 16, 10).T(-4.68, 36.85, 5.85))
-    out.append(limb((-4.2, 37.6, 6.6), (-4.45, 38.1, 7.2), 0.32, 0.26, c, 8))
-    return out
+    arm = [(-3.3, 26.5, 1.9), (-3.75, 28.5, 2.75), (-3.95, 30.5, 3.35), (-4.1, 32.2, 3.85), (-4.2, 34.0, 4.35), (-4.35, 35.8, 4.9), (-4.45, 37.1, 5.35), (-4.5, 37.9, 5.6)]
+    tube(arm, [1.05, 1.02, 0.98, 0.98, 0.92, 0.78, 0.64, 0.72], 0.98, 16)
+    # the gathered sleeve: rings that dip in front of the arm, hanging in swags
+    rows = [(24.3, -3.55, 1.5, 0.75, 1.35, 0.0), (25.0, -3.6, 1.55, 1.15, 1.75, 0.15), (25.9, -3.55, 1.75, 1.30, 2.0, 0.35), (26.7, -3.7, 1.95, 1.55, 2.15, 0.55), (27.5, -3.8, 2.2, 1.65, 2.15, 0.75),
+            (28.2, -3.85, 2.45, 1.75, 2.1, 0.95), (28.9, -3.85, 2.65, 1.78, 2.0, 1.15), (29.5, -3.85, 2.8, 1.72, 1.85, 1.35), (30.0, -3.85, 2.95, 1.6, 1.7, 1.6), (30.35, -3.88, 3.05, 1.45, 1.5, 1.8), (30.4, -3.92, 3.1, 1.2, 1.2, 1.8), (30.0, -3.95, 3.15, 1.02, 1.02, 1.7)]
+    N, V, C, F = 30, [], [], []
+    y0 = [r[0] for r in rows]
+    fine = np.linspace(0, len(rows) - 1, 30)
+    R = np.array([[np.interp(f, range(len(rows)), [r[k] for r in rows]) for k in range(6)] for f in fine])
+    for i, (y, x, z, rx, rz, dip) in enumerate(R):
+        for j in range(N):
+            t = 2 * math.pi * j / N
+            s, c = math.sin(t), math.cos(t)
+            q = math.sin(fine[i] * 3.3 + 1.6 * math.sin(2 * t + 0.6) + 0.9 * math.sin(3 * t + 0.3 * fine[i])) * (0.55 + 0.45 * math.cos(t - 0.4))
+            k = 1 + (0.085 * q if i < 26 else 0)
+            V.append((x + rx * s * k, y - dip * c - 0.25 * abs(s) * dip, z + rz * c * k)); C.append(tone(0.93 + 0.13 * q))
+    for i in range(len(R) - 1):
+        for j in range(N):
+            g = (j + 1) % N
+            F += [(i * N + j, i * N + g, (i + 1) * N + g), (i * N + j, (i + 1) * N + g, (i + 1) * N + j)]
+    F += [(0, j + 1, j) for j in range(1, N - 1)]
+    cu(Mesh(V, F, C))
+    # the hand round the shaft of the torch
+    TXx, TZz = TX, TZ
+    ball((TXx + 0.05, 38.6, TZz - 0.62), (0.80, 1.25, 0.55), 0.97, 12, 8)
+    for i in range(4):
+        y = 39.35 - 0.52 * i
+        r = 0.98 - 0.02 * i
+        pts = [(TXx + r * math.sin(a), y + 0.12 * math.sin(a), TZz + r * math.cos(a)) for a in np.radians([-150, -105, -60, -15, 25])]
+        tube(pts, [0.27, 0.27, 0.26, 0.24, 0.18], 0.98, 7)
+    tube([(TXx + 0.75, 38.0, TZz - 0.6), (TXx + 0.98, 38.9, TZz - 0.1), (TXx + 0.80, 39.7, TZz + 0.5)], [0.32, 0.29, 0.19], 0.98, 7)
+
+
+TX, TZ = -4.75, 6.42                                                   # axis of the torch
 
 
 def torch():
-    copper, gold = [], []
-    c = jit(COPPER * 1.05)
-    prof = [(0.0, 35.85), (0.5, 35.86), (0.78, 36.05), (0.86, 36.4), (0.7, 36.75), (0.68, 37.0), (0.8, 38.4),
-            (0.88, 39.9), (0.98, 40.2), (0.98, 40.6), (1.2, 40.95), (1.5, 41.12), (1.7, 41.25), (1.7, 41.42),
-            (1.2, 41.45), (0.0, 41.46)]
-    copper.append(lathe(prof, c, 20).T(TX, 0, TZ))
-    # balcony railing: posts and a top rail
-    for a in np.linspace(0, 2 * math.pi, 16, endpoint=False):
-        x, z = TX + 1.62 * math.cos(a), TZ + 1.62 * math.sin(a)
-        copper.append(cyl(0.07, 0.07, 0.62, c, 5, caps=False).T(x, 41.42, z))
-    copper.append(lathe([(1.56, 42.0), (1.7, 42.0), (1.7, 42.12), (1.56, 42.12), (1.56, 42.0)], c, 24).T(TX, 0, TZ))
-    copper.append(lathe([(0.0, 41.4), (0.85, 41.4), (1.0, 42.1), (1.08, 42.4), (0.0, 42.41)], c, 18).T(TX, 0, TZ))
-    # the flame, gilded, licking back and to her left
-    fp = [(0.0, 42.3), (0.98, 42.32), (1.15, 42.9), (1.12, 43.6), (0.95, 44.1), (0.6, 44.5), (0.25, 44.78), (0.0, 44.93)]
-    fl = lathe(fp, GOLD, 24)
-
-    def lick(v):
-        t = np.clip((v[:, 1] - 42.3) / 2.63, 0, 1)
-        a = np.arctan2(v[:, 2], v[:, 0])
-        k = 1 + 0.14 * np.sin(5 * a + 6 * t) * t
-        v[:, 0] = v[:, 0] * k + 0.95 * t ** 3
-        v[:, 2] = v[:, 2] * k - 1.5 * t ** 3
-        return v
-    fl.warp(lick).T(TX, 0, TZ)
-    sh = 0.82 + 0.25 * (fl.v[:, 1] - 42.3) / 2.6
-    fl.c = np.clip(np.outer(sh, GOLD), 0, 1)
-    gold.append(fl)
-    return copper, gold
+    o = Y_ST
+    lat(CU, [(0.0, o + 35.85), (0.30, o + 35.95), (0.42, o + 36.25), (0.62, o + 36.45), (0.80, o + 37.05), (0.72, o + 37.15), (0.66, o + 37.4), (0.70, o + 39.9), (0.86, o + 40.0), (0.86, o + 40.25),
+             (0.72, o + 40.35), (0.80, o + 40.7), (1.15, o + 41.05), (1.62, o + 41.25), (1.62, o + 41.40), (1.55, o + 41.42)], tone(1.0), 18, TX, TZ)
+    lat(CU, [(1.72, o + 41.35), (1.78, o + 42.15), (1.90, o + 42.2), (1.90, o + 42.32), (1.66, o + 42.32), (1.60, o + 41.45), (0.0, o + 41.45)], tone(1.02), 20, TX, TZ)
+    for i in range(16):                                                # openings of the gallery
+        with at(22.5 * i, TX, TZ):
+            rect(DK, -0.15, 0.15, o + 41.52, o + 42.02, DARK, 1.79)
+    lat(CU, [(0.80, o + 41.45), (0.70, o + 41.9), (0.95, o + 42.3), (1.05, o + 42.5), (0.0, o + 42.5)], tone(0.98), 14, TX, TZ)
+    prof = [(0.55, 42.45), (0.95, 42.6), (1.12, 42.95), (1.10, 43.35), (0.88, 43.8), (0.58, 44.2), (0.28, 44.6), (0.0, 44.93)]
+    N, V, C, F = 14, [], [], []
+    for r, y in prof:
+        k = (y - 42.45) / 2.48
+        for j in range(N):
+            t = 2 * math.pi * j / N
+            q = r * (1 + 0.16 * math.sin(4 * t + 5 * k) * min(1, 2 * k))
+            V.append((TX + q * math.sin(t) + 0.35 * math.sin(3 * k) * k, o + y + 0.22 * math.sin(4 * t + 5 * k) * k * (1 - k), TZ + q * math.cos(t) - 0.75 * k ** 2)); C.append(np.array(GOLD) * (0.86 + 0.2 * k))
+    for i in range(len(prof) - 1):
+        for j in range(N):
+            g = (j + 1) % N
+            F += [(i * N + j, i * N + g, (i + 1) * N + g), (i * N + j, (i + 1) * N + g, (i + 1) * N + j)]
+    mesh(GO, Mesh(V, F, C))
 
 
 def tablet_and_left_arm():
-    out = []
-    c = jit(COPPER)
-    # tablet 7.19 × 4.14 × 0.61 m; its face looks 50° from the front towards her left; leaning outwards
-    tb = merge([box(4.14, 7.19, 0.61, jit(COPPER * 1.02), bottom=False),
-                box(3.7, 0.22, 0.06, COPPER_D, bottom=False).T(0, 1.6, 0.33),               # JULY
-                box(1.4, 0.22, 0.06, COPPER_D, bottom=False).T(0, 0.4, 0.33),               # IV
-                box(3.4, 0.22, 0.06, COPPER_D, bottom=False).T(0, -0.8, 0.33)])             # MDCCLXXVI
-    rot, pos = (0, math.radians(50), -0.36), (7.1, 20.8, 0.95)
+    # corners read on the south and west elevations
+    A, B = np.array((6.9, 24.5, -0.4)), np.array((9.55, 22.8, 2.2))
+    U = np.array((3.65, 6.1, 0.5)); U = U / np.linalg.norm(U)
+    W = B - A; W = W - U * np.dot(W, U); W = W / np.linalg.norm(W)
+    n = np.cross(W, U)
+    c0 = (A + B) / 2 - U * 3.6
+    P = lambda u, v, w: c0 + W * u + U * v + n * w
+    hw, hh = 2.07, 3.6
+    ring = [(-hw, -hh), (hw, -hh), (hw, hh - 0.75), (hw - 0.28, hh - 0.75), (hw - 0.28, hh - 0.38), (hw, hh - 0.38), (hw, hh), (-hw, hh), (-hw, hh - 0.38), (-hw + 0.28, hh - 0.38), (-hw + 0.28, hh - 0.75), (-hw, hh - 0.75)]
+    o = np.array((0, Y_ST, 0))
+    for w, s in ((0.3, 1), (-0.3, -1)):
+        for q in ([(-hw, -hh), (hw, -hh), (hw, hh - 0.75), (-hw, hh - 0.75)], [(-hw + 0.28, hh - 0.75), (hw - 0.28, hh - 0.75), (hw - 0.28, hh - 0.38), (-hw + 0.28, hh - 0.38)], [(-hw, hh - 0.38), (hw, hh - 0.38), (hw, hh), (-hw, hh)]):
+            add(CU, [P(u, v, w) + o for u, v in q], tone(1.0), n * s)
+    for (a, b), (c, d) in zip(ring, ring[1:] + ring[:1]):
+        m = W * (d - b) - U * (c - a)
+        add(CU, [P(a, b, -0.3) + o, P(c, d, -0.3) + o, P(c, d, 0.3) + o, P(a, b, 0.3) + o], tone(0.92), m)
+    # JULY IV MDCCLXXVI
+    for v, h, marks in ((1.9, 0.62, (-0.75, -0.25, 0.25, 0.75)), (0.75, 0.62, (-0.28, 0.12, 0.36)), (-0.45, 0.62, (-1.55, -1.15, -0.78, -0.42, -0.06, 0.30, 0.66, 1.02, 1.36))):
+        for u in marks:
+            add(CU, [P(x, y, 0.33) + o for x, y in ((u - 0.10, v), (u + 0.10, v), (u + 0.10, v + h), (u - 0.10, v + h))], tone(0.55), n)
+    edge = lambda y: P(hw, (y - c0[1]) / U[1] - 0, 0)
+    e = P(hw, 0.0, 0.0)
+    # forearm, palm behind the tablet and the fingers over its outer edge
+    tube([(4.9, 21.0, -2.0), (5.7, 20.0, -1.6), (6.6, 19.6, -0.6), tuple(P(hw - 0.9, -0.55, -0.85))], [1.0, 0.98, 0.80, 0.62], 0.97, 12)
+    ball(P(hw - 0.35, -0.35, -0.62), (0.75, 0.95, 0.42), 0.97, 10, 7, R=[W, U, n])
+    for i in range(4):
+        v = 0.45 - 0.46 * i
+        tube([P(hw - 0.35, v, -0.62), P(hw + 0.30, v + 0.05, -0.35), P(hw + 0.36, v + 0.08, 0.25), P(hw - 0.15, v + 0.05, 0.55), P(hw - 0.75, v - 0.02, 0.48)], [0.25, 0.25, 0.24, 0.22, 0.16], 0.98, 7)
+    tube([P(hw - 0.6, 0.4, -0.7), P(hw - 0.5, 1.1, -0.55), P(hw - 0.62, 1.55, -0.45)], [0.28, 0.26, 0.17], 0.98, 7)
+    # the wide sleeve hanging from the elbow
+    N, V, C, F = 22, [], [], []
+    rows = [(16.1, 4.75, -1.7, 0.55, 0.9), (16.8, 4.95, -1.8, 1.05, 1.45), (17.8, 5.1, -1.9, 1.4, 1.8), (18.8, 5.15, -1.95, 1.6, 1.9), (19.8, 5.1, -1.95, 1.7, 1.95), (20.8, 4.95, -1.8, 1.65, 1.95), (21.8, 4.6, -1.5, 1.5, 1.9),
+            (22.8, 4.1, -1.1, 1.25, 1.8), (24.0, 3.5, -0.6, 0.9, 1.6), (25.2, 3.0, -0.2, 0.5, 1.2)]
+    f2 = np.linspace(0, len(rows) - 1, 24)
+    for i, f in enumerate(f2):
+        y, x, z, rx, rz = (np.interp(f, range(len(rows)), [r[k] for r in rows]) for k in range(5))
+        for j in range(N):
+            t = 2 * math.pi * j / N
+            q = math.sin(f * 3.1 + 2.4 * math.cos(t - 0.9) + 1.0 * math.sin(2 * t + 0.4 * f)) * (0.7 + 0.3 * math.sin(3 * t + f))
+            k = 1 + 0.075 * q
+            V.append((x + rx * math.sin(t) * k, y - 0.35 * math.cos(t - 1.2), z + rz * math.cos(t) * k)); C.append(tone(0.92 + 0.12 * q))
+    for i in range(len(f2) - 1):
+        for j in range(N):
+            g = (j + 1) % N
+            F += [(i * N + j, i * N + g, (i + 1) * N + g), (i * N + j, (i + 1) * N + g, (i + 1) * N + j)]
+    F += [(0, j + 1, j) for j in range(1, N - 1)]
+    cu(Mesh(V, F, C))
 
-    def on_tablet(p):
-        return Mesh([p], [], c).R(*rot).T(*pos).v[0]
-    tb.R(*rot).T(*pos)
-    out.append(tb)
-    # left forearm coming up to the tablet, the hand over the front of its outer edge
-    hand = on_tablet((1.45, -0.9, 0.55))
-    out.append(sweep([(5.0, 18.6, 0.3), (6.0, 19.2, 1.2), hand - np.array([0.5, 0.5, 0.35])], [0.95, 0.85, 0.7], c, 12))
-    out.append(ell(0.8, 1.25, 0.5, c, 12, 8).R(*rot).T(*hand))
-    # the end of the mantle hanging from the left forearm
-    dr = sweep([(5.6, 21.6, 0.7), (5.85, 19.6, 0.75), (5.95, 17.8, 0.6), (5.75, 16.6, 0.45), (5.5, 16.1, 0.4)],
-               [1.05, 1.1, 0.9, 0.55, 0.25], jit(COPPER * 0.97), 14)
-    k = 0.88 + 0.12 * np.sin(np.arctan2(dr.v[:, 2] - 0.6, dr.v[:, 0] - 6.0) * 6)
-    dr.c = np.clip(dr.c * k[:, None], 0, 1)
-    out.append(dr)
-    # her right foot, heel raised behind
-    out.append(ell(0.85, 0.65, 1.5, c, 12, 8).R(-0.45, 0, 0).T(-1.5, 2.6, -4.3))
-    return out
+
+def feet():
+    # her right foot, the heel raised behind, on its sandal
+    tube([(-4.0, 0.45, -1.4), (-4.35, 0.75, -2.6), (-4.65, 1.6, -3.7), (-4.75, 2.5, -4.5), (-4.65, 3.1, -4.6), (-4.5, 3.4, -4.3)], [0.45, 0.72, 0.80, 0.72, 0.5, 0.1], 0.94, 10)
+    S = [(-3.0, 0.08, -1.0), (-4.9, 0.08, -1.0), (-5.35, 1.0, -3.6), (-5.6, 3.0, -5.7), (-4.4, 3.0, -5.7), (-3.7, 1.0, -3.6)]
+    o = np.array((0, Y_ST, 0))
+    for q in ((0, 1, 2, 5), (5, 2, 3, 4)):
+        P = [np.array(S[i]) + o for i in q]
+        add(CU, P, tone(0.80), (0, 1, 1)); add(CU, [x - np.array((0, 0.32, 0.25)) for x in P], tone(0.7), (0, -1, -1))
+    for i, (x, z) in enumerate(((2.0, 5.35), (-3.6, 4.4))):            # the toes under the hem in front
+        ball((x, 0.35, z), (0.95, 0.42, 1.0), 0.95, 10, 6)
+        for k in range(4):
+            ball((x - 0.6 + 0.4 * k, 0.28, z + 0.85 - 0.06 * k), (0.21, 0.24, 0.34), 0.98, 6, 4)
+    for x, z in ((0.6, 5.55), (1.3, 5.75), (3.6, 5.35), (4.3, 5.2)):   # the broken chain
+        ball((x, 0.16, z), (0.42, 0.16, 0.2), 0.72, 6, 4)
 
 
-def statue():
-    copper = [body()] + head() + crown() + right_arm() + tablet_and_left_arm()
-    tc, gold = torch()
-    copper += tc
-    m = merge(copper).T(0, Y_ST, 0)
-    g = merge(gold).T(0, Y_ST, 0)
-    return m, g
+# ── The pedestal and the fort ──────────────────────────────────────────────
+def square(h, ch=0.0):
+    if not ch:
+        return [(-h, -h), (h, -h), (h, h), (-h, h)]
+    return [(-h + ch, -h), (h - ch, -h), (h, -h + ch), (h, h - ch), (h - ch, h), (-h + ch, h), (-h, h - ch), (-h, -h + ch)]
+
+
+def block(mat, h, y0, y1, c, ch=0.0, h1=None, top=None):
+    """A square storey (or a sloped one, when h1 is given), open below."""
+    for (a, b, L), (a1, b1, _) in zip(sides(square(h, ch)), sides(square(h1 or h, ch))):
+        n = (a[1] + b[1], 0, a[0] + b[0])
+        m = ((a[0] + b[0]) / 2, 0.0, (a[1] + b[1]) / 2)
+        add(mat, [(a[0], y0, a[1]), (b[0], y0, b[1]), (b1[0], y1, b1[1]), (a1[0], y1, a1[1])], c, m)
+    if top is not None:
+        deck(mat, square(h1 or h, ch), y1, top)
+
+
+def pedestal():
+    # stack read on sheet 21
+    block(GR, 9.75, Y_TER2 - 1.2, 19.30, GRAN)
+    block(GR, 9.75, 19.30, 19.84, GRAN_L, 0, 9.05)
+    block(GR, 8.70, 19.7, 21.77, GRAN)
+    block(GR, 8.95, 21.77, 22.35, GRAN_L, top=GRAN_L)
+    block(GR, 8.35, 22.3, 23.92, GRAN)
+    block(GR, 8.35, 23.92, 24.5, GRAN_L, 0, 8.0)
+    block(GR, 8.0, 24.5, 25.6, GRAN)
+    block(GR, 8.0, 25.6, 25.96, GRAN_L, 0, 7.5)
+    block(GR, 7.60, 34.40, 35.20, GRAN)
+    block(GR, 7.95, 35.20, 35.60, GRAN_L)
+    block(GR, 7.95, 35.60, 36.05, GRAN_L, 0, 8.22)
+    block(GR, 8.22, 36.05, 36.95, GRAN)
+    deck(PV, square(8.2), 36.95, GRAN_D)
+    block(GR, 6.75, 36.9, 41.1, GRAN, 1.35)
+    block(GR, 6.95, 41.1, 41.45, GRAN_L, 1.4, top=GRAN_L)
+    block(GR, 6.95, 41.45, 42.15, GRAN_D, 1.4, 6.05, top=GRAN_D)
+    block(CU, 6.10, 42.1, Y_ST, tone(0.98), 1.25, top=tone(1.0))
+    for a, b, L in sides(square(7.5)):
+        with side(a, b):
+            # the loggia between the rusticated corners: four pillars before a deep dark porch
+            rect(GR, -4.95, 4.95, 25.96, 30.45, GRAN)
+            rect(GR, -4.95, 4.95, 26.6, 28.4, GRAN_D, 0.05)
+            bx(GR, -4.95, 4.95, 28.95, 29.4, 0, 0.24, GRAN_L, "ZYy")
+            rect(DK, -4.95, 4.95, 30.4, 34.42, DARK, -1.6)
+            add(GR, [(-4.95, 30.45, -1.6), (4.95, 30.45, -1.6), (4.95, 30.45, 0), (-4.95, 30.45, 0)], GRAN_L, (0, 1, 0))
+            add(GR, [(-4.95, 34.42, -1.6), (4.95, 34.42, -1.6), (4.95, 34.42, 0.1), (-4.95, 34.42, 0.1)], GRAN_D, (0, -1, 0))
+            for u in (-4.35, -1.45, 1.45, 4.35):
+                bx(GR, u - 0.52, u + 0.52, 30.45, 33.85, -0.9, 0.12, GRAN_L, "xXZ")
+                bx(GR, u - 0.66, u + 0.66, 33.85, 34.42, -0.9, 0.28, GRAN_L, "xXZy")
+                for s in (-0.24, 0.0, 0.24):
+                    rect(GR, u + s - 0.05, u + s + 0.05, 30.8, 33.6, GRAN_D, 0.135)
+                bx(GR, u - 0.62, u + 0.62, 30.45, 30.75, -0.9, 0.22, GRAN_L, "xXZY")
+            for u in (-2.9, 0.0, 2.9):
+                bx(GR, u - 0.93, u + 0.93, 30.45, 31.25, -0.6, -0.3, GRAN, "ZY")
+            for s in (-1, 1):                                          # corner piers in rough courses
+                for i in range(14):
+                    y = 25.96 + i * 0.603
+                    j = i % 2
+                    u0, u1 = 4.95 + (0.22 if j else 0.0), 7.5 + 0.14
+                    q = GRAN if j else tuple(np.array(GRAN) * 0.90)
+                    bx(GR, *sorted((s * u0, s * u1)), y + 0.05, y + 0.56, 0, 0.14 + 0.07 * j, q, "xXZYy")
+                rect(GR, *sorted((s * 4.95, s * 7.5)), 25.96, 34.42, GRAN_D)
+                add(GR, [(s * 4.95, 30.4, -1.6), (s * 4.95, 30.4, 0), (s * 4.95, 34.42, 0), (s * 4.95, 34.42, -1.6)], GRAN_D, (-s, 0, 0))
+    for a, b, L in sides(square(8.95)):
+        with side(a, b):
+            for i in range(8):                                         # the little hoods over the disc frieze
+                u = -7.35 + 2.1 * i
+                slab(GR, [(u - 0.55, 22.35), (u + 0.55, 22.35), (u + 0.55, 22.75), (u, 23.25), (u - 0.55, 22.75)], -0.62, 0.05, GRAN_L, back=False, skip=(0,))
+    for a, b, L in sides(square(8.70)):
+        with side(a, b):
+            for i in range(10):
+                u = -7.74 + 1.72 * i
+                P = [(u + 0.68 * math.cos(t), 20.74 + 0.68 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 14, endpoint=False)]
+                slab(GR, P, 0.0, 0.16, GRAN_L, back=False)
+    for a, b, L in sides(square(9.75)):                                # the four doors with their pediments
+        with side(a, b):
+            slab(GR, [(-2.2, 15.0), (2.2, 15.0), (2.2, 18.3), (2.5, 18.3), (0, 19.6), (-2.5, 18.3), (-2.2, 18.3)], 0, 0.55, GRAN_L, back=False, skip=(0,))
+            rect(DK, -0.75, 0.75, 15.1, 17.7, DARK, 0.57)
+            for s in (-1, 1):
+                bx(GR, *sorted((s * 0.95, s * 1.6)), 15.1, 17.9, 0.55, 0.8, GRAN, "xXZY")
+    for a, b, L in sides(square(8.22)):                                # parapet of the balcony with its round-headed posts
+        with side(a, b):
+            bx(GR, -8.22, 8.22, 36.9, 38.15, -0.42, 0.0, GRAN, "zZY")
+            for i in range(6):
+                u = -7.9 + 3.16 * i
+                P = [(u - 0.32, 36.95), (u + 0.32, 36.95), (u + 0.32, 38.35)] + [(u + 0.32 * math.cos(t), 38.35 + 0.32 * math.sin(t)) for t in np.linspace(0, math.pi, 6)[1:-1]] + [(u - 0.32, 38.35)]
+                slab(GR, P, -0.52, 0.10, GRAN_L, skip=(0,))
+    for a, b, L in sides(square(6.75)):
+        with side(a, b):
+            slab(GR, [(-1.2, 36.9), (1.2, 36.9), (1.2, 39.6), (1.4, 39.6), (0, 40.5), (-1.4, 39.6), (-1.2, 39.6)], 0, 0.32, GRAN_L, back=False, skip=(0,))
+            rect(DK, -0.6, 0.6, 36.95, 39.2, DARK, 0.35)
+            for y in (37.9, 39.0, 40.1):
+                rect(GR, -5.4, -1.45, y, y + 0.06, GRAN_D, 0.03); rect(GR, 1.45, 5.4, y, y + 0.06, GRAN_D, 0.03)
+
+
+def terraces():
+    for h, y0, y1, th in ((H_TER1, 8.0, Y_TER1, 0.5), (H_TER2, 11.9, Y_TER2, 0.45)):
+        fl = y1 - 1.05
+        for a, b, L in sides(square(h)):
+            with side(a, b):
+                rect(CO, -h, h, y0, y1 - 0.25, CONC)
+                bx(CO, -h - 0.1, h + 0.1, y1 - 0.25, y1, -th, 0.1, CONC_L, "zZYy")
+                rect(CO, -h, h, y0, y0 + 0.9, tuple(np.array(CONC) * 0.88), 0.04)
+                add(CO, [(-h + th, fl, -th), (h - th, fl, -th), (h - th, y1 - 0.25, -th), (-h + th, y1 - 0.25, -th)], CONC, (0, 0, -1))
+                if h > 15:
+                    for s in (-1, 1):
+                        for u in (14.4, 16.1):
+                            rect(DK, *sorted((s * (u - 0.55), s * (u + 0.55))), 9.2, 10.9, DARK, 0.06)
+                else:
+                    for s in (-1, 1):
+                        rect(DK, *sorted((s * 11.6, s * 11.9)), 13.4, 14.3, DARK, 0.05)
+        deck(PV, square(h - th), fl, PAVE)
+    # the plaza behind the back terraces: the great double stair (north elevation)
+    for s in (-1, 1):
+        for i in range(12):
+            u = s * (13.2 - i * 0.72)
+            y = 8.4 + (i + 1) * 0.40
+            bx(CO, *sorted((u, u - s * 0.74)), 8.2, y, -23.4, -H_TER1 + 0.1, CONC, "xXzY")
+        slab(CO, [(s * 13.6, 8.2), (s * 13.6, 9.6), (s * 4.6, 14.2), (s * 3.6, 14.2), (s * 3.6, 8.2)], -23.75, -23.4, CONC_L, skip=(4,))
+        for i in range(8):
+            u = s * (8.2 - i * 0.6)
+            bx(CO, *sorted((u, u - s * 0.62)), 12.0, 12.5 + i * 0.36, -15.6, -H_TER2 + 0.1, CONC, "xXzY")
+    bx(CO, -4.6, 4.6, 8.2, 13.2, -23.6, -H_TER1 + 0.1, CONC, "xXzY")
+    rect_back = [(-2.4, 8.3), (2.4, 8.3), (2.4, 11.2), (-2.4, 11.2)]
+    add(DK, [(x, y, -23.66) for x, y in rect_back], DARK, (0, 0, -1))
+    bx(CO, -3.2, 3.2, 12.0, 15.2, -15.6, -H_TER2 + 0.1, CONC, "xXzY")
+
+
+def fort():
+    R = STAR if ring_area(STAR) > 0 else STAR[::-1]
+    I = offset(R, -1.25)
+    I2 = offset(R, 0.35)
+    fl = Y_FORT - 0.75
+    for a, b, L in sides(R):                                           # battered granite walls
+        with side(a, b):
+            P = [(-L / 2, FOUND, 0.0), (L / 2, FOUND, 0.0), (L / 2, Y_FORT - 0.45, 0.0), (-L / 2, Y_FORT - 0.45, 0.0)]
+            add(FW, P, FORT, (0, 0, 1))
+            bx(FW, -L / 2 - 0.12, L / 2 + 0.12, Y_FORT - 0.45, Y_FORT - 0.12, -0.3, 0.16, COPE, "ZYy")
+            rect(FW, -L / 2, L / 2, 0.0, 0.8, tuple(np.array(FORT) * 0.85), 0.05)
+    n = len(R)
+    for i in range(n):                                                 # sloping coping and the inner face of the parapet
+        j = (i + 1) % n
+        a, b, c, d = R[i], R[j], I[j], I[i]
+        add(FW, [(a[0], Y_FORT - 0.12, a[1]), (b[0], Y_FORT - 0.12, b[1]), (c[0], Y_FORT, c[1]), (d[0], Y_FORT, d[1])], COPE, (0, 1, 0))
+        m = ((a[0] + b[0]) / 2 - (c[0] + d[0]) / 2, 0, (a[1] + b[1]) / 2 - (c[1] + d[1]) / 2)
+        add(FW, [(d[0], fl, d[1]), (c[0], fl, c[1]), (c[0], Y_FORT, c[1]), (d[0], Y_FORT, d[1])], FORT, (-m[0], 0, -m[2]))
+    deck(PV, I, fl, PAVE)
+    # planted beds in the points of the star and along the terrace
+    for i in range(n):
+        p, q, r = np.array(I[i - 1]), np.array(I[i]), np.array(I[(i + 1) % n])
+        u, v = p - q, r - q
+        lu, lv = np.linalg.norm(u), np.linalg.norm(v)
+        if u[0] * v[1] - u[1] * v[0] < 0 and lu > 7 and lv > 7 and np.dot(u, v) / lu / lv > -0.35:
+            k = min(7.5, lu * 0.6, lv * 0.6)
+            T = [tuple(q + (u / lu + v / lv) * 0.45), tuple(q + u / lu * k + v / lv * 0.45), tuple(q + v / lv * k + u / lu * 0.45)]
+            if ring_area(T) < 0:
+                T = T[::-1]
+            deck("jardin", T, fl + 0.5, GRASS)
+            for a, b, L in sides(T):
+                with side(a, b):
+                    rect(CO, -L / 2, L / 2, fl, fl + 0.55, CONC_L)
+    for a, b, L in sides(square(H_TER1)):
+        with side(a, b):
+            if (a[1] + b[1]) < -20:
+                continue
+            for s in (-1, 1):
+                bx(CO, *sorted((s * 6.5, s * 12.5)), fl, fl + 0.6, 0.0, 3.2, CONC_L, "xXZ")
+                u0, u1 = sorted((s * 6.5, s * 12.5))
+                add("jardin", [(u0, fl + 0.6, 0), (u1, fl + 0.6, 0), (u1, fl + 0.6, 3.2), (u0, fl + 0.6, 3.2)], GRASS, (0, 1, 0))
+            for x in (-3.3, 0.0, 3.3):
+                bx(CO, x - 1.2, x + 1.2, fl, fl + 0.45, 0.4, 1.0, CONC_L, "xXZY")
+    # the entrance at the back, with the bronze doors of the old fort, and its two outer stairs
+    zs = min(p[1] for p in R if abs(p[0]) < 3)
+    add(FW, [(-2.0, 0, zs - 0.2), (2.0, 0, zs - 0.2), (2.0, 5.4, zs - 0.2), (-2.0, 5.4, zs - 0.2)], COPE, (0, 0, -1))
+    add("bronce", [(-1.35, 0.05, zs - 0.26), (1.35, 0.05, zs - 0.26), (1.35, 4.5, zs - 0.26), (-1.35, 4.5, zs - 0.26)], (0.22, 0.19, 0.14), (0, 0, -1))
 
 
 def main():
-    out = ROOT / "models" / "Q9202"
-    out.mkdir(parents=True, exist_ok=True)
-    stone = merge(fort() + pedestal())
-    bronze, gold = statue()
-    parts = [("fort_and_pedestal", stone), ("statue", bronze, {"material": "patina"}),
-             ("flame", gold, {"material": "gilt"})]
-    tris, size = write_glb(out / "model.glb", parts, roughness=0.9,
-                           materials={"patina": {"metallic": 0.15, "roughness": 0.65},
-                                      "gilt": {"metallic": 0.8, "roughness": 0.32}})
-    allv = np.vstack([stone.v, bronze.v, gold.v])
-    lo, hi = allv.min(0), allv.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
-    fp = [[round(x, 2), round(z, 2)] for x, z in offset(STAR, 1.0)]
-    print("footprint:", json.dumps(fp))
+    for f in (fort, terraces, pedestal, robe, head, crown, right_arm, torch, tablet_and_left_arm, feet):
+        f()
+    R = STAR if ring_area(STAR) > 0 else STAR[::-1]
+    save("Q9202", [[round(x, 1), round(z, 1)] for x, z in offset(R, 1.0)], vary=0.06, freq=0.05, look={"patina": {"metallic": 0.15, "roughness": 0.65}, "gilt": {"metallic": 0.8, "roughness": 0.32}})
 
 
 if __name__ == "__main__":

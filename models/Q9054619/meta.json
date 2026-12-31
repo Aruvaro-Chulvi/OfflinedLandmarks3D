@@ -46,6 +46,14 @@
     {
       "title": "PNOA orthophoto (Instituto Geográfico Nacional, CC BY 4.0) — roof layout: perimeter hipped roofs, light wells, hemicycle roof with its glazed fan and round skylights",
       "url": "https://www.ign.es/wms-inspire/pnoa-ma"
+    },
+    {
+      "title": "IGN surface model MDS05, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es) — heights of roofs and eaves",
+      "url": "https://www.scne.es"
+    },
+    {
+      "title": "Wikimedia Commons — photographs consulted when it was rebuilt in December 2026: «Congreso de los Diputados (España) 14.jpg», «Congreso de los Diputados, España, panorámica, verano de 2014.jpg», «Congreso de los Diputados - Madrid 01.jpg»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Palacio_de_las_Cortes,_Madrid"
     }
   ],
   "footprint": [
@@ -114,8 +122,8 @@
       31.7
     ]
   ],
-  "triangles": 27804,
-  "notes": "Built by code (model_sources/Q9054619_palacio_de_las_cortes.py, tools/meshkit.py) with AI assistance. Outline, light wells and the relative layout of the inner ranges and the hemicycle from OpenStreetMap; the OSM heights (13–16.5 m) are too low for the façade seen in photos, so all heights were measured on a near-frontal photo (±5 %): ground floor rusticated to 9.6 m, main cornice 15.9–16.35 m, attic coping 19.1 m, portico columns to 13.0 m, pediment apex 20.9 m. Main façade with four window bays a side, pilasters on the main floor, the hexastyle Corinthian portico with «CONGRESO DE LOS DIPUTADOS», the pediment relief (stylised figures), the bronze doors, the steps and the two lions (stylised). The side and rear façades repeat the same window system (13 bays on the sides, an entrance in the middle of the Floridablanca side): their exact bay counts were not checked. Roofs are simplified to low hipped zinc roofs at uniform pitches; the hemicycle roof is a low half dome with the glazed fan, the strip in front of it a low barrel; the halls beside the central range are shown with glazed vaults at 13.5 m (OSM parts 'height 8'; their real roofing is uncertain). The footprint is the outline (with the portico and the lion pedestals) grown by 1 m, so the street corners beside the portico are not cleared.",
+  "triangles": 21292,
+  "notes": "Built by code (model_sources/Q9054619_palacio_de_las_cortes.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The Corinthian portico with its steps and pediment, the two bronze lions, the fronts to the Carrera de San Jerónimo and the side streets, the roofs and light wells seen on the orthophoto. Plan from OpenStreetMap; heights from photographs and the IGN surface model. The relief and the lions are simplified. Estimated: the windows at the back and the walls of the light wells. Not modelled: interiors, the later extensions across the street.",
   "ground": "keep",
   "seat": {
     "v": 1,
@@ -166,7 +174,255 @@
       ],
       [
         -30.0,
-        -15.5
+        -30.0
+      ],
+      [
+        -30.2,
+        -27.0
+      ],
+      [
+        -30.8,
+        -27.0
+      ],
+      [
+        -31.0,
+        -26.2
+      ],
+      [
+        -30.8,
+        -24.0
+      ],
+      [
+        -30.0,
+        -23.8
+      ],
+      [
+        -30.0,
+        -23.2
+      ],
+      [
+        -30.8,
+        -23.0
+      ],
+      [
+        -31.0,
+        -22.2
+      ],
+      [
+        -30.8,
+        -20.0
+      ],
+      [
+        -30.0,
+        -19.8
+      ],
+      [
+        -30.0,
+        -19.2
+      ],
+      [
+        -30.8,
+        -19.0
+      ],
+      [
+        -31.0,
+        -18.0
+      ],
+      [
+        -30.8,
+        -15.0
+      ],
+      [
+        -30.0,
+        -14.8
+      ],
+      [
+        -30.0,
+        -14.2
+      ],
+      [
+        -30.8,
+        -14.0
+      ],
+      [
+        -31.0,
+        -13.2
+      ],
+      [
+        -30.8,
+        -11.0
+      ],
+      [
+        -30.0,
+        -10.8
+      ],
+      [
+        -30.0,
+        -10.2
+      ],
+      [
+        -30.8,
+        -10.0
+      ],
+      [
+        -31.0,
+        -9.2
+      ],
+      [
+        -30.8,
+        -7.0
+      ],
+      [
+        -30.0,
+        -6.8
+      ],
+      [
+        -30.0,
+        -6.2
+      ],
+      [
+        -30.8,
+        -6.0
+      ],
+      [
+        -31.0,
+        -5.0
+      ],
+      [
+        -31.0,
+        -3.0
+      ],
+      [
+        -30.8,
+        -2.0
+      ],
+      [
+        -30.2,
+        -2.0
+      ],
+      [
+        -30.0,
+        -0.8
+      ],
+      [
+        -30.2,
+        3.0
+      ],
+      [
+        -30.8,
+        3.0
+      ],
+      [
+        -31.0,
+        3.8
+      ],
+      [
+        -30.8,
+        6.0
+      ],
+      [
+        -30.0,
+        6.2
+      ],
+      [
+        -30.0,
+        6.8
+      ],
+      [
+        -30.8,
+        7.0
+      ],
+      [
+        -31.0,
+        8.0
+      ],
+      [
+        -30.8,
+        11.0
+      ],
+      [
+        -30.0,
+        11.2
+      ],
+      [
+        -30.0,
+        11.8
+      ],
+      [
+        -30.8,
+        12.0
+      ],
+      [
+        -31.0,
+        12.8
+      ],
+      [
+        -30.8,
+        15.0
+      ],
+      [
+        -30.0,
+        15.2
+      ],
+      [
+        -30.0,
+        15.8
+      ],
+      [
+        -30.8,
+        16.0
+      ],
+      [
+        -31.0,
+        16.8
+      ],
+      [
+        -30.8,
+        19.0
+      ],
+      [
+        -30.0,
+        19.2
+      ],
+      [
+        -30.0,
+        19.8
+      ],
+      [
+        -30.8,
+        20.0
+      ],
+      [
+        -31.0,
+        23.0
+      ],
+      [
+        -30.8,
+        24.0
+      ],
+      [
+        -30.2,
+        24.0
+      ],
+      [
+        -30.0,
+        24.8
+      ],
+      [
+        -30.8,
+        25.0
+      ],
+      [
+        -31.0,
+        27.2
+      ],
+      [
+        -30.8,
+        28.0
+      ],
+      [
+        -30.2,
+        28.0
       ],
       [
         -29.8,
@@ -181,87 +437,55 @@
         32.5
       ],
       [
-        -24.2,
+        -24.5,
         33.0
       ],
       [
-        -16.8,
+        -17.5,
         33.0
       ],
       [
-        -13.0,
-        33.5
+        -14.0,
+        34.2
       ],
       [
-        -13.0,
-        34.5
+        -13.8,
+        38.0
       ],
       [
-        -12.8,
-        35.0
+        -13.2,
+        38.0
       ],
       [
         -12.2,
-        35.0
-      ],
-      [
-        -12.0,
-        35.8
-      ],
-      [
-        -11.8,
-        38.0
-      ],
-      [
-        -11.2,
-        38.0
-      ],
-      [
-        -10.2,
         39.5
       ],
       [
-        -5.0,
+        -6.0,
         40.0
       ],
       [
-        10.0,
+        12.0,
         39.8
       ],
       [
-        10.0,
+        12.0,
         39.2
       ],
       [
-        11.5,
+        13.5,
         38.2
       ],
       [
-        12.0,
-        37.2
+        14.0,
+        36.8
       ],
       [
-        12.0,
-        35.8
+        14.0,
+        34.2
       ],
       [
-        12.2,
-        35.0
-      ],
-      [
-        12.8,
-        35.0
-      ],
-      [
-        13.0,
-        34.5
-      ],
-      [
-        13.0,
-        33.5
-      ],
-      [
-        16.8,
+        17.5,
         33.0
       ],
       [

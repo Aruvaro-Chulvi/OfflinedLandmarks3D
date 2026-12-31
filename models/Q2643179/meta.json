@@ -34,20 +34,20 @@
       "url": "https://es.wikipedia.org/wiki/Sinagoga_de_C%C3%B3rdoba"
     },
     {
-      "title": "Wikimedia Commons — «Patio of the Synagogue of Córdoba.JPG», «Puerta de la Sinagoga de Córdoba.jpg», «Córdoba-judería-Sinagoga-20110917.jpg» (the courtyard, the façade door with its wooden lattice and windows, brick and rubble masonry), «Synagogue - Cordoue (ES61) - 2023-04-28 - 2.jpg» (the hall, its high arched windows); heights by proportion, ±10 %",
-      "url": "https://commons.wikimedia.org/wiki/Category:Synagogue_of_C%C3%B3rdoba"
-    },
-    {
-      "title": "PNOA orthophoto (IGN, CC BY 4.0 scne.es): the roofs and the courtyard; IGN MDT05 via tools/terrain.py for the ground",
-      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
-    },
-    {
       "title": "Wikidata Q2643179",
       "url": "https://www.wikidata.org/wiki/Q2643179"
+    },
+    {
+      "title": "IGN/CNIG (Spain) — terrain model MDT and lidar surface MDS: ground levels and heights, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es)",
+      "url": "https://centrodedescargas.cnig.es/CentroDescargas/"
+    },
+    {
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: \"Eine der wenigen erhaltenen mittelalterlichen Synagogen in Spanien\". 01.jpg; Córdoba-judería-Sinagoga-20110917.jpg; Patio of the Synagogue of Córdoba 2.jpg; Patio of the Synagogue of Córdoba.JPG; Pavement courtyard of the Synagogue of Córdoba.jpg; Puerta de la Sinagoga de Córdoba.jpg; Synagogue - Cordoue (ES61) - 2023-04-28 - 1.jpg; Juderia - Cordoba, Spain (11174786634).jpg",
+      "url": "https://commons.wikimedia.org/wiki/Category:Synagogue_of_C%C3%B3rdoba%2C_Spain"
     }
   ],
-  "notes": "Built by code (model_sources/Q2643179_sinagoga_de_cordoba.py, tools/meshkit.py) with AI assistance. A very small building, modelled at its real size: the prayer hall (6.4 × 6.95 m inside, walls to 10 m, a hipped tiled roof to 12.2 m) with brick lacing and a ring of small arched high windows; the vestibule and women's-gallery wing south of it under a lean-to roof (8.2 to 7.0 m); the narrow stair wing along calle Judíos; the courtyard with its paving and pots, the façade with the arched door and wooden lattice, two windows and the small window above, the street wall with the entrance gate and the walls of the neighbouring houses round the courtyard (4.5 m). Only the exterior: the plasterwork, the hejal and the gallery arches inside are not modelled (the roof is closed). Uncertain (±): the heights of the walls and roofs (±1 m: only the 11.5 m inner height is published), the split between the hall roof and the wing roof (from the orthophoto), the east wing's use (stair, from Wikipedia). Ground flat (MDT05, ±0.5 m): flatten.",
-  "triangles": 1516,
+  "notes": "Built by code (model_sources/Q2643179_sinagoga_de_cordoba.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The hipped roof whose southern slope runs down to the courtyard, the brick and rubble walls, the arched door with its lattice, the courtyard with its pebble floor, plaque, pots and studded door. Uncertain: the high windows of the hall and the sides hidden by the houses.",
+  "triangles": 3574,
   "ground": "keep",
   "seat": {
     "v": 1,
@@ -74,15 +74,19 @@
       ],
       [
         -7.0,
-        -3.8
+        -3.5
       ],
       [
         -6.8,
-        6.0
+        7.0
       ],
       [
         -6.2,
-        6.0
+        7.0
+      ],
+      [
+        -6.0,
+        9.2
       ],
       [
         -5.8,
@@ -91,6 +95,10 @@
       [
         -5.2,
         10.0
+      ],
+      [
+        -5.0,
+        10.5
       ],
       [
         -4.8,
@@ -117,40 +125,28 @@
         13.2
       ],
       [
-        3.5,
+        2.8,
+        13.0
+      ],
+      [
+        3.0,
         12.2
       ],
       [
-        4.0,
+        4.5,
         11.2
       ],
       [
-        4.0,
-        9.8
-      ],
-      [
-        4.2,
-        9.0
-      ],
-      [
-        4.8,
-        9.0
-      ],
-      [
         5.0,
-        6.8
+        10.2
       ],
       [
         5.2,
-        6.0
+        8.0
       ],
       [
         5.8,
-        6.0
-      ],
-      [
-        6.0,
-        3.8
+        8.0
       ],
       [
         6.2,
@@ -159,10 +155,6 @@
       [
         6.8,
         3.0
-      ],
-      [
-        7.2,
-        1.5
       ],
       [
         7.8,
@@ -197,5 +189,6 @@
         -9.0
       ]
     ]
-  ]
+  ],
+  "seat_plinth": false
 }

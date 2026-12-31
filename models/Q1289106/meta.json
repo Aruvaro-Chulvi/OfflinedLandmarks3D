@@ -46,10 +46,6 @@
       "url": "https://www.ign.es/wms-inspire/pnoa-ma"
     },
     {
-      "title": "Terrain: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py) — the ground falls about 8 m from the east end to the west end",
-      "url": "https://centrodedescargas.cnig.es"
-    },
-    {
       "title": "Monasterio de San Juan de los Reyes — Wikipedia (es): single nave with chapels between the buttresses, cimborrio over the head, north and west portals, the chains of the captives, the two-storey cloister and its garden in four parts with a well",
       "url": "https://es.wikipedia.org/wiki/Monasterio_de_San_Juan_de_los_Reyes"
     },
@@ -58,24 +54,12 @@
       "url": "https://en.wikipedia.org/wiki/Monastery_of_San_Juan_de_los_Reyes"
     },
     {
-      "title": "Wikimedia Commons — «Fachada norte de la Iglesia de San Juan de los Reyes (Toledo).jpg» and «Monastery of San Juan de los Reyes, Toledo.jpg» (north façade, bays, portal; heights measured on them ±10 %)",
-      "url": "https://commons.wikimedia.org/wiki/File:Fachada_norte_de_la_Iglesia_de_San_Juan_de_los_Reyes_(Toledo).jpg"
+      "title": "IGN/CNIG (Spain) — terrain model MDT and lidar surface MDS: ground levels and heights, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es)",
+      "url": "https://centrodedescargas.cnig.es/CentroDescargas/"
     },
     {
-      "title": "Wikimedia Commons — «Exterior of the Church of the Monastery of San Juan de los Reyes (Toledo)-3.jpg» (north wall and portal) and «Exterior of the Church of the Monastery of San Juan de los Reyes (Toledo)-5.jpg» (the head with the chains and the lantern)",
-      "url": "https://commons.wikimedia.org/wiki/File:Exterior_of_the_Church_of_the_Monastery_of_San_Juan_de_los_Reyes_(Toledo)-5.jpg"
-    },
-    {
-      "title": "Wikimedia Commons — «San Juan de los Reyes (Toledo). Ábside.jpg» and «Exterior of the Church of the Monastery of San Juan de los Reyes (Toledo).jpg» (the east end and its chains)",
-      "url": "https://commons.wikimedia.org/wiki/File:San_Juan_de_los_Reyes_(Toledo)._%C3%81bside.jpg"
-    },
-    {
-      "title": "Wikimedia Commons — «Monasterio San Juan de los Reyes - panoramio.jpg» and «SAN JUAN DE LOS REYES. TOLEDO, SPAIN.jpg» (the lantern and its dome, the roofs, the south side over the cloister)",
-      "url": "https://commons.wikimedia.org/wiki/File:Monasterio_San_Juan_de_los_Reyes_-_panoramio.jpg"
-    },
-    {
-      "title": "Wikimedia Commons — «San Juan de los Reyes Claustro.jpg» (the two floors of the cloister arcades, five bays a side)",
-      "url": "https://commons.wikimedia.org/wiki/File:San_Juan_de_los_Reyes_Claustro.jpg"
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: España - Toledo - Convento de San Juan de los Reyes - Fachada.JPG; Fachada lateral de San Juan de Los Reyes. Toledo. España.jpg; Monasterio de San Juan de los Reyes, Toledo (6466912791).jpg; Monasterio de San Juan de los Reyes, Toledo 01.jpg; Monasterio de San Juan de los Reyes, Toledo 05.jpg; Monasterio de San Juan de los Reyes, Toledo.jpg; Monasterio San Juan de los Reyes - panoramio (1).jpg; Monastery of San Juan de los Reyes, 1477 - 1504, Toledo (1) (29455617236).jpg; SAN JUAN DE LOS REYES. TOLEDO, SPAIN.jpg; Toledo - Monasterio de San Juan de los Reyes 01.jpg; Toledo - Monasterio de San Juan de los Reyes ext 01.jpg; Toledo Capital - 152 (38249214101).jpg; Toledo, Spain - panoramio (4).jpg; Toledo-San Juan de Reyes-1.jpg; Claustros San Juan de los Reyes 03.jpg; Claustros San Juan de los Reyes 08.jpg; España - Toledo - Convento de San Juan de los Reyes - Patio Interior 001.JPG; España - Toledo - Convento de San Juan de los Reyes - Patio Interior 002.JPG; Claustro alto del Monasterio de San Juan de los Reyes (Toledo).jpg; Claustro del Monasterio de San Juan de los Reyes.jpg; España - Toledo - Iglesia de San Juan de los Reyes - Vista Posterior 001.JPG; España - Toledo - Iglesia de San Juan de los Reyes - Entrada Lateral.JPG; Exterior of the Church of the Monastery of San Juan de los Reyes (Toledo)-2.jpg; Exterior of the Church of the Monastery of San Juan de los Reyes (Toledo)-3.jpg; Exterior of the Church of the Monastery of San Juan de los Reyes (Toledo)-4.jpg; Exterior of the Church of the Monastery of San Juan de los Reyes (Toledo)-5.jpg; Exterior of the Church of the Monastery of San Juan de los Reyes (Toledo)-Chains.jpg; Exterior of the Church of the Monastery of San Juan de los Reyes (Toledo).jpg; Fachada norte de la Iglesia de San Juan de los Reyes (Toledo).jpg; Gothic San Juan de los Reyes Toledo - Spain - 01.jpg; Iglesia de San Juan de los Reyes - 01.jpg; Iglesia de San Juan de los Reyes - 02.jpg; Lateral San Juan de los Reyes 01.jpg; Monasterio de San Juan de los Reyes - panoramio.jpg; Monasterio de San Juan de los Reyes - Toledo 01.jpg; Exterior of the Church of the Monastery of San Juan de los Reyes (Toledo)-Portal.jpg",
+      "url": "https://commons.wikimedia.org/wiki/Category:Monastery_of_San_Juan_de_los_Reyes"
     }
   ],
   "ground": "keep",
@@ -84,8 +68,8 @@
     33
   ],
   "ground_low": -5,
-  "triangles": 31612,
-  "notes": "Built by code (model_sources/Q1289106_san_juan_de_los_reyes.py, tools/meshkit.py) with AI assistance. The church: single nave of four bays (granite, 23.3 m to the cornice) with pointed windows, the cresting along their sills and along the roofline, buttresses with pinnacles and statues, the chapels between the south buttresses under the cloister roof, a hipped tiled roof; the head (23.6 m) with its balustrade, corner pinnacles, the great north window, the blind arcades, the frieze and the iron chains of the captives on its north and east faces; the octagonal lantern over the crossing with its windows, corner pinnacles, balustrade, ribbed dome, little lantern and cross (38.3 m); the north portal (Covarrubias) with clustered pilasters, statues, niche, gable and cross, on the Plaza de San Juan de los Reyes (y = 0, ground_at); the west door at the level of the street below the west end, and the stair turret on the north-west corner. The cloister: two floors of arcades on the garden (pointed arches with tracery below, mixtilinear arches over balustrades above, piers with pinnacles, cresting), the walks with their floor, vault and lean-to roofs; the garden in four hedged beds round the well, with a fir, a magnolia and two orange trees (not mapped: placed as on the photographs). The convent ranges (rendered, tiled roofs) from the OSM parts. Every wall goes down to 1.5 m below the real ground (MDT05). Uncertain: the heights of the lantern and the dome (±2 m), the west portal (its design and the level of its sill; the street there is about 5 m below the plaza), the heights of the ranges (from their levels in OSM), the trees. The brief named the Covarrubias portal as the west one: it is on the north side, facing the plaza (photographs), and is modelled there. Simplified: tracery, sculpture and heraldry, the interior.",
+  "triangles": 56073,
+  "notes": "Built by code (model_sources/Q1289106_san_juan_de_los_reyes.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The church with its granite walls, the pinnacles, the chains of the freed captives, the portal, the octagonal lantern with its cresting, the bell gable; the two-storey cloister with its tracery and mixtilinear arches. Uncertain: the statues, simplified, and the monastery wing on the north.",
   "seat": {
     "v": 1,
     "skirt": 8.0,
@@ -159,23 +143,103 @@
       ],
       [
         -29.0,
-        -4.2
+        -16.2
+      ],
+      [
+        -29.8,
+        -16.0
+      ],
+      [
+        -30.0,
+        -15.2
+      ],
+      [
+        -29.2,
+        -15.0
+      ],
+      [
+        -29.0,
+        -10.5
+      ],
+      [
+        -29.2,
+        -9.0
+      ],
+      [
+        -29.8,
+        -9.0
+      ],
+      [
+        -30.0,
+        -8.5
+      ],
+      [
+        -30.0,
+        -7.5
+      ],
+      [
+        -29.8,
+        -7.0
+      ],
+      [
+        -29.2,
+        -7.0
+      ],
+      [
+        -29.0,
+        -4.0
+      ],
+      [
+        -29.2,
+        -3.0
+      ],
+      [
+        -29.8,
+        -3.0
+      ],
+      [
+        -30.0,
+        -2.2
+      ],
+      [
+        -30.0,
+        -0.8
+      ],
+      [
+        -29.5,
+        0.2
+      ],
+      [
+        -28.0,
+        1.2
+      ],
+      [
+        -28.0,
+        1.8
+      ],
+      [
+        -29.0,
+        2.5
+      ],
+      [
+        -29.0,
+        3.5
       ],
       [
         -28.8,
-        0.0
+        4.0
       ],
       [
         -28.2,
-        0.0
+        4.0
       ],
       [
         -28.0,
-        2.0
+        5.0
       ],
       [
         -28.0,
-        6.0
+        7.0
       ],
       [
         -28.2,
@@ -198,24 +262,24 @@
         8.8
       ],
       [
-        -32.5,
+        -31.8,
+        9.0
+      ],
+      [
+        -32.0,
         9.8
       ],
       [
-        -33.0,
-        10.5
-      ],
-      [
-        -33.0,
+        -34.0,
         11.5
       ],
       [
         -34.0,
-        12.2
+        12.5
       ],
       [
-        -34.0,
-        12.8
+        -33.5,
+        13.2
       ],
       [
         -32.5,
@@ -226,183 +290,135 @@
         15.5
       ],
       [
-        -32.2,
-        20.0
+        -32.0,
+        18.5
       ],
       [
-        -32.8,
-        20.0
+        -32.5,
+        20.2
       ],
       [
-        -33.0,
+        -33.5,
         20.8
       ],
       [
+        -34.0,
+        21.5
+      ],
+      [
+        -34.0,
+        22.5
+      ],
+      [
+        -33.0,
+        23.2
+      ],
+      [
         -32.8,
-        23.0
-      ],
-      [
-        -32.2,
-        23.0
-      ],
-      [
-        -32.0,
-        23.8
-      ],
-      [
-        -31.2,
         24.0
       ],
       [
-        -31.0,
-        24.8
+        -32.0,
+        24.2
       ],
       [
-        -30.2,
+        -31.8,
         25.0
       ],
       [
+        -31.0,
+        25.2
+      ],
+      [
+        -30.8,
+        26.0
+      ],
+      [
         -30.0,
-        25.8
+        26.2
+      ],
+      [
+        -29.5,
+        27.2
       ],
       [
         -28.5,
-        26.8
+        27.8
       ],
       [
         -27.8,
-        29.0
+        30.0
       ],
       [
         -27.2,
-        29.0
+        30.0
       ],
       [
         -26.2,
-        30.5
+        31.5
       ],
       [
-        -22.2,
-        31.0
-      ],
-      [
-        -11.0,
-        31.2
-      ],
-      [
-        -11.0,
-        31.8
-      ],
-      [
-        -10.2,
+        -21.8,
         32.0
       ],
       [
-        -8.8,
+        -13.2,
         32.0
       ],
       [
-        -8.0,
+        -9.0,
         31.8
       ],
       [
-        -8.0,
+        -9.0,
         31.2
       ],
       [
-        -6.8,
+        -6.0,
         31.0
+      ],
+      [
+        -5.0,
+        31.2
+      ],
+      [
+        -5.0,
+        31.8
       ],
       [
         -4.2,
-        31.0
+        32.0
       ],
       [
-        -2.8,
-        31.5
+        -3.2,
+        33.5
       ],
       [
-        -2.2,
-        32.5
+        0.0,
+        34.0
       ],
       [
-        0.5,
+        6.0,
+        34.0
+      ],
+      [
+        9.0,
+        33.8
+      ],
+      [
+        9.0,
+        33.2
+      ],
+      [
+        9.8,
         33.0
       ],
       [
-        5.5,
-        33.0
-      ],
-      [
-        8.2,
-        32.5
-      ],
-      [
-        8.8,
+        10.8,
         31.5
       ],
       [
-        10.2,
-        31.0
-      ],
-      [
-        14.0,
-        31.2
-      ],
-      [
-        14.0,
-        31.8
-      ],
-      [
-        14.8,
-        32.0
-      ],
-      [
-        16.2,
-        32.0
-      ],
-      [
-        17.0,
-        31.8
-      ],
-      [
-        17.0,
-        31.2
-      ],
-      [
-        18.5,
-        31.0
-      ],
-      [
-        21.5,
-        31.0
-      ],
-      [
-        23.0,
-        31.2
-      ],
-      [
-        23.0,
-        31.8
-      ],
-      [
-        23.8,
-        32.0
-      ],
-      [
-        25.2,
-        32.0
-      ],
-      [
-        26.0,
-        31.8
-      ],
-      [
-        26.0,
-        31.2
-      ],
-      [
-        26.5,
+        15.2,
         31.0
       ],
       [
@@ -414,20 +430,20 @@
         30.2
       ],
       [
-        29.0,
-        29.8
+        30.2,
+        29.5
       ],
       [
-        32.0,
-        28.8
+        30.8,
+        28.5
       ],
       [
-        32.0,
-        28.2
-      ],
-      [
-        32.8,
+        31.5,
         28.0
+      ],
+      [
+        33.0,
+        27.8
       ],
       [
         33.0,
@@ -450,56 +466,36 @@
         25.2
       ],
       [
-        35.8,
-        25.0
-      ],
-      [
-        36.0,
+        36.5,
         24.2
       ],
       [
         37.5,
-        23.2
+        21.8
       ],
       [
-        38.0,
-        22.5
-      ],
-      [
-        38.0,
-        21.5
-      ],
-      [
-        38.5,
+        39.0,
         20.8
       ],
       [
-        39.5,
+        39.0,
         20.2
       ],
       [
-        40.0,
+        38.0,
+        19.8
+      ],
+      [
+        38.0,
         19.2
       ],
       [
-        40.0,
-        17.8
+        38.8,
+        19.0
       ],
       [
-        40.2,
-        17.0
-      ],
-      [
-        41.0,
-        16.8
-      ],
-      [
-        41.0,
-        16.2
-      ],
-      [
-        39.5,
-        15.2
+        39.0,
+        17.5
       ],
       [
         38.8,
@@ -510,84 +506,80 @@
         13.0
       ],
       [
-        38.0,
-        12.2
-      ],
-      [
         37.2,
-        12.0
+        11.5
       ],
       [
-        36.2,
-        10.5
+        36.5,
+        11.0
       ],
       [
-        35.2,
+        35.5,
+        11.0
+      ],
+      [
+        34.8,
         10.0
       ],
       [
-        33.0,
-        9.8
+        34.2,
+        10.0
       ],
       [
-        33.0,
-        9.2
+        33.8,
+        6.0
       ],
       [
-        32.0,
-        8.5
+        33.2,
+        6.0
       ],
       [
-        31.8,
-        7.0
-      ],
-      [
-        31.2,
-        7.0
+        32.2,
+        4.5
       ],
       [
         30.2,
-        5.5
+        4.0
       ],
       [
-        28.0,
-        4.8
-      ],
-      [
-        28.0,
-        4.2
-      ],
-      [
-        25.8,
+        26.8,
         4.0
       ],
       [
         25.0,
-        1.2
+        1.5
       ],
       [
         25.0,
-        -4.2
+        -3.5
       ],
       [
         24.8,
-        -7.0
+        -6.0
       ],
       [
         24.2,
-        -7.0
+        -6.0
+      ],
+      [
+        24.0,
+        -9.2
       ],
       [
         23.8,
-        -20.0
+        -19.0
       ],
       [
         23.2,
-        -20.0
+        -19.0
       ],
       [
         23.0,
-        -20.8
+        -20.5
+      ],
+      [
+        23.5,
+        -21.0
       ],
       [
         25.0,
@@ -611,30 +603,26 @@
       ],
       [
         28.0,
-        -25.8
+        -25.5
       ],
       [
         27.8,
-        -31.0
+        -30.0
       ],
       [
         27.2,
-        -31.0
+        -30.0
       ],
       [
-        25.8,
-        -33.0
+        26.2,
+        -31.5
       ],
       [
-        25.2,
-        -33.0
+        23.5,
+        -32.0
       ],
       [
-        25.0,
-        -32.2
-      ],
-      [
-        18.2,
+        18.5,
         -32.0
       ],
       [

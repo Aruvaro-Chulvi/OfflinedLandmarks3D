@@ -2,31 +2,21 @@
 Edificio España (Q649426), Madrid — built by code.
 
 Author: Álvaro C. Chulvi (with AI assistance). Licence of the resulting model: CC BY 4.0.
-The building: Julián Otamendi Machimbarrena (1889–1966, architect) with his brother José María Otamendi
-(1885–1959, structural engineer), 1948–1953, for the Compañía Inmobiliaria Metropolitana; façades restored
-2005–2010 (Rubio & Álvarez-Sala); refurbished as the Riu Plaza España hotel 2017–2019 (rooftop terrace).
-Rights: protected (architects died after 1945).
+The building: Julián Otamendi Machimbarrena (1889–1966) with his brother José María Otamendi (1885–1959, engineer), 1948–1953;
+façades restored 2005–2010, hotel since 2019. Rights: protected.
 
 Measurements (see meta.json for the sources):
-- OpenStreetMap way 49031978 (outline, height 117) and its 90 building:part pieces (heights and levels), in
-  model x/z for heading 235.2° (the long façade on the Plaza de España faces west-south-west). The parts give
-  the whole stepped massing: the 150 m-wide front (≈105 m between the curved corners), the wings with curved
-  corners (38–42 m), the main slab (70 m front, 73.8 m attic), the narrow side bodies (70 m), the upper tower
-  (32 × 30 m), the lantern, the five deep courtyards open to the back and the 5-level rear podium.
-- Floors and vertical layout measured on the perspective-corrected photo «Edificio España (Madrid) 2014-02-10
-  perspective corrected.jpg» (Wikimedia Commons) by counting floors: granite base (shop floor + mezzanine,
-  0–9 m), a principal floor with balconies, 15 brick floors, a stone floor and the set-back attic of the slab
-  (cornice 70 m, attic 73.8 m as OSM); upper tower = a stone floor with balconies, 4 brick floors, a heavy
-  cornice, the glazed attic gallery (floor 26, today the sky bar) and a balustrade with paired pinnacles
-  (≈ 98.5 m); the lantern with its round oculus to ≈ 105.5 m and the flagpole to the quoted 117 m.
-  OSM levels without a height are turned into heights with the same floor grid.
-- Colours from the photos of 2014 and 2025 (after the refurbishment): white artificial stone, salmon-red brick
-  panels (front centre, wing fronts, all four sides of the upper tower), light granite base, the Baroque stone
-  portal in the middle of the front (about 12 m wide, 25 m high).
-- Rooftop of the upper tower: terrace with the two glazed pavilions of 2019 (OSM parts with 27 levels).
+- Plan: OpenStreetMap way 49031978 and its 90 building:part pieces: stepped front of 105 m with concave corners, comb plan with
+  deep courts open to the back, upper tower 32 × 31 m, lantern.
+- Heights: floors counted and measured on «Edificio España (Madrid) 2014-02-10 perspective corrected.jpg» and «Edificio España
+  2025.jpg» (15 brick floors in the middle, 7 in the wings, 4 in the upper tower) and scaled to the IGN surface model:
+  floors of 3.4 m, brick from 13.6 to 64.6 m, main cornice 70.8 m, attic 74.7 m, upper cornice 92–93.6 m, balustrade 98.4 m,
+  lantern 105 m over the pavement of the Plaza de España, which is ~1.5 m below the middle of the building; flagpole to 117 m.
+- PNOA orthophoto: roof terraces with their pools, green pavilions and red awnings.
+Not modelled: the hotel signs.
 
-Axes (docs/MODEL_SPEC.md): +Y up, the Plaza de España façade faces +Z, +X points along the front towards the
-south-east (Gran Vía end), origin = centroid of the OSM outline, y = 0 the ground there.
+Axes (docs/MODEL_SPEC.md): +Y up, the front (Plaza de España, heading 235.2°) faces +Z, +X points to the south-east, origin on
+the ground at the centroid of the OSM outline.
 
     python model_sources/Q649426_edificio_espana.py   -> models/Q649426/model.glb
 """
@@ -38,505 +28,337 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import (GLASS, Mesh, box, cap, cyl, lathe, merge, offset, quad, ring_area,  # noqa: E402
-                     walls, write_glb)
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from archkit import (at, balustrade, ball, band, bx, cols_for, disc, flat, grid, lat, limb, mould, op, prism, rect, ring,  # noqa: E402
+                     save, side, slab, up)
 
-# ── OpenStreetMap way 49031978 and its building:part pieces (© OpenStreetMap contributors, ODbL), in model
-#    metres for heading 235.2 and origin 40.4241196, -3.7109543 (tools/osm.py) ──────────────────────────────
-OUTLINE = [(-47.06, -22.56), (-52.17, -17.25), (-52.17, -12.76), (-52.17, -3.83), (-52.15, -0.4), (-52.16, 10.74), (-52.15, 11.35), (-52.15, 16.51), (-51.41, 16.84), (-50.58, 17.44), (-49.14, 18.36), (-48.23, 19.24), (-47.23, 20.26), (-45.74, 22.52), (-45.38, 23.28), (-39.44, 23.28), (-27.79, 23.29), (-27.74, 22.29), (-16.43, 22.28), (-0.64, 22.27), (15.85, 22.24), (27.3, 22.24), (27.31, 23.28), (40.36, 23.23), (45.99, 23.21), (46.52, 22.19), (47.74, 20.34), (49.65, 18.4), (51.27, 17.27), (52.74, 16.44), (52.57, 11.34), (52.16, -0.75), (52.04, -3.88), (51.82, -10.39), (51.76, -12.3), (51.72, -13.32), (51.58, -17.3), (46.05, -22.64), (41.48, -22.61), (39.93, -22.6), (37.0, -22.59), (26.99, -22.61), (25.13, -22.61), (13.77, -22.63), (-4.18, -22.57), (-21.9, -22.61), (-41.94, -22.56)]
-PARTS = [   # (OSM id, height tag, levels tag, min level, outline x/z)
-    ('way/307031389', 42.0, 14, None, [(43.86, 20.23), (44.47, 19.04), (45.16, 17.99), (45.87, 17.12), (47.17, 15.91), (48.38, 15.09), (49.65, 14.49), (49.56, 11.33), (35.34, 11.32), (35.41, 17.49), (28.38, 17.51), (28.37, 19.21), (28.35, 20.27)]),
-    ('way/307031391', 42.0, 11, None, [(-29.02, 17.53), (-29.04, 19.23), (-29.02, 20.3), (-44.22, 20.37), (-45.26, 18.79), (-46.4, 17.44), (-47.64, 16.27), (-48.94, 15.25), (-49.95, 14.57), (-49.94, 11.34), (-35.76, 11.38), (-35.73, 17.54)]),
-    ('way/307031393', None, 5, None, [(-52.17, -3.83), (-52.17, -12.76), (-52.17, -17.25), (-47.06, -22.56), (-41.94, -22.56), (-21.9, -22.61), (-4.18, -22.57), (13.77, -22.63), (25.13, -22.61), (26.99, -22.61), (26.99, -17.7), (24.33, -17.75), (24.42, -15.56), (14.37, -15.55), (14.36, -13.77), (9.21, -13.73), (9.27, -11.45), (3.8, -11.43), (3.35, -10.47), (3.1, -10.43), (3.07, -9.94), (3.05, -9.6), (-2.75, -9.58), (-2.77, -7.36), (-3.61, -7.35), (-3.63, -9.98), (-3.65, -10.43), (-3.85, -10.43), (-4.34, -11.4), (-14.05, -11.44), (-14.57, -10.42), (-14.8, -10.43), (-14.81, -9.96), (-14.83, -7.34), (-21.82, -7.34), (-21.88, -10.37), (-22.14, -10.46), (-22.64, -11.4), (-32.3, -11.41), (-32.78, -10.4), (-33.08, -10.39), (-33.07, -7.36), (-33.08, -3.85), (-41.78, -3.84), (-50.49, -3.8)]),
-    ('way/307031394', 70.0, 21, None, [(-29.02, 17.53), (-35.73, 17.54), (-35.76, 11.38), (-35.77, 10.54), (-33.04, 10.54), (-33.05, 11.35), (-33.06, 11.72), (-29.0, 11.75)]),
-    ('way/307031395', 38.03, 10, None, [(27.3, 22.24), (27.31, 23.28), (40.36, 23.23), (40.33, 22.05), (28.37, 22.07), (28.37, 22.27)]),
-    ('way/307112147', 70.0, 18, None, [(35.41, 17.49), (35.34, 11.32), (35.36, 10.49), (32.45, 10.49), (32.42, 11.73), (28.39, 11.71), (28.39, 13.06), (28.38, 17.51)]),
-    ('way/307125625', 117.0, 29, None, [(1.5, 9.3), (1.52, 12.34), (-2.14, 12.34), (-2.16, 9.34), (-3.6, 9.33), (-3.61, 9.55), (-3.49, 9.61), (-3.51, 14.93), (-3.25, 14.95), (-3.27, 16.12), (-2.76, 16.62), (2.23, 16.64), (2.6, 16.11), (2.62, 14.45), (3.3, 14.43), (3.3, 9.37), (3.07, 9.36)]),
-    ('way/307125627', 107.0, 25, None, [(15.83, 19.23), (15.82, 16.77), (13.85, 16.81), (13.86, 13.32), (8.79, 13.32), (8.81, 14.45), (6.47, 14.43), (6.46, 16.8), (-6.48, 16.79), (-6.48, 15.86), (-6.48, 14.97), (-9.44, 14.92), (-9.46, 13.34), (-14.42, 13.36), (-14.42, 15.76), (-15.01, 15.75), (-15.01, 16.89), (-16.4, 16.86), (-16.43, 19.22), (-16.4, 19.84), (15.79, 19.83)]),
-    ('way/344007050', 73.8, 20, None, [(22.83, 13.13), (28.39, 13.06), (28.39, 11.71), (32.42, 11.73), (32.45, 10.49), (32.45, -7.33), (21.25, -7.35), (21.23, -4.3), (21.2, 7.56), (21.21, 9.35), (19.49, 9.31), (19.46, 8.72), (18.75, 8.09), (16.58, 8.1), (15.81, 8.76), (15.81, 9.32), (15.82, 16.77), (22.88, 16.79)]),
-    ('way/344007051', 73.8, 22, None, [(15.79, 19.83), (-16.4, 19.84), (-16.42, 21.24), (15.82, 21.22)]),
-    ('way/344007052', 70.0, 20, None, [(15.85, 22.24), (15.82, 21.22), (-16.42, 21.24), (-16.43, 22.28), (-0.64, 22.27)]),
-    ('way/344007053', 70.0, 18, None, [(27.3, 22.24), (15.85, 22.24), (15.82, 21.22), (15.79, 19.83), (15.83, 19.23), (28.37, 19.21), (28.35, 20.27), (28.37, 22.07), (28.37, 22.27)]),
-    ('way/344007226', 73.8, 20, None, [(-33.04, 10.54), (-33.05, 11.35), (-28.02, 11.35), (-28.02, 13.35), (-24.01, 13.36), (-23.99, 16.88), (-22.04, 16.87), (-22.1, 9.33), (-21.88, 4.28), (-21.82, -7.34), (-33.07, -7.36), (-33.08, -3.85)]),
-    ('way/344007228', 70.0, 21, None, [(-22.05, 19.23), (-29.04, 19.23), (-29.02, 20.3), (-29.02, 22.09), (-29.02, 22.28), (-27.74, 22.29), (-22.02, 22.32)]),
-    ('way/344008005', 38.03, 9, None, [(-39.44, 23.28), (-45.38, 23.28), (-45.74, 22.52), (-47.23, 20.26), (-48.23, 19.24), (-49.14, 18.36), (-50.58, 17.44), (-51.41, 16.84), (-52.15, 16.51), (-52.15, 11.35), (-50.59, 11.34), (-50.6, 15.82), (-49.74, 16.29), (-48.77, 16.9), (-47.79, 17.72), (-46.93, 18.5), (-45.94, 19.6), (-45.22, 20.66), (-44.44, 22.09), (-39.41, 22.1)]),
-    ('way/344008006', 40.0, 10, None, [(-29.02, 20.3), (-29.02, 22.09), (-39.41, 22.1), (-44.44, 22.09), (-45.22, 20.66), (-45.94, 19.6), (-46.93, 18.5), (-47.79, 17.72), (-48.77, 16.9), (-49.74, 16.29), (-50.6, 15.82), (-50.59, 11.34), (-49.94, 11.34), (-49.95, 14.57), (-48.94, 15.25), (-47.64, 16.27), (-46.4, 17.44), (-45.26, 18.79), (-44.22, 20.37)]),
-    ('way/344008007', 40.0, 10, None, [(28.37, 22.07), (40.33, 22.05), (45.26, 22.05), (45.72, 20.97), (46.32, 20.0), (46.99, 19.09), (47.68, 18.3), (48.52, 17.53), (49.42, 16.91), (50.14, 16.41), (51.23, 15.91), (51.08, 11.32), (49.56, 11.33), (49.65, 14.49), (48.38, 15.09), (47.17, 15.91), (45.87, 17.12), (45.16, 17.99), (44.47, 19.04), (43.86, 20.23), (28.35, 20.27)]),
-    ('way/344008008', 38.03, 10, None, [(-39.44, 23.28), (-39.41, 22.1), (-29.02, 22.09), (-29.02, 22.28), (-27.74, 22.29), (-27.79, 23.29)]),
-    ('way/344008009', 38.03, 9, None, [(40.36, 23.23), (45.99, 23.21), (46.52, 22.19), (47.74, 20.34), (49.65, 18.4), (51.27, 17.27), (52.74, 16.44), (52.57, 11.34), (51.08, 11.32), (51.23, 15.91), (50.14, 16.41), (49.42, 16.91), (48.52, 17.53), (47.68, 18.3), (46.99, 19.09), (46.32, 20.0), (45.72, 20.97), (45.26, 22.05), (40.33, 22.05)]),
-    ('way/1341773966', None, 3, 1, [(-52.17, -12.76), (-52.64, -13.2), (-52.98, -13.54), (-53.12, -13.86), (-53.17, -14.34), (-53.1, -17.65), (-52.95, -18.04), (-51.53, -19.45), (-47.41, -23.54), (-47.09, -23.66), (-46.47, -23.7), (-43.57, -23.71), (-42.97, -23.64), (-42.71, -23.38), (-42.25, -22.95), (-41.96, -22.81), (-41.94, -22.56), (-47.06, -22.56), (-52.17, -17.25)]),
-    ('way/1341773967', 38.03, 10, None, [(-52.15, 11.35), (-52.16, 10.74), (-52.15, -0.4), (-50.52, -0.4), (-50.59, 11.34)]),
-    ('way/1341773968', 38.03, 11, None, [(-52.15, -0.4), (-52.17, -3.83), (-50.49, -3.8), (-50.52, -0.4)]),
-    ('way/1341773969', 40.0, 11, None, [(-50.59, 11.34), (-50.52, -0.4), (-49.97, -0.4), (-49.94, 11.34)]),
-    ('way/1341773970', 42.0, 1, None, [(-35.76, 11.38), (-35.77, 10.54), (-41.73, 10.55), (-41.78, -3.84), (-50.49, -3.8), (-50.52, -0.4), (-49.97, -0.4), (-49.94, 11.34)]),
-    ('way/1341773971', None, 6, None, [(-33.08, -3.85), (-33.04, 10.54), (-35.77, 10.54), (-41.73, 10.55), (-41.78, -3.84)]),
-    ('way/1341773972', None, 7, 1, [(-39.44, 23.28), (-39.65, 23.53), (-39.99, 23.57), (-40.08, 23.87), (-40.44, 24.21), (-40.77, 24.3), (-41.04, 24.27), (-45.21, 24.25), (-45.48, 24.19), (-45.89, 23.85), (-46.23, 23.17), (-46.88, 21.9), (-47.41, 21.06), (-47.99, 20.36), (-49.07, 19.27), (-49.93, 18.63), (-51.16, 17.85), (-52.01, 17.51), (-52.58, 17.3), (-52.94, 17.05), (-53.09, 16.8), (-53.16, 16.14), (-53.18, 11.95), (-53.0, 11.51), (-52.67, 11.21), (-52.57, 11.31), (-52.33, 11.08), (-52.16, 10.74), (-52.15, 11.35), (-52.15, 16.51), (-51.41, 16.84), (-50.58, 17.44), (-49.14, 18.36), (-48.23, 19.24), (-47.23, 20.26), (-45.74, 22.52), (-45.38, 23.28)]),
-    ('way/1341773973', 73.8, 19, None, [(-33.05, 11.35), (-28.02, 11.35), (-28.02, 13.35), (-24.01, 13.36), (-23.99, 16.88), (-22.04, 16.87), (-22.05, 19.23), (-29.04, 19.23), (-29.02, 17.53), (-29.0, 11.75), (-33.06, 11.72)]),
-    ('way/1341773974', 70.0, 21, None, [(-22.05, 19.23), (-16.43, 19.22), (-16.4, 19.84), (-16.42, 21.24), (-16.43, 22.28), (-22.02, 22.32)]),
-    ('way/1341773975', 73.8, 19, None, [(-21.82, -7.34), (-21.88, -10.37), (-22.14, -10.46), (-22.64, -11.4), (-32.3, -11.41), (-32.78, -10.4), (-33.08, -10.39), (-33.07, -7.36)]),
-    ('way/1341773976', None, 19, None, [(-22.04, 16.87), (-16.4, 16.86), (-16.43, 19.22), (-22.05, 19.23)]),
-    ('way/1341773977', None, 20, None, [(-16.4, 16.86), (-16.39, 9.35), (-16.39, 8.76), (-17.23, 8.12), (-19.46, 8.13), (-20.25, 8.72), (-20.25, 9.38), (-22.1, 9.33), (-22.04, 16.87)]),
-    ('way/1341773978', None, 5, None, [(40.61, -3.84), (40.04, -19.31), (39.98, -20.82), (36.99, -20.78), (37.0, -22.59), (26.99, -22.61), (26.99, -17.7), (24.33, -17.75), (24.42, -15.56), (14.37, -15.55), (14.36, -13.77), (9.21, -13.73), (9.27, -11.45), (13.56, -11.45), (14.05, -10.51), (14.31, -10.42), (14.31, -9.95), (14.31, -7.33), (21.25, -7.35), (21.22, -9.94), (21.51, -9.93), (21.97, -11.41), (31.64, -11.49), (32.18, -10.47), (32.42, -10.45), (32.45, -7.33), (33.25, -7.33), (33.25, -3.82)]),
-    ('way/1341773979', None, 19, None, [(32.45, -7.33), (32.42, -10.45), (32.18, -10.47), (31.64, -11.49), (21.97, -11.41), (21.51, -9.93), (21.22, -9.94), (21.25, -7.35)]),
-    ('way/1342396451', None, 19, None, [(15.82, 16.77), (15.83, 19.23), (28.37, 19.21), (28.38, 17.51), (28.39, 13.06), (22.83, 13.13), (22.88, 16.79)]),
-    ('way/1342396452', None, 10, None, [(52.57, 11.34), (51.08, 11.32), (50.56, -0.68), (52.16, -0.75)]),
-    ('way/1342396453', None, 10, None, [(50.56, -0.68), (50.48, -3.15), (50.45, -3.83), (52.04, -3.88), (52.16, -0.75)]),
-    ('way/1342396454', None, 9, None, [(52.04, -3.88), (51.82, -10.39), (50.18, -10.29), (50.34, -6.53), (50.45, -3.83)]),
-    ('way/1342396455', None, 9, None, [(50.18, -10.29), (50.09, -13.3), (51.72, -13.32), (51.76, -12.3), (51.82, -10.39)]),
-    ('way/1342396456', None, 4, None, [(51.72, -13.32), (51.58, -17.3), (46.05, -22.64), (41.48, -22.61), (39.93, -22.6), (40.01, -21.31), (45.69, -21.24), (49.91, -17.11), (50.09, -13.3)]),
-    ('way/1342396457', None, 4, None, [(37.0, -22.59), (39.93, -22.6), (40.01, -21.31), (39.98, -20.82), (36.99, -20.78)]),
-    ('way/1342396458', None, 2, 1, [(41.48, -22.61), (41.83, -22.85), (42.13, -22.95), (42.36, -23.18), (42.24, -23.29), (42.55, -23.52), (42.97, -23.59), (46.76, -23.56), (52.83, -17.91), (53.01, -13.87), (52.57, -13.16), (52.44, -13.28), (52.13, -12.91), (52.09, -12.57), (52.09, -12.34), (51.76, -12.3), (51.72, -13.32), (51.58, -17.3), (46.05, -22.64)]),
-    ('way/1342396459', None, 11, None, [(49.56, 11.33), (49.14, -0.66), (50.56, -0.68), (51.08, 11.32)]),
-    ('way/1342396460', None, 11, None, [(49.14, -0.66), (49.06, -3.1), (50.48, -3.15), (50.56, -0.68)]),
-    ('way/1342396461', None, 12, None, [(49.14, -0.66), (46.62, -0.57), (46.52, -3.85), (50.45, -3.83), (50.48, -3.15), (49.06, -3.1)]),
-    ('way/1342396462', None, 11, None, [(46.52, -3.85), (46.29, -10.12), (48.8, -10.27), (48.94, -6.47), (50.34, -6.53), (50.45, -3.83)]),
-    ('way/1342396463', None, 10, None, [(50.34, -6.53), (50.18, -10.29), (48.8, -10.27), (48.94, -6.47)]),
-    ('way/1342396464', None, 10, None, [(50.18, -10.29), (50.09, -13.3), (48.71, -13.33), (48.8, -10.27)]),
-    ('way/1342396465', None, 5, None, [(50.09, -13.3), (49.91, -17.11), (45.69, -21.24), (40.01, -21.31), (39.98, -20.82), (40.04, -19.31), (40.78, -19.31), (44.86, -19.26), (48.66, -15.55), (48.71, -13.33)]),
-    ('way/1342396466', None, 6, None, [(48.71, -13.33), (48.1, -13.33), (48.08, -15.63), (45.48, -18.35), (40.84, -18.35), (40.78, -19.31), (44.86, -19.26), (48.66, -15.55)]),
-    ('way/1342396467', None, 11, None, [(46.52, -3.85), (40.61, -3.84), (40.04, -19.31), (40.78, -19.31), (40.84, -18.35), (45.48, -18.35), (48.08, -15.63), (48.1, -13.33), (48.71, -13.33), (48.8, -10.27), (46.29, -10.12)]),
-    ('way/1342396468', None, 12, None, [(40.61, -3.84), (41.13, 10.44), (35.36, 10.49), (35.34, 11.32), (49.56, 11.33), (49.14, -0.66), (46.62, -0.57), (46.52, -3.85)]),
-    ('way/1342396469', None, None, None, [(32.45, -7.33), (32.45, 10.49), (35.36, 10.49), (41.13, 10.44), (40.61, -3.84), (33.25, -3.82), (33.25, -7.33)]),
-    ('way/1342396470', None, 26, None, [(-16.4, 16.86), (-16.39, 9.35), (-14.82, 9.38), (-14.81, 4.33), (-14.35, 4.33), (-14.34, 7.5), (-6.66, 7.53), (-6.65, 9.36), (-6.65, 10.54), (-9.47, 10.57), (-9.46, 13.34), (-14.42, 13.36), (-14.42, 15.76), (-15.01, 15.75), (-15.01, 16.89)]),
-    ('way/1342396471', None, 27, None, [(-6.65, 10.54), (-6.5, 10.56), (-6.5, 13.34), (-9.46, 13.34), (-9.47, 10.57)]),
-    ('way/1342396472', None, 26, None, [(-9.46, 13.34), (-9.44, 14.92), (-6.48, 14.97), (-6.5, 13.34)]),
-    ('way/1342396474', None, 27, None, [(-3.61, 0.6), (-3.62, -3.4), (-5.8, -3.42), (-5.82, 0.59)]),
-    ('way/1342396475', None, 25, None, [(-13.96, -7.32), (-13.97, -9.96), (-14.81, -9.96), (-14.83, -7.34)]),
-    ('way/1342396476', None, 20, None, [(-14.81, -9.96), (-14.8, -10.43), (-14.57, -10.42), (-14.05, -11.44), (-4.34, -11.4), (-3.85, -10.43), (-3.65, -10.43), (-3.63, -9.98), (-9.55, -9.96), (-9.57, -11.06), (-13.94, -11.07), (-13.97, -9.96)]),
-    ('way/1342396477', None, 20, None, [(-13.97, -9.96), (-9.55, -9.96), (-9.57, -11.06), (-13.94, -11.07)]),
-    ('way/1342396478', None, 25, None, [(-13.97, -9.96), (-13.96, -7.32), (-9.54, -7.35), (-9.55, -9.96)]),
-    ('way/1342396479', None, 25, None, [(-9.55, -9.96), (-3.63, -9.98), (-3.61, -7.35), (-9.54, -7.35)]),
-    ('way/1342396480', None, 26, None, [(-13.99, 0.29), (-13.96, -7.32), (-9.54, -7.35), (-9.56, 0.31)]),
-    ('way/1342396481', None, 28, None, [(-6.66, 7.53), (-3.6, 7.56), (-3.6, 9.33), (-6.65, 9.36)]),
-    ('way/1342396482', None, 6, None, [(-21.82, -7.34), (-21.88, 4.28), (-14.81, 4.33), (-14.83, -7.34)]),
-    ('way/1342396483', None, 6, None, [(-21.88, 4.28), (-22.1, 9.33), (-20.25, 9.38), (-20.25, 8.72), (-19.46, 8.13), (-17.23, 8.12), (-16.39, 8.76), (-16.39, 9.35), (-14.82, 9.38), (-14.81, 4.33)]),
-    ('way/1342396484', None, 29, None, [(-6.65, 9.36), (-3.6, 9.33), (-3.61, 9.55), (-3.49, 9.61), (-3.51, 14.93), (-3.5, 15.88), (-6.48, 15.86), (-6.48, 14.97), (-6.5, 13.34), (-6.5, 10.56), (-6.65, 10.54)]),
-    ('way/1342396485', None, 26, None, [(-6.48, 15.86), (-6.48, 16.79), (6.46, 16.8), (6.47, 14.43), (6.29, 14.46), (6.31, 15.87), (3.31, 15.87), (3.3, 14.43), (2.62, 14.45), (2.6, 16.11), (2.23, 16.64), (-2.76, 16.62), (-3.27, 16.12), (-3.25, 14.95), (-3.51, 14.93), (-3.5, 15.88)]),
-    ('way/1342396486', None, 28, None, [(-2.14, 12.34), (-2.16, 9.34), (-2.16, 8.76), (-1.43, 8.11), (0.71, 8.11), (1.5, 8.72), (1.5, 9.3), (1.52, 12.34)]),
-    ('way/1342396487', None, 29, None, [(6.31, 15.87), (3.31, 15.87), (3.3, 14.43), (3.3, 9.37), (5.97, 9.31), (5.98, 10.64), (6.0, 14.45), (6.29, 14.46)]),
-    ('way/1342396488', None, 27, None, [(6.0, 14.45), (6.29, 14.46), (6.47, 14.43), (8.81, 14.45), (8.79, 13.32), (8.81, 10.68), (5.98, 10.64)]),
-    ('way/1342396489', None, 28, None, [(5.97, 9.31), (6.0, 7.52), (3.08, 7.5), (3.07, 9.36), (3.3, 9.37)]),
-    ('way/1342396490', None, 6, None, [(3.07, 9.36), (3.08, 7.5), (-3.6, 7.56), (-3.6, 9.33), (-2.16, 9.34), (-2.16, 8.76), (-1.43, 8.11), (0.71, 8.11), (1.5, 8.72), (1.5, 9.3)]),
-    ('way/1342396491', None, 6, None, [(-3.6, 7.56), (-3.59, 3.43), (-2.42, 3.37), (-2.4, 0.87), (1.92, 0.86), (1.92, 3.39), (3.05, 3.4), (3.08, 7.5)]),
-    ('way/1342396492', None, 6, None, [(-2.78, 0.87), (-2.4, 0.87), (1.92, 0.86), (3.24, 0.86), (3.25, -2.81), (3.27, -7.34), (-2.77, -7.36)]),
-    ('way/1342396493', None, 5, None, [(-2.77, -7.36), (-2.75, -9.58), (3.05, -9.6), (3.24, -9.6), (3.25, -8.47), (3.27, -7.34)]),
-    ('way/1342396494', None, 26, None, [(15.82, 16.77), (13.85, 16.81), (13.86, 13.32), (8.79, 13.32), (8.81, 10.68), (5.98, 10.64), (5.97, 9.31), (6.0, 7.52), (14.29, 7.51), (14.29, 9.35), (15.81, 9.32)]),
-    ('way/1342396495', None, 6, None, [(21.21, 9.35), (21.2, 7.56), (14.29, 7.51), (14.29, 9.35), (15.81, 9.32), (15.81, 8.76), (16.58, 8.1), (18.75, 8.09), (19.46, 8.72), (19.49, 9.31)]),
-    ('way/1342396496', None, 6, None, [(21.2, 7.56), (21.23, -4.3), (14.27, -4.31), (14.29, 7.51)]),
-    ('way/1342396497', None, 6, None, [(21.23, -4.3), (21.25, -7.35), (14.31, -7.33), (14.27, -4.31)]),
-    ('way/1342396498', None, 20, None, [(14.31, -9.95), (9.21, -10.0), (9.27, -11.45), (13.56, -11.45), (14.05, -10.51), (14.31, -10.42)]),
-    ('way/1342396499', None, 20, None, [(9.21, -10.0), (3.07, -9.94), (3.1, -10.43), (3.35, -10.47), (3.8, -11.43), (9.27, -11.45)]),
-    ('way/1342396500', None, 26, None, [(14.29, 7.51), (14.27, -4.31), (13.82, -4.3), (13.8, 0.43), (9.27, 0.41), (9.26, -0.94), (7.38, -1.02), (7.37, 0.0), (5.63, -0.01), (5.6, -2.78), (3.25, -2.81), (3.24, 0.86), (1.92, 0.86), (1.92, 3.39), (3.05, 3.4), (3.08, 7.5), (6.0, 7.52)]),
-    ('way/1342396501', None, 27, None, [(9.26, -0.94), (9.22, -7.35), (3.27, -7.34), (3.25, -2.81), (5.6, -2.78), (5.63, -0.01), (7.37, 0.0), (7.38, -1.02)]),
-    ('way/1342396502', None, 26, None, [(9.26, -0.94), (12.7, -0.97), (12.72, -7.38), (14.31, -7.33), (14.27, -4.31), (13.82, -4.3), (13.8, 0.43), (9.27, 0.41)]),
-    ('way/1342396503', None, 27, None, [(9.26, -0.94), (9.22, -7.35), (12.72, -7.38), (12.7, -0.97)]),
-    ('way/1342396504', None, 26, None, [(12.72, -7.38), (12.66, -8.43), (9.24, -8.47), (9.22, -7.35)]),
-    ('way/1342396505', None, 26, None, [(9.22, -7.35), (3.27, -7.34), (3.25, -8.47), (9.24, -8.47)]),
-    ('way/1342396506', None, 25, None, [(3.25, -8.47), (3.24, -9.6), (3.05, -9.6), (3.07, -9.94), (9.21, -10.0), (9.24, -8.47)]),
-    ('way/1342396507', None, 25, None, [(9.21, -10.0), (14.31, -9.95), (14.31, -7.33), (12.72, -7.38), (12.66, -8.43), (9.24, -8.47)]),
-    ('relation/18417426', None, 26, None, [(-14.34, 7.5), (-6.66, 7.53), (-3.6, 7.56), (-3.59, 3.43), (-2.42, 3.37), (-2.4, 0.87), (-2.78, 0.87), (-2.77, -7.36), (-3.61, -7.35), (-9.54, -7.35), (-9.56, 0.31), (-13.99, 0.29), (-13.96, -7.32), (-14.83, -7.34), (-14.81, 4.33), (-14.35, 4.33)]),
-]
+S = np.array((0.94, 0.925, 0.885))        # white artificial stone
+SL = S * 1.02
+BK = np.array((0.77, 0.52, 0.43))         # salmon brick
+GR = np.array((0.76, 0.755, 0.735))       # granite of the portal and the ground floor
+RF = np.array((0.75, 0.74, 0.71))
+DECK = np.array((0.74, 0.63, 0.52))
+GL = (0.27, 0.32, 0.36)
+IRON = (0.22, 0.22, 0.23)
+FND, H, B0 = -7.0, 3.4, 13.6
+seed = [0]
 
 
-# ── Colours and constants ────────────────────────────────────────────────────
-STONE = np.array((0.915, 0.895, 0.835))        # white artificial stone (as restored)
-STONE_D = np.array((0.84, 0.82, 0.76))         # cornices in shade, portal relief
-BRICK = np.array((0.78, 0.47, 0.37))           # salmon-red brick panels
-GRANITE = np.array((0.75, 0.735, 0.70))        # the base
-ROOF = (0.66, 0.655, 0.63)                     # flat roofs, terraces
-GLASS_C = (0.20, 0.25, 0.30)                   # windows
-GLASS_P = (0.36, 0.45, 0.52)                   # 2019 rooftop pavilions
-DOOR = (0.16, 0.15, 0.14)
-METAL_C = (0.45, 0.47, 0.50)
-FOUND = -6.0                                   # foundations (the plaza is lower than the back streets)
-
-# vertical grid (m): base (shop floor + mezzanine), then the slab floors, then the upper tower
-BASE_TOP = 9.0
-P1 = 3.55                                      # floors 3–20
-F20 = BASE_TOP + 18 * P1                       # 72.9: top of floor 20
-P2 = 3.7                                       # floors 21–25 of the upper tower
-F25 = F20 + 5 * P2                             # 91.4
-UT_ROOF = 97.4                                 # upper tower: roof over the attic gallery (floor 26)
-LANT_TOP = 105.5
-MAST_TOP = 117.0
-UT_X0, UT_X1, UT_Z0, UT_Z1 = -16.43, 15.85, -11.45, 19.8   # upper tower box (OSM parts)
-XC = (UT_X0 + UT_X1) / 2                       # axis of symmetry of the front
-PITCH = 3.2                                    # window columns (9 on the brick panels, photo)
-
-SKIP = {"way/1341773966", "way/1341773972", "way/1342396458"}       # overhangs with min_level (balconies)
-PAVILIONS = {"way/1342396471", "way/1342396488"}                    # glazed rooftop pavilions (2019)
-rng = np.random.default_rng(1953)
+def R(k0, k1):
+    return [(B0 + k * H + 0.95, B0 + k * H + 2.65) for k in range(k0, k1)]
 
 
-def level_height(lv):
-    """Top of a part with lv levels and no height tag, on the floor grid measured on the photos."""
-    if lv <= 20:
-        return BASE_TOP + (lv - 2) * P1
-    return {25: F25 + 1.2, 26: UT_ROOF, 27: UT_ROOF + 3.2, 28: UT_ROOF + 2.6, 29: UT_ROOF + 4.4}[min(lv, 29)]
+LOW = [(5.3, 7.3), (8.6, 11.4)]
 
 
-def part_height(pid, h, lv):
-    if pid == "way/307125625":                      # the lantern (OSM 117 = with its flagpole)
-        return LANT_TOP
-    if pid == "way/307125627":                      # front of the upper tower (OSM 107)
-        return UT_ROOF
-    if h is not None:
-        return h
-    if lv is None:
-        return level_height(6)
-    return level_height(lv)
+def wallf(a, b, y0, y1, rows, n, ww=1.9, c=S, mat="sillares", w=0.0, m=1.0, frame=False, share=0.2, cols=None, u0=None, u1=None):
+    seed[0] += 1
+    L = math.dist(a, b)
+    u0, u1 = -L / 2 if u0 is None else u0, L / 2 if u1 is None else u1
+    cols = cols if cols is not None else cols_for(u0 + m, u1 - m, n, ww) if n else []
+    with side(a, b):
+        grid(mat, u0, u1, y0, y1, rows if cols else [], cols, c, 0.25, w, GL, (0.80, 0.79, 0.75), share, seed[0], reveal=S * 0.95)
+        if frame:
+            for u, wd in cols:
+                for p, q in rows:
+                    band("sillares", op(u, wd, p, q, 0), 0.2, SL, w + 0.05, True)
+    return cols
 
 
-# ── Geometry helpers ─────────────────────────────────────────────────────────
-def ccw(P):
-    P = [tuple(p) for p in P]
-    return P if ring_area(P) > 0 else P[::-1]
+def shops(a, b, n):
+    """Granite ground floor: shop windows and the foot of the building."""
+    L = math.dist(a, b)
+    with side(a, b):
+        rect("sillares", -L / 2, L / 2, FND, 0.4, GR * 0.95)
+        seed[0] += 1
+        grid("sillares", -L / 2, L / 2, 0.4, 7.7, [(0.5, 4.3), (5.3, 7.2)], cols_for(-L / 2 + 0.4, L / 2 - 0.4, n, min(2.9, L / n * 0.72)), GR, 0.35, 0, (0.22, 0.25, 0.27), share=0.0, seed=seed[0])
+        bx("sillares", -L / 2, L / 2, 4.6, 4.95, 0, 0.2, GR * 1.05, "xXZyY")
 
 
-def pip(pts, poly):
-    """Even-odd point in polygon for many points (N,2)."""
-    P = np.asarray(poly, float)
-    x, z = pts[:, 0][:, None], pts[:, 1][:, None]
-    xi, zi = P[:, 0][None, :], P[:, 1][None, :]
-    xj, zj = np.roll(P[:, 0], 1)[None, :], np.roll(P[:, 1], 1)[None, :]
-    with np.errstate(divide="ignore", invalid="ignore"):
-        hit = ((zi > z) != (zj > z)) & (x < (xj - xi) * (z - zi) / (zj - zi) + xi)
-    return (np.sum(hit, 1) % 2) == 1
-
-
-class Solids:
-    """The prisms of the massing, to know which bits of wall are open to the air."""
-
-    def __init__(self):
-        self.items = []                              # (poly, top)
-
-    def add(self, poly, top):
-        self.items.append((np.asarray(poly, float), float(top)))
-
-    def hidden(self, pts, ys, skip=None):
-        pts = np.asarray(pts, float).reshape(-1, 2); ys = np.asarray(ys, float).ravel()
-        occ = np.zeros(len(pts), bool)
-        for k, (poly, top) in enumerate(self.items):
-            if k == skip:
+def cornice(P, y, d=0.9, h=1.3, top=None, dent=0.0, open_=()):
+    mould("sillares", P, [(0, y - h), (0.15, y - h + 0.05), (0.2, y - h * 0.55), (d * 0.85, y - h * 0.3), (d, y - h * 0.28), (d, y), (-0.3, y + 0.02)], SL, top=top, skip=open_)
+    if dent:
+        for i, (a, b) in enumerate(zip(P, list(P[1:]) + [P[0]])):
+            L = math.dist(a, b)
+            if L < 5 or i in open_:
                 continue
-            m = (ys < top) & ~occ
-            if m.any():
-                idx = np.where(m)[0]
-                occ[idx[pip(pts[idx], poly)]] = True
-        return occ
+            with side(b, a):
+                n = int(L / dent)
+                for k in range(n):
+                    u = -L / 2 + (k + 0.5) * L / n
+                    bx("sillares", u - 0.16, u + 0.16, y - h * 0.62, y - h * 0.3, 0.1, d * 0.75, SL, "xXZy")
 
 
-def edges(P):
-    """(a, b, unit direction, outward normal, length) of a counter-clockwise ring, merging straight runs."""
-    P = [np.array(p, float) for p in P]
-    keep = []
-    for i in range(len(P)):
-        d0 = P[i] - P[i - 1]; d1 = P[(i + 1) % len(P)] - P[i]
-        l0, l1 = np.linalg.norm(d0), np.linalg.norm(d1)
-        if l0 < 1e-6 or l1 < 1e-6:
-            continue
-        if abs(d0[0] * d1[1] - d0[1] * d1[0]) / (l0 * l1) > 0.012 or np.dot(d0, d1) < 0:
-            keep.append(P[i])
-    out = []
-    for i in range(len(keep)):
-        a, b = keep[i], keep[(i + 1) % len(keep)]
-        L = float(np.linalg.norm(b - a))
-        if L < 1e-6:
-            continue
-        e = (b - a) / L
-        out.append((a, b, e, np.array([e[1], -e[0]]), L))
-    return out
+def obelisk(x, z, y, h=3.2, s=0.42):
+    bx("sillares", x - s, x + s, y, y + 0.3 * h, z - s, z + s, SL, "xXzZY"); bx("sillares", x - s * 1.2, x + s * 1.2, y + 0.3 * h, y + 0.35 * h, z - s * 1.2, z + s * 1.2, SL, "xXzZyY")
+    prism("sillares", s * 0.75, s * 0.12, y + 0.35 * h, y + 0.92 * h, SL, 4, x, z); ball("sillares", x, y + 0.94 * h, z, s * 0.38, SL, 5)
 
 
-def wall_quad(a, e, n, s0, s1, y0, y1, off, c):
-    """A flat rectangle on a wall, from s0 to s1 along the edge, off metres in front of it, facing out."""
-    p0 = a + e * s0 + n * off; p1 = a + e * s1 + n * off
-    V = [(p0[0], y0, p0[1]), (p1[0], y0, p1[1]), (p1[0], y1, p1[1]), (p0[0], y1, p0[1])]
-    return Mesh(V, [(0, 2, 1), (0, 3, 2)], c)
+def parapet(a, b, y, n, h=1.1, posts=True, w=0.0):
+    L = math.dist(a, b)
+    with side(a, b):
+        balustrade("sillares", -L / 2, L / 2, y, h, SL, w, 0.75)
+        for i in range(n + 1):
+            u = -L / 2 + L * i / n
+            bx("sillares", u - 0.3, u + 0.3, y, y + h + 0.15, w - 0.35, w + 0.08, SL, "xXzZY")
+            if posts:
+                ball("sillares", u, y + h + 0.5, w - 0.14, 0.32, SL, 6, (0.85, 1.2, 0.85))
 
 
-def edge_box(a, e, n, s0, s1, y0, y1, o0, o1, c):
-    """A box lying along a wall: from s0 to s1 along it, o0..o1 metres out of it (negative = into the wall)."""
-    w, d = s1 - s0, o1 - o0
-    m = box(w, y1 - y0, d, c)
-    m.R(0, math.atan2(-e[1], e[0]), 0)
-    cx = a + e * (s0 + s1) / 2 + n * (o0 + o1) / 2
-    return m.T(cx[0], y0, cx[1])
+def rail(a, b, y, w=0.0):
+    L = math.dist(a, b)
+    with side(a, b):
+        for t in (0.15, 0.55, 0.95):
+            rect("hierro", -L / 2, L / 2, y + t, y + t + 0.05, IRON, w)
+        for i in range(int(L / 1.1) + 1):
+            rect("hierro", -L / 2 + 1.1 * i, -L / 2 + 1.1 * i + 0.05, y, y + 0.95, IRON, w)
 
 
-def runs(flags):
-    """[(i0, i1)] runs of True in a boolean list (i1 exclusive)."""
-    out, i0 = [], None
-    for i, f in enumerate(list(flags) + [False]):
-        if f and i0 is None:
-            i0 = i
-        elif not f and i0 is not None:
-            out.append((i0, i)); i0 = None
-    return out
+def quoins(u, y0, y1, w=0.0, wd=0.9):
+    bx("sillares", u - wd / 2, u + wd / 2, y0, y1, w, w + 0.14, SL, "xXZ")
 
 
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
+ZF, X0, X1, U0, U1 = 22.28, -29.0, 28.4, -16.43, 15.85
+XM = -0.29
 
 
-def sphere(r, c, seg=8, rings=5):
-    prof = [(r * math.sin(t), -r * math.cos(t)) for t in np.linspace(0, math.pi, rings + 1)]
-    return lathe(prof, c, seg)
+def main_front():
+    a, b = (X0, ZF), (X1, ZF)
+    L = X1 - X0
+    s = lambda x: x - (X0 + X1) / 2                             # noqa: E731
+    shops(a, b, 17)
+    c9 = cols_for(s(U0) + 0.7, s(U1) - 0.7, 9, 2.05)
+    fl, fr = cols_for(s(X0) + 1.3, s(U0) - 0.9, 4, 1.95), cols_for(s(U1) + 0.9, s(X1) - 1.3, 4, 1.95)
+    pr = [(8.2, 11.3)]
+    wallf(a, b, 7.7, B0, pr, 0, cols=[(u, 1.5) for u, _ in c9], u0=s(U0), u1=s(U1))
+    wallf(a, b, B0, 64.6, R(0, 15), 0, cols=c9, c=BK, mat="ladrillo", frame=True, u0=s(U0), u1=s(U1))
+    for cs, u0, u1 in ((fl, s(X0), s(U0)), (fr, s(U1), s(X1))):
+        wallf(a, b, 7.7, 64.6, pr + R(0, 15), 0, cols=cs, u0=u0, u1=u1)
+        with side(a, b):
+            quoins(u0 + 0.5, 7.7, 64.6); quoins(u1 - 0.5, 7.7, 64.6)
+    allc = [(u, 1.3) for u, _ in fl + c9 + fr]
+    wallf(a, b, 64.6, 70.8, [(66.0, 68.5)], 0, cols=allc)
+    with side(a, b):
+        bx("sillares", -L / 2, L / 2, B0 - 0.45, B0, 0, 0.3, SL, "xXZyY"); bx("sillares", -L / 2, L / 2, 64.6, 65.3, 0, 0.45, SL, "xXZyY")
+        for u in [(p[0] + q[0]) / 2 for p, q in zip(allc, allc[1:])]:
+            bx("sillares", u - 0.35, u + 0.35, 65.3, 69.4, 0, 0.18, SL, "xXZ")
+        bx("sillares", s(U0) - 0.5, s(U1) + 0.5, 7.45, 7.75, 0, 1.2, GR, "xXZyY")
+    q = lambda x0, x1, w: ((x0, ZF + w), (x1, ZF + w))          # noqa: E731
+    rail(*q(U0 - 0.5, U1 + 0.5, 1.15), 7.75); rail(*q(X0, X1, 0.55), 70.8)
 
 
-def pinnacle(x, z, y, h, c=STONE, w=0.9):
-    """Baroque pinnacle: pedestal, obelisk, ball."""
-    out = [B(x - w / 2, x + w / 2, y, y + 0.28 * h, z - w / 2, z + w / 2, c),
-           B(x - w * 0.6, x + w * 0.6, y + 0.28 * h, y + 0.33 * h, z - w * 0.6, z + w * 0.6, STONE_D),
-           cyl(w * 0.42, w * 0.08, 0.55 * h, c, 4).R(0, math.pi / 4, 0).T(x, y + 0.33 * h, z),
-           sphere(w * 0.16, c, 6, 4).T(x, y + 0.92 * h, z)]
-    return out
+def upper():
+    # attic of the slab, all round the comb
+    A0, A1 = (X0 + 0.8, 21.0), (X1 - 0.8, 21.0)
+    L = A1[0] - A0[0]
+    wallf(A0, A1, 70.8, 74.7, [(71.4, 73.4)], 17, 1.5, m=0.8)
+    P = [(X0 + 0.8, 10.0), (X1 - 0.8, 10.0), A1, A0]
+    cornice(P, 74.7, 0.7, 0.9, dent=1.3, open_=(0,))
+    for z0, x, sgn in ((10.0, X0 + 0.8, -1), (10.0, X1 - 0.8, 1)):
+        p, r = (x, z0), (x, 21.0)
+        wallf(*((p, r) if sgn < 0 else (r, p)), 67.6, 74.7, [(71.4, 73.4)], 3, 1.5)
+    parapet((X0 + 0.5, 21.6), (U0 - 0.5, 21.6), 74.7, 4); parapet((U1 + 0.5, 21.6), (X1 - 0.5, 21.6), 74.7, 4)
+    obelisk(X0 + 1.0, 20.9, 74.7, 4.2, 0.5); obelisk(X1 - 1.0, 20.9, 74.7, 4.2, 0.5)
+    # the upper tower
+    T = [(U0, -11.45), (U1, -11.45), (U1, 19.8), (U0, 19.8)]
+    F = [((U0, 19.8), (U1, 19.8), 9), ((U1, 19.8), (U1, -11.45), 9), ((U1, -11.45), (U0, -11.45), 9), ((U0, -11.45), (U0, 19.8), 9)]
+    BR = [(78.9 + 3.35 * k + 0.75, 78.9 + 3.35 * k + 2.45) for k in range(4)]
+    for i, (a, b, n) in enumerate(F):
+        L = math.dist(a, b)
+        E = L / 2
+        cs = cols_for(-E + 2.0, E - 2.0, n, 1.5)
+        wallf(a, b, 74.7, 78.6, [(75.6, 77.4)], 0, cols=[(u, 2.1) for u, _ in cs], w=0.35)
+        wallf(a, b, 78.6, 92.0, BR, 0, cols=cs, c=BK, mat="ladrillo", frame=i in (0, 3, 1), u0=-E + 2.0, u1=E - 2.0)
+        with side(a, b):
+            up("sillares", [(-E, 78.6, 0.35), (E, 78.6, 0.35), (E, 78.6, 0), (-E, 78.6, 0)], SL)
+            bx("sillares", -E - 0.2, E + 0.2, 78.3, 78.65, 0.3, 0.65, SL, "xXZyY")
+            for q in (-1, 1):
+                bx("sillares", *sorted((q * (E - 2.0), q * E)), 78.6, 92.0, -0.05, 0.12, S, "xXZ")
+            g = (L - 4.0) / n
+            for k in range(1, n):
+                u = -E + 2.0 + k * g
+                bx("sillares", u - 0.36, u + 0.36, 78.6, 92.0, 0, 0.2, SL, "xXZ")
+            rect("sillares", -E, E, 92.0, 97.0, S)
+            for u0, u1 in ((-E + 2.0, -E / 3 - 0.7), (-E / 3 + 0.6, E / 3 - 0.6), (E / 3 + 0.7, E - 2.0)):
+                rect("glass", u0, u1, 93.9, 95.9, (0.22, 0.25, 0.28), 0.05); band("sillares", op((u0 + u1) / 2, u1 - u0, 93.9, 95.9, 0), 0.2, SL, 0.14, True)
+                for k in range(1, 3):
+                    u = u0 + (u1 - u0) * k / 3
+                    bx("sillares", u - 0.12, u + 0.12, 93.9, 95.9, 0.05, 0.16, SL, "xXZ")
+        parapet(a, b, 97.0, 10, 1.4, True, 0.1)
+    cornice(T, 93.6, 1.25, 1.6, dent=1.3); cornice(T, 97.05, 0.7, 0.9)
+    up("suelo", [(x, 97.0, z) for x, z in T], DECK)
+    for x in (U0 + 0.1, U1 - 0.1):
+        for z in (19.7, -11.3):
+            s, t = (1 if x < 0 else -1), (-1 if z > 0 else 1)
+            for dx, dz in ((0, 0), (1.7 * s, 0), (0, 1.7 * t)):
+                obelisk(x + dx, z + dz, 97.1, 4.8, 0.42)
+    # lantern, between its two lower shoulders
+    bx("sillares", XM - 6.4, XM + 6.4, 97.0, 102.6, 9.4, 15.9, S, "xXzZY"); bx("sillares", XM - 3.35, XM + 3.35, 97.0, 104.6, 8.9, 16.7, S, "xXzZY")
+    for x0, x1, z0, z1, y in ((XM - 6.4, XM + 6.4, 9.4, 15.9, 102.6), (XM - 3.35, XM + 3.35, 8.9, 16.7, 104.6)):
+        cornice([(x0, z0), (x1, z0), (x1, z1), (x0, z1)], y, 0.35, 0.5)
+        for x in (x0 + 0.35, x1 - 0.35):
+            obelisk(x, z1 - 0.35, y, 2.2, 0.3)
+    parapet((XM - 3.0, 16.7), (XM + 3.0, 16.7), 104.6, 1, 0.7, False)
+    with at(0, XM, 16.7):
+        ring("sillares", 0, 101.6, 0.65, 0.95, SL, 0.1, 16); disc("glass", 0, 101.6, 0.65, GL, 0.05, 16)
+        for q in (-1, 1):
+            quoins(q * 2.9, 97, 104.1, 0, 0.8)
+    from archkit import lat as lathe_
+    lathe_("sillares", [(4.2, 97.0), (4.2, 98.3), (3.9, 98.35)], SL, 24, XM, 16.0); up("suelo", [(XM + 4.0 * math.cos(t), 98.3, 16.0 + 4.0 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 17)[:-1]], RF)
+    limb("hierro", (XM, 104.6, 12.5), (XM, 117.0, 12.5), 0.12, 0.05, (0.8, 0.8, 0.8), 5)
+    for x0, x1, c in ((-14.2, -8.4, (0.33, 0.42, 0.35)), (8.0, 13.6, (0.33, 0.42, 0.35))):
+        bx("lead", x0, x1, 97.0, 99.9, 11.5, 17.5, np.array(c), "xXzZY")
+    for x in (-13.9, 13.3):                                     # red awnings along the terraces
+        up("tela", [(x - 1.1, 99.4, -7), (x + 1.1, 99.4, -7), (x + 1.1, 99.4, 8), (x - 1.1, 99.4, 8)], (0.78, 0.36, 0.30))
+        for z in range(-7, 9, 3):
+            limb("hierro", (x, 97, z), (x, 99.4, z), 0.05, 0.05, IRON, 3)
+    bx("sillares", -8, -4, 97, 100.0, -3, 2, S, "xXzZY"); bx("sillares", 3, 8, 97, 99.2, -9, -4, S * 0.97, "xXzZY")
 
 
-# ── The model ────────────────────────────────────────────────────────────────
-def build():
-    stone, glass = [], []
-    parts = [(pid, part_height(pid, h, lv), ccw(P)) for pid, h, lv, ml, P in PARTS if pid not in SKIP and not ml]
-    parts.append(("outline", level_height(4) - 1.0, ccw(offset(ccw(OUTLINE), -0.4))))   # filler, inside the façades
-
-    # rank by height: taller prisms are grown a little so that no two walls share a plane, and equal roofs
-    # are lifted by millimetres so that no two roofs share one
-    tops = sorted({round(t, 2) for _, t, _ in parts})
-    solids = Solids()
-    geo = []
-    seen = {}
-    for pid, top, P in parts:
-        r = tops.index(round(top, 2))
-        k = seen.get(round(top, 2), 0); seen[round(top, 2)] = k + 1
-        G = offset(P, 0.015 * r + 0.0075 * (k % 2)) if r else P
-        t = top + 0.004 * k
-        geo.append((pid, t, ccw(G)))
-        solids.add(P, top)
-
-    for i, (pid, top, G) in enumerate(geo):
-        glazed = pid in PAVILIONS
-        wall_c = GLASS_P if glazed else STONE
-        stone_or_glass = glass if glazed else stone
-        stone_or_glass.append(walls(G, FOUND, top, wall_c))
-        stone_or_glass.append(cap(G, top, ROOF if not glazed else (0.55, 0.57, 0.58)))
-
-    # façades: base, brick panels, windows, cornices, along every wall open to the air
-    for i, (pid, top, G) in enumerate(geo):
-        if pid == "outline" or pid in PAVILIONS:
-            continue
-        upper = top > F20 + 1.5
-        lantern = top > UT_ROOF + 1.0
-        EG = edges(G)
-        for ei, (a, b, e, n, L) in enumerate(EG):
-            kk = 2 if (ei == len(EG) - 1 and len(EG) % 2) else ei % 2
-            if L < 0.9:
-                continue
-            # 1. cornice + parapet on the open stretches of the roof edge
-            ns = max(1, int(round(L / 0.8)))
-            ss = (np.arange(ns) + 0.5) * L / ns
-            pts = a + np.outer(ss, e) + n * 0.35
-            open_top = ~solids.hidden(pts, np.full(ns, top - 0.35))
-            cont = [bool(solids.hidden((end + e * sg * 0.6 - n * 0.3)[None], np.array([top - 0.35]))[0])
-                    for end, sg in ((a, -1), (b, 1))]           # the roof edge goes on past this end
-            for i0, i1 in runs(open_top):
-                s0, s1 = i0 * L / ns, i1 * L / ns
-                s0 -= 0.6 if (i0 == 0 and not cont[0]) else 0.0; s1 += 0.6 if (i1 == ns and not cont[1]) else 0.0
-                lift = 0.013 * kk + 0.004 * (i % 2)
-                if lantern:
-                    stone.append(edge_box(a, e, n, s0, s1, top - 0.6 - lift, top + 0.15 + lift, -0.2, 0.35, STONE_D))
-                    continue
-                proj = 0.85 if upper else 0.6
-                stone.append(edge_box(a, e, n, s0, s1, top - 0.85 - lift, top + 0.2 + lift, -0.25, proj, STONE_D))
-                if top > 30:
-                    stone.append(edge_box(a, e, n, s0 + 0.3 * (i0 == 0), s1 - 0.3 * (i1 == ns), top + 0.2 + lift,
-                                          top + 1.15 + lift, -0.05, 0.25, STONE))
-            if lantern:
-                continue
-            # 2. columns of windows
-            m = []
-            for end, sg in ((a, -1), (b, 1)):                      # does the façade go on past this end?
-                q = end + e * sg * 0.6 - n * 0.3
-                m.append(0.0 if solids.hidden(q[None], np.array([top - 2.0]))[0] else 0.75)
-            s_w = window_columns(a, e, L, *m)
-            if not len(s_w):
-                continue
-            rows = []                                              # (y0, y1, width, kind)
-            rows.append((0.45, 4.3, 2.6, "shop")); rows.append((5.9, 7.9, 1.3, "mezz"))
-            for k in range(18):
-                y0 = BASE_TOP + k * P1
-                rows.append((y0 + 0.8, y0 + 2.7, 1.25, "std"))
-            for k in range(5):
-                y0 = F20 + k * P2
-                rows.append((y0 + 0.85, y0 + 2.85, 1.3, "up"))
-            rows.append((F25 + 1.9, F25 + 4.9, 2.7, "attic"))
-            rows = [r for r in rows if r[1] < top - 0.7]
-            cand = [(s, r) for r in rows for s in s_w]
-            if not cand:
-                continue
-            cp = np.array([a + e * s + n * 0.4 for s, r in cand])
-            cy = np.array([(r[0] + r[1]) / 2 for s, r in cand])
-            vis = ~solids.hidden(cp, cy)
-            for (s, r), v in zip(cand, vis):
-                if not v:
-                    continue
-                y0, y1, w, kind = r
-                if kind == "shop":
-                    if abs(n[1]) > 0.9 and n[1] > 0 and abs((a + e * s)[0]) < 7.2:
-                        continue                                    # the portal
-                    glass.append(wall_quad(a, e, n, s - w / 2, s + w / 2, y0, y1, 0.06, DOOR))
-                    continue
-                c = tuple(np.clip(np.array(GLASS_C) * (1 + rng.normal(0, 0.08)), 0, 1))
-                if brick_at(a + e * s, n, (y0 + y1) / 2, pid):
-                    stone.append(wall_quad(a, e, n, s - w / 2 - 0.22, s + w / 2 + 0.22, y0 - 0.25, y1 + 0.2, 0.04, STONE))
-                glass.append(wall_quad(a, e, n, s - w / 2, s + w / 2, y0, y1, 0.06, c))
-            # 3. brick panels and the granite base
-            ns = max(1, int(round(L / 0.5)))
-            ss = (np.arange(ns) + 0.5) * L / ns
-            pts = a + np.outer(ss, e) + n * 0.4
-            for y0, y1, f in BRICK_REGIONS:
-                y1 = min(y1, top - 1.0)
-                if y1 <= y0:
-                    continue
-                ym = np.full(ns, (y0 + y1) / 2)
-                ok = ~solids.hidden(pts, ym) & np.array([bool(f(a + e * s, n)) for s in ss])
-                for i0, i1 in runs(ok):
-                    stone.append(wall_quad(a, e, n, i0 * L / ns, i1 * L / ns, y0, y1, 0.02,
-                                           tuple(BRICK * (1 + rng.normal(0, 0.02)))))
-            okb = ~solids.hidden(pts, np.full(ns, 4.0))
-            for i0, i1 in runs(okb):
-                stone.append(wall_quad(a, e, n, i0 * L / ns, i1 * L / ns, FOUND, BASE_TOP, 0.02, tuple(GRANITE)))
-                lift2 = 0.013 * kk
-                stone.append(edge_box(a, e, n, i0 * L / ns - 0.45 * (i0 == 0), i1 * L / ns + 0.45 * (i1 == ns), BASE_TOP - 0.15 - lift2, BASE_TOP + 0.35 + lift2, -0.1, 0.45,
-                                      STONE_D))
-    return stone, glass, {pid: G for pid, _, G in geo}
+def bodies():
+    """The set-back side bodies, the arms of the comb and the courts between them."""
+    for q in (-1, 1):
+        xi, xo = (X0, -35.73) if q < 0 else (X1, 35.4)
+        a, b = ((xo, 17.5), (xi, 17.5)) if q < 0 else ((xi, 17.5), (xo, 17.5))
+        wallf(a, b, 13.0, 67.0, R(0, 15), 2, 1.5, m=0.9)
+        c, d = ((xo, 10.5), (xo, 17.5)) if q < 0 else ((xo, 17.5), (xo, 10.5))
+        wallf(c, d, 22.0, 67.0, R(3, 15), 2, 1.3)
+        e, f = ((xi, 17.5), (xi, ZF)) if q < 0 else ((xi, ZF), (xi, 17.5))
+        wallf(e, f, FND, 70.8, [], 0)
+        P = [(xo, 10.5), (xi, 10.5), (xi, 17.5), (xo, 17.5)] if q < 0 else [(xi, 10.5), (xo, 10.5), (xo, 17.5), (xi, 17.5)]
+        cornice(P, 67.8, 0.6, 1.1, open_=(1,) if q < 0 else (3,)); up("suelo", [(x, 67.75, z) for x, z in P], RF)
+        parapet(a, b, 67.8, 2); obelisk(xo - q * 0.4, 17.1, 67.8, 3.6)
+        # outer arm: x0..x1, from the slab back to z −11.4
+        x0, x1 = (-33.05, -21.9) if q < 0 else (21.23, 32.45)
+        for p, r, n, m in (((x0, -11.4), (x0, 10.5), 6, 1.2), ((x1, 10.5), (x1, -11.4), 6, 1.2), ((x1, -11.4), (x0, -11.4), 4, 0.8)):
+            wallf(p, r, 20.0, 72.6, R(2, 17), n, 1.35, m=m)
+        wallf(*(((x0, 10.45), (X0, 10.45)) if q < 0 else ((X1, 10.45), (x1, 10.45))), 60.0, 74.0, [], 0)
+        A = [(x0, -11.4), (x1, -11.4), (x1, 10.0), (x0, 10.0)]
+        cornice(A, 73.6, 0.5, 1.1, open_=(2,)); up("suelo", [(x, 73.3, z) for x, z in A], DECK)
+        zs = (x0 + x1) / 2
+        if q > 0:
+            bx("sillares", zs - 2, zs + 2, 73.3, 73.9, -6, 3, SL, "xXzZY"); up("water", [(zs - 1.8, 73.95, -5.8), (zs + 1.8, 73.95, -5.8), (zs + 1.8, 73.95, 2.8), (zs - 1.8, 73.95, 2.8)], (0.42, 0.68, 0.74))
+            for x, z in ((22.8, -7), (22.8, 5), (30.8, -8), (30.8, 4), (24.6, 7)):
+                prism("tela", 1.2, 0.05, 75.4, 76.2, (0.80, 0.36, 0.30), 4, x, z); limb("hierro", (x, 73.3, z), (x, 75.5, z), 0.05, 0.05, IRON, 3)
+        # rear wall of the slab over the court, between the arms
+        g0, g1 = (x1, U0) if q < 0 else (U1, x0)
+        wallf((g1, 9.35), (g0, 9.35), 22.0, 74.7, R(3, 17), 2, 1.3, m=0.5)
+        h0, h1 = (X0 + 0.6, U0) if q < 0 else (U1, X1 - 0.6)
+        up("suelo", [(h0, 74.6, 9.35), (h1, 74.6, 9.35), (h1, 74.6, 20.9), (h0, 74.6, 20.9)], RF)
+        # the rear wall of the side body
+        k0, k1 = sorted((xo, x0 if q < 0 else x1))
+        wallf((k1, 10.5), (k0, 10.5), 22.0, 67.8, [], 0)
+    for a, b in (((U0, -11.45), (U0, 9.35)), ((U1, 9.35), (U1, -11.45)), ((U1, -11.45), (U0, -11.45))):
+        wallf(a, b, 20.0, 74.7, R(2, 17), 7 if a[1] != b[1] else 9, 1.4, m=1.0)
 
 
-def window_columns(a, e, L, m0=0.75, m1=0.75):
-    """Positions of the window columns along a wall: on the façade grid (XC + k·PITCH along x, k·PITCH along
-    z) for straight walls, so that the columns line up across the OSM pieces; evenly spread on curved ones."""
-    for ax, c0 in ((0, XC), (1, 0.0)):
-        if abs(e[ax]) > 0.995:
-            u0, u1 = a[ax], a[ax] + e[ax] * L
-            if e[ax] > 0:
-                k0, k1 = math.ceil((u0 + m0 - c0) / PITCH - 1e-6), math.floor((u1 - m1 - c0) / PITCH + 1e-6)
-            else:
-                k0, k1 = math.ceil((u1 + m1 - c0) / PITCH - 1e-6), math.floor((u0 - m0 - c0) / PITCH + 1e-6)
-            us = c0 + np.arange(k0, k1 + 1) * PITCH
-            ss = (us - a[ax]) / e[ax]
-            return ss[(ss > 0.05) & (ss < L - 0.05)] if m0 == 0 or m1 == 0 else ss
-    nw = int((L - 1.1) // PITCH) + 1 if L >= 2.2 else 0
-    return (L - (nw - 1) * PITCH) / 2 + np.arange(max(nw, 0)) * PITCH
+def wings():
+    for q in (-1, 1):
+        x = lambda v: q * v + (0 if q < 0 else 0.3)             # noqa: E731
+        zb = -3.8 if q < 0 else -13.3
+        C = [(27.8, 23.28), (45.4, 23.28), (47.4, 20.2), (49.3, 18.3), (52.15, 16.5), (52.15, zb), (41.2, zb), (41.2, 10.5), (35.6, 10.5), (35.6, 17.5), (27.8, 17.5)]
+        P = [(x(a), b) for a, b in C]
+        o = lambda i, j: (P[j], P[i]) if q < 0 else (P[i], P[j])  # noqa: E731
+        Rw = R(0, 7)
+        # front with its brick panel
+        a, b = o(0, 1)
+        L = math.dist(a, b)
+        s = q * -1
+        shops(a, b, 5)
+        u0, u1 = sorted((s * (L / 2 - 1.6), s * (-L / 2 + 3.2)))
+        c4 = cols_for(u0, u1, 4, 1.65)
+        wallf(a, b, 7.7, B0, [(8.2, 11.3)], 0, cols=[(u, 1.5) for u, _ in c4])
+        wallf(a, b, B0, 37.6, Rw, 0, cols=c4, c=BK, mat="ladrillo", frame=True, u0=u0, u1=u1)
+        with side(a, b):
+            rect("sillares", -L / 2, u0, B0, 37.6, S); rect("sillares", u1, L / 2, B0, 37.6, S)
+            bx("sillares", -L / 2, L / 2, B0 - 0.45, B0, 0, 0.3, SL, "xXZyY"); bx("sillares", u0 - 0.3, u1 + 0.3, 7.45, 7.75, 0, 1.0, GR, "xXZyY")
+        rows = [(8.2, 11.3)] + Rw
+        for i, n, ww in ((1, 1, 1.5), (2, 1, 1.9), (3, 1, 1.5)):
+            a, b = o(i, i + 1)
+            shops(a, b, 1); wallf(a, b, 7.7, 37.6, rows, n, ww, m=0.4)
+        a, b = o(4, 5)
+        L = math.dist(a, b)
+        shops(a, b, int(L / 3.6)); wallf(a, b, 7.7, 37.6, rows, int(L / 3.3), 1.75)
+        a, b = o(5, 6)
+        wallf(a, b, FND, 37.6, R(2, 7), 3, 1.6)
+        a, b = o(6, 7)
+        wallf(a, b, 18.0, 45.0, R(2, 9), 4, 1.5)
+        a, b = o(7, 8)
+        wallf(a, b, 18.0, 45.0, R(2, 9), 1, 1.5)
+        a, b = o(10, 0)
+        wallf(a, b, FND, 39.2, [], 0)
+        Q = P[::-1] if q < 0 else P
+        n = len(Q)
+        op_ = [i for i in range(n) if {Q[i], Q[(i + 1) % n]} & {P[6], P[7], P[8], P[9], P[10]}]
+        # Q runs clockwise or not: mould turns it itself, so the open sides are left in too (they are hidden)
+        cornice(Q, 39.2, 0.95, 1.6, dent=0)
+        up("suelo", [(p[0], 39.15, p[1]) for p in P], RF)
+        rl = [(x(v), z) for v, z in [(28.2, 24.0), (45.7, 24.0), (48.0, 20.7), (49.8, 19.0), (52.8, 17.1), (52.8, zb)]]
+        for p, r in zip(rl, rl[1:]):
+            rail(*((r, p) if q < 0 else (p, r)), 39.2)
+        # the two set-back attics
+        for d, y0, y1, rr in ((1.3, 39.2, 42.9, [(39.9, 41.8)]), (3.0, 42.9, 45.9, [(43.4, 45.0)])):
+            I = [(28.4, 23.28 - d), (45.0 - d * 0.35, 23.28 - d), (46.7 - d * 0.35, 19.8 - d * 0.6), (48.6 - d * 0.6, 17.9 - d * 0.35), (52.15 - d, 15.9 - d * 0.35), (52.15 - d, zb)]
+            I = [(x(v), z) for v, z in I]
+            for i, (p, r) in enumerate(zip(I, I[1:])):
+                p, r = (r, p) if q < 0 else (p, r)
+                M = math.dist(p, r)
+                wallf(p, r, y0, y1, rr, max(1, int(M / 3.2)), 1.5, m=0.4)
+                with side(p, r):
+                    bx("sillares", -M / 2, M / 2, y1 - 0.35, y1, -0.3, 0.35, SL, "xXZyYz")
+                if d > 2 and i in (0, 4):
+                    parapet(p, r, y1, 4, 0.8)
+            bk = [(x(41.2), zb), (x(41.2), 10.5), (x(28.4), 10.5)] if d > 2 else [(x(41.2), zb), (x(41.2), 10.5), (x(28.4), 10.5)]
+            up("suelo", [(p[0], y1 - 0.02, p[1]) for p in I + bk], RF)
+            for v, z in ((45.0 - d * 0.35, 23.1 - d), (52.0 - d, 15.7 - d * 0.35)):
+                obelisk(x(v), z, y1 if d > 2 else y1, 2.6, 0.32)
+        a, b = o(5, 6)
+        wallf(a, b, 37.6, 45.9, [(39.9, 41.8), (43.4, 45.0)], 3, 1.6, u0=None)
+        bx("lead", *sorted((x(43), x(48))), 45.9, 48.4, 0, 8, np.array((0.80, 0.80, 0.78)), "xXzZY")
 
 
-def in_upper_tower(p):
-    return UT_X0 - 0.5 < p[0] < UT_X1 + 0.5 and UT_Z0 - 0.5 < p[1] < UT_Z1 + 0.5
-
-
-def _ut_panel(p, n):
-    if abs(n[1]) > 0.7:
-        return UT_X0 + 2.2 < p[0] < UT_X1 - 2.2
-    return UT_Z0 + 2.2 < p[1] < UT_Z1 - 2.2
-
-
-BRICK_REGIONS = [   # (y0, y1, where): the brick panels seen on the photos; the rest is white stone
-    (BASE_TOP + P1 - 0.3, BASE_TOP + 16 * P1 - 0.2,                     # the central panel of the slab
-     lambda p, n: n[1] > 0.9 and abs(p[0] - XC) < 14.4 and p[1] > 21.5),
-    (BASE_TOP + P1 - 0.3, BASE_TOP + 7 * P1 - 0.2,                      # the fronts of the wings
-     lambda p, n: n[1] > 0.9 and 29.0 < abs(p[0] - XC) < 39.8 and p[1] > 21.5),
-    (F20 + P2 - 0.25, F25 - 0.15,                                       # the four sides of the upper tower
-     lambda p, n: in_upper_tower(p) and _ut_panel(p, n)),
-]
-
-
-def brick_at(p, n, y, pid=None):
-    return any(y0 < y < y1 and f(p, n) for y0, y1, f in BRICK_REGIONS)
+def back():
+    """The low rear block along the Calle de los Reyes and the floors of the courts."""
+    P = [(-52.15, -3.8), (-52.17, -17.25), (-47.06, -22.56), (46.05, -22.62), (51.6, -17.3), (51.72, -13.3)]
+    top = 21.8
+    N = [4, 2, 27, 2, 1]
+    for (a, b), n in zip(zip(P, P[1:]), N):
+        a, b = b, a
+        if n == 4 or n == 1:
+            pass
+        shops(b, a, max(1, n)) if False else shops(*((a, b)), max(1, n))
+        wallf(a, b, 7.7, top, [(8.6, 11.3)] + [(B0 + k * H - 1.0, B0 + k * H + 0.8) for k in range(1, 3)], n, 1.6, m=0.6)
+    mould("sillares", P + [(41.2, -13.3), (41.2, 10.5), (-41.2, 10.5), (-41.2, -3.8)], [(0, top - 0.5), (0.45, top - 0.2), (0.45, top + 0.1), (-0.2, top + 0.1)], SL)
+    up("suelo", [(x, top, z) for x, z in [(-52.1, -3.8), (-52.1, -17.25), (-47.06, -22.5), (46.0, -22.5), (51.5, -17.3), (51.6, -13.3), (41.2, -13.3), (41.2, 10.5), (-41.2, 10.5), (-41.2, -3.8)]], RF * 0.95)
+    for x0, x1 in ((-22, -18), (15.5, 20), (33.5, 40)):
+        bx("sillares", x0, x1, top, top + 3.0, -19, -15.5, SL, "xXzZY")
 
 
 def portal():
-    """The Baroque stone portal in the middle of the front (z of the façade 22.27)."""
-    zf = 22.27
-    c, d = STONE, STONE_D
-    out = [B(-6.2, 6.2, FOUND, 9.4, zf - 0.2, zf + 0.9, c),                     # lower body
-           B(-6.6, 6.6, 8.6, 9.6, zf - 0.2, zf + 1.3, d),                         # entablature
-           B(-4.6, 4.6, 9.6, 20.0, zf - 0.2, zf + 0.6, c),                        # upper body
-           B(-4.9, 4.9, 19.4, 20.4, zf - 0.2, zf + 0.85, d),
-           B(-3.4, 3.4, 20.4, 23.0, zf - 0.2, zf + 0.5, c),                       # crowning piece
-           B(-1.2, 1.2, 23.0, 24.4, zf - 0.2, zf + 0.45, c)]
-    out += pinnacle(0, zf + 0.2, 24.4, 2.2, c, 0.7)
-    for sx in (-1, 1):
-        out += pinnacle(sx * 4.2, zf + 0.35, 20.4, 2.4, c, 0.6)
-        for x in (2.9, 5.0):                                                       # columns of the doorway
-            out.append(cyl(0.42, 0.38, 7.4, c, 12).T(sx * x, 0.9, zf + 1.35))
-            out.append(B(sx * x - 0.55, sx * x + 0.55, 0, 0.9, zf + 0.8, zf + 1.9, d))
-            out.append(B(sx * x - 0.55, sx * x + 0.55, 8.3, 8.6, zf + 0.8, zf + 1.9, d))
-        out.append(B(sx * 3.3 - 0.35, sx * 3.3 + 0.35, 9.6, 19.4, zf + 0.6, zf + 0.95, d))   # pilasters above
-    # the arched doorway and the windows of the portal
-    door = [quad(0, 3.4, zf + 0.9, 3.6, 6.8, "+z", DOOR, 0.03)]
-    door.append(cyl(1.8, 1.8, 0.05, DOOR, 16, sx=1.0).R(math.pi / 2, 0, 0).T(0, 6.8, zf + 0.95))
-    door.append(quad(0, 13.0, zf + 0.6, 2.2, 3.4, "+z", GLASS_C, 0.04))
-    door.append(quad(0, 17.4, zf + 0.6, 1.8, 2.0, "+z", GLASS_C, 0.04))
-    door.append(B(-1.6, 1.6, 10.6, 10.9, zf + 0.6, zf + 1.4, d))                   # balcony
-    door.append(cyl(0.9, 0.9, 0.05, d, 14).R(math.pi / 2, 0, 0).T(0, 21.6, zf + 0.55))   # cartouche
-    return out, door
+    """The baroque portal: granite with white frames, on the axis of the front."""
+    with at(0, XM, ZF):
+        g = GR * 0.98
+        bx("sillares", -6.0, 6.0, 7.7, 13.5, 0, 0.55, g, "xXZ"); bx("sillares", -6.4, 6.4, 13.4, 13.95, 0, 0.95, SL, "xXZyY")
+        bx("sillares", -5.9, 5.9, 13.9, 17.3, 0, 0.55, g, "xXZ"); bx("sillares", -6.1, 6.1, 17.3, 17.7, 0, 0.85, SL, "xXZyY")
+        bx("sillares", -5.9, 5.9, 17.7, 21.2, 0, 0.55, g, "xXZ"); bx("sillares", -6.1, 6.1, 21.2, 21.55, 0, 0.8, SL, "xXZyY")
+        for y0, y1, k in ((8.1, 11.3, 0), (14.6, 16.5, 1), (18.3, 20.5, 2)):
+            for u in (-3.55, 0, 3.55):
+                rect("glass", u - 0.75, u + 0.75, y0, y1, GL, 0.6); rect("hierro", u - 0.04, u + 0.04, y0, y1, (0.75, 0.74, 0.71), 0.63)
+                band("sillares", op(u, 1.5, y0, y1, 0), 0.3, SL, 0.75, True)
+                if k == 0:
+                    flat("sillares", [(u - 1.0, 11.75), (u + 1.0, 11.75), (u + 0.7, 12.2), (u, 12.6), (u - 0.7, 12.2)], SL, 0.7)
+        for u in (-5.5, -1.8, 1.8, 5.5):
+            for y0, y1 in ((7.8, 13.4), (13.95, 17.3), (17.7, 21.2)):
+                bx("sillares", u - 0.32, u + 0.32, y0, y1, 0.5, 0.85, GR * 1.06, "xXZ")
+            bx("sillares", u - 0.4, u + 0.4, 6.2, 7.7, 0, 1.0, SL, "xXZy")
+        for q in (-1, 1):                                       # broken pediments and scrolls
+            flat("sillares", [(q * 6.0, 21.55), (q * 6.0, 22.6), (q * 4.6, 22.1), (q * 3.0, 22.4), (q * 3.0, 21.55)][::q], SL, 0.7); slab("sillares", [(q * 2.9, 21.55), (q * 2.6, 23.0), (q * 1.4, 23.7), (q * 1.1, 21.55)][::q], 0, 0.6, g)
+            ball("marmol", q * 3.55, 21.95, 0.7, 0.4, SL, 6); ball("marmol", q * 5.8, 14.4, 0.7, 0.45, SL, 6)
+        slab("sillares", [(-1.2, 21.55), (1.2, 21.55), (1.0, 25.0), (0, 26.0), (-1.0, 25.0)], 0, 0.75, SL); slab("glass", [(0.4 * math.cos(t), 24.0 + 0.7 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 13)[:-1]], 0.7, 0.8, GL)
+        ball("marmol", 0, 22.3, 0.8, 0.6, SL, 8, (1, 1.15, 0.6)); ball("marmol", 0, 26.3, 0.4, 0.3, SL, 6)
+        bx("lead", -6.2, 6.2, 4.7, 4.95, 0, 2.6, (0.35, 0.35, 0.36), "xXZyY")
 
 
-def roof_at(x, z):
-    """Height of the roof at a point (the tallest OSM piece there)."""
-    t = [part_height(pid, h, lv) for pid, h, lv, ml, P in PARTS
-         if pid not in SKIP and not ml and pip(np.array([[x, z]]), ccw(P))[0]]
-    return max(t) if t else 0.0
-
-
-def pin_on_roof(x, z, h, w=0.9):
-    """A pinnacle standing on the roof beside the parapet, its pedestal rising above the parapet."""
-    y = roof_at(x, z)
-    return pinnacle(x, z, y, h + 1.15, STONE, w)
-
-
-def tops_and_lantern(geo):
-    out, gl = [], []
-    # paired pinnacles on the front corners of the upper tower, single ones at the back, urns along the front
-    for x in (UT_X0 + 0.6, UT_X0 + 1.8, UT_X1 - 1.8, UT_X1 - 0.6):
-        out += pin_on_roof(x, UT_Z1 - 0.6, 3.6, 0.75)
-    for x in (-13.9, 13.4):
-        out += pin_on_roof(x, -9.4, 3.0, 0.7)
-    for x in np.linspace(UT_X0 + 4.5, UT_X1 - 4.5, 7):
-        if abs(x - XC) > 4:
-            out += pin_on_roof(x, UT_Z1 - 0.6, 1.4, 0.5)
-    # the slab: pinnacles beside the upper tower, on the front corners and on the side bodies; the wings
-    for sx in (-1, 1):
-        for x, z, h in ((15.0, 20.6, 3.2), (27.2, 21.8, 3.0), (35.0, 16.9, 3.0), (31.9, -6.7, 3.0),
-                        (29.8, 19.8, 2.6), (47.5, 19.3, 2.6), (39.7, 22.6, 2.4)):
-            out += pin_on_roof(XC + sx * x, z, h)
-    # lantern: finials, oculus, flagpole
-    for x in (-2.9, 2.6):
-        for z in (10.0, 15.9):
-            out += pinnacle(x, z, LANT_TOP + 0.15, 2.0, STONE, 0.55)
-    for x in (-6.1, 5.7):
-        out += pinnacle(x, 15.3, UT_ROOF + 4.4 + 0.15, 1.6, STONE, 0.5)
-    zl = max(z for x, z in geo['way/307125625'])
-    gl.append(cyl(0.75, 0.75, 0.05, GLASS_C, 14).R(math.pi / 2, 0, 0).T(-0.15, LANT_TOP - 2.6, zl + 0.02))
-    out.append(cyl(0.16, 0.07, MAST_TOP - LANT_TOP, METAL_C, 6).T(-0.15, LANT_TOP, 13.0))
-    return out, gl
-
-
-def main():
-    out = ROOT / "models" / "Q649426"
-    out.mkdir(parents=True, exist_ok=True)
-    stone, glass, geo = build()
-    p, d = portal()
-    t, tg = tops_and_lantern(geo)
-    m_stone = merge(stone + p + t)
-    m_glass = merge(glass + d + tg)
-    tris, size = write_glb(out / "model.glb", [("edificio_espana", m_stone), ("glass", m_glass, {"material": "glass"})],
-                           roughness=0.9, materials={"glass": GLASS})
-    allv = np.vstack([m_stone.v, m_glass.v])
-    lo, hi = allv.min(0), allv.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
-
-
-if __name__ == "__main__":
-    main()
+with at(0, 0, 0, -1.5):
+    main_front(); upper(); bodies(); wings(); back(); portal()
+save("Q649426", look={"suelo": {"roughness": 0.95}})

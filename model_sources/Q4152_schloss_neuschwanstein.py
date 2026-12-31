@@ -7,25 +7,7 @@ The building: designed by the stage painter Christian Jank (died 1888) and the a
 (gatehouse 1869–1873, Palas 1869–1884, Kemenate finished 1892), never completed (the 90 m keep in the upper
 courtyard was not built). Public domain.
 
-What is modelled:
-- The Palas (the five-storey hall building at the west end of the ridge): its two blocks with their steep slate
-  roofs (the west block, of the Throne Hall, turned ~13° to follow the rock), the gables of the west front and
-  of the courtyard (east) front with its two slender corner turrets, the projecting oriel of the west front,
-  the Wintergarten, the north projection and the south annex, rows of round-arched windows (the tall paired
-  windows of the Throne Hall and the Singers' Hall floors), cornices and gilded finials.
-- The towers: the north stair tower (Treppenturm, 65 m: the broad lower shaft with its gallery, the slender
-  round upper turret with its spire and the small stair turret beside it), the round south tower of the Palas
-  (52 m), the Square Tower (Viereckturm, 45 m: corbelled crenellated platform, round turret and spire), the
-  round turret of the Knights' House and the small tower between the Kemenate and the Palas.
-- The Knights' House (Ritterhaus) and its long gallery along the north side of the upper courtyard; the
-  Bower (Kemenate) on the south side, with its cross wing and bay; the Gatehouse (Torbau) at the east, in red
-  brick with its light stone gate front, its central gable and its two round corner towers, and the north
-  wing of the lower courtyard.
-- The upper courtyard (Oberer Hof) and the lower courtyard (Unterer Hof) as paved platforms, the raised
-  terrace in front of the Palas, the stair between the courtyards, the retaining wall between them, the
-  curtain wall along the south side with its parapet, and the rock spur: a simple rock cliff below the castle
-  (only where it is the castle's base), whose top is the ledge around the buildings.
-- Not modelled: the interiors, the terrain around, the Marienbrücke, the roads.
+What is modelled: the storeys of round-headed windows in groups, the two-storeyed loggia of the Throne Hall, the courtyard front with its two painted figures and balconies, dormers, corner turrets, Wintergarten, the galleries on brackets of the towers, the Bower on its rough substructure with the grotto arch, the brick gatehouse with its crow-stepped gables, the courtyards, stairs and curtain wall, the round forecourt. The crag is invented where the photographs show only trees. Not modelled: interiors, the Marienbrücke, the access road.
 
 Measurements (see meta.json for the sources):
 - Plan: OpenStreetMap ways 221599090 (Palas), 223311650 (Ritterhaus), 221599087 (Kemenate), 221599096
@@ -34,11 +16,10 @@ Measurements (see meta.json for the sources):
   rock), and ~40 building:part ways with their heights, levels and roof shapes (© OpenStreetMap contributors,
   ODbL). The castle is ~150 m long (de.wikipedia: "rund 150 Meter"); the long axis of the courtyard buildings
   runs at 66.6°/246.6° (length-weighted histogram of the edges).
-- Heights: OpenStreetMap parts (Treppenturm 65 m with a 12 m spire, Viereckturm 45 m, Palas 45–46 m to the
-  ridges with 12 m roofs, south tower 52 m, Knights' House 31 m, Kemenate 18 m, Torbau 22 m) agree with
-  de.wikipedia (Treppenturm 65 m, Viereckturm 45 m, Palas five storeys, Kemenate and Ritterhaus three
-  storeys). They are taken above the upper courtyard, except the Torbau and the north wing of the lower
-  courtyard, taken above the lower courtyard. Roof pitches and storey heights estimated (±10 %).
+- Heights: de.wikipedia gives 65 m for the Treppenturm and 45 m for the Viereckturm, counted from their feet on the
+  rock (the photographs from the north show it), not from the courtyard. Above the upper courtyard, read on the
+  photographs (±1 m): Palas 24 m (eaves) and 37 m (ridge), Treppenturm 60 m, south tower 43.5 m, Viereckturm 22.8 m
+  (platform) and 37.6 m, Knights' House 12.5 m, Bower 11.5 m (eaves); the gatehouse from the lower courtyard.
 - Ground: EU-DEM 25 m (Copernicus, via OpenTopoData) gives ≈949 m in the upper courtyard, ≈940 m at the lower
   courtyard and ≈934–936 m in front of the gatehouse; the 25 m model smooths the rock, so the levels of the
   castle are: y = 0 the upper courtyard; the lower courtyard 6 m lower (y = −6, the 6 m of the OSM courtyard
@@ -65,746 +46,629 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, lathe, cap, walls, triangulate, ring_area, offset, fbm, write_glb  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from archkit import *  # noqa: E402,F403
+from ground_fill import terrain_height  # noqa: E402
+from meshkit import Mesh, fbm, offset, ring_area  # noqa: E402
 
-rng = np.random.default_rng(1869)
-HEADING = 246.6
+# OpenStreetMap © OpenStreetMap contributors, ODbL; metres in the model axes
+DATA = json.loads(r"""{"upper":[[21.96,-21.09],[13.32,-21.1],[13.33,-25.76],[9.35,-25.77],[6.02,-29.36],[0.98,-29.29],[-2.71,-25.73],[-5.75,-25.8],[-5.75,-21.46],[-6.95,-21.45],[-6.93,5.47],[-6.99,23.38],[-6.07,23.37],[-5.22,23.38],[-3.45,23.36],[6.98,23.34],[8.1,23.33],[8.02,15.95],[9.99,15.99],[11.97,16.02],[11.97,12.31],[10.71,12.31],[10.72,6.99],[11.99,7.0],[12.02,-0.89],[16.73,-0.89],[16.73,-2.63],[20.43,-2.63],[20.74,-10.8],[21.8,-11.53]],"lower":[[28.1,-35.49],[28.08,-40.1],[31.25,-40.11],[31.26,-43.26],[28.09,-43.27],[28.17,-49.96],[27.83,-51.04],[26.85,-51.94],[25.69,-52.33],[21.5,-52.29],[21.5,-51.47],[21.48,-48.32],[10.82,-48.36],[10.81,-47.35],[3.89,-47.38],[-3.32,-47.42],[-3.31,-48.33],[-7.07,-48.35],[-8.64,-48.36],[-10.59,-48.38],[-10.58,-32.51],[-10.59,-30.46],[-5.75,-30.46],[-5.75,-25.8],[-2.71,-25.73],[0.98,-29.29],[6.02,-29.36],[9.35,-25.77],[13.33,-25.76],[23.42,-25.72],[23.39,-35.46],[25.75,-35.48]],"curtain":[[20.43,-2.63],[20.74,-10.8],[21.8,-11.53],[21.96,-21.09],[28.15,-21.13],[28.1,-35.49],[28.08,-40.1],[31.25,-40.11],[31.26,-43.26],[28.09,-43.27],[28.17,-49.96],[27.83,-51.04],[26.85,-51.94],[25.69,-52.33],[21.5,-52.29]],"w3":[[-7.07,-48.35],[-7.03,-35.65],[-7.03,-34.43]]}""")
+LIME = (0.87, 0.855, 0.815)          # white limestone (Alter Schrofen)
+LIME_Y = (0.82, 0.785, 0.71)       # the yellowish stone of the courtyard fronts
+LIGHT = (0.9, 0.885, 0.85)        # mouldings, columns
+SHADE = (0.66, 0.645, 0.605)
+SAND = (0.75, 0.695, 0.595)          # sandstone: loggia, gate front, corner towers
+BRICK = (0.55, 0.325, 0.265)
+SLATE = (0.205, 0.225, 0.265)
+COPPER = (0.27, 0.40, 0.385)        # green sheet roofs of the Bower and the gatehouse
+RUBBLE = (0.58, 0.56, 0.52)
+GLASS, DARK = (0.11, 0.12, 0.14), (0.08, 0.08, 0.085)
+WOOD, GOLD = (0.36, 0.20, 0.10), (0.70, 0.54, 0.24)
+PAVING = (0.55, 0.535, 0.5)
+ROCK, ROCK_D, GRASS = (0.50, 0.48, 0.43), (0.40, 0.385, 0.345), (0.265, 0.315, 0.185)
+MA, SL, CU = "sillares", "pizarra", "cobre"
 
-# ── Colours ──────────────────────────────────────────────────────────────────
-LIME = (0.905, 0.885, 0.835)        # white limestone (Alter Schrofen)
-LIME_Y = (0.885, 0.825, 0.66)       # yellowish limestone of the courtyard façades
-LIME_L = (0.95, 0.94, 0.90)         # cornices, frames, string courses
-LIME_D = (0.76, 0.74, 0.69)         # plinths, foundations
-SAND = (0.88, 0.80, 0.62)           # sandstone: gate front, gatehouse towers, oriels
-BRICK = (0.66, 0.29, 0.21)          # red brick of the gatehouse
-SLATE = (0.27, 0.30, 0.37)          # slate roofs, dark blue-grey
-SLATE_L = (0.33, 0.36, 0.43)        # ridges, cone tips
-GLASS = (0.09, 0.10, 0.12)
-DARK = (0.06, 0.06, 0.07)           # gate passage, open arcades
-DOOR = (0.30, 0.20, 0.12)
-GOLD = (0.85, 0.66, 0.25)
-PAVING = (0.74, 0.72, 0.67)
-ROCK = (0.62, 0.60, 0.55)
-ROCK_D = (0.50, 0.49, 0.45)
-GRASS = (0.38, 0.46, 0.27)
-LEDGE_C = (0.47, 0.50, 0.38)        # the rock top around the walls: thin grass on limestone
+UP, LOW = 0.0, -6.0                 # the two courtyards
+BASE = -11.0                        # foot of the walls, in the rock
 
-UP = 0.0          # upper courtyard
-LOW = -6.0        # lower courtyard
-LEDGE = -7.5      # rock top around the buildings
-F_UP = -8.6       # foundations of the buildings on the upper level
-F_LOW = -12.0     # foundations of the gatehouse and the lower courtyard
-
-# ── Data (OpenStreetMap © OpenStreetMap contributors, ODbL), metres in the model axes ───────────────────
-D = json.loads(r"""{"221599083":[[-12.39,-56.3],[-11.9,-55.53],[-11.77,-54.61],[-11.96,-53.85],[-12.41,-53.2],[-13.05,-52.75],[-13.8,-52.56],[-14.74,-52.7],[-15.52,-53.2],[-15.99,-53.9],[-16.16,-54.74],[-15.99,-55.59],[-15.51,-56.32],[-14.79,-56.79],[-13.95,-56.96],[-13.1,-56.78]],"221599084":[[23.43,-56.61],[23.82,-56.06],[24.05,-55.16],[23.89,-54.26],[23.45,-53.59],[22.87,-53.16],[22.21,-52.94],[21.51,-52.95],[20.92,-53.14],[20.42,-53.49],[20.04,-53.96],[19.8,-54.51],[19.74,-55.24],[19.89,-55.91],[20.3,-56.55],[20.9,-57.0],[21.41,-57.19],[21.94,-57.25],[22.75,-57.07]],"221599086":[[-13.84,-30.44],[-13.85,-48.37],[-10.59,-48.38],[-10.58,-32.51],[-10.59,-30.46]],"221599087":[[11.97,12.31],[10.71,12.31],[10.72,6.99],[11.99,7.0],[12.02,-0.89],[16.73,-0.89],[16.73,-2.63],[20.43,-2.63],[21.72,-2.63],[21.7,7.0],[22.81,6.98],[24.17,8.48],[24.16,11.07],[22.84,12.41],[21.68,12.32],[19.41,12.32],[19.39,18.5],[16.69,18.5],[16.68,21.22],[14.39,21.22],[11.95,21.22],[11.97,16.02]],"221599090":[[-10.34,56.96],[-10.33,52.46],[-7.02,52.45],[-7.03,38.77],[-13.08,38.79],[-13.08,34.35],[-10.88,34.34],[-10.84,25.39],[-6.99,25.38],[-6.99,24.36],[-7.04,24.37],[-7.42,24.23],[-7.7,23.94],[-7.81,23.69],[-7.81,23.38],[-7.7,23.04],[-7.38,22.72],[-6.9,22.59],[-6.51,22.7],[-6.19,23.01],[-6.06,23.33],[-6.07,23.37],[-5.22,23.38],[-3.45,23.36],[6.98,23.34],[6.98,23.23],[7.09,22.88],[7.41,22.56],[7.9,22.44],[8.29,22.56],[8.62,22.86],[8.74,23.18],[8.73,23.53],[8.57,23.86],[8.3,24.1],[8.1,24.17],[8.11,27.94],[9.96,27.94],[11.94,27.93],[11.93,38.69],[8.11,38.71],[8.11,53.08],[8.59,52.28],[9.4,51.64],[10.41,51.34],[11.44,51.42],[12.37,51.87],[13.09,52.62],[13.47,53.58],[13.49,54.62],[13.13,55.6],[12.44,56.38],[12.03,56.6],[16.25,76.56],[10.87,77.84],[11.17,79.31],[0.48,81.43],[0.19,79.96],[-5.2,81.17],[-8.68,64.46],[-11.73,65.03],[-14.34,63.23],[-14.92,60.1],[-13.11,57.48]],"221599096":[[21.48,-48.32],[10.82,-48.36],[10.81,-47.35],[7.51,-47.36],[3.9,-47.39],[-0.1,-47.4],[-3.32,-47.42],[-3.31,-48.33],[-7.07,-48.35],[-8.64,-48.36],[-10.59,-48.38],[-13.85,-48.37],[-13.8,-52.56],[-14.74,-52.7],[-15.52,-53.2],[-15.99,-53.9],[-16.16,-54.74],[-15.99,-55.59],[-15.51,-56.32],[-14.79,-56.79],[-13.95,-56.96],[-13.1,-56.78],[-12.39,-56.3],[-11.9,-55.53],[-11.77,-54.61],[-3.27,-54.57],[-3.27,-55.21],[-0.04,-55.19],[-0.04,-56.47],[3.94,-56.45],[7.57,-56.43],[7.56,-55.16],[10.86,-55.15],[10.86,-54.56],[19.8,-54.51],[19.74,-55.24],[19.89,-55.91],[20.3,-56.55],[20.9,-57.0],[21.41,-57.19],[21.94,-57.25],[22.75,-57.07],[23.43,-56.61],[23.82,-56.06],[24.05,-55.16],[23.89,-54.26],[23.45,-53.59],[22.87,-53.16],[22.21,-52.94],[21.51,-52.95],[21.5,-52.29],[21.5,-51.47]],"221599097":[[-11.94,63.91],[-12.5,63.66],[-13.0,63.31],[-13.43,62.85],[-13.74,62.32],[-13.94,61.74],[-14.0,61.13],[-13.95,60.51],[-13.76,59.92],[-13.46,59.38],[-13.05,58.91],[-12.56,58.55],[-12.0,58.29],[-11.39,58.16],[-10.78,58.15],[-10.17,58.27],[-9.61,58.51],[-9.11,58.87],[-8.69,59.33],[-8.37,59.86],[-8.18,60.44],[-8.11,61.05],[-8.16,61.67],[-8.36,62.26],[-8.65,62.8],[-9.06,63.26],[-9.56,63.63],[-10.12,63.88],[-10.72,64.02],[-11.33,64.03]],"221599098":[[-15.05,-21.43],[-15.06,-30.44],[-13.84,-30.44],[-10.59,-30.46],[-5.75,-30.46],[-5.75,-25.8],[-5.75,-21.46],[-6.95,-21.45],[-10.8,-21.44]],"221599099":[[20.43,-2.63],[20.74,-10.8],[21.8,-11.53],[21.96,-21.09],[28.15,-21.13],[28.1,-35.49],[28.08,-40.1],[31.25,-40.11],[31.26,-43.26],[28.09,-43.27],[28.17,-49.96],[27.83,-51.04],[26.85,-51.94],[25.69,-52.33],[21.5,-52.29]],"221599101":[[21.96,-21.09],[13.32,-21.1],[13.33,-25.76],[9.35,-25.77],[6.02,-29.36],[0.98,-29.29],[-2.71,-25.73],[-5.75,-25.8],[-5.75,-21.46],[-6.95,-21.45],[-6.93,5.47],[-6.99,23.38],[-6.07,23.37],[-5.22,23.38],[-3.45,23.36],[6.98,23.34],[8.1,23.33],[8.02,15.95],[9.99,15.99],[11.97,16.02],[11.97,12.31],[10.71,12.31],[10.72,6.99],[11.99,7.0],[12.02,-0.89],[16.73,-0.89],[16.73,-2.63],[20.43,-2.63],[20.74,-10.8],[21.8,-11.53]],"221599102":[[-3.45,23.36],[-3.46,5.46]],"221599100":[[8.02,15.95],[8.1,23.33]],"221599103":[[-7.07,-48.35],[-7.03,-35.65],[-7.03,-34.43]],"221599104":[[23.39,-35.46],[23.42,-25.72],[13.33,-25.76],[9.35,-25.77],[6.02,-29.36],[0.98,-29.29],[-2.71,-25.73],[-5.75,-25.8]],"221600217":[[28.1,-35.49],[28.08,-40.1],[31.25,-40.11],[31.26,-43.26],[28.09,-43.27],[28.17,-49.96],[27.83,-51.04],[26.85,-51.94],[25.69,-52.33],[21.5,-52.29],[21.5,-51.47],[21.48,-48.32],[10.82,-48.36],[10.81,-47.35],[3.89,-47.38],[-3.32,-47.42],[-3.31,-48.33],[-7.07,-48.35],[-8.64,-48.36],[-10.59,-48.38],[-10.58,-32.51],[-10.59,-30.46],[-5.75,-30.46],[-5.75,-25.8],[-2.71,-25.73],[0.98,-29.29],[6.02,-29.36],[9.35,-25.77],[13.33,-25.76],[23.42,-25.72],[23.39,-35.46],[25.75,-35.48]],"221600218":[[-5.75,-25.8],[-5.75,-21.46],[-6.95,-21.45],[-6.93,5.47],[-6.99,23.38],[-6.07,23.37],[-5.22,23.38],[-3.45,23.36],[6.98,23.34],[8.1,23.33],[8.1,24.17],[8.11,27.94],[9.96,27.94],[11.94,27.93],[11.97,16.02],[11.97,12.31],[10.71,12.31],[10.72,6.99],[11.99,7.0],[12.02,-0.89],[16.73,-0.89],[16.73,-2.63],[20.43,-2.63],[20.74,-10.8],[21.8,-11.53],[21.96,-21.09],[28.15,-21.13],[28.1,-35.49],[25.75,-35.48],[23.39,-35.46],[23.42,-25.72],[13.33,-25.76],[9.35,-25.77],[6.02,-29.36],[0.98,-29.29],[-2.71,-25.73]],"221601969":[[-10.33,85.92],[20.39,79.92],[17.93,57.9],[21.37,33.67],[31.76,11.61],[29.25,-7.93],[32.28,-30.69],[33.54,-51.3],[31.63,-58.36],[22.69,-61.6],[9.98,-62.33],[5.44,-72.39],[-11.56,-73.72],[-21.77,-65.91],[-29.4,-43.48],[-34.2,1.53],[-27.29,22.36],[-21.58,43.76],[-13.85,74.44]],"223069511":[[-18.9,-0.67],[-18.69,0.09],[-18.34,0.56],[-18.21,0.71],[-17.52,1.1],[-16.74,1.2],[-15.98,0.99],[-15.38,0.55],[-14.97,-0.18],[-14.87,-0.97],[-15.07,-1.73],[-15.38,-2.12],[-15.55,-2.35],[-16.24,-2.74],[-17.02,-2.84],[-17.79,-2.63],[-18.41,-2.14],[-18.8,-1.46]],"223069512":[[8.11,38.71],[8.11,27.94],[9.96,27.94],[11.94,27.93],[11.93,38.69]],"223069513":[[-10.84,25.39],[-10.83,20.52],[-10.83,14.31],[-10.83,10.58],[-10.81,0.55],[-10.81,-6.04],[-10.8,-21.44],[-6.95,-21.45],[-6.99,23.38],[-6.99,24.36],[-6.99,25.38]],"223069514":[[-7.97,-29.55],[-7.0,-28.59],[-6.37,-27.38],[-6.14,-26.04],[-6.34,-24.69],[-6.95,-23.46],[-7.91,-22.49],[-9.11,-21.85],[-10.45,-21.62],[-11.81,-21.82],[-13.02,-22.43],[-13.99,-23.38],[-14.62,-24.59],[-14.84,-25.94],[-14.65,-27.29],[-14.04,-28.51],[-13.08,-29.48],[-11.87,-30.12],[-10.54,-30.35],[-9.18,-30.15]],"223069515":[[-15.84,-20.74],[-15.84,-31.35],[-4.97,-31.38],[-4.97,-20.77]],"223071829":[[11.94,27.93],[11.95,21.22],[14.39,21.22],[16.68,21.22],[16.68,23.85],[16.68,27.92]],"223110818":[[-3.31,-48.33],[-7.07,-48.35],[-8.64,-48.36],[-10.59,-48.38],[-13.85,-48.37],[-13.8,-52.56],[-13.8,-54.62],[-11.77,-54.61],[-3.27,-54.57],[-0.05,-54.56],[-0.1,-48.32]],"223110819":[[-5.2,81.17],[-8.68,64.46],[-9.19,61.81],[-10.18,56.75],[8.11,56.59],[9.3,56.58],[12.02,56.52],[12.03,56.6],[16.25,76.56],[10.87,77.84],[0.19,79.96]],"223110820":[[7.56,-55.16],[10.86,-55.15],[10.86,-54.56],[10.84,-51.51],[10.82,-48.36],[10.81,-47.35],[7.51,-47.36],[3.9,-47.39],[-0.1,-47.4],[-3.32,-47.42],[-3.31,-48.33],[-3.29,-51.6],[-3.27,-54.57],[-3.27,-55.21],[-0.04,-55.19]],"223110823":[[-0.1,-48.32],[-0.05,-54.56],[-0.04,-55.19],[-0.04,-56.47],[3.94,-56.45],[7.57,-56.43],[7.56,-55.16],[7.56,-54.57],[7.51,-48.37]],"223110824":[[16.68,23.85],[16.68,21.22],[16.69,18.5],[19.39,18.5],[21.79,18.48],[21.79,23.84]],"223110825":[[10.86,-54.56],[19.8,-54.51],[21.52,-54.51],[21.51,-52.95],[21.5,-52.29],[21.5,-51.47],[21.48,-48.32],[10.82,-48.36],[7.51,-48.37],[7.56,-54.57]],"223116018":[[-9.06,63.57],[-8.97,64.0],[-9.21,64.37],[-9.64,64.46],[-10.01,64.22],[-10.09,63.79],[-9.86,63.42],[-9.43,63.33]],"223140028":[[13.09,52.62],[13.47,53.58],[13.49,54.62],[13.13,55.6],[12.44,56.38],[12.03,56.6],[11.52,56.86],[10.49,56.97],[9.49,56.71],[9.3,56.58],[8.65,56.1],[8.12,55.27],[8.09,55.22],[7.88,54.21],[8.06,53.18],[8.11,53.08],[8.59,52.28],[9.4,51.64],[10.41,51.34],[11.44,51.42],[12.37,51.87]],"223140029":[[-1.13,56.94],[-7.02,56.96],[-10.34,56.96],[-10.33,52.46],[-7.02,52.45],[-1.13,52.44]],"223140032":[[-7.02,56.96],[-7.02,52.45],[-7.03,38.77],[-7.03,34.34],[-6.99,25.38],[-6.99,24.36],[-6.99,23.38],[-6.07,23.37],[-5.22,23.38],[-3.45,23.36],[6.98,23.34],[8.1,23.33],[8.1,24.17],[8.11,27.94],[8.11,38.71],[8.11,53.08],[8.12,55.27],[8.11,56.59],[8.12,56.91],[-1.13,56.94]],"223145711":[[-6.19,23.01],[-6.06,23.33],[-6.07,23.37],[-6.08,23.68],[-6.23,24.02],[-6.5,24.26],[-6.79,24.36],[-6.99,24.36],[-7.04,24.37],[-7.42,24.23],[-7.7,23.94],[-7.81,23.69],[-7.81,23.38],[-7.7,23.04],[-7.38,22.72],[-6.9,22.59],[-6.51,22.7]],"223145712":[[8.62,22.86],[8.74,23.18],[8.73,23.53],[8.57,23.86],[8.3,24.1],[8.1,24.17],[8.01,24.21],[7.76,24.21],[7.38,24.08],[7.1,23.8],[6.99,23.54],[6.98,23.34],[6.98,23.23],[7.09,22.88],[7.41,22.56],[7.9,22.44],[8.29,22.56]],"223145713":[[0.19,79.96],[10.87,77.84],[11.17,79.31],[0.48,81.43]],"223179003":[[-10.88,34.34],[-10.84,25.39],[-6.99,25.38],[-7.03,34.34]],"223179004":[[-13.08,38.79],[-13.08,34.35],[-10.88,34.34],[-7.03,34.34],[-1.95,34.31],[-1.94,38.75],[-7.03,38.77]],"223311650":[[-19.94,10.59],[-18.56,10.58],[-18.56,14.31],[-15.87,14.31],[-15.88,20.52],[-10.83,20.52],[-10.83,14.31],[-10.83,10.58],[-10.81,0.55],[-10.81,-6.04],[-15.37,-6.03],[-15.38,-2.12],[-15.55,-2.35],[-16.24,-2.74],[-17.02,-2.84],[-17.79,-2.63],[-18.41,-2.14],[-18.8,-1.46],[-18.9,-0.67],[-18.69,0.09],[-18.34,0.56],[-19.94,0.56]],"951894999":[[-0.04,-55.19],[7.56,-55.16],[7.56,-54.57],[7.51,-48.37],[7.51,-47.36],[3.9,-47.39],[-0.1,-47.4],[-0.1,-48.32],[-0.05,-54.56]],"1573692063":[[-19.94,0.56],[-19.94,10.59],[-10.83,10.58],[-10.81,0.55],[-15.38,0.55],[-18.34,0.56]],"1573692064":[[-18.56,10.58],[-18.56,14.31],[-15.87,14.31],[-10.83,14.31],[-10.83,10.58]],"1573692065":[[-10.81,-6.04],[-15.37,-6.03],[-15.38,-2.12],[-15.38,0.55],[-10.81,0.55]],"1573767740":[[19.41,12.32],[19.39,18.5],[16.69,18.5],[16.68,21.22],[11.95,21.22],[11.97,16.02],[11.97,12.31],[11.99,7.0],[12.02,-0.89],[16.73,-0.89],[16.73,-2.63],[20.43,-2.63],[21.72,-2.63],[21.7,7.0],[19.42,7.0]],"1573767741":[[21.68,12.32],[22.84,12.41],[24.16,11.07],[24.17,8.48],[22.81,6.98],[21.7,7.0]],"1573767742":[[21.7,7.0],[19.42,7.0],[11.99,7.0],[10.72,6.99],[10.71,12.31],[11.97,12.31],[19.41,12.32],[21.68,12.32]],"1573767743":[[-8.55,-28.72],[-7.81,-27.99],[-7.32,-27.06],[-7.15,-26.02],[-7.31,-24.99],[-7.77,-24.05],[-8.5,-23.3],[-9.44,-22.81],[-10.46,-22.63],[-11.5,-22.79],[-12.43,-23.26],[-13.18,-23.99],[-13.67,-24.91],[-13.84,-25.95],[-13.68,-26.99],[-13.21,-27.92],[-12.49,-28.68],[-11.56,-29.16],[-10.53,-29.34],[-9.49,-29.18]],"1573767744":[[-15.87,14.31],[-15.88,20.52],[-10.83,20.52],[-10.83,14.31]],"1573767745":[[21.96,-21.09],[13.32,-21.1]],"1573767747":[[-8.6,64.45],[-6.8,61.82],[-7.37,58.7],[-9.99,56.9],[-10.34,56.96],[-13.11,57.48],[-14.92,60.1],[-14.34,63.23],[-11.73,65.03],[-8.68,64.46]],"1573767748":[[-15.84,-20.74],[-15.84,-31.35],[-4.97,-31.38],[-4.97,-20.77]],"221599092":[[-5.22,23.38],[-5.16,5.46]],"221599093":[[9.96,27.94],[9.99,15.99]],"697869170":[[19.52,-23.38],[23.82,-23.34]],"697869171":[[13.33,-23.43],[18.35,-23.39]],"697869174":[[25.77,-29.91],[25.75,-35.48]],"507649258":[[13.32,-21.1],[-5.75,-21.46]]}""")
-
-
-def R(i):
-    return [tuple(p) for p in D[str(i)]]
-
-
-# ── Plan helpers ─────────────────────────────────────────────────────────────
-def ccw(P):
-    P = [tuple(p) for p in P]
-    if len(P) > 1 and math.dist(P[0], P[-1]) < 1e-6:
-        P = P[:-1]
-    return P if ring_area(P) > 0 else P[::-1]
+EAST = [(-7.03, 23.35), (8.12, 23.35), (8.12, 56.9), (-7.03, 56.9)]                          # Palas, main block
+WEST = [(-10.18, 56.75), (12.03, 56.6), (16.25, 76.56), (-5.2, 81.17)]                       # Palas, Throne Hall block
+OCC = []                            # (plan, top) of every volume: what hides a window or a wall
 
 
 def inside(x, z, P):
-    ins = False
-    n = len(P)
-    for i in range(n):
-        (xi, zi), (xj, zj) = P[i], P[i - 1]
+    r = False
+    for (xi, zi), (xj, zj) in zip(P, P[-1:] + P[:-1]):
         if (zi > z) != (zj > z) and x < (xj - xi) * (z - zi) / (zj - zi) + xi:
-            ins = not ins
-    return ins
+            r = not r
+    return r
 
 
-def centroid(P):
-    P = np.asarray(ccw(P), float)
-    x, z = P[:, 0], P[:, 1]
-    x1, z1 = np.roll(x, -1), np.roll(z, -1)
-    cr = x * z1 - x1 * z
-    a = cr.sum() / 2
-    return float(((x + x1) * cr).sum() / (6 * a)), float(((z + z1) * cr).sum() / (6 * a))
+def hidden(a, b, L, u, y, me):
+    """Is the point u, y of the wall a-b covered by another volume?"""
+    t = np.subtract(b, a) / L
+    p = np.add(a, b) / 2 + t * u + np.array((-t[1], t[0])) * 0.35
+    return any(P is not me and y < h and inside(p[0], p[1], P) for P, h in OCC)
 
 
-def circle_of(P):
-    cx, cz = centroid(P)
-    r = float(np.mean([math.dist((cx, cz), p) for p in P]))
-    return cx, cz, r
+def group(u, sill, h, w, k):
+    """k round-headed lights side by side."""
+    g = w + 0.24
+    return [op(round(u + (i - (k - 1) / 2) * g, 4), w, sill, sill + h, w / 2) for i in range(k)]
 
 
-def to_local(P, th):
-    c, s = math.cos(th), math.sin(th)
-    return [(x * c + z * s, -x * s + z * c) for x, z in P]
+def dress(gr, big, c):
+    """What goes round a group of lights: jambs, glass, columns, sill and the relieving arch."""
+    for o in gr:
+        recess(MA, o, 0.34, np.array(LIGHT) * 0.95, GLASS, k=0.94, n=2)
+        if not big:
+            band(MA, o, 0.13, LIGHT, 0.09, n=2)
+    u0, u1 = gr[0][0] - gr[0][1] / 2, gr[-1][0] + gr[-1][1] / 2
+    s, t = gr[0][2], gr[0][3]
+    bx(MA, u0 - 0.2, u1 + 0.2, s - 0.22, s, 0, 0.2, LIGHT, "ZYxX")
+    if big:
+        W = u1 - u0 + 0.5
+        o = op((u0 + u1) / 2, W, s, t + 0.42 * W, W / 2 if len(gr) > 1 else W / 2)
+        band(MA, o, 0.26, LIGHT, 0.14, n=5)
 
 
-def from_local(P, th):
-    c, s = math.cos(th), math.sin(th)
-    return [(u * c - v * s, u * s + v * c) for u, v in P]
-
-
-def long_axis(P):
-    """Direction (radians, in x/z) of the long side of the smallest rectangle around P."""
-    P = ccw(P)
-    best = None
-    for i in range(len(P)):
-        (x0, z0), (x1, z1) = P[i], P[(i + 1) % len(P)]
-        if math.dist((x0, z0), (x1, z1)) < 0.5:
+def storeys(P, rows, step=4.2, c=LIME, y0=BASE, court=None, skip=()):
+    """The walls of a volume: a strip per storey, rows = (bottom, top, sill, height, width, lights, relieving arch)."""
+    top = rows[-1][1]
+    for i, (a, b, L) in enumerate(sides(P)):
+        if i in skip:
             continue
-        th = math.atan2(z1 - z0, x1 - x0)
-        L = to_local(P, th)
-        us, vs = [p[0] for p in L], [p[1] for p in L]
-        a = (max(us) - min(us)) * (max(vs) - min(vs))
-        if best is None or a < best[0] - 1e-6:
-            best = (a, th, max(us) - min(us), max(vs) - min(vs))
-    _, th, lu, lv = best
-    return th if lu >= lv else th + math.pi / 2
-
-
-def clip(P, axis, val, keep_less):
-    out = []
-    n = len(P)
-    for i in range(n):
-        a, b = P[i], P[(i + 1) % n]
-        ia = (a[axis] <= val) if keep_less else (a[axis] >= val)
-        ib = (b[axis] <= val) if keep_less else (b[axis] >= val)
-        if ia:
-            out.append(a)
-        if ia != ib:
-            t = (val - a[axis]) / (b[axis] - a[axis])
-            out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
-    return out
-
-
-def model_dir(bearing):
-    """A compass bearing (degrees) as a unit vector in the model's x/z."""
-    e, n = math.sin(math.radians(bearing)), math.cos(math.radians(bearing))
-    c, s = math.cos(math.radians(HEADING)), math.sin(math.radians(HEADING))
-    return np.array([-e * c + n * s, e * s + n * c])
-
-
-def resample(P, step):
-    P = ccw(P)
-    out = []
-    for i in range(len(P)):
-        a, b = np.array(P[i]), np.array(P[(i + 1) % len(P)])
-        n = max(1, int(math.ceil(np.linalg.norm(b - a) / step)))
-        for k in range(n):
-            out.append(tuple(a + (b - a) * k / n))
-    return out
-
-
-def flip_up(m):
-    """Make every face of a roof look upwards."""
-    a, b, c = m.v[m.f[:, 0]], m.v[m.f[:, 1]], m.v[m.f[:, 2]]
-    down = np.cross(b - a, c - a)[:, 1] < 0
-    m.f[down] = m.f[down][:, ::-1]
-    return m
-
-
-# ── Colour of the walls: yellowish limestone where they face a courtyard ─────
-COURTS = [ccw(R(221600218)), ccw(R(221600217))]
-
-
-def faces_court(a, b, n):
-    mx, mz = (a[0] + b[0]) / 2 + n[0] * 2.0, (a[1] + b[1]) / 2 + n[1] * 2.0
-    return any(inside(mx, mz, C) for C in COURTS)
-
-
-def wall_colour(c):
-    def fn(a, b, n):
-        if c == LIME and faces_court(a, b, n):
-            return LIME_Y
-        return c
-    return fn
-
-
-# ── Prisms and roofs ─────────────────────────────────────────────────────────
-OCC = []          # (polygon, y0, y1): what hides a window
-
-
-def prism_var(P, y0, ytop, cfn, c_top, skip=None, top=True):
-    """Walls from y0 up to ytop(x, z) at each vertex (colour cfn(a, b, n) per wall), and the top cap."""
-    P = ccw(P)
-    ms = []
-    for i in range(len(P)):
-        a, b = P[i], P[(i + 1) % len(P)]
-        if math.dist(a, b) < 1e-4 or (skip and skip(a, b)):
-            continue
-        e = np.subtract(b, a) / math.dist(a, b)
-        n = (e[1], -e[0])
-        V = [(a[0], y0, a[1]), (b[0], y0, b[1]), (b[0], ytop(*b), b[1]), (a[0], ytop(*a), a[1])]
-        ms.append(Mesh(V, [(0, 2, 1), (0, 3, 2)], cfn(a, b, n)))
-    if top:
-        pts, tris = triangulate(P)
-        v = np.stack([pts[:, 0], [ytop(x, z) for x, z in pts], pts[:, 1]], 1)
-        ms.append(Mesh(v, tris[:, ::-1], c_top))
-    return merge(ms)
-
-
-def part(P, y0, eave, shape="flat", rh=0.0, wall=LIME, roof=SLATE, ridge=None, across=False, direction=None,
-         cornice=True):
-    """A building:part: walls from y0 to the eave and its roof (gabled, hipped, pyramidal, skillion, flat)."""
-    P = ccw(P)
-    cfn = wall_colour(wall)
-    OCC.append((P, y0, eave + rh * 0.6))
-    out = []
-    if shape == "gabled":
-        th = ridge if ridge is not None else long_axis(P) + (math.pi / 2 if across else 0.0)
-        L = to_local(P, th)
-        vs = [p[1] for p in L]
-        vc, w = (min(vs) + max(vs)) / 2, (max(vs) - min(vs)) / 2
-        c, s = math.cos(th), math.sin(th)
-
-        def yt(x, z):
-            v = -x * s + z * c
-            return eave + rh * max(0.0, 1 - abs(v - vc) / w)
-
-        def on_ridge(a, b):
-            return abs(-a[0] * s + a[1] * c - vc) < 1e-6 and abs(-b[0] * s + b[1] * c - vc) < 1e-6
-        for keep in (True, False):
-            H = clip(L, 1, vc, keep)
-            if len(H) >= 3 and abs(ring_area(H)) > 1e-3:
-                out.append(prism_var(from_local(H, th), y0, yt, cfn, roof, skip=on_ridge))
-    elif shape == "skillion":
-        d = model_dir(direction)
-        pr = [x * d[0] + z * d[1] for x, z in P]
-        p0, p1 = min(pr), max(pr)
-        out.append(prism_var(P, y0, lambda x, z: eave + rh * (p1 - (x * d[0] + z * d[1])) / (p1 - p0), cfn, roof))
-    elif shape in ("hipped", "pyramidal"):
-        out.append(prism_var(P, y0, lambda x, z: eave, cfn, roof, top=False))
-        out.append(hip_roof(P, eave, rh, roof, pyramid=(shape == "pyramidal")))
-    else:
-        out.append(prism_var(P, y0, lambda x, z: eave, cfn, roof))
-    if cornice:
-        out.append(cornice_ring(P, eave - 0.45, 0.45, 0.22))
-    return out
-
-
-def hip_roof(P, eave, rh, c, pyramid=False):
-    """A hipped roof on the smallest rectangle around P (or a pyramid on the polygon)."""
-    if pyramid:
-        cx, cz = centroid(P)
-        V = [(x, eave, z) for x, z in P] + [(cx, eave + rh, cz)]
-        n = len(P)
-        return flip_up(Mesh(V, [(i, (i + 1) % n, n) for i in range(n)], c))
-    th = long_axis(P)
-    L = to_local(P, th)
-    us, vs = [p[0] for p in L], [p[1] for p in L]
-    u0, u1, v0, v1 = min(us), max(us), min(vs), max(vs)
-    vc, w = (v0 + v1) / 2, (v1 - v0) / 2
-    h = min(w, (u1 - u0) / 2)
-    Q = from_local([(u0, v0), (u1, v0), (u1, v1), (u0, v1), (u0 + h, vc), (u1 - h, vc)], th)
-    V = [(x, eave, z) for x, z in Q[:4]] + [(x, eave + rh, z) for x, z in Q[4:]]
-    F = [(0, 1, 5), (0, 5, 4), (1, 2, 5), (2, 3, 4), (2, 4, 5), (3, 0, 4)]
-    return flip_up(Mesh(V, F, c))
-
-
-def cornice_ring(P, y, h, d, c=LIME_L):
-    O = offset(P, d)
-
-    return merge([walls(O, y, y + h, c), cap(O, y + h, c, holes=[P]), cap(O, y, c, holes=[P], up=False)])
-
-
-# ── Oriented pieces on a wall: local (u along the wall, y up, w outwards) ────────────────────────────────
-class Face:
-    def __init__(self, a, t, n):
-        self.a, self.t, self.n = np.asarray(a, float), np.asarray(t, float), np.asarray(n, float)
-
-    def P(self, u, y, w):
-        p = self.a + self.t * u + self.n * w
-        return (p[0], y, p[1])
-
-    def poly(self, pts, c, w=0.05):
-        V = [self.P(u, y, w) for u, y in pts]
-        F = [(0, i, i + 1) for i in range(1, len(V) - 1)]
-        m = Mesh(V, F, c)
-        a, b, cc = np.array(V[0]), np.array(V[1]), np.array(V[2])
-        nn = np.cross(b - a, cc - a)
-        if np.dot([nn[0], nn[2]], self.n) < 0:
-            m.f = m.f[:, ::-1]
-        return m
-
-    def slab(self, u0, u1, y0, y1, w0, w1, c):
-        P = [self.P(u, y, w) for w in (w0, w1) for y in (y0, y1) for u in (u0, u1)]
-        quads = [(4, 5, 7, 6), (1, 0, 2, 3), (0, 4, 6, 2), (5, 1, 3, 7), (6, 7, 3, 2), (0, 1, 5, 4)]
-        V, F = [], []
-        for q in quads:
-            o = len(V); V += [P[k] for k in q]; F += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-        m = Mesh(V, F, c)
-        ctr = np.mean(np.array(P), 0)
-        for k in range(0, len(F), 2):
-            a, b, cc = (np.array(V[i]) for i in F[k])
-            if np.dot(np.cross(b - a, cc - a), (a + b + cc) / 3 - ctr) < 0:
-                m.f[k] = m.f[k][::-1]; m.f[k + 1] = m.f[k + 1][::-1]
-        return m
-
-
-def arch_pts(u, y0, ys, half, seg=6):
-    pts = [(u - half, y0), (u + half, y0)]
-    pts += [(u + half * math.cos(a), ys + half * math.sin(a)) for a in np.linspace(0, math.pi, seg + 1)[1:-1]]
-    return pts
-
-
-def arch_window(f, u, y0, w, h, pair=False, frame=LIME_L, sill=True):
-    """A round-arched window (or a pair under one frame) with a light stone frame and sill."""
-    out = [f.poly(arch_pts(u, y0 - 0.12, y0 + h - w / 2, w / 2 + 0.16), frame, 0.04)]
-    if pair:
-        hw = w * 0.42
-        for du in (-w * 0.27, w * 0.27):
-            out.append(f.poly(arch_pts(u + du, y0, y0 + h - w / 2, hw / 2, 5), GLASS, 0.09))
-    else:
-        out.append(f.poly(arch_pts(u, y0, y0 + h - w / 2, w / 2), GLASS, 0.09))
-    if sill:
-        out.append(f.slab(u - w / 2 - 0.22, u + w / 2 + 0.22, y0 - 0.3, y0 - 0.1, 0.0, 0.22, frame))
-    return out
-
-
-def hidden(x, z, y):
-    return any(y0 - 0.1 < y < y1 and inside(x, z, P) for P, y0, y1 in OCC)
-
-
-def wall_windows(P, rows, spacing, margin=1.0, min_len=2.4, only=None):
-    """Rows of windows on every straight wall of P that is not hidden behind another part.
-    rows: [(sill y, width, height, pair)]."""
-    P = ccw(P)
-    out = []
-    for i in range(len(P)):
-        a, b = np.array(P[i]), np.array(P[(i + 1) % len(P)])
-        L = float(np.linalg.norm(b - a))
-        if L < min_len:
-            continue
-        t = (b - a) / L
-        n = np.array([t[1], -t[0]])
-        if only is not None and not only(a, b, n):
-            continue
-        f = Face(a, t, n)
-        k = max(1, int((L - 2 * margin) // spacing))
-        for y0, w, h, pair in rows:
-            if w + 0.4 > L - 0.6:
-                continue
-            for j in range(k):
-                u = L / 2 + (j - (k - 1) / 2) * spacing
-                p = a + t * u + n * 1.0
-                if hidden(p[0], p[1], y0 + h / 2):
+        cc = c if court is None or not court(a, b) else LIME_Y
+        with side(a, b):
+            us = np.linspace(-L / 2 + 0.3, L / 2 - 0.3, max(3, int(L / 1.5)))
+            if any(not hidden(a, b, L, u, 0, P) for u in us):
+                rect(MA, -L / 2, L / 2, y0, rows[0][0], cc)
+            n = int((L - 1.0) // step) if L > step + 1 else (1 if L > 2.6 else 0)
+            for y0_, y1, sill, h, w, k, big in rows:
+                if all(hidden(a, b, L, u, (y0_ + y1) / 2, P) for u in us):
                     continue
-                out += arch_window(f, u, y0, w, h, pair)
-    return out
+                G = []
+                for j in range(n):
+                    u = (j - (n - 1) / 2) * L / n
+                    kk = k if L / n > k * (w + 0.24) + 0.8 else 1
+                    e = kk * (w + 0.24) / 2
+                    if h and not any(hidden(a, b, L, u + q, y, P) for q in (-e, e) for y in (sill, sill + h)):
+                        G.append(group(u, sill, h, w, kk))
+                wall(MA, -L / 2, L / 2, y0_, y1, cc, 0.0, [o for g in G for o in g], n=2)
+                for g in G:
+                    dress(g, big, cc)
+                cornice(MA, -L / 2, L / 2, y0_ - 0.2, 0.34, 0.16, LIGHT) if y0_ > -1 else None
+            cornice(MA, -L / 2 - 0.1, L / 2 + 0.1, top - 0.6, 0.6, 0.42, LIGHT)
 
 
-# ── Round towers, turrets, spires, finials ───────────────────────────────────
-GOLDS = []
+def gable(a, b, y, h, c, over=0.0, mat=MA):
+    """The triangle of a gable with its raking moulding."""
+    L = math.dist(a, b)
+    with side(a, b):
+        flat(mat, [(-L / 2, y), (L / 2, y), (0, y + h)], c)
+        for s in (-1, 1):
+            slab(MA, [(s * L / 2, y), (0, y + h), (0, y + h + 0.6), (s * (L / 2 + 0.35), y + 0.1)], -0.5, 0.28, LIGHT)
 
 
-def finial(x, y, z, h=2.2, ball=0.28):
-    """A gilded finial: a rod with a ball and a little vane."""
-    GOLDS.append(cyl(0.07, 0.04, h, GOLD, 6).T(x, y, z))
-    GOLDS.append(lathe([(0.0, -ball), (ball * 0.7, -ball * 0.7), (ball, 0), (ball * 0.7, ball * 0.7), (0.0, ball)],
-                       GOLD, 8).T(x, y + h * 0.45, z))
-    GOLDS.append(box(0.04, 0.45, 0.75, GOLD).T(x, y + h * 0.72, z + 0.36))
+def rod(x, z, y, h=1.8, r=0.16):
+    prism("gilt", 0.05, 0.02, y - 0.3, y + h, GOLD, 4, x, z, caps=""); prism("gilt", 0.03, r, y + 0.2 * h, y + 0.2 * h + r, GOLD, 6, x, z, ""); prism("gilt", r, 0.03, y + 0.2 * h + r, y + 0.2 * h + 2 * r, GOLD, 6, x, z, "")
 
 
-def spire(cx, cz, r, y, h, c=SLATE, seg=20, fin=True, flare=0.25):
-    """A pointed slate cone with a little flared eave and a gilded finial on top."""
-    out = [cyl(r + flare, r * 0.82, h * 0.12, c, seg).T(cx, y, cz),
-           cyl(r * 0.82, 0.0, h * 0.88, c, seg, caps=False).T(cx, y + h * 0.12, cz)]
-    if fin:
-        finial(cx, y + h - 0.2, cz, max(1.2, h * 0.16))
-    return out
+def crown(x, z, r, y, out, h, c=LIME, n=18, cren=True, seg=24, par=1.0):
+    """The corbelled gallery of a round tower: brackets with little arches, floor and parapet."""
+    prism(MA, r + 0.02, r + 0.02, y - 0.35, y, LIGHT, seg, x, z)
+    R = r + out
+    for i in range(n):
+        with at(360 * i / n, x, z):
+            w = R * math.pi / n * 0.42
+            add(MA, [(-w, y, r - 0.05), (w, y, r - 0.05), (w, y + h * 0.75, R), (-w, y + h * 0.75, R)], c, (0, -0.5, 1))
+            for s in (-1, 1):
+                add(MA, [(s * w, y, r - 0.05), (s * w, y + h * 0.75, R), (s * w, y + h * 0.75, r - 0.05)], np.array(c) * 0.93, (s, 0, 0))
+    prism(MA, r + 0.03, r + 0.03, y, y + h * 0.75, np.array(c) * 0.72, seg, x, z, "")
+    lat(MA, [(r, y + h * 0.75), (R, y + h * 0.75), (R, y + h), (R + 0.12, y + h), (R + 0.12, y + h + 0.2), (R, y + h + 0.2), (R, y + h + 0.2 + par * (0.45 if cren else 1)), (R - 0.4, y + h + 0.2 + par * (0.45 if cren else 1)), (R - 0.4, y + h)], c, seg, x, z)
+    if cren:
+        m = n * 2 // 3
+        for i in range(m):
+            with at(360 * i / m, x, z):
+                w = R * math.pi / m * 0.55
+                bx(MA, -w, w, y + h + 0.2 + par * 0.45, y + h + 0.2 + par, R - 0.4, R, c)
+    return y + h + 0.2 + par
 
 
-def ring_windows(cx, cz, r, rows, n, a0=0.0):
-    out = []
-    for y0, w, h in rows:
-        for k in range(n):
-            th = a0 + 2 * math.pi * k / n
-            nn = np.array([math.cos(th), math.sin(th)])
-            p = np.array([cx, cz]) + nn * (r + 1.0)
-            if hidden(p[0], p[1], y0 + h / 2):
-                continue
-            f = Face(np.array([cx, cz]) + nn * r, np.array([-nn[1], nn[0]]), nn)
-            out += arch_window(f, 0.0, y0, w, h, sill=False)
-    return out
+def slits(x, z, r, rows, faces, w=0.6, turn=0.0):
+    """Small round-headed windows round a tower: rows = (sill, height)."""
+    for i in range(faces):
+        with at(360 * i / faces + turn, x, z):
+            for s, h in rows:
+                o = op(0.0, w, s, s + h, w / 2)
+                flat(MA, shape(o, 0, 2), GLASS, r + 0.05); band(MA, o, 0.16, LIGHT, r + 0.11, n=2); bx(MA, -w, w, s - 0.18, s, r - 0.1, r + 0.2, LIGHT, "ZYxX")
 
 
-def merlons_ring(cx, cz, r, y, h=0.9, c=LIME, n=None):
-    n = n or max(6, int(2 * math.pi * r / 1.3))
-    out = [cyl(r + 0.25, r + 0.25, 0.35, LIME_L, max(16, n * 2)).T(cx, y - 0.35, cz)]
-    for k in range(n):
-        th = 2 * math.pi * (k + 0.5) / n
-        nn = np.array([math.cos(th), math.sin(th)])
-        f = Face(np.array([cx, cz]) + nn * r, np.array([-nn[1], nn[0]]), nn)
-        out.append(f.slab(-0.38, 0.38, y, y + h, -0.25, 0.25, c))
-    return out
+def cone(x, z, y, r, h, seg=20, mat=SL, c=SLATE, rd=1.8):
+    lat(mat, [(r + 0.25, y - 0.12), (r * 0.8, y + 0.17 * h), (r * 0.42, y + 0.52 * h), (0.0, y + h)], c, seg, x, z)
+    prism(mat, r + 0.25, r + 0.25, y - 0.3, y - 0.1, np.array(c) * 0.8, seg, x, z, "")
+    rod(x, z, y + h, rd)
 
 
-def merlons_line(a, b, y, h=0.9, w=0.5, c=LIME, step=1.6, inward=0.0, coping=True):
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    L = float(np.linalg.norm(b - a))
-    if L < 0.8:
-        return []
-    t = (b - a) / L
-    n = np.array([t[1], -t[0]])
-    f = Face(a, t, n)
-    out = [f.slab(0, L, y - 0.3, y, -w - inward - 0.05, -inward + 0.05, LIME_L)] if coping else []
-    k = max(1, int(L / step))
-    for j in range(k):
-        u = (j + 0.5) * L / k
-        out.append(f.slab(u - 0.38, u + 0.38, y, y + h, -w - inward + 0.02, -inward, c))
-    return out
+def corner(x, z, y0, y1, h, r=0.95):
+    """A slim corbelled turret on the corner of a gable."""
+    lat(MA, [(0.1, y0 - 2.2), (r * 0.6, y0 - 1.1), (r + 0.12, y0 - 0.1), (r + 0.12, y0 + 0.15), (r, y0 + 0.15), (r, y1 - 0.4), (r + 0.18, y1 - 0.2), (r + 0.18, y1)], LIME, 10, x, z)
+    slits(x, z, r * 0.97, [(y1 - 2.6, 1.6)], 5, 0.42)
+    cone(x, z, y1 + 0.1, r + 0.05, h, 10, rd=1.2)
 
 
-def turret(P, y0, y1, cone_h, c=LIME, corbel=0.0, rows=(), nwin=4, cone_r=None, seg=28):
-    """A round tower or corbelled turret from an OSM circle: shaft, string course, slate spire."""
-    cx, cz, r = circle_of(P)
-    OCC.append(([(cx + r * math.cos(t), cz + r * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 12, endpoint=False)],
-                y0, y1))
-    out = [cyl(r, r, y1 - y0, c, seg, caps=False).T(cx, y0, cz),
-           cyl(r + 0.18, r + 0.18, 0.4, LIME_L, seg).T(cx, y1 - 0.9, cz)]
-    if corbel > 0:
-        out.append(cyl(0.25, r, corbel, LIME_D, seg, caps=False).T(cx, y0 - corbel, cz))
-    out += ring_windows(cx, cz, r, rows, nwin)
-    out += spire(cx, cz, cone_r or r, y1, cone_h, seg=seg)
-    return out
+def dormer(u, w, y, c=LIME, s=1.0):
+    """The tall stone dormer standing on the eaves, with its gablet and pinnacle."""
+    a = 0.8 * s
+    bx(MA, u - a, u + a, y - 0.2, y + 3.0 * s, w - 2.4 * s, w + 0.12, c, "xXZ")
+    o = op(u, 0.62 * s, y + 0.7 * s, y + 2.3 * s, 0.31 * s)
+    flat(MA, shape(o, 0, 2), GLASS, w + 0.15); band(MA, o, 0.14, LIGHT, w + 0.2, n=2)
+    bx(MA, u - a - 0.14, u + a + 0.14, y + 3.0 * s, y + 3.25 * s, w - 2.6 * s, w + 0.28, LIGHT, "xXZYy")
+    slab(MA, [(u - a, y + 3.25 * s), (u + a, y + 3.25 * s), (u, y + 4.5 * s)], w - 1.9 * s, w + 0.1, c)
+    pinnacle(MA, u, w - 0.6, y + 4.2 * s, 0.2 * s, 1.9 * s, LIGHT, gab=False)
 
 
-# ── The buildings ────────────────────────────────────────────────────────────
-PALAS_ROWS = [(1.2, 1.1, 2.0, False), (6.6, 1.2, 2.6, False), (12.2, 1.2, 2.6, False),
-              (17.6, 1.5, 3.8, True), (24.4, 1.6, 4.6, True)]
+def eyes(u, y, w, s=0.42):
+    """A little roof hatch."""
+    slab(SL, [(u - s, y), (u + s, y), (u, y + 1.7 * s)], w - 1.4, w + 0.1, np.array(SLATE) * 0.9, back=False); flat(MA, [(u - s * 0.7, y + 0.06), (u + s * 0.7, y + 0.06), (u, y + 1.3 * s)], DARK, w + 0.13)
+
+
+# ── The Palas ────────────────────────────────────────────────────────────────
+RP = [(0.0, 4.1, 1.0, 2.0, 0.78, 2, False), (4.1, 8.2, 5.1, 1.9, 0.78, 2, False), (8.2, 13.3, 9.3, 2.5, 0.85, 3, True),
+      (13.3, 19.0, 14.4, 2.7, 0.9, 2, True), (19.0, 24.0, 20.2, 2.3, 0.72, 3, False)]
+EAVE, RIDGE = 24.0, 37.3
+
+
+def volumes():
+    for P, h in ((EAST, 24), (WEST, 24), (NPROJ, 25), (WINTER, 21.5), (ANNEX, 17.6), (JOIN, 24), (KH, 12.5), (KH2, 11.5), (KH3, 11.5), (KH4, 10.5), (GAL, 10.0), (KA, 11.5),
+                 (KBAY, 11.5), (KSM, 10.0), (KTW, 13.0), (SQ, 23)):
+        OCC.append((P, h))
+    for x, z, r, h in ((-11.05, 60.99, 3.9, 36), (10.4, 54.3, 2.8, 30), (-16.77, -0.77, 2.0, 20)):
+        OCC.append(([(x + r * math.cos(t), z + r * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 13)[:-1]], h))
+
+
+NPROJ = [(-13.08, 34.33), (-1.95, 34.33), (-1.95, 38.77), (-13.08, 38.77)]
+WINTER = [(-10.86, 25.39), (-7.0, 25.39), (-7.0, 34.34), (-10.86, 34.34)]
+ANNEX = [(8.11, 27.94), (11.94, 27.94), (11.94, 38.69), (8.11, 38.69)]
+JOIN = [(-10.33, 52.45), (-1.13, 52.45), (-1.13, 56.95), (-10.33, 56.95)]
 
 
 def palas():
-    out = []
-    # the main (east) block and the west (Throne Hall) block, turned ~13° to follow the rock
-    east, west = R(223140032), R(223110819)
-    out += part(east, F_UP, 33.0, "gabled", 12.0)
-    th_w = math.atan2(76.56 - 56.6, 16.25 - 12.03)
-    out += part(west, F_UP, 34.0, "gabled", 12.0, ridge=th_w)
-    out += part(R(223140029), F_UP, 33.0, "hipped", 3.0)                     # junction to the stair tower
-    out += part(R(223179004), F_UP, 33.0, "hipped", 6.0)                     # north projection
-    out += part(R(223179003), F_UP, 28.0, "skillion", 1.0, direction=335)    # Wintergarten
-    out += part(R(223069512), F_UP, 18.0, "skillion", 2.0, direction=160)    # south annex
-    # the oriel / balcony of the Throne Hall on the west front, on a corbel
-    ori = R(223145713)
-    out += part(ori, 15.0, 21.0, "skillion", 2.0, wall=SAND, direction=236)
-    cx, cz = centroid(ori)
-    out.append(lathe([(0.3, 11.0), (2.0, 13.4), (2.2, 15.0)], SAND, 12).S(2.4, 1, 0.8).R(0, -math.radians(11), 0).T(cx, 0, cz))
-    # windows
-    for P, rows in ((east, PALAS_ROWS), (west, PALAS_ROWS), (R(223179004), PALAS_ROWS),
-                    (R(223179003), PALAS_ROWS[:4]), (R(223069512), PALAS_ROWS[:3])):
-        out += wall_windows(P, rows, 3.4)
-    out += wall_windows(ori, [(16.0, 1.2, 3.2, True)], 2.6, margin=0.8)
-    # small dormers on both slopes of the two Palas roofs (number and size estimated)
-    for P, th, eave, rh in ((east, long_axis(east), 33.0, 12.0), (west, th_w, 34.0, 12.0)):
-        out += dormers(P, th, eave, rh, 6.0)
-    # string courses between the storeys and the plinth
-    for P in (east, west):
-        for y in (0.4, 5.9, 11.5, 17.0, 23.6):
-            out.append(cornice_ring(ccw(P), y - 0.25, 0.25, 0.12))
-    # gable finials of the Palas
-    for P, th in ((east, long_axis(east)), (west, th_w)):
-        L = to_local(ccw(P), th)
-        us, vs = [p[0] for p in L], [p[1] for p in L]
-        vc = (min(vs) + max(vs)) / 2
-        for u in (min(us), max(us)):
-            x, z = from_local([(u, vc)], th)[0]
-            out.append(box(0.9, 1.6, 0.9, LIME_L).T(x, 44.6 if P is east else 45.6, z))
-            finial(x, (44.6 if P is east else 45.6) + 1.6, z, 2.0)
-    # the two slender turrets flanking the courtyard gable, corbelled out at 25 m
-    for i in (223145711, 223145712):
-        out += turret(R(i), 25.0, 34.5, 7.5, corbel=2.0, rows=[(28.0, 0.5, 1.6)], nwin=3)
-    # the north stair tower (Treppenturm): broad lower shaft to 46 m with its gallery, slender turret, spire 65 m
-    tp = R(1573767747)
-    out += part(tp, F_UP, 45.0, "flat", wall=LIME, roof=SLATE_L, cornice=False)
-    out += wall_windows(tp, [(4.0, 0.7, 1.6, False), (10.0, 0.7, 1.6, False), (16.0, 0.7, 1.6, False),
-                             (22.0, 0.7, 1.6, False), (28.0, 0.7, 1.6, False), (34.0, 0.7, 1.6, False),
-                             (39.5, 0.8, 2.2, False)], 3.0, margin=0.6, min_len=2.0)
-    tcx, tcz, tr = circle_of(tp)
-    out.append(cornice_ring(ccw(tp), 44.5, 0.5, 0.45))
-    for a, b in zip(offset(ccw(tp), 0.45), offset(ccw(tp), 0.45)[1:] + offset(ccw(tp), 0.45)[:1]):
-        out += merlons_line(a, b, 45.0, 1.0, 0.45, step=1.4)
-    ucx, ucz, ur = circle_of(R(221599097))
-    out += turret(R(221599097), 45.0, 53.0, 12.0, rows=[(47.5, 0.8, 2.6)], nwin=6, cone_r=ur + 0.15)
-    out += turret(R(223116018), 52.0, 57.0, 4.0, seg=10)
-    # the round south tower of the Palas (52 m)
-    out += turret(R(223140028), F_UP, 42.0, 10.0, rows=[(r_, 0.75, 1.8) for r_ in (3.0, 9.0, 15.0, 21.0, 27.0, 33.0)] +
-                  [(38.0, 0.8, 2.2)], nwin=5)
-    return out
+    court = lambda a, b: abs(a[1] - 23.35) < 0.3 and abs(b[1] - 23.35) < 0.3                       # noqa: E731
+    storeys(EAST, RP, 4.2, court=court); storeys(WEST, RP, 4.6)
+    hip(SL, [(-7.5, 23.2), (-7.5, 57.2), (8.6, 57.2), (8.6, 23.2)], EAVE, RIDGE - EAVE, SLATE, (0, 0))
+    a, b, c, d = (np.array(p) for p in (WEST[1], WEST[2], WEST[3], WEST[0]))
+    e = (b - a) / np.linalg.norm(b - a) * 0.3
+    s = (d - a) / np.linalg.norm(d - a) * 0.45
+    hip(SL, [d + s, c + s + e, b - s + e, a - s], EAVE, RIDGE - EAVE, SLATE, (0, 0))
+    add(SL, [(WEST[0][0], EAVE, 56.7), (WEST[1][0], EAVE, 56.7), (0.92, RIDGE, 56.7)], np.array(SLATE) * 0.9, (0, 0, -1))
+    # the courtyard gable
+    A, B = [(p, q) for p, q, _ in sides(EAST) if abs(p[1] - 23.35) < 0.1 and abs(q[1] - 23.35) < 0.1][0]
+    gable(A, B, EAVE, RIDGE - EAVE + 0.2, LIME_Y)
+    with side(A, B):
+        g = group(0, 26.4, 2.2, 0.8, 3)
+        for o in g:
+            flat(MA, shape(o, 0, 2), GLASS, 0.04); band(MA, o, 0.15, LIGHT, 0.12, n=2)
+        for u, h in ((-3.4, 26.2), (3.4, 26.2), (0, 30.4), (-1.9, 29.0), (1.9, 29.0)):
+            o = op(u, 0.85, h, h + 2.2, 0.42)
+            flat(MA, shape(o, 0, 2), SHADE, 0.04); band(MA, o, 0.14, LIGHT, 0.10, n=2)
+        cornice(MA, -7.4, 7.4, 23.8, 0.6, 0.6, LIGHT)
+        for u, col in ((-2.55, (0.45, 0.27, 0.20)), (2.55, (0.36, 0.33, 0.35))):         # Saint George, the Patroness of Bavaria
+            rect(MA, u - 0.75, u + 0.75, 19.4, 23.3, SAND, 0.05); lat(MA, [(0.0, 19.6), (0.6, 19.7), (0.55, 21.2), (0.3, 22.2), (0.22, 22.8), (0, 23.1)], col, 5, u, 0.02)
+        for y, w in ((13.3, 6.4), (19.0, 2.6)):                                           # balconies
+            bx(MA, -w / 2, w / 2, y - 0.35, y, 0, 1.5, LIGHT, "xXZYy"); balustrade(MA, -w / 2, w / 2, y, 1.0, SAND, 1.45, 0.8, 0.16)
+            for s in (-1, 1):
+                for u in np.linspace(-w / 2 + 0.4, w / 2 - 0.4, 3 if w > 4 else 2):
+                    slab(MA, [(u - 0.18, y - 1.5), (u + 0.18, y - 1.5), (u + 0.18, y - 0.35), (u - 0.18, y - 0.35)], 0, 0.8, LIGHT, back=False)
+                    break
+        o = op(4.6, 1.7, 0.0, 3.4, 0.85)                                                   # the portal
+        bx(MA, 3.2, 6.0, 0, 4.0, 0, 0.35, SAND, "xXZY"); flat(MA, shape(o, 0, 4), WOOD, 0.4); band(MA, o, 0.4, LIGHT, 0.5)
+    for x in (-6.95, 7.85):
+        corner(x, 23.5, 20.6, 26.4, 6.6)
+    # the west gable and the two-storeyed loggia of the Throne Hall
+    A, B = [(p, q) for p, q, _ in sides(WEST) if min(p[1], q[1]) > 70][0]
+    gable(A, B, EAVE, RIDGE - EAVE + 0.2, LIME)
+    LW = math.dist(A, B)
+    with side(A, B):
+        bx(MA, -5.45, 5.45, 8.3, 20.0, 0, 1.55, SAND, "xX")
+        for y in (8.3, 14.1):
+            al = [op(round((i - 2) * 1.95, 3), 1.45, y + 1.5, y + 4.7, 0.72) for i in range(5)]
+            wall(MA, -5.45, 5.45, y, y + 5.9, SAND, 1.55, al, n=3)
+            for o in al:
+                recess(MA, o, 0.35, LIGHT, DARK, w0=1.55, n=3, pane=False); flat(MA, shape(o, 0.03, 3), DARK, 0.62); band(MA, o, 0.18, LIGHT, 1.65, n=3)
+            bx(MA, -5.6, 5.6, y - 0.1, y + 0.3, 1.5, 1.75, LIGHT, "xXZYy"); bx(MA, -5.6, 5.6, y + 1.1, y + 1.45, 1.5, 1.72, LIGHT, "xXZYy")
+        up(SL, [(-5.7, 20.0, 1.9), (5.7, 20.0, 1.9), (5.7, 21.0, 0), (-5.7, 21.0, 0)], SLATE)
+        for i in range(6):                                                                   # the arches that carry it
+            u = (i - 2.5) * 2.0
+            add(MA, [(u - 0.32, 4.4, 0), (u + 0.32, 4.4, 0), (u + 0.32, 7.6, 1.5), (u - 0.32, 7.6, 1.5)], SAND, (0, -0.5, 1))
+            for s in (-1, 1):
+                add(MA, [(u + s * 0.32, 4.4, 0), (u + s * 0.32, 7.6, 1.5), (u + s * 0.32, 7.6, 0)], np.array(SAND) * 0.9, (s, 0, 0))
+        bx(MA, -5.45, 5.45, 7.4, 8.3, 0, 1.55, SAND, "xXZy")
+        cornice(MA, -LW / 2, LW / 2, 23.7, 0.7, 0.7, LIGHT)
+        for i in range(24):
+            u = -LW / 2 + (i + 0.5) * LW / 24
+            bx(MA, u - 0.2, u + 0.2, 23.1, 23.8, 0, 0.4, LIGHT, "xXZy")
+        o = op(0, 2.6, 26.0, 28.9, 1.3)
+        flat(MA, shape(o, 0, 4), GLASS, 0.04); band(MA, o, 0.35, LIGHT, 0.18)
+        for v in (-0.45, 0.45):
+            bar(MA, (v, 26.0), (v, 28.6), 0.16, LIGHT, 0.1)
+        for u, h in ((-3.0, 27.5), (3.0, 27.5), (-5.0, 25.2), (5.0, 25.2), (0, 31.0), (-1.7, 30.0), (1.7, 30.0)):    # the stepped blind arches
+            o = op(u, 1.5, h, h + 2.0, 0.75)
+            band(MA, o, 0.24, LIGHT, 0.15, n=3); rect(MA, u - 0.75, u + 0.75, h, h + 0.2, LIGHT, 0.1)
+        for s in (-1, 1):                                                                   # battered corner piers
+            slab(MA, [(s * LW / 2, BASE), (s * (LW / 2 + 1.6), BASE), (s * LW / 2, 3.0)], -1.5, 0.0, LIME); add(MA, [(s * LW / 2, BASE, 1.8), (s * (LW / 2 - 2.0), BASE, 1.8), (s * (LW / 2 - 2.0), 6.0, 0.02), (s * LW / 2, 6.0, 0.02)], LIME, (0, 0.2, 1))
+        pinnacle(MA, 0, -0.1, RIDGE + 0.5, 0.45, 3.2, LIGHT, gab=False)
+    for P in (WEST[2], WEST[3]):
+        corner(P[0], P[1], 21.6, 26.6, 6.4)
+    lat("bronce", [(0.35, RIDGE + 0.3), (0.45, RIDGE + 1.0), (0.3, RIDGE + 1.9), (0.0, RIDGE + 2.6)], (0.33, 0.36, 0.32), 6, 0.55, 23.4)   # the lion
+    # dormers on the eaves and roof hatches
+    for P, i0, us in ((EAST, None, (-10.0, -4.5, 1.0, 6.5, 12.0)), (WEST, None, (-4.5, 5.0))):
+        for a, b, L in sides(P):
+            if abs(a[1] - b[1]) < 10:
+                continue
+            with side(a, b):
+                hw = 7.55 if P is EAST else 11.1
+                for u in us:
+                    if not any(hidden(a, b, L, u + q, 23, P) for q in (-1.3, 0, 1.3)):
+                        dormer(u, 0.0, EAVE)
+                for k, f in ((0, 0.36), (1, 0.6)):
+                    for u in np.linspace(-L / 2 + 3, L / 2 - 3, 5 if P is EAST else 3)[k:]:
+                        eyes(u, EAVE + (RIDGE - EAVE) * f, -hw * f)
+    # north projection with its steep hipped roof, Wintergarten, junction, south annex
+    storeys(NPROJ, RP[:4] + [(19.0, 25.0, 20.6, 2.6, 0.8, 1, True)], 4.0)
+    hip(SL, [(-13.5, 33.9), (-1.5, 33.9), (-1.5, 39.2), (-13.5, 39.2)], 25.0, 8.0, SLATE); rod(-10.8, 36.5, 32.8)
+    storeys(WINTER, RP[:3] + [(13.3, 17.2, 14.4, 2.0, 0.7, 2, False)], 4.0)
+    for a, b, L in sides(WINTER):
+        with side(a, b):
+            if abs(a[0] + 7) > 0.2 or abs(b[0] + 7) > 0.2:
+                rect(MA, -L / 2, L / 2, 17.2, 21.4, GLASS)
+                for u in np.linspace(-L / 2, L / 2, max(3, int(L / 0.9))):
+                    bx(MA, u - 0.07, u + 0.07, 17.2, 21.4, 0, 0.12, LIGHT, "xXZ")
+                bx(MA, -L / 2, L / 2, 17.0, 17.4, 0, 0.3, LIGHT, "ZYy"); bx(MA, -L / 2, L / 2, 21.0, 21.5, 0, 0.3, LIGHT, "ZYy"); bx(MA, -L / 2, L / 2, 19.6, 19.75, 0, 0.13, LIGHT, "ZYy")
+    up(SL, [(-11.2, 21.5, 25.0), (-11.2, 21.5, 34.5), (-6.9, 23.4, 34.5), (-6.9, 23.4, 25.0)], SLATE)
+    storeys(ANNEX, RP[:3] + [(13.3, 17.6, 14.3, 2.4, 0.85, 2, False)], 4.6)
+    up(SL, [(12.4, 17.6, 27.5), (12.4, 17.6, 39.1), (8.0, 19.6, 39.1), (8.0, 19.6, 27.5)], SLATE)
+    for z in (27.6, 39.0):
+        add(MA, [(8.0, 17.6, z), (11.94, 17.6, z), (8.0, 19.4, z)], LIME, (0, 0, -1 if z < 30 else 1))
+    storeys(JOIN, RP, 4.0); hip(SL, [(-10.8, 52.0), (-1, 52.0), (-1, 57.2), (-10.8, 57.2)], EAVE, 4.5, SLATE)
 
 
-def dormers(P, th, eave, rh, step):
-    L = to_local(ccw(P), th)
-    us, vs = [p[0] for p in L], [p[1] for p in L]
-    u0, u1, vc, w = min(us), max(us), (min(vs) + max(vs)) / 2, (max(vs) - min(vs)) / 2
-    tdir = np.array([math.cos(th), math.sin(th)])
-    ndir = np.array([-math.sin(th), math.cos(th)])
-    k = max(1, int((u1 - u0 - 6.0) // step))
-    out = []
-    for side in (-1, 1):
-        for j in range(k):
-            u = (u0 + u1) / 2 + (j - (k - 1) / 2) * step
-            vf = w - 1.2
-            yf = eave + rh * (1 - vf / w)
-            a = np.array(from_local([(u, vc + side * vf)], th)[0])
-            f = Face(a, tdir * side, ndir * side)
-            out.append(f.slab(-0.85, 0.85, yf - 0.4, yf + 2.0, -2.6, 0.0, LIME))
-            out += arch_window(f, 0.0, yf + 0.2, 0.8, 1.5, sill=False)
-            # its little gabled roof
-            V = [f.P(-1.0, yf + 2.0, 0.15), f.P(1.0, yf + 2.0, 0.15), f.P(0.0, yf + 3.1, 0.15),
-                 f.P(-1.0, yf + 2.0, -2.8), f.P(1.0, yf + 2.0, -2.8), f.P(0.0, yf + 3.1, -2.8)]
-            out.append(flip_up(Mesh(V, [(0, 2, 5), (0, 5, 3), (1, 4, 5), (1, 5, 2)], SLATE)))
-            out.append(Mesh(V[:3], [(0, 1, 2)], LIME))
-    return out
+def stair_tower():
+    x, z = -11.05, 60.99
+    prism(MA, 5.4, 3.95, -16.0, 1.0, LIME, 8, x, z, ""); prism(MA, 3.95, 3.7, 1.0, 34.2, LIME, 8, x, z, "")
+    for y in (1.0, 12.4, 28.2):
+        prism(MA, 4.15, 4.15, y - 0.2, y + 0.2, LIGHT, 8, x, z, "t")
+    slits(x, z, 3.86, [(y, 1.9) for y in (4.0, 9.0, 15.0, 20.5)], 8, 0.7); slits(x, z, 3.72, [(24.5, 1.8), (31.0, 2.2)], 8, 0.7)
+    t = crown(x, z, 3.75, 34.2, 1.15, 3.0, SAND, 20, False, par=1.1)
+    deck(MA, [(x + 4.8 * math.cos(a), z + 4.8 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 17)[:-1]], 37.3, SHADE)
+    prism(MA, 3.1, 3.05, 37.2, 44.2, LIME, 24, x, z, ""); slits(x, z, 3.08, [(39.6, 1.9)], 6, 0.6, 20)
+    crown(x, z, 3.05, 43.6, 0.8, 1.8, SAND, 18, True, par=1.1)
+    prism(MA, 2.65, 2.6, 45.4, 48.8, LIME, 20, x, z, ""); slits(x, z, 2.62, [(46.5, 1.5)], 8, 0.55)
+    prism(MA, 2.85, 2.85, 48.4, 48.8, LIGHT, 20, x, z, "")
+    cone(x, z, 48.9, 2.75, 11.4, 20, rd=4.2)
+    for a in (0, 120, 240):
+        with at(a, x, z):
+            eyes(0, 51.4, 2.05, 0.4)
+    q = 2.7
+    lat(MA, [(0.1, 40.4), (0.7, 41.8), (1.05, 42.8), (1.05, 51.6), (1.25, 51.8), (1.25, 52.1)], LIME, 12, x + q * 0.8, z + q * 0.6)
+    slits(x + q * 0.8, z + q * 0.6, 1.03, [(49.6, 1.3)], 6, 0.45); cone(x + q * 0.8, z + q * 0.6, 52.2, 1.1, 5.2, 12, rd=1.4)
+
+
+def south_tower():
+    x, z = 10.4, 54.3
+    prism(MA, 3.6, 2.75, BASE, 1.0, LIME, 20, x, z, ""); prism(MA, 2.75, 2.7, 1.0, 27.4, LIME, 20, x, z, "")
+    for y in (4.1, 13.3, 19.0):
+        prism(MA, 2.9, 2.9, y - 0.2, y + 0.15, LIGHT, 20, x, z)
+    slits(x, z, 2.74, [(y, 1.7) for y in (1.6, 5.4, 10.0, 15.0, 21.0)], 6, 0.6, 30); slits(x, z, 2.7, [(24.4, 1.8)], 8, 0.6)
+    crown(x, z, 2.7, 26.8, 0.7, 2.2, LIME, 16, True)
+    prism(MA, 2.2, 2.15, 29.0, 33.6, LIME, 18, x, z, ""); slits(x, z, 2.18, [(31.0, 1.7)], 8, 0.5); prism(MA, 2.4, 2.4, 33.2, 33.6, LIGHT, 18, x, z, "")
+    cone(x, z, 33.7, 2.35, 9.8, 18, rd=2.6)
+
+
+# ── The upper courtyard: Knights' House, gallery, Square Tower, Bower ────────
+KH = [(-19.94, 0.56), (-10.82, 0.56), (-10.82, 10.58), (-19.94, 10.58)]
+KH2 = [(-18.56, 10.58), (-10.83, 10.58), (-10.83, 14.31), (-18.56, 14.31)]
+KH3 = [(-15.37, -6.03), (-10.81, -6.03), (-10.81, 0.55), (-15.37, 0.55)]
+KH4 = [(-15.87, 14.31), (-10.83, 14.31), (-10.83, 20.52), (-15.87, 20.52)]
+GAL = [(-10.81, -21.45), (-6.97, -21.45), (-6.99, 25.38), (-10.81, 25.38)]
+SQ = [(-15.05, -30.45), (-5.75, -30.45), (-5.75, -21.45), (-15.05, -21.45)]
+KA = [(11.96, -2.63), (21.7, -2.63), (21.7, 21.2), (11.96, 21.2)]
+KBAY = [(21.6, 7.0), (22.81, 6.98), (24.17, 8.48), (24.16, 11.07), (22.84, 12.41), (21.6, 12.32)]
+KSM = [(11.94, 21.2), (16.68, 21.2), (16.68, 27.92), (11.94, 27.92)]
+KTW = [(16.68, 18.5), (22.25, 18.5), (22.25, 23.85), (16.68, 23.85)]
+RK = [(0.0, 4.1, 1.0, 2.0, 0.75, 2, False), (4.1, 8.0, 5.0, 1.9, 0.75, 3, False), (8.0, 11.5, 8.7, 1.8, 0.7, 2, False)]
 
 
 def knights_house():
-    out = []
-    out += part(R(1573692063), F_UP, 27.0, "gabled", 4.0)
-    out += part(R(1573692064), F_UP, 23.5, "hipped", 3.0)
-    out += part(R(1573692065), F_UP, 23.5, "hipped", 3.0)
-    out += part(R(1573767744), F_UP, 17.0, "hipped", 2.0)
-    gal = R(223069513)                                                     # the long gallery along the north side
-    out += part(gal, F_UP, 17.0, "gabled", 2.5)
-    rows = [(1.2, 1.1, 2.2, False), (6.6, 1.2, 2.6, False), (12.0, 1.2, 2.6, False), (18.0, 1.2, 2.6, False)]
-    for i in (1573692063, 1573692064, 1573692065, 1573767744):
-        P = R(i)
-        top = {1573692063: 27.0, 1573692064: 23.5, 1573692065: 23.5, 1573767744: 17.0}[i]
-        out += wall_windows(P, [r for r in rows if r[0] + r[2] < top - 0.6], 3.0)
-        for y in (0.4, 5.9, 11.3, 16.8):
-            if y < top - 1.5:
-                out.append(cornice_ring(ccw(P), y - 0.22, 0.22, 0.1))
-    # the gallery: arcades on the courtyard side, small windows outside
-    out += wall_windows(gal, [(1.0, 1.4, 2.6, False), (6.2, 1.4, 2.6, True), (11.4, 1.4, 3.0, True)], 2.8)
-    out += turret(R(223069511), F_UP, 33.0, 5.0, rows=[(r_, 0.7, 1.7) for r_ in (4.0, 10.0, 16.0, 22.0, 28.0)], nwin=4)
-    return out
+    storeys(KH, RK[:2] + [(8.0, 12.5, 8.8, 2.1, 0.75, 3, True)], 3.9)
+    hip(SL, [(-20.3, 0.1), (-10.4, 0.1), (-10.4, 11.0), (-20.3, 11.0)], 12.5, 6.0, SLATE, (0, 0))
+    for a, b, L in sides(KH):
+        if abs(a[0] - b[0]) < 0.1:
+            gable(a, b, 12.5, 6.1, LIME)
+            with side(a, b):
+                for u, h in ((0, 13.6), (-1.7, 13.2), (1.7, 13.2)):
+                    o = op(u, 0.7, h, h + 1.6, 0.35)
+                    flat(MA, shape(o, 0, 2), GLASS, 0.04); band(MA, o, 0.14, LIGHT, 0.1, n=2)
+        else:
+            with side(a, b):
+                dormer(0.0, 0.0, 12.4, s=0.75)
+    for P, h in ((KH2, 11.5), (KH3, 11.5), (KH4, 10.5)):
+        storeys(P, RK[:2] + [(8.0, h, 8.6, 1.6, 0.65, 2, False)], 3.4)
+        deck(MA, P, h, SHADE)
+        for a, b, L in sides(P):
+            if not hidden(a, b, L, 0, h - 0.5, P):
+                with side(a, b):
+                    merlons(MA, -L / 2, L / 2, h, 0.8, 0.8, 0.55, 0.4, LIGHT, 0.2)
+    x, z = -16.77, -0.77
+    prism(MA, 2.6, 2.0, BASE, 1.0, LIME, 18, x, z, ""); prism(MA, 2.0, 2.0, 1.0, 17.0, LIME, 18, x, z, ""); slits(x, z, 2.0, [(4.6, 1.5), (9.0, 1.5), (13.4, 1.6)], 6, 0.5)
+    crown(x, z, 2.0, 16.4, 0.45, 1.5, LIME, 14, True, 18, 1.0); cone(x, z, 18.9, 1.95, 4.2, 16)
+    storeys(GAL, [(0.0, 4.2, 0.7, 2.7, 1.3, 1, False), (4.2, 10.0, 5.4, 2.6, 0.8, 3, True)], 3.6, court=lambda a, b: a[0] > -8 and b[0] > -8)
+    hip(SL, [(-11.2, -21.6), (-11.2, 25.6), (-6.5, 25.6), (-6.5, -21.6)], 10.0, 2.6, SLATE, (0, 0))
+    for a, b, L in sides(GAL):
+        if L > 20 and a[0] > -8:
+            with side(a, b):
+                for i in range(7):
+                    dormer((i - 3) * 6.2, -0.3, 9.9, LIME_Y, 0.5)
 
 
 def square_tower():
-    """The Viereckturm (45 m): square shaft, corbelled crenellated platform, round turret and spire."""
-    out = []
-    sq = R(221599098)
-    out += part(sq, LOW - 2.0, 28.0, "flat", cornice=False)
-    out += wall_windows(sq, [(y, 0.8, 1.8, False) for y in (2.5, 8.5, 14.5, 20.5)], 9.0, margin=0.5)
-    pl = ccw(R(223069515))
-
-    out.append(prism_var(pl, 28.0, lambda x, z: 33.0, wall_colour(LIME), LIME_D))
-    out.append(cap(pl, 28.0, LIME_D, up=False))
-    OCC.append((pl, 28.0, 33.0))
-    out += wall_windows(pl, [(29.2, 0.9, 2.2, True)], 3.2, margin=0.6)
-    for k in range(len(pl)):                                               # corbels under the platform
-        a, b = np.array(pl[k]), np.array(pl[(k + 1) % len(pl)])
-        L = float(np.linalg.norm(b - a)); t = (b - a) / L; n = np.array([t[1], -t[0]])
-        f = Face(a, t, n)
-        for j in range(int(L / 1.2)):
-            u = (j + 0.5) * L / int(L / 1.2)
-            out.append(f.slab(u - 0.25, u + 0.25, 26.6, 28.0, -0.9, -0.02, LIME_D))
-        out += merlons_line(a, b, 33.0, 1.1, 0.5, step=1.5)
-    rt = R(1573767743)
-    out += turret(rt, 33.0, 38.0, 7.0, rows=[(34.3, 0.8, 2.2)], nwin=6, cone_r=circle_of(R(223069514))[2])
-    return out
+    x0, x1, z0, z1 = -15.05, -5.75, -30.45, -21.45
+    for a, b, L in sides(SQ):
+        with side(a, b):
+            h = L / 2
+            rect(MA, -h, h, -14.0, 17.2, LIME)
+            for y, k in ((-3.0, 2), (2.6, 1), (7.0, 1), (11.0, 1)):
+                for u in ((0.0,) if k == 2 else (-1.9, 1.9)):
+                    for o in group(u, y, 1.7, 0.62, k):
+                        flat(MA, shape(o, 0, 2), GLASS, 0.04); band(MA, o, 0.15, LIGHT, 0.1, n=2)
+            for y in (0.0,):
+                cornice(MA, -h, h, y, 0.35, 0.18, LIGHT)
+            H, d = h + 0.8, 0.8                                                         # the deep pointed machicolation
+            g = 2 * H / 4
+            al = [op(round((i - 1.5) * g, 3), g * 0.66, 16.6, 20.6, g * 0.42) for i in range(4)]
+            wall(MA, -H, H, 16.6, 22.8, LIME, d, al, n=4)
+            for o in al:
+                recess(MA, o, d - 0.02, np.array(LIME) * 0.88, np.array(LIME) * 0.66, w0=d, n=4)
+            for i in range(5):
+                u = min(max((i - 2) * g, -H + g * 0.17), H - g * 0.17)
+                w = g * 0.17
+                v0, v1 = max(u - w, -h), min(u + w, h)
+                add(MA, [(v0, 12.6, 0.02), (v1, 12.6, 0.02), (u + w, 16.6, d), (u - w, 16.6, d)], LIME, (0, -0.4, 1))
+                for s, v, q in ((-1, v0, u - w), (1, v1, u + w)):
+                    add(MA, [(v, 12.6, 0.0), (q, 16.6, d), (q, 16.6, 0.0)], np.array(LIME) * 0.9, (s, 0, 0))
+            cornice(MA, -H, H, 21.5, 0.5, 0.25, LIGHT, w=d, ends=True); rect(MA, -H, H, 21.0, 22.8, LIME, d - 0.45) if False else None
+            add(MA, [(-H, 22.8, d), (H, 22.8, d), (H - 0.5, 22.8, d - 0.5), (-H + 0.5, 22.8, d - 0.5)], LIGHT, (0, 1, 0)); add(MA, [(-H + 0.5, 21.8, d - 0.5), (H - 0.5, 21.8, d - 0.5), (H - 0.5, 22.8, d - 0.5), (-H + 0.5, 22.8, d - 0.5)], LIME, (0, 0, -1))
+    deck(MA, [(x0 - 0.4, z0 - 0.4), (x1 + 0.4, z0 - 0.4), (x1 + 0.4, z1 + 0.4), (x0 - 0.4, z1 + 0.4)], 21.85, SHADE)
+    x, z = -10.5, -25.9
+    prism(MA, 3.35, 3.3, 21.8, 28.4, LIME, 24, x, z, ""); slits(x, z, 3.32, [(24.2, 1.6)], 6, 0.6); prism(MA, 3.45, 3.45, 26.6, 26.9, LIGHT, 24, x, z)
+    crown(x, z, 3.3, 27.6, 0.55, 1.7, LIME, 18, False, par=0.9)
+    prism(MA, 3.45, 3.45, 30.0, 32.4, DARK, 24, x, z, "")                                 # the open loft under the cone
+    for i in range(14):
+        with at(360 * i / 14, x, z):
+            bx(MA, -0.42, 0.42, 30.3, 32.4, 3.4, 3.8, LIME, "xXZ")
+    prism(MA, 3.9, 3.9, 32.0, 32.5, LIGHT, 24, x, z, "")
+    cone(x, z, 32.6, 3.75, 5.0, 24)
 
 
 def kemenate():
-    out = []
-    a, b = R(1573767740), R(1573767742)
-    out += part(a, F_UP, 13.0, "gabled", 5.0)
-    out += part(b, F_UP, 13.0, "gabled", 5.0, across=True)
-    bay = R(1573767741)
-    out += part(bay, F_UP, 13.0, "pyramidal", 4.0)
-    rows = [(1.0, 1.1, 2.2, False), (5.2, 1.2, 2.4, True), (9.3, 1.2, 2.4, True)]
-    for P in (a, b, bay):
-        out += wall_windows(P, rows, 3.0, min_len=1.8)
-        for y in (0.4, 4.6, 8.7):
-            out.append(cornice_ring(ccw(P), y - 0.22, 0.22, 0.1))
-    # stepped gables of the cross wing towards the south (± estimated)
-    small = R(223071829)
-    out += part(small, F_UP, 10.0, "hipped", 2.0)
-    out += wall_windows(small, rows[:2], 2.8)
-    tw = R(223110824)
-    out += part(tw, F_UP, 17.0, "pyramidal", 5.5)
-    out += wall_windows(tw, rows + [(13.4, 0.9, 2.0, False)], 3.0)
-    cx, cz = centroid(tw)
-    finial(cx, 22.4, cz, 1.6)
-    return out
+    R = [(0.0, 3.6, 0.9, 1.7, 0.7, 2, False), (3.6, 7.4, 4.5, 1.9, 0.75, 2, True), (7.4, 11.5, 8.3, 1.9, 0.7, 3, False)]
+    ct = lambda a, b: a[0] < 12.2 and b[0] < 12.2                                          # noqa: E731
+    storeys(KA, R, 3.6, court=ct, y0=-1.0); storeys(KBAY, R, 2.2, y0=-1.0)
+    storeys(KTW, R[:2] + [(7.4, 13.0, 8.3, 2.2, 0.75, 2, True)], 3.6, y0=-1.0); storeys(KSM, R[:2] + [(7.4, 10.0, 7.9, 1.3, 0.6, 2, False)], 3.2, court=ct, y0=-1.0)
+    hip(CU, [(11.5, -3.0), (11.5, 21.4), (22.1, 21.4), (22.1, -3.0)], 11.5, 4.4, COPPER, (0, None))
+    A, B = [(a, b) for a, b, _ in sides(KA) if max(a[1], b[1]) < 0][0]
+    gable(A, B, 11.5, 4.5, LIME)
+    hip(CU, [(10.9, 6.6), (22.0, 6.6), (22.0, 12.7), (10.9, 12.7)], 11.5, 4.2, COPPER, (0, 0))
+    gable((11.5, 6.9), (11.5, 12.4), 11.5, 4.2, LIME_Y)
+    for a, b in ((KBAY[i], KBAY[i + 1]) for i in range(5)):
+        up(CU, [(a[0] + 0.3, 11.5, a[1]), (b[0] + 0.3, 11.5, b[1]), (21.4, 15.6, 9.65)], COPPER)
+    fan(CU, [(16.3, 18.1), (22.65, 18.1), (22.65, 24.2), (16.3, 24.2), (16.3, 18.1)], 13.0, (19.2, 18.2, 21.2), COPPER); rod(19.2, 21.2, 18.0)
+    hip(CU, [(11.6, 21.0), (11.6, 28.3), (17.0, 28.3), (17.0, 21.0)], 10.0, 2.6, COPPER, (0, None))
+    # its substructure of rough masonry, battered, with the grotto arch
+    for P in (KA, KTW, KBAY, KSM):
+        for a, b, L in sides(P):
+            if not all(hidden(a, b, L, u, 0, P) for u in (-L * 0.4, 0, L * 0.4)) and not (a[0] < 12.2 and b[0] < 12.2):
+                with side(a, b):
+                    add("mamposteria", [(-L / 2 - 0.9, -17.0, 1.7), (L / 2 + 0.9, -17.0, 1.7), (L / 2, -0.9, 0.12), (-L / 2, -0.9, 0.12)], RUBBLE, (0, 0.1, 1)); bx(MA, -L / 2, L / 2, -1.05, -0.75, 0, 0.3, LIGHT, "ZYy")
+    with side(*[(a, b) for a, b, _ in sides(KA) if a[0] > 21 and b[0] > 21][0]):
+        for u in (-5.6,):
+            if not hidden((21.7, 21.2), (21.7, -2.63), 23.83, u, 0, KA):
+                o = op(u, 3.0, -9.5, -3.6, 1.5)
+                flat("mamposteria", shape(o, 0, 5), DARK, 1.35); band("mamposteria", o, 0.5, np.array(RUBBLE) * 1.1, 1.45, n=5)
+
+
+# ── The gatehouse and the lower courtyard ────────────────────────────────────
+def quoins(u, y0, y1, w=0.0, s=1):
+    for i, y in enumerate(np.arange(y0, y1 - 0.4, 0.8)):
+        d = 0.8 if i % 2 else 0.5
+        rect(MA, *sorted((u, u + s * d)), y, y + 0.42, SAND, w + 0.05)
+
+
+def bwall(a, b, y0, y1, rows, step, cren=True, quoin=True, ex=()):
+    """A brick wall with sandstone string courses, framed windows and battlements."""
+    L = math.dist(a, b)
+    with side(a, b):
+        n = max(1, int(round(L / step)))
+        G = [(u, s, h, w, k) for s, h, w, k in rows for u in ((j - (n - 1) / 2) * L / n for j in range(n))]
+        rect("ladrillo", -L / 2, L / 2, y0, y1, BRICK); rect(MA, -L / 2, L / 2, y0 - 6, y0 + 1.2, LIGHT, 0.12); bx(MA, -L / 2, L / 2, y0 + 1.1, y0 + 1.3, 0, 0.22, LIGHT, "ZY")
+        for u, s, h, w, k in G:
+            g = group(u, s, h, w, k)
+            for o in g:
+                flat(MA, shape(o, 0, 2), GLASS, 0.05); band(MA, o, 0.22, SAND, 0.13, n=2)
+            if k > 1:
+                W = k * (w + 0.24) + 0.4
+                band(MA, op(u, W, s, s + h + 0.75, W / 2), 0.26, SAND, 0.1, n=4)
+        if quoin:
+            quoins(-L / 2, y0 + 1.4, y1); quoins(L / 2, y0 + 1.4, y1, s=-1)
+        bx(MA, -L / 2 - 0.1, L / 2 + 0.1, y1 - 0.5, y1, -0.1, 0.35, SAND, "xXZYy")
+        if cren:
+            merlons(MA, -L / 2, L / 2, y1, 0.95, 0.95, 0.6, 0.45, SAND, 0.3)
+
+
+def stepped(a, b, y, h, n=6):
+    """A crow-stepped gable of brick edged with sandstone."""
+    L = math.dist(a, b)
+    with side(a, b):
+        for i in range(n):
+            w = L / 2 * (1 - i / n)
+            y0 = y + i * h / n
+            bx("ladrillo", -w, w, y0, y0 + h / n, -0.6, 0.05, BRICK, "xXzZ")
+            for s in (-1, 1):
+                bx(MA, *sorted((s * w, s * (w - L / 2 / n - 0.15))), y0 + h / n, y0 + h / n + 0.3, -0.75, 0.2, SAND, "xXzZYy")
+        pinnacle(MA, 0, -0.3, y + h, 0.3, 2.2, SAND, gab=False)
+        for u, s in ((-0.75, y + 1.2), (0.75, y + 1.2)):
+            o = op(u, 0.8, s, s + 1.9, 0.4)
+            flat(MA, shape(o, 0, 2), GLASS, 0.1); band(MA, o, 0.24, SAND, 0.17, n=2)
 
 
 def gatehouse():
-    """The Torbau: red brick, light stone gate front with its crenellated top, the central gable, corner towers."""
-    out = []
-    for i in (223110818, 223110825):
-        P = R(i)
-        out += part(P, F_LOW, LOW + 10.5, "hipped", 1.5, wall=BRICK, cornice=False)
-        out.append(cornice_ring(ccw(P), LOW + 10.1, 0.4, 0.2, LIME_L))
-        out += wall_windows(P, [(LOW + 1.4, 0.9, 1.6, False), (LOW + 5.6, 1.1, 2.4, True)], 2.6)
-    mid = R(223110820)
-    out += part(mid, F_LOW, LOW + 17.4, "gabled", 4.6, wall=BRICK, across=True, cornice=False)
-    out.append(cornice_ring(ccw(mid), LOW + 17.0, 0.4, 0.2, LIME_L))
-    out += wall_windows(mid, [(LOW + 13.0, 1.2, 2.6, True)], 2.8)
-    # the gable finials of the central block
-    th = long_axis(mid) + math.pi / 2
-    L = to_local(ccw(mid), th)
-    us, vs = [p[0] for p in L], [p[1] for p in L]
-    for u in (min(us), max(us)):
-        x, z = from_local([(u, (min(vs) + max(vs)) / 2)], th)[0]
-        finial(x, LOW + 22.0, z, 1.8)
-    # the light stone gate front, projecting, flat with battlements
-    gf = ccw(R(223110823))
-    out += part(gf, F_LOW, LOW + 12.0, "flat", wall=SAND, roof=LIME_D, cornice=False)
-    for k in range(len(gf)):
-        a, b = gf[k], gf[(k + 1) % len(gf)]
-        if math.dist(a, b) > 1.0:
-            out += merlons_line(b, a, LOW + 12.0, 1.0, 0.45, c=SAND, step=1.4, inward=-0.45)
-    # the gate arch on both sides, the window over it
-    for z0, sgn in ((-56.47, -1), (-47.4, 1)):
-        f = Face((3.9, z0), (1.0 * -sgn, 0.0), (0.0, sgn))
-        out.append(f.poly(arch_pts(0.0, LOW, LOW + 3.4, 1.9, 8), DARK, 0.06))
-        out.append(f.poly(arch_pts(0.0, LOW - 0.05, LOW + 3.4, 2.35, 8), LIME_L, 0.03))
-        if sgn < 0:
-            out += arch_window(f, 0.0, LOW + 6.6, 1.6, 3.0, True)
-    # round corner towers (sandstone), crenellated, with a low spire
-    for i in (221599083, 221599084):
-        cx, cz, r = circle_of(R(i))
-        OCC.append((R(i), F_LOW, LOW + 18.0))
-        out.append(cyl(r, r, LOW + 16.0 - F_LOW, SAND, 18, caps=False).T(cx, F_LOW, cz))
-        out.append(cyl(r, r + 0.35, 1.0, LIME_D, 18, caps=False).T(cx, LOW + 15.0, cz))
-        out.append(cyl(r + 0.35, r + 0.35, 1.0, SAND, 18, caps=False).T(cx, LOW + 16.0, cz))
-        out += merlons_ring(cx, cz, r + 0.2, LOW + 17.0, 0.9, SAND)
-        out += ring_windows(cx, cz, r, [(LOW + 3.0, 0.6, 1.4), (LOW + 7.5, 0.6, 1.4), (LOW + 12.0, 0.6, 1.4)], 3)
-        out += spire(cx, cz, r - 0.25, LOW + 16.6, 4.5, flare=0.1)
-    # the north wing of the lower courtyard
-    nw = R(221599086)
-    out += part(nw, F_LOW, LOW + 12.0, "gabled", 2.0)
-    out += wall_windows(nw, [(LOW + 1.2, 1.0, 2.0, False), (LOW + 5.4, 1.1, 2.4, False)], 3.0)
-    return out
+    y0 = LOW
+    W = [(LOW + 2.2, 1.5, 0.75, 1), (LOW + 6.6, 1.8, 0.8, 2)]
+    for x0, x1 in ((-13.8, -3.3), (10.85, 21.5)):
+        bwall((x1, -54.55), (x0, -54.55), y0, LOW + 11.2, W, 3.4); bwall((x0, -48.35), (x1, -48.35), y0, LOW + 11.2, W, 3.4)
+        for a, b in (((x0, -54.55), (x0, -48.35)), ((x1, -48.35), (x1, -54.55))):
+            bwall(a, b, y0, LOW + 11.2, W[:0], 6)
+        hip(CU, [(x0 + 0.6, -54.0), (x1 - 0.6, -54.0), (x1 - 0.6, -48.9), (x0 + 0.6, -48.9)], LOW + 11.0, 1.7, COPPER)
+    xa, xb, za, zb = -3.32, 10.86, -55.2, -47.4
+    top = LOW + 16.4
+    bwall((xb, za), (xa, za), y0, top, [], 4, cren=False); bwall((xa, zb), (xb, zb), y0, top, [(LOW + 2.4, 1.6, 0.8, 1), (LOW + 7.0, 2.0, 0.8, 2), (LOW + 12.2, 2.0, 0.8, 2)], 4.4, cren=False)
+    for a, b in (((xa, za), (xa, zb)), ((xb, zb), (xb, za))):
+        bwall(a, b, y0, top, [(LOW + 13.0, 1.7, 0.8, 1)], 3.6)
+    stepped((xb - 2.0, za), (xa + 2.0, za), top, 7.0); stepped((xa + 2.0, zb), (xb - 2.0, zb), top, 7.0)
+    hip(CU, [(xa + 1.2, za + 0.4), (xa + 1.2, zb - 0.4), (xb - 1.2, zb - 0.4), (xb - 1.2, za + 0.4)], top + 0.3, 6.0, COPPER, (0, 0))
+    deck(MA, [(xa, za), (xb, za), (xb, zb), (xa, zb)], top - 0.05, SHADE)
+    # the gate front of sandstone with its two bartizans
+    with side((7.56, -56.5), (-0.04, -56.5)):
+        o = op(0.0, 3.3, LOW, LOW + 5.0, 1.65)
+        wall(MA, -3.8, 3.8, LOW - 6, LOW + 12.4, SAND, 0.0, [o], n=6)
+        recess(MA, o, 0.9, np.array(SAND) * 0.9, WOOD, n=6); band(MA, o, 0.55, LIGHT, 0.2, n=6)
+        bx(MA, -3.8, 3.8, LOW - 6, LOW + 12.4, -1.3, 0, SAND, "xXY")
+        cornice(MA, -3.8, 3.8, LOW + 11.3, 0.6, 0.35, LIGHT); merlons(MA, -3.0, 3.0, LOW + 12.4, 0.95, 0.9, 0.6, 0.45, SAND, 0.2)
+        rect(MA, -0.95, 0.95, LOW + 7.4, LOW + 9.8, LIGHT, 0.1); rect(MA, -0.55, 0.55, LOW + 7.7, LOW + 9.4, SHADE, 0.14)      # the arms of Bavaria
+        bx(MA, -1.8, 1.8, LOW + 5.9, LOW + 6.4, 0, 0.35, LIGHT, "xXZYy")
+        for s in (-1, 1):
+            lat(MA, [(0.1, LOW + 7.8), (0.6, LOW + 8.6), (1.15, LOW + 9.8), (1.15, LOW + 12.9), (0.85, LOW + 12.9), (0.85, LOW + 12.4), (0, LOW + 12.4)], SAND, 12, s * 3.6, 0.1)
+            for k in range(6):
+                with at(60 * k, s * 3.6, 0.1):
+                    bx(MA, -0.3, 0.3, LOW + 12.9, LOW + 13.6, 0.85, 1.12, SAND)
+            slab(MA, [(s * 3.8, LOW - 6), (s * 2.6, LOW - 6), (s * 2.6, LOW + 4.6), (s * 3.8, LOW + 4.6)], 0, 0.5, SAND, back=False); up(MA, [(s * 2.6, LOW + 4.6, 0.5), (s * 3.8, LOW + 4.6, 0.5), (s * 3.8, LOW + 5.3, 0), (s * 2.6, LOW + 5.3, 0)], SAND)
+    with side((-0.05, -47.35), (7.5, -47.35)):
+        o = op(0.0, 3.3, LOW, LOW + 4.8, 1.65)
+        flat(MA, shape(o, 0, 6), DARK, 0.1); band(MA, o, 0.5, SAND, 0.25, n=6)
+    for x, z in ((-14.0, -54.7), (21.7, -55.0)):                                             # the round corner towers
+        prism(MA, 2.7, 2.2, -16.0, LOW + 1.0, LIGHT, 20, x, z, "t"); prism(MA, 2.12, 2.05, LOW + 1.0, LOW + 17.0, SAND, 20, x, z, "")
+        slits(x, z, 2.1, [(LOW + 4.0, 1.3), (LOW + 9.0, 1.3), (LOW + 13.4, 1.3)], 6, 0.45)
+        crown(x, z, 2.05, LOW + 16.3, 0.45, 1.6, SAND, 14, True, 20, 1.1); deck(MA, [(x + 2.1 * math.cos(a), z + 2.1 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 13)[:-1]], LOW + 18.0, SHADE)
+        cone(x, z, LOW + 18.4, 1.7, 3.4, 16)
+    # the covered walk on the north side of the lower courtyard
+    N = [(-13.85, -48.35), (-10.59, -48.35), (-10.59, -30.45), (-13.85, -30.45)]
+    storeys(N, [(LOW, LOW + 5.2, LOW + 1.0, 2.6, 1.3, 1, False), (LOW + 5.2, LOW + 9.6, LOW + 6.2, 1.5, 0.55, 1, False)], 3.2, y0=-14.0)
+    hip(SL, [(-14.3, -48.4), (-14.3, -30.4), (-10.1, -30.4), (-10.1, -48.4)], LOW + 9.6, 2.2, SLATE, (0, 0))
 
 
-# ── Courtyards, walls, stair, rock ───────────────────────────────────────────
-def courtyards():
-    out = []
-    up = ccw(R(221599101))
-
-    out.append(walls(up, F_UP, UP, LIME_D)); out.append(cap(up, UP, PAVING))
-    low = ccw(R(221600217))
-    out.append(walls(low, F_LOW, LOW, LIME_D)); out.append(cap(low, LOW, PAVING))
-    # the raised terrace in front of the Palas, between its two retaining walls (height estimated)
-    ter = [(-3.45, 5.46), (8.02, 5.46), (8.02, 23.3), (-3.45, 23.3)]
-    out.append(walls(ter, UP - 0.2, UP + 1.2, LIME_D)); out.append(cap(ter, UP + 1.2, PAVING))
-    # the stair between the courtyards (OSM steps 697869172/174), along the south wall
-    n = 12
-    for k in range(n):
-        z1 = -21.6 - k * (13.6 / n)
-        out.append(box(4.6, (UP - k * (UP - LOW) / n) - F_LOW, 13.6 / n, PAVING).T(25.75, F_LOW, z1 - 13.6 / n / 2))
-    # the retaining wall between the courtyards, with its parapet
-    rw = R(221599104)
-    for a, b in zip(rw[:-1], rw[1:]):
-        out += wall_seg(a, b, LOW - 0.5, UP + 1.0, 0.6, LIME_D, side=-1)
-    # the curtain wall along the south: upper level to z = -21, then the lower courtyard
-    cw = R(221599099)
-    for a, b in zip(cw[:-1], cw[1:]):
-        lev = UP if min(a[1], b[1]) > -21.5 else LOW
-        out += wall_seg(a, b, LEDGE - 1.5, lev + 1.2, 0.9, LIME, side=1)
-        if lev == LOW:                                                     # battlements over the lower courtyard
-            out += merlons_line(a, b, lev + 1.38, 0.8, 0.9, step=1.5, inward=-0.45, coping=False)
-    # the wall north of the lower courtyard
-    w3 = R(221599103)
-    for a, b in zip(w3[:-1], w3[1:]):
-        out += wall_seg(a, b, LOW - 0.5, LOW + 2.2, 0.6, LIME, side=1)
-    # forecourt in front of the gate
-    out.append(box(9.0, LOW - LEDGE + 0.3, 6.0, PAVING).T(3.9, LEDGE - 0.3, -59.4))
-    return out
+def lines(R, y0, y1, th, c, mat=MA, mer=0.0, cop=True):
+    """A free wall along a line, th thick, with its coping."""
+    for a, b in zip(R, R[1:]):
+        L = math.dist(a, b)
+        if L < 0.1:
+            continue
+        with side(a, b):
+            bx(mat, -L / 2 - 0.05, L / 2 + 0.05, y0, y1, -th / 2, th / 2, c, "xXzZ" + ("" if cop else "Y"))
+            if cop:
+                bx(MA, -L / 2 - 0.1, L / 2 + 0.1, y1, y1 + 0.2, -th / 2 - 0.12, th / 2 + 0.12, LIGHT, "xXzZYy")
+            if mer:
+                merlons(MA, -L / 2, L / 2, y1 + 0.2, mer, 0.9, 0.6, 0.45, LIGHT, th / 2)
 
 
-def wall_seg(a, b, y0, y1, th, c, side=1):
-    """A wall along a line, th thick, with a coping."""
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    L = float(np.linalg.norm(b - a))
-    if L < 0.05:
-        return []
-    t = (b - a) / L
-    n = np.array([t[1], -t[0]]) * side
-    f = Face(a, t, n)
-    return [f.slab(-0.05, L + 0.05, y0, y1, -th / 2, th / 2, c),
-            f.slab(-0.1, L + 0.1, y1, y1 + 0.18, -th / 2 - 0.1, th / 2 + 0.1, LIME_L)]
+def courts():
+    U, B_ = DATA["upper"], DATA["lower"]
+    deck("empedrado", U, UP, PAVING); deck("empedrado", B_, LOW, PAVING); deck("empedrado", [(8, -36), (24, -36), (24, -22), (8, -22)], LOW - 0.06, PAVING)
+    for a, b, L in sides(U):
+        with side(a, b):
+            if not all(hidden(a, b, L, u, -1, U) for u in (-L / 2 + 0.1, 0, L / 2 - 0.1)):
+                rect("mamposteria", -L / 2, L / 2, -12.0, UP, RUBBLE)
+                if L > 1.5 and max(a[1], b[1]) < -20:                                        # the retaining wall of the never-built keep
+                    for u in np.linspace(-L / 2 + 0.4, L / 2 - 0.4, max(2, int(L / 2.6))):
+                        bx("mamposteria", u - 0.35, u + 0.35, LOW, UP - 0.6, 0, 0.4, np.array(RUBBLE) * 1.1, "xXZY")
+                    balustrade(MA, -L / 2, L / 2, UP, 1.0, LIGHT, 0.0, 1.3, 0.25)
+    T = [(-3.45, 6.0), (8.02, 6.0), (8.02, 23.3), (-3.45, 23.3)]
+    # the grand stair up to the Palas along the gallery
+    for i in range(14):
+        bx(MA, -6.9, -3.5, -0.3, 0.3 * (i + 1), 5.5 + i * 0.75, 23.3, SHADE if i % 2 else LIGHT, "Xz"); bx(MA, -6.9, -3.5, 0.3 * i, 0.3 * (i + 1), 5.5 + i * 0.75, 6.25 + i * 0.75, LIGHT, "Y")
+    bx(MA, -6.9, -3.5, 4.0, 4.2, 16.0, 23.3, LIGHT, "Y")
+    lines([(-3.3, 23.3), (-3.3, 15.8)], 0, 5.1, 0.35, LIME_Y)
+    for i in range(12):                                                                      # the stair between the courtyards
+        bx(MA, 23.4, 28.0, -12.0, UP - 0.5 * i, -22.7 - 1.13 * i, -21.6 - 1.13 * i, LIGHT if i % 2 else SHADE, "xXzY")
+    lines(DATA["curtain"][::-1] if DATA["curtain"][0][1] > DATA["curtain"][-1][1] else DATA["curtain"], -16.0, LOW + 1.6, 0.9, LIME, mer=0.8)
+    lines(DATA["w3"], LOW - 1, LOW + 2.2, 0.6, LIME)
+    # the round forecourt with the drive
+    c = [(5.0 + 10.5 * math.cos(t), -57.0 - 9.0 * math.sin(t)) for t in np.linspace(0, math.pi, 13)]
+    deck("empedrado", c, LOW - 0.05, np.array(PAVING) * 0.85)
+    lines(c, -20.0, LOW + 0.9, 0.6, RUBBLE, "mamposteria")
+
+
+# ── The crag ────────────────────────────────────────────────────────────────
+TOP = [(-8, 85), (19, 80), (15.5, 60), (14.5, 42), (18.5, 31), (25, 26), (27, 8), (25, -4.5), (31, -7), (34, -16), (34, -50), (27, -60), (16.5, -65), (5, -68), (-7, -65), (-19, -59),
+       (-19, -22), (-22.5, -4), (-22.5, 13), (-17.5, 24), (-16, 44), (-17.5, 56), (-18, 66), (-12, 72)]
+
+
+GROUND = terrain_height("Q4152")
 
 
 def rock():
-    """The rock spur under the castle: the ledge at y = -7.5 inside the castle's area (OSM way 221601969),
-    then a cliff flaring out down to y = -42."""
-    top = resample(R(221601969), 1.6)
-    rings = [(0.0, LEDGE), (0.6, LEDGE - 2.0), (1.4, LEDGE - 5.0), (2.4, LEDGE - 8.5), (3.6, LEDGE - 12.5),
-             (5.2, LEDGE - 17.0), (7.4, LEDGE - 22.5), (9.6, LEDGE - 28.0), (12.0, -42.0)]
-    V, C, F = [], [], []
+    P = TOP if ring_area(TOP) > 0 else TOP[::-1]
+    top = []
+    for a, b in zip(P, P[1:] + P[:1]):
+        n = max(1, int(math.dist(a, b) / 2.2))
+        top += [tuple(np.array(a) + (np.array(b) - a) * i / n) for i in range(n)]
+    RG = [(0.0, -8.0), (0.9, -10.5), (2.4, -15.0), (4.4, -21.0), (7.0, -28.0), (10.0, -35.0), (13.0, -42.0)]
     n = len(top)
-    for k, (d, y) in enumerate(rings):
-        O = offset(top, d) if d > 0 else top
-        for i, (x, z) in enumerate(O):
-            p = np.array([[x, y, z]])
-            j = (fbm(p, 0.09, 11 + k, 3)[0] - 0.5) * (0.0 if k == 0 else 3.5)
-            jy = (fbm(p, 0.12, 31 + k, 2)[0] - 0.5) * (0.0 if k == 0 else 3.0)
-            nx, nz = 0.0, 0.0
-            if k:
-                a, b = np.array(O[i - 1]), np.array(O[(i + 1) % n])
-                t = (b - a) / (np.linalg.norm(b - a) or 1)
-                nx, nz = t[1], -t[0]
-            V.append((x + nx * j, y + jy, z + nz * j))
-            g = fbm(p, 0.15, 5, 2)[0]
-            C.append(GRASS if (k == 1 and g > 0.5) else (ROCK if g > 0.45 else ROCK_D))
-    for k in range(len(rings) - 1):
+    T = np.array(top)
+    t = np.roll(T, -1, 0) - np.roll(T, 1, 0)
+    N = np.stack([t[:, 1], -t[:, 0]], 1) / np.linalg.norm(t, axis=1)[:, None]
+    V, F, C = [], [], []
+    for k, (d, y) in enumerate(RG):
+        O = T + N * d
+        q = np.stack([O[:, 0], np.full(n, y), O[:, 1]], 1)
+        j = (fbm(q, 0.10, 11 + k, 3) - 0.5) * (0 if k == 0 else 3.2)
+        jy = (fbm(q, 0.13, 31 + k, 2) - 0.5) * (0 if k == 0 else 3.0)
+        g = fbm(q, 0.12, 5, 3)
+        for i in range(n):
+            V.append((O[i, 0] + N[i, 0] * j[i], y + jy[i], O[i, 1] + N[i, 1] * j[i]))
+            south = O[i, 0] > 8 and O[i, 1] > -12
+            C.append(GRASS if g[i] > (0.56 if south else 0.40) else (ROCK if g[i] > 0.42 else ROCK_D))
+    # where a column reaches the real slope it stops flaring and goes straight down: with the foot of the rock spread
+    # under the ground, Offlined hid the terrain over it and a ditch was left all round
+    V = np.array(V)
+    Q = V.reshape(len(RG), n, 3)
+    gap = Q[:, :, 1] - (np.asarray(GROUND(Q[:, :, 0], Q[:, :, 2]), float) - 0.8)
+    for i in range(n):
+        k = next((k for k in range(len(RG)) if gap[k, i] < 0), None)
+        if k is None:
+            continue
+        if k > 0:
+            f = gap[k - 1, i] / (gap[k - 1, i] - gap[k, i])
+            Q[k, i] = Q[k - 1, i] + (Q[k, i] - Q[k - 1, i]) * max(f, 0.05)
+        for h in range(k + 1, len(RG)):
+            Q[h, i] = Q[k, i] - (0, 0.8 * (h - k), 0)
+    for k in range(len(RG) - 1):
         for i in range(n):
             a, b = k * n + i, k * n + (i + 1) % n
             F += [(a, a + n, b + n), (a, b + n, b)]
-    cliff = Mesh(V, F, np.array(C))
-    # make the cliff faces look outwards
-    ctr = np.array(centroid(top))
-    tri = cliff.v[cliff.f]
-    nn = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
-    mid = tri.mean(1)
-    flip = (nn[:, 0] * (mid[:, 0] - ctr[0]) + nn[:, 2] * (mid[:, 2] - ctr[1])) < 0
-    cliff.f[flip] = cliff.f[flip][:, ::-1]
-    ledge = cap(top, LEDGE, LEDGE_C)
-    return [cliff, ledge]
-
-
-FOOTPRINT = offset(R(221601969), 3.0)
-
-
-def build():
-    pal = palas()
-    kh = knights_house()
-    st = square_tower()
-    ke = kemenate()
-    gh = gatehouse()
-    ct = courtyards()
-    rk = rock()
-    return [("palas", merge(pal)), ("knights_house", merge(kh)), ("square_tower", merge(st)),
-            ("kemenate", merge(ke)), ("gatehouse", merge(gh)), ("courtyards", merge(ct)), ("rock", merge(rk))]
+    m = Mesh(np.array(V), np.array(F), np.array(C))
+    tr = m.v[m.f]
+    nn = np.cross(tr[:, 1] - tr[:, 0], tr[:, 2] - tr[:, 0])
+    out = np.stack([N[:, 0], np.full(n, 0.4), N[:, 1]], 1)[m.f[:, 0] % n]
+    fl = (nn * out).sum(1) < 0
+    m.f[fl] = m.f[fl][:, ::-1]
+    mesh("rock", m); deck("rock", top, -8.0, GRASS)
 
 
 def main():
-    parts = build()
-    out_dir = ROOT / "models" / "Q4152"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    named = []
-    for name, m in parts:
-        if name != "rock":
-            k = 0.95 + 0.05 * fbm(m.v, 0.07, 7, 2)
-            m.c = np.clip(m.c * k[:, None], 0, 1)
-        named.append((name, m))
-    named.append(("gilding", merge(GOLDS), {"material": "gold"}))
-    tris, size = write_glb(out_dir / "model.glb", named, roughness=0.85,
-                           materials={"gold": {"metallic": 0.8, "roughness": 0.35}})
-    meta = out_dir / "meta.json"
-    if meta.exists():
-        mj = json.loads(meta.read_text(encoding="utf-8"))
-        mj["triangles"] = int(tris)
-        mj["footprint"] = [[round(x, 1), round(z, 1)] for x, z in FOOTPRINT]
-        meta.write_bytes((json.dumps(mj, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
-    print(f"{tris} triangles, {size / 1e6:.2f} MB")
+    volumes()
+    for f in (palas, stair_tower, south_tower, knights_house, square_tower, kemenate, gatehouse, courts, rock):
+        f()
+    save("Q4152", footprint=offset(TOP if ring_area(TOP) > 0 else TOP[::-1], 3.0), freq=0.09)
 
 
 if __name__ == "__main__":

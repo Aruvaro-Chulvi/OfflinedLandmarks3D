@@ -30,20 +30,20 @@
       "url": "https://es.wikipedia.org/wiki/Puerta_de_Elvira"
     },
     {
-      "title": "Wikimedia Commons — «Granada Puerta de Elvira 2025.jpg» and «Vista frontal de la Puerta de Elvira.jpg» (near-frontal views of the front: heights and the arch measured on them, scaled by the 19.6 m of the OSM front, ±7 %), «Puerta de Elvira desde la plaza del Triunfo.jpg» (the north tower), «Vista desde lejos de la Puerta de Elvira desde atrás.jpg» (the city side: inner arch, wing, second tower)",
-      "url": "https://commons.wikimedia.org/wiki/Category:Puerta_de_Elvira"
-    },
-    {
-      "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 (plan, merlons, wall-walk); terrain: MDT05, © IGN, CC BY 4.0 (tools/terrain.py)",
-      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
-    },
-    {
       "title": "Wikidata Q2452989",
       "url": "https://www.wikidata.org/wiki/Q2452989"
+    },
+    {
+      "title": "IGN/CNIG (Spain) — terrain model MDT and lidar surface MDS: ground levels and heights, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es)",
+      "url": "https://centrodedescargas.cnig.es/CentroDescargas/"
+    },
+    {
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: Puerta de Elvira 01.JPG; Granada - Puerta de Elvira K01.jpg; Granada - Puerta de Elvira K03.jpg; Arco de Elvira 1.jpg; Arco de Elvira 3.jpg; Arco de Elvira 5.jpg; Lateral de la Puerta de Elvira.jpg; Puerta de Elvira (vista desde detrás).jpg; Puerta de Elvira desde lejos.jpg; Puerta de Elvira Granada 11.jpg; Puerta de Elvira pared lateral derecha.jpg; Porte Elvira - Grenade (ES61) - 2023-04-26 - 4.jpg",
+      "url": "https://commons.wikimedia.org/wiki/Category:Puerta_de_Elvira"
     }
   ],
-  "triangles": 3112,
-  "notes": "Built by code (model_sources/Q2452989_puerta_de_elvira.py, tools/meshkit.py) with AI assistance. Modelled to the outline of OSM way 197145021: the flat west front (19.6 m) with the Nasrid horseshoe arch (sandstone archivolt with its voussoir joints, chamfered stone jambs, a brick band over it), the north tower and the south block flush with it, all of rammed earth with the lines of its boxes, brick patches and a brick plinth, crowned by flat merlons (wall head 14.3 m, merlons to 15.5 m); the passage with a lower round inner arch towards the city; the north wing (3.3 m thick) with its curtain on the outer side and three tall brick arches carrying the wall-walk on the city side; the second tower at its end (12.8 m). Not modelled: the wall that closes the archaeological enclosure to the north (a separate OSM element, way 877866022) and the houses built against the gate. Estimated (±): heights ±7 %, the inner arch and the height of the wing and second tower ±1 m (seen only from afar). Ground flat (±1 m across the footprint, MDT05): flatten.",
+  "triangles": 2217,
+  "notes": "Built by code (model_sources/Q2452989_puerta_de_elvira.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The great horseshoe arch in its rammed-earth wall with putlog holes and merlons, the brick and stone voussoirs and the passage behind it. Uncertain: the rear side, seen in few photographs.",
   "ground": "keep",
   "seat": {
     "v": 1,
@@ -77,23 +77,31 @@
         -22.5
       ],
       [
-        -11.5,
-        -20.8
+        -11.8,
+        -21.0
       ],
       [
-        -10.5,
+        -11.2,
+        -21.0
+      ],
+      [
+        -11.0,
         -20.2
       ],
       [
-        -10.0,
-        -17.8
+        -9.5,
+        -19.2
       ],
       [
-        -10.0,
-        -13.2
+        -9.0,
+        -17.0
       ],
       [
-        -10.5,
+        -9.0,
+        -13.0
+      ],
+      [
+        -9.8,
         -11.0
       ],
       [
@@ -125,7 +133,35 @@
         3.5
       ],
       [
-        -6.8,
+        -9.5,
+        4.0
+      ],
+      [
+        -2.0,
+        3.8
+      ],
+      [
+        -2.0,
+        3.2
+      ],
+      [
+        -1.0,
+        3.0
+      ],
+      [
+        1.0,
+        3.0
+      ],
+      [
+        2.0,
+        3.2
+      ],
+      [
+        2.0,
+        3.8
+      ],
+      [
+        3.8,
         4.0
       ],
       [
@@ -161,10 +197,6 @@
         -7.0
       ],
       [
-        4.5,
-        -7.0
-      ],
-      [
         3.0,
         -6.8
       ],
@@ -173,28 +205,76 @@
         -6.2
       ],
       [
-        2.2,
-        -6.0
-      ],
-      [
-        1.2,
+        1.0,
         -4.5
       ],
       [
+        1.0,
+        -3.5
+      ],
+      [
         0.5,
-        -4.0
+        -3.0
       ],
       [
         -0.5,
-        -4.0
+        -3.0
       ],
       [
         -1.0,
-        -8.5
+        -4.8
+      ],
+      [
+        -1.2,
+        -10.0
+      ],
+      [
+        -1.8,
+        -10.0
+      ],
+      [
+        -2.0,
+        -10.5
+      ],
+      [
+        -2.0,
+        -11.5
+      ],
+      [
+        -1.0,
+        -12.5
+      ],
+      [
+        -1.0,
+        -13.5
+      ],
+      [
+        -2.0,
+        -14.5
+      ],
+      [
+        -2.0,
+        -15.5
+      ],
+      [
+        -1.0,
+        -16.5
       ],
       [
         -1.0,
         -17.5
+      ],
+      [
+        -1.2,
+        -18.0
+      ],
+      [
+        -1.8,
+        -18.0
+      ],
+      [
+        -1.2,
+        -21.0
       ],
       [
         -1.5,
@@ -224,6 +304,64 @@
         -6.0,
         -29.0
       ]
+    ]
+  ],
+  "footprint": [
+    [
+      -11.6,
+      1.7
+    ],
+    [
+      8.4,
+      1.7
+    ],
+    [
+      8.4,
+      -4.8
+    ],
+    [
+      3.0,
+      -4.8
+    ],
+    [
+      3.0,
+      -1.6
+    ],
+    [
+      -3.0,
+      -1.6
+    ],
+    [
+      -3.0,
+      -8.9
+    ],
+    [
+      -3.6,
+      -21.2
+    ],
+    [
+      -4.9,
+      -26.8
+    ],
+    [
+      -10.1,
+      -26.8
+    ],
+    [
+      -10.1,
+      -21.0
+    ],
+    [
+      -7.2,
+      -20.9
+    ],
+    [
+      -7.2,
+      -9.1
+    ],
+    [
+      -11.6,
+      -9.1
     ]
   ]
 }

@@ -78,10 +78,14 @@
     {
       "title": "Terrain: AWS Terrain Tiles (SRTM, EU-DEM produced using Copernicus data) via tools/terrain.py",
       "url": "https://registry.opendata.aws/terrain-tiles/"
+    },
+    {
+      "title": "Wikimedia Commons — photographs consulted when it was rebuilt in December 2026: «Cathedral of Siena, with bell tower and dome and unfinished nave (13659093083).jpg», «Duomo di Siena - 55498741259.jpg», «Duomo di Siena - 55498743839.jpg», «Duomo di Siena - 55497584127.jpg», «Cattedrale di Siena tetti e guglie.jpg», «2002 Italy Siena cathedral facade.jpg», «Duomo di Siena - 2014.jpg», «Duomo di Siena, April 2017.jpg», «Siena Towers - panoramio.jpg», «Siena Cathedral 2015 (74).JPG», «Duomo di Siena - parte superiore della facciata.jpg», «Cathedral Wall, Siena (4186530660).jpg»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Duomo_(Siena)"
     }
   ],
-  "triangles": 18427,
-  "notes": "Built by code (model_sources/Q282554_duomo_di_siena.py, tools/meshkit.py) with AI assistance. One model for the cathedral group on its hill: the origin is the ground under the centre of the dome, y = 0 is the Piazza del Duomo in front of the façade; the platform and the cathedral floor are 1.8 m up (nine steps here), Piazza Jacopo della Quercia is level with the Piazza del Duomo and Piazza San Giovanni, at the foot of the 50 steps of the Scalinata, is 9.6 m lower. The marble is drawn with vertex colours: white with dark green-black serpentine bands (thin on the aisles, even 0.54 m bands on the clerestories, the dome drum and the campanile), the façade in warmer marble with rosso, gold panels for the mosaics of its three gables, simple figures for the statues. Nave and aisles (eaves 22 m, lean-to tiled roofs, clerestory to 31.3 m and lead roof to 35.6 m from OSM), the transept skewed 3° as in OSM, the choir with four pairs of buttresses and the plastered east gable with Duccio's round window (Ø 5.6 m). Dome: twelve-sided drum with two galleries, two sloping lead rings, the lead dome from 40.2 to 49 m with twelve ribs, Bernini's lantern and gilded ball to 57.5 m (OSM; Wikipedia gives 48 m, which does not fit the photos). Campanile: base block among the roofs, striped shaft 8.7 × 9.2 m to 66 m with six orders of windows from one light to six, octagonal spire to 75.8 m with four pinnacles, finial and cross to 81.8 m. The façade is set square to the nave (OSM has it 1.7° off). Baptistery façade 30 m high above Piazza San Giovanni (estimated from photos, ±15 %). Duomo Nuovo: the right aisle (Museo dell'Opera, 21 m) with its striped piers and the great round arches walled up in brick, the engaged piers and arches of the left side in the front bay of the Palazzo Reale, the Facciatone (36 m above the square, ±10 %, from photos) with its open two-storey window, the lower aisle bay with its pointed opening, and the walkway with its railing; the bases of the unbuilt piers in the square are suggested by one block. Not modelled: the Ospedale di Santa Maria della Scala opposite (left to the buildings drawn from the map), the rest of the Palazzo Reale and the Palazzo Arcivescovile, the houses round the squares, the inlaid floors, interiors. Ground: the terrain tiles (SRTM / EU-DEM) see the Palazzo Reale, the Museo and the houses round Piazza San Giovanni, so they put Piazza Jacopo della Quercia 10–14 m above the Piazza del Duomo and Piazza San Giovanni only a few metres below it; the model keeps the real levels (OSM step counts, photos) and the game cuts the coarse terrain down to its squares.",
+  "triangles": 41742,
+  "notes": "Built by code (model_sources/Q282554_duomo_di_siena.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. One model for the cathedral group on its hill. Origin on the ground under the centre of the dome; y = 0 is the Piazza del Duomo; Piazza San Giovanni, at the foot of the Scalinata, is 9.6 m lower. The cathedral with its banded marble, the front with its three porches, round window, galleries and gold gables, the dome on its twelve-sided drum, the campanile with its orders of one to six lights, the front of the Baptistery, and the unfinished Duomo Nuovo (the walled-up arcade of the Museo dell'Opera, the piers of the left side, the Facciatone). Plan and main heights from OpenStreetMap parts (dome 57.5 m, campanile 82 m with its finial); Facciatone (36 m) and Baptistery front (30 m) from photographs (±10 %). Sculpture and inlay are stylised. Not modelled: Santa Maria della Scala, the rest of the Palazzo Reale, the Palazzo Arcivescovile, interiors. The terrain data sees the houses round the squares; the model keeps the real levels.",
   "ground": "keep",
   "ground_at": [
     0,
@@ -233,22 +237,6 @@
     [
       86.6,
       28.0
-    ],
-    [
-      86.6,
-      -4.3
-    ],
-    [
-      31.2,
-      -1.8
-    ],
-    [
-      31.2,
-      -4.0
-    ],
-    [
-      86.5,
-      -7.3
     ],
     [
       85.7,
@@ -627,27 +615,27 @@
         11.5
       ],
       [
-        -25.5,
+        -25.2,
         12.0
       ],
       [
-        -22.5,
+        -21.8,
         12.0
-      ],
-      [
-        -21.0,
-        11.8
-      ],
-      [
-        -21.0,
-        11.2
       ],
       [
         -20.0,
+        11.8
+      ],
+      [
+        -20.0,
+        11.2
+      ],
+      [
+        -19.2,
         11.0
       ],
       [
-        -18.0,
+        -17.8,
         11.0
       ],
       [
@@ -1020,31 +1008,67 @@
       ],
       [
         88.0,
-        20.0
+        25.2
+      ],
+      [
+        88.2,
+        17.0
+      ],
+      [
+        88.8,
+        17.0
+      ],
+      [
+        89.0,
+        16.0
+      ],
+      [
+        89.0,
+        14.0
+      ],
+      [
+        88.8,
+        13.0
+      ],
+      [
+        88.2,
+        13.0
       ],
       [
         88.0,
-        4.0
+        9.8
       ],
       [
-        87.5,
-        -4.2
+        88.2,
+        0.0
       ],
       [
-        86.5,
+        88.8,
+        0.0
+      ],
+      [
+        89.0,
+        -3.0
+      ],
+      [
+        88.8,
+        -4.0
+      ],
+      [
+        88.2,
+        -4.0
+      ],
+      [
+        88.0,
         -4.8
       ],
       [
         86.0,
-        -5.5
+        -6.2
       ],
       [
         86.0,
-        -6.5
-      ],
-      [
-        86.5,
-        -7.2
+        -6.8
       ],
       [
         87.5,
@@ -1075,39 +1099,39 @@
         -18.5
       ],
       [
-        81.2,
+        80.2,
         -19.0
       ],
       [
-        73.8,
+        70.8,
         -19.0
       ],
       [
-        70.0,
+        66.0,
         -18.8
       ],
       [
-        70.0,
+        66.0,
         -18.2
       ],
       [
-        57.2,
+        50.2,
         -18.0
       ],
       [
-        53.0,
+        45.0,
         -17.8
       ],
       [
-        53.0,
+        45.0,
         -17.2
       ],
       [
-        48.0,
+        42.0,
         -17.0
       ],
       [
-        38.0,
+        36.0,
         -17.0
       ],
       [

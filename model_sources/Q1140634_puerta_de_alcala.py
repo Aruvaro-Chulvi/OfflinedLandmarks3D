@@ -5,25 +5,19 @@ Author: Álvaro C. Chulvi (with AI assistance). Licence of the resulting model: 
 The monument: Francesco Sabatini (1716–1797), 1769–1778, public domain.
 
 Measurements (see meta.json for the sources):
-- OpenStreetMap way 174805987 (traced from aerial imagery, ±0.5 m): footprint 43.2 × 12.3 m, side bodies about
-  7 m deep at the cornice, central body projecting on both faces; long axis at 350.6°, so the exterior (east)
-  façade faces 80.6°. Bays from the centre: central arch 5.1, wide pier with the columns ~6, side arch 5.1,
-  pier ~2.45, rectangular opening ~3.2, end pier ~2.3.
-- Heights: pediment apex 21.946 m (es.wikipedia, OSM height); the rest measured on near-orthographic photos
-  (Wikimedia Commons, «Madrid Puerta de Alcala west side.jpg» and others), ±3–5 %: plinth 1.7, lintels 5.8,
-  imposts 6.9, side cornice 13.4, parapet 14.45, central cornice 14.2, attic cornice 19.4, arms ~25 m.
-- East (exterior) façade: ten engaged Ionic columns of grey granite on pedestals, satyr masks on the arch
-  keystones, garland panels over the rectangular openings, groups of a child (a cardinal virtue) and a
-  military trophy on the side parapets, and the royal arms with Fame and a Genius over a segmental pediment.
-- West (interior) façade: pilasters, and only the two pairs of columns beside the central arch; lion heads on
-  the keystones, crossed cornucopias on the panels, empty-armour trophies on the parapets, and a segmental
-  pediment holding a triangular one with two reclining trophies.
-- Both attics: «REGE CAROLO III / ANNO / MDCCLXXVIII».
-Grey granite for the structure, white limestone for the ornament and the sculptures, lead on the roofs.
+- OpenStreetMap way 174805987: 43.1 × 12.4 m, long axis at 350.6°, so the exterior (east) façade faces 80.6°.
+- Two photographs taken square to each façade (Wikimedia Commons, «Madrid Puerta de Alcala east side.jpg» and
+  «… west side.jpg»), scaled with the length of the outline (41.3 px/m on the side bodies, 43.8 on the central one):
+  arches 4.95 m wide at 0 and ±10.95 m, square openings 3.2 m at ±17.75, columns at ±3.9, 5.5, 7.3, 15.0 and 20.7 on
+  the east face, only ±4.0 on the west one, the rest pilasters; openings 6.0 m high, arches 9.4–9.7, capitals
+  10.35–11.3, cornice 12.5–13.9, parapet 14.95, attic cornice 18.8–19.4, top of the pediment 21.95 (published height).
+- East face: ten Ionic columns, satyr masks, garlands, children (the cardinal virtues) with trophies, and in the broken
+  segmental pediment the royal arms held by Fame and a Genius. West face: pilasters, lion masks, crossed cornucopias,
+  suits of armour, and a triangular pediment in front of the segmental one.
 Sculpture is stylised (volumes and silhouettes, as seen from a few dozen metres up).
 
-Axes (docs/MODEL_SPEC.md): +Y up, the exterior (east) façade faces +Z, the gate runs along X (+X to the
-north-north-west), origin on the ground in the middle of the central arch.
+Axes (docs/MODEL_SPEC.md): +Y up, the exterior (east) façade faces +Z, the gate runs along X (+X to the north-north-west),
+origin on the ground in the middle of the central arch.
 
     python model_sources/Q1140634_puerta_de_alcala.py   -> models/Q1140634/model.glb
 """
@@ -35,175 +29,20 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, lathe, quad, tube, write_glb  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from archkit import (add, at, ball, bar, bx, column, curve, deck, disc, flat, grow, limb, mould, op, person, pilaster, recess,  # noqa: E402
+                     rect, ring, save, slab, strip, wall)
 
-rng = np.random.default_rng(1778)
+G = np.array((0.89, 0.865, 0.825))        # grey granite
+G2 = G * 0.93
+S = (0.93, 0.905, 0.85)                   # Colmenar limestone
+M = (0.97, 0.955, 0.92)                   # sculpture
+LEAD = (0.50, 0.53, 0.56)
+INK = (0.24, 0.22, 0.20)
+FND = -3.0
+XE, DS, DC, XC = 21.2, 3.0, 4.95, 6.15    # end of the side bodies, half depths of side and centre, half width of the centre
+CAP = 11.3
 
-GRANITE = np.array((0.71, 0.695, 0.665))
-GRANITE_D = np.array((0.50, 0.49, 0.465))
-STONE = (0.88, 0.865, 0.82)            # Colmenar limestone: capitals, panels, keystones, plaque
-MARBLE = (0.93, 0.92, 0.885)          # sculpture
-PLINTH = (0.78, 0.765, 0.73)          # the light lowest course
-LEAD = (0.40, 0.43, 0.46)
-INK = (0.16, 0.15, 0.14)
-FOUND = -3.0                          # foundations below the ground (MODEL_SPEC §3)
-
-
-def granite(k=1.0):
-    return tuple(np.clip(GRANITE * k * (1 + rng.normal(0, 0.018)), 0, 1))
-
-
-def B(x0, x1, y0, y1, z0, z1, c):
-    """Axis-aligned box from its extents."""
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
-
-
-def mirror_x(m):
-    n = m.copy(); n.v[:, 0] *= -1; n.f = n.f[:, ::-1]; return n
-
-
-def mirror_z(m):
-    n = m.copy(); n.v[:, 2] *= -1; n.f = n.f[:, ::-1]; return n
-
-
-def both_x(ms):
-    ms = [m for m in ms if m is not None]
-    return ms + [mirror_x(m) for m in ms]
-
-
-def sphere(r, c, seg=12, rings=7):
-    prof = [(r * math.sin(t), -r * math.cos(t)) for t in np.linspace(0, math.pi, rings + 1)]
-    return lathe(prof, c, seg)
-
-
-# ── Arches and openings ──────────────────────────────────────────────────────
-def arch_block(x0, x1, ys, ytop, z0, z1, c, seg=24):
-    """The wall over a semicircular arch: front and back faces (rectangle minus the half circle) and the
-    soffit (intrados) through the wall."""
-    r, xc = (x1 - x0) / 2, (x0 + x1) / 2
-    arc = [(xc + r * math.cos(a), ys + r * math.sin(a)) for a in np.linspace(math.pi, 0, seg + 1)]
-    out = []
-    for z in (z0, z1):
-        V = [(x, y, z) for x, y in arc] + [(x0, ytop, z), (x1, ytop, z)]
-        TL, TR, h = seg + 1, seg + 2, seg // 2
-        F = [(TL, i, i + 1) for i in range(h)] + [(TL, h, TR)] + [(TR, i, i + 1) for i in range(h, seg)]
-        out.append(Mesh(V, F, c))
-    V, F = [], []
-    for x, y in arc:
-        V += [(x, y, z0), (x, y, z1)]
-    for i in range(seg):
-        a = 2 * i; F += [(a, a + 1, a + 3), (a, a + 3, a + 2)]
-    out.append(Mesh(V, F, c))
-    return merge(out)
-
-
-def archivolt(x0, x1, ys, z, c, off=0.2, rad=0.11, seg=20):
-    r, xc = (x1 - x0) / 2 + off, (x0 + x1) / 2
-    pts = [(xc + r * math.cos(a), ys + r * math.sin(a), z) for a in np.linspace(math.pi, 0, seg + 1)]
-    return tube(pts, rad, c, 6)
-
-
-def keystone(xc, y_crown, zf, side, c, face_c, lion):
-    """Keystone with its carved head (a satyr mask on the east, a lion on the west)."""
-    k = B(xc - 0.42, xc + 0.42, y_crown - 0.35, y_crown + 0.95, zf - 0.3 * side, zf + 0.32 * side, c)
-    hd = sphere(0.36 if lion else 0.3, face_c, 10, 6).S(1, 1.15, 0.7).T(xc, y_crown + 0.25, zf + 0.36 * side)
-    out = [k, hd]
-    if lion:                                                  # the mane
-        out.append(cyl(0.5, 0.5, 0.12, face_c, 12).R(math.pi / 2, 0, 0).T(xc, y_crown + 0.25, zf + 0.3 * side))
-    return out
-
-
-# ── Orders ───────────────────────────────────────────────────────────────────
-R_COL = 0.48
-
-
-def ionic_column(x, zf, side, y_cap_top, ped=None):
-    """Engaged Ionic column on its pedestal, standing out of the face zf (side +1 east, −1 west)."""
-    zc = zf + 0.22 * side
-    px0, px1 = ped if isinstance(ped, tuple) else (x - 0.7, x + 0.7)
-    out = [] if ped == "skip" else [
-           B(px0, px1, 0, 1.55, zc - 0.7, zc + 0.7, granite()),                                # pedestal
-           B(px0 - 0.08, px1 + 0.08, 1.45, 1.7, zc - 0.78, zc + 0.78, STONE),                  # its cap
-           B(px0 - 0.08, px1 + 0.08, 0, 0.3, zc - 0.78, zc + 0.78, PLINTH)]
-    y0, y1 = 1.7, y_cap_top - 0.75
-    out.append(cyl(R_COL * 1.22, R_COL * 1.12, 0.28, STONE, 16).T(x, y0, zc))                  # base
-    out.append(cyl(R_COL, R_COL * 0.86, y1 - y0 - 0.28, granite(1.02), 16, caps=False).T(x, y0 + 0.28, zc))
-    out.append(cyl(R_COL * 0.95, R_COL * 1.12, 0.3, STONE, 16).T(x, y1, zc))                   # echinus
-    out.append(B(x - 0.66, x + 0.66, y1 + 0.3, y1 + 0.5, zc - 0.66, zc + 0.66, STONE))         # abacus
-    for sx in (-1, 1):                                                                          # volutes
-        out.append(cyl(0.2, 0.2, 1.2, STONE, 10).R(math.pi / 2, 0, 0).T(x + sx * 0.56, y1 + 0.22, zc - 0.6))
-    out.append(B(x - 0.75, x + 0.75, y1 + 0.5, y_cap_top, zc - 0.75, zc + 0.75, granite(0.97)))  # block under the entablature
-    return out
-
-
-def pilaster(x, zf, side, y_cap_top):
-    out = [B(x - 0.62, x + 0.62, 0, 1.7, zf, zf + 0.3 * side, granite()),
-           B(x - 0.66, x + 0.66, 0, 0.3, zf, zf + 0.34 * side, PLINTH),
-           B(x - 0.5, x + 0.5, 1.7, y_cap_top - 0.6, zf, zf + 0.2 * side, granite(1.03)),
-           B(x - 0.62, x + 0.62, y_cap_top - 0.6, y_cap_top, zf, zf + 0.28 * side, STONE)]
-    for sx in (-1, 1):
-        out.append(cyl(0.16, 0.16, 0.3, STONE, 8).R(math.pi / 2, 0, 0).T(x + sx * 0.46, y_cap_top - 0.42, zf + (0.0 if side > 0 else -0.3)))
-    return out
-
-
-# ── Sculpture (stylised) ─────────────────────────────────────────────────────
-def figure(x, y, z, h, c, side, wings=False, arm=False, seated=False):
-    """A draped figure: robe, head; wings and a raised arm for Fame; seated for the children."""
-    if seated:
-        prof = [(0.2 * h, 0), (0.21 * h, 0.25 * h), (0.15 * h, 0.5 * h), (0.11 * h, 0.66 * h), (0.06 * h, 0.72 * h), (0, 0.74 * h)]
-    else:
-        prof = [(0.15 * h, 0), (0.135 * h, 0.3 * h), (0.1 * h, 0.55 * h), (0.09 * h, 0.72 * h), (0.05 * h, 0.79 * h), (0, 0.8 * h)]
-    out = [lathe(prof, c, 12).T(x, y, z), sphere(0.075 * h, c, 10, 6).T(x, y + 0.87 * h, z)]
-    if arm:
-        out.append(tube([(x + 0.08 * h, y + 0.72 * h, z), (x + 0.14 * h, y + 0.92 * h, z + 0.05 * side), (x + 0.17 * h, y + 1.06 * h, z + 0.08 * side)], 0.03 * h, c, 6))
-    if wings:
-        for s in (-1, 1):
-            w = box(0.06 * h, 0.55 * h, 0.22 * h, c, bottom=False).R(0, 0, s * 0.45).R(0, s * 0.5, 0)
-            out.append(w.T(x + s * 0.15 * h, y + 0.72 * h, z - 0.1 * h * side))
-    return out
-
-
-def trophy(x, y, z, h, c, side):
-    """Military trophy: crossed flagstaffs with flags, a plumed helmet and a shield."""
-    out = []
-    for s in (-1, 1):
-        st = cyl(0.05, 0.05, h, c, 6).R(0, 0, s * 0.3).T(x, y, z)
-        out.append(st)
-        tip = np.array([x - math.sin(s * 0.3) * h, y + math.cos(s * 0.3) * h, z])
-        out.append(B(-0.45, 0.45, -0.32, 0.32, -0.03, 0.03, c).R(0, 0, s * 0.3 + s * 0.25).T(*(tip + np.array([s * 0.35, -0.45, 0]))))
-    out.append(sphere(0.3, c, 10, 6).S(1, 1.1, 1).T(x, y + 0.62 * h, z + 0.08 * side))
-    out.append(cyl(0.12, 0.0, 0.55, c, 8).R(0, 0, 0.6).T(x, y + 0.85 * h, z + 0.08 * side))
-    out.append(cyl(0.42, 0.42, 0.1, c, 14).R(math.pi / 2, 0, 0).T(x, y + 0.36 * h, z + 0.18 * side))
-    return out
-
-
-def armour(x, y, z, h, c, side, recline=0.0):
-    """Empty armour: cuirass, helmet with plume, flags behind, a shield and a bundle of rods."""
-    out = [lathe([(0.34, 0), (0.38, 0.25), (0.33, 0.55), (0.22, 0.72), (0, 0.74)], c, 12).S(1.1, 1, 0.7).T(0, 0, 0),
-           sphere(0.24, c, 10, 6).T(0, 0.98, 0), cyl(0.1, 0.0, 0.5, c, 6).R(0, 0, -0.5).T(0, 1.18, 0),
-           cyl(0.4, 0.4, 0.09, c, 14).R(math.pi / 2, 0, 0).S(1, 1.1, 1).T(0.55, 0.25, 0.18 * side)]
-    for s in (-1, 1):
-        out.append(cyl(0.045, 0.045, h, c, 6).R(0, 0, s * 0.35).T(0, -0.2, -0.15 * side))
-        out.append(B(-0.4, 0.4, -0.28, 0.28, -0.03, 0.03, c).R(0, 0, s * 0.55).T(-s * 0.55 * h * 0.4, h * 0.72, -0.15 * side))
-    out.append(cyl(0.11, 0.11, 1.3, c, 8).R(0, 0, 1.2).T(-0.6, 0.15, 0.12 * side))
-    m = merge(out).R(0, 0, recline).T(x, y, z)
-    return [m]
-
-
-def royal_arms(x, y, z, c):
-    """The royal coat of arms with its crown and cross (top about 25 m)."""
-    shield = cyl(1.0, 1.0, 0.45, c, 20, sx=0.84).R(math.pi / 2, 0, 0).S(1, 1.3, 1).T(x, y + 1.35, z)
-    rim = tube([(x + 0.88 * math.cos(a), y + 1.35 + 1.3 * math.sin(a), z + 0.25) for a in np.linspace(0, 2 * math.pi, 25)], 0.09, c, 6)
-    crown = [cyl(0.72, 0.82, 0.42, c, 16).T(x, y + 2.75, z), lathe([(0.82, 0), (0.6, 0.35), (0.25, 0.6), (0, 0.66)], c, 12).T(x, y + 3.17, z),
-             sphere(0.14, c, 8, 5).T(x, y + 3.88, z)]
-    cross = [B(x - 0.07, x + 0.07, y + 3.95, y + 4.65, z - 0.07, z + 0.07, c), B(x - 0.25, x + 0.25, y + 4.32, y + 4.44, z - 0.07, z + 0.07, c)]
-    collar = [sphere(0.13, c, 8, 4).T(x + 0.95 * math.cos(a), y + 1.35 + 1.4 * math.sin(a), z + 0.1) for a in np.linspace(-2.6, -0.54, 8)]
-    return [shield, rim] + crown + cross + collar
-
-
-# ── Lettering: «REGE CAROLO III / ANNO / MDCCLXXVIII» ───────────────────────
 FONT = {  # 5×7 block letters, rows from the top
     "R": ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
     "E": ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
@@ -221,182 +60,326 @@ FONT = {  # 5×7 block letters, rows from the top
 }
 
 
-def inscription(lines, zf, side, y_top, px=0.075):
-    """Dark block letters on the plaque, centred, reading left to right for someone facing that façade."""
-    out = []
-    for li, text in enumerate(lines):
-        w = (len(text) * 6 - 1) * px
-        col = 0
-        for ch in text:
-            if ch == " ":
-                col += 4; continue
-            for r_, row in enumerate(FONT[ch]):
+def letters(text, y, w, px):
+    width = (sum(4 if ch == " " else 6 for ch in text) - 1) * px
+    x = -width / 2
+    for ch in text:
+        if ch == " ":
+            x += 4 * px; continue
+        for r, row in enumerate(FONT[ch]):
+            run = 0
+            for k, b in enumerate(row + "0"):
+                if b == "1":
+                    run += 1; continue
+                if run:
+                    rect("plaster", x + (k - run) * px, x + k * px, y - (r + 1) * px, y - r * px, INK, w)
                 run = 0
-                for c_, bit in enumerate(row + "0"):          # one quad per horizontal run of pixels
-                    if bit == "1":
-                        run += 1; continue
-                    if run:
-                        x = -w / 2 + (col + c_ - run / 2) * px
-                        y = y_top - li * 10 * px - r_ * px - px / 2
-                        out.append(quad(x * side, y, zf, run * px * 0.98, px * 0.98, "+z" if side > 0 else "-z", INK, eps=0.03))
-                    run = 0
-            col += 6
-    return out
+        x += 6 * px
+
+
+# ── Sculpture ────────────────────────────────────────────────────────────────
+def flag(x, y, z, a, L):
+    """A furled flag on its staff, leaning a degrees outwards."""
+    s, c = math.sin(math.radians(a)), math.cos(math.radians(a))
+    limb("marmol", (x, y, z), (x + s * L, y + c * L, z), 0.04, 0.03, M, 4)
+    t, m, b = (x + s * L * 0.97, y + c * L * 0.97), (x + s * L * 1.05, y + c * L * 0.45), (x + s * L * 0.25, y + c * L * 0.25)
+    for n in (1, -1):
+        add("marmol", [(t[0], t[1], z), (m[0], m[1], z + 0.18), (b[0], b[1], z)], M, (0, 0, n))
+
+
+def helmet(x, y, z, r):
+    ball("marmol", x, y, z, r, M, 8, (0.85, 1.05, 1))
+    slab("marmol", [(x - 0.1, y + r * 0.7), (x + r * 1.3, y + r * 0.2), (x + r * 1.5, y + r * 1.3), (x + r * 0.6, y + r * 2.1), (x - r * 0.6, y + r * 2.0), (x - r * 0.9, y + r * 1.2)], z - 0.07, z + 0.07, M)
+
+
+def armour(x, y, z, h):
+    """An empty cuirass with its helmet, shield and flags."""
+    with at(0, x, z, y):
+        from archkit import lat
+        lat("marmol", [(0.55, 0), (0.42, 0.35), (0.36, 0.55), (0.5, 1.05), (0.42, 1.3), (0.16, 1.45)], M, 9)
+        helmet(0, 1.75, 0, 0.3)
+        for q in (-1, 1):
+            limb("marmol", (q * 0.45, 1.2, 0), (q * 0.72, 0.75, 0.15), 0.19, 0.12, M)
+            for a, L in ((38, h * 0.95), (62, h * 0.85)):
+                flag(q * 0.2, 0.2, -0.25, q * a, L)
+        limb("marmol", (-1.2, 0.12, 0.35), (1.1, 0.22, 0.35), 0.14, 0.14, M, 6)
+        disc("marmol", 0.62, 0.45, 0.42, M, 0.62, 10); ring("marmol", 0.62, 0.45, 0.32, 0.45, M, 0.66, 10)
+
+
+def child(x, y, z, arm):
+    person("marmol", x, y + 0.42, z, 1.9, M, 0, "sit", arm)
+    bx("marmol", x - 0.45, x + 0.45, y, y + 0.5, z - 0.5, z + 0.15, M)
+    for q in (-1, 1):
+        for a, L in ((48, 1.9), (70, 1.7)):
+            flag(x + q * 0.15, y + 0.15, z - 0.55, q * a, L)
+
+
+def arms():
+    """The royal arms with Fame blowing her trumpet and a Genius (z = 0 is the face they lean on)."""
+    P = [(0, 0), (0.55, 0.35), (0.95, 1.0), (1.0, 1.9), (0.85, 2.5), (0.95, 3.0), (0.4, 3.15), (-0.4, 3.15), (-0.95, 3.0), (-0.85, 2.5), (-1.0, 1.9), (-0.95, 1.0), (-0.55, 0.35)]
+    slab("marmol", P, 0.0, 0.55, M)
+    slab("marmol", [(u * 0.7, 0.45 + y * 0.72) for u, y in P], 0.5, 0.72, np.array(M) * 0.93, back=False)
+    from archkit import lat
+    lat("marmol", [(0.62, 3.2), (0.7, 3.55), (0.85, 3.75), (0.78, 4.05), (0.4, 4.35), (0.1, 4.45)], M, 10, 0, 0.2)
+    ball("marmol", 0, 4.55, 0.2, 0.16, M, 6)
+    bx("marmol", -0.05, 0.05, 4.65, 5.2, 0.15, 0.25, M); bx("marmol", -0.2, 0.2, 4.92, 5.02, 0.15, 0.25, M)
+    person("marmol", -1.45, 1.35, 0.35, 2.9, M, 20, "sit", 1, wings=True)
+    limb("marmol", (-1.9, 0.2, 0.3), (-0.9, 1.5, 0.45), 0.5, 0.45, M, 6)
+    person("marmol", 1.35, 0.5, 0.45, 1.9, M, -20, "sit", -1)
+    for a, b in (((0.9, 2.7), (1.75, 2.2)), ((1.75, 2.2), (2.05, 1.3)), ((2.05, 1.3), (1.5, 0.4)), ((1.5, 0.4), (0.5, 0.15))):
+        limb("marmol", (a[0], a[1], 0.15), (b[0], b[1], 0.2), 0.24, 0.24, M, 5)
+
+
+def garland(u, y, w):
+    rect("marmol", u - 1.6, u + 1.6, y - 0.95, y + 0.95, S, w)
+    p = [(u + 1.15 * math.cos(t), y + 0.35 - 0.75 * math.sin(t)) for t in np.linspace(0, math.pi, 7)]
+    for a, b in zip(p, p[1:]):
+        limb("marmol", (a[0], a[1], w + 0.1), (b[0], b[1], w + 0.1), 0.2, 0.2, M, 5)
+    for q in (-1, 1):
+        limb("marmol", (u + q * 1.15, y + 0.7, w + 0.08), (u + q * 1.2, y - 0.6, w + 0.08), 0.12, 0.2, M, 5)
+
+
+def cornucopia(u, y, w):
+    rect("marmol", u - 1.55, u + 1.55, y - 1.25, y + 1.25, S, w)
+    for q in (-1, 1):
+        limb("marmol", (u - q * 0.95, y - 0.85, w + 0.08), (u + q * 0.55, y + 0.35, w + 0.14), 0.06, 0.3, M, 6)
+        for a, b, r in ((0.55, 0.5, 0.3), (0.95, 0.65, 0.24), (0.45, 0.9, 0.22), (0.85, 0.25, 0.2)):
+            ball("marmol", u + q * a, y + b, w + 0.12, r, M, 6)
+
+
+def mask(u, y, w, lion):
+    ball("marmol", u, y, w + 0.2, 0.42 if lion else 0.34, M, 8, (0.95, 1.15, 0.8))
+    if lion:
+        for i in range(9):
+            t = 2 * math.pi * i / 9
+            ball("marmol", u + 0.42 * math.cos(t), y + 0.46 * math.sin(t), w + 0.12, 0.17, M, 6)
+        ball("marmol", u, y - 0.12, w + 0.5, 0.17, M, 6)
+    else:
+        for q in (-1, 1):
+            limb("marmol", (u + q * 0.15, y + 0.3, w + 0.2), (u + q * 0.42, y + 0.45, w + 0.1), 0.09, 0.03, M, 4)
+        limb("marmol", (u, y - 0.2, w + 0.3), (u, y - 0.42, w + 0.2), 0.24, 0.12, M, 5)
 
 
 # ── The gate ─────────────────────────────────────────────────────────────────
-def gate():
-    E, W = +1, -1
-    parts = []
-    # Half the gate (x ≥ 0), then mirrored. Side body: x 6.55–21.6, 6.2 m deep at the base.
-    D1, D2, D3 = 3.1, 5.1, 6.15            # half-depths: side body, central body outer step, central body
-    TOP_S, TOP_C = 10.9, 11.6              # where the entablature starts (side, centre)
-    half = []
-    half.append(B(19.3, 21.6, FOUND, TOP_S, -D1, D1, granite()))                 # end pier
-    half.append(B(16.1, 19.3, 5.8, TOP_S, -D1, D1, granite()))                    # wall over the rectangular opening
-    half.append(B(16.1, 19.3, 5.55, 5.8, -D1 - 0.08, D1 + 0.08, STONE))            # its lintel
-    half.append(B(13.65, 16.1, FOUND, TOP_S, -D1, D1, granite()))                 # pier
-    half.append(arch_block(8.55, 13.65, 6.9, TOP_S, -D1, D1, granite()))          # side arch
-    half.append(B(6.55, 8.55, FOUND, TOP_S, -D1, D1, granite()))                  # pier beside the side arch
-    half.append(B(5.15, 6.55, FOUND, TOP_C, -D2, D2, granite()))                  # central body, outer step
-    half.append(B(2.55, 5.15, FOUND, TOP_C, -D3, D3, granite()))                  # central body, pier of the central arch
-    # light lowest course, impost bands, frames of the rectangular opening
-    for x0, x1, d in ((19.3, 21.6, D1), (13.65, 16.1, D1), (6.55, 8.55, D1), (5.15, 6.55, D2), (2.55, 5.15, D3)):
-        half.append(B(x0 - 0.04, x1 + 0.04, 0, 0.45, -d - 0.05, d + 0.05, PLINTH))
-    for x0, x1, d, yi in ((13.65, 16.1, D1, 6.9), (6.55, 8.55, D1, 6.9), (5.15, 6.55, D2, 7.15), (2.55, 5.15, D3, 7.15)):
-        half.append(B(x0 - 0.05, x1 + 0.05, yi - 0.28, yi, -d - 0.1, d + 0.1, STONE))
-    for s in (E, W):
-        zf = s * (D1 + 0.04)
-        half += [B(15.85, 16.14, 0.45, 5.8, min(zf, zf + 0.1 * s), max(zf, zf + 0.1 * s), STONE),
-                 B(19.26, 19.55, 0.45, 5.8, min(zf, zf + 0.1 * s), max(zf, zf + 0.1 * s), STONE)]
-        half.append(archivolt(8.55, 13.65, 6.9, s * (D1 + 0.06), STONE))
-        half += keystone(11.1, 6.9 + 2.55, s * D1, s, STONE, MARBLE, lion=(s == W))
-    # the soffits of the openings (inside faces of the piers are the boxes' own sides)
-    # Entablature and cornice of the side bodies (deeper on the east, where the columns stand out)
-    half.append(B(6.55, 21.6, TOP_S, 12.6, -3.35, 3.85, granite(0.98)))
-    half.append(B(6.55, 21.64, TOP_S - 0.03, TOP_S + 0.12, -3.4, 3.9, STONE))
-    half.append(B(6.55, 21.95, 12.6, 13.4, -3.7, 4.2, granite(1.04)))
-    half.append(B(6.6, 21.4, 13.4, 14.45, -3.0, 3.0, granite()))                  # parapet
-    half.append(B(6.55, 21.5, 14.45, 14.6, -3.08, 3.08, STONE))
-    half.append(hip(6.9, 21.1, -2.6, 2.6, 14.0, 15.0, LEAD))                      # low lead roof
-    # Central body: entablature and cornice
-    half.append(B(5.15, 6.55, TOP_C, 13.4, -5.2, 5.2, granite(0.98)))
-    half.append(B(0.0, 5.15, TOP_C, 13.4, -6.9, 6.9, granite(0.98)))
-    half.append(B(0.0, 5.19, TOP_C - 0.03, TOP_C + 0.12, -6.95, 6.95, STONE))
-    half.append(B(5.15, 6.9, 13.4, 14.2, -5.55, 5.55, granite(1.04)))
-    half.append(B(0.0, 5.15, 13.4, 14.2, -7.25, 7.25, granite(1.04)))
-    # Orders: east columns, west pilasters (+ the two columns of each pair beside the central arch)
-    for x in (20.45, 14.9, 7.55):
-        half += ionic_column(x, E * D1, E, TOP_S)
-        half += pilaster(x, W * D1, W, TOP_S)
-    for s in (E, W):                                         # the pair shares one pedestal
-        half += ionic_column(3.2, s * D3, s, TOP_C, ped=(2.6, 5.1))
-        half += ionic_column(4.5, s * D3, s, TOP_C, ped="skip")
-    # Panels over the rectangular openings: garlands (east), crossed cornucopias (west)
-    half.append(B(17.7 - 1.67, 17.7 + 1.67, 7.5, 9.17, D1, D1 + 0.12, STONE))
-    half.append(tube([(17.7 + 1.3 * math.cos(a), 8.6 - 0.4 * math.sin(a), D1 + 0.18) for a in np.linspace(math.pi, 0, 9)], 0.12, MARBLE, 6))
-    half.append(B(17.7 - 1.5, 17.7 + 1.5, 7.1, 9.6, -D1 - 0.12, -D1, STONE))
-    for s in (-1, 1):
-        half.append(cyl(0.28, 0.04, 2.3, MARBLE, 10).R(0, 0, s * 0.85).T(17.7 + s * 0.8, 7.5, -D1 - 0.2))
-    # Sculpture on the side parapets: child (a virtue) + trophy on the east; empty armours on the west
-    for x in (20.45, 14.9):
-        half += figure(x - 0.5, 14.45, 1.7, 1.55, MARBLE, E, seated=True)
-        half += trophy(x + 0.45, 14.45, 1.4, 2.6, MARBLE, E)
-        half += armour(x, 14.45, -1.7, 2.4, MARBLE, W)
-    parts += both_x(half)
-
-    # The central arch (spans both halves)
-    parts.append(arch_block(-2.55, 2.55, 7.15, TOP_C, -D3, D3, granite()))
-    for s in (E, W):
-        parts.append(archivolt(-2.55, 2.55, 7.15, s * (D3 + 0.06), STONE, off=0.22, rad=0.13))
-        parts += keystone(0.0, 7.15 + 2.55, s * D3, s, STONE, MARBLE, lion=(s == W))
-
-    # Attic
-    AX, AZ = 5.9, 4.7
-    parts.append(B(-6.15, 6.15, 14.2, 14.85, -AZ - 0.2, AZ + 0.2, granite(1.03)))
-    parts.append(B(-AX, AX, 14.85, 18.9, -AZ, AZ, granite()))
-    parts.append(B(-6.25, 6.25, 18.9, 19.4, -AZ - 0.35, AZ + 0.35, granite(1.05)))
-    for sx in (-1, 1):                                       # scroll consoles at the ends of the attic
-        for s in (-1, 1):                                    # one console at each corner, against each façade
-            parts.append(cyl(0.5, 0.5, 1.1, STONE, 12).R(math.pi / 2, 0, 0).T(sx * 6.3, 15.4, s * AZ - (1.1 if s > 0 else 0.0)))
-            parts.append(B(sx * 6.3 - 0.4, sx * 6.3 + 0.4, 14.85, 15.4, s * AZ - (1.1 if s > 0 else 0.0), s * AZ + (0.0 if s > 0 else 1.1), granite()))
-    for s in (E, W):
-        zf = s * AZ
-        lo, hi = min(zf, zf + 0.1 * s), max(zf, zf + 0.1 * s)
-        parts.append(B(-3.9, 3.9, 15.45, 17.95, lo, hi, STONE))                 # inscription plaque
-        parts += inscription(["REGE CAROLO III", "ANNO", "MDCCLXXVIII"], zf + 0.1 * s, s, 17.6)
-        for x in (-5.35, -4.45, 4.45, 5.35):                                    # pilaster strips with their drops
-            parts.append(B(x - 0.27, x + 0.27, 14.85, 18.9, min(zf, zf + 0.14 * s), max(zf, zf + 0.14 * s), granite(1.05)))
-            for k in (-0.14, 0.0, 0.14):
-                parts.append(B(x + k - 0.05, x + k + 0.05, 18.0, 18.55, min(zf, zf + 0.2 * s), max(zf, zf + 0.2 * s), STONE))
-        for sx in (-1, 1):                                                      # little winged heads beside the plaque
-            parts.append(sphere(0.22, MARBLE, 8, 5).T(sx * 4.0, 17.55, zf + 0.25 * s))
-            parts.append(B(-0.35, 0.35, -0.1, 0.1, -0.04, 0.04, MARBLE).R(0, 0, sx * 0.4).T(sx * 4.0 + sx * 0.3, 17.6, zf + 0.2 * s))
-        parts.append(tube([(1.8 * math.cos(a), 15.3 - 0.35 * math.sin(a), zf + 0.18 * s) for a in np.linspace(math.pi, 0, 9)], 0.1, MARBLE, 6))
-    # Segmental pediment roof over the attic (a lead barrel running east–west), tympana and their cornice
-    parts += pediment(AZ + 0.35)
-    # East: the royal arms, Fame (south, left) and a Genius (north, right)
-    parts += royal_arms(0.0, 20.35, AZ + 0.55, MARBLE)
-    parts += figure(-3.4, ped_y(3.4) - 0.3, AZ + 0.3, 2.6, MARBLE, E, wings=True, arm=True)
-    parts += figure(3.2, ped_y(3.2) - 0.3, AZ + 0.3, 1.8, MARBLE, E, wings=True)
-    # West: a triangular pediment inside the segmental one, with two reclining armour trophies
-    zw = -(AZ + 0.4)
-    for p in ([(-4.9, 19.55, zw), (0.0, 21.45, zw)], [(0.0, 21.45, zw), (4.9, 19.55, zw)], [(-4.9, 19.55, zw), (4.9, 19.55, zw)]):
-        parts.append(tube(p, 0.13, STONE, 6))
-    for sx in (-1, 1):
-        parts += armour(sx * 3.2, ped_y(3.2) - 0.35, -(AZ - 0.2), 2.3, MARBLE, W, recline=-sx * 0.55)
-    return merge(parts)
+A0, AS, SQ = op(0, 4.95, 0, 9.7, 2.475), 9.4, 6.0
 
 
-# segmental pediment: chord ±5.6 m at 19.4, apex 21.95
-PA, PS = 5.6, 2.55
+def ped(u0, u1, w0, w1, west=False):
+    """Pedestal: white foot, die and white cap."""
+    f = "xXZ"
+    bx("sillares", u0, u1, FND, 1.35, w0, w1, G, f)
+    bx("marmol", u0 - 0.06, u1 + 0.06, FND, 0.38, w0, w1 + 0.06, S, f + "Y")
+    bx("marmol", u0 - 0.08, u1 + 0.08, 1.35, 1.72, w0, w1 + 0.08, S, f + "Yy")
+
+
+def face(east):
+    """One façade; w = 0 is the middle plane of the gate."""
+    # walls
+    for q in (-1, 1):
+        a, b = sorted((q * XC, q * XE))
+        wall("sillares", a, b, FND, CAP, G, DS, [op(q * 10.95, 4.95, FND, AS, 2.475), op(q * 17.75, 3.2, FND, SQ, 0)], n=8)
+        bx("sillares", *sorted((q * (XC - 0.01), q * XC)), FND, CAP, DS, DC, G, "X" if q > 0 else "x")
+        # square opening: cornice over the lintel and the relief
+        u = q * 17.75
+        bx("marmol", u - 2.0, u + 2.0, 6.75, 7.05, DS, DS + 0.16, S, "xXZYy"); bx("marmol", u - 2.0, u + 2.0, 7.05, 7.3, DS, DS + 0.3, S, "xXZYy")
+        (garland if east else cornucopia)(u, 8.75, DS + 0.08)
+    wall("sillares", -XC, XC, FND, CAP, G, DC, [op(0, 4.95, FND, 9.7, 2.475)], n=8)
+    # arches: archivolt, imposts, keystone with its mask, white spandrels on the west
+    for u, ap, w, half in ((0, 9.7, DC, 0.62), (-10.95, AS, DS, 0.6), (10.95, AS, DS, 0.6)):
+        o = (u, 4.95, ap - 2.475, ap, 2.475)
+        for t, dw in ((half, 0.08), (half * 0.45, 0.14)):
+            strip("sillares", curve(4.95, ap, 2.475, u, 8), curve(4.95 + 2 * t, ap + t, 2.475 + t, u, 8), G * 1.05, w + dw)
+        for q in (-1, 1):
+            a, b = sorted((u + q * 2.35, u + q * (2.475 + half + 0.1)))
+            bx("marmol", a, b, ap - 2.475 - 0.32, ap - 2.475, w - 0.5, w + 0.2, S, "xXZYy")
+        slab("marmol", [(u - 0.3, ap - 0.05), (u + 0.3, ap - 0.05), (u + 0.42, CAP - 0.1), (u - 0.42, CAP - 0.1)], w, w + 0.3, S, back=False)
+        mask(u, ap + 0.75, w + 0.28, not east)
+        if not east:
+            for q in (-1, 1):
+                P = [(u + q * 2.95, ap - 0.9), (u + q * 2.95, CAP - 0.15), (u + q * 0.62, CAP - 0.15), (u + q * 0.62, ap + 0.78), (u + q * 1.5, ap + 0.38), (u + q * 2.3, ap - 0.18)]
+                flat("marmol", P, S, w + 0.05)
+        elif u == 0 or True:                                   # fanned voussoirs of the east arches
+            for t in (-58, -38, -19, 19, 38, 58):
+                r = math.radians(t)
+                c, s = math.cos(r), math.sin(r)
+                bar("sillares", (u + 3.1 * s, ap - 2.475 + 3.1 * c), (u + 4.1 * s, min(CAP - 0.1, ap - 2.475 + 4.1 * c)), 0.05, G * 0.62, w + 0.02)
+    # orders
+    col = lambda u, w: column("sillares", u, w, 1.72, CAP, 0.56, G, "ionic", 12, "marmol", S)  # noqa: E731
+    for q in (-1, 1):
+        for u in (7.35, 15.0, 20.55):
+            if east:
+                col(q * u, DS + 0.28); ped(q * u - 0.85, q * u + 0.85, DS, DS + 1.1)
+            else:
+                ped(q * u - 0.78, q * u + 0.78, DS, DS + 0.4)
+                pilaster("sillares", q * u, 1.72, CAP, 1.2, 0.25, G, DS, "ionic", "marmol", S)
+        if east:
+            for u in (3.95, 5.45):
+                col(q * u, DC + 0.3)
+            ped(min(q * 3.1, q * 6.25), max(q * 3.1, q * 6.25), DC, DC + 1.15)
+        else:
+            col(q * 4.0, DC + 0.3); ped(q * 4.0 - 0.85, q * 4.0 + 0.85, DC, DC + 1.15)
+            ped(min(q * 4.85, q * 6.2), max(q * 4.85, q * 6.2), DC, DC + 0.4)
+            pilaster("sillares", q * 5.5, 1.72, CAP, 1.15, 0.25, G, DC, "ionic", "marmol", S)
+
+
+def coffers(u, ys, d):
+    """The barrel of an arch: transverse ribs and the coffers between them, a little lighter."""
+    r = 2.475
+    T = np.linspace(0.12, math.pi - 0.12, 8)
+    zs = np.linspace(-d + 0.7, d - 0.7, max(3, int(d * 0.85)) + 1)
+    for z0, z1 in zip(zs, zs[1:]):
+        for a, b in zip(T, T[1:]):
+            a, b, e = a + 0.05, b - 0.05, r - 0.03
+            m = (a + b) / 2
+            P = [(u + e * math.cos(t), ys + e * math.sin(t), z) for t, z in ((a, z0 + 0.14), (a, z1 - 0.14), (b, z1 - 0.14), (b, z0 + 0.14))]
+            add("sillares", P, G * 0.8, (-math.cos(m), -math.sin(m), 0))
+
+
+def body():
+    face(True)
+    with at(180):
+        face(False)
+    # through the openings
+    recess("sillares", op(0, 4.95, FND, 9.7, 2.475), 2 * DC, G * 0.95, G, DC, 1.0, False, n=8)
+    coffers(0, 9.7 - 2.475, DC)
+    for q in (-1, 1):
+        recess("sillares", op(q * 10.95, 4.95, FND, AS, 2.475), 2 * DS, G * 0.95, G, DS, 1.0, False, n=8)
+        coffers(q * 10.95, AS - 2.475, DS)
+        recess("sillares", op(q * 17.75, 3.2, FND, SQ, 0), 2 * DS, G * 0.95, G, DS, 1.0, False)
+        with at(90 * q, q * XE):                              # the ends: a tall blind panel between pilasters
+            rect("sillares", -DS, DS, FND, CAP, G)
+            for u in (-2.3, 2.3):
+                ped(u - 0.72, u + 0.72, 0, 0.35); pilaster("sillares", u, 1.72, CAP, 1.2, 0.2, G, 0, "ionic", "marmol", S)
+            rect("sillares", -1.2, 1.2, 7.6, 10.3, G2, 0.03); bx("marmol", -1.45, 1.45, 6.75, 7.2, 0, 0.18, S, "xXZYy")
+    # entablature: one plan with a break over every column of the east face
+    E, W = DS + 0.42, DS + 0.3
+    half = [(XE + 0.25, -W), (XE + 0.25, E + 0.35), (19.8, E + 0.35), (19.8, E), (15.75, E), (15.75, E + 0.35), (14.25, E + 0.35), (14.25, E), (8.1, E), (8.1, E + 0.35), (6.45, E + 0.35), (6.45, DC + 0.75),
+            (3.2, DC + 0.75), (3.2, DC + 0.3)]
+    west = [(-4.85, -DC - 0.75), (-4.85, -DC - 0.3), (-6.45, -DC - 0.3), (-6.45, -W)]
+    ent = half + [(-x, z) for x, z in half[::-1]] + [(x, z) for x, z in west[::-1]] + [(-x, z) for x, z in west]
+    mould("sillares", ent, [(-0.12, CAP), (-0.12, CAP + 0.3), (-0.05, CAP + 0.32), (-0.05, CAP + 0.55), (0.06, CAP + 0.62), (0.06, CAP + 0.72), (-0.08, CAP + 0.74), (-0.08, 12.5),
+                            (0.15, 12.75), (0.28, 12.95), (0.72, 13.15), (0.78, 13.5), (0.95, 13.72), (0.95, 13.9)], G)
+    deck("lead", grow(ent, 0.95), 13.9, LEAD)
+    under = [(x, z) for x, z in grow(ent, -0.12)]
+    with at(0):
+        from archkit import Mesh, cap
+        m = cap(under, -CAP, tuple(G * 0.8)); m.v[:, 1] *= -1; m.f = m.f[:, ::-1]
+        from archkit import mesh
+        mesh("sillares", m)
+
+
+def parapets():
+    for q in (-1, 1):
+        a, b = sorted((q * 7.0, q * XE))
+        R = [(a, -2.75), (b, -2.75), (b, 2.95), (a, 2.95)]
+        mould("sillares", R, [(0, 13.9), (0, 14.75), (0.1, 14.8), (0.1, 14.97)], G)
+        deck("lead", grow(R, 0.1), 14.97, LEAD)
+        for x in (15.0, 20.4):
+            bx("sillares", q * x - 0.75, q * x + 0.75, 13.9, 15.05, 2.9, 3.35, G); bx("sillares", q * x - 0.75, q * x + 0.75, 13.9, 15.05, -3.15, -2.7, G)
+            child(q * x, 15.05, 2.6, 1 if x > 18 else -q)
+            with at(180, q * x, -2.55, 15.05):
+                armour(0, 0, 0, 2.3)
+
+
+ZA, YA, YB, YC = 4.55, 13.9, 18.75, 19.45
+PA, PS = 6.35, 2.5
 PR = (PA * PA + PS * PS) / (2 * PS)
-PCY = 19.4 + PS - PR
 
 
-def ped_y(x):
-    return PCY + math.sqrt(max(0.0, PR * PR - x * x))
+def arc(x):
+    return YC + PS - PR + math.sqrt(PR * PR - x * x)
 
 
-def pediment(zA, seg=24):
-    a0 = math.asin(PA / PR)
-    angs = np.linspace(math.pi / 2 + a0, math.pi / 2 - a0, seg + 1)
-    arc = [(PR * math.cos(a), PCY + PR * math.sin(a)) for a in angs]
-    out = []
-    for z in (-zA, zA):                                      # tympana
-        V = [(0.0, 19.4, z)] + [(x, y, z) for x, y in arc]
-        F = [(0, i + 1, i + 2) for i in range(seg)]
-        out.append(Mesh(V, F, granite(1.02)))
-    V, F = [], []                                            # the lead barrel on top
-    for x, y in arc:
-        V += [(x * 1.04, y + 0.12, -zA - 0.25), (x * 1.04, y + 0.12, zA + 0.25)]
-    for i in range(seg):
-        a = 2 * i; F += [(a, a + 1, a + 3), (a, a + 3, a + 2)]
-    out.append(Mesh(V, F, LEAD))
-    for z in (-zA - 0.15, zA + 0.15):                        # the raking cornice
-        out.append(tube([(x * 1.03, y + 0.05, z) for x, y in arc], 0.2, granite(1.06), 6))
-    return out
+def attic():
+    H = [(5.95, 0), (5.95, ZA + 0.3), (3.0, ZA + 0.3), (3.0, ZA)]
+    B = [(5.95, -ZA), (5.3, -ZA), (5.3, -ZA - 0.3), (3.85, -ZA - 0.3), (3.85, -ZA)]
+    R = H + [(-x, z) for x, z in H[::-1]][:-1] + [(-x, z) for x, z in B] + [(x, z) for x, z in B[::-1]]
+    mould("sillares", R, [(0.25, YA), (0.25, 15.45), (0.0, 15.6), (0.0, YB)], G)
+    mould("sillares", R, [(0.0, YB), (0.18, YB + 0.18), (0.42, YB + 0.3), (0.5, YB + 0.5), (0.5, YC)], G * 1.03)
+    deck("lead", grow(R, 0.5), YC, LEAD)
+    for q in (-1, 1):                                          # scrolls at the ends
+        P = [(5.95, YA), (7.65, YA), (7.75, 14.6), (7.5, 15.15), (7.0, 15.35), (6.6, 15.75), (6.35, 16.5), (6.3, 17.2), (5.95, 17.3)]
+        for z0, z1 in ((2.9, ZA + 0.25), (-ZA - 0.25, -2.9)):
+            slab("sillares", [(q * x, y) for x, y in P], z0, z1, G)
+        with at(90 * q, q * 5.95):
+            for u in (-3.6, 3.6):
+                rect("sillares", u - 0.75, u + 0.75, 15.6, YB, G * 1.04, 0.12)
+    # east face
+    w = ZA + 0.3
+    for q in (-1, 1):
+        for x in (3.75, 5.2):                                  # fluted pilasters with their guttae
+            u = q * x
+            rect("sillares", u - 0.5, u + 0.5, 15.6, YB, G * 0.7, w + 0.04)
+            for k in (-0.36, 0, 0.36):
+                bx("sillares", u + k - 0.13, u + k + 0.13, 15.6, YB - 0.55, w, w + 0.16, G * 1.05, "xXZY")
+                rect("marmol", u + k - 0.1, u + k + 0.1, 15.75, 16.75, S, w + 0.18)
+                disc("marmol", u + k, YB - 0.28, 0.11, S, w + 0.12, 6)
+        person("marmol", q * 2.6, 16.6, ZA + 0.15, 1.35, M, 0, "stand", 0, wings=True)
+    plaque(ZA, 0.12)
+    p = [(-1.4, 15.35), (-0.7, 15.2), (0, 15.15), (0.7, 15.2), (1.4, 15.35)]
+    for a, b in zip(p, p[1:]):
+        limb("marmol", (a[0], a[1], ZA + 0.3), (b[0], b[1], ZA + 0.3), 0.2, 0.2, M, 6)
+    # west face
+    with at(180):
+        plaque(ZA, 0.12)
+        for q in (-1, 1):
+            u = q * 4.58
+            rect("marmol", u - 0.38, u + 0.38, 15.75, 17.35, S, ZA + 0.36)
+            bx("sillares", u - 0.5, u + 0.5, 17.4, YB, ZA + 0.3, ZA + 0.42, G * 1.05, "xXZy")
+            for k in (-0.3, 0, 0.3):
+                bx("marmol", u + k - 0.1, u + k + 0.1, 17.6, 18.4, ZA + 0.42, ZA + 0.5, S, "xXZYy")
+            bx("marmol", q * 2.35 - 0.45, q * 2.35 + 0.45, 15.5, 15.7, ZA, ZA + 0.2, S, "xXZYy")
+    # segmental pediment: whole on the west and behind, broken on the east round the arms
+    N = 16
+    X = np.linspace(-PA, PA, N + 1)
+    top = [(x, arc(x)) for x in X]
+    zb, zf = -ZA - 0.45, ZA + 0.35
+    for (a, ya), (b, yb) in zip(top, top[1:]):                 # lead barrel with its ribs
+        add("lead", [(a, ya, zb), (b, yb, zb), (b, yb, zf), (a, ya, zf)], LEAD, (0, 1, 0))
+    for z in np.linspace(zb + 0.9, zf - 0.9, 7):
+        for (a, ya), (b, yb) in zip(top, top[1:]):
+            add("lead", [(a, ya + 0.07, z - 0.06), (b, yb + 0.07, z - 0.06), (b, yb + 0.07, z + 0.06), (a, ya + 0.07, z + 0.06)], np.array(LEAD) * 1.12, (0, 1, 0))
+    flat("sillares", [(-PA, YC)] + [(PA, YC)] + top[::-1][1:-1], G2, zf - 0.02)
+    with at(180):
+        flat("sillares", [(-PA, YC)] + [(PA, YC)] + top[::-1][1:-1], G2, -zb - 0.02)
+        rake([(x, y) for x, y in top], -zb, 0.25)
+        tri = [(-5.25, YC), (0, 21.45), (5.25, YC)]
+        slab("sillares", tri, -zb, -zb + 0.35, G2, back=False)
+        rake([(-5.45, YC), (0, 21.6), (5.45, YC)], -zb + 0.35, 0.3)
+        for q in (-1, 1):
+            with at(0, q * 2.9, ZA - 0.35, 20.75):
+                armour(0, 0, 0, 2.0)
+                limb("marmol", (q * 0.3, 0.2, 0.3), (q * 1.9, -0.75, 0.3), 0.4, 0.2, M, 6)
+    for q in (-1, 1):
+        xs = np.linspace(2.75, PA + 0.05, 7)
+        up_ = [(q * x, arc(min(x, PA)) + 0.12) for x in xs]
+        slab("sillares", [(q * 2.75, YC)] + up_ + [(q * (PA + 0.05), YC)], zf - 0.3, zf + 0.25, G2)
+        rake(up_, zf + 0.25, 0.3, back=0.6)
+    with at(0, 0, zf + 0.05, 19.75):
+        arms()
 
 
-def hip(x0, x1, z0, z1, y0, y1, c):
-    """Low hipped roof: ridge along x."""
-    d = (z1 - z0) / 2
-    zc = (z0 + z1) / 2
-    r0, r1 = x0 + d, x1 - d
-    V = [(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1), (r0, y1, zc), (r1, y1, zc)]
-    F = [(0, 1, 5), (0, 5, 4), (3, 4, 5), (3, 5, 2), (0, 4, 3), (1, 2, 5)]
-    return Mesh(V, F, c)
+def rake(pts, w, d, back=0.0):
+    """The raking cornice along a line of points."""
+    if pts[0][0] > pts[-1][0]:
+        pts = pts[::-1]
+    for (a, ya), (b, yb) in zip(pts, pts[1:]):
+        L = math.hypot(b - a, yb - ya)
+        nx, ny = (ya - yb) / L, (b - a) / L
+        lo = lambda x, y, t: (x - nx * t, y - ny * t)          # noqa: E731
+        (a1, y1), (b1, z1) = lo(a, ya, 0.42), lo(b, yb, 0.42)
+        add("sillares", [(a1, y1, w), (b1, z1, w), (b, yb - 0.2, w + d), (a, ya - 0.2, w + d)], G * 1.0, (0, -0.5, 1))
+        add("sillares", [(a, ya - 0.2, w + d), (b, yb - 0.2, w + d), (b, yb + 0.04, w + d), (a, ya + 0.04, w + d)], G * 1.05, (0, 0, 1))
+        add("lead", [(a, ya + 0.04, w + d), (b, yb + 0.04, w + d), (b, yb + 0.04, w - 0.3 - back), (a, ya + 0.04, w - 0.3 - back)], LEAD, (nx, ny, 0))
 
 
-def main():
-    out = ROOT / "models" / "Q1140634"
-    out.mkdir(parents=True, exist_ok=True)
-    m = gate()
-    tris, size = write_glb(out / "model.glb", [("puerta_de_alcala", m)], roughness=0.92)
-    lo, hi = m.v.min(0), m.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
+def plaque(w, d):
+    bx("marmol", -2.15, 2.15, 16.0, 17.85, w, w + d, S, "xXZYy")
+    for t, y, px in (("REGE CAROLO III", 17.72, 0.05), ("ANNO", 17.16, 0.05), ("MDCCLXXVIII", 16.6, 0.055)):
+        letters(t, y, w + d + 0.012, px)
 
 
-if __name__ == "__main__":
-    main()
+body(); parapets(); attic()
+# the paving the gate stands on (also the floor of the five passages)
+bx("suelo", -XE - 2.2, XE + 2.2, -1.6, 0.06, -DC - 2.4, DC + 2.4, (0.80, 0.78, 0.735), "xXzZY")
+save("Q1140634", look={"lead": {"roughness": 0.6}})

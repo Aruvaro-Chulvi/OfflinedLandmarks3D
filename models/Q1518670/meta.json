@@ -37,20 +37,20 @@
       "url": "https://es.wikipedia.org/wiki/Puente_de_San_Mart%C3%ADn_(Toledo)"
     },
     {
-      "title": "Wikimedia Commons — «Puente de San Martín. Toledo, Spain.jpg» and «Puente de San Martín Toledo June 2016.jpg» (downstream elevation: arches, springings, deck), «Puente de San Martín (Toledo) 2.jpg» (the south-west arches and the main arch), «Puente de San Martín (Toledo) 3.jpg» (the stepped upstream buttress, the city tower), «Panorámica del Puente de San Martín Toledo- España.jpg» (the polygonal city tower and its gate house), «Puente de San Martín (Toledo). Torre defensiva.jpg» and «Puente de San Martín (Toledo). Torreón.jpg» (the two gates); heights by proportion, ±10 %",
-      "url": "https://commons.wikimedia.org/wiki/Category:Puente_de_San_Mart%C3%ADn_(Toledo)"
-    },
-    {
-      "title": "IGN MDT05 (via tools/terrain.py, CC BY 4.0 scne.es): the Tagus at 443.0 m, the road beyond the outer tower at 464–465 m, the street along the city tower at 467–468 m; PNOA orthophoto (IGN, CC BY 4.0) for the plan",
-      "url": "https://centrodedescargas.cnig.es/"
-    },
-    {
       "title": "Wikidata Q1518670",
       "url": "https://www.wikidata.org/wiki/Q1518670"
+    },
+    {
+      "title": "IGN/CNIG (Spain) — terrain model MDT and lidar surface MDS: ground levels and heights, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es)",
+      "url": "https://centrodedescargas.cnig.es/CentroDescargas/"
+    },
+    {
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: España - Toledo - Puente de San Martín 001.JPG; España - Toledo - Puente de San Martín 003.JPG; España - Toledo - Puente de San Martín 006.JPG; Gate-Bridge of San Martín, Toledo-2.jpg; Gate-Bridge of San Martín, Toledo-3.jpg; Gate-Bridge of San Martín, Toledo.jpg; Porta del Pont de Sant Martí a Toledo.jpg; Portal fortificat de San Martín de Toledo.jpeg; Puente de San Martin - Toledo 01.jpg; Puente de San Martin - Toledo 02.jpg; Panorámica del Puente de San Martín.jpg; Toledo-Puente de San Martín-1.jpg; Toledo-Puente de San Martín-2.jpg; Toledo Capital - 139 (38194586266).jpg; Toledo Capital - 141 (26473364879).jpg; Puente San Martin Toledo.jpg",
+      "url": "https://commons.wikimedia.org/wiki/Category:Puente_de_San_Mart%C3%ADn_%28Toledo%29"
     }
   ],
-  "notes": "Built by code (model_sources/Q1518670_puente_de_san_martin_toledo.py, tools/meshkit.py) with AI assistance. Modelled: the pointed central arch (40.5 m between the piers of the OSM outline, rise 21 m) and four stilted semicircular arches (about 10 and 13.6 m on the city side, 17 and 7 m on the south-west side) with granite voussoirs and imposts; the big pier with its rounded downstream buttress crowned by a balcony and its stepped upstream buttress; the two rectangular buttresses with pilaster strips and corbelled refuges; parapets with coping, ball finials on pedestals, lamps; the outer (south-west) tower: passage, the great pointed horseshoe arch with the statue niche and carved tympanum on the bridge face, the gallery of small arches, string course, pyramid-capped merlons, its bastion; the city (north-east) tower: the polygonal keep to OSM's plan with merlons and loopholes, and the gate house on the bridge axis with the passage, Charles V's eagle between two seated kings and the tablets on its bridge face, window and loggia, hipped tiled roof. Not modelled: the city walls that join the city tower. Estimated (±): deck level (+21.5 m at the outer tower to +24.5 m at the city tower, ±1 m), springings and the spans of the four smaller arches (±1.5 m), tower heights (±10 %), sculpture stylised. Axes: X along the bridge (+X south-west, towards the outer tower), +Z the downstream (north-west) face; y = 0 is the river (443.0 m, MDT05), origin on the water under the middle of the main arch. ground: keep with ground_fit false (a bridge): the banks are left as they are; piers to y = −3, abutments and tower bases 2.5–3 m into the slopes.",
-  "triangles": 12764,
+  "notes": "Built by code (model_sources/Q1518670_puente_de_san_martin_toledo.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The five arches, the stepped cutwater, the outer tower with its great pointed horseshoe arch, St Ildephonsus's niche, the arms and the gallery of seven arches; the hexagonal keep and gate house with the arms of Charles V, the two kings and the tablets; a stretch of the city wall. Uncertain: the carved figures, simplified.",
+  "triangles": 33735,
   "seat": {
     "v": 1,
     "skirt": 8.0,
@@ -59,40 +59,80 @@
   "ground_hole": [
     [
       [
-        -71.2,
-        -13.0
+        -81.2,
+        -35.0
       ],
       [
-        -71.8,
-        -13.0
+        -81.8,
+        -35.0
       ],
       [
-        -72.0,
-        -12.2
+        -82.0,
+        -34.2
       ],
       [
-        -77.0,
-        -11.8
+        -83.5,
+        -33.2
       ],
       [
-        -77.0,
-        -11.2
+        -84.0,
+        -31.2
       ],
       [
-        -77.8,
-        -11.0
+        -84.0,
+        -27.8
       ],
       [
-        -78.0,
-        -10.2
+        -83.8,
+        -26.0
       ],
       [
-        -78.8,
-        -10.0
+        -83.2,
+        -26.0
+      ],
+      [
+        -83.0,
+        -25.2
+      ],
+      [
+        -81.5,
+        -24.2
+      ],
+      [
+        -81.0,
+        -22.8
+      ],
+      [
+        -81.0,
+        -20.2
+      ],
+      [
+        -80.8,
+        -19.0
+      ],
+      [
+        -80.2,
+        -19.0
+      ],
+      [
+        -80.0,
+        -17.2
+      ],
+      [
+        -79.8,
+        -12.0
+      ],
+      [
+        -79.2,
+        -12.0
       ],
       [
         -79.0,
-        -9.2
+        -11.2
+      ],
+      [
+        -79.2,
+        -9.0
       ],
       [
         -79.8,
@@ -103,28 +143,20 @@
         -8.2
       ],
       [
-        -81.5,
-        -7.2
-      ],
-      [
-        -82.0,
-        -5.5
-      ],
-      [
-        -82.0,
-        -2.5
-      ],
-      [
-        -81.8,
-        -1.0
-      ],
-      [
-        -81.2,
-        -1.0
+        -80.8,
+        -8.0
       ],
       [
         -81.0,
-        -0.2
+        -6.5
+      ],
+      [
+        -81.2,
+        -6.0
+      ],
+      [
+        -81.8,
+        -6.0
       ],
       [
         -80.8,
@@ -155,40 +187,36 @@
         3.2
       ],
       [
-        -73.2,
+        -73.5,
         3.0
       ],
       [
-        -73.0,
+        -72.5,
+        3.0
+      ],
+      [
+        -72.0,
         3.8
       ],
       [
-        -72.2,
-        4.0
-      ],
-      [
         -71.8,
-        8.0
+        6.0
       ],
       [
         -71.2,
-        8.0
+        6.0
       ],
       [
-        -69.5,
-        10.0
+        -70.2,
+        7.5
       ],
       [
         -68.5,
-        10.0
+        8.0
       ],
       [
-        -68.0,
-        9.8
-      ],
-      [
-        -68.0,
-        9.2
+        -65.5,
+        8.0
       ],
       [
         -63.8,
@@ -197,10 +225,6 @@
       [
         -63.2,
         6.5
-      ],
-      [
-        -62.5,
-        6.0
       ],
       [
         -61.0,
@@ -217,10 +241,6 @@
       [
         -59.0,
         2.2
-      ],
-      [
-        -59.0,
-        -1.2
       ],
       [
         -59.2,
@@ -263,142 +283,214 @@
         -11.5
       ],
       [
-        -68.0,
+        -69.0,
         -12.2
+      ],
+      [
+        -69.0,
+        -12.8
+      ],
+      [
+        -72.0,
+        -13.0
+      ],
+      [
+        -73.0,
+        -14.8
+      ],
+      [
+        -73.0,
+        -18.2
+      ],
+      [
+        -74.0,
+        -21.8
+      ],
+      [
+        -73.8,
+        -27.0
+      ],
+      [
+        -73.2,
+        -27.0
+      ],
+      [
+        -73.0,
+        -28.5
+      ],
+      [
+        -73.2,
+        -33.0
+      ],
+      [
+        -73.8,
+        -33.0
+      ],
+      [
+        -74.8,
+        -34.5
+      ],
+      [
+        -76.5,
+        -35.0
       ]
     ],
     [
       [
-        -29.2,
-        -13.0
+        -22.2,
+        -19.0
+      ],
+      [
+        -22.8,
+        -19.0
+      ],
+      [
+        -23.0,
+        -18.2
+      ],
+      [
+        -23.8,
+        -18.0
+      ],
+      [
+        -24.0,
+        -17.2
+      ],
+      [
+        -24.8,
+        -17.0
+      ],
+      [
+        -25.0,
+        -16.2
+      ],
+      [
+        -25.8,
+        -16.0
+      ],
+      [
+        -26.8,
+        -14.5
+      ],
+      [
+        -29.0,
+        -13.8
+      ],
+      [
+        -29.0,
+        -13.2
       ],
       [
         -29.8,
         -13.0
       ],
       [
-        -30.5,
+        -30.0,
+        -12.2
+      ],
+      [
+        -30.8,
         -12.0
       ],
       [
-        -32.0,
-        -11.8
-      ],
-      [
-        -32.0,
+        -31.0,
         -11.2
       ],
       [
-        -32.8,
-        -11.0
-      ],
-      [
-        -33.0,
+        -32.5,
         -10.2
       ],
       [
-        -33.8,
-        -10.0
-      ],
-      [
-        -34.0,
+        -33.0,
         -9.2
       ],
       [
-        -35.5,
-        -8.2
+        -33.0,
+        -7.8
       ],
       [
-        -36.2,
-        -6.0
+        -33.5,
+        -6.8
       ],
       [
-        -36.8,
-        -6.0
-      ],
-      [
-        -37.0,
-        -3.0
-      ],
-      [
-        -36.8,
-        -2.0
-      ],
-      [
-        -36.2,
-        -2.0
-      ],
-      [
-        -36.0,
-        1.8
-      ],
-      [
-        -36.2,
-        3.0
-      ],
-      [
-        -36.8,
-        3.0
-      ],
-      [
-        -37.0,
-        3.8
-      ],
-      [
-        -36.2,
-        4.0
-      ],
-      [
-        -35.8,
-        6.0
-      ],
-      [
-        -35.2,
-        6.0
+        -34.5,
+        -6.2
       ],
       [
         -35.0,
+        -5.2
+      ],
+      [
+        -35.2,
+        -3.0
+      ],
+      [
+        -35.8,
+        -3.0
+      ],
+      [
+        -36.0,
+        3.8
+      ],
+      [
+        -35.5,
+        6.2
+      ],
+      [
+        -34.5,
         6.8
       ],
       [
-        -34.2,
-        7.0
+        -33.8,
+        8.5
       ],
       [
-        -34.0,
-        7.8
-      ],
-      [
-        -33.2,
-        8.0
+        -32.8,
+        13.0
       ],
       [
         -32.2,
-        9.5
+        13.0
       ],
       [
         -31.2,
-        10.0
+        14.5
       ],
       [
-        -29.0,
-        10.2
+        -30.2,
+        15.0
       ],
       [
-        -29.0,
-        10.8
+        -28.0,
+        14.8
+      ],
+      [
+        -28.0,
+        14.2
+      ],
+      [
+        -27.2,
+        14.0
+      ],
+      [
+        -27.0,
+        13.2
+      ],
+      [
+        -26.2,
+        13.0
+      ],
+      [
+        -26.0,
+        12.2
       ],
       [
         -25.2,
-        11.0
+        12.0
       ],
       [
-        -24.0,
-        10.8
-      ],
-      [
-        -24.0,
-        10.2
+        -24.2,
+        10.5
       ],
       [
         -23.5,
@@ -409,136 +501,76 @@
         10.0
       ],
       [
-        -21.8,
-        9.5
-      ],
-      [
-        -21.2,
-        8.5
-      ],
-      [
         -20.5,
         8.0
       ],
       [
-        -19.5,
-        8.0
+        -19.0,
+        7.8
+      ],
+      [
+        -19.0,
+        7.2
       ],
       [
         -17.5,
-        6.0
+        6.2
       ],
       [
-        -16.0,
-        5.8
-      ],
-      [
-        -16.0,
+        -17.0,
         5.2
       ],
       [
-        -14.0,
+        -17.0,
         3.8
       ],
       [
-        -14.0,
-        3.2
-      ],
-      [
-        -14.8,
+        -17.2,
         3.0
       ],
       [
-        -15.8,
+        -17.8,
+        3.0
+      ],
+      [
+        -18.0,
         1.5
       ],
       [
-        -16.5,
-        1.0
+        -17.8,
+        -3.0
       ],
       [
-        -17.5,
-        1.0
+        -17.2,
+        -3.0
       ],
       [
-        -18.0,
-        0.5
+        -17.0,
+        -3.8
       ],
       [
-        -18.0,
-        -0.5
-      ],
-      [
-        -17.5,
-        -1.0
-      ],
-      [
-        -16.0,
-        -1.2
-      ],
-      [
-        -16.0,
-        -1.8
-      ],
-      [
-        -14.8,
-        -2.5
-      ],
-      [
-        -14.2,
+        -17.8,
         -4.0
-      ],
-      [
-        -14.8,
-        -4.0
-      ],
-      [
-        -15.0,
-        -4.8
-      ],
-      [
-        -15.8,
-        -5.0
-      ],
-      [
-        -16.0,
-        -5.8
-      ],
-      [
-        -17.5,
-        -6.8
       ],
       [
         -18.2,
-        -9.0
+        -15.0
       ],
       [
         -18.8,
-        -9.0
+        -15.0
+      ],
+      [
+        -19.2,
+        -17.0
+      ],
+      [
+        -19.8,
+        -17.0
       ],
       [
         -20.5,
-        -11.0
-      ],
-      [
-        -21.5,
-        -11.0
-      ],
-      [
-        -22.0,
-        -11.2
-      ],
-      [
-        -22.0,
-        -11.8
-      ],
-      [
-        -24.0,
-        -12.2
-      ],
-      [
-        -24.0,
-        -12.8
+        -18.2
       ]
     ],
     [
@@ -575,59 +607,43 @@
         -6.0
       ],
       [
-        56.5,
+        56.8,
         -5.0
       ],
       [
-        52.0,
+        53.0,
         -4.8
       ],
       [
-        52.0,
+        53.0,
         -4.2
       ],
       [
-        50.0,
-        -2.8
-      ],
-      [
-        50.0,
-        -2.2
-      ],
-      [
-        50.8,
-        -2.0
+        51.5,
+        -3.2
       ],
       [
         51.0,
-        -0.8
+        -1.2
       ],
       [
-        50.8,
-        3.0
-      ],
-      [
-        50.2,
-        3.0
-      ],
-      [
-        50.0,
-        3.8
-      ],
-      [
-        50.8,
+        51.2,
         4.0
       ],
       [
         51.8,
+        4.0
+      ],
+      [
+        52.8,
         5.5
       ],
       [
-        53.5,
+        54.2,
         6.0
       ],
       [
-        56.5,
+        56.8,
         6.0
       ],
       [

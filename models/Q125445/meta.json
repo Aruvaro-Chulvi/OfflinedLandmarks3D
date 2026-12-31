@@ -69,7 +69,7 @@
   "notes": "Built by code (model_sources/Q125445_temple_of_heaven.py, tools/meshkit.py) with AI assistance; the gates and halls use the Chinese-roof builder copied from the Forbidden City (Q80290). The whole inner enclosure (~1,060 × 1,245 m) inside its walls, round to the north and square to the south. Plan from OpenStreetMap; heights from zh.wikipedia (Hall 38 m above its altar with Ø 32.72 m, Vault 19.02 m, Echo Wall 3.72 m, Danbi Bridge 2.5 m) and the usual figures for the altars (Altar of Prayer Ø 91 / 80 / 68 m and 5.6 m; Circular Mound 5.17 m, terraces from OSM). Uncertain: the eave and drum levels of the round halls, measured on photos (±1 m); whether the 38 m of the Hall is above its altar (taken so: the finial is at 46 m above the woods) or includes it; the height of the raised courtyard (2.5 m, the north end of the Danbi Bridge) and of the walls (inner walls 4.2 m, courtyard 3.6 m, Circular Mound 1.85 m) and gates (~10–12 m); roof kinds and heights of the side halls and service buildings (estimates from their size); the Fasting Palace is only sketched (its main halls from the OSM outlines). The flights of steps are simplified to plain steps (no carved dragon ramps but a plain slab on the south axis of the Altar of Prayer). ~1,300 old cypresses are placed at random in the OSM woods (denser along the axis, kept off the paths and buildings). Not modelled: interiors, ridge beasts, bronze vessels, lanterns, sacrificial furnaces, the Seven-Star Stones, the outer wall and the outer park, the Divine Music Administration, the terrain. footprint: the inner walls of the temple.",
   "ground": "keep",
   "terrain_radius": 1300,
-  "triangles": 144872,
+  "triangles": 142476,
   "footprint": [
     [
       398.5,
@@ -13200,5 +13200,6 @@
         656.0
       ]
     ]
-  ]
+  ],
+  "terrain_source": "tiles"
 }

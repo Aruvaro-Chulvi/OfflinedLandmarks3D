@@ -31,6 +31,15 @@ Los modelos hechos por código guardan su programa en `model_sources/<Q…>_<nom
   (`tools/build_release.py` con `tools/meshopt/compress.mjs`: «mo» en el manifest), que es la que baja Offlined 4.x.
 - Materiales: PBR metálico-rugosidad (el normal de glTF). Los colores por vértice (`COLOR_0`) son bienvenidos:
   no cuestan nada y encajan con el estilo ilustrado de «Mapas 3D en vuelo». Sin luces, cámaras ni animaciones.
+  El **nombre del material** elige el acabado que le da Offlined: `concrete` (hormigón: tablas y tongadas),
+  `plaster` (revoco liso pintado, nunca ladrillo ni sillares), `slate` (tejados de lajas de pizarra), `ladrillo`
+  (hiladas finas con tendel de cal, también en taludes; `ladrillo_acanalado` añade medias cañas verticales), `sillares`
+  (bloques grandes almohadillados, sin mortero y de cantos redondeados), `mamposteria` (piedras menudas y desiguales),
+  `dovelas` (solo el grano: las juntas van en el modelo),
+  `marmol` (losas grandes de junta fina, con vetas y piezas de distinto tono; también en cúpulas, torres redondas y suelos),
+  `taracea` (zarcillos y flores de piedra oscura embutidos en el fondo claro; dale el gris medio, que es lo que se ve de lejos),
+  `arenisca` (sillares lisos de junta fina, sea cual sea el color), `glass`
+  (vidrio); con cualquier otro nombre, el acabado sale del color y la pendiente (teja, plomo, sillares, ladrillo).
 - Texturas: JPEG, PNG o WebP, **2048 × 2048 px como mucho**, y no más de dos de ese tamaño en total.
 
 ## 3. Escala, ejes y origen
@@ -90,7 +99,7 @@ buena: tiene que traer él la forma que importa.
    que está sobre agua o sobre el vacío: el terreno se deja exactamente como está (ajustarlo subiría el suelo
    hasta el tablero).
 
-**El suelo real de su zona.** `python tools/terrain.py Q…` guarda en `terrain.json` el relieve de detalle de alrededor (MDT05 del IGN en España, 3DEP en EE. UU., SRTM en el resto) y `python tools/review_ground.py Q…` dice cuánto flota o queda enterrado tu modelo sobre él (informe de todos en [GROUND_REVIEW.md](GROUND_REVIEW.md)).
+**El suelo real de su zona.** `python tools/terrain.py Q…` guarda en `terrain.json` el relieve de detalle de alrededor (MDT05 del IGN en España, 3DEP en EE. UU., GEDTM30 en el resto) y `python tools/review_ground.py Q…` dice cuánto flota o queda enterrado tu modelo sobre él (informe de todos en [GROUND_REVIEW.md](GROUND_REVIEW.md)).
 
 **Errores típicos** (`tools/validate.py` avisa de ellos):
 - Un modelo cuya base baja mucho por debajo de `y = 0` (sigue una cuesta) dejado en **llano**: se hunde. Usa `keep`.
@@ -114,7 +123,7 @@ las presas, solo donde se apoyan en el suelo (regla 8).
   15 cm por debajo de él.
 
 **Reglas para hacer uno**
-1. Primero el suelo: `python tools/terrain.py Q…` (MDT05 del IGN en España, 3DEP en EE. UU., SRTM en el resto),
+1. Primero el suelo: `python tools/terrain.py Q…` (MDT05 del IGN en España, 3DEP en EE. UU., GEDTM30 en el resto),
    y se construye encima. `"ground": "keep"` y `ground_at` en `meta.json`. Tiene que llegar más allá de todo el
    modelo, su franja y 200 m más (donde Offlined lo funde con su relieve): en un modelo de más de unos 2 km, pon
    `"terrain_radius"` (metros, 1200 por defecto). `seat.py` se para y te dice el valor si se queda corto.
@@ -124,8 +133,11 @@ las presas, solo donde se apoyan en el suelo (regla 8).
    propios niveles (terrazas con muros de contención); nunca un edificio inclinado.
 4. Los muros bajan hasta el suelo que tienen debajo. `seat.py` añade un zócalo donde el modelo quede por encima de
    su borde, hasta 1 m bajo el suelo de ese punto.
+   Llama `rock…` a los nodos de roca natural: bajo ellos ese zócalo también es de roca (`seat_rock`), y donde el
+   borde de la roca (4 m) queda más de 0,2 m bajo el terreno, lo que se ve es el terreno.
 5. Todo el contorno necesita suelo (patios abiertos incluidos). `seat.py` lo pone sobre `terrain.json` donde nada
-   del modelo cubra el terreno que oculta. Un espacio que el modelo encierra cuenta como patio si mide menos de
+   del modelo cubra el terreno que oculta (a menos de 2,5 m del contorno ese relleno va en la franja y sigue al
+   terreno). Un espacio que el modelo encierra cuenta como patio si mide menos de
    10.000 m² o el modelo lo cubre casi entero. Un recinto abierto mayor (un parque dentro de unas murallas, un pueblo
    dentro de las suyas) sigue siendo terreno del mapa, y la franja recorre también su borde interior.
 6. Se ejecuta `python tools/seat.py Q…` después del generador y de `terrain.py`. Añade los nodos `seat_floor`,
@@ -180,7 +192,12 @@ las presas, solo donde se apoyan en el suelo (regla 8).
 | `ground_elev` | no | La altura sobre el mar (m) del suelo donde va `y = 0` (en `ground_at` con `"keep"`, en el punto más bajo de la planta con `"flatten"`), medida de verdad: un MDT de 1–5 m (IGN, USGS 3DEP…) o un levantamiento. Ponla cuando el relieve de Offlined (90 m, o 450 m donde no hay relieve de detalle) se equivoca mucho ahí: crestas, acantilados, cumbres. Cita de dónde sale en `sources`. |
 | `terrain_radius` | no | Media anchura (m, 300–5000; por defecto 1200) del relieve de detalle que hace `tools/terrain.py` alrededor del modelo (`terrain.json`). Más grande para un monumento en montaña (Machu Picchu: 2500). |
 | `surround` | no | La vegetación que tiene alrededor aunque el mapa no la traiga: `{"kind": "rainforest" \| "forest" \| "conifer" \| "woodland" \| "palms" \| "garden", "radius": m, "clear"?: m, "density"?: 0–1}`. Offlined pinta el suelo de ese color y planta esos árboles en un círculo de `radius` (pleno hasta la mitad, desvaneciéndose hasta el borde), con un claro de `clear` m junto al modelo; carreteras, edificios y agua los siguen quitando. Solo donde es así de verdad (Machu Picchu en su selva de montaña); no en una ciudad. |
-| `terrain_cut` | no | `false` para no quitar el edificio del relieve de superficie (SRTM) en `tools/terrain.py`: solo en modelos que siguen un cerro sin edificio que quitar. Por defecto `true`. |
+| `terrain_cut` | no | `false` para no quitar el edificio del relieve de 30 m (GEDTM30, SRTM) en `tools/terrain.py`: solo en modelos que siguen un cerro sin edificio que quitar. Por defecto `true`. |
+| `terrain_source` | no | `"tiles"`: `tools/terrain.py` usa aquí las Terrain Tiles de AWS en vez de GEDTM30. Compara los dos con `tools/review_ground.py` y quédate con el que mejor le siente al modelo. |
+| `terrain_summit` | no | `{"height": m sobre el mar, "flat": m, "slope": [N, E, S, O], "source"}`: una cumbre que el relieve de 30 m recorta (el Corcovado): `tools/terrain.py` la sube a su altura publicada y la baja con esas pendientes (metros por metro). |
+| `terrain_dam` | no | Presas sobre un relieve de suelo desnudo: `[[[x, z] pie, [x, z] coronación, [x, z] orilla], …]`, secciones a lo largo de la presa en metros del modelo. El relieve quita la presa con una rampa que trepa por su cara de aguas abajo o hunde el agua junto al muro. Entre el pie y la coronación `terrain.py` deja el suelo del pie; entre la coronación y la orilla (opcional), el de la orilla. El punto de coronación, a mitad del grueso de la presa |
+| `terrain_lake` | no | Con `terrain_dam`: cota (m) del embalse. El agua del relieve desde la orilla, hasta 4 m por debajo, pasa a esa cota (los vuelos se unen con el agua a distinta altura) |
+| `terrain_cell` | no | Celda de `terrain.json` en metros (8 o 15 si no se pone); 4 para una presa delgada |
 | `collision` | no | Solo para retocar el volumen de choque, que se hace solo a partir del modelo al preparar la release: el modelo convertido en cajas (cubos de 1,5–4 m unidos), lo que un avión puede tocar de verdad — los arcos, el hueco bajo el tablero de un puente y el aire entre torres quedan abiertos, los interiores cerrados son macizos. `{"voxel": metros, "close": metros, "add": [[x0, y0, z0, x1, y1, z1], …], "remove": […]}`: tamaño del cubo, huecos de menos de `close` metros que se cierran (por defecto 6: el avión más pequeño de «Mapas 3D en vuelo» mide 8 m de punta a punta, así que ninguno pasa), y cajas en metros del modelo que se hacen macizas o se abren a mano. `"skip": ["ground", "trees", …]` deja fuera esas partes (nombres de nodo glTF): suelo tendido sobre el relieve, césped, árboles, barandillas — ahí ya para al avión el relieve, y como cajas harían más gruesos los cubos del resto. El visor web lo enseña con «Choque». |
 | `based_on` | no | Si el modelo adapta el trabajo de otra persona: `{ "title", "author", "url", "license" }` — esa licencia también tiene que ser CC-BY-4.0 o CC0-1.0. |
 | `ground_fit` | no | Con `"ground": "keep"`: `false` para puentes, presas y todo lo que está sobre agua o sobre el vacío — Offlined no moldea el terreno al modelo (§3.1). Por defecto `true`. |

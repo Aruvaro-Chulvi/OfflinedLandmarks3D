@@ -381,6 +381,17 @@ def _tops(pts, lo, hi, n=24):
     return top
 
 
+def _spread(T, n=12):
+    """Points all over the triangles T (k, 3, 3), not only their corners: a big roof made of two triangles covers
+    the cells between its corners too."""
+    i, j = np.meshgrid(np.arange(n + 1), np.arange(n + 1), indexing="ij")
+    keep = i + j <= n
+    w = np.stack([n - i[keep] - j[keep], i[keep], j[keep]], 1) / n
+    big = np.max(np.linalg.norm(T[:, [1, 2, 0]] - T, axis=2), axis=1)
+    k = np.argsort(-big)[:4000]                             # the small ones are well served by their corners
+    return np.vstack([T.reshape(-1, 3), np.einsum("kv,nvd->nkd", w, T[k]).reshape(-1, 3)])
+
+
 def silhouette_loss(scene, prims):
     """How much of its silhouette a far-away version (prims, as simplify gives them) loses: (share of the height
     lost at the top, share of the tall places — cells of a 12×12 grid where the model rises above half its height
@@ -389,7 +400,7 @@ def silhouette_loss(scene, prims):
     tower gone, shows here even when the highest point survives."""
     lo, hi = bounds(scene)
     full = np.vstack([p["pos"][p["idx"].reshape(-1)] for p in scene["prims"]])
-    used = [m["pos"][m["idx"].reshape(-1)] for m in prims if len(m["idx"])]
+    used = [_spread(m["pos"][m["idx"]]) for m in prims if len(m["idx"])]
     if not used:
         return 1.0, 1.0
     lod = np.vstack(used)

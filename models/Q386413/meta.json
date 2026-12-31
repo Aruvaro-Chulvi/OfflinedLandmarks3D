@@ -41,10 +41,18 @@
     {
       "title": "Wikimedia Commons — photos of the tower, its deck, ring walkway, lifts and mast (proportions measured on them)",
       "url": "https://commons.wikimedia.org/wiki/Category:Faro_de_Moncloa"
+    },
+    {
+      "title": "IGN relief and PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es) — ground levels and roofs",
+      "url": "https://www.scne.es"
+    },
+    {
+      "title": "Wikimedia Commons — photographs consulted when it was rebuilt in December 2026: «Faro de Moncloa (Madrid) 02.jpg», «Faro de Moncloa (Madrid) 05.jpg», «Faro de Moncloa (Madrid) 08.jpg», «Faro de Moncloa - Madrid 01.jpg», «Faro de la Moncloa - 02.jpg», «Faro de la Moncloa - 05.jpg», «Faro of Moncloa (29228113690).jpg», «Faro de Moncloa-Madrid 2016.jpg»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Faro_de_Moncloa"
     }
   ],
-  "triangles": 8407,
-  "notes": "Built by code (model_sources/Q386413_faro_de_moncloa.py, tools/meshkit.py) with AI assistance. A cylindrical stainless-clad shaft (6 m, from OSM), not a lattice tower. +Z faces 175°: the side the D-shaped deck opens to and the side of the entrance porch and the stair-window slot. Deck plan from OSM: a 27.8 m circle centred 3.9 m south of the shaft, cut by a straight edge 1.1 m south of the shaft axis, a glazed block jutting north round the shaft, and the ring walkway closing the circle on the north, held by V struts. Heights partly measured on photos (±10 %): underside from 83.5 m, deck floor 92 m (published), gallery to 97.4 m, shaft cap 101 m, lattice mast to 110 m (OSM tags the deck at 104–110 m and the mast to 140 m; the published 110 m total and 92 m viewpoint were preferred). The lift guide frames (east and west) and cabins, the visitor reception at the base and the antennas are simplified; the LED screen is not modelled.",
+  "triangles": 8076,
+  "notes": "Built by code (model_sources/Q386413_faro_de_moncloa.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The clad shaft with its slot, stairs and lift track, the half-round glazed deck, the ring walkway to the north and the lattice mast to 110 m. Plan from OpenStreetMap; heights from the IGN lidar surface: roof of the deck 79 to 81 m over the foot, walkway about 73 m (the previous version had the deck roof at 97 m; the published 92 m of the viewpoint does not fit the lidar). Uncertain: the tilt of the ring and the detail of the lift.",
   "ground": "keep",
   "seat": {
     "v": 1,
@@ -54,20 +62,20 @@
   "ground_hole": [
     [
       [
-        0.8,
+        -1.2,
         -6.0
       ],
       [
-        0.2,
+        -1.8,
         -6.0
       ],
       [
-        0.0,
+        -2.0,
         -5.2
       ],
       [
-        -3.0,
-        -4.8
+        -2.8,
+        -5.0
       ],
       [
         -3.0,
@@ -82,32 +90,28 @@
         -3.2
       ],
       [
-        -4.8,
-        -3.0
-      ],
-      [
-        -5.0,
+        -5.5,
         -2.2
       ],
       [
-        -7.0,
-        -0.5
-      ],
-      [
-        -6.8,
-        1.0
-      ],
-      [
-        -6.2,
-        1.0
+        -6.0,
+        -1.0
       ],
       [
         -6.0,
-        1.8
+        1.0
+      ],
+      [
+        -5.5,
+        2.2
       ],
       [
         -4.5,
         2.8
+      ],
+      [
+        -4.0,
+        3.5
       ],
       [
         -3.8,
@@ -122,68 +126,104 @@
         6.5
       ],
       [
-        -1.0,
+        -1.2,
         7.0
       ],
       [
-        2.0,
+        0.2,
+        7.0
+      ],
+      [
+        1.0,
         6.8
       ],
       [
-        2.0,
+        1.0,
         6.2
       ],
       [
+        1.8,
+        6.0
+      ],
+      [
+        2.0,
+        5.2
+      ],
+      [
+        2.8,
+        5.0
+      ],
+      [
+        3.0,
+        4.2
+      ],
+      [
+        3.8,
+        4.0
+      ],
+      [
         4.0,
-        4.5
+        3.2
       ],
       [
-        4.2,
-        3.0
-      ],
-      [
-        4.8,
-        3.0
-      ],
-      [
-        5.0,
+        5.5,
         2.2
       ],
       [
-        7.0,
-        0.5
-      ],
-      [
-        6.8,
-        -1.0
+        6.0,
+        1.2
       ],
       [
         6.2,
         -1.0
       ],
       [
+        6.8,
+        -1.0
+      ],
+      [
+        7.0,
+        -1.5
+      ],
+      [
+        7.0,
+        -2.5
+      ],
+      [
         6.0,
-        -1.8
+        -3.2
       ],
       [
-        5.2,
-        -2.0
+        5.8,
+        -4.0
       ],
       [
-        5.0,
-        -2.8
-      ],
-      [
-        4.2,
-        -3.0
-      ],
-      [
-        3.2,
+        4.8,
         -4.5
       ],
       [
-        1.0,
-        -5.2
+        3.8,
+        -6.0
+      ],
+      [
+        3.2,
+        -6.0
+      ],
+      [
+        2.8,
+        -5.0
+      ],
+      [
+        2.2,
+        -5.0
+      ],
+      [
+        2.0,
+        -5.8
+      ],
+      [
+        1.2,
+        -6.0
       ]
     ]
   ]

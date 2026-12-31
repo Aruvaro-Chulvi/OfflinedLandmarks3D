@@ -34,20 +34,20 @@
       "url": "https://es.wikipedia.org/wiki/Alc%C3%A1zar_de_los_Reyes_Cristianos"
     },
     {
-      "title": "Wikimedia Commons — «Alcázar de los Reyes Cristianos, Córdoba.jpg», «Torre de los Leones, Alcázar de los Reyes Cristianos (Córdoba).jpg», «Alcázar de los Reyes Cristianos, Cordoba.jpg», «Alcázar de los Reyes Cristianos - Av. del Alcazar, Cordoba - Tower of the Inquisition (14571610488).jpg» (heights measured on them, ±15 %)",
-      "url": "https://commons.wikimedia.org/wiki/Category:Alc%C3%A1zar_de_los_Reyes_Cristianos"
-    },
-    {
       "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 — the tile roofs of the ranges, the courtyards and the parterres",
       "url": "https://www.ign.es/wms-inspire/pnoa-ma"
     },
     {
-      "title": "Terrain and levels: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py)",
-      "url": "https://centrodedescargas.cnig.es"
+      "title": "IGN/CNIG (Spain) — terrain model MDT and lidar surface MDS: ground levels and heights, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es)",
+      "url": "https://centrodedescargas.cnig.es/CentroDescargas/"
+    },
+    {
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: Adarve del muro norte - Alcázar de los Reyes Cristianos.jpg; Alcazar Wall - Córdoba, Spain.jpg; Alcázar de los Reyes Cristianos - Av. del Alcazar, Cordoba - Tower of the Inquisition (14571610488).jpg; Alcázar de los Reyes Cristianos - Calle Cabellerizas Reales, Cordoba - Tower of the Lions (14778159743).jpg; Alcázar de los Reyes Cristianos - Córdoba (2).JPG; Alcázar de los Reyes Cristianos - Córdoba (3).JPG; Alcázar de los Reyes Cristianos - Exterior 002.jpg; Alcázar de los Reyes Cristianos - Exterior.jpg; Alcázar de los Reyes Cristianos - Puerta sur.jpg; Alcázar de los Reyes Cristianos.JPG; South Wall of Córdoba Alcázar - 2013.07 - panoramio.jpg; Cordoba Alcázar Nuevo 1 - Luis Pita.jpg; Cordoba Capital - 167 (30593286982).jpg; Cordoba alcazar 14gm.jpg; Alcázar de los Reyes Cristianos, Córdoba - panoramio (1).jpg; Alcázar de los Reyes Cristianos (52003953146).jpg; Muralla norte y torre del Homenaje - Alcázar de los Reyes Cristianos.jpg; North Wall and Tower of Lions, Alcázar, Cordoba, 21 July 2016.JPG; Torre del Homenaje - Alcázar de los Reyes Cristianos (14571861567).jpg; 10502 Cordoba The Alcazar Wall (11967106024).jpg; Córdoba - Alcázar de los Reyes Cristianos (2).jpg; Alcázar de los Reyes Cristianos7.jpg; Spain Andalusia Cordoba BW 2015-10-27 16-19-27 stitch.jpg; Alcazares de los Reyes Cristianos Cordoba.jpg; Mudejar courtyard, Alcázar, Cordoba, 21 July 2016 (1).JPG; Córdoba Alcázar de los Reyes Cristianos Patio morisco Northwestern wall.jpg; Córdoba Alcázar de los Reyes Cristianos Patio morisco Southeastern gallery 3.jpg; Alcazar of the Christian Monarchs - Inner Courtyard.jpg; Alcázar de los Reyes Cristianos (patio) 2023.jpg; Córdoba Alcázar de los Reyes Cristianos Patio de las Mujeres seen from the window 1.jpg; Vista lateral del Alcázar de los Reyes Cristianos.jpg; Alcazar Reyes Cristianos - Cordoue (ES61) - 2023-04-29 - 73.jpg; Alcazar Reyes Cristianos - Cordoue (ES61) - 2023-04-29 - 85.jpg; Alcazar Reyes Cristianos - Cordoue (ES61) - 2023-04-29 - 32.jpg; Córdoba - Alcázar de los Reyes Cristianos 10.jpg; Alcázar de los Reyes Cristianos, Córdoba 001.jpg",
+      "url": "https://commons.wikimedia.org/wiki/Category:Alc%C3%A1zar_de_los_Reyes_Cristianos"
     }
   ],
-  "triangles": 9306,
-  "notes": "Built by code (model_sources/Q212625_alcazar_de_los_reyes_cristianos.py, tools/meshkit.py) with AI assistance. The castle only, without the gardens (they are a separate OSM element): the curtain walls 2 m thick with the wall-walk at y = 10.5 and merlons with pyramidal caps, the four corner towers (Homenaje octagonal y = 20, Leones square y = 19.5 with the entrance on the square, Inquisición or Torre del Río round y = 16, Paloma or de la Vela square y = 16), the ranges under tile roofs (the front one with the Salón de los Mosaicos and the belfry, the central gallery between the courtyards, the south range with the Baroque door), the Patio Morisco (also called Patio Mudéjar; y = 0) with its galleries of pointed arches on three sides, the four parterres with orange trees, the two ponds and the fountain, and the Patio de las Mujeres as an excavation 2.5 m deep with the walls of the Almohad palace and the footbridge of the visit. Uncertain: the heights (±15 %, measured on photos; no survey found), the roof shapes of the ranges (hipped, from the orthophoto), the depth of the galleries. The square in front is 4–5 m higher than the Patio Morisco (MDT05): the lower part of the front walls is buried there.",
+  "triangles": 13348,
+  "notes": "Built by code (model_sources/Q212625_alcazar_de_los_reyes_cristianos.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The four towers, the walls with their merlons, the courtyards, the tiled ranges, the gardens with their pools, cypresses and hedges, and the ruins beside them, on the mapped outline and the orthophoto. Uncertain: the height of the ranges and of the Paloma tower, the position of each window, the dome of the hall and the height of the ruins.",
   "ground": "keep",
   "ground_at": [
     15.5,
@@ -110,20 +110,28 @@
         1.0
       ],
       [
+        -34.0,
+        10.8
+      ],
+      [
         -34.2,
-        15.0
+        14.0
       ],
       [
         -34.8,
-        15.0
+        14.0
       ],
       [
         -35.0,
-        20.2
+        16.2
+      ],
+      [
+        -35.0,
+        20.8
       ],
       [
         -36.0,
-        22.2
+        23.0
       ],
       [
         -39.0,
@@ -155,78 +163,82 @@
       ],
       [
         -43.0,
-        28.8
+        28.5
       ],
       [
         -42.8,
-        34.0
+        33.0
       ],
       [
         -42.2,
-        34.0
+        33.0
+      ],
+      [
+        -42.0,
+        33.8
       ],
       [
         -41.2,
-        35.5
+        34.0
       ],
       [
-        -40.5,
-        36.0
+        -41.0,
+        34.8
       ],
       [
-        -39.5,
-        36.0
+        -40.2,
+        35.0
       ],
       [
-        -38.8,
+        -39.2,
         36.5
       ],
       [
-        -38.2,
-        37.5
+        -37.2,
+        37.0
       ],
       [
-        -36.8,
-        38.0
+        -32.0,
+        36.8
       ],
       [
-        -34.2,
-        38.0
+        -32.0,
+        36.2
       ],
       [
-        -32.8,
-        37.5
+        -31.2,
+        36.0
       ],
       [
-        -32.2,
-        36.5
-      ],
-      [
-        -30.0,
-        35.8
-      ],
-      [
-        -30.0,
+        -31.0,
         35.2
       ],
       [
-        -28.5,
+        -30.2,
+        35.0
+      ],
+      [
+        -30.0,
         34.2
       ],
       [
-        -28.0,
-        33.5
+        -28.5,
+        33.2
       ],
       [
-        -28.0,
-        32.5
+        -27.8,
+        31.0
       ],
       [
-        -26.5,
-        32.0
+        -27.2,
+        31.0
       ],
       [
-        -23.5,
+        -27.0,
+        31.8
+      ],
+      [
+        -23.2,
         32.0
       ],
       [
@@ -236,10 +248,6 @@
       [
         -22.0,
         32.8
-      ],
-      [
-        -19.8,
-        33.0
       ],
       [
         -13.0,
@@ -262,23 +270,23 @@
         34.8
       ],
       [
-        4.0,
+        5.0,
         35.2
       ],
       [
-        4.0,
+        5.0,
         35.8
       ],
       [
-        6.2,
+        8.0,
         36.0
       ],
       [
-        7.0,
+        9.0,
         36.2
       ],
       [
-        7.0,
+        9.0,
         36.8
       ],
       [
@@ -306,19 +314,19 @@
         37.2
       ],
       [
-        19.8,
+        20.0,
         37.0
       ],
       [
-        28.0,
+        29.0,
         37.2
       ],
       [
-        28.0,
+        29.0,
         37.8
       ],
       [
-        30.2,
+        31.0,
         38.0
       ],
       [
@@ -335,35 +343,23 @@
       ],
       [
         39.0,
-        34.8
-      ],
-      [
-        39.0,
-        32.2
+        34.5
       ],
       [
         39.2,
-        31.0
+        30.0
       ],
       [
         39.8,
-        31.0
+        30.0
       ],
       [
         40.0,
-        30.2
+        28.5
       ],
       [
-        40.0,
-        28.8
-      ],
-      [
-        39.8,
-        28.0
-      ],
-      [
-        39.2,
-        28.0
+        38.8,
+        27.5
       ],
       [
         38.2,
@@ -379,19 +375,19 @@
       ],
       [
         33.0,
-        22.0
+        21.5
       ],
       [
         33.0,
-        14.0
+        12.5
       ],
       [
         33.2,
-        10.0
+        8.0
       ],
       [
         33.8,
-        10.0
+        8.0
       ],
       [
         34.2,
@@ -470,80 +466,104 @@
         -39.2
       ],
       [
-        28.0,
-        -38.8
+        29.2,
+        -39.0
       ],
       [
-        28.0,
+        29.0,
         -38.2
       ],
       [
-        26.0,
-        -36.5
+        28.2,
+        -38.0
       ],
       [
-        26.0,
+        28.0,
+        -37.2
+      ],
+      [
+        27.2,
+        -37.0
+      ],
+      [
+        26.2,
         -35.5
       ],
       [
-        25.0,
+        22.8,
         -35.0
       ],
       [
-        23.0,
+        16.2,
         -35.0
       ],
       [
-        21.8,
-        -35.5
+        13.0,
+        -35.2
       ],
       [
-        21.2,
-        -36.5
-      ],
-      [
-        20.5,
-        -37.0
-      ],
-      [
-        19.0,
-        -36.8
-      ],
-      [
-        18.8,
-        -36.0
-      ],
-      [
-        18.2,
-        -36.0
-      ],
-      [
-        17.5,
-        -37.0
-      ],
-      [
-        16.5,
-        -37.0
-      ],
-      [
-        14.8,
-        -35.0
-      ],
-      [
-        14.2,
-        -35.0
-      ],
-      [
-        14.0,
+        13.0,
         -35.8
       ],
       [
-        -20.0,
+        8.2,
+        -36.0
+      ],
+      [
+        -6.0,
         -36.2
       ],
       [
-        -20.0,
+        -6.0,
         -36.8
+      ],
+      [
+        -6.5,
+        -37.0
+      ],
+      [
+        -7.5,
+        -37.0
+      ],
+      [
+        -8.5,
+        -36.0
+      ],
+      [
+        -9.5,
+        -36.0
+      ],
+      [
+        -10.5,
+        -37.0
+      ],
+      [
+        -11.5,
+        -37.0
+      ],
+      [
+        -12.0,
+        -36.8
+      ],
+      [
+        -12.0,
+        -36.2
+      ],
+      [
+        -19.5,
+        -36.0
+      ],
+      [
+        -22.0,
+        -36.2
+      ],
+      [
+        -22.0,
+        -36.8
+      ],
+      [
+        -23.2,
+        -37.0
       ],
       [
         -27.0,
@@ -565,6 +585,176 @@
         -30.2,
         -40.0
       ]
+    ]
+  ],
+  "footprint": [
+    [
+      27.9,
+      34.9
+    ],
+    [
+      16.9,
+      34.2
+    ],
+    [
+      16.6,
+      35.1
+    ],
+    [
+      10.0,
+      34.5
+    ],
+    [
+      10.0,
+      33.5
+    ],
+    [
+      -3.8,
+      32.0
+    ],
+    [
+      -3.9,
+      32.9
+    ],
+    [
+      -9.9,
+      32.4
+    ],
+    [
+      -9.9,
+      31.4
+    ],
+    [
+      -20.0,
+      30.2
+    ],
+    [
+      -22.8,
+      29.9
+    ],
+    [
+      -26.3,
+      29.5
+    ],
+    [
+      -29.7,
+      29.1
+    ],
+    [
+      -30.0,
+      32.5
+    ],
+    [
+      -33.7,
+      35.4
+    ],
+    [
+      -37.8,
+      35.4
+    ],
+    [
+      -40.9,
+      32.5
+    ],
+    [
+      -40.5,
+      27.6
+    ],
+    [
+      -36.3,
+      24.6
+    ],
+    [
+      -32.7,
+      24.9
+    ],
+    [
+      -30.7,
+      -3.4
+    ],
+    [
+      -30.8,
+      -30.4
+    ],
+    [
+      -34.6,
+      -30.4
+    ],
+    [
+      -34.2,
+      -37.9
+    ],
+    [
+      -29.2,
+      -38.0
+    ],
+    [
+      -28.8,
+      -33.1
+    ],
+    [
+      -26.6,
+      -33.0
+    ],
+    [
+      -26.4,
+      -34.2
+    ],
+    [
+      27.9,
+      -32.5
+    ],
+    [
+      28.6,
+      -36.0
+    ],
+    [
+      31.8,
+      -37.9
+    ],
+    [
+      34.9,
+      -36.8
+    ],
+    [
+      36.7,
+      -33.8
+    ],
+    [
+      35.3,
+      -30.4
+    ],
+    [
+      32.5,
+      -29.0
+    ],
+    [
+      31.6,
+      -29.0
+    ],
+    [
+      31.4,
+      -17.9
+    ],
+    [
+      30.7,
+      28.3
+    ],
+    [
+      32.8,
+      28.4
+    ],
+    [
+      37.1,
+      28.5
+    ],
+    [
+      36.4,
+      35.5
+    ],
+    [
+      32.5,
+      35.3
     ]
   ]
 }

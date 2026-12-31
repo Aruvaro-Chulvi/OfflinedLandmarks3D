@@ -44,16 +44,16 @@
       "url": "https://es.wikipedia.org/wiki/Casita_del_Pr%C3%ADncipe_(El_Escorial)"
     },
     {
-      "title": "Wikimedia Commons — «Casita del Príncipe 1.jpg» and «El Escorial - Casa del Príncipe Don Carlos (Casita del Príncipe) 04.jpg» (main façade), «… 02.jpg» (rear porch), «Casita del Príncipe 2.jpg» (side), «Casita del Príncipe. El Escorial.jpg» and «Casita de Abajo. El Escorial.jpg» (the fountain and the axis); heights measured on them (±5–8 %)",
-      "url": "https://commons.wikimedia.org/wiki/File:Casita_del_Pr%C3%ADncipe_1.jpg"
+      "title": "IGN/CNIG (Spain) — terrain model MDT and lidar surface MDS: ground levels and heights, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es)",
+      "url": "https://centrodedescargas.cnig.es/CentroDescargas/"
     },
     {
-      "title": "Terrain and garden levels: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py)",
-      "url": "https://centrodedescargas.cnig.es"
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: Casita del Príncipe 1.jpg; Casita del Príncipe 2.jpg; Casita del Príncipe (El Escorial).jpg; El Escorial - Casa del Príncipe Don Carlos (Casita del Príncipe) 01.jpg; El Escorial - Casa del Príncipe Don Carlos (Casita del Príncipe) 04.jpg; El Escorial - Casa del Príncipe Don Carlos (Casita del Príncipe) 08.jpg; Casita del Príncipe (El Escorial) 07.JPG; Casita del Príncipe (El Escorial) 13.JPG",
+      "url": "https://commons.wikimedia.org/wiki/Category:Casita_del_Pr%C3%ADncipe_%28San_Lorenzo_de_El_Escorial%29"
     }
   ],
-  "triangles": 86744,
-  "notes": "Built by code (model_sources/Q3848635_casita_del_principe.py, tools/meshkit.py) with AI assistance. Main façade (east): granite main block of two floors (the upper one low, with small windows), the portico of four Tuscan columns carrying the balcony with its iron railing, and the central tower with three windows, a low lead roof, the spire, ball and vane. Rear (west): the wing of 1781–84 under a hipped roof, ending in a porch with two Tuscan columns in antis between broad piers, an arched door and an attic. Low bridges over the passages to the rear garden, and the long one-floor end wings in ochre render with granite pilasters; slate hipped roofs with chimneys. The gardens are included: the walk in front (0 m); the front garden with eight parterres between paths radiating from the round fountain with its stone pine cone, going down to −1.0 m at the fountain and −2.2 m at its east end; the rear garden at the floor of the house (+1.0 m) with twelve parterres (clipped shrubs, lavender, lawn, small trees, from the orthophoto) and its small fountain; and the two boxwood broderie parterres at the end of the axis, on ground rising to +2.6 m. Levels from the IGN MDT05 (8 m grid: the slopes and steps inside the gardens are approximate). Garden walls and gates from OSM. The trees are the mapped ones only: two giant sequoias of 39 and 41.5 m, two more without a mapped height (about 34 m, estimated), two Nordmann firs (31, 32 m) and the pinsapo (29 m), each with the habit of its species; unmapped trees (the cedars by the façade, those of the rear garden) are left out. The two lodges closing the front garden on the east and the side broderie gardens beyond the rear grid are not modelled. Heights measured on photos are ±5–8 %; the bridges over the passages (OSM min_level 1) are a guess.",
+  "triangles": 75223,
+  "notes": "Built by code (model_sources/Q3848635_casita_del_principe.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The granite house with its portico, balcony, tower and spire, the rear wing, the end wings in ochre render, and the gardens in front and behind with their hedges, fountains, steps and trees. Large trees of the rear garden placed from the PNOA orthophoto. Heights from the IGN lidar surface. Uncertain: the species of some trees and the inner sides of the end wings.",
   "ground": "keep",
   "ground_at": [
     0,

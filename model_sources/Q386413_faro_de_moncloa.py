@@ -2,29 +2,18 @@
 Faro de Moncloa (Q386413), Madrid — built by code.
 
 Author: Álvaro C. Chulvi (with AI assistance). Licence of the resulting model: CC BY 4.0.
-The tower: Salvador Pérez Arroyo (born 1945), designed 1990, built 1992 (lighting and communications tower of
-the City of Madrid, public viewpoint); refurbished and reopened after 2009. Protected.
+The tower: Salvador Pérez Arroyo (born 1945), designed 1990, built 1992 (lighting and communications tower of the City of
+Madrid, public viewpoint); refurbished and reopened after 2009. Protected.
 
 Measurements (see meta.json for the sources):
-- OpenStreetMap relation 4101237 (height 110 m) and its building:parts: the shaft (way 307143827) is a
-  cylinder 6.0 m across; the viewing deck (way 307143828) is a "D": a circle 27.8 m across whose centre lies
-  3.9 m south of the shaft, cut by a straight edge 1.1 m south of the shaft axis, with a glazed block jutting
-  2.4 m north of it around the shaft; the rest of the circle is closed by a ring walkway (way 307143829) 1.25 m
-  wide; a tiny entrance porch on the south of the shaft (way 307143831).
-- Heights: 110 m to the top of the mast (es.wikipedia, City of Madrid); viewing deck at 92 m (es.wikipedia,
-  City of Madrid «a 92 metros»). The rest measured on photos (Wikimedia Commons «Faro de la Moncloa.jpg»,
-  «Faro de la Moncloa - 01.jpg», «Faro de Moncloa (Madrid) 01/03/05.jpg»), ±10 %: underside from 83.5 m, deck
-  roof 97.4 m, ring walkway at roof level, shaft cap 101 m, lattice mast to 110 m.
-- The shaft is clad in stainless-steel plates (es.wikipedia), with a dark vertical slot of small stair windows
-  facing south and the guide frames of the two exterior glass lifts on the east and west sides. The deck: an
-  inverted cone of light metal panels, a dark band with round lamps near the rim, a sloping glazed band, and the
-  glazed gallery above.
+- 110 m to the top of the mast (City of Madrid). IGN lidar surface (MDS 2.5 m) over the ground: roof of the deck 81 m by
+  the shaft and 79 m on the south edge, ring walkway 73 m on the north; the mast is therefore some 29 m, as on the photos. (The
+  «92 m» often given for the viewing deck cannot be heights over the ground at the foot.)
+- OpenStreetMap relation 4101237: shaft 6.0 m across; deck, a circle 27.8 m across centred 3.9 m south of the shaft, cut
+  1.1 m south of the axis; the block round the shaft; the ring walkway, 1.25 m wide, that closes the circle.
+- Profile of the deck, slot, stair windows and lift track, from photos on Wikimedia Commons.
 
-Axes (docs/MODEL_SPEC.md): +Y up, +Z faces 175° (south: the side the D-shaped deck opens to, roof:direction
-175.2 in OSM, and the side of the entrance porch), +X points 85° (east). Origin on the ground at the axis of the
-shaft (not the centroid of the deck outline, which lies 3.9 m to the south in mid-air).
-
-    python model_sources/Q386413_faro_de_moncloa.py   -> models/Q386413/model.glb
+Axes (docs/MODEL_SPEC.md): +Y up, +Z faces 175° (south), +X points 85° (east). Origin on the ground at the axis of the shaft.
 """
 from __future__ import annotations
 
@@ -34,232 +23,184 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, tube, write_glb, GLASS, METAL  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from archkit import add, at, bx, limb, prism, rect, save, up  # noqa: E402
 
-STEEL = (0.80, 0.81, 0.83)            # stainless cladding
-STEEL_D = (0.62, 0.63, 0.65)          # plate joints
-PANEL = (0.74, 0.71, 0.64)            # the warm light panels under the deck
-DARK = (0.10, 0.11, 0.12)
-IRON = (0.20, 0.21, 0.23)             # lift guide frames
-GLASS_C = (0.42, 0.52, 0.58)
-LAMP = (0.93, 0.92, 0.86)
-MAST = (0.78, 0.78, 0.76)
-RED = (0.80, 0.12, 0.10)
-FOUND = -3.0
-
-R_SHAFT = 3.0
-CX, CZ, R = 0.45, 3.89, 13.9          # circle of the deck (model x/z), from the OSM outline
-ZC = 1.1                              # the straight edge of the D
-Y_COLLAR, Y_MID, Y_RIM, Y_FLOOR, Y_GAL, Y_ROOF = 83.5, 88.6, 90.3, 92.0, 92.7, 97.4
-Y_CAP, Y_MAST = 101.0, 110.0
+ST = np.array((0.76, 0.77, 0.77))         # stainless plates
+SD = ST * 0.66
+UN = np.array((0.80, 0.765, 0.70))        # panels of the underside
+DK = np.array((0.115, 0.115, 0.12))
+GL = np.array((0.22, 0.28, 0.31))
+IR = np.array((0.17, 0.175, 0.19))
+FND = -4.0
+CX, CZ, R, ZC = 0.45, 3.89, 13.9, 1.1
+rng = np.random.default_rng(1992)
+tilt = lambda z: -0.12 * (z - ZC)         # the deck falls 2 m towards the south  # noqa: E731
 
 
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
+def arc(r, n):
+    """The deck circle with radius r, from the west end round the south to the east end."""
+    a = math.asin((CZ - ZC) / r)
+    t = np.linspace(-math.pi / 2 - a, math.pi / 2 + a, n + 1)
+    return [(CX + r * math.sin(q), CZ + r * math.cos(q)) for q in t]
 
 
-def arc_pts(r, n=72):
-    """Points of the deck circle (radius r about the deck centre) south of the straight edge, east to west."""
-    dz = ZC - CZ
-    t0 = math.atan2(dz, math.sqrt(max(r * r - dz * dz, 0)))               # east end
-    t1 = math.pi - t0                                                      # west end
-    return [(CX + r * math.cos(t), CZ + r * math.sin(t)) for t in np.linspace(t0, t1, n + 1)]
+def collar(r, n):
+    """The same directions on the shaft."""
+    a = math.asin(ZC / r)
+    t = np.linspace(-math.pi / 2 + a, math.pi / 2 - a, n + 1)
+    return [(r * math.sin(q), r * math.cos(q)) for q in t]
 
 
-def ring_strip(A, ya, Bq, yb, c, flip=False):
-    """Quads between two polylines of the same length (open, not closed)."""
-    v, f = [], []
+def mix(A, B, k):
+    return [(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k) for a, b in zip(A, B)]
+
+
+def band(mat, A, ya, B, yb, c, n, alt=0.0):
+    """Quads between two lines at the heights ya and yb (before the tilt), facing n = 'out', 'up' or 'down'."""
     for i in range(len(A) - 1):
-        o = len(v)
-        v += [(A[i][0], ya[i] if np.ndim(ya) else ya, A[i][1]), (A[i + 1][0], ya[i + 1] if np.ndim(ya) else ya, A[i + 1][1]),
-              (Bq[i + 1][0], yb[i + 1] if np.ndim(yb) else yb, Bq[i + 1][1]), (Bq[i][0], yb[i] if np.ndim(yb) else yb, Bq[i][1])]
-        f += [(o, o + 1, o + 2), (o, o + 2, o + 3)] if not flip else [(o, o + 2, o + 1), (o, o + 3, o + 2)]
-    return Mesh(v, f, c)
+        q = [(A[i], ya), (A[i + 1], ya), (B[i + 1], yb), (B[i], yb)]
+        m = ((A[i][0] + A[i + 1][0]) / 2 - CX, (A[i][1] + A[i + 1][1]) / 2 - CZ)
+        add(mat, [(x, y + tilt(z), z) for (x, z), y in q], np.asarray(c) * (1 + alt * (0.5 if i % 2 else -0.5)),
+            {"out": (m[0], 0, m[1]), "in": (-m[0], 0, -m[1]), "up": (0, 1, 0), "down": (0, -1, 0)}[n])
 
 
-def poly_y(P, y, c, up=True):
-    """Flat convex-ish polygon at height y, fan from its centroid."""
-    cx = sum(p[0] for p in P) / len(P); cz = sum(p[1] for p in P) / len(P)
-    V = [(cx, y, cz)] + [(x, y, z) for x, z in P]
-    F = [(0, i + 1, (i + 1) % len(P) + 1) for i in range(len(P))]
-    m = Mesh(V, F, c)
-    if up:
-        m.f = m.f[:, ::-1]
-    return m
+# ── The shaft: courses of plates, the dark slot on the south, the stair windows and the lift ─────────────────────────────
+prism("hormigon", 3.7, 3.7, FND, 0.4, (0.60, 0.59, 0.57), 20)
+ys = np.linspace(0.4, 80.9, 25)
+for a, b in zip(ys, ys[1:]):
+    prism("steel", 3.0, 3.0, a + 0.05, b - 0.05, ST * rng.uniform(0.94, 1.05), 20, caps="")
+    prism("steel", 2.97, 2.97, b - 0.05, b + 0.05, SD, 20, caps="")
+    for k in range(5):
+        with at(72 * k + 9):
+            rect("steel", -0.03, 0.03, a + 0.05, b - 0.05, SD, 3.07)
+bx("hierro", -0.8, 0.8, 0.4, 70.6, 2.6, 3.06, DK, "xXZ")
+for i, y in enumerate(np.arange(4.0, 69, 3.35)):
+    rect("glass", -0.5, 0.5, y, y + 1.5, GL * 1.5, 3.1)
+    with at(102):
+        rect("glass", -0.5, 0.5, y + 1.2, y + 2.5, DK, 3.1)
+bx("steel", -1.6, 1.0, 2.9, 3.3, 2.6, 4.4, ST * 0.9, "xXZyY")
+bx("glass", -1.45, 0.85, FND, 2.9, 2.6, 4.1, GL, "xXZ")
+with at(120):
+    for u in (-0.75, 0.75):
+        bx("hierro", u - 0.13, u + 0.13, FND, 71.5, 4.3, 4.6, IR, "xXzZY")
+    for y in np.arange(3.0, 71, 3.35):
+        bx("hierro", -0.9, 0.9, y, y + 0.28, 2.9, 4.75, IR, "xXZyY")
+        limb("hierro", (-0.75, y + 0.28, 4.4), (0.75, y + 3.2, 4.4), 0.06, 0.06, IR * 1.2, 3)
+    bx("glass", -0.7, 0.7, 40.3, 43.0, 3.1, 4.25, GL * 1.6, "xXZyY")
 
+# ── The deck ───────────────────────────────────────────────────────────────────────────────────────────────────────
+n, T = 44, 80.8
+E, B0, B1, B2 = arc(R, n), arc(R - 0.9, n), arc(R - 3.1, n), collar(3.3, n)
+prev, py = B2, 70.9                                                 # the underside in rings of panels
+for i, k in enumerate((0.24, 0.48, 0.74, 1.0)):
+    cur, cy = mix(B2, B1, k), 70.9 + (74.4 - 70.9) * k ** 0.9
+    band("steel", prev, py, cur, cy - 0.04, UN * (1.0 + 0.03 * i), "down", 0.07)
+    if k < 1:
+        band("hierro", mix(prev, cur, 0.985), cy - 0.09, cur, cy - 0.09, UN * 0.5, "down")
+    prev, py = cur, cy
+band("hierro", B1, 74.4, B0, 75.0, DK, "down")
+for i in range(1, n, 2):
+    x, z = mix(B1, B0, 0.5)[i]
+    y = 74.62 + tilt(z)
+    add("plaster", [(x + 0.36 * math.cos(q), y, z + 0.36 * math.sin(q)) for q in np.linspace(0, 2 * math.pi, 9)[:-1]], (0.86, 0.85, 0.80), (0, -1, 0))
+band("glass", B0, 75.0, E, 76.2, GL * 1.9, "out")
+O = arc(R + 0.12, n)
+band("steel", E, 76.2, O, 76.2, SD, "down")
+band("steel", O, 76.2, O, 77.0, ST, "out")
+G = arc(R - 0.12, n)
+band("steel", G, 77.0, O, 77.0, ST, "up")
+band("glass", G, 77.0, G, T - 0.35, GL, "out", 0.12)
+band("steel", G, T - 0.35, O, T - 0.35, SD, "down")
+band("steel", O, T - 0.35, O, T, ST * 1.05, "out")
+for L, y0, y1, r in ((G, 77.0, T - 0.35, 0.08), (mix(B0, E, 0.5), 75.0, 76.2, 0)):
+    for i in range(0, n + 1):
+        if r:
+            x, z = L[i]
+            with at(math.degrees(math.atan2(x - CX, z - CZ)), x, z, tilt(z)):
+                bx("steel", -r, r, y0, y1, -0.05, 0.14, ST, "xXZ")
+        elif i % 2 == 0:
+            a, b = B0[i], E[i]
+            limb("steel", (a[0], y0 + tilt(a[1]) - 0.02, a[1]), (b[0], y1 + tilt(b[1]) - 0.02, b[1]), 0.06, 0.06, ST * 0.9, 3)
+# the roof: rings of grey sheet, with the row of square lights along the edge
+prev = O
+for i, r in enumerate((R - 0.5, R - 1.5, 11.0, 9.6, 8.2, 6.8, 5.4)):
+    cur = arc(r, n)
+    if i == 1:
+        for j in range(n):
+            a, b, c, d = prev[j], prev[j + 1], cur[j + 1], cur[j]
+            add("glass" if j % 2 else "lead", [(x, T + tilt(z), z) for x, z in (a, b, c, d)], GL * 0.8 if j % 2 else (0.72, 0.73, 0.73), (0, 1, 0))
+    else:
+        band("lead", prev, T, cur, T, np.array((0.70, 0.71, 0.71)) * (1.03 if i % 2 else 0.94), "up")
+    prev = cur
+up("lead", [(x, T + tilt(z), z) for x, z in prev], (0.70, 0.71, 0.71))
+# railing of the roof
+for i in range(0, n, 2):
+    (x, z), (x1, z1) = arc(R - 0.6, n)[i], arc(R - 0.6, n)[i + 2]
+    limb("steel", (x, T + tilt(z), z), (x, T + 1.1 + tilt(z), z), 0.04, 0.04, SD, 3)
+    limb("steel", (x, T + 1.1 + tilt(z), z), (x1, T + 1.1 + tilt(z1), z1), 0.035, 0.035, SD, 3)
+# the straight edge on the north: the wedge of the floor, the glazed wall and its frame
+with at(180, 0, ZC):
+    for s in (-1, 1):
+        xe = E[-1][0] if s < 0 else -E[0][0]
+        X = lambda u: u * s  # noqa: E731
+        q = lambda pts, mat, c, w=0.0: add(mat, [(X(u), y, w) for u, y in pts], c, (0, 0, 1))  # noqa: E731
+        q([(2.7, 70.9), (3.3, 70.9), (xe - 3.1, 74.4), (xe - 0.9, 75.0), (xe, 76.2), (xe, 77.0), (2.7, 77.0)], "steel", UN * 0.92)
+        q([(2.7, 77.0), (xe, 77.0), (xe, T - 0.35), (2.7, T - 0.35)], "glass", GL)
+        q([(2.7, T - 0.35), (xe, T - 0.35), (xe, T), (2.7, T)], "steel", ST, 0.03)
+        for u in np.linspace(7.8, xe - 0.1, 5):
+            bx("steel", X(u) - 0.08, X(u) + 0.08, 77.0, T - 0.35, 0.0, 0.12, ST, "xXZ")
+    # the block round the shaft, with sloping shoulders
+    for s, w in ((-1, 7.8), (1, 5.4)):
+        for z0, z1 in ((0.0, 2.4),):
+            pts = [(2.0, 72.4), (w, 73.2), (w, 79.4), (w - 1.6, 81.2), (2.0, 81.8)]
+            add("steel", [(s * u, y, z1) for u, y in pts], ST * 0.97, (0, 0, 1))
+            for (u0, y0), (u1, y1) in zip(pts, pts[1:]):
+                add("steel", [(s * u0, y0, z0 - 2.5 * (y0 > 79)), (s * u1, y1, z0 - 2.5 * (y1 > 79)), (s * u1, y1, z1), (s * u0, y0, z1)], ST * 0.9,
+                    (s * (y1 - y0), -(u1 - u0), 0))
+            for y in (74.6, 77.4, 78.6):
+                for u in np.arange(3.3, w - 1.0, 1.35):
+                    a, b = sorted((s * u, s * (u + 1.15)))
+                    rect("glass", a, b, y, y + (1.1 if y < 76 else 0.85), GL * 0.8, z1 + 0.05)
 
-def poly_wall(P2, z, c):
-    """Planar polygon (x, y) in the plane z (fan from the first vertex: convex polygons only)."""
-    V = [(x, y, z) for x, y in P2]
-    F = [(0, i, i + 1) for i in range(1, len(P2) - 1)]
-    return Mesh(V, F, c)
+# ── The ring walkway on the north ──────────────────────────────────────────────────────────────────────────────────
+a = math.asin((CZ - ZC) / R)
+t = np.linspace(math.pi / 2 + a, 3 * math.pi / 2 - a, 33)
+ro, ri = R, R - 1.25
+W = lambda r, q: (CX + r * math.sin(q), CZ + r * math.cos(q))  # noqa: E731
+Y0, Y1 = 74.7, 75.7                                                  # at its ends; it falls 2 m to the north
+RT = lambda z: 0.19 * (z - ZC)  # noqa: E731
+for p, q in zip(t, t[1:]):
+    (a0, b0), (a1, b1), m = (W(ro, p), W(ri, p)), (W(ro, q), W(ri, q)), (p + q) / 2
+    o = np.array((math.sin(m), 0, math.cos(m)))
+    v = lambda c, y: (c[0], y + RT(c[1]), c[1])  # noqa: E731
+    add("steel", [v(a0, Y0), v(a1, Y0), v(a1, Y1), v(a0, Y1)], ST, o)
+    add("steel", [v(b0, Y0), v(b1, Y0), v(b1, Y1), v(b0, Y1)], ST * 0.8, -o)
+    add("steel", [v(a0, Y1), v(a1, Y1), v(b1, Y1), v(b0, Y1)], SD, (0, 1, 0))
+    add("steel", [v(a0, Y0), v(a1, Y0), v(b1, Y0), v(b0, Y0)], UN * 0.8, (0, -1, 0))
+    for r in (ro - 0.05, ri + 0.05):
+        limb("steel", v(W(r, p), Y1 + 1.1), v(W(r, q), Y1 + 1.1), 0.05, 0.05, SD, 3)
+        limb("steel", v(W(r, p), Y1), v(W(r, p), Y1 + 1.1), 0.04, 0.04, SD, 3)
+with at(180):                                                       # the fin that ties it to the shaft
+    bx("hierro", -0.28, 0.28, 72.8, 73.5, 2.9, R - CZ - 1.1, UN * 0.5, "xXyY")
+    limb("hierro", (0, 79.0, 2.9), (0, 73.5, R - CZ - 0.7), 0.16, 0.16, UN * 0.45, 4)
 
-
-# ── Shaft ────────────────────────────────────────────────────────────────────
-def shaft():
-    metal, dark, glass = [], [], []
-    metal.append(cyl(R_SHAFT, R_SHAFT, Y_CAP - FOUND, STEEL, 40).T(0, FOUND, 0))
-    for y in np.arange(2.6, Y_COLLAR, 2.6):                                  # plate joints
-        metal.append(cyl(R_SHAFT + 0.025, R_SHAFT + 0.025, 0.07, STEEL_D, 40, caps=False).T(0, y, 0))
-    # dark slot of stair windows facing south
-    dark.append(B(-0.55, 0.55, 0.5, Y_COLLAR + 0.5, R_SHAFT - 0.12, R_SHAFT + 0.1, DARK))
-    for y in np.arange(4.0, Y_COLLAR - 2, 3.3):
-        glass.append(B(-0.32, 0.32, y, y + 1.1, R_SHAFT + 0.1, R_SHAFT + 0.13, GLASS_C))
-    # cap above the deck roof
-    metal.append(cyl(R_SHAFT + 0.15, R_SHAFT + 0.15, 0.5, STEEL_D, 40).T(0, Y_CAP, 0))
-    # entrance porch (OSM way 307143831)
-    glass.append(B(-1.5, 0.85, 0.0, 2.9, 2.55, 4.05, GLASS_C))
-    metal.append(B(-1.7, 1.05, 2.9, 3.25, 2.4, 4.25, STEEL))
-    metal.append(B(-1.7, 1.05, FOUND, 0.0, 2.4, 4.25, STEEL_D))
-    return merge(metal), merge(dark), merge(glass)
-
-
-def lifts():
-    out, glass = [], []
-    for sx in (1, -1):
-        x_r = sx * (R_SHAFT + 1.7)
-        for z in (-0.75, 0.75):
-            out.append(B(min(x_r, x_r + sx * 0.25), max(x_r, x_r + sx * 0.25), 0.0, 87.0, z - 0.12, z + 0.12, IRON))
-        for y in np.arange(3.0, 86.0, 3.5):                                  # brackets to the shaft
-            out.append(B(min(sx * 2.7, x_r), max(sx * 2.7, x_r), y, y + 0.25, -0.85, 0.85, IRON))
-            p0, p1 = (x_r, y + 0.25, 0.0), (sx * 2.85, y + 1.6, 0.0)
-            out.append(tube([p0, p1], 0.08, IRON, 5))
-        yc = 46.0 if sx > 0 else 0.3                                         # the glass cabins
-        glass.append(B(min(sx * 3.25, sx * 4.6), max(sx * 3.25, sx * 4.6), yc, yc + 2.6, -0.62, 0.62, GLASS_C))
-        out.append(B(min(sx * 3.25, sx * 4.6), max(sx * 3.25, sx * 4.6), yc + 2.6, yc + 2.8, -0.65, 0.65, STEEL))
-    return merge(out), merge(glass)
-
-
-# ── The deck ─────────────────────────────────────────────────────────────────
-def deck():
-    metal, dark, glass, lamps = [], [], [], []
-    n = 72
-    P = arc_pts(R, n)                                                         # outer edge
-    P_in = arc_pts(R - 0.45, n)
-    P_gal = arc_pts(R - 0.3, n)
-
-    def collar(r):
-        out = []
-        for i, (x, z) in enumerate(P):
-            a = math.atan2(z, x)
-            if i in (0, n):                                                   # the ends lie on the straight edge
-                xx = math.copysign(math.sqrt(max(r * r - ZC * ZC, 0)), x)
-                out.append((xx, ZC))
-            else:
-                out.append((r * math.cos(a), r * math.sin(a)))
-        return out
-    Q = collar(R_SHAFT + 0.2)
-    M = [(q[0] + 0.72 * (p[0] - q[0]), q[1] + 0.72 * (p[1] - q[1])) for q, p in zip(Q, P_in)]
-    metal.append(ring_strip(Q, Y_COLLAR, M, Y_MID, PANEL))                    # underside: light panels
-    dark.append(ring_strip(M, Y_MID, P_in, Y_RIM, DARK))                      # dark band with the lamps
-    for k in range(4, n - 3, 3):
-        q, p = np.array(M[k]), np.array(P_in[k])
-        c = q + 0.55 * (p - q)
-        y = Y_MID + 0.55 * (Y_RIM - Y_MID) - 0.05
-        lamps.append(cyl(0.32, 0.32, 0.06, LAMP, 10).T(c[0], y - 0.03, c[1]))
-    glass.append(ring_strip(P_in, Y_RIM, P, Y_FLOOR, GLASS_C))               # sloping glazed band
-    P_out = arc_pts(R + 0.1, n)
-    metal.append(ring_strip(P_out, Y_FLOOR, P_out, Y_GAL, STEEL))             # slab edge
-    glass.append(ring_strip(P_gal, Y_GAL, P_gal, Y_ROOF - 0.6, GLASS_C))      # the gallery
-    for i in range(0, n + 1, 3):                                               # its mullions
-        x, z = P_gal[i]
-        metal.append(B(x - 0.08, x + 0.08, Y_GAL, Y_ROOF - 0.6, z - 0.08, z + 0.08, STEEL))
-    metal.append(ring_strip(P_out, Y_ROOF - 0.6, P_out, Y_ROOF, STEEL))      # roof edge
-    metal.append(ring_strip(P_out, Y_FLOOR, P, Y_FLOOR, STEEL))              # little ledges
-    metal.append(ring_strip(P_out, Y_ROOF, P_gal, Y_ROOF, STEEL))
-    roof = [(x, z) for x, z in P_gal]
-    metal.append(poly_y(roof, Y_ROOF, STEEL_D))
-    metal.append(ring_strip(P_out, Y_GAL, P_gal, Y_GAL, STEEL, flip=True))
-    # the straight edge (north side of the D): closing walls each side of the shaft
-    xe, xw = P[0][0], P[-1][0]
-    xs = math.sqrt(R_SHAFT ** 2 - ZC ** 2)
-    for x_end, x_sh in ((xe, xs), (xw, -xs)):
-        metal.append(poly_wall([(x_sh, Y_COLLAR), (x_end, Y_RIM), (x_end, Y_GAL), (x_sh, Y_GAL)], ZC, PANEL))
-        glass.append(poly_wall([(x_sh, Y_GAL), (x_end, Y_GAL), (x_end, Y_ROOF - 0.6), (x_sh, Y_ROOF - 0.6)], ZC - 0.02, GLASS_C))
-        metal.append(poly_wall([(x_sh, Y_ROOF - 0.6), (x_end, Y_ROOF - 0.6), (x_end, Y_ROOF), (x_sh, Y_ROOF)], ZC - 0.04, STEEL))
-        for x in np.linspace(x_sh, x_end, 6)[1:-1]:
-            metal.append(B(x - 0.08, x + 0.08, Y_GAL, Y_ROOF - 0.6, ZC - 0.2, ZC, STEEL))
-    # the glazed block jutting north around the shaft (OSM: x −5.4 … 7.8, to 1.3 m north of the edge)
-    bx0, bx1, bz0 = -5.4, 7.8, -1.3
-    metal.append(B(bx0, bx1, 86.0, 86.4, bz0, ZC + 0.2, PANEL))
-    glass.append(B(bx0 + 0.1, bx1 - 0.1, 86.4, Y_ROOF - 0.6, bz0 + 0.1, ZC + 0.2, GLASS_C))
-    metal.append(B(bx0, bx1, Y_ROOF - 0.6, Y_ROOF + 0.05, bz0, ZC + 0.2, STEEL))
-    for y in (89.2, Y_FLOOR, 94.9):
-        metal.append(B(bx0, bx1, y, y + 0.3, bz0 - 0.02, bz0 + 0.12, STEEL))
-    for x in np.linspace(bx0, bx1, 9):
-        metal.append(B(x - 0.09, x + 0.09, 86.4, Y_ROOF - 0.6, bz0 - 0.04, bz0 + 0.12, STEEL))
-    return merge(metal), merge(dark), merge(glass), merge(lamps)
-
-
-def ring():
-    """The ring walkway that closes the circle on the north, with its railing and the struts to the shaft."""
-    out = []
-    dz = ZC - CZ
-    t0 = math.atan2(dz, math.sqrt(R * R - dz * dz))
-    ts = np.linspace(math.pi - t0, 2 * math.pi + t0, 49)                      # west end, round the north, east end
-    o = [(CX + R * math.cos(t), CZ + R * math.sin(t)) for t in ts]
-    i_ = [(CX + (R - 1.25) * math.cos(t), CZ + (R - 1.25) * math.sin(t)) for t in ts]
-    y0, y1 = Y_ROOF - 1.0, Y_ROOF - 0.1
-    out.append(ring_strip(o, y0, o, y1, STEEL, flip=True))
-    out.append(ring_strip(i_, y0, i_, y1, STEEL))
-    out.append(ring_strip(o, y1, i_, y1, STEEL_D))
-    out.append(ring_strip(o, y0, i_, y0, STEEL, flip=True))
-    rail = [(CX + (R - 0.1) * math.cos(t), CZ + (R - 0.1) * math.sin(t)) for t in ts]
-    out.append(ring_strip(rail, y1, rail, y1 + 1.1, (0.55, 0.56, 0.58), flip=True))
-    for t in ts[::4]:
-        out.append(cyl(0.05, 0.05, 1.15, STEEL, 5).T(CX + (R - 0.6) * math.cos(t), y1, CZ + (R - 0.6) * math.sin(t)))
-    for t in (math.radians(-90 - 42), math.radians(-90 + 42)):                 # V struts from the shaft
-        tip = (CX + (R - 0.6) * math.cos(t), y0 + 0.1, CZ + (R - 0.6) * math.sin(t))
-        a = math.atan2(tip[2], tip[0])
-        for ys in (89.0, 94.5):
-            base = (R_SHAFT * math.cos(a), ys, R_SHAFT * math.sin(a))
-            out.append(tube([base, tip], 0.22, STEEL, 8))
-    return merge(out)
-
-
-def mast():
-    out = []
-    h = Y_MAST - Y_CAP - 0.5
-    y0 = Y_CAP + 0.5
-    legs = []
+# ── The head of the shaft and the mast, 110 m ──────────────────────────────────────────────────────────────────────
+prism("steel", 3.15, 3.15, 80.9, 82.3, ST * 0.92, 20)
+MW, MR = np.array((0.88, 0.88, 0.86)), np.array((0.78, 0.15, 0.13))
+N, y0, y1 = 14, 82.3, 109.4
+for i in range(N):
+    p, q = y0 + (y1 - y0) * i / N, y0 + (y1 - y0) * (i + 1) / N
+    c = MR if (i // 2) % 2 else MW
     for k in range(3):
-        a = 2 * math.pi * k / 3 + 0.3
-        legs.append(((0.9 * math.cos(a), 0.9 * math.sin(a)), (0.3 * math.cos(a), 0.3 * math.sin(a))))
-    for (b, t) in legs:
-        out.append(tube([(b[0], y0, b[1]), (t[0], y0 + h, t[1])], 0.06, MAST, 5))
-    nseg = 7
-    for s in range(nseg):                                                      # zig-zag bracing
-        f0, f1 = s / nseg, (s + 1) / nseg
-        for k in range(3):
-            (b0, t0), (b1, t1) = legs[k], legs[(k + 1) % 3]
-            p = lambda bb, tt, f: (bb[0] + (tt[0] - bb[0]) * f, y0 + h * f, bb[1] + (tt[1] - bb[1]) * f)  # noqa: E731
-            out.append(tube([p(b0, t0, f0), p(b1, t1, f1)], 0.03, MAST, 4))
-    for yy, w in ((y0 + 3.5, 2.6), (y0 + 6.5, 2.0)):                           # cross-arms with antennas
-        out.append(B(-w / 2, w / 2, yy, yy + 0.1, -0.05, 0.05, MAST))
-        for sx in (-1, 1):
-            out.append(cyl(0.06, 0.06, 1.2, MAST, 5).T(sx * w / 2, yy - 0.6, 0))
-    out.append(cyl(0.12, 0.12, 0.25, RED, 8).T(0, y0 + h, 0))
-    return merge(out)
-
-
-def main():
-    out = ROOT / "models" / "Q386413"
-    out.mkdir(parents=True, exist_ok=True)
-    s_metal, s_dark, s_glass = shaft()
-    l_iron, l_glass = lifts()
-    d_metal, d_dark, d_glass, d_lamps = deck()
-    metal = merge([s_metal, d_metal, ring(), mast()])
-    glass = merge([s_glass, l_glass, d_glass])
-    other = merge([s_dark, l_iron, d_dark, d_lamps])
-    parts = [("steel", metal, {"material": "steel"}), ("glass", glass, {"material": "glass"}), ("dark", other)]
-    tris, size = write_glb(out / "model.glb", parts, roughness=0.7, materials={"glass": GLASS, "steel": METAL})
-    allv = np.vstack([metal.v, glass.v, other.v])
-    lo, hi = allv.min(0), allv.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
-
-
-if __name__ == "__main__":
-    main()
+        u = lambda j: (0.75 * math.sin(2 * math.pi * j / 3), 0.75 * math.cos(2 * math.pi * j / 3))  # noqa: E731
+        (xa, za), (xb, zb) = u(k), u(k + 1)
+        limb("metal", (xa, p, za), (xa, q, za), 0.08, 0.08, c, 4)
+        limb("metal", (xa, p, za), (xb, q, zb), 0.045, 0.045, c, 3)
+        limb("metal", (xa, q, za), (xb, q, zb), 0.045, 0.045, c, 3)
+for y, w in ((87.0, 2.6), (97.5, 1.9), (105.5, 1.6)):
+    limb("steel", (-w, y, 0.4), (w, y, 0.4), 0.05, 0.05, SD, 3)
+    for s in (-1, 1):
+        limb("steel", (s * w, y - 0.5, 0.4), (s * w, y + 1.7, 0.4), 0.07, 0.05, ST, 3)
+prism("metal", 0.2, 0.05, y1, 110.0, MR, 6)
+save("Q386413", vary=0.05, look={"glass": {"roughness": 0.25}})

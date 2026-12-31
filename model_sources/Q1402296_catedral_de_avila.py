@@ -7,31 +7,26 @@ flying buttresses of the 13th–14th centuries, the Puerta de los Apóstoles mov
 side by Juan Guas (died 1496) in the 15th century, the west portal remade in the 18th century; no single author.
 Public domain.
 
-What is modelled: the fortress-cathedral up to the city wall — the cimorro (the apse built as a great
-semicircular tower of the wall: the lower body with its machicolation on corbels and battlements, the upper drum
-set back with its own battlements), the high choir and apse rising behind it with the flying buttresses on their
-piers, the transept, the nave with its brick upper body, clerestory windows and two rows of flying buttresses
-over the aisles, the low aisles and side chapels, the north tower (corner buttresses with balls, paired arched
-openings, bell storey, diamond frieze, battlements and corner pinnacles), the unfinished south tower, the west
-front with its portal, frieze of niches and great pointed window under a crenellated screen, the Puerta de los
-Apóstoles in its recess on the north side, the octagonal chapel on the north-east, the sacristy block, and the
-cloister (four galleries round an open garth with its floor, the granite cresting). Grey granite of Ávila
-(«piedra berroqueña»); the red-and-white «piedra sangrante» of the chevet is inside and not shown.
+What is modelled: the cimorro (the apse built as a great tower of the city wall: half columns and slits, the heavy
+machicolation on corbels, two rings of battlements), the high choir with its battlements and its double flying
+buttresses, the transept with its rose windows, the nave with its great traceried windows and brick eaves, aisles,
+flyers and pinnacled piers; the north tower with its pairs of stepped buttresses edged with granite balls, its paired
+openings, steep gables, diamond frieze, battlements and stone spire; the unfinished south tower; the west front with
+the deep portal, the tier of statues and the great window; the chapel of San Segundo with its giant pilasters, oval
+windows and balustrade; the Puerta de los Apóstoles; the octagonal chapel; and the cloister with its garden and its
+Renaissance cresting.
+Not modelled: interiors, sculpture (only suggested), the lions and chains of the square.
 
 Measurements (see meta.json for the sources):
-- OpenStreetMap way 50694497 (outline of the cathedral, 49 building:parts with heights) and way 242626759 (the
-  cloister, 8 m). The nave runs at 90.6° (its OSM parts and the cloister agree), so the west front faces 270.6°.
-  Heights from the OSM parts: nave 30 m to the ridge, transept 30 m, north tower 41 m to the battlements, west
-  screen 31 m, south tower 29 m, aisles and chapels 13–15 m, choir and apse 27 m, sacristy 13–15 m, octagonal
-  chapel 19–25 m; flying buttresses and their piers as mapped (three on each side of the nave at 6.9, 17.0 and
-  27.4 m from the crossing, four on each side of the choir, four round the apse).
-- The cimorro: its plan is the OSM outline (the same one the model of the walls, Q3050235, uses). Levels from
-  photos (machicolation ≈ 11.4 m, lower battlements ≈ 15 m, upper drum ≈ 20 m above the ground outside it,
-  ±15 %) and the IGN MDT05 ground: 1128.5 m outside the cimorro, 1131 m on the Plaza de la Catedral (y = 0).
-- Photos (Wikimedia Commons) for the west front, the tower and the cimorro.
+- Plan: OpenStreetMap ways 50694497 (outline and building:parts) and 242626759 (the cloister); the nave runs at 90.6°;
+  roofs, flyers and piers also from the PNOA orthophoto (© IGN, CC BY 4.0).
+- Heights: building heights of the IGN (mdsn_e025, LiDAR, 1 m steps): nave and transept 30–31 m at the ridge, choir 27,
+  north tower 42, south tower 29, aisles 13–16, cloister 8, octagonal chapel 18 and 26, the ring of the cimorro 17–20.
+  Storeys and openings read on Wikimedia Commons photographs scaled with those (±0.5–1 m).
+- Ground: IGN MDT05: 1131 m on the Plaza de la Catedral (y = 0), 1128.5 m outside the cimorro.
 
 Axes (docs/MODEL_SPEC.md): +Y up, the west front faces +Z (heading 270.6°), +X to the south (cloister side);
-origin on the ground at the centroid of the OSM outline of the cathedral; y = 0 is the Plaza de la Catedral.
+origin on the ground at the centroid of the OSM outline of the cathedral.
 
     python model_sources/Q1402296_catedral_de_avila.py   -> models/Q1402296/model.glb
 """
@@ -43,33 +38,11 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, lathe, triangulate, ring_area, cap, walls, offset, fbm, write_glb  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from archkit import *  # noqa: E402,F403
+from meshkit import offset, ring_area  # noqa: E402
 
-QID = "Q1402296"
-OUT = ROOT / "models" / QID / "model.glb"
-rng = np.random.default_rng(1172)
-
-GRANITE = (0.70, 0.675, 0.625)          # grey granite of Ávila
-GRANITE_L = (0.76, 0.735, 0.68)
-GRANITE_D = (0.58, 0.56, 0.52)
-CREAM = (0.86, 0.82, 0.72)              # the limestone of the west portal and the Apóstoles portal
-BRICK = (0.66, 0.45, 0.35)
-TILE = (0.67, 0.40, 0.29)               # roof tiles
-LEAD = (0.52, 0.53, 0.54)
-GLASS = (0.12, 0.12, 0.14)
-DARK = (0.07, 0.065, 0.06)
-GRASS = (0.38, 0.50, 0.27)
-GRAVEL = (0.74, 0.70, 0.62)
-LEAF = (0.22, 0.34, 0.17)
-TRUNK = (0.36, 0.30, 0.24)
-IRON = (0.12, 0.12, 0.12)
-
-FOUND = -6.0
-G_OUT = -2.5                            # the ground outside the cimorro (MDT05 1128.5 m) in model y
-
-# ── Plans: OpenStreetMap ways 50694497 and 242626759 in model metres (© OpenStreetMap contributors, ODbL) ─────
+# OpenStreetMap © OpenStreetMap contributors, ODbL; metres in the model axes
 OUTLINE = [(20.8, -25.1), (20.8, -13.6), (34.8, -13.5), (34.8, 6.4), (21.6, 6.3), (21.6, 15.6), (16.1, 15.6),
            (16.0, 50.5), (13.7, 50.5), (13.7, 48.9), (7.2, 48.9), (7.2, 50.6), (4.9, 50.6), (4.9, 47.4), (0.7, 47.3),
            (-3.4, 47.2), (-3.4, 49.2), (-5.7, 49.3), (-5.6, 47.0), (-12.1, 46.8), (-12.1, 48.7), (-14.2, 48.7),
@@ -85,624 +58,611 @@ CLOISTER_OUT = [(16.0, 49.4), (16.1, 6.4), (57.2, 6.6), (57.1, 20.2), (57.0, 46.
 GARTH = [(21.7, 11.6), (52.1, 11.7), (52.0, 40.8), (21.7, 40.4)]
 OCTAGON = [(-30.83, -18.2), (-30.88, -23.44), (-27.02, -27.14), (-22.14, -27.07), (-18.54, -23.48), (-18.48, -18.3),
            (-21.97, -14.46), (-26.91, -14.55)]
-DRUM_PIERS = [((5.33, -42.0), (5.0, -34.4)), ((12.4, -36.1), (5.6, -31.0)), ((-10.2, -36.8), (-3.9, -31.6)),
-              ((-3.05, -41.9), (-1.5, -34.2))]
 
-NX0, NX1 = -5.5, 6.6                    # the nave and choir (central vessel)
-NXC = (NX0 + NX1) / 2
-APSE_C, APSE_R = (NXC, -28.0), (NX1 - NX0) / 2
-
-
-# ── Helpers ──────────────────────────────────────────────────────────────────
-def tint(c, k=0.025):
-    return tuple(np.clip(np.array(c) * (1 + rng.normal(0, k)), 0, 1))
-
-
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
-
-
-def rect(x0, x1, z0, z1):
-    return [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+STONE = (0.80, 0.775, 0.725)        # grey granite of Ávila
+LIGHT = (0.87, 0.845, 0.795)
+SHADE = (0.665, 0.64, 0.60)
+CREAM = (0.80, 0.765, 0.69)          # the limestone of the portals
+BRICK = (0.585, 0.44, 0.365)
+TILE, TILE_D = (0.55, 0.375, 0.295), (0.47, 0.34, 0.28)
+LEAD = (0.47, 0.50, 0.53)
+GLASS, DARK, DOOR = (0.13, 0.14, 0.16), (0.075, 0.07, 0.065), (0.24, 0.16, 0.10)
+GRASS, HEDGE, GRAVEL = (0.32, 0.42, 0.22), (0.20, 0.31, 0.16), (0.70, 0.66, 0.58)
+ST, BR, TE = "sillares", "ladrillo", "teja"
+FOOT, OUTG = -6.0, -2.5                 # foot of the walls; the ground outside the cimorro
+NX0, NX1 = -5.5, 6.6                    # the central vessel
+NXC, NW = (NX0 + NX1) / 2, (NX1 - NX0) / 2
+ZT0, ZT1, ZN = -13.6, -1.5, 35.4        # the transept; the west end of the nave between the towers
+FLY = (6.9, 17.0, 27.4)
 
 
-def ccw(P):
-    P = [tuple(p) for p in P]
-    return P if ring_area(P) > 0 else P[::-1]
+def south(x, z0, z1):
+    return side((x, z1), (x, z0))
 
 
-def prism(P, y0, y1, c, top_c=None):
-    return merge([walls(P, y0, y1, c), cap(P, y1, c if top_c is None else top_c)])
+def north(x, z0, z1):
+    return side((x, z0), (x, z1))
 
 
-def sphere(r, c, seg=8, rings=5):
-    prof = [(r * math.sin(t), -r * math.cos(t)) for t in np.linspace(0, math.pi, rings + 1)]
-    return lathe(prof, c, seg)
-
-
-def oriented_box(cx, cz, ang, w, d, y0, y1, c):
-    """A box w (along the direction ang, radians in x/z) × d, standing from y0 to y1."""
-    return box(w, y1 - y0, d, c).R(0, -ang, 0).T(cx, y0, cz)
-
-
-def fix_up(m, centre):
-    a, b, c = m.v[m.f[:, 0]], m.v[m.f[:, 1]], m.v[m.f[:, 2]]
-    n = np.cross(b - a, c - a)
-    flip = np.einsum("ij,ij->i", n, (a + b + c) / 3 - np.array(centre)) < 0
-    m.f[flip] = m.f[flip][:, ::-1]
-    return m
-
-
-def gable(x0, x1, z0, z1, E, R, c, along="z", over=0.4):
-    """A gabled roof (ridge along z or x) with its two gable walls."""
-    if along == "z":
-        xm = (x0 + x1) / 2
-        V = [(x0 - over, E, z0), (xm, R, z0), (xm, R, z1), (x0 - over, E, z1),
-             (x1 + over, E, z0), (xm, R, z0), (xm, R, z1), (x1 + over, E, z1)]
-        g = [(x0, E, z0), (x1, E, z0), (xm, R, z0), (x0, E, z1), (x1, E, z1), (xm, R, z1)]
-    else:
-        zm = (z0 + z1) / 2
-        V = [(x0, E, z0 - over), (x0, R, zm), (x1, R, zm), (x1, E, z0 - over),
-             (x0, E, z1 + over), (x0, R, zm), (x1, R, zm), (x1, E, z1 + over)]
-        g = [(x0, E, z0), (x0, E, z1), (x0, R, zm), (x1, E, z0), (x1, E, z1), (x1, R, zm)]
-    roof = fix_up(Mesh(V, [(0, 1, 2), (0, 2, 3), (4, 5, 6), (4, 6, 7)], c),
-                  ((x0 + x1) / 2, E - 5, (z0 + z1) / 2))
-    ends = Mesh(g, [(0, 1, 2), (3, 5, 4)], tint(GRANITE))
-    return [roof, ends]
-
-
-def hip(x0, x1, z0, z1, E, R, c):
-    L, W = x1 - x0, z1 - z0
-    if L >= W:
-        a, b = (x0 + W / 2, (z0 + z1) / 2), (x1 - W / 2, (z0 + z1) / 2)
-    else:
-        a, b = ((x0 + x1) / 2, z0 + L / 2), ((x0 + x1) / 2, z1 - L / 2)
-    c00, c10, c11, c01 = (x0, E, z0), (x1, E, z0), (x1, E, z1), (x0, E, z1)
-    A, Bp = (a[0], R, a[1]), (b[0], R, b[1])
-    if L >= W:
-        faces = [(c00, c10, Bp, A), (c11, c01, A, Bp), (c01, c00, A), (c10, c11, Bp)]
-    else:
-        faces = [(c10, c11, Bp, A), (c01, c00, A, Bp), (c00, c10, A), (c11, c01, Bp)]
-    V, F = [], []
-    for fc in faces:
-        o = len(V); V += list(fc)
-        F += [(o, o + 1, o + 2)] + ([(o, o + 2, o + 3)] if len(fc) == 4 else [])
-    return fix_up(Mesh(V, F, c), ((x0 + x1) / 2, E - 5, (z0 + z1) / 2))
-
-
-def skillion(x0, x1, z0, z1, ylo, yhi, high_side, c):
-    """A lean-to roof over a rectangle, high on the side '+x', '-x', '+z' or '-z', with its side walls."""
-    def y(x, z):
-        t = {"+x": (x - x0) / (x1 - x0), "-x": (x1 - x) / (x1 - x0),
-             "+z": (z - z0) / (z1 - z0), "-z": (z1 - z) / (z1 - z0)}[high_side]
-        return ylo + (yhi - ylo) * t
-    P = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
-    V = [(x, y(x, z), z) for x, z in P]
-    roof = fix_up(Mesh(V, [(0, 1, 2), (0, 2, 3)], c), ((x0 + x1) / 2, ylo - 5, (z0 + z1) / 2))
-    sides = []
-    for i in range(4):
-        (xa, za), (xb, zb) = P[i], P[(i + 1) % 4]
-        sides.append(Mesh([(xa, ylo - 0.01, za), (xb, ylo - 0.01, zb), (xb, y(xb, zb), zb), (xa, y(xa, za), za)],
-                          [(0, 2, 1), (0, 3, 2)], tint(GRANITE)))
-    return [roof] + [fix_up(s, ((x0 + x1) / 2, ylo, (z0 + z1) / 2)) for s in sides]
-
-
-def lancet(u, y0, w, h, seg=5):
-    """A pointed arch window outline in a wall's (u, y) plane."""
-    r = w * 0.85
-    ys = y0 + h - math.sqrt(max(r * r - (r - w / 2) ** 2, 0.01))
-    pts = [(u - w / 2, y0), (u + w / 2, y0)]
-    cxr, cxl = u + w / 2 - r, u - w / 2 + r
-    a_top = math.acos((r - w / 2) / r)
-    pts += [(cxr + r * math.cos(a), ys + r * math.sin(a)) for a in np.linspace(0, a_top, seg)]
-    pts += [(cxl - r * math.cos(a), ys + r * math.sin(a)) for a in np.linspace(a_top, 0, seg)][1:]
-    return pts
-
-
-def round_arch(u, y0, w, h, seg=6):
-    ys = y0 + h - w / 2
-    return [(u - w / 2, y0), (u + w / 2, y0)] + [(u + w / 2 * math.cos(a), ys + w / 2 * math.sin(a))
-                                                  for a in np.linspace(0, math.pi, seg + 1)]
-
-
-class Face:
-    """A wall plane: start a (x, z), along t, outward normal n."""
-
-    def __init__(self, a, t, n):
-        self.a, self.t, self.n = np.asarray(a, float), np.asarray(t, float), np.asarray(n, float)
-
-    def P(self, u, y, w):
-        p = self.a + self.t * u + self.n * w
-        return (p[0], y, p[1])
-
-    def poly(self, pts, c, w=0.06):
-        V = [self.P(u, y, w) for u, y in pts]
-        F = [(0, i, i + 1) for i in range(1, len(V) - 1)]
-        m = Mesh(V, F, c)
-        a, b, cc = np.array(V[0]), np.array(V[1]), np.array(V[2])
-        nn = np.cross(b - a, cc - a)
-        if np.dot([nn[0], nn[2]], self.n) < 0:
-            m.f = m.f[:, ::-1]
-        return m
-
-    def slab(self, u0, u1, y0, y1, w0, w1, c):
-        P = [self.P(u, y, w) for w in (w0, w1) for y in (y0, y1) for u in (u0, u1)]
-        quads = [(4, 5, 7, 6), (1, 0, 2, 3), (0, 4, 6, 2), (5, 1, 3, 7), (6, 7, 3, 2), (0, 1, 5, 4)]
-        V, F = [], []
-        for q in quads:
-            o = len(V); V += [P[k] for k in q]; F += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-        return fix_up(Mesh(V, F, c), np.mean(np.array(P), 0))
-
-
-def face_xz(x0, z0, x1, z1, outward):
-    a, b = np.array([x0, z0], float), np.array([x1, z1], float)
-    L = float(np.linalg.norm(b - a))
-    return Face(a, (b - a) / L, np.asarray(outward, float)), L
-
-
-def merlons_along(P, y0, h, depth, c, pitch=1.75, w=0.95, closed=False, cap_h=0.35):
-    """Merlons with pyramidal caps along a polyline (x, z)."""
-    out = []
-    P = [np.array(p, float) for p in P]
-    n = len(P) if closed else len(P) - 1
+def balls(u, w, y0, y1, step=0.85, s=0.17, q=1):
+    """The granite balls along the edge u of a buttress whose face is at w."""
+    n = int((y1 - y0) / step)
     for i in range(n):
-        a, b = P[i], P[(i + 1) % len(P)]
-        L = float(np.linalg.norm(b - a))
-        if L < 0.5:
-            continue
-        ang = math.atan2(b[1] - a[1], b[0] - a[0])
-        k = max(1, int(L / pitch))
-        for j in range(k):
-            p = a + (b - a) * (j + 0.5) / k
-            out.append(oriented_box(p[0], p[1], ang, w, depth, y0, y0 + h, c))
-            if cap_h:
-                out.append(cyl(0.7 * w, 0.0, cap_h, c, 4).R(0, -ang + math.pi / 4, 0).T(p[0], y0 + h, p[1]))
-    return out
+        y = y0 + (i + 0.5) * step
+        a, b, t = (u, y - s * 1.3, w), (u, y + s * 1.3, w), (u + q * s, y, w + s)
+        add(ST, [a, (u - q * s * 1.5, y, w), t], LIGHT, (0, -0.2, 1))
+        add(ST, [b, (u - q * s * 1.5, y, w), t], LIGHT, (0, 0.6, 1))
+        add(ST, [a, (u, y, w - s * 1.5), t], LIGHT, (q, -0.2, 0))
+        add(ST, [b, (u, y, w - s * 1.5), t], LIGHT, (q, 0.6, 0))
 
 
-def band_along(P, y0, y1, w_out, c, closed=False, w_in=0.0):
-    """A projecting band (string course, machicolation, parapet) along a polyline, w_out metres outwards
-    (to the right of the direction of travel)."""
+# ── The cimorro ─────────────────────────────────────────────────────────────
+def grow(P, d, c):
+    """An open line pushed d away from the centre c (each point along the mean normal)."""
     P = np.array(P, float)
-    if closed:
-        P = np.vstack([P, P[:1]])
-    out = []
-    for i in range(len(P) - 1):
-        a, b = P[i], P[i + 1]
-        L = float(np.linalg.norm(b - a))
-        if L < 1e-3:
-            continue
-        t = (b - a) / L
-        n = np.array([t[1], -t[0]])
-        f = Face(a, t, n)
-        out.append(f.slab(-0.02, L + 0.02, y0, y1, -w_in, w_out, c))
-    return out
+    t = np.gradient(P, axis=0)
+    n = np.stack([t[:, 1], -t[:, 0]], 1) / np.linalg.norm(t, axis=1)[:, None]
+    n[(n * (P - np.array(c))).sum(1) < 0] *= -1
+    return [tuple(p) for p in P + n * d]
 
 
-def offset_open(P, d, ctr):
-    """Offset an open polyline by d away from (or, d < 0, towards) the point ctr."""
+def resample(P, step):
     P = np.array(P, float)
-    out = []
-    for i in range(len(P)):
-        a = P[max(i - 1, 0)]; b = P[min(i + 1, len(P) - 1)]
-        t = (b - a) / (np.linalg.norm(b - a) or 1)
-        n = np.array([t[1], -t[0]])
-        if np.dot(n, P[i] - np.array(ctr)) < 0:
-            n = -n
-        out.append(P[i] + n * d)
-    return out
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    q = np.linspace(0, s[-1], int(round(s[-1] / step)) + 1)
+    return [(float(np.interp(v, s, P[:, 0])), float(np.interp(v, s, P[:, 1]))) for v in q]
 
 
-def vprofile(a, b, prof, depth, c):
-    """A slab standing in the vertical plane through a→b: prof = [(s 0..1, y)], depth across."""
-    a, b = np.array(a, float), np.array(b, float)
-    t = b - a
-    n = np.array([t[1], -t[0]]) / (np.linalg.norm(t) or 1) * depth / 2
-    pts2 = [(s, y) for s, y in prof]
-    tri_pts, tris = triangulate(pts2)
-    out = []
-    for sgn in (1, -1):
-        V = [(a[0] + t[0] * s + n[0] * sgn, y, a[1] + t[1] * s + n[1] * sgn) for s, y in tri_pts]
-        out.append(Mesh(V, tris if sgn > 0 else tris[:, ::-1], c))
-    V, F = [], []
-    m = len(tri_pts)
-    ring = [tuple(p) for p in tri_pts]
-    for i in range(m):
-        s0, y0 = ring[i]; s1, y1 = ring[(i + 1) % m]
-        o = len(V)
-        V += [(a[0] + t[0] * s0 + n[0], y0, a[1] + t[1] * s0 + n[1]), (a[0] + t[0] * s1 + n[0], y1, a[1] + t[1] * s1 + n[1]),
-              (a[0] + t[0] * s1 - n[0], y1, a[1] + t[1] * s1 - n[1]), (a[0] + t[0] * s0 - n[0], y0, a[1] + t[1] * s0 - n[1])]
-        F += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-    out.append(Mesh(V, F, c))
-    mm = merge(out)
-    ctr = (a[0] + t[0] * 0.5, float(np.mean([p[1] for p in prof])), a[1] + t[1] * 0.5)
-    return fix_up(mm, ctr)
+def cimorro():
+    C = (1.4, -29.0)
+    arc = resample(APSE_ARC, 2.3)
+    if arc[0][0] < arc[-1][0]:
+        arc = arc[::-1]                                    # from the south round to the north: left to right outside
+    y1, y2, y3, y4 = OUTG + 10.6, OUTG + 14.6, OUTG + 17.2, OUTG + 18.6
+    low = list(zip(arc, arc[1:]))
+    for i, (a, b) in enumerate(low):
+        with side(a, b):
+            L = math.dist(a, b)
+            o = [op(0, 0.85, OUTG + 4.4, OUTG + 7.4, 0.42)] if i % 4 == 2 else []
+            wall(ST, -L / 2 - 0.02, L / 2 + 0.02, FOOT, y1, STONE, 0.0, o, n=2)
+            for q in o:
+                recess(ST, q, 0.6, LIGHT, DARK, k=0.7, n=2)
+                band(ST, q, 0.25, LIGHT, 0.05, n=2)
+            for k in (-0.6, 0.6):                          # the corbels of the machicolation
+                with at(0, k):
+                    P = [(0.0, y1 - 1.5), (0.55, y1 - 0.95), (0.95, y1 - 0.4), (0.95, y1), (0.0, y1)]
+                    for q in (-1, 1):
+                        add(ST, [(q * 0.27, y, w) for w, y in P], SHADE, (q, 0, 0))
+                    for (w0, ya), (w1, yb) in zip(P[:3], P[1:4]):
+                        add(ST, [(-0.27, ya, w0), (0.27, ya, w0), (0.27, yb, w1), (-0.27, yb, w1)], LIGHT, (0, -0.6, 1))
+    for i in range(2, len(arc) - 1, 4):                    # half columns
+        p = grow(arc, 0.05, C)[i]
+        lat(ST, [(0.6, FOOT), (0.6, OUTG + 1.2), (0.4, OUTG + 1.4), (0.4, y1 - 2.0), (0.6, y1 - 1.5)], LIGHT, 8, p[0], p[1])
 
+    def crown(P, ya, yb, top, inner, ws=0.0):
+        """A wall ring from ya to yb with its walk behind and the pointed merlons."""
+        for a, b in zip(P, P[1:]):
+            L = math.dist(a, b)
+            with side(a, b):
+                rect(ST, -L / 2 - 0.02, L / 2 + 0.02, ya, yb, STONE)
+                add(ST, [(-L / 2, yb, -0.6), (L / 2, yb, -0.6), (L / 2, yb, 0), (-L / 2, yb, 0)], LIGHT, (0, 1, 0))
+                n = max(1, int(round(L / 2.1)))
+                for k in range(n):
+                    u = (k + 0.5) * L / n - L / 2
+                    merlons(ST, u - 0.55, u + 0.55, yb, top - yb, 1.1, 0.0, 0.6, STONE, cap_h=0.55)
+        Q = grow(P, -0.6, C)
+        for a, b in zip(Q[::-1], Q[::-1][1:]):             # the inside of the parapet
+            L = math.dist(a, b)
+            with side(a, b):
+                rect(ST, -L / 2, L / 2, inner, yb, SHADE)
 
-def flyer(p_out, p_in, y_out, y_in, c, depth=0.9):
-    """A flying buttress: from the top of its pier (p_out, y_out) to the wall (p_in, y_in), arched underneath."""
-    prof = []
-    N = 8
-    for k in range(N + 1):
-        s = k / N
-        prof.append((s, y_out + (y_in - y_out) * s + 0.9))
-    for k in range(N, -1, -1):
-        s = k / N
-        top = y_out + (y_in - y_out) * s
-        prof.append((s, top - 0.2 - 2.6 * (1 - math.sin(math.pi / 2 * s)) * (1 - s) - 1.2 * s * s))
-    return vprofile(p_out, p_in, prof, depth, c)
-
-
-def pier(x, z, w, d, y0, y1, c, pin=1.8):
-    return [B(x - w / 2, x + w / 2, y0, y1, z - d / 2, z + d / 2, c),
-            cyl(min(w, d) * 0.45, 0.0, pin, c, 4).R(0, math.pi / 4, 0).T(x, y1, z)]
-
-
-def weather(m, seed=5, amp=0.08):
-    k = fbm(m.v, (0.35, 0.12, 0.35), seed, 3) - 0.5
-    m.c = np.clip(m.c * (1 + amp * 2 * k[:, None]) * (1 - 0.06 * np.clip(-m.v[:, 1:2] / 4, 0, 1)), 0, 1)
-    return m
-
-
-# ── The cimorro and the chevet ──────────────────────────────────────────────
-T1 = G_OUT + 14.5                       # lower terrace of the cimorro (parapet to +15.5)
-T2 = G_OUT + 19.5                       # upper drum terrace (parapet to +20.5)
-CHEVET = [(-17.9, -13.6), (-17.9, -29.0)] + APSE_ARC + [(20.8, -25.1), (20.8, -13.6)]
-DRUM_C = (1.4, -29.5)
-
-
-def chevet():
-    out = []
-    arc = np.array(APSE_ARC, float)
-    ctr = DRUM_C
-    # lower body to the lower terrace, slightly outside the outline so that it covers the cimorro of the walls
-    body = ccw(offset(CHEVET, 0.12))
-    out.append(prism(body, FOUND, T1, tint(GRANITE), top_c=GRANITE_D))
-    # machicolation on corbels at 11.4 m above the ground outside, string course under the parapet
-    out += band_along(offset_open(arc, 0.12, ctr), G_OUT + 11.4, G_OUT + 12.6, 0.85, tint(GRANITE, 0.01))
-    corb = offset_open(arc, 0.5, ctr)
-    for i in range(len(corb) - 1):
-        a, b = np.array(corb[i]), np.array(corb[i + 1])
-        L = float(np.linalg.norm(b - a)); ang = math.atan2(b[1] - a[1], b[0] - a[0])
-        for j in range(max(1, int(L / 1.7))):
-            p = a + (b - a) * (j + 0.5) / max(1, int(L / 1.7))
-            out.append(oriented_box(p[0], p[1], ang, 0.55, 0.8, G_OUT + 10.3, G_OUT + 11.4, GRANITE_D))
-    # half-columns of Fruchel's apse between the windows, up to the corbels
-    for k in range(1, len(arc) - 1, 3):
-        p = np.array(offset_open(arc, 0.35, ctr)[k])
-        out.append(cyl(0.38, 0.38, G_OUT + 10.3 - FOUND, GRANITE_L, 8).T(p[0], FOUND, p[1]))
-    # lower parapet with merlons on the arc
-    par = offset_open(arc, 0.12 + 0.85 - 0.4, ctr)
-    out += band_along(par, T1, T1 + 1.0, 0.4, tint(GRANITE), w_in=0.4)
-    out += merlons_along(par, T1 + 0.9, 1.15, 0.8, tint(GRANITE))
-    # the upper drum, 3.2 m inside the arc, with its corbelled band and battlements
-    up = offset_open(arc, -3.2, ctr)
-    drum = ccw([tuple(p) for p in up] + [(16.0, -16.0), (-14.0, -16.0)])
-    out.append(prism(drum, T1 - 0.3, T2, tint(GRANITE), top_c=GRANITE_D))
-    out += band_along(offset_open(up, 0.0, ctr), T2 - 1.2, T2 - 0.2, 0.55, tint(GRANITE, 0.01))
-    par2 = offset_open(up, 0.0, ctr)
-    out += band_along(par2, T2, T2 + 1.0, 0.3, tint(GRANITE), w_in=0.45)
-    out += merlons_along(par2, T2 + 0.9, 1.15, 0.8, tint(GRANITE))
-    # windows of the apse chapels (tall round-headed slits) on the lower body
-    for k in range(2, len(arc) - 2, 4):
-        a, b = arc[k], arc[k + 1]
-        f, L = face_xz(a[0], a[1], b[0], b[1], np.array([b[1] - a[1], -(b[0] - a[0])]) / np.linalg.norm(b - a))
-        if np.dot(f.n, a - np.array(ctr)) < 0:
-            f.n = -f.n
-        out.append(f.poly(round_arch(L / 2, G_OUT + 4.5, 0.9, 3.0), GLASS, 0.2))
-    return out
+    P1 = grow(arc, 0.95, C)
+    for a, b in zip(P1, P1[1:]):
+        L = math.dist(a, b)
+        with side(a, b):
+            add(ST, [(-L / 2, y1, 0), (L / 2, y1, 0), (L / 2, y1, -1.0), (-L / 2, y1, -1.0)], SHADE, (0, -1, 0))
+    crown(P1, y1, y2, y2 + 1.0, y2 - 1.3)
+    P2 = grow(arc, -2.3, C)
+    for a, b in zip(P2, P2[1:]):
+        L = math.dist(a, b)
+        with side(a, b):
+            rect(ST, -L / 2 - 0.02, L / 2 + 0.02, y2 - 1.4, y3, STONE)
+            n = max(1, int(L / 0.95))
+            for k in range(n):
+                u = (k + 0.5) * L / n - L / 2
+                add(ST, [(u - 0.2, y3 - 0.7, 0), (u + 0.2, y3 - 0.7, 0), (u + 0.2, y3, 0.5), (u - 0.2, y3, 0.5)], SHADE, (0, -0.6, 1))
+            add(ST, [(-L / 2, y3, 0), (L / 2, y3, 0), (L / 2, y3, 0.5), (-L / 2, y3, 0.5)], SHADE, (0, -1, 0))
+    crown(grow(arc, -1.8, C), y3, y4, y4 + 1.4, y4 - 1.3)
+    deck(ST, grow(arc, 0.4, C), y2 - 1.3, SHADE)
+    deck(ST, [(16.4, ZT0), (-14.2, ZT0)] + grow(arc, -2.4, C)[::-1], y4 - 1.3, SHADE)
+    # the straight walls back to the transept, over the chapels
+    for x, sd in ((16.4, south), (-14.2, north)):
+        with sd(x, -31.0 if x > 0 else -30.0, ZT0):
+            L = (-31.0 if x > 0 else -30.0) - ZT0
+            rect(ST, L / 2, -L / 2, 8.0, y4 - 1.3, STONE)
+    with south(20.8, -26.0, ZT0):
+        rect(ST, -6.2, 6.2, FOOT, 13.0, STONE)
+    up(TE, [(20.8, 13.0, -26.0), (20.8, 13.0, ZT0), (16.4, 15.4, ZT0), (16.4, 15.4, -26.0)], TILE)
 
 
 def choir():
-    """The high choir and apse inside the drum, with their flying buttresses."""
-    out = []
-    E, R = 25.0, 28.6
-    zc = APSE_C[1]
-    semi = [(NXC + APSE_R * math.cos(a), zc - APSE_R * math.sin(a)) for a in np.linspace(0, math.pi, 13)]
-    plan = ccw([(NX1, -13.6)] + semi + [(NX0, -13.6)])
-    out.append(walls(plan, T1, 22.5, tint(GRANITE)))
-    out.append(walls(plan, 22.5, E, tint(BRICK)))
-    out.append(cap(plan, E, TILE))
-    out += gable(NX0, NX1, zc, -13.6, E, R, tint(TILE), "z")[:1]
-    V = [(x, E, z) for x, z in semi] + [(NXC, R, zc)]
-    F = [(i, i + 1, len(semi)) for i in range(len(semi) - 1)]
-    out.append(fix_up(Mesh(V, F, tint(TILE)), (NXC, E - 5, zc)))
-    # clerestory windows
-    for k in range(1, 12, 2):
-        a = math.pi * k / 12
-        p = np.array([NXC + APSE_R * math.cos(a), zc - APSE_R * math.sin(a)])
-        n = (p - np.array(APSE_C)) / APSE_R
-        f = Face(p, np.array([-n[1], n[0]]), n)
-        out.append(f.poly(lancet(0, 17.8, 1.3, 4.0), GLASS, 0.08))
-    for x, sgn in ((NX1, 1), (NX0, -1)):
-        f, L = face_xz(x, -13.6, x, zc, (sgn, 0))
-        for u in (3.6, 10.6):
-            out.append(f.poly(lancet(u, 17.5, 2.0, 4.6), GLASS, 0.08))
-    # piers on the sides of the choir and round the apse, with their flyers (OSM 26–27 m)
-    for z in (-16.9, -20.6, -24.2, -28.0):
-        out += pier(15.75, z, 3.0, 0.9, T1, 23.5, tint(GRANITE)) + pier(-12.55, z, 3.0, 0.9, T1, 23.5, tint(GRANITE))
-        out.append(flyer((14.3, z), (NX1, z), 21.2, 22.6, tint(GRANITE), 0.8))
-        out.append(flyer((-11.1, z), (NX0, z), 21.2, 22.6, tint(GRANITE), 0.8))
-    for (po, _) in DRUM_PIERS:
-        d = np.array(po) - np.array(APSE_C)
-        pi = np.array(APSE_C) + d / np.linalg.norm(d) * APSE_R
-        out += pier(po[0], po[1], 1.4, 1.4, T2, 24.0, tint(GRANITE))
-        out.append(flyer(po, pi, 21.8, 22.8, tint(GRANITE)))
-    # roof of the ambulatory and chapels between the drum and the choir: lean-to tiles
-    out.append(cap(ccw([(-14.0, -16.0), (16.0, -16.0)] + [tuple(p) for p in offset_open(np.array(APSE_ARC), -3.6, DRUM_C)][::-1]),
-                   T2 + 0.05, tint(TILE)))
-    return out
+    zc, E = -28.0, 25.6
+    semi = [(NXC + NW * math.cos(a), zc - NW * math.sin(a)) for a in np.linspace(0, math.pi, 8)]
+    ring_ = [(NX1, ZT0)] + [(NX1, zc)] + semi[1:-1] + [(NX0, zc), (NX0, ZT0)]
+    for a, b, L in sides(ring_, False):
+        with side(a, b):
+            if L > 9:
+                al = [op((i - 1.5) * 3.6, 1.9, 17.6, 23.2, 1.5) for i in range(4)]
+            else:
+                al = [op(0, 1.5, 17.6, 23.2, 1.2)]
+            wall(ST, -L / 2, L / 2, 14.0, E, STONE, 0.0, al, n=2)
+            for o in al:
+                window(ST, o, 0.6, LIGHT, GLASS, 2 if L > 9 else 0, 0.16, 0.2, n=2)
+            cornice(ST, -L / 2, L / 2, E - 0.5, 0.5, 0.35, LIGHT)
+            merlons(ST, -L / 2, L / 2, E, 1.5, 0.95, 0.75, 0.5, STONE, 0.3, 0.35)
+    # the grey roof behind the battlements
+    up("lead", [(NX1 - 0.3, E, ZT0), (NX1 - 0.3, E, zc), (NXC, 27.4, zc), (NXC, 27.4, ZT0)], LEAD)
+    up("lead", [(NX0 + 0.3, E, ZT0), (NX0 + 0.3, E, zc), (NXC, 27.4, zc), (NXC, 27.4, ZT0)], LEAD)
+    fan("lead", [(NXC + (x - NXC) * 0.95, zc + (z - zc) * 0.95) for x, z in semi], E, (NXC, 27.4, zc), np.array(LEAD) * 0.94)
+
+    def buttr(px, pz, ang, reach, y):
+        """A pier of the chevet at reach metres from the wall point (px, pz), with its two flyers."""
+        with at(ang, px, pz):
+            slab(ST, [(-0.6, 13.0), (0.6, 13.0), (0.6, y), (-0.6, y)], reach - 1.0, reach + 1.0, STONE, skip=(0, 2))
+            add(ST, [(-0.7, y, reach + 1.1), (0.7, y, reach + 1.1), (0.7, y + 1.0, reach - 1.0), (-0.7, y + 1.0, reach - 1.0)], LIGHT, (0, 1, 0.4))
+            pinnacle(ST, 0, reach + 0.3, y + 0.2, 0.42, 2.6, LIGHT, gab=False)
+            flyer(ST, 0, (reach - 0.9, y - 0.6), (0.0, 23.6), 0.4, STONE, 0.8, 0.35, 5)
+            flyer(ST, 0, (reach - 0.9, y - 4.2), (0.0, 19.8), 0.4, SHADE, 0.7, 0.3, 4)
+
+    for z in (-17.2, -20.9, -24.6, -28.2):
+        buttr(NX1, z, 90, 8.6, 21.4)
+        buttr(NX0, z, -90, 7.4, 21.4)
+    for a in (28, 62, 90, 118, 152):
+        t = math.radians(a)
+        buttr(NXC + NW * math.cos(t), zc - NW * math.sin(t), 90 + a, 8.2, 21.0)
 
 
-# ── Nave, aisles, transept ──────────────────────────────────────────────────
-NAVE_Z0, NAVE_Z1 = -13.6, 35.4
-FLYERS_Z = (6.9, 17.0, 27.4)
+# ── Nave and transept ────────────────────────────────────────────────────────
+def screen(o, d, c):
+    """The great windows of the nave: a row of lights, and above it the net of circles of the head."""
+    u, w, y0, ap, r = o
+    b = recess(ST, o, d, c, GLASS, k=0.94, n=5)
+    W, t, z = b[1], 0.15, -d + 0.12
+    ys = ap - r
+    n = max(3, int(round(W / 1.15)))
+    g = W / n
+    band(ST, o, 0.5, LIGHT, 0.08, n=5)
+    for i in range(1, n):
+        x = u - W / 2 + i * g
+        rect(ST, x - t / 2, x + t / 2, y0, ys, LIGHT, z)
+    for i in range(n):
+        x = u - W / 2 + (i + 0.5) * g
+        strip(ST, curve(g, ys, g * 0.5, x, 2), curve(g * 0.8, ys - 0.16, g * 0.4, x, 2), LIGHT, z)
+    rect(ST, u - W / 2, u + W / 2, ys, ys + 0.2, LIGHT, z + 0.02)
+    rect(ST, u - W / 2, u + W / 2, y0 + 1.4, y0 + 1.6, LIGHT, z + 0.02)
+    R = g * 0.5
+    h, r2 = W / 2, b[4]
+    k = (r2 * r2 + h * h) / (2 * h)                        # radius of the two arcs of the head
+    for j in range(int(r2 / (g * 0.87)) + 1):
+        y = ys + 0.2 + R + j * g * 0.87
+        for i in range(-n, n + 1):
+            x = (i + (0.5 if (j + n) % 2 == 0 else 0.0)) * g
+            if (abs(x) + k - h) ** 2 + (y - ys) ** 2 < (k - R * 0.75) ** 2:
+                ring(ST, u + x, y, R * 0.68, R, LIGHT, z, 8)
 
 
 def nave():
-    out = []
-    E, R = 27.0, 30.0
-    out.append(walls(rect(NX0, NX1, NAVE_Z0, NAVE_Z1), FOUND, 24.0, tint(GRANITE)))
-    out.append(walls(rect(NX0, NX1, NAVE_Z0, NAVE_Z1), 24.0, E, tint(BRICK)))
-    out += gable(NX0, NX1, NAVE_Z0, NAVE_Z1, E, R, tint(TILE), "z")
-    # clerestory: two lancets a bay between the flyers
-    for x, sgn in ((NX1, 1), (NX0, -1)):
-        f, L = face_xz(x, -1.5, x, NAVE_Z1, (sgn, 0))
-        bounds = [-1.5] + list(FLYERS_Z) + [33.2]
-        for z0, z1 in zip(bounds[:-1], bounds[1:]):
-            for fr in (0.33, 0.67):
-                u = (z0 + (z1 - z0) * fr) + 1.5
-                out.append(f.poly(lancet(u, 17.0, 1.6, 5.6), GLASS, 0.08))
-        out.append(f.slab(-0.1, L + 0.1, 23.8, 24.2, -0.05, 0.25, GRANITE_L))
-    # flying buttresses over the aisles, on their piers (OSM: piers 24 m, flyers 24–28 m)
-    for z in FLYERS_Z:
-        out += pier(13.6, z, 4.8, 2.1, FOUND, 24.0, tint(GRANITE)) + pier(-13.4, z, 4.8, 2.1, FOUND, 24.0, tint(GRANITE))
-        for p_out, x_in in (((11.4, z), NX1), ((-11.2, z), NX0)):
-            out.append(flyer(p_out, (x_in, z), 21.5, 23.8, tint(GRANITE)))
-    return out
-
-
-def aisles():
-    out = []
-    # south aisle (x 6.6–16.1), lean-to roof against the nave
-    out.append(walls(rect(NX1, 16.1, -1.5, 35.4), FOUND, 12.5, tint(GRANITE)))
-    out += skillion(NX1, 16.1, -1.5, 35.4, 12.5, 16.0, "-x", tint(TILE))
-    # north aisle and the chapels (x −22.2 to −5.5), with the recess of the Puerta de los Apóstoles
-    for z0, z1 in ((-1.5, 6.75), (15.25, 46.6)):
-        out.append(walls(rect(-22.2, NX0, z0, z1), FOUND, 12.5, tint(GRANITE)))
-        out += skillion(-22.2, NX0, z0, z1, 12.5, 16.0, "+x", tint(TILE))
-    out.append(walls(rect(-16.55, NX0, 6.75, 15.25), FOUND, 13.0, tint(GRANITE)))
-    out += gable(-16.55, NX0, 6.75, 15.25, 13.0, 15.5, tint(TILE), "x")
-    # buttress bumps of the outline on the north and south sides
-    for z in (-1.5, 6.9, 17.0, 27.4):
-        out.append(B(16.0, 17.6, FOUND, 11.5, z - 0.9, z + 0.9, tint(GRANITE)))
-    for z in (17.0, 27.4, 38.0):
-        out.append(B(-23.6, -22.1, FOUND, 11.5, z - 0.9, z + 0.9, tint(GRANITE)))
-    # parapets on the aisle walls
-    out += band_along([(-22.2, -1.5), (-22.2, 46.6)], 12.3, 13.2, 0.35, GRANITE_L, w_in=0.3)
-    # chapel windows
-    for x, sgn, zs in ((-22.2, -1, (21.0, 30.0, 40.5)), (16.1, 1, (1.5, 11.5, 22.0, 31.5))):
-        f, L = face_xz(x, -1.5, x, 46.6, (sgn, 0))
-        for z in zs:
-            out.append(f.poly(lancet(z + 1.5, 4.5, 1.5, 4.8), GLASS, 0.1))
-    return out
+    E, R = 28.4, 30.8
+    bays = [(ZT1, FLY[0])] + list(zip(FLY, FLY[1:])) + [(FLY[2], ZN)]
+    for x, sd, zs in ((NX1, south, 1), (NX0, north, -1)):
+        with sd(x, ZT1, ZN):
+            L, zm = ZN - ZT1, (ZN + ZT1) / 2
+            uz = lambda z: (zm - z) * zs                   # noqa: E731
+            al = [op(round(uz((a + b) / 2), 3), min(8.2, b - a - 2.0), 15.2, 25.2, min(8.2, b - a - 2.0) * 0.62) for a, b in bays]
+            wall(ST, -L / 2, L / 2, 12.0, 26.0, STONE, 0.0, al, n=5)
+            for o in al:
+                screen(o, 0.8, STONE)
+            rect(BR, -L / 2, L / 2, 26.0, E, BRICK, 0.04)
+            cornice(BR, -L / 2, L / 2, E - 0.3, 0.3, 0.35, BRICK)
+            for z in FLY:
+                u = uz(z)
+                s = 1.05
+                with at(0, u, 0):                          # the pier over the aisle, its flyer and its pinnacle
+                    w0, w1 = 7.0, 9.6
+                    yp = 25.6
+                    bx(ST, -s, s, FOOT, yp, w0, w1, STONE, "xXzZ")
+                    cornice(ST, -s, s, yp - 0.4, 0.4, 0.25, LIGHT, w1)
+                    deck(ST, [(-s, w0), (s, w0), (s, w1), (-s, w1)], yp, LIGHT)
+                    pinnacle(ST, 0, (w0 + w1) / 2, yp, 0.95, 7.0, LIGHT, 0.25, crock=6)
+                    flyer(ST, 0, (w0, 23.2), (0.0, 25.6), 0.55, STONE, 0.9, 0.35, 6)
+    hip(TE, [(NX0 - 0.45, ZN), (NX0 - 0.45, ZT0 + 6), (NX1 + 0.45, ZT0 + 6), (NX1 + 0.45, ZN)], E, R - E, TILE, (0, 0))
+    # the aisles
+    with south(16.1, ZT1, ZN):
+        L = ZN - ZT1
+        al = [op(round((L / (len(bays))) * (i - 1.5), 2), 1.6, 9.2, 12.0, 1.0) for i in range(4)]
+        wall(ST, -L / 2, L / 2, FOOT, 13.2, STONE, 0.0, al, n=2)
+        for o in al:
+            window(ST, o, 0.5, LIGHT, GLASS, 0, n=2)
+        cornice(ST, -L / 2, L / 2, 12.8, 0.4, 0.3, LIGHT)
+    up(TE, [(16.5, 13.1, ZT1), (16.5, 13.1, ZN), (NX1, 15.2, ZN), (NX1, 15.2, ZT1)], TILE)
+    up(TE, [(-13.6, 13.6, ZT1), (-13.6, 13.6, ZN), (NX0, 15.2, ZN), (NX0, 15.2, ZT1)], TILE)
 
 
 def transept():
-    out = []
-    E, R = 27.0, 30.0
-    x0, x1, z0, z1 = -22.7, 24.0, -13.6, -1.5
-    out.append(walls(rect(x0, x1, z0, z1), FOUND, 24.0, tint(GRANITE)))
-    out.append(walls(rect(x0, x1, z0, z1), 24.0, E, tint(BRICK)))
-    out += gable(x0, x1, z0, z1, E, R, tint(TILE), "x")
-    # the north and south ends: a great lancet each; buttresses at the corners
-    for x, sgn in ((x0, -1), (x1, 1)):
-        f, L = face_xz(x, z0, x, z1, (sgn, 0))
-        out.append(f.poly(lancet(L / 2, 13.0, 3.6, 9.0), GLASS, 0.08))
-        out.append(f.poly([(L / 2 - 2.0, 6.0), (L / 2 + 2.0, 6.0), (L / 2 + 2.0, 11.0), (L / 2 - 2.0, 11.0)], GRANITE_L, 0.06))
-    for z in (-12.0, -2.6):
-        out.append(B(-24.6, x0, FOUND, 22.0, z - 1.0, z + 1.0, tint(GRANITE)))
-    # sacristy block south of the transept (OSM 13–15 m)
-    out.append(walls(rect(16.1, 34.8, -6.5, 6.4), FOUND, 13.0, tint(GRANITE)))
-    out += gable(16.1, 34.8, -6.5, 6.4, 13.0, 15.0, tint(TILE), "x")
-    out.append(walls(rect(20.8, 34.8, -13.5, -6.5), FOUND, 12.0, tint(GRANITE)))
-    out += skillion(20.8, 34.8, -13.5, -6.5, 12.0, 13.0, "+z", tint(TILE))
-    # the north-east chapel with its octagonal drum and pyramid (OSM 19 / 25 m)
-    out.append(walls(rect(-32.7, -16.4, -28.9, -12.6), FOUND, 17.0, tint(GRANITE)))
-    out.append(cap(rect(-32.7, -16.4, -28.9, -12.6), 17.0, tint(TILE)))
-    out += band_along(ccw(rect(-32.7, -16.4, -28.9, -12.6)), 16.4, 17.3, 0.4, GRANITE_L, closed=True)
-    octo = ccw(OCTAGON)
-    out.append(walls(octo, 17.0, 23.0, tint(GRANITE)))
-    oc = np.mean(np.array(OCTAGON), 0)
-    V = [(x, 23.0, z) for x, z in octo] + [(oc[0], 26.5, oc[1])]
-    out.append(fix_up(Mesh(V, [(i, (i + 1) % 8, 8) for i in range(8)], tint(LEAD)), (oc[0], 20, oc[1])))
-    out.append(sphere(0.35, GRANITE_L).T(oc[0], 26.8, oc[1]))
-    for i in range(0, 8, 2):
-        a, b = np.array(octo[i]), np.array(octo[(i + 1) % 8])
-        f, L = face_xz(a[0], a[1], b[0], b[1], (0, 0))
-        nn = np.array([f.t[1], -f.t[0]])
-        f.n = nn if np.dot(nn, a - oc) > 0 else -nn
-        out.append(f.poly(round_arch(L / 2, 19.0, 1.2, 2.6), GLASS, 0.06))
-    return out
+    E, R = 28.6, 31.0
+    x0, x1 = -22.7, 24.0
+    for a, b, y in (((NX0, ZT1), (x0, ZT1), 0), ((x1, ZT1), (NX1, ZT1), 0), ((x0, ZT0), (-14.2, ZT0), 1), ((NX1, ZT0), (x1, ZT0), 1),
+                    ((-14.2, ZT0), (NX0, ZT0), 1)):
+        a, b = (b, a) if y == 0 else (b, a)
+        L = math.dist(a, b)
+        with side(a, b):
+            rect(ST, -L / 2, L / 2, FOOT, 25.6, STONE)
+            rect(BR, -L / 2, L / 2, 25.6, E, BRICK, 0.03)
+            cornice(BR, -L / 2, L / 2, E - 0.3, 0.3, 0.35, BRICK)
+    zc, hw = (ZT0 + ZT1) / 2, (ZT1 - ZT0) / 2
+    for x, sd, sg in ((x1, south, 1), (x0, north, -1)):
+        with sd(x, ZT0, ZT1):
+            if sg > 0:                                     # the great rose of the south
+                y, r = 22.6, 3.3
+                al = [op(0, 7.6, 18.8, 26.4, 3.8)]
+                wall(ST, -hw, hw, FOOT, 26.6, STONE, 0.0, al, n=6)
+                recess(ST, al[0], 0.7, STONE, SHADE, n=6)
+                for k in range(3):
+                    ring(ST, 0, y, r + 0.45 * k, r + 0.45 * k + 0.36, LIGHT, -0.68 + 0.25 * k, 24)
+                rose(ST, 0, y, r, LIGHT, GLASS, -0.66, 12, 0.2)
+                for i in range(12):
+                    a = 2 * math.pi * (i + 0.5) / 12
+                    ring(ST, 0.62 * r * math.cos(a), y + 0.62 * r * math.sin(a), 0.32, 0.45, LIGHT, -0.5, 8)
+            else:
+                al = [op(q * 1.75, 2.5, 13.6, 20.6, 2.0) for q in (-1, 1)]
+                wall(ST, -hw, hw, FOOT, 26.6, STONE, 0.0, al, n=3)
+                for o in al:
+                    window(ST, o, 0.6, LIGHT, GLASS, 2, 0.17, 0.35, n=3)
+                ring(ST, 0, 23.6, 1.7, 2.2, LIGHT, 0.08, 16)
+                rose(ST, 0, 23.6, 1.7, LIGHT, GLASS, 0.03, 8, 0.15, seg=16)
+            rect(BR, -hw, hw, 26.6, E, BRICK, 0.03)
+            cornice(BR, -hw, hw, E - 0.3, 0.3, 0.35, BRICK)
+            for q in (-1, 1):                              # the corner buttresses with their brick caps
+                a, b = sorted((q * hw, q * (hw - 2.5)))
+                bx(ST, a, b, FOOT, 26.0, -0.4, 1.7, STONE, "xXzZ")
+                bx(BR, a, b, 26.0, 28.9, -0.4, 1.7, BRICK, "xXzZ")
+                for y in (9.0, 17.5, 25.6):
+                    cornice(ST, a, b, y, 0.35, 0.18, LIGHT, 1.7, True)
+                hip(TE, [(a - 0.3, 2.0), (b + 0.3, 2.0), (b + 0.3, -0.7), (a - 0.3, -0.7)], 28.9, 0.7, TILE)
+    hip(TE, [(x0 - 0.5, ZT1 + 0.4), (x1 + 0.5, ZT1 + 0.4), (x1 + 0.5, ZT0 - 0.4), (x0 - 0.5, ZT0 - 0.4)], E, R - E, TILE, (3.0, 3.0))
+    # the sacristies south of the transept
+    for (a, b, c, e), y, h in (((16.1, 34.8, ZT1, 6.4), 13.0, 2.4), ((24.0, 34.8, -13.5, ZT1), 12.4, 2.0)):
+        for p, q, L in sides([(a, c), (b, c), (b, e), (a, e)]):
+            with side(p, q):
+                al = [op((i - 1) * 5.0, 1.0, 5.0, 6.8, 0) for i in range(3)] if L > 10 else []
+                wall(ST, -L / 2, L / 2, FOOT, y, STONE, 0.0, al, n=1)
+                for o in al:
+                    recess(ST, o, 0.35, LIGHT, DARK, n=1)
+                cornice(ST, -L / 2, L / 2, y - 0.35, 0.35, 0.35, LIGHT)
+        hip(TE, [(a - 0.4, e + 0.4), (b + 0.4, e + 0.4), (b + 0.4, c - 0.4), (a - 0.4, c - 0.4)], y, h, TILE_D)
 
 
-# ── West front and towers ────────────────────────────────────────────────────
+def octagon():
+    """The chapel of the Velada: a plain square block, the brick octagon with its round windows and the lead roof."""
+    P = [(-32.7, -28.9), (-16.5, -28.9), (-16.5, -12.6), (-32.7, -12.6)]
+    for a, b, L in sides(P):
+        with side(a, b):
+            al = [op(0, 1.7, 11.0, 13.8, 0)]
+            wall(ST, -L / 2, L / 2, FOOT, 17.2, STONE, 0.0, al, n=1)
+            recess(ST, al[0], 0.5, LIGHT, DARK, n=1)
+            band(ST, al[0], 0.3, LIGHT, 0.05, True, n=1)
+            cornice(ST, -L / 2, L / 2, 16.6, 0.8, 0.55, LIGHT, 0.0, True)
+            for q in (-1, 1):
+                a_, b_ = sorted((q * L / 2, q * (L / 2 - 1.2)))
+                rect(ST, a_, b_, FOOT, 16.6, LIGHT, 0.14)
+    deck("lead", P, 17.35, LEAD)
+    O = OCTAGON
+    c = np.mean(np.array(O), 0)
+    for a, b, L in sides(O):
+        with side(a, b):
+            rect(BR, -L / 2, L / 2, 17.3, 23.4, BRICK)
+            for q in (-1, 1):
+                a_, b_ = sorted((q * L / 2, q * (L / 2 - 0.5)))
+                rect(ST, a_, b_, 17.3, 23.4, LIGHT, 0.08)
+            disc(ST, 0, 20.6, 1.35, DARK, 0.05, 14)
+            ring(ST, 0, 20.6, 1.3, 1.85, LIGHT, 0.12, 14)
+            cornice(ST, -L / 2, L / 2, 23.0, 0.7, 0.6, LIGHT, 0.0, True)
+    Q = [tuple(c + (np.array(p) - c) * 1.09) for p in O]
+    fan("lead", Q + Q[:1], 23.7, (c[0], 26.6, c[1]), LEAD)
+    lat(ST, [(0.35, 26.3), (0.2, 27.0), (0.4, 27.4), (0.0, 28.2)], LIGHT, 6, c[0], c[1])
+
+
+# ── The west ─────────────────────────────────────────────────────────────────
+def pair(y0, y1, w, u=2.0, gable=0.0, cm=LIGHT, rings=2):
+    return [op(q * u, w, y0, y1, w * 0.6) for q in (-1, 1)]
+
+
+def tower_opening(o, gab=0.0):
+    recess(ST, o, 1.2, STONE, DARK, k=0.92, n=3)
+    for k in range(3):
+        band(ST, (o[0], o[1] + 0.5 * k, o[2], o[3] + 0.3 * k, o[4] * (1 + 0.5 * k / o[1])), 0.16, LIGHT if k % 2 == 0 else SHADE, 0.2 - 0.05 * k, n=3)
+    if gab:
+        h, y = o[1] * 0.72, o[3] - 0.6
+        for q in (-1, 1):
+            bar(ST, (o[0] + q * h, y), (o[0], y + gab), 0.34, LIGHT, 0.22)
+
+
+def corner(u0, u1, w, top, bal=True, strings=(10.0, 18.0, 25.6, 33.0), pin=True, y0=FOOT):
+    """One buttress of a tower: shaft, strings, balls on both edges and its pinnacle."""
+    bx(ST, u0, u1, y0, top, 0.0, w, STONE, "xXzZY")
+    for y in strings:
+        if y < top - 2:
+            cornice(ST, u0, u1, y, 0.35, 0.16, LIGHT, w, True)
+    if bal:
+        for u, q in ((u0, -1), (u1, 1)):
+            balls(u, w, 13.0, top - 0.5, q=q)
+    if pin:
+        m, r = (u0 + u1) / 2, (u1 - u0) / 2
+        cornice(ST, u0, u1, top - 0.4, 0.4, 0.2, LIGHT, w, True)
+        pinnacle(ST, m, w / 2 + 0.1, top, r * 0.72, 4.4, LIGHT, 0.12, crock=6)
+
+
 def north_tower():
-    out = []
-    x0, x1, z0, z1 = -16.9, -3.4, 33.2, 47.0
-    TOP = 38.6
-    out.append(prism(rect(x0, x1, z0, z1), FOUND, TOP, tint(GRANITE), top_c=GRANITE_D))
-    out.append(B(x0 + 2.5, x1 - 2.5, TOP, 40.0, z0 + 2.5, z1 - 2.5, tint(TILE)))
-    # diamond frieze: a darker band, the battlements, the corner turrets with balls and pinnacles
-    out.append(B(x0 - 0.15, x1 + 0.15, 34.4, 38.0, z0 - 0.15, z1 + 0.15, tint((0.64, 0.61, 0.56))))
-    out += band_along(ccw(rect(x0, x1, z0, z1)), TOP - 0.3, TOP + 0.9, 0.3, GRANITE_L, closed=True, w_in=0.5)
-    out += merlons_along(ccw(rect(x0 + 0.2, x1 - 0.2, z0 + 0.2, z1 - 0.2)), TOP + 0.9, 1.4, 0.8, tint(GRANITE), pitch=1.9, closed=True)
-    for x, z in ((x0, z0), (x1, z0), (x0, z1), (x1, z1)):
-        out.append(B(x - 1.3, x + 1.3, FOUND, TOP + 1.2, z - 1.3, z + 1.3, tint(GRANITE)))
-        out.append(cyl(1.0, 0.0, 4.4, tint(GRANITE_L), 8).T(x, TOP + 1.2, z))
-        # the granite balls along the edges of the corner buttresses
-        for y in np.arange(2.0, TOP, 2.2):
-            for dx, dz in ((1.35, 0), (-1.35, 0), (0, 1.35), (0, -1.35)):
-                if (x + dx - (x0 + x1) / 2) * dx > 0 or (z + dz - (z0 + z1) / 2) * dz > 0:
-                    out.append(sphere(0.22, GRANITE_L, 6, 4).T(x + dx, y, z + dz))
-    # openings: paired round-arched windows (lower stage), bell storey with two openings and gables, clock
-    for f, L in (face_xz(x0, z1, x1, z1, (0, 1)), face_xz(x1, z0, x0, z0, (0, -1)),
-                 face_xz(x0, z0, x0, z1, (-1, 0)), face_xz(x1, z1, x1, z0, (1, 0))):
-        for u in (L / 2 - 2.0, L / 2 + 2.0):
-            out.append(f.poly(round_arch(u, 19.0, 1.9, 4.3), DARK, 0.08))
-            out.append(f.poly(round_arch(u, 26.8, 1.9, 4.6), DARK, 0.08))
-            out.append(f.poly([(u - 1.6, 31.6), (u + 1.6, 31.6), (u, 33.8)], GRANITE_L, 0.1))
-        out.append(f.slab(1.3, L - 1.3, 18.4, 18.8, -0.05, 0.3, GRANITE_L))
-        out.append(f.slab(1.3, L - 1.3, 26.2, 26.6, -0.05, 0.3, GRANITE_L))
-    f, L = face_xz(x0, z1, x1, z1, (0, 1))
-    out.append(f.poly([(L / 2 + 0.85 * math.cos(a), 24.0 + 0.85 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 16, endpoint=False)],
-                      (0.85, 0.84, 0.80), 0.1))
-    return out
-
-
-def west_front():
-    out = []
-    zf = 47.3
-    x0, x1 = -3.4, 4.9
-    out.append(prism(rect(x0, x1, 35.4, zf), FOUND, 29.4, tint(GRANITE), top_c=GRANITE_D))
-    out.append(B(x0, x1, 29.4, 30.2, zf - 1.2, zf, tint(BRICK)))
-    out += merlons_along([(x0 + 0.3, zf - 0.6), (x1 - 0.3, zf - 0.6)], 30.2, 0.9, 1.0, tint(BRICK), pitch=1.3, cap_h=0.0)
-    f, L = face_xz(x0, zf, x1, zf, (0, 1))
-    u = L / 2
-    # the portal: pointed arch in light stone with archivolts, the door, the frieze of niches, the great window
-    out.append(f.slab(u - 3.8, u + 3.8, 0.0, 13.0, -0.05, 0.5, tint(CREAM, 0.01)))
-    for k, (w, h) in enumerate(((6.8, 11.6), (5.6, 10.6), (4.4, 9.6))):
-        out.append(f.poly(lancet(u, 1.2, w, h), tint(CREAM, 0.03) if k % 2 else tint((0.80, 0.76, 0.66), 0.02), 0.52 + 0.03 * k))
-    out.append(f.poly(round_arch(u, 0.0, 2.4, 4.6), (0.28, 0.20, 0.13), 0.62))
-    out.append(f.slab(u - 3.9, u + 3.9, 13.0, 17.2, -0.05, 0.35, tint(CREAM, 0.01)))
-    for k in range(7):
-        out.append(f.poly([(u - 3.3 + k * 1.1, 13.6), (u - 2.7 + k * 1.1, 13.6), (u - 2.7 + k * 1.1, 16.4), (u - 3.3 + k * 1.1, 16.4)],
-                          (0.62, 0.58, 0.50), 0.4))
-    out.append(f.poly(lancet(u, 17.6, 6.2, 8.0), GRANITE_L, 0.08))
-    out.append(f.poly(lancet(u, 18.0, 5.4, 7.2), GLASS, 0.12))
-    out.append(f.poly([(u + 2.1 * math.cos(a), 22.7 + 2.1 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 18, endpoint=False)],
-                      GRANITE_L, 0.15))
-    out.append(f.poly([(u + 1.6 * math.cos(a), 22.7 + 1.6 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 18, endpoint=False)],
-                      GLASS, 0.17))
-    # small square openings in the brick band under the battlements
-    for k in range(6):
-        out.append(f.poly([(0.9 + k * 1.3, 28.0), (1.5 + k * 1.3, 28.0), (1.5 + k * 1.3, 28.6), (0.9 + k * 1.3, 28.6)], DARK, 0.05))
-    # the buttresses of the front (outline bumps)
-    for bx0, bx1, bz in ((-5.7, -3.4, 49.3), (4.9, 7.2, 50.6), (13.7, 16.0, 50.5)):
-        out.append(B(bx0, bx1, FOUND, 30.5 if bx0 > -6 else 33.0, 45.0, bz, tint(GRANITE)))
-        out.append(B(bx0 - 0.1, bx1 + 0.1, 12.0, 12.5, 45.0, bz + 0.15, GRANITE_L))
-    # the lamp-post lions of the plaza are not modelled; the low wall north of the tower carries a balustrade
-    out.append(B(-22.1, -16.9, 12.8, 13.7, 46.0, 46.6, GRANITE_L))
-    return out
+    x0, x1, z0, z1, T = -14.2, -3.4, ZN, 46.9, 40.6
+    F = [((x0, z1), (x1, z1)), ((x1, z1), (x1, z0)), ((x1, z0), (x0, z0)), ((x0, z0), (x0, z1))]
+    for i, (a, b) in enumerate(F):
+        L = math.dist(a, b)
+        with side(a, b):
+            al = pair(14.6, 19.8, 1.9) + pair(27.0, 32.6, 1.9)
+            wall(ST, -L / 2, L / 2, FOOT, T, STONE, 0.0, al, n=3)
+            for o in al:
+                tower_opening(o, 3.9 if o[2] > 20 else 0.0)
+            y0, y1 = 37.4, 39.9                            # the frieze of lozenges
+            rect(ST, -L / 2 + 1, L / 2 - 1, y0, y1, SHADE, 0.03)
+            n, k = 9, (L - 2) / 9
+            for j in range(-1, n + 1):
+                for s in (-1, 1):
+                    ua = -L / 2 + 1 + (j + 0.5) * k
+                    ub = ua + s * k * 1.25
+                    ca, cb = max(min(ua, L / 2 - 1), -L / 2 + 1), max(min(ub, L / 2 - 1), -L / 2 + 1)
+                    if abs(ca - cb) > 0.1:
+                        f = lambda u: y0 + (y1 - y0) * (u - ua) / (ub - ua)  # noqa: E731
+                        bar(ST, (ca, f(ca)), (cb, f(cb)), 0.2, LIGHT, 0.14 + 0.01 * s)
+            for y in (y0 - 0.25, y1):
+                cornice(ST, -L / 2, L / 2, y, 0.3, 0.2, LIGHT)
+            merlons(ST, -L / 2 + 0.4, L / 2 - 0.4, T, 1.5, 0.95, 0.8, 0.55, STONE, 0.1, 0.3)
+            if i == 0:
+                disc("plaster", 0, 23.3, 1.0, (0.62, 0.66, 0.68), 0.12, 20)
+                ring(ST, 0, 23.3, 1.0, 1.2, LIGHT, 0.16, 20)
+                bar("hierro", (0, 23.3), (0.45, 23.7), 0.08, DARK, 0.15)
+                bar("hierro", (0, 23.3), (-0.1, 24.1), 0.07, DARK, 0.15)
+            for q in (-1, 1):
+                a_, b_ = sorted((q * L / 2, q * (L / 2 - 2.6)))
+                corner(a_, b_, 2.3, 41.0, y0=FOOT if i in (0, 3) else 12.0)
+    deck(ST, [(x0 + 0.5, z0 + 0.5), (x1 - 0.5, z0 + 0.5), (x1 - 0.5, z1 - 0.5), (x0 + 0.5, z1 - 0.5)], T - 0.2, SHADE)
+    xm, zm = (x0 + x1) / 2, (z0 + z1) / 2
+    prism(ST, 2.6, 2.6, T - 0.2, T + 1.2, STONE, 8, xm, zm)
+    prism(ST, 2.4, 0.12, T + 1.2, 48.2, STONE, 8, xm, zm)
+    bx("hierro", xm - 0.05, xm + 0.05, 48.0, 51.0, zm - 0.05, zm + 0.05, DARK)
+    bx("hierro", xm - 0.6, xm + 0.6, 49.7, 49.82, zm - 0.05, zm + 0.05, DARK)
 
 
 def south_tower():
-    out = []
-    x0, x1, z0, z1 = 4.9, 16.0, 35.4, 48.9
-    out.append(prism(rect(x0, x1, z0, z1), FOUND, 26.6, tint(GRANITE), top_c=GRANITE_D))
-    out.append(walls(rect(x0, x1, z0, z1), 26.6, 28.2, tint(BRICK)))
-    out.append(hip(x0 - 0.3, x1 + 0.3, z0 - 0.3, z1 + 0.3, 28.2, 29.6, tint(TILE)))
-    for x, z in ((x1, z0), (x1, z1)):
-        out.append(B(x - 1.1, x + 1.1, FOUND, 27.6, z - 1.1, z + 1.1, tint(GRANITE)))
-    for f, L in (face_xz(x0, z1, x1, z1, (0, 1)), face_xz(x1, z1, x1, z0, (1, 0))):
-        for u in (L / 2 - 2.0, L / 2 + 2.0):
-            out.append(f.poly(round_arch(u, 19.6, 1.9, 4.6), DARK, 0.08))
-        out.append(f.slab(1.0, L - 1.0, 19.0, 19.4, -0.05, 0.3, GRANITE_L))
-        out += [f.poly([(1.2 + k * 1.4, 27.0), (1.8 + k * 1.4, 27.0), (1.8 + k * 1.4, 27.7), (1.2 + k * 1.4, 27.7)], DARK, 0.05)
-                for k in range(int((L - 2.0) / 1.4))]
-    return out
+    x0, x1, z0, z1, T = 5.5, 16.0, ZN, 48.6, 27.0
+    F = [((x0, z1), (x1, z1)), ((x1, z1), (x1, z0)), ((x1, z0), (x0, z0))]
+    for i, (a, b) in enumerate(F):
+        L = math.dist(a, b)
+        with side(a, b):
+            al = pair(14.8, 19.8, 1.9, 1.9) if i < 2 else []
+            wall(ST, -L / 2, L / 2, FOOT, T, STONE, 0.0, al, n=3)
+            for o in al:
+                tower_opening(o)
+            wn = [op((k - 1) * 3.2, 2.4, T + 0.3, T + 1.25, 0) for k in range(3)]
+            wall(BR, -L / 2, L / 2, T, 28.6, BRICK, 0.03, wn, n=1)
+            for o in wn:
+                recess(BR, o, 0.5, BRICK, DARK, 0.03, n=1)
+            if i < 2:
+                for q in ((1,) if i == 0 else (-1, 1)):
+                    a_, b_ = sorted((q * L / 2, q * (L / 2 - 2.5)))
+                    corner(a_, b_, 1.9, 27.6, False, (13.0, 20.5), False)
+                    bx(BR, a_, b_, 27.6, 29.0, 0.0, 1.9, BRICK, "xXzZ")
+                    hip(TE, [(a_ - 0.3, 2.2), (b_ + 0.3, 2.2), (b_ + 0.3, -0.3), (a_ - 0.3, -0.3)], 29.0, 0.7, TILE)
+    hip(TE, [(x0 - 0.4, z1 + 0.4), (x1 + 0.4, z1 + 0.4), (x1 + 0.4, z0 - 0.4), (x0 - 0.4, z0 - 0.4)], 28.6, 2.0, TILE)
 
 
-def apostles_portal():
-    """The Puerta de los Apóstoles in its recess on the north side (face x = −16.55, between z 6.75 and 15.25)."""
-    out = []
-    f, L = face_xz(-16.55, 15.25, -16.55, 6.75, (-1, 0))
-    u = L / 2
-    out.append(f.slab(u - 3.4, u + 3.4, 0.0, 11.2, -0.05, 0.6, tint(CREAM, 0.01)))
-    for k, (w, h) in enumerate(((6.0, 9.8), (5.0, 9.0), (4.0, 8.2))):
-        out.append(f.poly(lancet(u, 1.0, w, h), tint(CREAM, 0.03) if k % 2 else tint((0.80, 0.76, 0.66), 0.02), 0.62 + 0.03 * k))
-    out.append(f.poly(lancet(u, 0.0, 2.6, 5.4), (0.28, 0.20, 0.13), 0.72))
-    # the apostles on their brackets in the jambs
-    for k in range(4):
-        for s in (-1, 1):
-            p = f.P(u + s * (2.1 + 0.45 * k), 2.2, 0.9 - 0.12 * k)
-            out.append(lathe([(0, 0), (0.24, 0), (0.26, 1.2), (0.18, 1.6), (0.12, 1.75), (0, 1.8)], (0.78, 0.74, 0.65), 6).T(p[0], 2.2, p[2]))
-    # gable of the porch and the wall above it
-    out.append(f.poly([(u - 4.2, 11.2), (u + 4.2, 11.2), (u, 14.0)], tint(GRANITE_L), 0.3))
-    return out
+def statue(x, w, y, h, c=CREAM):
+    lat(ST, [(0.24 * h / 1.8, y), (0.2 * h / 1.8, y + 0.55 * h), (0.27 * h / 1.8, y + 0.76 * h), (0.08 * h, y + 0.84 * h), (0.09 * h, y + 0.92 * h), (0.0, y + h)], c, 6, x, w)
+
+
+def front():
+    x0, x1, z = -3.4, 4.9, 47.1
+    xm = (x0 + x1) / 2
+    with at(0, xm, z):
+        h = (x1 - x0) / 2
+        P = op(0, 7.9, 0.0, 11.6, 6.0)
+        W = op(0, 6.8, 17.3, 24.2, 3.6)
+        # portal, tier of statues and window, one above the other
+        wall(ST, -h, h, FOOT, 12.6, CREAM, 0.0, [P], n=7)
+        o = P
+        for k in range(6):                                 # the archivolts step inwards
+            d = 0.42
+            b = recess(ST, o, 0.02, CREAM, CREAM, -d * k, 1.0, False, n=7)
+            nxt = (0, o[1] - 0.72, 0.0, o[3] - 0.5, (o[4]) * (o[1] - 0.72) / o[1])
+            recess(ST, o, d, CREAM if k % 2 else LIGHT, CREAM, -d * k, 1.0, False, n=7)
+            strip(ST, shape(o, 0, 7)[1:] + shape(o, 0, 7)[:1], shape(nxt, 0, 7)[1:] + shape(nxt, 0, 7)[:1], CREAM if k % 2 else SHADE, -d * (k + 1))
+            o = nxt
+        with at(0, 0, -0.42 * 6):
+            D_ = op(0, 2.5, 0.0, 5.6, 1.25)
+            flat(ST, shape(o, 0, 7), CREAM, -0.02)
+            flat("madera", shape(D_, 0, 5), DOOR, 0.03)
+            band(ST, D_, 0.3, LIGHT, 0.08, n=5)
+            for k in range(5):
+                ring(ST, (k - 2) * 0.55, 6.6 + 0.35 * (2 - abs(k - 2)), 0.16, 0.26, LIGHT, 0.05, 8)
+        for q in (-1, 1):
+            statue(q * 1.7, -1.6, 2.2, 2.3)
+            for k in range(5):
+                lat(ST, [(0.11, 1.4), (0.11, 5.2), (0.18, 5.6)], LIGHT, 5, q * (3.75 - 0.36 * k), -0.2 - 0.42 * k)
+        rect(ST, -h, h, 12.6, 17.2, CREAM, -0.05)
+        cornice(ST, -h, h, 12.3, 0.45, 0.35, LIGHT)
+        cornice(ST, -h, h, 16.7, 0.55, 0.45, LIGHT)
+        for k in range(7):
+            u = (k - 3) * 1.12
+            q = op(u, 0.78, 13.2, 16.0, 0.3)
+            flat(ST, shape(q, 0, 3), SHADE, -0.02)
+            band(ST, q, 0.1, LIGHT, 0.06, n=3)
+            statue(u, 0.1, 13.3, 2.2)
+        wall(ST, -h, h, 17.2, 26.0, STONE, -0.05, [W], n=7)
+        for k in range(3):
+            band(ST, (0, W[1] + 0.8 * k, W[2], W[3] + 0.4 * k, W[4] * (1 + 0.8 * k / W[1])), 0.24, LIGHT if k % 2 == 0 else SHADE, 0.12 - 0.04 * k, n=7)
+        with at(0, 0, -0.05):
+            screen(W, 0.8, LIGHT)
+        lat(ST, [(0.9, 17.0), (0.8, 18.6), (0.3, 19.2)], CREAM, 6, 0, 0.0)
+        for q in (-1, 1):
+            statue(q * 1.5, 0.0, 17.2, 1.9)
+        statue(0, 0.0, 19.2, 2.0)
+        wn = [op((k - 2.5) * 1.35, 0.6, 26.9, 27.6, 0) for k in range(6)]
+        wall(BR, -h, h, 26.0, 28.4, CREAM, 0.0, wn, n=1)
+        for o in wn:
+            recess(BR, o, 0.3, BRICK, DARK, n=1)
+        for k in range(12):
+            bx(BR, (k - 5.7) * 0.7, (k - 5.7) * 0.7 + 0.35, 28.0, 28.4, 0.0, 0.35, BRICK, "xXZy")
+        up(TE, [(-h, 28.4, 0.6), (h, 28.4, 0.6), (h, 30.6, -5.8), (-h, 30.6, -5.8)], TILE)
+        up(TE, [(-h, 28.4, -11.8), (h, 28.4, -11.8), (h, 30.6, -5.8), (-h, 30.6, -5.8)], TILE)
+    # the tall buttress between the front and the south tower
+    bx(ST, 4.9, 7.4, FOOT, 27.0, ZN, 50.4, STONE, "xXzZ")
+    bx(BR, 4.9, 7.4, 27.0, 30.0, 40.0, 50.4, BRICK, "xXzZ")
+    for y in (12.6, 18.0, 25.8):
+        with at(0, 6.15, 50.4):
+            cornice(ST, -1.25, 1.25, y, 0.35, 0.18, LIGHT, 0.0, True)
+    hip(TE, [(4.6, 50.7), (7.7, 50.7), (7.7, 39.7), (4.6, 39.7)], 30.0, 0.8, TILE)
+
+
+def san_segundo():
+    """The chapel of San Segundo along the north side, and the Puerta de los Apóstoles in its recess."""
+    x, z0, z1, T = -22.2, 15.25, 46.6, 11.6
+    with north(x, z0, z1):
+        L = z1 - z0
+        rect(ST, -L / 2, L / 2, FOOT, T, STONE)
+        for k in range(5):
+            u = -L / 2 + 0.8 + k * (L - 1.6) / 4
+            bx(ST, u - 0.65, u + 0.65, FOOT, T - 0.5, 0.0, 0.32, LIGHT, "xXZ")
+            bx(ST, u - 0.85, u + 0.85, FOOT, 1.2, 0.0, 0.5, LIGHT, "xXZY")
+            bx(ST, u - 0.8, u + 0.8, T - 1.5, T - 0.5, 0.0, 0.5, LIGHT, "xXZy")
+        for k in range(3 + 1):
+            u = -L / 2 + 0.8 + (k + 0.5) * (L - 1.6) / 4
+            t = np.linspace(0, 2 * math.pi, 17)
+            E1, E2 = [[(u + a * math.cos(q), 7.6 + b * math.sin(q)) for q in t] for a, b in ((0.95, 1.35), (1.25, 1.7))]
+            flat(ST, E1[:-1], DARK, 0.04)
+            strip(ST, E1, E2, LIGHT, 0.12)
+    for a, b in (((x, z0), (x, z1)), ((x, z1), (-14.2, z1)), ((-16.55, z0), (x, z0))):
+        L = math.dist(a, b)
+        with side(a, b):
+            if a[0] != b[0]:
+                o = op(0, 1.3, 2.4, 4.9, 0)
+                wall(ST, -L / 2, L / 2, FOOT, T, STONE, 0.0, [o], n=1)
+                recess(ST, o, 0.4, LIGHT, DARK, n=1)
+                band(ST, o, 0.25, LIGHT, 0.05, True, n=1)
+            cornice(ST, -L / 2, L / 2, T - 0.5, 0.9, 0.7, LIGHT, 0.0, True)
+            balustrade(ST, -L / 2, L / 2, T + 0.4, 1.2, LIGHT, 0.0, 0.7)
+    deck("lead", [(x, z0), (-13.6, z0), (-13.6, z1), (x, z1)], T + 0.35, LEAD)
+    with north(-13.6, z0, ZN):
+        rect(ST, -(ZN - z0) / 2, (ZN - z0) / 2, T, 13.6, STONE)
+    prism(ST, 1.7, 1.7, T + 0.3, T + 2.6, STONE, 8, -18.2, 20.0)
+    lat("lead", [(1.95, T + 2.6), (1.5, T + 3.6), (0.5, T + 4.2), (0.35, T + 5.2), (0.0, T + 6.0)], LEAD, 8, -18.2, 20.0)
+    # the chapel between the porch and the transept
+    for a, b in (((x, ZT1), (x, 6.75)), ((x, 6.75), (-16.55, 6.75))):
+        L = math.dist(a, b)
+        with side(a, b):
+            al = [op(0, 1.7, 5.0, 9.6, 1.4)] if L > 7 else []
+            wall(ST, -L / 2, L / 2, FOOT, 12.8, STONE, 0.0, al, n=3)
+            for o in al:
+                window(ST, o, 0.5, LIGHT, GLASS, 2, 0.16, 0.3, n=3)
+            cornice(ST, -L / 2, L / 2, 12.3, 0.5, 0.4, LIGHT, 0.0, True)
+            balustrade(ST, -L / 2, L / 2, 12.8, 1.2, LIGHT, 0.0, 0.8)
+    deck("lead", [(x, ZT1), (-13.6, ZT1), (-13.6, 6.75), (x, 6.75)], 12.9, LEAD)
+    with north(-13.6, ZT1, 6.75):
+        rect(ST, -4.2, 4.2, 12.8, 13.6, STONE)
+    with north(-16.55, 6.75, z0):
+        h, o = (z0 - 6.75) / 2, op(0, 6.6, 0.0, 9.4, 4.4)
+        wall(ST, -h, h, FOOT, 13.6, CREAM, 0.0, [o], n=6)
+        band(ST, o, 0.4, LIGHT, 0.1, n=6)
+        for k in range(5):
+            nxt = (0, o[1] - 0.66, 0.0, o[3] - 0.46, o[4] * (o[1] - 0.66) / o[1])
+            recess(ST, o, 0.4, CREAM if k % 2 else LIGHT, CREAM, -0.4 * k, 1.0, False, n=6)
+            strip(ST, shape(o, 0, 6)[1:] + shape(o, 0, 6)[:1], shape(nxt, 0, 6)[1:] + shape(nxt, 0, 6)[:1], CREAM if k % 2 else SHADE, -0.4 * (k + 1))
+            for q in (-1, 1):
+                statue(q * (o[1] / 2 - 0.25), -0.4 * k - 0.2, 2.0, 2.0)
+            o = nxt
+        flat(ST, shape(o, 0, 6), CREAM, -2.02)
+        for q in (-1, 1):
+            flat("madera", shape(op(q * 0.8, 1.35, 0.0, 3.9, 0.35), 0, 3), DOOR, -1.98)
+        cornice(ST, -h, h, 13.2, 0.4, 0.4, LIGHT)
+        up(TE, [(-h, 13.6, 0.4), (h, 13.6, 0.4), (h, 15.0, -3.2), (-h, 15.0, -3.2)], TILE)
 
 
 # ── The cloister ─────────────────────────────────────────────────────────────
-G_CL = -0.7                             # the garth (MDT05 ≈ 1130.3 m)
+def cresting(L, y, s=4.6):
+    """The Renaissance cresting: scrolls between small balusters and a tall candelabrum on each pier."""
+    n = max(1, int(round(L / s)))
+    g = L / n
+    for i in range(n + 1):
+        u = -L / 2 + i * g
+        lat(ST, [(0.42, y), (0.42, y + 0.7), (0.16, y + 0.9), (0.5, y + 1.35), (0.16, y + 1.6), (0.32, y + 2.0), (0.0, y + 2.7)], LIGHT, 6, min(max(u, -L / 2 + 0.4), L / 2 - 0.4), -0.35)
+    for i in range(n):
+        u = -L / 2 + (i + 0.5) * g
+        for q in (-1, 1):
+            flat(ST, [(u + q * a, y + b) for a, b in ((0, 0), (g * 0.42, 0), (g * 0.42, 0.3), (g * 0.3, 0.65), (g * 0.2, 0.4), (g * 0.1, 0.75), (0, 1.25))][::q], LIGHT, -0.2)
+            with at(180):
+                flat(ST, [(-u - q * a, y + b) for a, b in ((0, 0), (g * 0.42, 0), (g * 0.42, 0.3), (g * 0.3, 0.65), (g * 0.2, 0.4), (g * 0.1, 0.75), (0, 1.25))][::-q], LIGHT, 0.45)
 
 
 def cloister():
-    out = []
-    E = 7.6
-    ring = ccw(CLOISTER_OUT)
-    out.append(walls(ring, FOUND, E, tint(GRANITE)))
-    out.append(walls(GARTH, FOUND, 6.0, tint(GRANITE), hole=True))
-    # lean-to roofs of the galleries, falling to the garth
-    gx0, gx1, gz0, gz1 = 21.7, 52.05, 11.65, 40.6
-    ox0, ox1, oz0, oz1 = 16.1, 57.1, 6.5, 46.5
-    roofs = [((ox0, E, oz0), (ox1, E, oz0), (gx1, 6.0, gz0), (gx0, 6.0, gz0)),
-             ((ox1, E, oz0), (ox1, E, oz1), (gx1, 6.0, gz1), (gx1, 6.0, gz0)),
-             ((ox1, E, oz1), (ox0, E, oz1), (gx0, 6.0, gz1), (gx1, 6.0, gz1)),
-             ((ox0, E, oz1), (ox0, E, oz0), (gx0, 6.0, gz0), (gx0, 6.0, gz1))]
-    V, F = [], []
-    for q in roofs:
-        o = len(V); V += list(q); F += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-    out.append(fix_up(Mesh(V, F, tint(TILE)), ((gx0 + gx1) / 2, 0, (gz0 + gz1) / 2)))
-    out.append(cap(ring, E - 0.02, GRANITE_D, holes=[rect(ox0 + 0.6, ox1 - 0.6, oz0 + 0.6, oz1 - 0.6)]))
-    # the garth: lawn, gravel paths in a cross, a few trees
-    out.append(merge([cap(GARTH, G_CL, GRASS), walls(GARTH, FOUND, G_CL, GRANITE_D, hole=True)]))
-    xm, zm = (gx0 + gx1) / 2, (gz0 + gz1) / 2
-    out.append(B(gx0, gx1, G_CL, G_CL + 0.04, zm - 1.0, zm + 1.0, GRAVEL))
-    out.append(B(xm - 1.0, xm + 1.0, G_CL, G_CL + 0.04, gz0, gz1, GRAVEL))
-    out.append(B(gx0, gx1, G_CL, G_CL + 0.03, gz0, gz0 + 1.6, GRAVEL))
-    out.append(B(gx0, gx1, G_CL, G_CL + 0.03, gz1 - 1.6, gz1, GRAVEL))
-    out.append(B(gx0, gx0 + 1.6, G_CL, G_CL + 0.03, gz0, gz1, GRAVEL))
-    out.append(B(gx1 - 1.6, gx1, G_CL, G_CL + 0.03, gz0, gz1, GRAVEL))
-    for (x, z, h, r) in ((xm - 7, zm - 6, 9.0, 3.4), (xm + 6, zm + 5, 10.5, 3.8), (xm + 7, zm - 7, 7.5, 3.0),
-                         (xm - 6, zm + 7, 8.0, 3.2)):
-        out.append(cyl(0.25, 0.18, h * 0.5, TRUNK, 6).T(x, G_CL, z))
-        crown = sphere(r, tint(LEAF, 0.06), 9, 6)
-        crown.v[:, 1] *= 0.8
-        crown.warp(lambda v: v + (fbm(v, 0.5, 3, 2)[:, None] - 0.5) * 0.9)
-        out.append(crown.T(x, G_CL + h - r * 0.7, z))
-    # the galleries open to the garth: pointed traceried windows between buttresses, the Renaissance cresting
-    for f, L in (face_xz(gx0, gz0, gx1, gz0, (0, 1)), face_xz(gx1, gz0, gx1, gz1, (-1, 0)),
-                 face_xz(gx1, gz1, gx0, gz1, (0, -1)), face_xz(gx0, gz1, gx0, gz0, (1, 0))):
-        n = 6
-        s = L / n
-        for k in range(n + 1):
-            uu = min(max(k * s, 0.5), L - 0.5)
-            out.append(f.slab(uu - 0.5, uu + 0.5, G_CL, 5.4, -0.05, 0.9, tint(GRANITE)))
-            out.append(cyl(0.3, 0.0, 1.6, GRANITE_L, 4).R(0, math.pi / 4, 0).T(*f.P(uu, 6.0, 0.45)))
-        for k in range(n):
-            uu = s * (k + 0.5)
-            out.append(f.poly(lancet(uu, G_CL + 0.9, s - 1.6, 4.6), DARK, 0.06))
-            out.append(f.poly([(uu - 0.12, G_CL + 0.9), (uu + 0.12, G_CL + 0.9), (uu + 0.12, 4.0), (uu - 0.12, 4.0)], GRANITE_L, 0.08))
-            out.append(f.poly([(uu + 0.7 * math.cos(a), 4.25 + 0.7 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 10, endpoint=False)],
-                              GRANITE_L, 0.08))
-        out.append(f.slab(-0.3, L + 0.3, 5.6, 6.0, -0.05, 0.5, GRANITE_L))
-        for k in range(int(L / 0.9)):
-            uu = 0.45 + k * (L - 0.9) / int(L / 0.9)
-            out.append(f.slab(uu - 0.2, uu + 0.2, 6.0, 6.55, 0.0, 0.3, GRANITE_L))
-    return out
+    E = 7.9
+    O = [(16.0, 6.5), (57.1, 6.6), (57.1, 46.6), (26.7, 46.4), (26.7, 50.3), (17.9, 50.3), (17.9, 48.6), (16.0, 48.6)]
+    x0, x1, z0, z1 = 21.7, 52.05, 11.65, 40.6
+    for a, b, L in sides(O):
+        with side(a, b):
+            n = max(1, int(round(L / 4.6)))
+            al = [op((i - (n - 1) / 2) * L / n, 1.1, 4.2, 6.2, 0.55) for i in range(0, n, 2)] if L > 12 and a[0] != 16.0 and b[0] != 16.0 else []
+            wall(ST, -L / 2, L / 2, FOOT, E, STONE, 0.0, al, n=2)
+            for o in al:
+                recess(ST, o, 0.4, LIGHT, GLASS, n=2)
+                band(ST, o, 0.22, LIGHT, 0.05, True, n=2)
+            cornice(ST, -L / 2, L / 2, E - 0.8, 0.8, 0.35, LIGHT)
+            if L > 5:
+                cresting(L, E)
+                for i in range(n + 1):
+                    u = min(max(-L / 2 + i * L / n, -L / 2 + 0.5), L / 2 - 0.5)
+                    bx(ST, u - 0.45, u + 0.45, FOOT, E - 0.8, 0.0, 0.7, LIGHT, "xXZY")
+    G = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+    deck("lead", O, E - 0.3, LEAD, holes=[G])
+    for a, b, L in ((G[1], G[0], x1 - x0), (G[2], G[1], z1 - z0), (G[3], G[2], x1 - x0), (G[0], G[3], z1 - z0)):
+        m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        c = ((x0 + x1) / 2, (z0 + z1) / 2)
+        with at(math.degrees(math.atan2(c[0] - m[0], c[1] - m[1])), *m):
+            n = 6
+            g = L / n
+            al = [op((i - 2.5) * g, g - 1.5, 0.3, 5.6, 2.4) for i in range(n)]
+            wall(ST, -L / 2, L / 2, -2.0, E, STONE, 0.0, al, n=4)
+            for o in al:
+                b_ = recess(ST, o, 0.5, LIGHT, DARK, n=4)
+                tracery(ST, b_, LIGHT, -0.35, 4, 0.16, True)
+                rect(ST, o[0] - o[1] / 2, o[0] + o[1] / 2, 0.3, 1.1, SHADE, -0.3)
+            cornice(ST, -L / 2, L / 2, E - 0.8, 0.8, 0.3, LIGHT)
+            cresting(L, E, g)
+            for i in range(n + 1):
+                u = min(max(-L / 2 + i * g, -L / 2 + 0.5), L / 2 - 0.5)
+                bx(ST, u - 0.42, u + 0.42, -2.0, E - 0.8, 0.0, 0.8, LIGHT, "xXZ")
+    y = -0.6
+    deck("cesped", G, y, GRASS)
+    xm, zm = (x0 + x1) / 2, (z0 + z1) / 2
+    for a, b, c, e in ((x0, x1, zm - 1, zm + 1), (xm - 1, xm + 1, z0, z1), (x0, x1, z0, z0 + 1.4), (x0, x1, z1 - 1.4, z1), (x0, x0 + 1.4, z0, z1), (x1 - 1.4, x1, z0, z1)):
+        deck("stone", [(a, c), (b, c), (b, e), (a, e)], y + (0.05 if a == x0 and b == x1 else 0.08), GRAVEL)
+    prism(ST, 1.5, 1.5, y, y + 0.9, LIGHT, 8, xm, zm)
+    for x, z, h, r in ((xm - 7, zm - 6, 7.5, 2.8), (xm + 6, zm + 6, 8.5, 3.0), (xm + 8, zm - 7, 6.5, 2.4), (xm - 7, zm + 7, 6.8, 2.6)):
+        prism("madera", 0.2, 0.15, y, y + h * 0.5, (0.35, 0.29, 0.23), 5, x, z)
+        lat("jardin", [(0.0, y + h * 0.35), (r * 0.8, y + h * 0.42), (r, y + h * 0.62), (r * 0.7, y + h * 0.86), (0.0, y + h)], HEDGE, 8, x, z)
 
 
-# ── Assembly ─────────────────────────────────────────────────────────────────
 def main():
-    groups = [("cimorro", chevet()), ("choir", choir()), ("nave", nave() + aisles()), ("transept", transept()),
-              ("west_front", west_front() + north_tower() + south_tower() + apostles_portal()), ("cloister", cloister())]
-    groups = [(n, weather(merge(ms), seed=i + 3)) for i, (n, ms) in enumerate(groups)]
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    tris, size = write_glb(str(OUT), groups)
-    allv = np.vstack([m.v for _, m in groups])
-    print(f"{OUT}: {tris} triangles, {size / 1e6:.2f} MB")
-    print("extent x %.1f..%.1f  y %.1f..%.1f  z %.1f..%.1f" % (allv[:, 0].min(), allv[:, 0].max(), allv[:, 1].min(),
-                                                             allv[:, 1].max(), allv[:, 2].min(), allv[:, 2].max()))
+    for f in (cimorro, choir, nave, transept, octagon, north_tower, south_tower, front, san_segundo, cloister):
+        f()
+    save("Q1402296", freq=0.08)
 
 
 if __name__ == "__main__":

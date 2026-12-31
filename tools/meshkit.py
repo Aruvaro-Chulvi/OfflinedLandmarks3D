@@ -419,7 +419,10 @@ def write_glb(path, parts, generator="Offlined Landmarks 3D meshkit", metallic=0
         pos = m.v.astype(np.float32)
         col = np.round(_srgb_to_linear(m.c) * 255).astype(np.uint8)
         col = np.hstack([col, np.full((len(col), 1), 255, np.uint8)])
-        idx = m.f.astype(np.uint32).ravel()
+        # the highest triangles first: seen from the air a roof is drawn before the walls and floors it hides, and the
+        # graphics card does not paint those for nothing
+        top = m.v[m.f][:, :, 1].max(1)
+        idx = m.f[np.argsort(-top, kind="stable")].astype(np.uint32).ravel()
         vp = view(pos.tobytes(), 34962); vn = view(n.astype(np.float32).tobytes(), 34962)
         vc = view(col.tobytes(), 34962); vi = view(idx.tobytes(), 34963)
         a0 = len(accs)

@@ -30,20 +30,20 @@
       "url": "https://es.wikipedia.org/wiki/Corral_del_Carb%C3%B3n"
     },
     {
-      "title": "Wikimedia Commons — «Corral del Carbón-Granada (1).jpg» (near-frontal view of the portal: its heights and the arch measured on it, scaled by its 9.1 m width, ±7 %), «Granada-Corral del Carbón-1.JPG», «Corral del Carbon de Granada 01.jpg», «Granada, Corral del Carbon (3).jpg» (the galleries), «Pila del Corral del Carbón (Granada).jpg» (the trough)",
-      "url": "https://commons.wikimedia.org/wiki/Category:Corral_del_Carb%C3%B3n"
-    },
-    {
-      "title": "PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 (the courtyard, the roofs round it, the portal's roof); terrain: MDT05, © IGN, CC BY 4.0 (tools/terrain.py)",
-      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
-    },
-    {
       "title": "Wikidata Q954839",
       "url": "https://www.wikidata.org/wiki/Q954839"
+    },
+    {
+      "title": "IGN/CNIG (Spain) — terrain model MDT and lidar surface MDS: ground levels and heights, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es)",
+      "url": "https://centrodedescargas.cnig.es/CentroDescargas/"
+    },
+    {
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: Corral Carbón - Grenade (ES61) - 2023-04-27 - 1.jpg; Corral Carbón - Grenade (ES61) - 2023-04-27 - 3.jpg; Corral Carbón - Grenade (ES61) - 2023-04-27 - 5.jpg; Corral del carbon DSCF9882.jpg; Corral del carbon DSCF9884.jpg; Corral del Carbón (interior).jpg; Corral del carbón vista desde dentro.jpg; Corral del Carbón. Techo entrada.jpg; Corral delCarbón 01.jpg; Corral delCarbón 07.jpg; De esquina noroeste hacia esquina sureste.jpg; Corral del Carbon de Granada 02.jpg",
+      "url": "https://commons.wikimedia.org/wiki/Category:Corral_del_Carb%C3%B3n"
     }
   ],
-  "triangles": 12794,
-  "notes": "Built by code (model_sources/Q954839_corral_del_carbon.py, tools/meshkit.py) with AI assistance. Modelled to the OSM outline: the square block (25.9 × 30.5 m) round the open courtyard (14.3 × 16.1 m) with its cobbled floor and the stone trough with its two spouts on a stone slab; three floors of galleries — stone pillars on the ground floor, brick pillars above, wooden beams with their brackets and joist ends, brick parapets with a handrail — the whitewashed and brick walls behind them with doors and windows, a few vines on the pillars; the tiled roof round the courtyard (eaves 10.8 m, ridge 12.6 m); the monumental brick portal (9.1 m wide, 14.6 m, standing 2.5 m out of the front) with the horseshoe arch and its lobed archivolt, the alfiz with plaster spandrels, stone imposts, the inscription band, the brick panel, the twin window between two lattice panels, the eave on wooden corbels and its hipped roof; the porch behind the arch with the muqarnas vault (stepped tiers), the lintelled door and the twin window over it; the lower annexes at the back and on the south-west side that OSM includes in the element. Simplified: the plasterwork (flat panels and lines), the muqarnas, the vine that covers the courtyard on wires (left out, so the courtyard is seen). Estimated (±): gallery heights ±0.3 m, roof heights ±0.5 m, the annexes' heights ±1 m. Ground almost flat (3.5 m across the whole outline, about 1 m across the main block, MDT05): flatten.",
+  "triangles": 15771,
+  "notes": "Built by code (model_sources/Q954839_corral_del_carbon.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The gate with its horseshoe arch, alfiz, stucco panels, twin window and muqarnas vault, the hipped roofs, and the courtyard with its three storeys of galleries, basin and plants. Uncertain: the sides hidden by the houses.",
   "ground": "keep",
   "seat": {
     "v": 1,
@@ -109,47 +109,75 @@
         20.5
       ],
       [
-        -12.5,
+        -12.8,
         21.0
       ],
       [
-        -5.0,
+        -6.0,
         21.2
       ],
       [
-        -5.0,
+        -6.0,
         21.8
       ],
       [
-        -4.2,
+        -5.2,
         22.0
       ],
       [
-        -3.2,
-        23.5
-      ],
-      [
-        -1.2,
+        -3.5,
         24.0
       ],
       [
-        4.0,
+        -2.5,
+        24.0
+      ],
+      [
+        -2.0,
         23.8
+      ],
+      [
+        -2.0,
+        23.2
+      ],
+      [
+        -0.5,
+        23.0
+      ],
+      [
+        2.5,
+        23.0
       ],
       [
         4.0,
         23.2
       ],
       [
+        4.0,
+        23.8
+      ],
+      [
+        4.5,
+        24.0
+      ],
+      [
+        5.5,
+        24.0
+      ],
+      [
         6.2,
+        23.0
+      ],
+      [
+        7.2,
         22.5
       ],
       [
-        6.8,
+        7.8,
         21.5
       ],
       [
-        8.2,
+        9.0,
         21.0
       ],
       [
@@ -236,6 +264,68 @@
         7.8,
         -23.0
       ]
+    ]
+  ],
+  "footprint": [
+    [
+      -14.8,
+      18.4
+    ],
+    [
+      -4.2,
+      18.4
+    ],
+    [
+      -4.2,
+      21.1
+    ],
+    [
+      5.5,
+      21.1
+    ],
+    [
+      5.5,
+      18.4
+    ],
+    [
+      11.5,
+      18.4
+    ],
+    [
+      11.5,
+      1.6
+    ],
+    [
+      16.1,
+      1.6
+    ],
+    [
+      15.5,
+      -7.2
+    ],
+    [
+      15.1,
+      -13.6
+    ],
+    [
+      12.2,
+      -13.6
+    ],
+    [
+      11.7,
+      -21.0
+    ],
+    [
+      -5.9,
+      -20.5
+    ],
+    [
+      -5.8,
+      -12.6
+    ],
+    [
+      -14.8,
+      -12.6
     ]
   ]
 }

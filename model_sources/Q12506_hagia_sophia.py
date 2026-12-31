@@ -9,19 +9,14 @@ Murad III (Davud Ağa, 1594–99) and Mehmed III (Dalgıç Ahmed Ağa, 1608), th
 Public domain.
 
 What is modelled:
-- The church: the main body (aisles and galleries, 75 × 77 m) with its two rows of windows, the raised nave, the
-  square base of the dome with the great tympana of the north and south arches (two rows of windows under a
-  relieving arch), the four buttress towers rising above the aisles on the north and south sides; the main dome
-  (Ø 33 m) on its ring of 40 windows between 40 small buttresses, the lead-covered shallow cap 56 m above the
-  floor and its gilded finial (alem) with the crescent; the two semi-domes east and west on their rings of
-  windows, the four exedra semi-domes beside them, the apse with its polygonal wall and half-dome, the two
-  little domed turrets at the west end of the nave.
-- The Ottoman buttresses (sloping-topped masses on the north, south and east), the inner narthex (skillion
-  roof) and the low exonarthex on the west with the six buttresses of the west front, the low annexes inside the
-  OpenStreetMap outline (ramps, the sultan's lodge, offices), all in the pinkish-ochre plaster.
-- The four minarets, each different: the two western ones by Sinan (white stone, fluted, two balconies, ~60 m),
-  the thicker north-eastern one of Bayezid II (one balcony) and the south-eastern one in red brick (Mehmed II,
-  one balcony, white stone top); lead cones and gilded finials.
+- The church: the masonry walls of aisles and galleries with their wide latticed windows and the lead vaults over the
+  bays; the square base of the dome with the two huge arches of the north and south sides, their soffits and the red
+  tympana set deep under them with two rows of windows; the four great buttress towers with their round-topped
+  turrets; the dome on its ring of 40 windows between dark lead-clad buttresses; the semi-domes, exedrae and apse;
+  the west gallery front with its stepped stone buttresses, the great west window between two domed turrets, the
+  exonarthex; the Ottoman buttresses and annexes.
+- The four minarets, each with one balcony: the two western ones by Sinan on long tapering bases, the one of
+  Bayezid II, and the one of Mehmed II in red brick.
 - The precinct (south and west of the church): the tombs (türbe) of Selim II, Murad III and Mehmed III with
   their porches, drums, lead domes and finials, the tomb of the princes (Şehzadeler), the old baptistery (tomb
   of Mustafa I and İbrahim), the şadırvan of Mahmud I (eight columns under a wide lead roof, the marble basin
@@ -52,7 +47,7 @@ Measurements (see meta.json for the sources):
   Estimated (±10–25 %): the nave roof 26 m, the window ring of the dome 41–46 m and the shell 46–56.3 m, the
   semi-dome rings 26–33 m and shells 33–40 m, the exedra rings and shells (25.9–31 m), the apse (21 m + half-dome
   to 27.5 m), the slopes of the Ottoman buttresses (12–24 m), the annexes 7 m; the minarets of Bayezid II (55 m,
-  balcony at 44 m) and of Mehmed II (53 m, balcony at 42 m), the balconies of Sinan's minarets (36.5 and 47.5 m);
+  balcony at 44 m) and of Mehmed II (53 m, balcony at 42 m), the balcony of Sinan's minarets (44.5 m; one each, as photographs show);
   the drums of the tombs, the şadırvan roof (to 9.5 m), the skeuophylakion (11 m), the walls and the trees.
 - Ground: EU-DEM 25 m via OpenTopoData: the west courtyard and the şadırvan ≈ 40 m, the tombs ≈ 40.5–41.5 m,
   the north-west corner of the precinct ≈ 35.5 m, the east front ≈ 46–48 m. The site is kept as it is
@@ -77,34 +72,39 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, lathe, tube, extrude, triangulate, fbm, write_glb, METAL  # noqa: E402
-from meshkit import _orient  # noqa: E402
+from archkit import *  # noqa: E402,F403
+from meshkit import Mesh, merge, box, cyl, lathe, tube, extrude, fbm  # noqa: E402
 
 rng = np.random.default_rng(537)
 HEADING = 303.1
 
 # ── Colours ──────────────────────────────────────────────────────────────────
-PLASTER = (0.84, 0.62, 0.50)          # pinkish-ochre plaster
-PLASTER_L = (0.88, 0.69, 0.57)        # the upper walls in the sun
-PLASTER_D = (0.76, 0.54, 0.43)        # the Ottoman buttresses
-TRIM = (0.93, 0.88, 0.78)             # cornices, window frames, relieving arches
-LEAD = (0.58, 0.60, 0.63)             # lead domes and roofs
-LEAD_D = (0.48, 0.50, 0.53)           # flat lead terraces
-WIN = (0.17, 0.18, 0.21)              # windows
-DOOR = (0.24, 0.17, 0.13)             # bronze-clad doors
-STONE = (0.87, 0.84, 0.77)            # white stone: minarets, tombs
-STONE_D = (0.74, 0.71, 0.65)          # porches in shadow
-BRICK = (0.64, 0.33, 0.24)            # the red-brick minaret
-BRICK_D = (0.55, 0.30, 0.23)          # the skeuophylakion
-GOLD = (0.83, 0.66, 0.30)
+PINKW = (0.715, 0.61, 0.565)         # the pink plaster of the upper walls
+PINKD = (0.62, 0.52, 0.475)
+MASON = (0.655, 0.60, 0.55)          # stone and brick in courses: the lower walls
+STONEB = (0.68, 0.66, 0.615)         # the grey stone buttresses
+RED = (0.545, 0.315, 0.255)           # tympana and apse
+TRIM = (0.77, 0.725, 0.65)
+LEAD = (0.61, 0.635, 0.655)
+LEAD_D = (0.47, 0.49, 0.515)
+DARKL = (0.285, 0.30, 0.325)          # the lead-clad ring of the dome
+WIN = (0.13, 0.135, 0.15)
+GRID = (0.68, 0.66, 0.615)
+DOOR = (0.24, 0.17, 0.13)
+STONE = (0.755, 0.73, 0.675)
+STONE_D = (0.64, 0.615, 0.565)
+BRICK = (0.575, 0.41, 0.335)
+BRICK_D = (0.535, 0.39, 0.325)
+GOLD = (0.80, 0.63, 0.28)
 RAIL = (0.30, 0.31, 0.32)
-WALLC = (0.78, 0.72, 0.62)            # rubble walls of the precinct
-TRUNK = (0.36, 0.27, 0.19)
-CYPRESS = (0.15, 0.29, 0.14)
-TREES = [(0.24, 0.40, 0.18), (0.28, 0.44, 0.20), (0.21, 0.36, 0.17)]
+WALLC = (0.68, 0.64, 0.565)
+TRUNK = (0.36, 0.29, 0.22)
+CYPRESS = (0.17, 0.28, 0.16)
+TREES = [(0.26, 0.38, 0.20), (0.29, 0.41, 0.22), (0.24, 0.35, 0.19)]
 WATER = (0.29, 0.43, 0.50)
-PAVE = (0.74, 0.72, 0.67)              # stone paving of the courtyard and paths
-LAWN = (0.42, 0.52, 0.28)              # the lawns of the gardens
+PAVE = (0.68, 0.66, 0.61)
+LAWN = (0.38, 0.47, 0.27)
+PL, MA, ST, LE = "plaster", "mamposteria", "sillares", "lead"
 
 FOUND = -6.0        # walls go down to here (lowest ground around: −4.6)
 TY = 0.5            # ground of the tombs above y = 0 (EU-DEM, ±1 m)
@@ -170,7 +170,8 @@ NORTH_WALL = [(-54.3, 43.6), (-63.0, 43.7), (-84.5, 44.0), (-83.0, 26.3), (-73.4
 GATES = [(-45.0, 100.5, 8.0), (97.6, 65.0, 6.0)]        # gaps in the railing: (x, z, width) — west gate, south gate
 
 
-# ── Small helpers ────────────────────────────────────────────────────────────
+
+# ── Helpers kept from the first version (precinct and ground) ────────────────
 def B(x0, x1, y0, y1, z0, z1, c):
     return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
 
@@ -181,38 +182,6 @@ def oquad(pts, c, out):
     m = Mesh(P, [(0, 1, 2), (0, 2, 3)], c)
     n = np.cross(P[1] - P[0], P[2] - P[0])
     if np.dot(n, out) < 0:
-        m.f = m.f[:, ::-1]
-    return m
-
-
-def win_x(x, sgn, z, y0, y1, w, c=WIN):
-    """A window on a wall facing ±x."""
-    xx = x + sgn * 0.06
-    return oquad([(xx, y0, z - w / 2), (xx, y0, z + w / 2), (xx, y1, z + w / 2), (xx, y1, z - w / 2)], c, (sgn, 0, 0))
-
-
-def win_z(z, sgn, x, y0, y1, w, c=WIN):
-    zz = z + sgn * 0.06
-    return oquad([(x - w / 2, y0, zz), (x + w / 2, y0, zz), (x + w / 2, y1, zz), (x - w / 2, y1, zz)], c, (0, 0, sgn))
-
-
-def arched_win(axis, coord, sgn, u, y0, y1, w, c=WIN, n=5):
-    """A round-headed window (flat polygon) on a wall facing ±x (axis 'x') or ±z (axis 'z')."""
-    r = w / 2
-    pts = [(u - r, y0), (u + r, y0), (u + r, y1 - r)]
-    pts += [(u + r * math.cos(t), y1 - r + r * math.sin(t)) for t in np.linspace(0, math.pi, n + 2)[1:-1]]
-    pts += [(u - r, y1 - r)]
-    p2, tr = triangulate(pts)
-    off = coord + sgn * 0.06
-    if axis == "x":
-        v = np.stack([np.full(len(p2), off), p2[:, 1], p2[:, 0]], 1)
-        out = (sgn, 0, 0)
-    else:
-        v = np.stack([p2[:, 0], p2[:, 1], np.full(len(p2), off)], 1)
-        out = (0, 0, sgn)
-    m = Mesh(v, tr, c)
-    a, b, cc = v[tr[0, 0]], v[tr[0, 1]], v[tr[0, 2]]
-    if np.dot(np.cross(b - a, cc - a), out) < 0:
         m.f = m.f[:, ::-1]
     return m
 
@@ -239,15 +208,6 @@ def ring_cap(r_out, r_in, y, c, cx=0.0, cz=0.0, a0=0.0, a1=2 * math.pi, seg=24):
     return rev([(r_out, y), (r_in, y)], c, cx, cz, a0, a1, seg)
 
 
-def half_wall(r, y0, y1, c, cx, cz, a0, a1, seg):
-    """The flat side closing a half-dome or half-drum (a vertical slab along the chord)."""
-    p0 = (cx + r * math.cos(a0), cz + r * math.sin(a0))
-    p1 = (cx + r * math.cos(a1), cz + r * math.sin(a1))
-    mid = (a0 + a1) / 2
-    out = (-math.cos(mid), 0, -math.sin(mid))
-    return oquad([(p0[0], y0, p0[1]), (p1[0], y0, p1[1]), (p1[0], y1, p1[1]), (p0[0], y1, p0[1])], c, out)
-
-
 def dome_prof(R, y0, H, n=8, r_top=0.0):
     """A shallow dome: r = R sin t, y = y0 + H cos t (t from 90° to 0)."""
     ts = np.linspace(math.pi / 2, 0, n + 1)
@@ -268,66 +228,6 @@ def ring_windows(cx, cz, r, y0, y1, n, w, a0=0.0, a1=2 * math.pi, c=WIN):
                (px + tx * w / 2, y1, pz + tz * w / 2), (px - tx * w / 2, y1, pz - tz * w / 2)]
         ms.append(oquad(pts, c, (ca, 0, sa)))
     return ms
-
-
-def radial_box(cx, cz, a, r0, r1, w, y0, y1, c, y1_out=None):
-    """A small radial buttress from radius r0 to r1 at angle a, its top sloping from y1 to y1_out."""
-    y1o = y1 if y1_out is None else y1_out
-    ca, sa = math.cos(a), math.sin(a)
-    tx, tz = -sa, ca
-    P = []
-    for r in (r0, r1):
-        for s in (-1, 1):
-            P.append((cx + r * ca + s * tx * w / 2, cz + r * sa + s * tz * w / 2))
-    ring = [P[0], P[2], P[3], P[1]]
-    tops = {P[0]: y1, P[1]: y1, P[2]: y1o, P[3]: y1o}
-    return wedge(ring, y0, lambda x, z: tops.get((x, z), y1), c, c)
-
-
-def wedge(ring, y0, topf, c, top_c=None):
-    """A prism whose top follows topf(x, z) (a sloping buttress, a skillion roof)."""
-    P = _orient(ring, True)
-    v, f = [], []
-    for i in range(len(P)):
-        (x0, z0), (x1, z1) = P[i], P[(i + 1) % len(P)]
-        o = len(v)
-        v += [(x0, y0, z0), (x1, y0, z1), (x1, topf(x1, z1), z1), (x0, topf(x0, z0), z0)]
-        f += [(o, o + 2, o + 1), (o, o + 3, o + 2)]
-    m = Mesh(v, f, c)
-    pts, tris = triangulate(P)
-    tv = np.stack([pts[:, 0], [topf(float(x), float(z)) for x, z in pts], pts[:, 1]], 1)
-    return merge([m, Mesh(tv, tris[:, ::-1], c if top_c is None else top_c)])
-
-
-def hip(x0, x1, z0, z1, y0, h, c, ridge=True):
-    """A hipped (or pyramidal) lead roof over a rectangle."""
-    w, d = x1 - x0, z1 - z0
-    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
-    if not ridge or abs(w - d) < 0.5:
-        a = b = 0.0
-    elif w > d:
-        a, b = (w - d) / 2, 0.0
-    else:
-        a, b = 0.0, (d - w) / 2
-    top = [(cx - a, y0 + h, cz - b), (cx + a, y0 + h, cz + b)]
-    c4 = [(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)]
-    ms = []
-    centre = np.array([cx, y0 - 1.0, cz])
-    if w >= d:                                          # the four slopes, each oriented out from the centre
-        faces = [(c4[0], c4[1], top[1], top[0]), (c4[2], c4[3], top[0], top[1]), (c4[3], c4[0], top[0]), (c4[1], c4[2], top[1])]
-    else:
-        faces = [(c4[0], c4[1], top[0]), (c4[2], c4[3], top[1]), (c4[3], c4[0], top[0], top[1]), (c4[1], c4[2], top[1], top[0])]
-    for fc in faces:
-        P = np.array(fc, float)
-        out = P.mean(0) - centre
-        if len(fc) == 4:
-            ms.append(oquad(fc, c, out))
-        else:
-            m = Mesh(P, [(0, 1, 2)], c)
-            if np.dot(np.cross(P[1] - P[0], P[2] - P[0]), out) < 0:
-                m.f = m.f[:, ::-1]
-            ms.append(m)
-    return merge(ms)
 
 
 def finial(x, y, z, s=1.0):
@@ -370,285 +270,6 @@ def tree(x, z, y0=0.0, kind=None):
     col = TREES[int(rng.integers(0, len(TREES)))]
     crown = lathe([(0.01, -r * 0.85), (r * 0.75, -r * 0.5), (r, 0), (r * 0.8, r * 0.55), (0.01, r * 0.9)], col, 8)
     return [cyl(0.35, 0.28, h - r, TRUNK, 6).T(x, y0 - 1, z), crown.T(x, y0 + h - r * 0.5, z)]
-
-
-# ── The church ───────────────────────────────────────────────────────────────
-def annexes():
-    """The OSM outline as a low mass (ramps, annexes, the sultan's lodge): the rest stands on it."""
-    ms = [extrude(OUTLINE, FOUND, 7.0, PLASTER_D, top_c=LEAD_D)]
-    ms.append(extrude(EAST_BLOCK, FOUND, 14.0, PLASTER_D, top_c=LEAD_D))
-    ms.append(wedge(NE_ANNEX, FOUND, lambda x, z: 9.0 + 0.2 * (z + 63.2), PLASTER_D, LEAD))
-    return ms
-
-
-def main_body():
-    ms = []
-    rect = [(MX0, MZ0), (MX1, MZ0), (MX1, MZ1), (MX0, MZ1)]
-    ms.append(extrude(rect, FOUND, 24.4, PLASTER, top_c=LEAD_D))
-    ms.append(extrude([(MX0 - 0.35, MZ0 - 0.35), (MX1 + 0.35, MZ0 - 0.35), (MX1 + 0.35, MZ1 + 0.35), (MX0 - 0.35, MZ1 + 0.35)],
-                      24.4, 25.0, TRIM, top_c=LEAD_D))
-    # aisle roofs: low lead hips on each side of the nave
-    for x0, x1 in ((MX0, -NX), (NX, MX1)):
-        ms.append(hip(x0, x1, MZ0, MZ1, 25.0, 2.2, LEAD))
-    # windows: ground floor and galleries on the north and south walls, the east wall
-    for x, s in ((MX0, -1), (MX1, 1)):
-        for z in np.arange(-35.0, 37.5, 4.2):
-            ms.append(arched_win("x", x, s, float(z), 4.0, 9.0, 1.8))
-            ms.append(arched_win("x", x, s, float(z), 13.5, 20.0, 2.4))
-    for xw in np.arange(-34.0, 34.5, 4.25):
-        if abs(xw) < 8.5:
-            continue
-        ms.append(arched_win("z", MZ0, -1, float(xw), 4.0, 9.0, 1.8))
-        ms.append(arched_win("z", MZ0, -1, float(xw), 13.5, 20.0, 2.4))
-    # the raised nave
-    nave = [(-NX, MZ0), (NX, MZ0), (NX, NARTHEX[2]), (-NX, NARTHEX[2])]
-    ms.append(extrude(nave, 20.0, 26.0, PLASTER_L, top_c=LEAD_D))
-    for x, s in ((-NX, -1), (NX, 1)):
-        for z in list(np.arange(-34.0, -21.0, 3.2)) + list(np.arange(24.0, 37.0, 3.2)):
-            ms.append(arched_win("x", x, s, float(z), 22.0, 25.0, 1.4))
-    return ms
-
-
-def dome_base():
-    ms = []
-    ms.append(extrude([(-NX, DZ0), (NX, DZ0), (NX, DZ1), (-NX, DZ1)], 20.0, 41.0, PLASTER_L, top_c=LEAD_D))
-    ms.append(extrude([(-NX - 0.3, DZ0 - 0.3), (NX + 0.3, DZ0 - 0.3), (NX + 0.3, DZ1 + 0.3), (-NX - 0.3, DZ1 + 0.3)],
-                      40.4, 41.0, TRIM, top_c=LEAD_D))
-    # the great tympana of the north and south arches, between the buttress towers
-    z0, z1 = TOWERS[0][1], TOWERS[1][0]
-    zc, R = (z0 + z1) / 2, (z1 - z0) / 2
-    for x, s in ((-NX, -1), (NX, 1)):
-        for k in range(7):
-            ms.append(arched_win("x", x, s, z0 + 1.7 + k * (z1 - z0 - 3.4) / 6, 27.0, 31.0, 1.7))
-        for k in range(5):
-            ms.append(arched_win("x", x, s, zc - 6.4 + k * 3.2, 32.5, 36.0, 1.6))
-        pts = [(x + s * 0.25, 29.0 + R * 0.62 * math.sin(t), zc + R * math.cos(t)) for t in np.linspace(0, math.pi, 17)]
-        ms.append(tube(pts, 0.35, TRIM, 5))
-    # the four buttress towers on the north and south sides
-    for za, zb in TOWERS:
-        for xa, xb in ((MX0, -NX), (NX, MX1)):
-            ms.append(extrude([(xa, za), (xb, za), (xb, zb), (xa, zb)], 20.0, 36.0, PLASTER, top_c=LEAD_D))
-            ms.append(hip(xa - 0.2, xb + 0.2, za - 0.2, zb + 0.2, 36.0, 2.6, LEAD))
-            xo, so = (xa, -1) if xa < 0 else (xb, 1)
-            for zz in (za + (zb - za) * 0.3, za + (zb - za) * 0.7):
-                ms.append(arched_win("x", xo, so, zz, 27.0, 31.0, 1.2))
-    # little domed turrets at the west end of the nave (776067026/7)
-    for cx, cz in ((10.35, 35.75), (-10.15, 35.7)):
-        ms.append(cyl(1.75, 1.75, 5.6, PLASTER_L, 12).T(cx, 26.0, cz))
-        ms.append(rev(dome_prof(1.75, 31.6, 2.4, 4), LEAD, cx, cz, seg=12))
-    return ms
-
-
-def main_dome():
-    ms = []
-    cx, cz = DOME_C
-    R = 16.6
-    # the window ring with its 40 windows and 40 little buttresses
-    ms.append(cyl(R, R, 5.6, PLASTER_L, 80, caps=False).T(cx, 40.9, cz))
-    ms += ring_windows(cx, cz, R, 42.0, 45.0, 40, 1.45)
-    for i in range(40):
-        a = 2 * math.pi * i / 40
-        ms.append(radial_box(cx, cz, a, R - 0.2, R + 2.0, 1.05, 40.9, 46.2, PLASTER, 44.0))
-    ms.append(rev([(R + 0.4, 46.2), (R + 0.4, 46.6), (R - 1.0, 46.6)], TRIM, cx, cz, seg=80))
-    # the shallow lead cap and its finial
-    prof = dome_prof(R - 0.2, 46.6, 9.7, 12, r_top=0.0)
-    ms.append(rev(prof, LEAD, cx, cz, seg=80))
-    for i in range(40):                                  # the 40 ribs of the lead covering
-        a = 2 * math.pi * (i + 0.5) / 40
-        pts = [(cx + (r + 0.12) * math.cos(a), y + 0.05, cz + (r + 0.12) * math.sin(a)) for r, y in prof[:-3]]
-        ms.append(tube(pts, 0.16, LEAD_D, 4))
-    ms.append(cyl(0.9, 0.6, 0.6, LEAD, 10).T(cx, 56.2, cz))
-    ms += finial(cx, 56.7, cz, 1.25)
-    return ms
-
-
-def semi_domes():
-    ms = []
-    R = 16.4
-    for cx, cz, s in SEMI:
-        a0, a1 = (math.pi, 2 * math.pi) if s < 0 else (0.0, math.pi)
-        ms.append(rev([(R, 26.0), (R, 33.0)], PLASTER_L, cx, cz, a0, a1, 36))
-        ms += ring_windows(cx, cz, R, 30.4, 32.6, 5, 1.6, a0, a1)
-        for i in range(1, 5):
-            ms.append(radial_box(cx, cz, a0 + math.pi * i / 5, R - 0.2, R + 1.5, 0.9, 26.0, 33.4, PLASTER, 31.5))
-        ms.append(rev([(R + 0.3, 33.0), (R + 0.3, 33.4), (R - 0.8, 33.4)], TRIM, cx, cz, a0, a1, 36))
-        ms.append(rev(dome_prof(R - 0.1, 33.4, 6.6, 9), LEAD, cx, cz, a0, a1, 36))
-        ms.append(half_wall(R, 26.0, 40.0, PLASTER_L, cx, cz, a0, a1, 36))
-    # the exedrae: small half-domes facing out from the semi-dome centres
-    r = 6.25
-    for ex, ez, sz in EXEDRAE:
-        mid = math.atan2(ez - sz, ex - 0.0)
-        a0, a1 = mid - math.pi / 2, mid + math.pi / 2
-        ms.append(rev([(r, 22.0), (r, 27.6)], PLASTER_L, ex, ez, a0, a1, 16))
-        ms += ring_windows(ex, ez, r, 25.9, 27.2, 3, 1.1, a0, a1)
-        ms.append(rev([(r + 0.25, 27.6), (r + 0.25, 27.9), (r - 0.6, 27.9)], TRIM, ex, ez, a0, a1, 16))
-        ms.append(rev(dome_prof(r - 0.1, 27.9, 3.4, 6), LEAD, ex, ez, a0, a1, 16))
-        ms.append(half_wall(r, 22.0, 31.3, PLASTER_L, ex, ez, a0, a1, 16))
-    # the apse: its polygonal wall with windows and its half-dome
-    ms.append(extrude(APSE, FOUND, 21.0, PLASTER, top_c=LEAD_D))
-    for k in range(3):
-        a = math.pi * (1.25 + 0.25 * k)
-        x, z = 6.6 * math.cos(a), -37.0 + 6.6 * math.sin(a)
-        for y0, y1 in ((5.0, 10.0), (13.0, 18.0)):
-            ca, sa = math.cos(a), math.sin(a)
-            ms.append(oquad([(x + sa * 0.9, y0, z - ca * 0.9), (x - sa * 0.9, y0, z + ca * 0.9),
-                             (x - sa * 0.9, y1, z + ca * 0.9), (x + sa * 0.9, y1, z - ca * 0.9)], WIN, (ca, 0, sa)))
-    ms.append(rev(dome_prof(6.9, 21.0, 5.6, 7), LEAD, 0.0, -37.0, math.pi, 2 * math.pi, 16))
-    return ms
-
-
-def narthex():
-    ms = []
-    x0, x1, z0, z1 = NARTHEX
-    # inner narthex with the gallery above it: skillion roof falling to the west (OSM roof:direction 302.9)
-    ms.append(wedge([(x0, z0), (x1, z0), (x1, z1), (x0, z1)], FOUND, lambda x, z: 25.0 - 3.8 * (z - z0) / (z1 - z0),
-                    PLASTER, LEAD))
-    for xw in np.arange(x0 + 4.0, x1 - 3.0, 3.6):
-        ms.append(arched_win("z", z1, 1, float(xw), 12.5, 18.5, 2.0))
-    # exonarthex
-    ex0, ex1, ez0, ez1 = EXO
-    ms.append(wedge([(ex0, ez0), (ex1, ez0), (ex1, ez1), (ex0, ez1)], FOUND, lambda x, z: 9.0 - 1.0 * (z - ez0) / (ez1 - ez0),
-                    PLASTER_L, LEAD))
-    for xw in np.arange(ex0 + 2.5, ex1 - 1.5, 3.25):
-        if abs(xw + 2.3) < 2.0:
-            ms.append(arched_win("z", ez1, 1, float(xw), 0.0, 6.0, 3.0, DOOR))
-        else:
-            ms.append(arched_win("z", ez1, 1, float(xw), 2.5, 6.0, 1.6))
-    # the buttresses of the west front, sloping from the narthex down over the exonarthex
-    for xa, xb in WEST_BUTTRESSES:
-        ms.append(wedge([(xa, 50.1), (xb, 50.1), (xb, 62.0), (xa, 62.0)], FOUND,
-                        lambda x, z: 20.0 - 13.0 * (z - 50.1) / 11.9, PLASTER_D, PLASTER_D))
-    return ms
-
-
-def ottoman_buttresses():
-    ms = []
-    for ring in BUTTRESSES:
-        xs = [p[0] for p in ring]
-        xin = MX0 if xs[0] < 0 else MX1
-        xout = min(xs) if xs[0] < 0 else max(xs)
-        span = abs(xout - xin) or 1.0
-        ms.append(wedge(ring, FOUND, lambda x, z, xin=xin, span=span: 24.0 - 7.5 * min(abs(x - xin) / span, 1.0),
-                        PLASTER_D, PLASTER_D))
-    # the great eastern buttress pair beside the apse and the east block
-    return ms
-
-
-# ── Minarets ─────────────────────────────────────────────────────────────────
-def balcony(x, z, y, r_shaft, r_b, c, rail_c=None):
-    """A şerefe: corbelled cone under it, the floor, a parapet."""
-    rc = c if rail_c is None else rail_c
-    return [rev([(r_shaft, y - 1.6), (r_b, y), (r_b, y + 0.15), (r_shaft, y + 0.15)], c, x, z, seg=16),
-            rev([(r_b, y + 0.15), (r_b, y + 1.15), (r_b - 0.15, y + 1.15), (r_b - 0.15, y + 0.15)], rc, x, z, seg=16)]
-
-
-def minaret(key):
-    x, z = MINARETS[key]
-    ms = []
-    if key in ("NW", "SW"):                  # Sinan: square base, fluted shaft, two balconies, ~60 m
-        ms.append(B(x - 3.7, x + 3.7, FOUND, 14.0, z - 3.75, z + 3.75, STONE))
-        ms.append(B(x - 3.9, x + 3.9, 13.6, 14.3, z - 3.95, z + 3.95, TRIM))
-        ms.append(rev([(3.3, 14.3), (2.25, 17.5)], STONE, x, z, seg=20))
-        ms.append(rev([(2.0, 17.5), (2.0, 47.5)], STONE, x, z, seg=20))
-        for yb in (36.5, 47.5):
-            ms += balcony(x, z, yb, 2.0, 3.0, STONE)
-        ms.append(rev([(1.75, 47.6), (1.75, 52.6), (2.05, 52.9)], STONE, x, z, seg=20))
-        ms.append(rev([(2.05, 52.9), (0.05, 59.6)], LEAD, x, z, seg=20))
-        ms += finial(x, 59.4, z, 0.55)
-    elif key == "NE":                         # Bayezid II: thicker shaft, one balcony
-        ms.append(B(x - 3.7, x + 3.7, FOUND, 12.0, z - 3.8, z + 3.8, STONE))
-        ms.append(rev([(3.4, 12.0), (2.5, 15.0)], STONE, x, z, seg=20))
-        ms.append(rev([(2.4, 15.0), (2.4, 44.0)], STONE, x, z, seg=20))
-        ms += balcony(x, z, 44.0, 2.4, 3.4, STONE)
-        ms.append(rev([(2.1, 44.1), (2.1, 47.8), (2.4, 48.1)], STONE, x, z, seg=20))
-        ms.append(rev([(2.4, 48.1), (0.05, 54.6)], LEAD, x, z, seg=20))
-        ms += finial(x, 54.4, z, 0.55)
-    else:                                     # SE, Mehmed II: red brick, one balcony, white stone top
-        ms.append(B(x - 3.7, x + 3.7, FOUND, 10.0, z - 3.75, z + 3.75, BRICK))
-        ms.append(rev([(3.2, 10.0), (2.2, 13.0)], BRICK, x, z, seg=20))
-        ms.append(rev([(2.05, 13.0), (2.05, 42.0)], BRICK, x, z, seg=20))
-        for yb in (20.0, 28.0, 36.0):
-            ms.append(rev([(2.12, yb), (2.12, yb + 0.35)], STONE, x, z, seg=20))
-        ms += balcony(x, z, 42.0, 2.05, 3.0, STONE)
-        ms.append(rev([(1.8, 42.1), (1.8, 45.6), (2.1, 45.9)], STONE, x, z, seg=20))
-        ms.append(rev([(2.1, 45.9), (0.05, 52.2)], LEAD, x, z, seg=20))
-        ms += finial(x, 52.0, z, 0.5)
-    return ms
-
-
-# ── Tombs and the precinct ───────────────────────────────────────────────────
-def tomb_dome(cx, cz, y0, R, H, drum_h, c_drum=STONE, n_win=8):
-    ms = [rev([(R + 0.5, y0), (R + 0.5, y0 + drum_h)], c_drum, cx, cz, seg=16),
-          rev([(R + 0.5, y0 + drum_h), (R + 0.8, y0 + drum_h), (R + 0.8, y0 + drum_h + 0.35), (R, y0 + drum_h + 0.35)],
-              TRIM, cx, cz, seg=16)]
-    if n_win:
-        ms += ring_windows(cx, cz, R + 0.5, y0 + drum_h * 0.25, y0 + drum_h * 0.8, n_win, R * 0.22)
-    ms.append(rev(dome_prof(R, y0 + drum_h + 0.35, H, 7), LEAD, cx, cz, seg=24))
-    ms += finial(cx, y0 + drum_h + 0.35 + H - 0.1, cz, 0.45)
-    return ms
-
-
-def porch(ring, y_top, c=STONE, n_cols=4):
-    """A portico: a lead roof on columns along its outer side, a shaded back wall."""
-    ms = [extrude(ring, y_top - 0.8, y_top, STONE, top_c=LEAD_D)]
-    P = np.array(ring, float)
-    ms.append(extrude(ring, FOUND, TY + 0.4, STONE_D, top_c=STONE_D))
-    # columns at the corners and along the long outer edge
-    a, b = P[1], P[2]
-    for t in np.linspace(0, 1, n_cols):
-        p = a + (b - a) * t
-        ms.append(cyl(0.35, 0.35, y_top - 0.8 - TY, STONE, 8).T(p[0] + (P.mean(0)[0] - p[0]) * 0.08, TY + 0.4,
-                                                                 p[1] + (P.mean(0)[1] - p[1]) * 0.08))
-    return ms
-
-
-def tombs():
-    ms = []
-    # Selim II (Sinan, 1576–77)
-    c = (75.05, -12.4)
-    ms.append(extrude(SELIM_BODY, FOUND, TY + 13.0, STONE, top_c=LEAD_D))
-    ms += porch(SELIM_PORCH, TY + 7.5)
-    ms += tomb_dome(c[0], c[1], TY + 13.0, 8.3, 5.4, 2.4)
-    for p in SELIM_BODY:
-        ms.append(cyl(0.5, 0.05, 1.6, LEAD, 6).T(p[0] + (c[0] - p[0]) * 0.05, TY + 13.0, p[1] + (c[1] - p[1]) * 0.05))
-    # Murad III (Davud Ağa, 1594–99): hexagonal
-    c = (88.55, 5.55)
-    ms.append(extrude(MURAD_BODY, FOUND, TY + 14.0, STONE, top_c=LEAD_D))
-    ms += porch(MURAD_PORCH, TY + 8.0)
-    ms += tomb_dome(c[0], c[1], TY + 14.0, 8.2, 5.6, 2.2)
-    # Mehmed III (Dalgıç Ahmed Ağa, 1608): octagonal
-    c = MEHMED_C
-    octo = regular(c[0], c[1], 10.6, 8, math.pi / 8)
-    ms.append(extrude(octo, FOUND, TY + 14.0, STONE, top_c=LEAD_D))
-    x0, x1, z0, z1 = MEHMED_PORCH
-    ms += porch([(x1, z0), (x0, z0), (x0, z1), (x1, z1)], TY + 8.0, n_cols=5)
-    ms += tomb_dome(c[0], c[1], TY + 14.0, 8.3, 5.6, 2.2)
-    # windows on the tomb walls (two rows)
-    for ring, (cx, cz), y_top in ((SELIM_BODY, (75.05, -12.4), 13.0), (MURAD_BODY, (88.55, 5.55), 14.0), (octo, c, 14.0)):
-        P = _orient(ring, True)
-        for i in range(len(P)):
-            (ax, az), (bx, bz) = P[i], P[(i + 1) % len(P)]
-            L = math.hypot(bx - ax, bz - az)
-            if L < 4.0:
-                continue
-            mx, mz = (ax + bx) / 2, (az + bz) / 2
-            nx, nz = (bz - az) / L, -(bx - ax) / L          # outward normal of a ccw ring
-            tx, tz = (bx - ax) / L, (bz - az) / L
-            for yy0, yy1 in ((TY + 2.5, TY + 5.5), (TY + 8.0, TY + 11.0)):
-                w = 1.2
-                px, pz = mx + nx * 0.07, mz + nz * 0.07
-                ms.append(oquad([(px - tx * w / 2, yy0, pz - tz * w / 2), (px + tx * w / 2, yy0, pz + tz * w / 2),
-                                 (px + tx * w / 2, yy1, pz + tz * w / 2), (px - tx * w / 2, yy1, pz - tz * w / 2)],
-                                WIN, (nx, 0, nz)))
-    # Şehzadeler türbesi (tomb of the princes)
-    cx, cz = poly_center(SEHZADE)
-    ms.append(extrude(SEHZADE, FOUND, TY + 8.0, STONE, top_c=LEAD_D))
-    ms += tomb_dome(cx, cz, TY + 8.0, 3.9, 2.8, 1.0, n_win=0)
-    # the old baptistery, tomb of Mustafa I and İbrahim (plastered like the church)
-    cx, cz = poly_center(BAPTISTERY)
-    ms.append(extrude(BAPTISTERY, FOUND, 11.0, PLASTER, top_c=LEAD_D))
-    ms += tomb_dome(cx, cz, 11.0, 6.6, 4.0, 1.8, c_drum=PLASTER)
-    return ms
 
 
 def precinct():
@@ -715,7 +336,6 @@ def precinct():
     return ms
 
 
-# ── The ground of the precinct ───────────────────────────────────────────
 def _terrain():
     """The terrain the game puts here (models/Q12506/terrain.json), as model y (0 at ground_at)."""
     import base64
@@ -841,15 +461,459 @@ def precinct_ground(cell=2.0):
     return [g] + trees
 
 
-# ── Assembly ─────────────────────────────────────────────────────────────────
-def build():
-    church = annexes() + main_body() + dome_base() + narthex() + ottoman_buttresses()
-    domes = main_dome() + semi_domes()
-    mins = []
-    for k in MINARETS:
-        mins += minaret(k)
-    return [("church", merge(church)), ("domes", merge(domes)), ("minarets", merge(mins)),
-            ("tombs", merge(tombs())), ("precinct", merge(precinct())), ("ground", merge(precinct_ground()))]
+# ── Openings and vaults ──────────────────────────────────────────────────────
+def lattice(o, w0, k=1.0, c=GRID):
+    """The plaster lattice of the Ottoman windows, in front of the dark pane."""
+    u, w, y0, ap, r = o
+    n = max(1, int(round(w / k)))
+    for i in range(1, n):
+        x = -w / 2 + i * w / n
+        top = ap - r + (r * math.sqrt(max(0.0, 1 - (2 * x / w) ** 2)) if r else 0)
+        rect(PL, u + x - 0.06, u + x + 0.06, y0, top, c, w0)
+    y = y0 + k
+    while y < ap - 0.3:
+        h = w / 2 if y < ap - r else w / 2 * math.sqrt(max(0.0, 1 - ((y - ap + r) / max(r, 0.01)) ** 2))
+        rect(PL, u - h, u + h, y - 0.06, y + 0.06, c, w0 + 0.01)
+        y += k
+
+
+def pane(o, w0=0.0, d=0.35, mat=PL, frame=TRIM, k=1.0, t=0.25, n=6, inner=None):
+    recess(mat, o, d, inner or frame, WIN, w0, n=n)
+    if t:
+        band(mat, o, t, frame, w0 + 0.08, n=n)
+    if k:
+        lattice(o, w0 - d + 0.04, k)
+
+
+def awin(u, w, y0, y1, r=None):
+    return op(u, w, y0, y1, w / 2 if r is None else r)
+
+
+def vault(u, w, y, h, w0, w1, mat=MA, c=MASON, n=10, face=True, win=True, y0=None):
+    """A lead barrel vault from w1 (behind) to w0 (front), closed by a gable wall with a three-light window."""
+    P = [(u - w / 2 * math.cos(t), y + h * math.sin(t)) for t in np.linspace(0, math.pi, n + 1)]
+    for a, b in zip(P, P[1:]):
+        add(LE, [(a[0], a[1], w1), (b[0], b[1], w1), (b[0], b[1], w0 + 0.25), (a[0], a[1], w0 + 0.25)], LEAD, (a[0] + b[0] - 2 * u, a[1] + b[1] - 2 * y + 0.5, 0))
+    if face:
+        flat(mat, P[::-1], c, w0)
+        with at(180):                                      # and its back
+            flat(mat, [(-x, v) for x, v in P], c, -w1)
+        strip(mat, [(u + (x - u) * 0.9, y + (v - y) * 0.9) for x, v in P], P, BRICK, w0 + 0.12)
+    if win:
+        o = op(u, w * 0.66, y - (h * 0.35 if y0 is None else y - y0), y + h * 0.72, h * 0.72)
+        flat("glass", shape(o, 0, 8), WIN, w0 + 0.05)
+        lattice(o, w0 + 0.08, 0.75)
+        for q in (-1, 1):
+            rect(PL, u + q * w * 0.11 - 0.14, u + q * w * 0.11 + 0.14, o[2], y + h * 0.66, TRIM, w0 + 0.12)
+
+
+def block(x0, x1, z0, z1, y0, y1, c, mat=PL, top=LEAD_D, faces="nsew"):
+    for k, (a, b) in {"w": ((x0, z1), (x1, z1)), "s": ((x1, z1), (x1, z0)), "e": ((x1, z0), (x0, z0)), "n": ((x0, z0), (x0, z1))}.items():
+        if k in faces:
+            L = math.dist(a, b)
+            with side(a, b):
+                rect(mat, -L / 2, L / 2, y0, y1, c)
+    if top is not None:
+        deck(LE, [(x0, z0), (x1, z0), (x1, z1), (x0, z1)], y1, top)
+
+
+def sloped(P, y0, yf, mat, c, top_mat, top_c):
+    """A mass over the plan P whose top follows yf(x, z)."""
+    for a, b, L in sides(P):
+        with side(a, b):
+            flat(mat, [(-L / 2, y0), (L / 2, y0), (L / 2, yf(*b)), (-L / 2, yf(*a))], c)
+    up(top_mat, [(x, yf(x, z), z) for x, z in P], top_c)
+
+
+# ── The church ───────────────────────────────────────────────────────────────
+ZC, RA = (TOWERS[0][1] + TOWERS[1][0]) / 2, 10.9        # the great arches of the north and south sides
+
+
+def annexes():
+    for a, b, L in sides(OUTLINE):
+        with side(a, b):
+            al = [awin((i - (int(L / 5) - 1) / 2) * 5, 1.5, 2.2, 5.0) for i in range(int(L / 5))]
+            rect(MA, -L / 2, L / 2, FOUND, 6.6, MASON)
+            for o in al:
+                flat("glass", shape(o, 0, 3), WIN, 0.04)
+                band(MA, o, 0.2, TRIM, 0.1, True, n=3)
+            cornice(ST, -L / 2, L / 2, 6.2, 0.4, 0.3, TRIM)
+    deck(LE, OUTLINE, 6.6, LEAD_D)
+    sloped(EAST_BLOCK, FOUND, lambda x, z: 14.0 if z < -45 else 15.5, ST, STONEB, LE, LEAD)
+    sloped(NE_ANNEX, FOUND, lambda x, z: 10.6 + 0.12 * (z + 63.2), MA, MASON, LE, LEAD)
+
+
+def aisles():
+    """The outer walls of aisles and galleries: masonry, two rows of latticed windows, lead vaults over the bays."""
+    E = 20.4
+    for s, X in ((1, MX1), (-1, MX0)):
+        with side((X, MZ1), (X, MZ0)) if s > 0 else side((X, MZ0), (X, MZ1)):
+            m = (MZ0 + MZ1) / 2
+            f = lambda z: (m - z) * s                      # noqa: E731,B023
+            L = MZ1 - MZ0
+            bays = [f(z) for z in (-33.2, -24.0, -5.0, 6.4, 25.4, 34.4)]
+            al = [awin(u + q, 1.9, y0, y1) for u in bays for q in (-2.6, 0, 2.6) for y0, y1 in ((7.6, 11.0), (13.0, 17.6))]
+            wall(MA, -L / 2, L / 2, FOUND, E, MASON, 0.0, al, n=3)
+            for o in al:
+                pane(o, mat=MA, frame=BRICK, k=1.0, n=3)
+            cornice(ST, -L / 2, L / 2, 11.9, 0.35, 0.25, TRIM)
+            cornice(ST, -L / 2, L / 2, E - 0.3, 0.3, 0.35, TRIM)
+            for u in bays:
+                vault(u, 8.2, E, 4.0, 0.05, -(abs(X) - NX))
+        xi, xo = s * NX, X
+        up(LE, [(xo, E + 0.02, MZ0), (xo, E + 0.02, MZ1), (xi, 23.4, MZ1), (xi, 23.4, MZ0)], LEAD_D)
+    with side((MX1, MZ0), (MX0, MZ0)):                     # the east wall, with its two great lunettes
+        h, m = (MX1 - MX0) / 2, (MX0 + MX1) / 2
+        al = [awin(m - x, 2.0, y0, y1) for x in (-31.5, -28.0, 12.5, 16.5, 27.5, 31.0) for y0, y1 in ((7.4, 11.0), (12.6, 16.4))]
+        wall(MA, -h, h, FOUND, E, MASON, 0.0, al, n=3)
+        for o in al:
+            pane(o, mat=MA, frame=BRICK, k=1.0, n=3)
+        cornice(ST, -h, h, E - 0.3, 0.3, 0.35, TRIM)
+        for x in (-29.6, 29.4):
+            vault(m - x, 11.0, E - 1.0, 5.2, 0.1, -12.0)
+
+
+def nave():
+    """The raised nave under the semi-domes and the square base of the dome with its great arches."""
+    block(-NX, NX, MZ0, NARTHEX[2], 20.0, 26.0, PINKW)
+    for x, s in ((-NX, -1), (NX, 1)):
+        for z in (-34.0, -30.5, -27.0, 26.0, 29.5, 33.0):
+            with at(90 * s, x, z):
+                pane_flat(awin(0, 1.4, 23.6, 25.4))
+    for s in (-1, 1):
+        with at(0 if s > 0 else 180, 0, (DZ1 if s > 0 else DZ0)):
+            rect(PL, -NX, NX, 26.0, 41.0, PINKW)
+            cornice(PL, -NX, NX, 40.3, 0.7, 0.5, TRIM)
+            for u in (-21.0, -19.6, 19.6, 21.0):
+                rect(PL, u - 0.22, u + 0.22, 35.4, 38.6, PINKD, 0.05)
+        with at(90 * s, s * NX, ZC):
+            z0, z1 = (ZC - DZ1, ZC - DZ0) if s > 0 else (DZ0 - ZC, DZ1 - ZC)
+            o = op(0, 2 * RA, 23.0, 26.4 + RA, RA)
+            wall(PL, z0, z1, 23.0, 41.0, PINKW, 0.0, [o], n=14)
+            cornice(PL, z0, z1, 40.3, 0.7, 0.5, TRIM)
+            band(PL, o, 0.7, TRIM, 0.12, n=14)
+            recess(PL, o, 4.4, PINKD, RED, 0.0, 1.0, pmat=PL, n=14)
+            d = -4.4
+            for i in range(7):
+                pane_flat(awin((i - 3) * 2.75, 1.45, 26.6, 29.4), d + 0.04, 0.3)
+            for i in range(5):
+                q = i - 2
+                pane_flat(awin(q * 2.75, 1.6 if abs(q) < 2 else 1.4, 31.0, 34.4 if abs(q) < 2 else 33.2), d + 0.04, 0.3)
+            rect(PL, -RA + 0.1, RA - 0.1, 30.1, 30.4, TRIM, d + 0.1)
+    deck(LE, [(-NX - 0.3, DZ0 - 0.3), (NX + 0.3, DZ0 - 0.3), (NX + 0.3, DZ1 + 0.3), (-NX - 0.3, DZ1 + 0.3)], 41.0, LEAD_D)
+    for x, z in ((1, 1), (1, -1), (-1, 1), (-1, -1)):      # the little lead roofs of the corners
+        X, Z = x * (NX - 2.6), (DZ1 - 2.6 if z > 0 else DZ0 + 2.6)
+        prism(PL, 2.3, 2.3, 41.0, 42.0, PINKW, 4, X, Z)
+        prism(LE, 2.6, 0.1, 42.0, 43.4, LEAD_D, 4, X, Z)
+
+
+def pane_flat(o, w0=0.04, t=0.22, frame=TRIM, n=5):
+    flat("glass", shape(o, 0, n), WIN, w0)
+    band(PL, o, t, frame, w0 + 0.1, True, n=n)
+    if o[1] > 1.3:
+        lattice(o, w0 + 0.03, 0.7)
+
+
+def towers():
+    """The four buttress towers, each ending in a tall turret with a round top."""
+    for za, zb in TOWERS:
+        zm, h = (za + zb) / 2, (zb - za) / 2
+        for s, X in ((1, MX1), (-1, MX0)):
+            xi, xt = s * NX, X - s * 5.0
+            for q in (-1, 1):
+                with side(*(((xi, zm + h), (X, zm + h)) if s > 0 else ((X, zm + h), (xi, zm + h)))) if q > 0 else side(*(((X, zm - h), (xi, zm - h)) if s > 0 else ((xi, zm - h), (X, zm - h)))):
+                    L = abs(X - xi)
+                    e = s if q > 0 else -s                 # the side of the turret
+                    T = [(-L / 2 * e, 19.0), (L / 2 * e, 19.0), (L / 2 * e, 36.4), ((L / 2 - 5.0) * e, 36.4), ((L / 2 - 5.0) * e, 34.4), (-L / 2 * e, 37.0)]
+                    flat(PL, T if e > 0 else T[::-1], PINKW)
+                    for y in (24.0, 29.0):
+                        rect("glass", 1.6 * e - 0.2, 1.6 * e + 0.2, y, y + 1.1, WIN, 0.04)
+                    bx(PL, *sorted((-L / 2 * e, (L / 2 - 5.0) * e)), 33.6, 34.1, 0, 0.25, TRIM, "yYZ")
+            with at(90 * s, X, zm):
+                P = [(-h * math.cos(t), 36.4 + 0.95 * h * math.sin(t)) for t in np.linspace(0, math.pi, 13)]
+                flat(PL, [(-h, 19.0), (h, 19.0)] + P[::-1], PINKW)
+                disc(PL, 0, 36.6, 1.5, TRIM, 0.06, 18)
+                ring(PL, 0, 36.6, 1.5, 1.85, PINKD, 0.1, 18)
+                for y in (24.0, 28.0, 32.0):
+                    rect("glass", -0.22, 0.22, y, y + 0.9, WIN, 0.05)
+                for a, b in zip(P, P[1:]):
+                    add(LE, [(a[0], a[1], -5.0), (b[0], b[1], -5.0), (b[0], b[1], 0.25), (a[0], a[1], 0.25)], LEAD_D, (a[0] + b[0], 1.0, 0))
+            with at(-90 * s, xt, zm):
+                flat(PL, [(-h, 34.0), (h, 34.0)] + [(h * math.cos(t), 36.4 + 0.95 * h * math.sin(t)) for t in np.linspace(0, math.pi, 13)], PINKW)
+            up(LE, [(xt, 34.4, zm - h - 0.2), (xt, 34.4, zm + h + 0.2), (xi, 37.0, zm + h + 0.2), (xi, 37.0, zm - h - 0.2)], LEAD_D)
+
+
+def main_dome():
+    cx, cz, R = DOME_C[0], DOME_C[1], 16.2
+    for k in range(40):
+        with at(k * 9 + 4.5, cx, cz):
+            h = R * math.tan(math.pi / 40)
+            rect(LE, -h, h, 41.0, 46.0, DARKL, R)
+            o = awin(0, 1.35, 41.9, 44.9)
+            flat("glass", shape(o, 0, 5), (0.33, 0.36, 0.38), R + 0.04)
+            band(LE, o, 0.22, np.array(DARKL) * 1.4, R + 0.16, True, n=5)
+            lattice(o, R + 0.07, 0.65, (0.52, 0.53, 0.53))
+            bx(LE, -h - 0.12, h + 0.12, 45.6, 46.2, R - 0.4, R + 1.0, DARKL, "yYZ")
+        with at(k * 9, cx, cz):
+            w, r0, r1 = 0.52, R - 0.3, R + 2.3
+            for q in (-1, 1):
+                add(LE, [(q * w, 41.0, r0), (q * w, 41.0, r1), (q * w, 44.4, r1), (q * w, 45.8, r0 + 1.2), (q * w, 45.8, r0)], DARKL, (q, 0, 0))
+            rect(LE, -w, w, 41.0, 44.4, DARKL, r1)
+            up(LE, [(-w - 0.12, 44.45, r1 + 0.12), (w + 0.12, 44.45, r1 + 0.12), (w + 0.12, 45.95, r0 + 1.0), (-w - 0.12, 45.95, r0 + 1.0)], np.array(DARKL) * 1.25)
+    ts = np.linspace(math.pi / 2, 0.02, 13)
+    P = [(16.0 * math.sin(t), 46.1 + 10.2 * math.cos(t)) for t in ts]
+    for i, (a, b) in enumerate(zip(P, P[1:])):             # sheets of lead in slightly different tones
+        mesh(LE, rev([a, b], np.array(LEAD) * (1.0 if i % 2 else 0.955), cx, cz, seg=40))
+    for k in range(40):
+        t = 2 * math.pi * k / 40
+        for (r0, y0), (r1, y1) in zip(P[:9], P[1:10]):
+            w = 0.09
+            q = [(cx + (r + 0.09) * math.cos(t) - e * w * math.sin(t), y + 0.06, cz + (r + 0.09) * math.sin(t) + e * w * math.cos(t)) for r, y, e in ((r0, y0, -1), (r0, y0, 1), (r1, y1, 1), (r1, y1, -1))]
+            add(LE, q, LEAD_D, (math.cos(t), 0.6, math.sin(t)))
+    lat("gilt", [(1.3, 56.1), (1.45, 56.7), (0.9, 57.5), (0.35, 58.0), (0.6, 58.6), (0.3, 59.1), (0.45, 59.6), (0.15, 60.1), (0.1, 61.6)], GOLD, 10, cx, cz)
+    with at(0, cx, cz):
+        ring("gilt", 0, 62.0, 0.32, 0.5, GOLD, 0.0, 12)
+        with at(180):
+            ring("gilt", 0, 62.0, 0.32, 0.5, GOLD, 0.0, 12)
+
+
+def half(cx, cz, R, y0, y1, H, mid, nw, wy, ww, c, seg, dome_c=LEAD, but=True):
+    """Half a drum with its windows and little buttresses, under half a lead dome; mid = the angle it faces."""
+    a0, a1 = mid - math.pi / 2, mid + math.pi / 2
+    mesh(PL, rev([(R, y0), (R, y1)], c, cx, cz, a0, a1, seg))
+    mesh(PL, rev([(R, y1 - 0.4), (R + 0.45, y1 - 0.25), (R + 0.45, y1 + 0.1), (R - 0.5, y1 + 0.12)], TRIM, cx, cz, a0, a1, seg))
+    D = dome_prof(R, y1 + 0.1, H, 8)
+    for i, (a, b) in enumerate(zip(D, D[1:])):
+        mesh(LE, rev([a, b], np.array(dome_c) * (1.0 if i % 2 else 0.955), cx, cz, a0, a1, seg))
+    for i in range(nw):
+        t = a0 + (i + 0.5) * math.pi / nw
+        with at(math.degrees(math.atan2(math.cos(t), math.sin(t))), cx, cz):
+            pane_flat(awin(0, ww, *wy), R + 0.05)
+    if but:
+        for i in range(1, nw):
+            t = a0 + i * math.pi / nw
+            with at(math.degrees(math.atan2(math.cos(t), math.sin(t))), cx, cz):
+                w, r0, r1 = 0.6, R - 0.3, R + 1.5
+                rect(PL, -w, w, y0, y1 - 1.4, PINKD, r1)
+                for q in (-1, 1):
+                    add(PL, [(q * w, y0, r0), (q * w, y0, r1), (q * w, y1 - 1.4, r1), (q * w, y1 + 0.1, r0)], PINKD, (q, 0, 0))
+                up(LE, [(-w - 0.1, y1 - 1.35, r1 + 0.1), (w + 0.1, y1 - 1.35, r1 + 0.1), (w + 0.1, y1 + 0.35, r0), (-w - 0.1, y1 + 0.35, r0)], LEAD_D)
+
+
+def semi_domes():
+    for cx, cz, s in SEMI:
+        half(cx, cz, 16.3, 26.0, 32.6, 7.0, math.pi / 2 * s, 7, (29.0, 31.8), 1.6, PINKW, 35)
+        for R, y in ((16.5, 32.7),):                       # the wall that closes it against the base of the dome
+            with at(0 if s > 0 else 180, cx, cz):
+                pass
+    for ex, ez, sz in EXEDRAE:
+        half(ex, ez, 6.3, 21.5, 27.2, 3.6, math.atan2(ez - sz, ex), 5, (24.4, 26.6), 1.3, PINKW, 15, but=False)
+    # the apse: three tall red faces with great windows, its half-dome and the lead ring of little windows
+    P = [(x, z) for x, z in APSE]
+    for a, b, L in sides(P):
+        with side(a, b):
+            m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+            al = [awin(0, 2.7, 5.4, 9.4), awin(0, 2.7, 12.0, 19.0)] if m[1] < -38 else []
+            wall(PL, -L / 2, L / 2, FOUND, 22.4, RED, 0.0, al, n=6)
+            for o in al:
+                pane(o, d=0.4, frame=np.array(RED) * 1.12, k=0.8, n=6)
+            for q in (-1, 1):
+                a_, b_ = sorted((q * L / 2, q * (L / 2 - 0.8)))
+                rect(PL, a_, b_, FOUND, 22.4, np.array(RED) * 1.12, 0.12)
+            cornice(PL, -L / 2, L / 2, 21.8, 0.6, 0.5, TRIM, 0.0, True)
+    mesh(LE, rev(dome_prof(7.6, 22.4, 4.6, 7), LEAD, 0.0, -37.0, math.pi, 2 * math.pi, 16))
+    for x, z in ((-9.5, -44.0), (9.5, -44.0)):             # the two battered stone buttresses beside the apse
+        slab_x(x - 1.3, x + 1.3, [(z - 6.5, FOUND), (z - 5.6, 14.0), (z + 6, 17.5), (z + 6, FOUND)], ST, STONEB)
+
+
+def slab_x(x0, x1, P, mat, c, top=None):
+    """A buttress between x0 and x1 with the profile P [(z, y)]."""
+    m = np.mean(np.array(P), 0)
+    for x, n in ((x0, -1), (x1, 1)):
+        add_poly(mat, [(x, y, z) for z, y in P], c, (n, 0, 0))
+    for (z0, y0), (z1, y1) in zip(P, P[1:] + P[:1]):
+        if min(y0, y1) <= FOUND + 0.1 and abs(y0 - y1) < 0.1:
+            continue
+        n = np.array([0, (z1 - z0), -(y1 - y0)], float)
+        mid = np.array([(z0 + z1) / 2 - m[0], (y0 + y1) / 2 - m[1]])
+        if n[2] * mid[0] + n[1] * mid[1] < 0:
+            n = -n
+        add(mat, [(x0, y0, z0), (x1, y0, z0), (x1, y1, z1), (x0, y1, z1)], np.array(c) * (1.1 if n[1] > 0.3 * abs(n[2]) else 1.0) if top is None else top, tuple(n))
+
+
+def add_poly(mat, P3, c, n):
+    """A polygon (not always convex) in a plane x = const."""
+    s = 1 if n[0] > 0 else -1
+    with at(90 * s, P3[0][0], 0):
+        Q = [(-s * z, y) for _, y, z in P3]
+        flat(mat, Q, c)
+
+
+def west():
+    """The west front: the gallery over the narthex, its stepped buttresses, the exonarthex and the great window."""
+    x0, x1, z0, z1 = NARTHEX
+    m, h = (x0 + x1) / 2, (x1 - x0) / 2
+    T = 20.2
+    with side((x0, z1), (x1, z1)):
+        us = [(i - 3.5) * 9.1 for i in range(8)]
+        al = [op(u, 5.6, 12.4, 17.8, 2.3) for u in us]
+        wall(MA, -h, h, FOUND, T, MASON, 0.0, al, n=8)
+        for o in al:
+            pane(o, d=0.5, mat=MA, frame=BRICK, k=0.8, t=0.5, n=8)
+            for q in (-1, 1):
+                rect(PL, o[0] + q * 0.95 - 0.16, o[0] + q * 0.95 + 0.16, 12.4, 17.3, TRIM, -0.36)
+            rect(PL, o[0] - 2.8, o[0] + 2.8, 14.1, 14.4, TRIM, -0.35)
+        cornice(ST, -h, h, T - 0.4, 0.4, 0.45, TRIM)
+        cornice(ST, -h, h, 11.0, 0.35, 0.25, TRIM)
+    for x, s in ((x0, -1), (x1, 1)):
+        with at(90 * s, x, (z0 + z1) / 2):
+            rect(MA, -5.5, 5.5, FOUND, T, MASON)
+            vault(0, 9.0, T, 3.4, 0.05, -14.0)
+    up(LE, [(x0, T, z1), (x1, T, z1), (x1, 23.4, z0 - 0.1), (x0, 23.4, z0 - 0.1)], LEAD)
+    ex0, ex1, ez0, ez1 = EXO
+    with side((ex0, ez1), (ex1, ez1)):
+        w = (ex1 - ex0) / 2
+        c = (ex0 + ex1) / 2
+        us = [x - c for x in (-32.0, -22.0, -17.6, -8.6, 4.5, 13.0, 18.0, 26.5)]
+        al = [op(u, 3.0, 3.0, 6.6, 1.4) for u in us] + [awin(-1.1 - c, 3.2, 0.0, 5.6)]
+        wall(MA, -w, w, FOUND, 8.4, MASON, 0.0, al, n=7)
+        for o in al[:-1]:
+            pane(o, mat=MA, frame=BRICK, k=0.8, t=0.35, n=7)
+        recess("madera", al[-1], 0.6, TRIM, DOOR, n=7)
+        band(ST, al[-1], 0.5, TRIM, 0.15, n=7)
+        cornice(ST, -w, w, 8.0, 0.4, 0.4, TRIM)
+    for x, s in ((ex0, -1), (ex1, 1)):
+        with at(90 * s, x, (ez0 + ez1) / 2):
+            rect(MA, -3.8, 3.8, FOUND, 8.4, MASON)
+    up(LE, [(ex0, 8.4, ez1 + 0.3), (ex1, 8.4, ez1 + 0.3), (ex1, 10.2, ez0), (ex0, 10.2, ez0)], LEAD)
+    for i, (xa, xb) in enumerate(WEST_BUTTRESSES):
+        top = 21.5 if i in (2, 3) else 18.6
+        slab_x(xa, xb, [(50.2, FOUND), (50.2, top), (52.4, top), (52.6, top - 3.4), (56.6, top - 6.0), (57.0, top - 7.6), (61.2, 7.4), (62.0, 6.2), (62.0, FOUND)], ST, STONEB)
+    with at(0, 0, 38.4):                                   # the great west window between its two turrets
+        vault(0, 17.4, 25.0, 8.6, 0.0, -8.0, PL, PINKW, 14, True, False)
+        rect(PL, -8.7, 8.7, 23.0, 25.0, PINKW)
+        o = op(0, 13.0, 24.8, 31.6, 6.4)
+        flat("glass", shape(o, 0, 10), WIN, 0.05)
+        lattice(o, 0.09, 0.85)
+        for q in (-1, 1):
+            rect(PL, q * 2.4 - 0.4, q * 2.4 + 0.4, 24.8, 30.9, TRIM, 0.16)
+        rect(PL, -6.4, 6.4, 27.4, 27.8, TRIM, 0.17)
+    for cx, cz in ((10.35, 36.6), (-10.15, 36.6)):
+        prism(PL, 1.9, 1.9, 24.0, 31.6, PINKW, 12, cx, cz)
+        prism(PL, 2.15, 2.15, 31.2, 31.7, TRIM, 12, cx, cz)
+        lat(LE, [(2.05, 31.7), (1.75, 32.8), (1.0, 33.6), (0.0, 34.0)], LEAD, 12, cx, cz)
+
+
+def buttresses():
+    for P in BUTTRESSES:
+        xs = [p[0] for p in P]
+        xin, xout = (MX0, min(xs)) if xs[0] < 0 else (MX1, max(xs))
+        span = abs(xout - xin)
+        sloped(P, FOUND, lambda x, z: 20.0 - 6.0 * min(abs(x - xin) / span, 1.0), ST, STONEB, ST, np.array(STONEB) * 1.05)  # noqa: B023
+
+
+# ── Minarets ─────────────────────────────────────────────────────────────────
+def minaret(key):
+    x, z = MINARETS[key]
+    K = {"NW": (3.75, 11.0, 26.5, 2.35, 44.5, 52.0, 61.0, ST, STONE), "SW": (3.75, 11.0, 26.5, 2.35, 44.5, 52.0, 61.0, ST, STONE),
+         "NE": (3.7, 12.0, 17.0, 2.15, 41.0, 46.2, 54.6, ST, STONE), "SE": (3.7, 10.5, 15.0, 2.0, 41.5, 46.0, 54.5, "ladrillo", BRICK)}[key]
+    hb, yb, yf, r, yc, yt, ytop, mat, c = K
+    P = [(x - hb, z - hb), (x + hb, z - hb), (x + hb, z + hb), (x - hb, z + hb)]
+    for a, b, L in sides(P):
+        with side(a, b):
+            rect(ST, -L / 2, L / 2, FOUND, yb, STONE if key != "SE" else STONEB)
+            cornice(ST, -L / 2, L / 2, yb - 0.5, 0.5, 0.3, TRIM)
+    deck(ST, P, yb, STONE_D)
+    n = 12
+    base = STONE if key != "SE" else STONEB
+    prism(ST, hb * 1.0, r + 0.35, yb, yf, base, n, x, z)
+    prism(ST, r + 0.55, r + 0.55, yf, yf + 0.7, TRIM, n, x, z)
+    for k in range(n):                                     # the fluted shaft
+        a = 2 * math.pi * k / n
+        for (t0, r0), (t1, r1), s in (((a, r), (a + math.pi / n, r * 0.955), 1.0), ((a + math.pi / n, r * 0.955), (a + 2 * math.pi / n, r), 0.93)):
+            p, q = (x + r0 * math.cos(t0), z + r0 * math.sin(t0)), (x + r1 * math.cos(t1), z + r1 * math.sin(t1))
+            add(mat, [(p[0], yf + 0.7, p[1]), (q[0], yf + 0.7, q[1]), (q[0], yc - 1.6, q[1]), (p[0], yc - 1.6, p[1])], np.array(c) * s, (math.cos((t0 + t1) / 2), 0, math.sin((t0 + t1) / 2)))
+    lat(ST, [(r, yc - 1.8), (r + 0.25, yc - 1.5), (r + 0.2, yc - 1.2), (r + 0.65, yc - 0.8), (r + 0.6, yc - 0.5), (r + 1.05, yc), (r + 1.05, yc + 1.15), (r + 0.85, yc + 1.15), (r + 0.85, yc + 0.1), (r * 0.8, yc + 0.1)], TRIM, 16, x, z)
+    for k in range(16):
+        with at(k * 22.5 + 11.25, x, z):
+            rect(ST, -0.3, 0.3, yc + 0.25, yc + 0.95, STONE_D, (r + 1.05) * math.cos(math.pi / 16) + 0.03)
+    prism(mat, r * 0.82, r * 0.82, yc, yt, c, 12, x, z)
+    prism(ST, r * 0.95, r * 0.95, yt - 0.5, yt, TRIM, 12, x, z)
+    prism(LE, r * 1.02, 0.06, yt, ytop, (0.43, 0.46, 0.50), 12, x, z)
+    lat("gilt", [(0.1, ytop - 0.5), (0.24, ytop), (0.08, ytop + 0.3), (0.2, ytop + 0.7), (0.06, ytop + 1.0), (0.05, ytop + 1.9)], GOLD, 6, x, z)
+    with at(0, x, z):
+        rect("glass", -0.4, 0.4, yc + 0.1, yc + 2.0, WIN, r * 0.82 + 0.03)
+
+
+# ── Tombs ────────────────────────────────────────────────────────────────────
+def tomb(P, y1, R, H, centre, rows=2, mat="marmol", c=STONE, w=1.35):
+    cx, cz = centre
+    for a, b, L in sides(P):
+        with side(a, b):
+            if L > 4.5:
+                k = 1 if L < 9 else 2
+                us = [(i - (k - 1) / 2) * L / k * 0.9 for i in range(k)]
+                al = []
+                for u in us:
+                    al.append(op(u, w, TY + 1.4, TY + 4.2, 0))
+                    if rows > 1:
+                        al.append(op(u, w, TY + 6.2, TY + 9.4, w * 0.62))
+                wall(mat, -L / 2, L / 2, FOUND, y1, c, 0.0, al, n=3)
+                for o in al:
+                    pane(o, d=0.35, mat=mat, frame=TRIM, k=0.7, n=3)
+            else:
+                rect(mat, -L / 2, L / 2, FOUND, y1, c)
+            cornice(mat, -L / 2, L / 2, y1 - 0.6, 0.6, 0.5, TRIM, 0.0, True)
+            if rows > 1:
+                cornice(mat, -L / 2, L / 2, TY + 5.2, 0.25, 0.15, TRIM)
+    deck(LE, P, y1, LEAD_D)
+    d = 1.9 if R > 5 else 0.9
+    prism(mat, R + 0.35, R + 0.35, y1, y1 + d, c, 16, cx, cz)
+    prism(mat, R + 0.75, R + 0.75, y1 + d, y1 + d + 0.35, TRIM, 16, cx, cz)
+    if R > 5:
+        for k in range(16):
+            with at(k * 22.5 + 11.25, cx, cz):
+                pane_flat(awin(0, 0.9, y1 + 0.35, y1 + 1.6), (R + 0.35) * math.cos(math.pi / 16) + 0.03, 0.15)
+    D = dome_prof(R + 0.2, y1 + d + 0.35, H, 8)
+    for i, (a, b) in enumerate(zip(D, D[1:])):
+        mesh(LE, rev([a, b], np.array(LEAD) * (1.0 if i % 2 else 0.955), cx, cz, seg=24))
+    y = y1 + d + 0.3 + H
+    lat("gilt", [(0.5, y - 0.1), (0.62, y + 0.4), (0.2, y + 0.9), (0.32, y + 1.3), (0.08, y + 1.7), (0.05, y + 2.7)], GOLD, 8, cx, cz)
+
+
+def portico(P, y1, n):
+    """A portico of pointed arches on columns along its outer side, the second one of the ring P."""
+    a, b = P[1], P[2]
+    L = math.dist(a, b)
+    m = np.mean(np.array(P), 0)
+    if np.dot(np.array([b[1] - a[1], a[0] - b[0]]), (np.array(a) + b) / 2 - m) > 0:
+        a, b = b, a
+    with side(a, b):
+        g = L / n
+        al = [op(-L / 2 + (i + 0.5) * g, g - 0.7, TY + 0.4, y1 - 1.3, (g - 0.7) * 0.55) for i in range(n)]
+        wall("marmol", -L / 2, L / 2, TY + 3.4, y1, STONE, 0.0, [op(o[0], o[1], TY + 3.4, o[3], min(o[4], o[3] - TY - 3.5)) for o in al], n=5)
+        for i in range(n + 1):
+            u = min(max(-L / 2 + i * g, -L / 2 + 0.35), L / 2 - 0.35)
+            lat("marmol", [(0.4, TY + 0.4), (0.4, TY + 0.7), (0.27, TY + 0.9), (0.25, TY + 2.7), (0.42, TY + 3.4)], TRIM, 8, u, -0.35)
+        cornice("marmol", -L / 2, L / 2, y1 - 0.5, 0.5, 0.45, TRIM, 0.0, True)
+    for p, q, l in sides(P):
+        with side(p, q):
+            rect("marmol", -l / 2, l / 2, FOUND, TY + 0.4, STONE_D)
+            rect("marmol", -l / 2, l / 2, y1 - 1.2, y1, STONE)
+    deck("marmol", P, TY + 0.4, STONE_D)
+    deck(LE, P, y1, LEAD)
+
+
+def tombs():
+    tomb(SELIM_BODY, TY + 12.6, 8.0, 6.0, (75.05, -12.4))
+    portico(SELIM_PORCH, TY + 7.6, 5)
+    tomb(MURAD_BODY, TY + 13.4, 8.0, 6.2, (88.55, 5.55))
+    portico(MURAD_PORCH, TY + 7.8, 3)
+    tomb(regular(*MEHMED_C, 10.6, 8, math.pi / 8), TY + 13.4, 8.2, 6.2, MEHMED_C)
+    x0, x1, z0, z1 = MEHMED_PORCH
+    portico([(x1, z0), (x0, z0), (x0, z1), (x1, z1)], TY + 7.8, 5)
+    tomb(SEHZADE, TY + 7.6, 3.8, 3.0, poly_center(SEHZADE), 1, w=1.1)
+    tomb(BAPTISTERY, 10.6, 6.7, 4.4, poly_center(BAPTISTERY), 2, MA, MASON, 1.6)
 
 
 FOOTPRINT = [(-43.4, -57.1), (-63.6, -57.2), (-71.2, -52.0), (-74.4, -42.0), (-84.0, 26.3), (-85.5, 44.0),
@@ -858,35 +922,41 @@ FOOTPRINT = [(-43.4, -57.1), (-63.6, -57.2), (-71.2, -52.0), (-74.4, -42.0), (-8
              (-14.2, -52.7), (-13.7, -62.8), (-36.1, -64.3), (-37.1, -57.0)]
 
 
+def place(parts):
+    """The precinct of the first version, sorted by material."""
+    M = {"gilt": [GOLD], "water": [WATER], LE: [LEAD, LEAD_D], "hierro": [RAIL], "madera": [TRUNK], "jardin": [CYPRESS] + TREES, MA: [WALLC], "ladrillo": [BRICK_D], "glass": [WIN]}
+    m = merge(parts)
+    left = np.ones(len(m.f), bool)
+    for mat, cols in M.items():
+        hit = np.zeros(len(m.f), bool)
+        for c in cols:
+            hit |= np.all(np.abs(m.c[m.f] - np.array(c)).max(axis=2) < 1e-6, axis=1)
+        hit &= left
+        if hit.any():
+            put_mesh(mat, m, hit)
+        left &= ~hit
+    put_mesh("marmol", m, left)
+
+
+def put_mesh(mat, m, keep):
+    f = m.f[keep]
+    used = np.unique(f)
+    k = np.full(len(m.v), -1)
+    k[used] = np.arange(len(used))
+    mesh(mat, Mesh(m.v[used], k[f], m.c[used]))
+
+
 def main():
-    parts = build()
-    out_dir = ROOT / "models" / "Q12506"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    named, special = [], {"gilt": [], "water": []}
-    for name, m in parts:
-        for key, col in (("gilt", GOLD), ("water", WATER)):        # faces painted exactly that colour
-            hit = np.all(np.abs(m.c[m.f] - np.array(col)).max(axis=2) < 1e-6, axis=1)
-            if hit.any():
-                special[key].append(Mesh(m.v, m.f[hit], m.c)); m = Mesh(m.v, m.f[~hit], m.c)
-        k = 0.95 + 0.05 * fbm(m.v, 0.08, 7, 2)
-        m.c = np.clip(m.c * k[:, None], 0, 1)
-        used = np.unique(m.f)
-        remap = np.full(len(m.v), -1); remap[used] = np.arange(len(used))
-        named.append((name, Mesh(m.v[used], remap[m.f], m.c[used])))
-    for key in ("gilt", "water"):
-        w = merge(special[key])
-        used = np.unique(w.f)
-        remap = np.full(len(w.v), -1); remap[used] = np.arange(len(used))
-        named.append((key, Mesh(w.v[used], remap[w.f], w.c[used]), {"material": key}))
-    tris, size = write_glb(out_dir / "model.glb", named, roughness=0.85,
-                           materials={"gilt": METAL, "water": {"metallic": 0.0, "roughness": 0.12}})
-    meta = out_dir / "meta.json"
-    if meta.exists():
-        mj = json.loads(meta.read_text(encoding="utf-8"))
-        mj["triangles"] = int(tris)
-        mj["footprint"] = [[round(x, 1), round(z, 1)] for x, z in FOOTPRINT]
-        meta.write_bytes((json.dumps(mj, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
-    print(f"{tris} triangles, {size / 1e6:.2f} MB")
+    for f in (annexes, aisles, nave, towers, main_dome, semi_domes, west, buttresses, tombs):
+        f()
+    for k in MINARETS:
+        minaret(k)
+    place(precinct())
+    g = precinct_ground()
+    mesh("suelo", g[0])
+    if len(g) > 1:
+        place(g[1:])
+    save("Q12506", footprint=[[round(x, 1), round(z, 1)] for x, z in FOOTPRINT], freq=0.08)
 
 
 if __name__ == "__main__":

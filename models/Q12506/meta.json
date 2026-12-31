@@ -66,10 +66,14 @@
     {
       "title": "OpenStreetMap — grass, gardens, paved areas and paths around the church (model_sources/Q12506_ground_osm.json): the ground of the precinct (© OpenStreetMap contributors, ODbL); its height from terrain.json (SRTM)",
       "url": "https://www.openstreetmap.org/way/109862851"
+    },
+    {
+      "title": "Wikimedia Commons — photographs consulted when it was rebuilt in December 2026: «Hagia Sophia from Northwest, 2024.jpg», «Historical peninsula and modern skyline of Istanbul.jpg», «Hagia Sophia Mars 2013.jpg», «Agia Sofia seen from Southwest 47-3.jpg», «Agia Sofia seen from Southeast 11.jpg», «Basilica de Santa Sofia (532-537), Istambul (Zona absidal exterior).jpg», «Hagia Sophia by Jaba1977 03.jpg», «Hagia Sophia by Jaba1977 12.jpg», «Hagia Sophia exterior in 2017 2235.jpg», «HagiaSophiaelevationS.jpg», «Hagia Sophia with minarets.jpg», «Hagia Sophia in Istanbul (focused on the original Roman building).jpg»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Hagia_Sophia"
     }
   ],
-  "notes": "Built by code (model_sources/Q12506_hagia_sophia.py, tools/meshkit.py) with AI assistance. Plan from the OpenStreetMap outline and its building:parts (heading 303.1° from the edges of the parts; origin at the centre of the dome). Modelled: the main body with two rows of windows, the raised nave, the square dome base with the north and south tympana (two rows of windows under a relieving arch), the four buttress towers, the main dome (Ø 33 m) on its ring of 40 windows and 40 small buttresses, its lead cap with 40 ribs to 56.3 m and the gilded alem; the east and west semi-domes on their window rings, the four exedra half-domes, the apse with its half-dome, the two little domed turrets of the west end; the Ottoman buttresses, the inner narthex and the exonarthex with the six buttresses of the west front and the Imperial Gate, the low annexes of the outline; the four minarets, each different (Sinan's two white western ones with two balconies, 60 m; Bayezid II's thicker north-eastern one; the red-brick south-eastern one of Mehmed II with a white stone top); in the precinct the tombs of Selim II, Murad III and Mehmed III with porches, drums and lead domes, the tomb of the princes, the baptistery (tomb of Mustafa I), the şadırvan of Mahmud I, the sıbyan mektebi, an Ottoman outbuilding beside the şadırvan, the round skeuophylakion, the railing on its low wall with the west and south gates, the north wall and trees. Heights from Wikipedia (dome crown 55.6 m above the floor, western minarets 60 m) and from the OSM parts (aisles 25 m, buttress towers 36 m, dome base 41 m, window ring 40–46 m, semi-domes to 39 m, exedrae to 30 m, narthex 25 m, exonarthex 9 m, tomb domes 16–23 m). Estimated (±10–25 %): the nave roof (26 m), the levels of the window rings and shells, the apse, the slopes of the Ottoman buttresses (24 → 16.5 m), the annexes (7 m), the heights of the eastern minarets (Bayezid II 55 m, Mehmed II 53 m) and of every balcony, the tomb drums, the şadırvan roof (9.5 m), the skeuophylakion (11 m), the walls and the trees. Windows are fewer and simpler than the real ones; the interiors, the archaeological remains in front of the west front and the modern ticket and security buildings are left out. ground: keep — the land falls about 8 m from the east front (≈ 46–48 m) to the west courtyard (≈ 40 m) and the north-west corner (≈ 35.5 m, EU-DEM, smoothed over 25 m); y = 0 is the courtyard by the şadırvan, level with the church floor (ground_at [40, 62]); the tombs stand 0.5 m higher; every wall goes down to −6 m. footprint: the church and its precinct inside the railing and the north wall, not the streets around.",
-  "triangles": 35470,
+  "notes": "Built by code (model_sources/Q12506_hagia_sophia.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. Origin at the centre of the dome; y = 0 is the west courtyard, level with the church floor. The church with its latticed windows, great north and south arches with their red tympana, buttress towers, dome (55.6 m) on its ring of 40 windows, semi-domes, exedrae, apse, west front, Ottoman buttresses and annexes; the four minarets, each different; the precinct with its tombs, baptistery, şadırvan, school, skeuophylakion, walls, railing and trees. Plan and main heights from OpenStreetMap parts and Wikipedia. Estimated (±10–25 %): window rings, the slopes of the buttresses, annexes, the two eastern minarets (55 and 53 m) and every balcony, the tomb drums, walls and trees. Not modelled: interiors, the archaeological remains in front of the west front, the modern ticket and security buildings. ground: keep — the land falls about 8 m from the east front to the west courtyard.",
+  "triangles": 55076,
   "footprint": [
     [
       -43.4,
@@ -696,20 +700,24 @@
         -47.5
       ],
       [
-        77.2,
+        77.5,
         -48.0
       ],
       [
-        53.8,
-        -48.0
+        43.0,
+        -48.2
+      ],
+      [
+        43.0,
+        -48.8
+      ],
+      [
+        42.2,
+        -49.0
       ],
       [
         42.0,
-        -48.5
-      ],
-      [
-        41.8,
-        -50.0
+        -49.8
       ],
       [
         41.2,
@@ -720,19 +728,19 @@
         -51.5
       ],
       [
-        38.2,
+        39.0,
         -52.0
       ],
       [
-        33.0,
+        36.0,
         -52.2
       ],
       [
-        33.0,
+        36.0,
         -52.8
       ],
       [
-        31.0,
+        27.8,
         -53.0
       ],
       [
@@ -744,47 +752,27 @@
         -53.8
       ],
       [
-        -13.0,
-        -54.2
-      ],
-      [
-        -13.0,
-        -54.8
-      ],
-      [
-        -12.2,
-        -55.0
+        -2.8,
+        -54.0
       ],
       [
         -12.0,
-        -60.2
+        -56.2
       ],
       [
         -12.2,
-        -62.0
+        -63.0
       ],
       [
         -12.8,
-        -62.0
+        -63.0
       ],
       [
         -13.8,
-        -63.5
+        -64.5
       ],
       [
-        -15.0,
-        -64.0
-      ],
-      [
-        -18.0,
-        -64.2
-      ],
-      [
-        -18.0,
-        -64.8
-      ],
-      [
-        -20.2,
+        -15.8,
         -65.0
       ],
       [
@@ -796,5 +784,6 @@
         -65.8
       ]
     ]
-  ]
+  ],
+  "terrain_source": "tiles"
 }

@@ -60,10 +60,14 @@
     {
       "title": "MDT05 © Instituto Geográfico Nacional de España (CC BY 4.0) — slope of the island (about 2.6 m from north to south)",
       "url": "https://centrodedescargas.cnig.es"
+    },
+    {
+      "title": "Wikimedia Commons — photographs consulted when it was rebuilt in December 2026: «Puerta de Toledo - Sur (2011).JPG», «Puerta de Toledo - Norte (2011).JPG», «Puerta de Toledo de perfil.jpg», «Puerta de Toledo (Madrid) 01.jpg»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Puerta_de_Toledo,_Madrid"
     }
   ],
-  "triangles": 16918,
-  "notes": "Built by code (model_sources/Q2657591_puerta_de_toledo.py, tools/meshkit.py) with AI assistance. Proportions from the OpenStreetMap outline and from measurements on near-frontal photos (±3–5 %): no measured drawing was found. Central semicircular arch between fluted Ionic half-columns, two lintelled side openings framed by fluted Ionic pilasters, blank panels over them, entablature with dentils, low end buttresses, side trophy groups (flags, a seated warrior, cannon, mortar, shot) and the central attic with the Latin inscription on both faces, crowned by the sculpture group: Spain with a shield on two hemispheres between the provinces and the arts (south), the arms of Madrid held by two children (north). Sculpture is stylised; the top of the group (~24.8 m) is measured on the photos and is the least certain height. The roundabout island is modelled as a lawn with a paved apron and two flower beds, its surface following the real slope; the traffic and the Metro entrance around it are left out.",
+  "triangles": 12734,
+  "notes": "Built by code (model_sources/Q2657591_puerta_de_toledo.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The three openings, the fluted half-columns of the south face and the pilasters of the north face, the attic with its inscription panels and the sculpture groups, on the lawn of the roundabout. Plan from OpenStreetMap; heights from photographs whose cameras were solved with the plan (47 points): cornice 15.0 m, attic 20.2 m, top of the sculpture 26.5 m. Sculpture is only suggested.",
   "seat": {
     "v": 1,
     "skirt": 8.0,

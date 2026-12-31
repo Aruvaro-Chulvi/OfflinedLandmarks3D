@@ -2,3 +2,5 @@
 # validate.py, wikidata.py, osm.py and build_site.py use the standard library only.
 numpy>=1.24
 Pillow>=10
+# terrain.py outside Spain and the USA (GEDTM30)
+rasterio>=1.3

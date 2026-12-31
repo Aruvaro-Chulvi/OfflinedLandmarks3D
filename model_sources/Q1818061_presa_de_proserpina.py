@@ -7,21 +7,18 @@ The monument: the dam of the Roman reservoir of Proserpina, 5 km north of Mérid
 by an earth embankment on its downstream side. Public domain.
 
 Measurements (see meta.json for the sources):
-- OpenStreetMap way 509714147 (waterway=dam, historic=dam): the water face of the wall, 417.5 m in four straight
-  stretches with a bend of about 20° near the middle and one of 5° further north (the 160° and 175° of the USBR
-  plan: 227.9 + 106.5 + 92.3 m). The water lies to the east: the water face is the main face (+Z, 96.3°), +X runs
-  north along the dam.
-- Wikipedia (es): 427.8 m long, 21.6 m high over the foundations; a screen wall of granite ashlar with a stepped
-  batter on the water side, nine buttresses of rectangular section, also stepped, against that face; on the other
-  side a large earth embankment («espaldón») that takes the push of the water; two intake towers on the downstream
-  face of the wall.
-- U.S. Bureau of Reclamation, «Proserpina Dam, plan and cross section» (Commons «Proserpina Dam.png»): 19 m high,
-  2.30 m at the top, about 5 m at the base, the water face battered 1:10, the buttresses topped by pinnacles above
-  the crest, the earthfill against the downstream face, the two intake towers with their control accesses.
-- PNOA orthophoto: the crest along the water, the embankment 30–45 m wide behind it with paths and trees, the tops
-  of the two towers just behind the wall (at x ≈ +156 and −48) and the tops of the buttresses about 45 m apart.
-- IGN MDT05 (terrain.json): the reservoir at 244.0 m, the crest at 245.5 m, the embankment from 244.5 m at the wall
-  down to 228 m at its foot 60 m downstream; the surface of the embankment in this model follows it.
+- The line of the wall, its nine buttresses, the two modern houses over the intake towers, the three excavated pits
+  behind the wall, the paths, the decks and the planting are read from the PNOA orthophoto (IGN, CC BY 4.0) in the
+  model's axes: about 412 m in three stretches, with the bend of 20° of the USBR plan at the middle buttress
+  (227.9 m to the south of it on that plan) and a slight one further north.
+- Wikipedia (es): 427.8 m long, 21.6 m high over the foundations; a screen wall of granite ashlar, stepped on the
+  water side, nine buttresses of rectangular section, also stepped; a large earth embankment behind it.
+- U.S. Bureau of Reclamation, «Proserpina Dam, plan and cross section» (Commons «Proserpina Dam.png»): 2.30 m thick
+  at the top, the water face battered 1:10.
+- Photographs on Wikimedia Commons: courses about 0.5 m high set back one over another, the top of rounded stones in
+  mortar, the grass of the embankment about 0.4 m under it, the buttresses with their chamfered heads.
+- IGN MDT05 (terrain.json): the water at 244.0 m, the top of the wall at about 245.6 m, the embankment falling to
+  228 m at its foot; the ground of the model follows it as far as the wall that closes the gardens, 34 m behind.
 
 Axes (docs/MODEL_SPEC.md): +Y up, y = 0 the ground at the origin (244.0 m: the top of the embankment, the point
 given for the guided tour, 25 m behind the water face); +X north along the dam, +Z towards the water.
@@ -30,8 +27,6 @@ given for the guided tour, 25 m behind the water face); +X north along the dam, 
 """
 from __future__ import annotations
 
-import base64
-import json
 import math
 import sys
 from pathlib import Path
@@ -40,335 +35,332 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, triangulate, fbm, noise3, write_glb  # noqa: E402
+import archkit as A  # noqa: E402
+from ground_fill import terrain_height  # noqa: E402
 
-OUT = ROOT / "models" / "Q1818061"
-HEADING = 96.3
-E0 = 244.0                                   # ground at the origin (m a.s.l.) = y 0; also the water in MDT05
-YC = 1.5                                     # the crest (245.5 m)
-TOP_W = 2.3                                  # thickness at the top (USBR)
-BATTER = 0.10                                # the water face, 1:10, in steps
-STEP = 1.0
-BACK = 45.0                                  # the embankment modelled this far behind the wall
+QID = "Q1818061"
+rng = np.random.default_rng(1609)
+arr = np.array
+YC = 1.65                              # the top of the wall
+TOP = 2.3                              # its thickness
+BACK = 34.0                            # the embankment modelled this far behind the water face
+NODES = arr([(-200.5, -6.6), (27.3, 27.6), (133.0, 7.4), (206.5, -12.9)])
+BUTT = (-22.4, 1.0, 13.6, 27.3, 40.2, 54.0, 67.4, 87.4, 133.6)
+HOUSE = ((-47.8, 6.6, 6.2), (78.2, 5.4, 6.0))                     # x, length, depth of the houses of the towers
+PITS = ((-130.0, -121.0, 3.4, 6.8, 2.6), (10.0, 45.4, 2.9, 8.2, 3.6), (151.6, 160.4, 3.3, 7.0, 2.6))   # x0, x1, d0, d1, depth
+ASH = arr((0.86, 0.80, 0.69))
+RUB = arr((0.79, 0.73, 0.63))
+WET = arr((0.50, 0.49, 0.42))
+GRASS = arr((0.80, 0.70, 0.51))
+PATH = arr((0.90, 0.85, 0.76))
+WOOD = arr((0.70, 0.66, 0.60))
+CORT = arr((0.47, 0.32, 0.26))
+METAL = arr((0.55, 0.56, 0.57))
+OAK = arr((0.29, 0.35, 0.20))
+PINK = arr((0.66, 0.41, 0.46))
+SHRUB = arr((0.45, 0.45, 0.28))
+TH = terrain_height(QID)
 
-# the water face of the wall (OSM way 509714147) in model x/z, south to north
-NODES = np.array([(-205.58, -10.87), (-151.66, -0.39), (31.03, 30.66), (156.59, 3.65), (203.25, -10.87)])
-TOWERS = (-47.8, 156.2)                       # intake towers (x), on the downstream face
-
-ASHLAR = np.array((0.66, 0.63, 0.56))         # granite ashlar
-DAMP = np.array((0.40, 0.40, 0.36))
-EARTH = np.array((0.66, 0.58, 0.41))          # dry grass and earth of the embankment
-GREEN = np.array((0.42, 0.45, 0.28))
-PAVE = np.array((0.74, 0.71, 0.64))           # the walkway on the crest
-DARK = (0.10, 0.10, 0.09)
-ROOF = np.array((0.55, 0.36, 0.28))
-
-
-# ── Terrain (terrain.json, IGN MDT05) ────────────────────────────────────────
-def load_terrain():
-    t = json.loads((OUT / "terrain.json").read_text("utf-8"))
-    n = t["n"]
-    q = np.frombuffer(base64.b64decode(t["h"]), "<i2").reshape(n, n).astype(np.float64)
-    h = np.where(q == -32768, np.nan, t["off"] + q / 10)
-    th = math.pi - math.radians(HEADING)
-    cs, sn = math.cos(th), math.sin(th)
-
-    def T(x, z):
-        x, z = np.broadcast_arrays(np.asarray(x, float), np.asarray(z, float))
-        east = x * cs + z * sn
-        north = -(-x * sn + z * cs)
-        fi = (east - t["x0"]) / t["c"]
-        fj = (t["y0"] - north) / t["c"]
-        i0 = np.clip(np.floor(fi).astype(int), 0, n - 2)
-        j0 = np.clip(np.floor(fj).astype(int), 0, n - 2)
-        a = np.clip(fi - i0, 0, 1)
-        b = np.clip(fj - j0, 0, 1)
-        return (h[j0, i0] * (1 - a) * (1 - b) + h[j0, i0 + 1] * a * (1 - b)
-                + h[j0 + 1, i0] * (1 - a) * b + h[j0 + 1, i0 + 1] * a * b)
-    return T
-
-
-T = load_terrain()
-
-
-# ── The line of the dam: chainage s, offset n (+ towards the water) ─────────
 SEG = NODES[1:] - NODES[:-1]
-SLEN = np.linalg.norm(SEG, axis=1)
-S0 = np.concatenate([[0.0], np.cumsum(SLEN)])
+LEN = np.linalg.norm(SEG, axis=1)
+S0 = np.concatenate([[0], np.cumsum(LEN)])
 L = float(S0[-1])
-TAN = SEG / SLEN[:, None]
-NRM = np.stack([-TAN[:, 1], TAN[:, 0]], 1)                     # (−dz, dx): towards +Z, the water
-
-
-def mitres():
-    M = [NRM[0]]
-    for k in range(1, len(NODES) - 1):
-        b = NRM[k - 1] + NRM[k]
-        b = b / np.linalg.norm(b)
-        M.append(b / float(np.dot(b, NRM[k])))
-    M.append(NRM[-1])
-    return np.array(M)
-
-
-MIT = mitres()
-
-
-def frame(s):
-    """Point on the water face line at chainage s and its offset vector (dot with the segment normal = 1)."""
-    s = float(np.clip(s, 0, L))
-    k = min(int(np.searchsorted(S0, s, side="right")) - 1, len(SLEN) - 1)
-    u = (s - S0[k]) / SLEN[k]
-    p = NODES[k] + TAN[k] * (s - S0[k])
-    o = MIT[k] * (1 - u) + MIT[k + 1] * u
-    return p, o, TAN[k], NRM[k]
+TAN = SEG / LEN[:, None]
+NRM = np.stack([-TAN[:, 1], TAN[:, 0]], 1)                          # towards the water
+MIT = [NRM[0]] + [(a + b) / np.dot(a + b, b) for a, b in zip(NRM, NRM[1:])] + [NRM[-1]]
 
 
 def at(s, n):
-    p, o, _, _ = frame(s)
-    q = p + o * n
+    """Plan point at the chainage s, n metres towards the water from the top edge of the face."""
+    s = min(max(float(s), 0), L)
+    k = min(int(np.searchsorted(S0, s, side="right")) - 1, len(LEN) - 1)
+    u = (s - S0[k]) / LEN[k]
+    q = NODES[k] + SEG[k] * u + (MIT[k] * (1 - u) + MIT[k + 1] * u) * n
     return float(q[0]), float(q[1])
 
 
-def s_of_x(x):
-    """Chainage of the point of the line whose x is closest to x (the line runs along x)."""
-    ss = np.linspace(0, L, 2000)
-    xs = np.array([frame(s)[0][0] for s in ss])
-    return float(ss[np.argmin(np.abs(xs - x))])
+def sx(x):
+    """The chainage of the face at x."""
+    return float(np.interp(x, NODES[:, 0], S0))
 
 
-def yfound(s):
-    """Foundation: 5.5 m under the ground at the foot of the embankment, 55 m downstream (19 m of wall at the
-    deepest, as on the USBR section; 21.6 m with the footing in Wikipedia)."""
-    x, z = at(s, -55.0)
-    return min(float(T(x, z)) - E0 - 5.5, -3.0)
+def ang(s):
+    t = TAN[min(int(np.searchsorted(S0, s, side="right")) - 1, len(LEN) - 1)]
+    return math.degrees(math.atan2(-t[1], t[0]))
 
 
-# ── Colours ──────────────────────────────────────────────────────────────────
-def stone(base, seed, course=0.5):
-    base = np.asarray(base, float)
-
-    def fn(v):
-        n1 = fbm(v, 0.1, seed, 3) - 0.5
-        n2 = noise3(v * np.array([1.0, 2.0, 1.0]), 0.8, seed + 5) - 0.5
-        row = np.where(np.floor(v[:, 1] / course + 1e-6).astype(int) % 2 == 0, 1.03, 0.97)
-        c = np.outer((1 + 0.18 * n1 + 0.10 * n2) * row, base)
-        wet = np.clip((0.6 - v[:, 1]) / 1.5, 0, 1)[:, None] * 0.7               # below the usual water line
-        return np.clip(c * (1 - wet) + DAMP * wet, 0, 1)
-    return fn
+def dist(x, z):
+    p, best = arr((x, z)), 1e9
+    for a, t, n in zip(NODES, TAN, LEN):
+        q = a + t * min(max(np.dot(p - a, t), 0), n)
+        best = min(best, float(np.linalg.norm(p - q)))
+    return best
 
 
-def earth(v):
-    n1 = fbm(v, 0.05, 71, 3) - 0.5
-    g = np.clip((fbm(v, 0.03, 73, 2) - 0.45) * 3, 0, 1)[:, None] * 0.5
-    c = np.outer(1 + 0.25 * n1, EARTH)
-    return np.clip(c * (1 - g) + GREEN * g, 0, 1)
+def Y(x, z, d=None):
+    """The top of the embankment: level behind the wall, then the ground of the MDT05."""
+    d = dist(x, z) if d is None else d
+    k = min(max((d - TOP) / 7.5, 0), 1)
+    k = k * k * (3 - 2 * k)
+    return (YC - 0.45) * (1 - k) + min(float(np.asarray(TH(x, z)).ravel()[0]), YC + 1.2) * k
 
 
-def orient_out(m, centre):
-    a, b, c = m.v[m.f[:, 0]], m.v[m.f[:, 1]], m.v[m.f[:, 2]]
-    nrm = np.cross(b - a, c - a)
-    d = (a + b + c) / 3 - centre
-    flip = (nrm * d).sum(1) < 0
-    m.f[flip] = m.f[flip][:, ::-1]
-    return m
+def V(s, n, y):
+    x, z = at(s, n)
+    return x, y, z
 
 
 # ── The wall ─────────────────────────────────────────────────────────────────
-def profile(yf):
-    """Cross-section (n, y), counter-clockwise: the stepped water face, the foundation, the back face."""
-    pts = [(-TOP_W, YC), (0.0, YC)]
-    y, n = YC, 0.0
-    while y - STEP > yf + 0.01:
-        y -= STEP
-        pts.append((n, y))
-        n += BATTER * STEP
-        pts.append((n, y))
-    pts.append((n, yf))
-    pts.append((-TOP_W, yf))
-    return pts
-
-
 def wall():
-    """The wall lofted along the line; the foundation follows the valley (stations every ~10 m)."""
-    stations = sorted(set(np.round(np.concatenate([S0, np.linspace(0, L, 42)]), 3)))
-    yfs = [yfound(s) for s in stations]
-    ylow = min(yfs)
-    prof = profile(ylow)                                  # the same points everywhere; clamp y to the local foundation
-    ms = []
-    rows = []
-    for s, yf in zip(stations, yfs):
-        p, o, _, _ = frame(s)
-        row = []
-        for n, y in prof:
-            yy = max(y, yf)
-            nn = n if y >= yf else n
-            q = p + o * nn
-            row.append((q[0], yy, q[1]))
-        rows.append(row)
-    rows = np.array(rows)                                 # (stations, profile, 3)
-    ns, npf = rows.shape[0], rows.shape[1]
-    v, f = [], []
-    for i in range(ns - 1):
-        for j in range(npf):
-            k = (j + 1) % npf
-            a, b, c, d = rows[i, j], rows[i, k], rows[i + 1, k], rows[i + 1, j]
-            if abs(a[1] - b[1]) < 1e-6 and abs(c[1] - d[1]) < 1e-6 and abs(a[0] - b[0]) + abs(a[2] - b[2]) < 1e-6:
-                continue
-            o = len(v)
-            v += [a, b, c, d]
-            f += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-    m = Mesh(v, f, ASHLAR)
-    # wind outwards: each quad against the centre of its cross-section
-    a, b, c = m.v[m.f[:, 0]], m.v[m.f[:, 1]], m.v[m.f[:, 2]]
-    nrm = np.cross(b - a, c - a)
-    mid = (a + b + c) / 3
-    # the centre of the section nearest to each triangle
-    sec_c = rows.mean(1)                                   # (stations, 3)
-    idx = np.argmin(((mid[:, None, [0, 2]] - sec_c[None, :, [0, 2]]) ** 2).sum(2), axis=1)
-    cc = sec_c[idx].copy()
-    cc[:, 1] = (YC + ylow) / 2
-    d = mid - cc
-    d[:, 1] *= 0.2
-    flip = (nrm * d).sum(1) < 0
-    m.f[flip] = m.f[flip][:, ::-1]
-    ms.append(m.paint(stone(ASHLAR, 3)))
-    # the two ends, closed
-    for i in (0, ns - 1):
-        poly = [(r[0], r[1], r[2]) for r in rows[i]]
-        p, o, t, _ = frame(stations[i])
-        uv = [(float(np.dot(np.array([r[0], r[2]]) - p, o)), r[1]) for r in poly]
-        pts, tris = triangulate(uv)
-        V = [(p[0] + o[0] * a_, y_, p[1] + o[1] * a_) for a_, y_ in pts]
-        e = Mesh(V, tris, ASHLAR)
-        e = orient_out(e, np.array([p[0] + t[0] * (1 if i == 0 else -1) * 50, (YC + ylow) / 2,
-                                    p[1] + t[1] * (1 if i == 0 else -1) * 50]))
-        e.f = e.f[:, ::-1]
-        ms.append(e.paint(stone(ASHLAR, 4)))
-    # coping on the crest and the walkway
-    cs = np.linspace(0, L, 120)
-    for n0, n1, y0, y1, col in ((-TOP_W - 0.05, 0.08, YC, YC + 0.25, PAVE),):
-        v, f = [], []
-        for s in cs:
-            p, o, _, _ = frame(s)
-            for n, y in ((n0, y0), (n0, y1), (n1, y1), (n1, y0)):
-                q = p + o * n
-                v.append((q[0], y, q[1]))
-        f = []
-        for i in range(len(cs) - 1):
-            for j in range(3):
-                a_, b_ = i * 4 + j, i * 4 + j + 1
-                f += [(a_, b_, b_ + 4), (a_, b_ + 4, a_ + 4)]
-        cm = Mesh(v, f, col)
-        cm = orient_out(cm, np.array([0, YC - 5, -200.0]))
-        ms.append(cm.paint(stone(col, 5, course=9)))
-    return ms
-
-
-# ── Buttresses, towers ───────────────────────────────────────────────────────
-def oriented_box(s, n0, n1, y0, y1, w, col, seed):
-    """A box between offsets n0..n1 (across the wall), heights y0..y1, w wide along the wall, at chainage s."""
-    p, o, t, nr = frame(s)
-    b = box(w, y1 - y0, n1 - n0, col).T(0, y0, (n0 + n1) / 2)
-    b.R(0, math.atan2(-t[1], t[0]), 0)                        # +x onto t, +z onto the normal
-    b.T(p[0], 0, p[1])
-    return b.paint(stone(col, seed))
-
-
-def pyramid(cx, cy, cz, w, h, col):
-    v = [(cx - w / 2, cy, cz - w / 2), (cx + w / 2, cy, cz - w / 2), (cx + w / 2, cy, cz + w / 2),
-         (cx - w / 2, cy, cz + w / 2), (cx, cy + h, cz)]
-    f = [(0, 4, 1), (1, 4, 2), (2, 4, 3), (3, 4, 0)]
-    m = Mesh(v, f, col)
-    return orient_out(m, np.array([cx, cy + h / 3, cz]))
+    H, B = 0.5, 0.06
+    st = sorted(set(np.round(np.concatenate([S0, np.arange(0, L, 1.6)]), 2)))
+    st = [a for a, b in zip(st, st[1:] + [1e9]) if b - a > 0.3 or a in np.round(S0, 2)]
+    for a, b in zip(st, st[1:]):
+        m = (a + b) / 2
+        k = np.argmax(S0 > m) - 1
+        nx, nz = NRM[k]
+        y1, n = YC - 0.12, 0.0
+        lost = rng.random() < 0.10                                                     # a stone missing from the top course
+        for i in range(5):
+            y0 = y1 - H
+            c = (ASH if y0 > -0.4 else ASH * 0.72) * rng.uniform(0.9, 1.08)
+            if i == 0 and lost:
+                A.add("mamposter", [V(a, -0.28, y0), V(b, -0.28, y0), V(b, -0.28, y1), V(a, -0.28, y1)], RUB * 0.9, (nx, 0, nz))
+                A.up("sillares", [V(a, -0.28, y0), V(b, -0.28, y0), V(b, B, y0), V(a, B, y0)], ASH * 0.9)
+            else:
+                A.add("sillares", [V(a, n, y0), V(b, n, y0), V(b, n, y1), V(a, n, y1)], c, (nx, 0, nz))
+                A.up("sillares", [V(a, n, y0), V(b, n, y0), V(b, n + B, y0), V(a, n + B, y0)], c * 1.03)
+            y1, n = y0, n + B
+        A.add("sillares", [V(a, n, -4.5), V(b, n, -4.5), V(b, n, y1), V(a, n, y1)], WET, (nx, 0, nz))
+    # the top: rounded stones in mortar, uneven
+    N = [0.0, -0.45, -1.15, -1.75, -TOP]
+    R = []
+    for i, s in enumerate(st):
+        R.append([V(s, n, YC - 0.12 + (0 if j == 0 else rng.uniform(-0.05, 0.2) if j < 4 else -0.12)) for j, n in enumerate(N)])
+    for P, Q in zip(R, R[1:]):
+        for j in range(4):
+            c = RUB * rng.uniform(0.92, 1.1)
+            A.up("mamposter", [P[j], Q[j], Q[j + 1]], c); A.up("mamposter", [P[j], Q[j + 1], P[j + 1]], c * 0.98)
+        a, b = P[4], Q[4]
+        A.add("mamposter", [(a[0], YC - 1.3, a[2]), (b[0], YC - 1.3, b[2]), b, a], RUB * 0.95, (0, 0, -1))
+    for s, d in ((0.0, -1), (L, 1)):
+        k = 0 if d < 0 else -1
+        A.add("mamposter", [V(s, -TOP, -4.5), V(s, 0.3, -4.5), V(s, 0.3, YC - 1.5), V(s, 0, YC - 0.12), V(s, -TOP, YC - 0.12)], RUB, (d * TAN[k][0], 0, d * TAN[k][1]))
+    for i in range(150):
+        s, n = rng.uniform(2, L - 2), -rng.uniform(0.5, 2.0)
+        x, z = at(s, n)
+        A.boulder("mamposter", x, YC - 0.12, z, rng.uniform(0.18, 0.36), RUB * rng.uniform(0.92, 1.15), i, 6, (1, 0.7, 1))
+    for x_, r in ((-88, 0.75), (-31, 0.8), (96, 0.9), (118, 0.7), (171, 0.8), (-160, 0.7), (60.5, 0.75)):  # lumps of an older parapet
+        x, z = at(sx(x_), -1.6)
+        for q in range(3):
+            A.boulder("mamposter", x + rng.uniform(-0.5, 0.5), YC - 0.2 + 0.35 * (q == 2), z + rng.uniform(-0.3, 0.3), r, RUB * rng.uniform(0.9, 1.05), 300 + q + int(x_), 8, (1, 0.95, 0.85))
 
 
 def buttresses():
-    out = []
-    for k in range(9):
-        s = 24.0 + k * (L - 48.0) / 8
-        yf = yfound(s)
-        y = yf
-        bands = []
-        while y < YC:
-            y1 = min(y + 2.0, YC + 0.6)
-            if YC - y1 < 0.6:
-                y1 = YC + 0.6
-            bands.append((y, y1))
-            y = y1
-        for y0, y1 in bands:
-            face = BATTER * max(YC - y1, 0)                     # the water face at the top of the band
-            proj = 1.2 + 0.12 * (YC - y1)                       # the buttress steps in as it rises
-            w = 3.6 + 0.04 * (YC - y1)
-            out.append(oriented_box(s, -0.5, face + proj, y0, y1, w, ASHLAR * 1.02, 11 + k))
-        # pinnacle over the crest (USBR): a plinth and a little pyramid
-        p, o, t, nr = frame(s)
-        c = p + o * 0.6
-        out.append(oriented_box(s, -0.2, 1.4, YC + 0.6, YC + 1.0, 1.7, ASHLAR * 1.05, 21))
-        out.append(pyramid(float(c[0]), YC + 1.0, float(c[1]), 1.2, 1.3, ASHLAR * 1.05).paint(stone(ASHLAR * 1.05, 22)))
-    return out
+    for x_ in BUTT:
+        s = sx(x_)
+        x, z = at(s, 0)
+        a = ang(s) if abs(x_ - 27.3) > 1 else 0.0
+        with A.at(a, x, z):
+            w, y1, out = 0.68, YC + 0.02, 1.05
+            A.up("sillares", [(-w, y1, -0.3), (w, y1, -0.3), (w, y1 - 0.1, out - 0.35), (-w, y1 - 0.1, out - 0.35)], ASH * 1.04)
+            A.add("sillares", [(-w, y1 - 0.1, out - 0.35), (w, y1 - 0.1, out - 0.35), (w, y1 - 0.42, out), (-w, y1 - 0.42, out)], ASH, (0, 1, 1))
+            for k in (-1, 1):
+                A.add("sillares", [(k * w, y1 - 0.42, -0.3), (k * w, y1 - 0.42, out), (k * w, y1 - 0.1, out - 0.35), (k * w, y1, -0.3)], ASH * 0.97, (k, 0, 0))
+            y1 -= 0.42
+            for i in range(5):
+                h = 0.5 if i < 4 else 3.4
+                A.bx("sillares", -w, w, y1 - h, y1, -0.3, out, (ASH if y1 > 0.2 else ASH * 0.72 if y1 > -0.5 else WET) * rng.uniform(0.92, 1.07), "xXZY")
+                y1 -= h; out += 0.15; w += 0.03
 
 
-def towers():
-    out = []
-    for x in TOWERS:
-        s = s_of_x(x)
-        yf = yfound(s)
-        top = YC + 2.6
-        out.append(oriented_box(s, -TOP_W - 4.6, -TOP_W + 0.1, yf, top, 4.6, ASHLAR, 31))
-        out.append(oriented_box(s, -TOP_W - 4.85, -TOP_W + 0.2, top, top + 0.3, 4.9, ASHLAR * 1.05, 32))
-        # a low hipped roof of tiles, a door on the downstream side
-        p, o, t, nr = frame(s)
-        c = p + o * (-TOP_W - 2.3)
-        out.append(pyramid(float(c[0]), top + 0.3, float(c[1]), 4.6, 1.2, ROOF).paint(stone(ROOF, 33, course=9)))
-        out.append(oriented_box(s, -TOP_W - 4.66, -TOP_W - 4.6, YC + 0.3, YC + 2.2, 1.0, np.array(DARK), 34))
-    return out
-
-
-# ── The earth embankment («espaldón») ───────────────────────────────────────
+# ── The embankment ───────────────────────────────────────────────────────────
 def embankment():
-    """Its surface follows the MDT05 behind the wall, levelled into a walkway along the crest."""
-    ss = np.linspace(0, L, int(L / 4) + 1)
-    nn = np.array([-TOP_W, -3.5, -5.0, -7.0, -10.0, -14.0, -18.0, -23.0, -28.0, -34.0, -40.0, -BACK])
-    P = np.zeros((len(ss), len(nn), 3))
-    for i, s in enumerate(ss):
-        for j, n in enumerate(nn):
-            x, z = at(s, n)
-            g = float(T(x, z)) - E0 + 0.12
-            w = np.clip((-n - TOP_W) / 6.0, 0, 1)                # walkway 0.4 m under the crest next to the wall
-            y = (YC - 0.25) * (1 - w) + min(g, YC - 0.25) * w
-            P[i, j] = (x, y, z)
-    nu, nv = P.shape[0] - 1, P.shape[1] - 1
-    idx = np.arange((nu + 1) * (nv + 1)).reshape(nu + 1, nv + 1)
-    a, b, c, d = idx[:-1, :-1].ravel(), idx[1:, :-1].ravel(), idx[1:, 1:].ravel(), idx[:-1, 1:].ravel()
-    m = Mesh(P.reshape(-1, 3), np.concatenate([np.stack([a, b, c], 1), np.stack([a, c, d], 1)]), EARTH)
-    nrm = np.cross(m.v[m.f[:, 1]] - m.v[m.f[:, 0]], m.v[m.f[:, 2]] - m.v[m.f[:, 0]])
-    if (nrm[:, 1] < 0).sum() > len(nrm) / 2:
-        m.f = m.f[:, ::-1]
-    m.paint(earth)
-    near = np.abs(P.reshape(-1, 3)[:, 1] - (YC - 0.25)) < 0.05
-    m.c[near] = PAVE * 0.95
-    # a skirt 3 m down along the far edge and the two ends, so no gap shows against the terrain
-    sk = []
-    for edge in (P[:, -1], P[0, :], P[-1, :]):
-        top = edge
-        bot = edge.copy()
-        bot[:, 1] -= 3.0
-        v, f = [], []
-        for k in range(len(top) - 1):
-            o = len(v)
-            v += [top[k], top[k + 1], bot[k + 1], bot[k]]
-            f += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-        sk.append(Mesh(v, f, EARTH * 0.9))
-    return [m] + sk
+    br = [0, L] + [sx(x) for p in PITS for x in p[:2]] + list(S0)
+    br = sorted(set(round(b, 3) for b in br))
+    S = []
+    for a, b in zip(br, br[1:]):
+        n = max(1, round((b - a) / 5.0))
+        S += [a + (b - a) * i / n for i in range(n)]
+    S.append(L)
+    N = sorted({TOP, 2.9, 3.3, 3.4, 6.8, 7.0, 8.2, 10.0, 12.5, 15.5, 19, 23, 28, BACK, 5.0})
+    pit = lambda s, d: any(sx(p[0]) < s < sx(p[1]) and p[2] < d < p[3] for p in PITS)   # noqa: E731
+    P = [[(lambda q: (q[0], Y(*q, d) + 0.05 + (rng.uniform(-0.06, 0.06) if d > 3 else 0), q[1]))(at(s, -d)) for d in N] for s in S]
+    for i in range(len(S) - 1):
+        for j in range(len(N) - 1):
+            if pit((S[i] + S[i + 1]) / 2, (N[j] + N[j + 1]) / 2):
+                continue
+            c = (GRASS if N[j] > TOP else arr((0.82, 0.70, 0.58))) * rng.uniform(0.95, 1.05)
+            if N[j] >= 19:
+                c = c * 0.75 + arr((0.62, 0.55, 0.36)) * 0.25
+            a, b, q, r = P[i][j], P[i + 1][j], P[i + 1][j + 1], P[i][j + 1]
+            A.up("suelo", [a, b, q], c); A.up("suelo", [a, q, r], c)
+    # the wall that closes the gardens
+    for (i, a), b in zip(enumerate(P), P[1:]):
+        x = a[-1][0]
+        if -66 < x < -30 or x > 178:
+            continue
+        for e, f in ((a[-1], b[-1]),):
+            t = arr((f[0] - e[0], f[2] - e[2])); n = arr((-t[1], t[0])) / np.linalg.norm(t) * 0.22
+            y0, y1 = min(e[1], f[1]) - 1.0, max(e[1], f[1]) + rng.uniform(0.6, 0.8)
+            c = RUB * rng.uniform(0.92, 1.05)
+            for k in (1, -1):
+                A.add("mamposter", [(e[0] + k * n[0], y0, e[2] + k * n[1]), (f[0] + k * n[0], y0, f[2] + k * n[1]), (f[0] + k * n[0], y1, f[2] + k * n[1]), (e[0] + k * n[0], y1, e[2] + k * n[1])], c, (k * n[0], 0, k * n[1]))
+            A.up("mamposter", [(e[0] + n[0], y1, e[2] + n[1]), (f[0] + n[0], y1, f[2] + n[1]), (f[0] - n[0], y1, f[2] - n[1]), (e[0] - n[0], y1, e[2] - n[1])], c * 1.04)
+
+
+def rail(P, y):
+    """A metal railing along a line of plan points."""
+    for (a, b) in zip(P, P[1:]):
+        a, b = arr(a, float), arr(b, float)
+        n = max(1, round(np.linalg.norm(b - a) / 1.5))
+        for t in (0.55, 1.05):
+            A.limb("hierro", (a[0], y + t, a[1]), (b[0], y + t, b[1]), 0.03, 0.03, METAL, 4)
+        for i in range(n + 1):
+            q = a + (b - a) * i / n
+            A.bx("hierro", q[0] - 0.03, q[0] + 0.03, y - 0.1, y + 1.05, q[1] - 0.03, q[1] + 0.03, METAL, "xXzZ")
+
+
+def pits():
+    """The excavations that show the inner face of the wall, with their decks."""
+    for x0, x1, d0, d1, dep in PITS:
+        s0, s1 = sx(x0), sx(x1)
+        cut = [s0] + [q for q in S0 if s0 < q < s1] + [s1]
+        yt = YC - 0.42
+        yb = yt - dep
+        for a, b in zip(cut, cut[1:]):
+            A.up("suelo", [V(a, -d0, yb), V(b, -d0, yb), V(b, -d1, yb), V(a, -d1, yb)], GRASS * 0.75)
+            n = max(1, round((b - a) / 2.2))
+            for i in range(n):
+                u, v = a + (b - a) * i / n, a + (b - a) * (i + 1) / n
+                A.add("mamposter", [V(u, -d0, yb), V(v, -d0, yb), V(v, -d0, yt + 0.1), V(u, -d0, yt + 0.1)], RUB * rng.uniform(0.9, 1.05), (0, 0, -1))
+                A.add("hormigon", [V(u, -d1, yb), V(v, -d1, yb), V(v, -d1, yt + 0.1), V(u, -d1, yt + 0.1)], (0.66, 0.62, 0.56), (0, 0, 1))
+        for s, d in ((s0, 1), (s1, -1)):
+            A.add("hormigon", [V(s, -d0, yb), V(s, -d1, yb), V(s, -d1, yt + 0.1), V(s, -d0, yt + 0.1)], (0.70, 0.66, 0.60), (d, 0, 0))
+        if x1 - x0 > 20:                                                               # the inner buttresses
+            for x_ in (13.4, 18.2, 23.0, 31.8, 36.6, 41.4):
+                x, z = at(sx(x_), -d0)
+                with A.at(ang(sx(x_)), x, z):
+                    A.bx("mamposter", -0.95, 0.95, yb, yt - rng.uniform(0.1, 0.5), -2.0, 0.1, RUB * rng.uniform(0.95, 1.05), "xXzY")
+        w = 5.4 if x1 - x0 > 20 else 1.3
+        e = 1.2
+        for a, b in zip(cut, cut[1:]):                                                 # the deck of planks
+            a_, b_ = a - (e if a == s0 else 0), b + (e if b == s1 else 0)
+            n = max(1, round((b_ - a_) / 1.6))
+            for i in range(n):
+                u, v = a_ + (b_ - a_) * i / n, a_ + (b_ - a_) * (i + 1) / n
+                A.up("madera", [V(u, -d1, yt + 0.24), V(v, -d1, yt + 0.24), V(v, -d1 - w, yt + 0.24), V(u, -d1 - w, yt + 0.24)], WOOD * rng.uniform(0.93, 1.06))
+                A.add("madera", [V(u, -d1 - w, yt - 1.6), V(v, -d1 - w, yt - 1.6), V(v, -d1 - w, yt + 0.24), V(u, -d1 - w, yt + 0.24)], WOOD * 0.8, (0, 0, -1))
+        for s, k in ((s0, -1), (s1, 1)):
+            q = [V(s, -d0, yt + 0.24), V(s + k * e, -d0, yt + 0.24), V(s + k * e, -d1, yt + 0.24), V(s, -d1, yt + 0.24)]
+            A.up("madera", q, WOOD)
+            A.add("madera", [V(s + k * e, -d0, yt - 0.6), V(s + k * e, -d1 - w, yt - 0.6), V(s + k * e, -d1 - w, yt + 0.24), V(s + k * e, -d0, yt + 0.24)], WOOD * 0.8, (k, 0, 0))
+        rail([at(s0, -d0), at(s0, -d1)] + [at(q, -d1) for q in cut[1:-1]] + [at(s1, -d1), at(s1, -d0)], yt + 0.24)
+
+
+def houses():
+    """The two modern houses of weathered steel over the shafts of the intake towers."""
+    for x_, w, dp in HOUSE:
+        s = sx(x_)
+        x, z = at(s, 0)
+        with A.at(ang(s), x, z):
+            z1 = -1.5
+            z0 = z1 - dp
+            h0, h1 = YC + 3.0, YC + 2.2
+            q = w / 2
+            for k in (-1, 1):
+                A.add("hierro", [(k * q, YC - 3.5, z0), (k * q, YC - 3.5, z1), (k * q, h1, z1), (k * q, h0, z0)], CORT * (1.0 if k > 0 else 0.94), (k, 0, 0))
+            for a, b, h, k in ((z0, z0, h0, -1), (z1, z1, h1, 1)):
+                A.add("hierro", [(-q, YC - 3.5, a), (q, YC - 3.5, a), (q, h, a), (-q, h, a)], CORT, (0, 0, k))
+            R = [(-q - 0.3, h0 + 0.12, z0 - 0.5), (q + 0.3, h0 + 0.12, z0 - 0.5), (q + 0.3, h1 + 0.02, z1 + 0.35), (-q - 0.3, h1 + 0.02, z1 + 0.35)]
+            A.up("lead", [(a, b + 0.16, c) for a, b, c in R], (0.47, 0.44, 0.44))
+            A.add("lead", R, (0.30, 0.26, 0.25), (0, -1, 0))
+            for a, b in zip(R, R[1:] + R[:1]):
+                m = arr(((a[0] + b[0]) / 2, 0, (a[2] + b[2]) / 2 - (z0 + z1) / 2))
+                A.add("hierro", [a, b, (b[0], b[1] + 0.16, b[2]), (a[0], a[1] + 0.16, a[2])], CORT * 0.9, m)
+            y = Y(*at(s, z0), -z0)
+            with A.at(180, 0, z0):
+                A.flat("vidrio", [(-0.6, y), (0.6, y), (0.6, y + 2.1), (-0.6, y + 2.1)], (0.13, 0.12, 0.12), 0.04)
+                for u in np.arange(-q + 0.4, q, 0.8):
+                    if abs(u) > 0.7:
+                        A.bx("hierro", u - 0.03, u + 0.03, YC - 0.6, h0 - 0.1, 0, 0.06, CORT * 0.82, "xXZ")
+
+
+# ── Paths and planting (from the orthophoto) ─────────────────────────────────
+PATHS = [
+    (1.9, [(-201, -14.6), (-176, -15.8), (-160, -16.6), (-143, -17), (-126, -15.6), (-111, -13), (-97, -9.2), (-83, -5), (-70, -0.6), (-58, 2), (-46, 4), (-36, 4.4), (-28, 3)]),
+    (1.2, [(-174, -15), (-163, -10.6), (-150, -8.2), (-140, -6), (-131.5, -3.6)]), (1.2, [(-119.6, -2.2), (-106, 0.6), (-95, 3.4), (-82, 6.6)]),
+    (0.8, [(-102, 1.4), (-99.4, -8.4)]), (1.2, [(-82, 6.6), (-70, 9), (-56, 11.4), (-52.6, 11.8)]), (0.8, [(-53, 11.6), (-52, 5)]),
+    (1.1, [(-31, 6), (-28, 10.6), (-20, 14.6), (-11, 17), (-4, 16), (4, 13.8), (9, 13.4)]),
+    (1.5, [(-28, 3), (-14, 1), (2, 0), (16, 1), (32, 0.2), (46, 0), (55, 1.8), (62, 5), (70, 5.4), (76, 4)]), (1.3, [(47, 12.4), (56, 8.6), (68, 5.6), (74, 4.8)]),
+    (2.6, [(76.4, 9), (76.2, 2)]), (1.5, [(76, 4), (88, 0.6), (98, -7), (110, -12), (124, -16), (144, -19.2), (164, -21.8), (180, -24.4), (197, -24.6)]),
+    (1.2, [(80, 2.4), (92, 0.6), (104, -1.6), (113, -2.6), (124, -1.4), (134, -1.2), (149, -3.8)]), (1.2, [(162.6, -7.8), (169, -11.4), (176, -15), (186, -16.8), (193, -20.4), (197, -23.6)]),
+]
+TREES = [(-201, -17, 3.2), (-187, -9, 4.2), (-184, -20, 3.4), (-177, -20.5, 3.0), (-167, -22.5, 4.2), (-104, -26, 3.8), (-94, -22, 5.0), (-79, 4, 4.6), (-70, -20, 3.6), (-60, -12, 4.2), (-55, -8, 3.6), (-42.6, -4, 3.6),
+         (-34, 10, 3.6), (-20.4, 2, 4.4), (-5, -3, 4.2), (-29, -8, 3.4), (3, -4.4, 2.6), (15, -10.6, 4.4), (43, -17, 4.2), (50, -12.6, 5.0), (61, -4, 5.0), (68, -2.6, 5.2), (85, -9.4, 4.4), (92, -19, 4.6), (74, -20, 3.6),
+         (108, -15.6, 3.6), (118, -18.6, 3.8), (139, -24, 4.4), (173, -26, 4.8), (162, -24.4, 3.0), (152, -25.6, 3.0)]
+BUSH = [(x, z, 1.4, SHRUB) for x, z in ((-164, -12.8), (-155, -10.6), (-147, -11.4), (-139, -10.4), (-125, -10.2), (-119, -8.8), (-115.4, -4), (-105.6, -5.2), (-97, -4), (-86, 1.4), (-16, 13), (-9.6, 13),
+                                            (7, 9.4), (27, 9), (47.4, 6), (102.6, -4), (126.6, -11.2), (138.6, -10.6), (131.6, -5.8), (152.6, -14.6), (110, -5))]
+BUSH += [(x, z, 1.7, PINK) for x, z in ((-134, -8), (-124, -5.6), (-109, -2.6), (-92, 0), (-68, 6), (-64, 6.4), (-61, 7), (-22, 10), (-18.6, 7.4), (16, 8.6), (35.4, 7.6), (57, 5.8), (93.6, -1.2), (147.6, -9), (165.4, -13),
+                                             (184, -17.6), (95, -11), (98.6, -13), (78, -7), (81, -4))]
+BUSH += [(x, z, 2.0, PINK) for x, z in list(zip(np.arange(-160, -110, 4.2), -21.5 - 3 * np.abs(np.sin(np.arange(12))))) + [(x, -3.6 + (i % 2), ) for i, x in enumerate(np.arange(6, 54, 4.4))]]
+
+
+def draped(w, pts, c, mat="losas"):
+    P = [arr(pts[0], float)]
+    for a, b in zip(pts, pts[1:]):
+        a, b = arr(a, float), arr(b, float)
+        n = max(1, round(np.linalg.norm(b - a) / 2.6))
+        P += [a + (b - a) * (i + 1) / n for i in range(n)]
+    E = []
+    for i, p in enumerate(P):
+        d = P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]
+        n = arr((-d[1], d[0])) / np.linalg.norm(d) * w / 2
+        y = max(Y(*(p + n)), Y(*(p - n)), Y(*p)) + 0.17
+        E.append((p + n, p - n, y))
+    for (a, b, y), (q, r, y2) in zip(E, E[1:]):
+        c_ = c * rng.uniform(0.98, 1.02)
+        A.up(mat, [(a[0], y, a[1]), (q[0], y2, q[1]), (r[0], y2, r[1]), (b[0], y, b[1])], c_)
+        for u, v in ((a, q), (b, r)):
+            m = (u - (a + b) / 2)
+            A.add(mat, [(u[0], y - 0.5, u[1]), (v[0], y2 - 0.5, v[1]), (v[0], y2, v[1]), (u[0], y, u[1])], c_ * 0.85, (m[0], 0, m[1]))
+
+
+def garden():
+    for w, pts in PATHS:
+        draped(w, pts, PATH)
+    for i, (x, z, r) in enumerate(TREES):
+        A.leafy(x, z, Y(x, z) - 0.1, r * 1.75, r, OAK * rng.uniform(0.9, 1.12), i, 9, 0.25, bark=(0.42, 0.36, 0.30))
+    for i, (x, z, r, c) in enumerate(BUSH):
+        y = Y(x, z)
+        r *= rng.uniform(0.85, 1.15)
+        A.clump(x, y + r * 0.75, z, r * 1.0, SHRUB * 0.85 if c is PINK else c, 50 + i)
+        if c is PINK:
+            A.clump(x + 0.2, y + r * 1.15, z, r * 0.82, c * rng.uniform(0.92, 1.1), 150 + i)
+    for x, z in ((-109, -9), (8.6, 3), (47.6, 3.6), (86, 4), (115.4, -8), (191.6, -18)):    # lamp posts
+        y = Y(x, z)
+        A.limb("hierro", (x, y, z), (x, y + 4.2, z), 0.06, 0.05, METAL * 0.7, 6)
+        A.bx("hierro", x - 0.25, x + 0.25, y + 4.2, y + 4.32, z - 0.12, z + 0.12, METAL * 0.6)
 
 
 def main():
-    OUT.mkdir(parents=True, exist_ok=True)
-    m = merge(wall() + buttresses() + towers() + embankment())
-    tris, size = write_glb(OUT / "model.glb", [("presa_de_proserpina", m)], roughness=0.92)
-    lo, hi = m.v.min(0), m.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}, length {L:.1f} m")
+    import json
+    import damkit as K
+    face = lambda x: np.interp(x, NODES[:, 0], NODES[:, 1])                             # noqa: E731
+    K.lower(QID, lambda x, z: (x > -198) & (x < 204) & (z > face(x) - 0.6) & (z < 60), 243.9)   # the relief blurs the wall over the water
+    wall()
+    buttresses()
+    embankment()
+    pits()
+    houses()
+    garden()
+    fp = [at(s, 1.0) for s in S0] + [at(s, -BACK) for s in S0[::-1]]
+    A.save(QID, vary=0.08, freq=0.25, footprint=[[round(a, 1), round(b, 1)] for a, b in fp])
+    p = K.ROOT / "models" / QID / "meta.json"
+    m = json.loads(p.read_text("utf-8"))
+    if m.get("seat_plinth") is not False:
+        m["seat_plinth"] = False
+        p.write_bytes((json.dumps(m, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
 
 
 if __name__ == "__main__":

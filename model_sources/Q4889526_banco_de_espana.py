@@ -2,31 +2,20 @@
 Banco de España (Q4889526), Madrid — the headquarters at Cibeles, built by code.
 
 Author: Álvaro C. Chulvi (with AI assistance). Licence of the resulting model: CC BY 4.0.
-The building: Eduardo Adaro (1848–1906) and Severiano Sainz de la Lastra (died 1884), 1884–1891, the eclectic
-block at the corner of Paseo del Prado and Calle de Alcalá; extended along Alcalá by José Yárnoz Larrosa
-(1927–1934, died 1966), along Paseo del Prado / Los Madrazo by José Yárnoz Orcoyen (1969–1975), and the block
-was closed at Alcalá / Marqués de Cubas by Rafael Moneo (2003–2006, living), all keeping the exterior lines of
+The building: Eduardo Adaro (1848–1906) and Severiano Sainz de la Lastra (died 1884), 1884–1891; extended along
+Alcalá by José Yárnoz Larrosa (1927–1934, died 1966), along Paseo del Prado / Los Madrazo by José Yárnoz Orcoyen
+(1969–1975), and closed at Alcalá / Marqués de Cubas by Rafael Moneo (2003–2006, living), all keeping the lines of
 the 1891 building. Because of the later architects the whole is still under copyright (status «protected»).
 
-Courtyards (since 2026-11-28): the open courtyards the building encloses get a floor (tools/ground_fill.py), coloured
-from the IGN orthophoto (PNOA, © Instituto Geográfico Nacional de España, CC BY 4.0, scne.es; model_sources/Q4889526_pnoa.jpg,
-its baked shadows taken out); before, the game saw through them and drew its own ground.
 Measurements (see meta.json for the sources):
-- OpenStreetMap relation 2614014 «Banco de España» (outline + 6 courtyards, ±0.5 m): 167 × 140 m. The Cibeles
-  corner is a 12.4 m chamfer whose outward normal points to 44.3°: that is the main façade and the heading,
-  so +Z points from the block to the Plaza de Cibeles, and the Paseo del Prado front (160.3 m, facing 102°) is
-  on −X, the Calle de Alcalá front (61.0 + 62.6 m, facing 348° / 344°) on +X.
-- building:parts: the inner 6–7 storey block (south-west of the middle), the octagonal glazed roof of the
-  main hall and three smaller glazed roofs (roof:shape mansard, roof:material glass).
-- PNOA orthophoto (IGN, CC BY 4.0): mansard ranges about 12 m deep along the streets, the corner pavilion, the
-  big glass pyramid, the courtyards.
-- Heights and bays measured on photos (Wikimedia Commons «Banco de España (Madrid) 01/02/06/07.jpg», «Madrid.
-  Bank of Spain building. Alcalá street…jpg»), ±5 %: rusticated ground storey 6.8 m, main floor with arched
-  windows between engaged columns, second floor, cornice 17.0 m, balustrade 18.2, mansards with dormers and
-  iron cresting to 21.4 (pavilions 22.0), the corner crest with the clock and the gilded globe on its iron
-  stand (top ≈ 24.6 m), the slate dome over the Paseo del Prado pavilion (spire ≈ 27.5 m). Bays ≈ 4.25 m.
-Simplified: the plan inside the outline (one wall line, flat roofs inside, 6–7 storey inner block from its
-parts), the sculpture and the crests (stylised), the window rhythm of the later wings (same as the old ones).
+- Plan: OpenStreetMap relation 2614014 (outline and courtyards). The Cibeles corner is a 12.4 m chamfer whose normal
+  points to 44.3° (+Z); Calle de Alcalá on +X, Paseo del Prado on −X.
+- Heights: «Banco de España (Madrid) 06.jpg» scaled on that chamfer (29.5 px/m): string course 9.8 m, cornice 21.6,
+  balustrade 22.9, clock 25, gilded globe 30; they agree with the IGN surface model (roofs 25–29 m, inner block 32).
+  The earlier version was a fifth too low (cornice at 17 m).
+- Layout of the fronts: corner, triple bay with caryatids, nine arches, central pavilion 23 m wide with its slate
+  pyramid, nine arches, triple bay, corner pavilion (photos 01, 02, 06 and the PNOA orthophoto, where the masks on the
+  parapet can be told apart). The earlier version had one round dome, in a place where there is none.
 
 Axes (docs/MODEL_SPEC.md): +Y up, the Cibeles chamfer faces +Z, +X points north-west (along Alcalá), origin on
 the ground at the centroid of the OSM outline.
@@ -41,33 +30,22 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import GLASS, METAL, Mesh, box, cap, cyl, lathe, merge, offset, ring_area, tube, walls, write_glb  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from archkit import (add, at, balustrade, ball, bar, bx, deck, disc, fan, flat, grow, lat, letters, limb, mould, op, person,  # noqa: E402
+                     recess, rect, ring, save, side, sides, slab, strip, wall)
 
-rng = np.random.default_rng(1891)
-
-STONE = np.array((0.86, 0.85, 0.815))     # the white limestone of the upper floors
-GRAN = np.array((0.63, 0.63, 0.62))       # the grey granite of the rusticated ground storey
-ORN = (0.91, 0.90, 0.87)                  # sculpture and carved stone
-SLATE = (0.31, 0.34, 0.39)
-FLAT = (0.64, 0.64, 0.62)
-DARK = (0.11, 0.12, 0.14)
-IRON = (0.13, 0.14, 0.15)
-GOLD = (0.83, 0.66, 0.24)
-GLASS_C = (0.45, 0.56, 0.60)
-FOUND = -5.0
-
-G1 = 6.8          # top of the ground storey
-TOP = 17.0        # top of the cornice
-BAL = 18.2        # top of the balustrade
-
-# OSM relation 2614014 in model x/z (heading 44.3°, origin = centroid 40.4182604, −3.6948029)
-OUTLINE = [(63.77, -38.58), (64.81, -39.47), (77.06, -27.11), (80.14, -27.77), (82.70, -12.41), (79.60, -12.18),
-           (74.03, -2.37), (43.09, 52.09), (9.16, 102.73), (-3.24, 102.73), (-88.96, -32.75), (-57.61, -52.77),
-           (-53.55, -46.60), (-48.02, -50.23), (-50.22, -53.59), (-50.39, -54.25), (-50.07, -54.99), (-7.55, -82.72),
-           (-7.44, -83.37), (-5.02, -83.30), (-5.16, -82.82), (0.91, -82.54), (1.07, -83.02), (3.23, -83.07),
-           (3.20, -82.64)]
+ST = np.array((0.87, 0.85, 0.81))          # white marble-like limestone
+GN = np.array((0.74, 0.74, 0.73))          # grey granite
+OR = ST * 1.05                             # carving
+SL = np.array((0.43, 0.46, 0.50))          # slate
+LD = np.array((0.60, 0.62, 0.63))          # lead roofs
+IR = np.array((0.20, 0.21, 0.22))
+GL = (0.27, 0.33, 0.35)
+FND = -5.0
+S1, S2, CO, TOP, BAL = 9.8, 16.2, 20.2, 21.6, 22.9
+# simplified OSM outline: the corners of the pavilions, without steps under a metre
+A = [(64.6, -39.3), (78.1, -26.05), (79.9, -12.7), (48.78, 42.08), (37.06, 61.1), (9.16, 102.73), (-3.24, 102.73),
+     (-88.96, -32.75), (-57.61, -52.77), (-53.55, -46.6), (-48.02, -50.23), (-50.3, -54.7), (-7.55, -82.9), (3.3, -82.8)]
 COURTS = [
     [(-21.70, -51.94), (-17.31, -45.00), (-24.50, -40.50), (-23.89, -39.37), (-27.01, -37.38), (-26.32, -36.28), (-27.48, -35.58),
      (-19.09, -22.48), (-18.05, -23.13), (-17.44, -22.08), (-17.36, -21.93), (-18.60, -21.05), (-17.40, -19.07), (-12.71, -22.03),
@@ -86,468 +64,416 @@ COURTS = [
     [(21.46, 56.75), (16.48, 53.54), (15.67, 53.96), (15.64, 64.17), (16.38, 64.52)],
     [(-6.19, 50.27), (-2.83, 48.09), (-5.54, 43.60), (-9.01, 45.66)],
 ]
-# building:parts (OSM ways 5959282xx and 13470391xx): the inner block (levels) and the glazed roofs
-INNER = [  # (levels, outline)
-    (6, [(-22.37, -34.46), (-24.77, -38.43), (-15.20, -44.43), (-12.76, -40.51), (-10.91, -41.69), (-13.54, -45.86), (-13.97, -45.65),
-         (-16.65, -43.92), (-23.89, -39.37), (-27.01, -37.38), (-26.32, -36.28), (-20.18, -26.54), (-19.98, -26.65), (-24.16, -33.22)]),
-    (7, [(-8.40, -37.66), (-3.57, -40.76), (-2.49, -39.28), (-1.86, -38.98), (-1.06, -38.94), (-0.23, -39.21), (0.45, -39.91),
-         (0.73, -40.85), (0.51, -41.56), (-2.90, -47.16), (-3.45, -47.93), (-4.16, -48.42), (-4.99, -48.53), (-5.81, -48.47),
-         (-6.50, -47.91), (-6.96, -47.04), (-6.78, -46.27), (-6.66, -45.74), (-6.14, -44.78), (-10.91, -41.69), (-12.76, -40.51),
-         (-13.18, -40.24), (-13.90, -41.29), (-22.44, -35.88), (-21.83, -34.83), (-22.37, -34.46), (-24.16, -33.22), (-19.98, -26.65),
-         (-17.47, -28.21), (-16.83, -27.18), (-8.43, -32.48), (-9.06, -33.49), (-6.72, -35.01)]),
-    (7, [(-12.76, -40.51), (-15.20, -44.43), (-24.77, -38.43), (-22.37, -34.46), (-21.83, -34.83), (-22.44, -35.88), (-13.90, -41.29),
-         (-13.18, -40.24)]),
-    (7, [(-8.43, -32.48), (-16.83, -27.18), (-17.47, -28.21), (-19.98, -26.65), (-20.18, -26.54), (-19.93, -26.07), (-17.91, -27.37),
-         (-15.41, -23.40), (-14.09, -24.26), (-13.88, -23.91), (-7.02, -28.36), (-6.91, -28.44), (-5.73, -29.22), (-8.34, -33.27),
-         (-6.42, -34.53), (-6.72, -35.01), (-9.06, -33.49)]),
-    (7, [(-13.88, -23.91), (-14.09, -24.26), (-15.41, -23.40), (-17.44, -22.08), (-17.36, -21.93), (-18.60, -21.05), (-17.40, -19.07),
-         (-12.71, -22.03), (-13.23, -22.98)]),
-    (6, [(-5.73, -29.22), (-3.84, -30.44), (-6.42, -34.53), (-8.34, -33.27)]),
-    (6, [(-15.41, -23.40), (-17.91, -27.37), (-19.93, -26.07), (-18.05, -23.13), (-17.44, -22.08)]),
-]
 HALL = [(10.16, 8.91), (27.51, 18.61), (35.23, 16.49), (44.82, -0.92), (42.72, -8.70), (25.30, -18.21), (17.57, -16.07), (7.93, 1.30)]
 SKY = [[(-27.61, 17.60), (-35.88, 4.78), (-47.73, 12.45), (-39.46, 25.27)],
        [(-10.58, 43.91), (-18.85, 31.10), (-30.70, 38.76), (-22.43, 51.58)],
        [(10.82, 75.76), (-4.96, 76.02), (-5.19, 57.96), (10.60, 57.72)]]
 
-P = OUTLINE
+
+def bal(u0, u1, y, w, step=0.34, h=1.0):
+    balustrade("marmol", u0, u1, y, h, OR, w, step, 0.2)
 
 
-def jit(c, k=0.015):
-    return tuple(np.clip(np.asarray(c) * (1 + rng.normal(0, k)), 0, 1))
+# ── Bays (local u, y, w on a front) ──────────────────────────────────────────
+def arcade(u0, u1, rich=True):
+    """Paired granite piers and tall windows below, arches between engaged columns, paired windows above."""
+    n = max(1, round((u1 - u0) / 4.12)); p = (u1 - u0) / n
+    us = [u0 + (k + 0.5) * p for k in range(n)]
+    lo = [op(u, 1.1, 0.9, 2.5, 0) for u in us]; mid = [op(u, 2.0, 3.9, 8.4, 0) for u in us]
+    arch = [op(u, 2.0, 10.8, 15.0, 1.0) for u in us]; up2 = [op(u + s * 0.86, 0.95, 17.2, 19.5, 0) for u in us for s in (-1, 1)]
+    rect("sillares", u0, u1, FND, 0.4, GN); wall("sillares", u0, u1, 0.4, 3.2, GN, 0, lo); wall("sillares", u0, u1, 3.2, S1, GN * 1.02, 0, mid)
+    wall("marmol", u0, u1, S1, S2, ST, 0, arch); wall("marmol", u0, u1, S2, CO, ST, 0, up2)
+    for o in lo:
+        recess("sillares", o, 0.3, GN * 0.9, GL, 0, 1, True, "glass")
+    for o in mid + up2:
+        recess("sillares" if o[2] < 9 else "marmol", o, 0.4, GN * 0.92 if o[2] < 9 else ST * 0.93, GL, 0, 1, True, "glass")
+    for o in arch:
+        recess("marmol", o, 0.5, ST * 0.93, GL, 0, 1, True, "glass")
+    bx("sillares", u0, u1, 3.15, 3.5, 0, 0.18, GN * 1.05, "ZYy"); bx("sillares", u0, u1, 8.75, 9.05, 0, 0.35, GN * 1.05, "ZYy")
+    for u in us:
+        rect("hierro", u - 0.05, u + 0.05, 3.9, 8.4, IR, -0.33); rect("hierro", u - 1.0, u + 1.0, 7.1, 7.2, IR, -0.33); rect("hierro", u - 0.05, u + 0.05, 10.8, 14.9, IR, -0.42)
+        bal(u - 0.95, u + 0.95, 9.85, 0.36, 0.45); bal(u - 1.5, u + 1.5, 16.25, 0.22, 0.6, 0.9)
+        if rich:
+            ball("glass", u, 13.0, 0.35, 0.17, (0.93, 0.92, 0.88), 5); bx("marmol", u - 0.18, u + 0.18, 14.75, 15.4, 0, 0.2, OR)
+    for k in range(n + 1):
+        u = u0 + k * p; c = u0 if k == 0 else u1
+        a, b = max(u0, u - 0.62), min(u1, u + 0.62)
+        bx("sillares", a, b, 0.4, 3.15, 0, 0.14, GN, "xXZ"); bx("sillares", a, b, 3.5, 8.2, 0, 0.22, GN, "xXZ"); bx("sillares", a, b, 8.2, 8.75, 0, 0.34, GN * 1.05, "xXZy")
+        bx("marmol", a, b, S1, 10.85, 0, 0.45, ST, "xXZY"); bx("marmol", a, b, S2, 17.15, 0, 0.32, ST, "xXZY")
+        if 0 < k < n:
+            lat("marmol", [(0.36, 10.85), (0.36, 11.0), (0.27, 11.15), (0.26, 14.6), (0.24, 14.62), (0.42, 15.15), (0.42, 15.3)], OR, 8, u, 0.12)
+        bx("marmol", max(a, u - 0.36), min(b, u + 0.36), 17.15, 19.75, 0, 0.16, OR, "xXZ")
+    for u in us:
+        bx("marmol", u - 0.3, u + 0.3, 17.15, 19.75, 0, 0.1, OR, "xXZ")
+    bx("marmol", u0, u1, 19.75, 20.0, 0, 0.2, OR, "ZYy"); bal(u0, u1, TOP + 0.02, -0.15, 0.7, 1.25)
+    for k in range(0, 2 * n + 1):
+        u = u0 + k * p / 2; bx("marmol", max(u0, u - 0.2), min(u1, u + 0.2), TOP, BAL + 0.03, -0.42, -0.1, OR, "xXzZY")
+    dormers(u0, u1, n, p)
 
 
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
+def dormers(u0, u1, n, p):
+    """Slate mansard windows: a large one every other bay, small ones between."""
+    for k in range(n):
+        u = u0 + (k + 0.5) * p
+        if k % 2 == 0:
+            bx("pizarra", u - 1.05, u + 1.05, 22.6, 24.9, -4.4, -1.75, SL * 1.25, "xXZ"); rect("glass", u - 0.55, u + 0.55, 23.0, 24.6, GL, -1.69)
+            for q in (-1, 1):
+                bx("pizarra", u + q * 0.8 - 0.16, u + q * 0.8 + 0.16, 22.8, 24.9, -1.75, -1.6, SL * 1.4, "xXZ")
+                add("lead", [(u, 25.95, -1.4), (u, 25.95, -5.0), (u + q * 1.4, 24.95, -4.4), (u + q * 1.4, 24.95, -1.4)], LD, (q * 0.6, 1, 0))
+            flat("pizarra", [(u - 1.4, 24.85), (u + 1.4, 24.85), (u, 25.9)], SL * 1.35, -1.45)
+        else:
+            bx("pizarra", u - 0.45, u + 0.45, 23.4, 24.4, -3.4, -2.1, SL * 1.2, "xXZ"); rect("glass", u - 0.28, u + 0.28, 23.6, 24.3, GL, -2.05)
+            flat("pizarra", [(u - 0.65, 24.35), (u + 0.65, 24.35), (u, 24.95)], SL * 1.3, -2.0)
+            for q in (-1, 1):
+                add("lead", [(u, 24.98, -1.95), (u, 24.98, -3.7), (u + q * 0.68, 24.38, -3.3), (u + q * 0.68, 24.38, -1.95)], LD, (q * 0.6, 1, 0))
 
 
-def inside(pt, ring):
-    x, z = pt
-    ins = False
-    for i in range(len(ring)):
-        (xi, zi), (xj, zj) = ring[i], ring[i - 1]
-        if (zi > z) != (zj > z) and x < (xj - xi) * (z - zi) / (zj - zi) + xi:
-            ins = not ins
-    return ins
+def mask(u, w=-0.2, y=TOP):
+    """Pedestal with a carved head and its shell."""
+    bx("marmol", u - 0.85, u + 0.85, y, y + 1.45, w - 0.7, w + 0.6, ST); bx("marmol", u - 0.98, u + 0.98, y + 1.45, y + 1.65, w - 0.8, w + 0.72, OR, "xXzZYy")
+    T = np.linspace(-0.15, math.pi + 0.15, 9)
+    P = []
+    for i, t in enumerate(T):
+        P.append((u + 1.05 * math.cos(t), y + 2.45 + 1.05 * math.sin(t)))
+        if i < 8:
+            m = (t + T[i + 1]) / 2; P.append((u + 0.86 * math.cos(m), y + 2.45 + 0.86 * math.sin(m)))
+    slab("marmol", P, w - 0.45, w - 0.1, OR)
+    ball("marmol", u, y + 2.4, w + 0.12, 0.52, OR, 8, (0.9, 1.1, 0.8)); bx("marmol", u - 0.7, u + 0.7, y + 1.65, y + 2.0, w - 0.4, w + 0.5, OR, "xXZY")
+    for q in (-1, 1):
+        ball("marmol", u + q * 0.72, y + 2.15, w + 0.12, 0.33, OR * 0.97, 6)
 
 
-class Side:
-    """One straight wall from a to b: t along it (metres from a), d out of the building, y up."""
-
-    def __init__(self, a, b, ring=OUTLINE, hole=False):
-        """ring: the outline the wall belongs to; hole: it is a courtyard (the outside is inside the ring)."""
-        self.a, self.b = np.array(a, float), np.array(b, float)
-        self.L = float(np.linalg.norm(self.b - self.a))
-        self.u = (self.b - self.a) / self.L
-        n = np.array([self.u[1], -self.u[0]])
-        probe = inside(tuple((self.a + self.b) / 2 + n * 0.05), ring)
-        self.n = n if probe == hole else -n
-
-    def p(self, t, d=0.0):
-        return self.a + self.u * t + self.n * d
-
-    def put(self, m):
-        """m built in local (t, y, d) coordinates -> model coordinates."""
-        u3, n3 = np.array([self.u[0], 0, self.u[1]]), np.array([self.n[0], 0, self.n[1]])
-        V = m.v
-        W = np.array([self.a[0], 0, self.a[1]]) + V[:, :1] * u3 + V[:, 1:2] * np.array([0, 1, 0]) + V[:, 2:3] * n3
-        f = m.f if (self.u[0] * self.n[1] - self.u[1] * self.n[0]) > 0 else m.f[:, ::-1]
-        return Mesh(W, f, m.c)
-
-    def box(self, t0, t1, y0, y1, d0, d1, c):
-        return self.put(B(t0, t1, y0, y1, d0, d1, c))
+def modillions(u0, u1, w):
+    n = max(1, round((u1 - u0) / 1.0)); g = (u1 - u0) / n
+    for k in range(n):
+        u = u0 + (k + 0.5) * g; bx("marmol", u - 0.16, u + 0.16, CO + 0.32, CO + 0.78, w, w + 0.6, OR, "xXZy")
 
 
-def arch_face(w, ys, c, seg=12):
-    r = w / 2
-    V = [(-r, 0, 0), (r, 0, 0)] + [(r * math.cos(a), ys + r * math.sin(a), 0) for a in np.linspace(0, math.pi, seg + 1)]
-    F = [(0, 1, 2)] + [(0, 2 + i, 3 + i) for i in range(seg)]
-    return Mesh(V, F, c)
+def panel(u, w, y0=11.4, y1=19.2, hw=0.62):
+    """The tall carved panels: sunk field, scrolls, head and trophy."""
+    rect("marmol", u - hw, u + hw, y0, y1, ST * 0.86, w + 0.04)
+    n = 5
+    for k in range(n):
+        y = y0 + 0.55 + k * 0.82
+        for q in (-1, 1):
+            ring("marmol", u + q * 0.3, y, 0.12, 0.29, OR, w + 0.12, 8)
+        ball("marmol", u, y + 0.4, w + 0.06, 0.17, OR, 5)
+    bx("marmol", u - hw * 0.8, u + hw * 0.8, y0 + 4.3, y0 + 4.55, w, w + 0.16, OR); ball("marmol", u, y0 + 5.3, w + 0.1, 0.4, OR, 7, (0.9, 1.15, 0.7))
+    for q in (-1, 0, 1):
+        limb("marmol", (u, y0 + 5.9, w + 0.08), (u + q * 0.42, y1 - 0.15, w + 0.1), 0.2, 0.07, OR, 4)
 
 
-def figure(h, c):
-    prof = [(0.2 * h, 0), (0.2 * h, 0.25 * h), (0.14 * h, 0.5 * h), (0.11 * h, 0.66 * h), (0.06 * h, 0.72 * h), (0, 0.74 * h)]
-    head = lathe([(0, -0.08 * h), (0.07 * h, -0.05 * h), (0.075 * h, 0), (0.07 * h, 0.05 * h), (0, 0.08 * h)], c, 8).T(0, 0.82 * h, 0)
-    return merge([lathe(prof, c, 10), head])
+def blank(u0, u1, w=0.0):
+    rect("sillares", u0, u1, FND, S1, GN, w); rect("marmol", u0, u1, S1, CO, ST, w); joints(u0, u1, w); parapet(u0, u1, w)
 
 
-def _fix_up(m):
-    a, b, c = m.v[m.f[:, 0]], m.v[m.f[:, 1]], m.v[m.f[:, 2]]
-    n = np.cross(b - a, c - a)
-    ctr = m.v.mean(0)
-    out = (a + b + c) / 3 - ctr
-    out[:, 1] = np.maximum(out[:, 1], 0) + 0.01
-    flip = np.einsum("ij,ij->i", n, out) < 0
-    m.f[flip] = m.f[flip][:, ::-1]
-    return m
+def joints(u0, u1, w, gaps=()):
+    """Rustication of the ground floor: dark joints."""
+    e = [u0] + [x for g in gaps for x in g] + [u1]
+    for a, b in zip(e[::2], e[1::2]):
+        if b - a > 0.05:
+            for y in np.arange(1.6, 9.0, 0.95):
+                rect("sillares", a, b, y, y + 0.07, GN * 0.72, w + 0.025)
 
 
-def frustum(poly, y0, inset, y1, c, top_c=None, top=True):
-    """Sloped roof from an outline at y0 to the outline shrunk by inset at y1 (mansard, glass pyramid)."""
-    P0 = poly if ring_area(poly) > 0 else poly[::-1]
-    P1 = offset(P0, -inset)
-    V, F = [], []
-    for i in range(len(P0)):
-        j = (i + 1) % len(P0)
-        o = len(V)
-        V += [(P0[i][0], y0, P0[i][1]), (P0[j][0], y0, P0[j][1]), (P1[j][0], y1, P1[j][1]), (P1[i][0], y1, P1[i][1])]
-        F += [(o, o + 2, o + 1), (o, o + 3, o + 2)]
-    ms = [_fix_up(Mesh(V, F, c))]
-    if top:
-        ms.append(cap(P1, y1, c if top_c is None else top_c))
-    return merge(ms), P1
+def parapet(u0, u1, w=0.0):
+    bx("marmol", u0, u1, TOP, BAL, w - 0.6, w - 0.15, ST, "xXzZY"); bx("marmol", u0, u1, BAL - 0.12, BAL + 0.12, w - 0.7, w - 0.05, OR, "xXzZYy")
 
 
-# ── Façade pieces (local t, y, d) ───────────────────────────────────────────
-def arcade_bay(s, t, w, out):
-    """One bay of the main fronts: ground window + mezzanine, arched main-floor window between engaged columns,
-    balcony, second-floor window with its hood."""
-    out.append(s.box(t - 0.8, t + 0.8, 1.3, 4.5, -0.05, 0.08, DARK))
-    out.append(s.box(t - 1.0, t + 1.0, 4.5, 4.75, -0.05, 0.16, jit(GRAN)))
-    out.append(s.box(t - 0.7, t + 0.7, 5.15, 6.05, -0.05, 0.08, DARK))
-    out.append(s.put(arch_face(1.8, 2.9, DARK).T(t, 7.5, 0.07)))
-    out.append(s.box(t - 1.0, t + 1.0, 7.15, 7.55, -0.05, 0.55, jit(STONE)))          # balcony slab
-    out.append(s.box(t - 0.95, t + 0.95, 7.55, 8.35, 0.4, 0.5, ORN))                  # its balustrade (as a band)
-    out.append(s.box(t - 0.8, t + 0.8, 12.6, 15.0, -0.05, 0.08, DARK))
-    out.append(s.box(t - 1.05, t + 1.05, 15.0, 15.3, -0.05, 0.3, jit(STONE)))         # hood
-    out.append(s.box(t - 0.95, t + 0.95, 12.3, 12.6, -0.05, 0.4, jit(STONE)))         # small balcony
-    for e in (-w / 2, w / 2):                                                       # engaged columns between bays
-        c0 = s.p(t + e, 0.18)
-        out.append(cyl(0.3, 0.3, 0.3, ORN, 12).T(c0[0], 7.15, c0[1]))
-        out.append(cyl(0.25, 0.22, 4.15, jit(STONE), 12, caps=False).T(c0[0], 7.45, c0[1]))
-        out.append(cyl(0.22, 0.34, 0.45, ORN, 12).T(c0[0], 11.6, c0[1]))
-    return out
+def trio(u0, u1, door=True):
+    """The wide bay beside the corners: arched door, triple window between paired columns, another with caryatids."""
+    m, W = (u0 + u1) / 2, 0.55; h = (u1 - u0) / 2
+    d = op(m, 2.7, -0.6, 7.2, 1.35)
+    wall("sillares", u0, u1, FND, S1, GN, W, [op(m, 2.7, FND, 7.2, 1.35)]); recess("sillares", d, 0.8, GN * 0.88, (0.28, 0.30, 0.31), W, 1, True, "hierro")
+    a, b = op(m, 4.9, 10.8, 15.1, 0), op(m, 4.9, 17.1, 19.7, 0)
+    wall("marmol", u0, u1, S1, S2, ST, W, [a]); wall("marmol", u0, u1, S2, CO, ST, W, [b])
+    for o in (a, b):
+        recess("marmol", o, 0.75, ST * 0.92, GL, W, 1, True, "glass")
+        for q in (-1, 1):
+            limb("arenisca", (m + q * 0.95, o[2], W - 0.1), (m + q * 0.95, o[3], W - 0.1), 0.11, 0.09, OR, 6)
+        bx("arenisca", m - 2.45, m + 2.45, o[3] - 0.5, o[3], W - 0.2, W - 0.05, OR * 0.97, "Zy")
+        for v in (-1.7, 0, 1.7):
+            ball("glass", m + v, (o[2] + o[3]) / 2 + 0.3, W + 0.1, 0.18, (0.93, 0.92, 0.88), 5); rect("hierro", m + v - 0.03, m + v + 0.03, o[2], o[3] - 0.5, IR, W - 0.68)
+    bal(m - 2.5, m + 2.5, 9.85, W + 0.35, 0.46); bal(m - 2.5, m + 2.5, 16.2, W + 0.3, 0.46, 0.95)
+    for x0, x1 in ((u0, u0 + 0.02), (u1 - 0.02, u1)):
+        bx("marmol", x0, x1, S1, CO, 0, W, ST, "xX"); bx("sillares", x0, x1, FND, S1, 0, W, GN, "xX")
+    joints(u0, u1, W, [(m - 1.4, m + 1.4)]); bx("arenisca", m - 0.35, m + 0.35, 7.2, 8.4, W, W + 0.35, OR)
+    for q in (-1, 1):
+        c = m + q * (h - 1.15)
+        ring("arenisca", c, 6.3, 0.5, 0.75, OR, W + 0.08, 12); ball("arenisca", c, 6.3, W, 0.45, OR, 8, (1, 1.1, 0.6))
+        bx("marmol", c - 1.05, c + 1.05, S1, 10.85, W, W + 0.5, ST, "xXZY"); bx("marmol", c - 1.05, c + 1.05, S2, 17.0, W, W + 0.5, ST, "xXZY")
+        panel_small(c, W)
+        for v in (-0.72, 0.72):
+            lat("marmol", [(0.36, 10.85), (0.36, 11.05), (0.27, 11.2), (0.25, 14.7), (0.42, 15.3), (0.42, 15.45)], OR, 8, c + v, W + 0.22)
+            person("marmol", c + v, 17.0, W + 0.25, 2.75, OR, 0)
+        bx("marmol", c - 1.1, c + 1.1, 15.45, 16.1, W, W + 0.6, OR, "xXZYy"); bx("marmol", c - 1.1, c + 1.1, 19.75, CO, W, W + 0.6, OR, "xXZy")
+        mask(c, W - 0.4)
+    parapet(u0, u1, W)
+    for k in range(9):                                       # brackets under the balcony
+        u = u0 + 0.6 + k * (u1 - u0 - 1.2) / 8; bx("sillares", u - 0.18, u + 0.18, 8.75, 9.4, W, W + 0.42, GN * 1.04, "xXZy")
+    bx("pizarra", m - 1.6, m + 1.6, 22.9, 25.2, -5.5, -1.4, SL * 1.25, "xXZ"); rect("glass", m - 0.8, m + 0.8, 23.2, 24.8, GL, -1.35)
+    P = [(m + 2.0 * math.cos(t), 25.1 + 1.3 * math.sin(t)) for t in np.linspace(0, math.pi, 9)]
+    flat("pizarra", P, SL * 1.35, -1.1)
+    for a, b in zip(P, P[1:]):
+        add("lead", [(a[0], a[1], -1.1), (b[0], b[1], -1.1), (b[0], b[1], -6.0), (a[0], a[1], -6.0)], LD, (a[0] + b[0] - 2 * m, 1, 0))
 
 
-def plain_bay(s, t, out):
-    out.append(s.box(t - 0.75, t + 0.75, 1.4, 4.4, -0.05, 0.08, DARK))
-    out.append(s.box(t - 0.8, t + 0.8, 7.6, 11.2, -0.05, 0.08, DARK))
-    out.append(s.box(t - 1.0, t + 1.0, 7.3, 7.6, -0.05, 0.35, jit(STONE)))
-    out.append(s.box(t - 0.75, t + 0.75, 12.6, 15.0, -0.05, 0.08, DARK))
-    out.append(s.box(t - 1.0, t + 1.0, 15.0, 15.3, -0.05, 0.25, jit(STONE)))
-    return out
-
-
-def crest(s, t, w, h, out, clock=False):
-    """The carved crest over a pavilion: a raised block, a cartouche (or the clock) with two figures, finials."""
-    out.append(s.box(t - w / 2, t + w / 2, TOP, TOP + h, -1.2, 0.25, jit(STONE)))
-    out.append(s.box(t - w / 2 - 0.15, t + w / 2 + 0.15, TOP + h, TOP + h + 0.3, -1.35, 0.4, ORN))
-    yc = TOP + h * 0.55
-    disc = cyl(1.05 if clock else 0.8, 1.05 if clock else 0.8, 0.3, ORN, 20).R(math.pi / 2, 0, 0)
-    out.append(s.put(disc.T(t, yc, 0.55)))
-    if clock:
-        out.append(s.put(cyl(0.85, 0.85, 0.05, (0.97, 0.97, 0.95), 20).R(math.pi / 2, 0, 0).T(t, yc, 0.85)))
-        out.append(s.box(t - 0.05, t + 0.05, yc - 0.05, yc + 0.6, 0.88, 0.94, DARK))
-        out.append(s.box(t - 0.05, t + 0.45, yc - 0.05, yc + 0.05, 0.88, 0.94, DARK))
-    for e in (-1, 1):
-        f = figure(1.9, ORN)
-        out.append(s.put(f.T(t + e * (1.9 if clock else 1.6), TOP + h + 0.25, -0.2)))
-        fx = t + e * (w / 2 - 0.3)
-        out.append(s.box(fx - 0.35, fx + 0.35, TOP + h + 0.3, TOP + h + 0.9, -0.6, 0.1, ORN))
-        p0 = s.p(fx, -0.25)
-        out.append(cyl(0.28, 0.02, 2.0, ORN, 4).T(p0[0], TOP + h + 0.9, p0[1]))         # obelisk finial
-
-
-def big_arch_pavilion(s, t0, t1, out, clock=False, door=True):
-    """Pavilion bay: projecting, pilasters, door between columns, the great arched window with its balcony."""
-    t = (t0 + t1) / 2
-    w = t1 - t0
-    out.append(s.box(t0, t1, FOUND, G1, -0.3, 0.35, jit(GRAN)))
-    out.append(s.box(t0, t1, G1, TOP - 1.2, -0.3, 0.35, jit(STONE)))
-    for e in (t0 + 0.9, t1 - 0.9):                                                  # carved pilasters
-        out.append(s.box(e - 0.75, e + 0.75, G1 + 0.03, TOP - 1.15, 0.3, 0.55, ORN))
-    if door:
-        out.append(s.box(t - 1.7, t + 1.7, 0.0, 5.6, 0.3, 0.42, DARK))
-        for e in (-2.35, 2.35):
-            c0 = s.p(t + e, 0.75)
-            out.append(cyl(0.38, 0.33, 5.6, jit(GRAN), 14).T(c0[0], 0.0, c0[1]))
-        out.append(s.box(t - 2.9, t + 2.9, 5.6, 6.3, 0.3, 1.2, jit(GRAN)))
-    out.append(s.put(arch_face(4.3, 4.7, (0.16, 0.2, 0.22)).T(t, 7.9, 0.4)))
-    out.append(s.put(arch_face(3.9, 4.6, GLASS_C).T(t, 8.0, 0.45)))                  # the glazed window
-    for k in (-0.65, 0.65):
-        out.append(s.box(t + k - 0.06, t + k + 0.06, 8.0, 14.4, 0.45, 0.52, (0.2, 0.22, 0.24)))
-    arc = [s.p(t + 2.4 * math.cos(a), 0.45) for a in np.linspace(0, math.pi, 15)]
-    out.append(tube([(p[0], 12.6 + 2.4 * math.sin(a), p[1]) for p, a in zip(arc, np.linspace(0, math.pi, 15))], 0.18, ORN, 6))
-    out.append(s.box(t - 2.8, t + 2.8, 7.0, 7.5, 0.3, 1.25, jit(STONE)))                # balcony
-    for k in np.arange(t - 2.6, t + 2.65, 0.4):
-        c0 = s.p(k, 1.05)
-        out.append(cyl(0.09, 0.09, 0.85, ORN, 6, caps=False).T(c0[0], 7.5, c0[1]))
-    out.append(s.box(t - 2.8, t + 2.8, 8.35, 8.55, 0.85, 1.25, ORN))
-    crest(s, t, min(w - 2.0, 8.5), 2.2, out, clock=clock)
-
-
-def balustrade(s, t0, t1, out):
-    t0, t1 = max(t0, 0.6), min(t1, s.L - 0.6)          # the corners carry round pedestals (corner_posts)
-    if t1 - t0 < 0.5:
-        return
-    out.append(s.box(t0, t1, TOP, TOP + 0.25, -0.6, -0.1, jit(STONE)))
-    out.append(s.box(t0, t1, BAL - 0.25, BAL, -0.62, -0.08, jit(STONE)))
-    for k in np.arange(t0 + 0.25, t1 - 0.1, 0.42):
-        out.append(s.box(k - 0.08, k + 0.08, TOP + 0.25, BAL - 0.25, -0.43, -0.27, ORN))
-    for k in np.arange(t0 + 0.2, t1, 4.25):
-        out.append(s.box(k - 0.25, k + 0.25, TOP, BAL + 0.1, -0.65, -0.05, jit(STONE)))
-
-
-def mansard(s, t0, t1, roof, dormers, ridge, pitch=4.25):
-    """Mansard range along a street front: steep slate slope with dormers, flatter top, iron cresting."""
-    prof = [(-0.9, TOP), (-2.4, 20.4), (-6.5, 21.4), (-12.0, TOP)]
-    V, F = [], []
-    for k in range(3):
-        (d0, y0), (d1, y1) = prof[k], prof[k + 1]
-        o = len(V)
-        V += [(t0 + (1.5 if k == 0 else 0), y0, d0), (t1 - (1.5 if k == 0 else 0), y0, d0), (t1, y1, d1), (t0, y1, d1)]
-        F += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-    for t, sg in ((t0, -1), (t1, 1)):                                                  # end walls
-        o = len(V)
-        V += [(t, TOP, -0.9), (t, 20.4, -2.4), (t, 21.4, -6.5), (t, TOP, -12.0)]
-        F += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-    roof.append(s.put(_fix_up(Mesh(V, F, SLATE))))
-    ridge.append(s.box(t0, t1, 21.35, 21.85, -6.55, -6.45, IRON))
-    for k in np.arange(t0 + 0.3, t1, 0.9):
-        ridge.append(s.box(k - 0.04, k + 0.04, 21.4, 22.05, -6.53, -6.47, IRON))
-    for t in np.arange(t0 + pitch / 2, t1 - 1.0, pitch):                                # dormers
-        dormers.append(s.box(t - 0.75, t + 0.75, 18.0, 19.7, -2.6, -1.05, jit((0.72, 0.72, 0.71))))
-        dormers.append(s.box(t - 0.5, t + 0.5, 18.2, 19.4, -1.1, -1.0, DARK))
-        tri = Mesh([(t - 0.9, 19.7, -0.95), (t + 0.9, 19.7, -0.95), (t, 20.5, -0.95),
-                    (t - 0.9, 19.7, -2.6), (t + 0.9, 19.7, -2.6), (t, 20.5, -2.6)],
-                   [(0, 1, 2), (3, 5, 4), (0, 3, 4), (0, 4, 1), (1, 4, 5), (1, 5, 2), (2, 5, 3), (2, 3, 0)], ORN)
-        dormers.append(s.put(tri))
-
-
-def pav_roof(poly, roof, ridge, h=22.0):
-    """Pavilion roof: a steep slate frustum with a flat top fenced by iron cresting."""
-    m, top = frustum(poly, TOP, 2.6, h, SLATE, top_c=SLATE)
-    roof.append(m)
-    for i in range(len(top)):
-        a, b = np.array(top[i]), np.array(top[(i + 1) % len(top)])
-        L = np.linalg.norm(b - a)
-        if L < 0.3:
-            continue
-        s = Side(a, b, ring=top)
-        ridge.append(s.box(0, L, h, h + 0.45, -0.05, 0.05, IRON))
-        for k in np.arange(0.3, L, 0.8):
-            ridge.append(s.box(k - 0.04, k + 0.04, h, h + 0.7, -0.03, 0.03, IRON))
-    return top
-
-
-def rect_poly(s, t0, t1, depth):
-    return [tuple(s.p(t0, 0)), tuple(s.p(t1, 0)), tuple(s.p(t1, -depth)), tuple(s.p(t0, -depth))]
-
-
-def line_x(p, u, q, v):
-    """Intersection of the lines p + a u and q + b v."""
-    A = np.array([[u[0], -v[0]], [u[1], -v[1]]])
-    a, _ = np.linalg.solve(A, np.asarray(q) - np.asarray(p))
-    return np.asarray(p) + a * np.asarray(u)
-
-
-# ── The building ─────────────────────────────────────────────────────────────
-def body():
-    out = []
-    out.append(merge([walls(OUTLINE, FOUND, G1, jit(GRAN))] + [walls(h, FOUND, G1, jit(GRAN), hole=True) for h in COURTS]))
-    out.append(merge([walls(OUTLINE, G1, TOP - 1.2, jit(STONE))] + [walls(h, G1, TOP, jit(STONE), hole=True) for h in COURTS]))
-    out.append(walls(OUTLINE, TOP - 1.2, TOP, jit(STONE)))
-    out.append(cap(OUTLINE, TOP - 0.02, FLAT, COURTS))
-    # rustication grooves of the ground storey, string courses, frieze, the cornice
-    for y in (1.5, 2.9, 4.3):
-        out.append(walls(offset(OUTLINE, 0.04), y, y + 0.12, (0.5, 0.5, 0.5)))
-    for d, y0, y1, c in ((0.25, G1 - 0.3, G1 + 0.1, GRAN), (0.12, 11.95, 12.3, STONE), (0.2, 15.55, 15.8, STONE),
-                         (0.45, 15.8, 16.4, STONE), (0.8, 16.4, TOP, STONE)):
-        o = offset(OUTLINE, d)
-        out.append(merge([walls(o, y0, y1, jit(c)), cap(o, y0, jit(c), [offset(OUTLINE, -0.5)], up=False)]))
-    o = offset(OUTLINE, 0.8)
-    out.append(cap(o, TOP, jit(STONE), [offset(OUTLINE, -0.6)]))
-    return out
-
-
-SIDES = {
-    "paseo": Side(P[9], P[10]),
-    "alcala_e": Side(P[8], P[7]),
-    "alcala_w": Side(P[7], P[6]),
-    "alcala_nw": Side(P[6], P[5]),
-    "chamfer_nw": Side(P[4], P[3]),
-    "cubas_n": Side(P[2], P[1]),
-    "cubas": Side(P[0], P[24]),
-    "madrazo_e": Side(P[10], P[11]),
-    "madrazo": Side(P[16], P[17]),
-    "cibeles": Side(P[8], P[9]),
-}
-for i, j in ((11, 12), (12, 13), (13, 14), (3, 2), (5, 4)):
-    SIDES[f"short_{i}"] = Side(P[i], P[j])
-
-
-def fronts():
-    out, roof, dormers, ridge = [], [], [], []
-    S = SIDES
-    # programmes: (kind, t0, t1)
-    prog = {
-        "paseo": [("corner", 0, 8.5), ("arcade", 8.5, 34.0), ("dome", 34.0, 46.0), ("arcade", 46.0, 101.0),
-                  ("pav", 101.0, 113.0), ("arcade", 113.0, 150.5), ("endpav", 150.5, 160.3)],
-        "alcala_e": [("corner", 0, 8.5), ("arcade", 8.5, 49.0), ("pav", 49.0, 61.0)],
-        "alcala_w": [("arcade", 0, 50.6), ("pav", 50.6, S["alcala_w"].L)],
-        "alcala_nw": [("plain", 0, S["alcala_nw"].L)],
-        "chamfer_nw": [("endpav", 0, S["chamfer_nw"].L)],
-        "cubas_n": [("plain", 0, S["cubas_n"].L)],
-        "cubas": [("plain", 0, S["cubas"].L)],
-        "madrazo_e": [("plain", 0, S["madrazo_e"].L)],
-        "madrazo": [("plain", 0, S["madrazo"].L)],
-    }
-    pav_polys = []
-    for name, items in prog.items():
-        s = S[name]
-        for kind, t0, t1 in items:
-            if kind == "arcade":
-                n = max(1, int(round((t1 - t0) / 4.25)))
-                w = (t1 - t0) / n
-                for k in range(n):
-                    arcade_bay(s, t0 + (k + 0.5) * w, w, out)
-                mansard(s, t0, t1, roof, dormers, ridge, pitch=w)
-            elif kind == "plain":
-                n = max(1, int(round((t1 - t0) / 4.0)))
-                w = (t1 - t0) / n
-                for k in range(n):
-                    plain_bay(s, t0 + (k + 0.5) * w, out)
-                if t1 - t0 > 6:
-                    mansard(s, t0 + 1.0, t1 - 1.0, roof, dormers, ridge, pitch=w)
-            elif kind in ("pav", "dome", "endpav"):
-                big_arch_pavilion(s, t0, t1, out, door=(kind != "endpav"))
-                pav_polys.append(rect_poly(s, t0, t1, 12.0))
-                top = pav_roof(pav_polys[-1], roof, ridge, h=22.0)
-                if kind == "dome":
-                    dome(s, (t0 + t1) / 2, out, roof, ridge)
-            balustrade(s, t0, t1, out)
-    for name in [k for k in S if k.startswith("short_")]:
-        s = S[name]
-        if s.L > 2.5:
-            plain_bay(s, s.L / 2, out)
-        balustrade(s, 0, s.L, out)
-    # courtyard walls: plain windows
-    for h in COURTS:
-        for i in range(len(h)):
-            a, b = h[i], h[(i + 1) % len(h)]
-            L = math.dist(a, b)
-            if L < 4.0:
-                continue
-            s = Side(a, b, ring=h, hole=True)
-            n = int(L // 3.8)
-            for k in range(n):
-                t = (L - n * 3.8) / 2 + (k + 0.5) * 3.8
-                for y0, y1 in ((1.4, 4.2), (7.6, 10.8), (12.4, 14.8)):
-                    out.append(s.box(t - 0.65, t + 0.65, y0, y1, -0.05, 0.07, DARK))
-    corner(out, roof, ridge)
-    for x, z in OUTLINE:                                                                # corner pedestals
-        out.append(cyl(0.6, 0.6, BAL + 0.2 - TOP, jit(STONE), 10).T(x, TOP - 0.02, z))
-    return out, roof, dormers, ridge
-
-
-def corner(out, roof, ridge):
-    """The Cibeles chamfer: door between columns, the great glazed arch, the clock crest with the gilded globe."""
-    s = SIDES["cibeles"]
-    L = s.L
-    big_arch_pavilion(s, 0.0, L, out, clock=True)
-    # the iron stand and the globe over the clock
-    c0 = s.p(L / 2, -0.4)
-    yb = TOP + 2.5
+def panel_small(c, W):
+    rect("marmol", c - 0.4, c + 0.4, 11.2, 15.0, ST * 0.87, W + 0.03)
     for k in range(4):
-        a = math.pi / 4 + k * math.pi / 2
-        dx, dz = math.cos(a) * 0.55, math.sin(a) * 0.55
-        out.append(cyl(0.07, 0.05, 2.6, IRON, 6).T(c0[0] + dx, yb, c0[1] + dz))
-    for y in (yb + 0.9, yb + 1.8, yb + 2.6):
-        out.append(cyl(0.7, 0.7, 0.08, IRON, 12).T(c0[0], y, c0[1]))
-    out.append(lathe([(0.0, -0.75), (0.38, -0.65), (0.65, -0.38), (0.75, 0.0), (0.65, 0.38), (0.38, 0.65), (0.0, 0.75)], GOLD, 16)
-               .T(c0[0], yb + 3.35, c0[1]))
-    # the corner roof: chamfer plus the two return bays, 12 m deep
-    sp, sa = SIDES["paseo"], SIDES["alcala_e"]
-    A, Bp = sp.p(8.5, 0), sa.p(8.5, 0)
-    A2, B2 = sp.p(8.5, -12.0), sa.p(8.5, -12.0)
-    C = line_x(A2, -sp.u, B2, -sa.u)
-    poly = [tuple(A), tuple(P[9]), tuple(P[8]), tuple(Bp), tuple(B2), tuple(C), tuple(A2)]
-    pav_roof(poly, roof, ridge, h=22.4)
-    for nm in ("paseo", "alcala_e"):                                                   # the return bays
-        s2 = SIDES[nm]
-        out.append(s2.box(0.0, 8.5, FOUND, G1, -0.3, 0.35, jit(GRAN)))
-        out.append(s2.box(0.0, 8.5, G1, TOP - 1.2, -0.3, 0.35, jit(STONE)))
-        out.append(s2.box(7.4, 8.5, G1 + 0.03, TOP - 1.15, 0.3, 0.55, ORN))
-        out.append(s2.box(3.0, 6.0, 0.0, 5.2, 0.3, 0.42, DARK))
-        out.append(s2.put(arch_face(3.0, 3.6, DARK).T(4.5, 0.0, 0.42)))
-        out.append(s2.box(2.6, 6.4, 7.6, 14.8, 0.3, 0.42, DARK))                           # columned window
-        for k in (3.1, 4.5, 5.9):
-            c1 = s2.p(k, 0.6)
-            out.append(cyl(0.2, 0.18, 7.0, jit(STONE), 10).T(c1[0], 7.6, c1[1]))
-        out.append(s2.box(2.4, 6.6, 7.1, 7.6, 0.3, 1.0, jit(STONE)))
+        ring("marmol", c, 11.7 + k * 0.9, 0.12, 0.32, OR, W + 0.1, 8)
 
 
-def dome(s, t, out, roof, ridge):
-    """The slate dome with lantern and spire over the Paseo del Prado pavilion."""
-    c = s.p(t, -6.0)
-    y0 = 22.0
-    roof.append(cyl(4.3, 4.3, 0.9, jit(STONE), 8).T(c[0], y0 - 0.2, c[1]))
-    prof = [(4.4, 0.7), (4.2, 1.6), (3.6, 2.6), (2.6, 3.4), (1.3, 3.9), (0.9, 4.0)]
-    roof.append(lathe(prof, SLATE, 8).T(c[0], y0, c[1]))
-    roof.append(cyl(0.9, 0.9, 1.0, jit(STONE), 8).T(c[0], y0 + 4.0, c[1]))
-    roof.append(cyl(1.1, 0.0, 0.9, SLATE, 8).T(c[0], y0 + 5.0, c[1]))
-    ridge.append(cyl(0.07, 0.02, 2.2, IRON, 6).T(c[0], y0 + 5.8, c[1]))
-    for k in range(8):                                                                  # oculi
-        a = k * math.pi / 4 + math.pi / 8
-        out.append(B(-0.35, 0.35, 0, 0.7, -0.05, 0.05, DARK).R(0, -a + math.pi / 2, 0)
-                   .T(c[0] + math.cos(a) * 4.33, y0 + 0.75, c[1] + math.sin(a) * 4.33))
+def big_window(m, w, W, r=2.3, sill=10.9, apex=18.7, glassy=GL):
+    """The great arched window with its archivolt, iron tracery, engaged columns and balcony."""
+    o = op(m, 2 * r, sill, apex, r); y = apex - r
+    recess("marmol", o, 1.0, ST * 0.92, glassy, W, 0.96, True, "glass")
+    T = np.linspace(0, math.pi, 15)
+    for r0, r1, z, c in ((r, r + 0.55, 0.22, OR), (r + 0.55, r + 0.85, 0.34, ST)):
+        strip("marmol", [(m + r0 * math.cos(t), y + r0 * math.sin(t)) for t in T], [(m + r1 * math.cos(t), y + r1 * math.sin(t)) for t in T], c, W + z)
+        for a, b in zip(T, T[1:]):
+            k = (a + b) / 2; add("marmol", [(m + r1 * math.cos(a), y + r1 * math.sin(a), W), (m + r1 * math.cos(b), y + r1 * math.sin(b), W), (m + r1 * math.cos(b), y + r1 * math.sin(b), W + z), (m + r1 * math.cos(a), y + r1 * math.sin(a), W + z)], c, (math.cos(k), math.sin(k), 0))
+    g = W - 0.9
+    ring("hierro", m, y, 0.75, 0.86, IR, g, 14); ring("hierro", m, y, r * 0.86, r * 0.92, IR, g, 18)
+    for t in np.linspace(0, math.pi, 8):
+        bar("hierro", [(m + 0.85 * math.cos(t), y + 0.85 * math.sin(t)), (m + r * 0.9 * math.cos(t), y + r * 0.9 * math.sin(t))], 0.05, 0.03, IR, g) if False else limb("hierro", (m + 0.85 * math.cos(t), y + 0.85 * math.sin(t), g), (m + r * 0.9 * math.cos(t), y + r * 0.9 * math.sin(t), g), 0.04, 0.04, IR, 3)
+    for v in (-0.85, 0.85):
+        rect("hierro", m + v - 0.05, m + v + 0.05, sill, y - 0.3, IR, g)
+    for v in (sill + 1.3, y - 1.9):
+        rect("hierro", m - r, m + r, v - 0.05, v + 0.05, IR, g)
+    for q in (-1, 1):
+        ring("hierro", m + q * 1.55, y - 1.1, 0.5, 0.58, IR, g, 12); c = m + q * (r + 0.42)
+        lat("marmol", [(0.38, sill), (0.38, sill + 0.2), (0.28, sill + 0.35), (0.26, y - 0.95), (0.44, y - 0.4), (0.44, y - 0.25)], OR, 9, c, W + 0.3)
+        bx("marmol", c - 0.5, c + 0.5, y - 0.25, y + 0.1, W, W + 0.8, OR, "xXZYy"); ball("marmol", m + q * (r + 0.75), apex - 0.2, W + 0.05, 0.42, OR, 6, (1, 1, 0.4))
+    bx("marmol", m - 0.4, m + 0.4, apex - 0.35, apex + 1.0, W, W + 0.65, OR); bal(m - r - 0.6, m + r + 0.6, 9.85, W + 0.65, 0.33)
 
 
-def inner_roofs():
-    roof, glass, out = [], [], []
-    # the inner 6–7 storey block
-    for k, (lv, ring) in enumerate(INNER):
-        h = (26.0 if lv == 7 else 22.6) + 0.05 * k
-        out.append(merge([walls(ring, TOP - 0.5, h, jit(STONE, 0.03)), cap(ring, h, FLAT)]))
-        for i in range(len(ring)):
-            a, b = ring[i], ring[(i + 1) % len(ring)]
-            L = math.dist(a, b)
-            if L < 3.0:
-                continue
-            s = Side(a, b, ring=ring)
-            n = int(L // 3.0)
-            for j in range(n):
-                t = (L - n * 3.0) / 2 + (j + 0.5) * 3.0
-                for y in np.arange(TOP + 0.9, h - 1.0, 3.2):
-                    out.append(s.box(t - 0.6, t + 0.6, y, y + 1.6, -0.05, 0.06, DARK))
-    # the glazed roof of the main hall (octagonal) and the three smaller ones
-    m, top = frustum(HALL, TOP - 0.05, 5.0, 21.0, GLASS_C, top=False)
-    glass.append(m)
-    ctr = np.mean(np.array(top), 0)
-    V = [(ctr[0], 22.6, ctr[1])] + [(x, 21.0, z) for x, z in top]
-    glass.append(_fix_up(Mesh(V, [(0, i + 1, (i + 1) % len(top) + 1) for i in range(len(top))], GLASS_C)))
-    roof.append(walls(offset(HALL, 0.3), TOP - 0.05, TOP + 0.6, jit(STONE)))
-    for sk in SKY:
-        m, top = frustum(sk, TOP - 0.05, 3.0, 19.6, GLASS_C, top=False)
-        glass.append(m)
-        ctr = np.mean(np.array(top), 0)
-        V = [(ctr[0], 20.6, ctr[1])] + [(x, 19.6, z) for x, z in top]
-        glass.append(_fix_up(Mesh(V, [(0, i + 1, (i + 1) % len(top) + 1) for i in range(len(top))], GLASS_C)))
-    return out, roof, glass
+def crest(m, W, clock):
+    """Cherubs and scrolls round the clock (or the shield)."""
+    bx("marmol", m - 3.0, m + 3.0, TOP, TOP + 1.1, W - 1.0, W - 0.1, ST); yc = TOP + 3.35
+    flat("marmol", [(m - 3.0, TOP + 1.1), (m + 3.0, TOP + 1.1), (m + 1.0, TOP + 3.2), (m - 1.0, TOP + 3.2)], OR * 0.95, W - 0.35); flat("marmol", [(m + 3.0, TOP + 1.1), (m - 3.0, TOP + 1.1), (m - 1.0, TOP + 3.2), (m + 1.0, TOP + 3.2)][::1], OR * 0.95, W - 0.37)
+    with at(0, m, W - 0.25, yc):
+        T = np.linspace(0, 2 * math.pi, 21)[:-1]
+        slab("marmol", [(1.38 * math.cos(t), 1.38 * math.sin(t)) for t in T], -0.45, 0.3, OR)
+        if clock:
+            ring("marmol", 0, 0, 0.75, 1.22, (0.95, 0.94, 0.91), 0.34, 20)
+            for k in range(12):
+                t = k * math.pi / 6; limb("hierro", (1.0 * math.sin(t), 1.0 * math.cos(t), 0.36), (1.18 * math.sin(t), 1.18 * math.cos(t), 0.36), 0.05, 0.05, IR, 3)
+            limb("hierro", (0, 0, 0.4), (0.85, 0.3, 0.4), 0.06, 0.03, IR, 3); limb("hierro", (0, 0, 0.4), (-0.35, 0.5, 0.4), 0.07, 0.04, IR, 3)
+        else:
+            for k in range(9):
+                t = math.pi * k / 8; limb("marmol", (0.35 * math.cos(t), 0.35 * math.sin(t), 0.33), (1.1 * math.cos(t), 1.1 * math.sin(t), 0.33), 0.1, 0.14, ST, 4)
+            ball("marmol", 0, 0, 0.3, 0.4, OR, 7)
+    for q in (-1, 1):
+        person("marmol", m + q * 1.9, TOP + 1.5, W - 0.4, 2.0, OR, q * 25, "sit", 0, True, False)
+        for x, y, r in ((0.7, 1.5, 0.45), (1.5, 1.35, 0.35), (2.6, 1.45, 0.42)):
+            ring("marmol", m + q * x, TOP + y, r * 0.4, r, OR, W - 0.05, 9)
+    ball("marmol", m, TOP + 1.4, W - 0.1, 0.55, OR, 7)
 
 
-def main():
-    out = ROOT / "models" / "Q4889526"
-    out.mkdir(parents=True, exist_ok=True)
-    stone = body()
-    f, roof, dormers, ridge = fronts()
-    stone += f + dormers
-    i_out, i_roof, glass = inner_roofs()
-    stone += i_out
-    roof += i_roof
-    m_stone, m_roof, m_glass, m_iron = merge(stone), merge(roof), merge(glass), merge(ridge)
-    from ground_fill import courtyard_floor
-    floor = courtyard_floor([m_stone, m_roof, m_glass, m_iron], "Q4889526")
-    tris, size = write_glb(out / "model.glb", [("banco_de_espana", m_stone), ("roofs", m_roof, {"material": "slate"}),
-                                               *([("courtyards", floor)] if floor is not None else []),
-                                               ("cresting", m_iron, {"material": "metal"}),
-                                               ("skylights", m_glass, {"material": "glass"})],
-                           roughness=0.88, materials={"glass": GLASS, "metal": METAL, "slate": {"metallic": 0.1, "roughness": 0.55}})
-    allv = np.vstack([m_stone.v, m_roof.v, m_glass.v, m_iron.v])
-    lo, hi = allv.min(0), allv.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
+def corner(L, clock):
+    """The chamfered corner pavilion: rusticated base with its doorway, the great window, carved panels, the crest."""
+    W = 0.35; h = L / 2
+    wall("sillares", -h, h, FND, S1, GN, W, [op(0, 4.6, FND, 8.4, 0)]); recess("sillares", op(0, 4.6, -0.6, 8.4, 0), 1.3, GN * 0.88, (0.27, 0.29, 0.30), W, 1, True, "hierro")
+    for q in (-1, 1):                                        # returns to the wall behind
+        bx("sillares", q * h - 0.02, q * h + 0.02, FND, S1, -0.5, W, GN, "xX"); bx("marmol", q * h - 0.02, q * h + 0.02, S1, BAL, -0.5, W, ST, "xX")
+    for v in np.linspace(-2.2, 2.2, 9):
+        rect("hierro", v - 0.04, v + 0.04, -0.4, 6.2, IR * 1.7, W - 1.24)
+    for y in (0.6, 3.2, 6.2):
+        rect("hierro", -2.3, 2.3, y, y + 0.14, IR * 1.7, W - 1.22)
+    disc("gilt", 0, 7.3, 0.45, (0.75, 0.6, 0.35), W - 1.2, 10)
+    for q in (-1, 1):
+        lat("sillares", [(0.6, FND), (0.6, 1.6), (0.42, 1.8), (0.38, 7.6), (0.55, 7.8), (0.55, 8.1)], GN * 1.05, 10, q * 2.75, W - 0.1)
+        c = q * (h - 1.55); ring("arenisca", c, 6.1, 0.52, 0.8, OR, W + 0.45, 12); ball("arenisca", c, 6.1, W + 0.35, 0.48, OR, 8, (1, 1.1, 0.6))
+        bx("sillares", c - 1.55, c + 1.55, FND, S1, W, W + 0.35, GN, "xXZ"); bx("marmol", c - 1.55, c + 1.55, S1, CO, W, W + 0.35, ST, "xXZ")
+        bx("marmol", c - 1.3, c + 1.3, S1, 10.7, W + 0.35, W + 0.5, ST, "xXZY"); panel(c, W + 0.38); mask(c, W + 0.1)
+        for y in np.arange(1.6, 9.0, 0.95):
+            rect("sillares", c - 1.55, c + 1.55, y, y + 0.07, GN * 0.72, W + 0.375)
+        for v in (-1.1, -0.37, 0.37, 1.1):
+            bx("sillares", c + v - 0.2, c + v + 0.2, 8.7, 9.4, W + 0.35, W + 0.8, GN * 1.04, "xXZy")
+        lat("marmol", [(0.6, TOP), (0.6, 24.0), (0.36, 24.3), (0.42, 24.9), (0.03, 27.0), (0, 27.0)], OR, 4, q * (h - 1.5), W - 3.2)
+    wall("marmol", -h, h, S1, CO, ST, W, [op(0, 4.6, 10.9, 18.7, 2.3)]); big_window(0, 4.6, W, glassy=(0.33, 0.45, 0.50) if clock else (0.20, 0.36, 0.30))
+    bx("arenisca", -0.35, 0.35, 8.5, 9.8, W, W + 0.7, OR); parapet(-h, h, W); crest(0, W, clock)
+    if clock:                                                # iron tower with the gilded globe
+        for x in (-1, 1):
+            for z in (-1, 1):
+                limb("hierro", (x * 0.75, 22.5, -2.2 + z * 0.75), (x * 0.42, 27.9, -2.2 + z * 0.42), 0.09, 0.07, IR, 4)
+        for y, r in ((24.0, 0.68), (25.4, 0.6), (26.8, 0.5)):
+            bx("hierro", -r, r, y, y + 0.14, -2.2 - r, -2.2 + r, IR)
+        for y0, y1, r0, r1 in ((24.1, 25.4, 0.66, 0.58), (25.5, 26.8, 0.58, 0.48)):
+            for a in range(4):
+                with at(90 * a, 0, -2.2):
+                    limb("hierro", (-r0, y0, r0), (r1, y1, r1), 0.04, 0.04, IR, 3); limb("hierro", (r0, y0, r0), (-r1, y1, r1), 0.04, 0.04, IR, 3)
+        bx("hierro", -0.55, 0.55, 27.9, 28.6, -2.75, -1.65, IR)
+        for a in range(4):
+            with at(90 * a, 0, -2.2):
+                letters("BANCO", 28.06, 0.62, 0.032, (0.8, 0.65, 0.35), "gilt")
+        lat("hierro", [(0.55, 28.6), (0.8, 28.9), (0.74, 28.95), (0.4, 28.65)], IR, 10, 0, -2.2); ball("gilt", 0, 29.5, -2.2, 0.68, (0.92, 0.72, 0.34), 14)
 
 
-if __name__ == "__main__":
-    main()
+def central(L):
+    """Central pavilion of the long fronts: arch between two end piers, crest, flag; slate pyramid behind."""
+    W = 0.55; h = L / 2; s = 7.0
+    ops = [op(q * s, 1.7, 3.6, 8.2, 0) for q in (-1, 1)] + [op(0, 3.8, FND, 8.2, 0)]
+    wall("sillares", -h, h, FND, S1, GN, W, ops); joints(-h, h, W, [(-7.9, -6.1), (-2.4, 2.4), (6.1, 7.9)])
+    for o in ops[:2]:
+        recess("sillares", o, 0.4, GN * 0.9, GL, W, 1, True, "glass")
+    recess("sillares", op(0, 3.8, -0.6, 8.2, 0), 1.0, GN * 0.88, (0.28, 0.30, 0.31), W, 1, True, "hierro")
+    a = [op(q * s, 1.7, 10.8, 14.9, 0) for q in (-1, 1)]; b = [op(q * s, 1.7, 17.0, 19.4, 0) for q in (-1, 1)]
+    # the arch goes through both storeys: the wall in three strips
+    for x0, x1, al in ((-h, -4.2, [a[0], b[0]]), (4.2, h, [a[1], b[1]])):
+        wall("marmol", x0, x1, S1, S2, ST, W, al[:1]); wall("marmol", x0, x1, S2, CO, ST, W, al[1:])
+    wall("marmol", -4.2, 4.2, S1, CO, ST, W, [op(0, 4.0, 10.9, 18.6, 2.0)]); big_window(0, 4.0, W, r=2.0, apex=18.6)
+    for o in a + b:
+        recess("marmol", o, 0.45, ST * 0.92, GL, W, 1, True, "glass"); bal(o[0] - 1.1, o[0] + 1.1, 9.85 if o[2] < 12 else 16.2, W + 0.3, 0.46, 0.95)
+    for q in (-1, 1):
+        bx("sillares", q * h - 0.01, q * h + 0.01, FND, S1, 0, W, GN, "xX"); bx("marmol", q * h - 0.01, q * h + 0.01, S1, CO, 0, W, ST, "xX")
+        c = q * (h - 1.3); bx("marmol", c - 1.1, c + 1.1, S1, CO, W, W + 0.4, ST, "xXZ"); bx("sillares", c - 1.1, c + 1.1, FND, S1, W, W + 0.4, GN, "xXZ"); panel(c, W + 0.42, hw=0.55); mask(c, W)
+        bx("marmol", q * 4.3 - 0.55, q * 4.3 + 0.55, S1, CO, W, W + 0.3, OR, "xXZ")
+        person("marmol", q * 5.45, 17.0, W + 0.3, 2.7, OR, 0); bx("marmol", q * 5.45 - 0.4, q * 5.45 + 0.4, 16.1, 17.0, W, W + 0.7, ST)
+        lat("sillares", [(0.5, FND), (0.5, 1.2), (0.38, 1.4), (0.34, 7.6), (0.5, 7.9), (0.5, 8.2)], GN * 1.05, 9, q * 2.4, W + 0.35)
+    bx("sillares", -3.0, 3.0, 8.2, 9.0, W, W + 0.9, GN * 1.04, "xXZYy"); parapet(-h, h, W); crest(0, W, False)
+    limb("steel", (0, 24.5, -1.8), (0, 33.5, -1.8), 0.09, 0.05, (0.85, 0.85, 0.85), 5)
+    for k, c in enumerate(((0.76, 0.20, 0.18), (0.88, 0.72, 0.30), (0.76, 0.20, 0.18))):
+        y1 = (33.3, 32.85, 31.95)[k]; y0 = (32.85, 31.95, 31.5)[k]
+        for z in (-1.76, -1.84):
+            with at(0):
+                (rect("tela", 0.05, 2.6, y0, y1, c, z) if z > -1.8 else add("tela", [(0.05, y0, z), (2.6, y0, z), (2.6, y1, z), (0.05, y1, z)], c, (0, 0, -1)))
+    # the slate pyramid with its glazed belt, cresting, lantern and spire
+    K = lambda a, b0, b1, y: [(-a, y, b1), (a, y, b1), (a, y, b0), (-a, y, b0)]  # noqa: E731
+    lv = [(9.0, -13.4, -1.6, 22.6), (8.2, -12.6, -2.4, 25.6), (8.2, -12.6, -2.4, 26.8), (1.9, -9.1, -5.9, 30.3)]
+    for (p, q, r, y0), (p1, q1, r1, y1), m, c in zip(lv, lv[1:], ("pizarra", "pizarra", "lead"), (SL, SL * 1.3, SL * 1.15)):
+        A_, B_ = K(p, q, r, y0), K(p1, q1, r1, y1)
+        for i, n in enumerate(((0, 0.3, 1), (1, 0.3, 0), (0, 0.3, -1), (-1, 0.3, 0))):
+            j = (i + 1) % 4; add(m, [A_[i], A_[j], B_[j], B_[i]], c, n)
+    for z in (-2.35, -12.65):
+        for x in np.arange(-7.6, 7.7, 0.95):
+            add("glass", [(x - 0.32, 25.75, z), (x + 0.32, 25.75, z), (x + 0.32, 26.6, z), (x - 0.32, 26.6, z)], GL, (0, 0, 1 if z > -5 else -1))
+    cresting([(-8.2, -2.4), (8.2, -2.4), (8.2, -12.6), (-8.2, -12.6)], 26.8)
+    bx("pizarra", -1.8, 1.8, 30.2, 31.6, -9.0, -6.0, SL * 1.2); bx("lead", -2.1, 2.1, 31.6, 31.85, -9.3, -5.7, LD); cresting([(-1.9, -5.9), (1.9, -5.9), (1.9, -9.1), (-1.9, -9.1)], 31.85)
+    lat("lead", [(0.7, 31.8), (0.35, 32.3), (0.25, 33.0), (0.4, 33.2), (0.12, 33.5), (0.05, 35.2), (0, 35.2)], SL * 1.1, 6, 0, -7.5); ball("lead", 0, 34.6, -7.5, 0.22, SL, 6)
+
+
+def cresting(P, y, closed=True, h=0.55):
+    """Iron cresting along a line: rail and spikes in one flat strip per side."""
+    n = len(P)
+    for i in range(n if closed else n - 1):
+        a, b = np.array(P[i], float), np.array(P[(i + 1) % n], float); L = np.linalg.norm(b - a); d = (b - a) / L; m = np.array([-d[1], d[0]])
+        k = max(1, round(L / 0.8))
+        for s in (-1, 1):
+            nn = (s * m[0], 0, s * m[1])
+            p = lambda t, yy: (a[0] + d[0] * t + s * m[0] * 0.02, yy, a[1] + d[1] * t + s * m[1] * 0.02)  # noqa: E731
+            add("hierro", [p(0, y + 0.18), p(L, y + 0.18), p(L, y + 0.27), p(0, y + 0.27)], IR, nn)
+            for j in range(k):
+                t = (j + 0.5) * L / k; add("hierro", [p(t - 0.1, y), p(t + 0.1, y), p(t, y + h)], IR, nn)
+
+
+# ── Fronts, from left to right as seen from the street ───────────────────────
+def front(L, prog):
+    """prog: [(kind, width)] (one width None = the rest)."""
+    rest = L - sum(w for _, w in prog if w); u = -L / 2
+    for kind, w in prog:
+        w = w or rest
+        if kind == "a":
+            arcade(u, u + w)
+        elif kind == "p":
+            arcade(u, u + w, False)
+        elif kind == "t":
+            trio(u, u + w); modillions(u, u + w, 0.55 + 0.25)
+        elif kind == "b":
+            blank(u, u + w)
+        if kind != "t":
+            modillions(u, u + w, 0.25)
+        u += w
+
+
+P_ = {0: [("b", 4.4), ("t", 10.0), ("b", None)],                      # Cubas: beside the Alcalá corner
+      1: "corner", 2: [("b", None), ("t", 11.0), ("a", 38.0)], 3: "central", 4: [("a", None), ("t", 10.2), ("b", 3.6)], 5: "clock",
+      6: "paseo", 7: [("p", None)], 8: [("b", None)], 9: [("b", None)], 10: [("b", None)], 11: [("p", None), ("b", 2.4)], 12: [("b", None)], 13: [("b", 2.4), ("p", None)]}
+for a, b, L in sides(A):
+    i = next(k for k in range(len(A)) if {A[k], A[(k + 1) % len(A)]} == {a, b})
+    pr = P_[i]
+    with side(a, b):
+        if pr in ("corner", "clock"):
+            corner(L, pr == "clock"); modillions(-L / 2, L / 2, 0.6)
+        elif pr == "central":
+            central(L); modillions(-L / 2, L / 2, 0.8)
+        elif pr != "paseo":
+            if i == 2:                                       # Alcalá, west wing: from the pavilion to the corner
+                pr = pr[::-1]
+            if i == 4:
+                pr = pr[::-1]
+            front(L, pr)
+    if pr == "paseo":
+        e = (np.array(b) - np.array(a)) / L; q = lambda t: tuple(np.array(a) + e * t)  # noqa: E731
+        with side(a, q(70.0)):
+            front(70.0, [("b", 3.6), ("t", 10.2), ("a", None)])
+        with side(q(70.0), q(93.0)):
+            central(23.0); modillions(-11.5, 11.5, 0.8)
+        with side(q(93.0), b):
+            front(L - 93.0, [("a", None), ("t", 10.2), ("b", 3.6)])
+
+# string courses and the great cornice all round
+mould("marmol", A, [(0.0, 9.05), (0.3, 9.3), (0.62, 9.4), (0.62, 9.75), (0.0, 9.86)], GN * 1.06)
+mould("marmol", A, [(0.0, 15.45), (0.12, 15.5), (0.12, 15.8), (0.55, 15.95), (0.55, 16.15), (0.0, 16.25)], OR)
+mould("marmol", A, [(0.0, 20.0), (0.25, 20.1), (0.25, CO + 0.8), (0.9, CO + 0.85), (1.0, 21.3), (1.15, 21.35), (1.15, 21.58), (-0.5, TOP)], OR)
+# roofs: slate slope behind the parapet, lead above, cresting, inner decks round the courtyards
+mould("pizarra", A, [(-0.5, TOP), (-1.4, 21.65), (-2.3, 24.9), (-2.6, 25.1)], [LD, SL, SL * 1.3])
+R = grow(A, -5.6)
+mould("lead", A, [(-2.6, 25.1), (-5.6, 26.9)], LD); cresting(R, 26.9)
+deck("lead", R, 26.88, LD, COURTS)
+
+
+def court(ringp, y1, holes=True):
+    """Plain inner walls with rows of windows."""
+    for a, b, L in sides(ringp):
+        if L < 0.4:
+            continue
+        with side(b, a) if holes else side(a, b):
+            rect("plaster", -L / 2, L / 2, 0.0, y1, ST * 0.97); n = int(L / 3.4)
+            for k in range(n):
+                u = -L / 2 + (k + 0.5) * L / n
+                for y in np.arange(2.5, y1 - 2.5, 4.6):
+                    rect("glass", u - 0.7, u + 0.7, y, y + 2.4, GL, 0.05)
+
+
+for c in COURTS:
+    court(c, 26.88); deck("suelo", c, 0.02, (0.66, 0.65, 0.63))
+IN = [(-27.0, -37.4), (-17.4, -19.1), (-5.7, -29.2), (-13.5, -45.9)]
+for a, b, L in sides(IN):
+    with side(a, b):
+        rect("plaster", -L / 2, L / 2, 0.0, 32.4, CRM := np.array((0.90, 0.89, 0.86)))
+        for k in range(int(L / 2.6)):
+            u = -L / 2 + (k + 0.5) * L / int(L / 2.6)
+            for y in np.arange(2.5, 30, 4.1):
+                rect("glass", u - 0.7, u + 0.7, y, y + 2.3, GL, 0.05)
+mould("plaster", IN, [(0.0, 32.0), (0.3, 32.1), (0.3, 32.9), (-0.2, 32.95), (-0.25, 32.4)], CRM); deck("lead", grow(IN, -0.2), 32.4, LD * 1.1)
+c0 = np.mean(IN, 0)
+for x, z, w, d, h in ((-4, -3, 4, 3, 2.0), (3, 2, 5, 3, 2.4), (-1, 5, 3, 3, 1.6), (4, -4, 3, 3, 1.5)):
+    with at(32, c0[0], c0[1]):
+        bx("metal", x - w / 2, x + w / 2, 32.4, 32.4 + h, z - d / 2, z + d / 2, (0.80, 0.81, 0.81))
+
+for x, z, a, w, d, h in ((26, -14.5, 30, 8, 3, 1.4), (38, -9.5, 30, 7, 3, 1.4), (7, 2, -58, 11, 3, 1.6), (12, 20.5, 30, 7, 3, 1.3), (21, 24, 30, 7, 3, 1.3), (30, 27.5, 30, 6, 3, 1.3),
+                         (45, 13, -58, 14, 3.6, 1.6), (41, 25, -58, 7, 3.5, 1.3), (47, -5, 30, 6, 6, 1.5), (54, -13, 30, 7, 5, 1.6), (15, 68, 0, 5, 7, 1.4), (-60, -13, -32, 7, 6, 1.8),
+                         (-6, -66, 0, 9, 14, 2.6), (7.5, -58, 32, 6, 5, 2.2), (-14, -58, -32, 7, 5, 2.4), (32, -37, 32, 7, 6, 1.8), (-41, -38, -32, 9, 5, 2.4)):
+    with at(-a, x, z):                                       # plant rooms and machinery round the glazed halls
+        bx("metal", -w / 2, w / 2, 26.88, 26.88 + h, -d / 2, d / 2, (0.78, 0.79, 0.79)); bx("steel", -w / 2 + 0.3, w / 2 - 0.3, 26.88 + h, 27.0 + h, -d / 2 + 0.3, d / 2 - 0.3, (0.52, 0.54, 0.55))
+
+
+def skylight(P, y0, y1, ins, y2, n=4):
+    """A glazed pyramid: kerb, slopes with their bars, small top."""
+    mould("plaster", P, [(0.5, 26.8), (0.5, y0), (0.0, y0 + 0.1)], ST); T = grow(P, -ins); T0 = [(x, y0 + 0.1, z) for x, z in P]; T1 = [(x, y1, z) for x, z in T]
+    c = np.mean(P, 0)
+    for i in range(len(P)):
+        j = (i + 1) % len(P); m = (np.array(P[i]) + np.array(P[j])) / 2 - c
+        add("glass", [T0[i], T0[j], T1[j], T1[i]], (0.56, 0.66, 0.66), (m[0], 6, m[1])); add("glass", [T1[i], T1[j], (c[0], y2, c[1])], (0.60, 0.70, 0.69), (m[0], 9, m[1]))
+        for k in range(n + 1):
+            f = k / n; a = np.array(T0[i]) * (1 - f) + np.array(T0[j]) * f; b = np.array(T1[i]) * (1 - f) + np.array(T1[j]) * f
+            if k < n:
+                limb("steel", a, b, 0.08, 0.08, LD * 1.2, 3)
+        limb("steel", T1[i], (c[0], y2, c[1]), 0.1, 0.1, LD * 1.2, 3); limb("steel", T1[i], T1[j], 0.08, 0.08, LD * 1.2, 3)
+
+
+skylight(HALL, 28.0, 31.0, 7.0, 33.4, 5)
+skylight(SKY[0], 27.4, 29.4, 3.0, 30.6); skylight(SKY[1], 27.4, 29.4, 3.0, 30.6); skylight(SKY[2], 27.4, 29.2, 3.0, 30.0)
+save("Q4889526", footprint=None)

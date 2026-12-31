@@ -63,7 +63,7 @@
     }
   ],
   "notes": "Built by code (model_sources/Q4132_summer_palace.py, tools/meshkit.py) with AI assistance; the Chinese roofs come from the builder of Q80290 (Forbidden City), with an octagonal version for the tower and the pavilions. The model covers the front of Longevity Hill and the north shore of Kunming Lake, plus Nanhu Island and the Seventeen-Arch Bridge about 950 m to the south (the water itself is drawn by the game). y = 0 is the lake's water level (49.0 m in the terrain data), set under the middle of the bridge (ground_at), where any terrain model reads the flat lake. The hill is a 10 m surface that follows the terrain (Terrain Tiles/SRTM, which smooth the crest and see the trees and roofs) and comes down to the promenade (1.5 m) along the Long Corridor and to the stepped courts of the axis (3, 6, 9 and 18 m); the great terrace top is at 38.5 m (its ~21 m faces lean back 1 in 10), the Sea of Wisdom stands on its rock at 53 m. Heights: Foxiang Ge 41 m (published); Paiyun Dian ~18 m, Dehui Dian ~8.5 m, Paiyun Gate ~9.4 m, Sea of Wisdom ~17.6 m, the Pailou ~10.6 m from photos (±15 %); the other ~110 halls and pavilions of the slope from their OSM outlines with grey tiles and heights from their depth (±20 %; their roof kinds are guesses). The Long Corridor follows its OSM line from Shizhang Ting to the Yaoyue Gate (~730 m; the OSM way runs on ~300 m into the East Palace area, left out), interrupted at the square of the Paiyun Gate; its four pavilions are placed by their order along it (±20 m). The Seventeen-Arch Bridge: 150 × 8 m along the OSM line (lengthened from the 134 m drawn), arch spans 4.0–7.6 m and a deck 8.3 m above the water at the middle (estimated from photos, ±15 %); the 544 lions on its posts are left out. The glazed archway in front of the Sea of Wisdom and the Λ stairs on the terrace face are placed from photos (±5 m). Trees: ~800 pines and cypresses placed at random on the slope and the island, away from the buildings (the real wood is denser), and a row of willows along the promenade. Not modelled: the water, interiors, statues, the back of the hill, the East Palace area east of the lake's north-east corner (Renshou Dian, Yulan Tang, Leshou Tang's courts beyond x = 440 m), the West Causeway and the other islands. Ground review: the terrain data blur the shore over ~100 m (they read 55–59 m on the quay and 52 m even 70 m out on the lake) and see the trees and roofs, so about 8 % of the open floors (the promenade and the courts of the axis, modelled 1.5–9 m above the lake as in the photos) come out «buried» by 3–12 m. terrain_cut is false: the model brings the hill's own surface, and cutting the whole footprint out of the surface model would sink the edges of the hill.",
-  "triangles": 118231,
+  "triangles": 118097,
   "footprint": [
     [
       -446.0,
@@ -6588,5 +6588,6 @@
         927.0
       ]
     ]
-  ]
+  ],
+  "terrain_source": "tiles"
 }

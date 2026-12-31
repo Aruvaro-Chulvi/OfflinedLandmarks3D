@@ -30,20 +30,20 @@
       "url": "https://es.wikipedia.org/wiki/Puerta_de_Almod%C3%B3var"
     },
     {
-      "title": "Wikimedia Commons — «Córdoba Puerta de Almodóvar seen from the west.jpg» (near-frontal outer face: heights and arch measured on it, scaled by the 12.4 m of the OSM outline, ±5 %), «Córdoba Puerta de Almodóvar seen from the east.jpg» (inner face), «Muralla y Puerta de Almodóvar, Córdoba (España).jpg» (the gate standing out of the wall)",
-      "url": "https://commons.wikimedia.org/wiki/File:C%C3%B3rdoba_Puerta_de_Almod%C3%B3var_seen_from_the_west.jpg"
-    },
-    {
-      "title": "PNOA orthophoto (IGN, CC BY 4.0 scne.es) for the plan and merlons; IGN MDT05 via tools/terrain.py for the ground",
-      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
-    },
-    {
       "title": "Wikidata Q9064500",
       "url": "https://www.wikidata.org/wiki/Q9064500"
+    },
+    {
+      "title": "IGN/CNIG (Spain) — terrain model MDT and lidar surface MDS: ground levels and heights, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es)",
+      "url": "https://centrodedescargas.cnig.es/CentroDescargas/"
+    },
+    {
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: Córdoba Puerta de Almodóvar seen from the east.jpg; Córdoba Puerta de Almodóvar seen from the west.jpg; Almodóvar Gate.jpg; Puerta de Almodóvar - Córdoba (2).JPG; Puerta de Almodóvar - Córdoba (3).JPG; Puerta de Almodovar desde dentro.JPG; Muralla de la calle Cairuán y Puerta de Almodóvar (Córdoba, España).jpg; Porte Almodóvar - Cordoue (ES61) - 2023-04-28 - 1.jpg; Porte Almodóvar - Cordoue (ES61) - 2023-04-28 - 3.jpg; Porte Almodóvar - Cordoue (ES61) - 2023-04-28 - 5.jpg; Fountain and the Cordoba city walls.jpg; Seneca at the Puerta de Almodóvar - Córdoba, Spain - DSC07075.JPG",
+      "url": "https://commons.wikimedia.org/wiki/Category:Puerta_de_Almod%C3%B3var"
     }
   ],
-  "notes": "Built by code (model_sources/Q9064500_puerta_de_almodovar.py, tools/meshkit.py) with AI assistance. Modelled: the gate block (its two towers read as one mass, as on the site) to OSM's outline, the passage with the high slightly pointed outer arch and its brick rim in the panel in relief, the 19th-century blocking wall with its lintelled door and barred window, the lower round inner arch, the string course, the wall-walk and pyramid-capped merlons all round (top 12.7 m); about 4 m of the city wall on each side where it is bonded into the gate (the rest of the wall is a separate OSM element, way 114293562, and is not modelled); the statue of Seneca as a small stylised figure on its pedestal 13 m in front. Estimated (±): heights ±5 %, the depth of each part of the passage ±0.5 m, the inner arch ±0.5 m. Ground almost flat (±1 m, MDT05): flatten.",
-  "triangles": 2536,
+  "notes": "Built by code (model_sources/Q9064500_puerta_de_almodovar.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The two towers and the pointed arch between them, the nineteenth-century wall with its lintelled door and barred window, the round arch towards the city, the eroded ashlar, the merlons where they stand today, the stretches of wall beside it and the bronze Seneca. Uncertain: the wall-walk, seen only from above.",
+  "triangles": 3421,
   "ground": "keep",
   "seat": {
     "v": 1,
@@ -97,140 +97,124 @@
         2.5
       ],
       [
-        -10.2,
-        3.0
+        -9.0,
+        3.2
       ],
       [
-        -8.8,
-        3.0
+        -9.0,
+        3.8
       ],
       [
-        -7.8,
-        3.5
-      ],
-      [
-        -7.2,
-        4.5
-      ],
-      [
-        -6.2,
-        5.0
-      ],
-      [
-        -4.0,
-        5.2
-      ],
-      [
-        -4.0,
-        5.8
-      ],
-      [
-        -3.5,
-        6.0
-      ],
-      [
-        -2.5,
-        6.0
-      ],
-      [
-        -2.0,
-        5.8
-      ],
-      [
-        -2.0,
-        5.2
-      ],
-      [
-        -1.0,
-        5.0
-      ],
-      [
-        1.0,
-        5.0
-      ],
-      [
-        2.0,
-        5.2
-      ],
-      [
-        2.0,
-        5.8
-      ],
-      [
-        2.5,
-        6.0
-      ],
-      [
-        3.5,
-        6.0
-      ],
-      [
-        4.0,
-        5.8
-      ],
-      [
-        4.0,
-        5.2
-      ],
-      [
-        7.0,
-        4.8
-      ],
-      [
-        7.0,
-        4.2
-      ],
-      [
-        7.8,
+        -8.2,
         4.0
       ],
       [
-        8.8,
-        2.5
+        -7.2,
+        5.5
       ],
       [
-        11.0,
-        1.8
+        -6.0,
+        6.0
+      ],
+      [
+        -4.0,
+        6.0
+      ],
+      [
+        -3.0,
+        5.8
+      ],
+      [
+        -3.0,
+        5.2
+      ],
+      [
+        -1.5,
+        5.0
+      ],
+      [
+        3.0,
+        5.2
+      ],
+      [
+        3.0,
+        5.8
+      ],
+      [
+        4.0,
+        6.0
+      ],
+      [
+        7.0,
+        5.8
+      ],
+      [
+        7.0,
+        5.2
+      ],
+      [
+        7.8,
+        5.0
+      ],
+      [
+        8.0,
+        4.2
+      ],
+      [
+        8.8,
+        4.0
+      ],
+      [
+        9.0,
+        3.2
+      ],
+      [
+        9.8,
+        3.0
+      ],
+      [
+        10.0,
+        2.2
+      ],
+      [
+        10.8,
+        2.0
       ],
       [
         11.0,
         1.2
       ],
       [
-        12.5,
-        0.2
-      ],
-      [
         13.0,
-        -0.8
+        -0.5
       ],
       [
         12.8,
-        -3.0
+        -2.0
       ],
       [
         12.2,
-        -3.0
+        -2.0
       ],
       [
         11.2,
+        -3.5
+      ],
+      [
+        10.2,
+        -4.0
+      ],
+      [
+        8.8,
+        -4.0
+      ],
+      [
+        7.8,
         -4.5
       ],
       [
-        10.0,
-        -5.0
-      ],
-      [
-        8.0,
-        -5.0
-      ],
-      [
-        7.0,
-        -5.2
-      ],
-      [
-        7.0,
-        -5.8
+        7.2,
+        -5.5
       ],
       [
         3.8,

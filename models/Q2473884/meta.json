@@ -59,16 +59,24 @@
     {
       "title": "Terrain: MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py)",
       "url": "https://centrodedescargas.cnig.es"
+    },
+    {
+      "title": "IGN surface model MDS05, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es) — heights of roofs and eaves",
+      "url": "https://www.scne.es"
+    },
+    {
+      "title": "Wikimedia Commons — photographs consulted when it was rebuilt in December 2026: «Main facade of the Basilica of San Francisco el Grande, Madrid 20180720.jpg», «Basílica de San Francisco el Grande (Madrid) 02.jpg», «Real Basílica de San Francisco el Grande 4.jpg», «MADRID E.R.U. REAL BASILICA DE SAN FRANCISCO EL GRANDE (CON COMENTARIOS) - panoramio (3).jpg», «Templo de San Francisco El Grande 07142012 056.JPG», «Vista lejana de la Basílica (Basílica de San Francisco el Grande, Madrid).JPG», «® MADRID E.R.U. REAL BASILICA DE SAN FRANCISCO EL GRANDE - panoramio (4).jpg», «MADRID E.R.U. REAL BASILICA DE SAN FRANCISCO EL GRANDE (CON COMENTARIOS) - panoramio (2).jpg», «Madrid - Basilica (5736699158).jpg», «Templo de San Francisco El Grande 08042013 077.JPG»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Basílica_de_San_Francisco_el_Grande,_Madrid"
     }
   ],
-  "notes": "Built by code (model_sources/Q2473884_san_francisco_el_grande.py, tools/meshkit.py) with AI assistance. Rotunda 38.6 m across (drum to the eaves at 34 m), lead dome with 24 ribs rising 14.6 m, lantern with eight arched windows, cap, ball and wrought-iron cross at 72 m; six chapels with small lead domes and lanterns round it and the lead buttress ramps between them; convex granite façade (three arches between Doric pilasters, three windows between Ionic pilasters, pediment with the cross of Jerusalem and the crowned arms, balustrade with six statues), two towers with granite bases, yellow belfries and lead caps to about 55 m; forecourt railing on granite piers with balls. Bare brick on the side walls of the chapel ring (blind arches) and on the apse block and south-west range; rendered wings beside the façade; the convent behind simplified to its ranges (white back range with a slate mansard and dormers, tile roofs, flat lead roofs round the courtyard, the north range with its octagonal lantern). Uncertain: the heights of the drum, towers and convent ranges (from photos, ±2–3 m), the exact number of statues, the roof shapes of the convent; the small light well of the south-west range is left out. Street trees and the gardens around are not modelled. y = 0 is the Plaza de San Francisco; the ground falls about 4.5 m to the west.",
+  "notes": "Built by code (model_sources/Q2473884_san_francisco_el_grande.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. y = 0 is the Plaza de San Francisco; the ground falls about 5 m to the west. The convex granite front with its two orders, pediment and statues, the two towers, the rotunda with its lead buttresses, the dome of 33 m with its lantern, the six chapels with their small domes, the ranges of the old convent and the chapel of the Third Order with its slate spire. Plan from OpenStreetMap; heights from two photographs whose cameras were solved with the plan, checked with the IGN surface model (±0.5 m): ball of the lantern 60.3 m, cross 63.7 m; the previous version was about 9 m too tall. Sculpture is only suggested. Estimated: part of the windows of the convent and its inner walls. Not modelled: interiors, the gardens of the Dalieda.",
   "ground": "keep",
   "ground_at": [
     0,
     46
   ],
   "ground_low": -5,
-  "triangles": 33875,
+  "triangles": 39181,
   "seat": {
     "v": 1,
     "skirt": 8.0,
@@ -78,131 +86,147 @@
     [
       [
         -29.2,
-        -55.0
+        -54.0
       ],
       [
         -29.8,
-        -55.0
+        -54.0
       ],
       [
         -30.0,
-        -54.2
-      ],
-      [
-        -31.5,
         -53.2
       ],
       [
-        -32.0,
-        -44.5
-      ],
-      [
-        -31.8,
-        -19.0
-      ],
-      [
-        -31.2,
-        -19.0
-      ],
-      [
-        -29.5,
-        -17.0
-      ],
-      [
-        -28.0,
-        -16.8
-      ],
-      [
-        -28.0,
-        -16.2
-      ],
-      [
-        -28.8,
-        -16.0
-      ],
-      [
-        -29.0,
-        -15.2
-      ],
-      [
-        -29.8,
-        -15.0
-      ],
-      [
-        -30.0,
-        -14.2
-      ],
-      [
         -31.5,
-        -13.2
+        -52.2
       ],
       [
         -32.0,
-        -6.2
-      ],
-      [
-        -32.0,
-        7.2
+        -43.8
       ],
       [
         -31.8,
-        14.0
+        -19.0
       ],
       [
         -31.2,
-        14.0
+        -19.0
       ],
       [
         -31.0,
-        14.8
-      ],
-      [
-        -30.2,
-        15.0
-      ],
-      [
-        -29.8,
-        17.0
-      ],
-      [
-        -29.2,
-        17.0
+        -18.2
       ],
       [
         -29.0,
-        17.8
+        -16.8
       ],
       [
-        -27.0,
-        19.2
-      ],
-      [
-        -27.0,
-        19.8
-      ],
-      [
-        -28.5,
-        20.0
-      ],
-      [
-        -29.2,
-        19.0
+        -29.0,
+        -16.2
       ],
       [
         -29.8,
-        19.0
+        -16.0
       ],
       [
         -30.0,
-        19.8
+        -15.2
       ],
       [
         -31.5,
-        20.8
+        -14.2
       ],
       [
         -32.0,
-        23.0
+        -7.2
+      ],
+      [
+        -31.8,
+        13.0
+      ],
+      [
+        -31.2,
+        13.0
+      ],
+      [
+        -31.0,
+        13.8
+      ],
+      [
+        -29.8,
+        14.5
+      ],
+      [
+        -29.2,
+        16.0
+      ],
+      [
+        -29.8,
+        16.0
+      ],
+      [
+        -30.0,
+        16.8
+      ],
+      [
+        -30.8,
+        17.0
+      ],
+      [
+        -31.0,
+        17.8
+      ],
+      [
+        -32.5,
+        18.8
+      ],
+      [
+        -33.0,
+        19.8
+      ],
+      [
+        -32.8,
+        22.0
+      ],
+      [
+        -32.2,
+        22.0
+      ],
+      [
+        -32.0,
+        22.5
+      ],
+      [
+        -32.0,
+        23.5
+      ],
+      [
+        -32.2,
+        24.0
+      ],
+      [
+        -32.8,
+        24.0
+      ],
+      [
+        -33.0,
+        24.8
+      ],
+      [
+        -33.0,
+        26.2
+      ],
+      [
+        -32.8,
+        27.0
+      ],
+      [
+        -32.2,
+        27.0
+      ],
+      [
+        -32.0,
+        27.5
       ],
       [
         -31.8,
@@ -217,96 +241,112 @@
         30.5
       ],
       [
-        -29.0,
+        -29.2,
         31.0
+      ],
+      [
+        -27.0,
+        31.2
+      ],
+      [
+        -26.8,
+        32.0
+      ],
+      [
+        -26.2,
+        32.0
       ],
       [
         -26.0,
         31.2
       ],
       [
-        -26.0,
+        -25.2,
+        31.0
+      ],
+      [
+        -25.0,
         31.8
       ],
       [
-        -22.2,
+        -22.0,
         32.0
       ],
       [
-        -20.8,
-        32.5
+        -21.0,
+        33.0
       ],
       [
-        -20.2,
-        34.0
-      ],
-      [
-        -20.8,
-        34.0
-      ],
-      [
-        -21.2,
+        -21.0,
         35.0
       ],
       [
+        -21.2,
+        36.0
+      ],
+      [
         -21.8,
-        38.0
+        36.0
+      ],
+      [
+        -22.0,
+        36.8
+      ],
+      [
+        -22.0,
+        38.2
+      ],
+      [
+        -21.8,
+        39.0
       ],
       [
         -21.2,
-        38.0
+        39.0
       ],
       [
-        -19.5,
-        40.0
+        -20.2,
+        40.5
       ],
       [
-        -18.5,
-        40.0
+        -19.2,
+        41.0
       ],
       [
-        -18.0,
-        40.2
+        -17.8,
+        41.0
       ],
       [
-        -18.0,
-        40.8
+        -16.8,
+        41.5
       ],
       [
-        -14.0,
-        42.2
+        -16.2,
+        42.5
       ],
       [
-        -14.0,
-        42.8
-      ],
-      [
-        -11.8,
+        -15.0,
         43.0
       ],
       [
-        -11.0,
+        -13.0,
+        43.0
+      ],
+      [
+        -12.0,
         43.2
       ],
       [
-        -11.0,
+        -12.0,
         43.8
       ],
       [
-        -10.0,
-        44.0
-      ],
-      [
-        -7.0,
+        -8.0,
         44.2
       ],
       [
-        -7.0,
+        -8.0,
         44.8
-      ],
-      [
-        -6.0,
-        45.0
       ],
       [
         -3.0,
@@ -333,27 +373,19 @@
         45.2
       ],
       [
-        -0.2,
+        0.5,
         45.0
       ],
       [
-        1.2,
-        45.0
-      ],
-      [
-        2.0,
+        1.0,
         45.2
       ],
       [
-        2.0,
+        1.0,
         45.8
       ],
       [
-        2.5,
-        46.0
-      ],
-      [
-        3.5,
+        3.2,
         46.0
       ],
       [
@@ -365,7 +397,15 @@
         45.2
       ],
       [
-        10.0,
+        7.0,
+        45.0
+      ],
+      [
+        8.0,
+        44.8
+      ],
+      [
+        8.0,
         44.2
       ],
       [
@@ -377,71 +417,55 @@
         43.2
       ],
       [
-        12.8,
+        15.8,
         43.0
       ],
       [
-        15.0,
-        42.8
+        17.2,
+        42.5
       ],
       [
-        15.0,
-        42.2
+        17.8,
+        41.5
       ],
       [
-        19.0,
-        40.8
-      ],
-      [
-        19.0,
-        40.2
-      ],
-      [
-        19.8,
-        40.0
+        18.5,
+        41.0
       ],
       [
         20.0,
+        40.8
+      ],
+      [
+        20.0,
+        40.2
+      ],
+      [
+        21.5,
         39.2
       ],
       [
         22.0,
-        37.5
+        37.8
       ],
       [
         22.0,
-        36.5
-      ],
-      [
-        21.8,
-        36.0
-      ],
-      [
-        21.2,
-        36.0
-      ],
-      [
-        21.0,
         35.2
       ],
       [
-        21.0,
-        33.8
+        21.8,
+        34.0
       ],
       [
         21.2,
-        33.0
+        34.0
       ],
       [
-        22.0,
-        32.8
+        21.8,
+        32.5
       ],
       [
-        22.0,
-        32.2
-      ],
-      [
-        25.0,
+        23.0,
         32.0
       ],
       [
@@ -509,88 +533,64 @@
         19.5
       ],
       [
-        53.0,
-        10.5
-      ],
-      [
-        53.5,
+        53.2,
         6.0
       ],
       [
-        55.0,
-        5.8
+        53.8,
+        6.0
       ],
       [
-        55.0,
+        54.0,
         5.2
       ],
       [
-        57.0,
-        3.8
+        55.5,
+        4.2
       ],
       [
-        57.0,
-        3.2
-      ],
-      [
-        56.2,
-        3.0
+        56.0,
+        -5.0
       ],
       [
         55.8,
-        -33.0
+        -32.0
       ],
       [
         55.2,
-        -33.0
+        -32.0
       ],
       [
         54.2,
-        -34.5
+        -33.5
       ],
       [
-        52.5,
-        -35.0
-      ],
-      [
-        49.5,
-        -35.0
-      ],
-      [
-        48.0,
-        -34.8
-      ],
-      [
-        48.0,
-        -34.2
-      ],
-      [
-        46.8,
+        51.2,
         -34.0
       ],
       [
-        44.2,
+        45.8,
         -34.0
       ],
       [
         43.0,
-        -38.8
+        -38.5
       ],
       [
         42.8,
-        -53.0
+        -52.0
       ],
       [
         42.2,
-        -53.0
+        -52.0
       ],
       [
         41.2,
-        -54.5
+        -53.5
       ],
       [
         23.5,
-        -55.0
+        -54.0
       ]
     ]
   ]

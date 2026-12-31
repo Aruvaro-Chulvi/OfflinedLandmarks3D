@@ -123,7 +123,7 @@
       -6.0
     ]
   ],
-  "triangles": 75524,
+  "triangles": 75492,
   "notes": "Built by code (model_sources/Q82425_brandenburger_tor.py, tools/meshkit.py) with AI assistance. Plan from OpenStreetMap (column positions, walls, attic parts, Strack's colonnades and the two gatehouses towards Pariser Platz); heights of the gate from the published figures (columns 13.5 m, building 20.3 m, Quadriga to ≈26 m). Modelled: twelve fluted Doric columns with bases on granite plinths, transverse walls with relief panels in the passages, architrave, triglyph frieze with 16 metopes (centaurs and Lapiths, stylised) on each side, cornice with copper crown, stepped side attics and the central block with the relief «Folgen der Tapferkeit» on the east (the west panel is empty, as built), the Quadriga in green patina (Victoria with the staff, oak wreath, Iron Cross and eagle; four horses facing east), Strack's colonnades and the gatehouses with Doric peristyles. Estimated (±10–15 %): the subdivision of the order and of the attic steps, the heights of the colonnades and gatehouses (columns 8 m, flat roof at 11.2 m; OSM gives 10–12 m) and their roof colour; sculpture is stylised. Pariser Platz and the Platz des 18. März are not included.",
   "ground": "keep",
   "seat": {

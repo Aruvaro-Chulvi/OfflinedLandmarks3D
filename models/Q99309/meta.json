@@ -63,7 +63,7 @@
     }
   ],
   "notes": "Built by code (model_sources/Q99309_pantheon.py, tools/meshkit.py) with AI assistance. Exterior: the brick drum (r 28.4 m) with its three cornices (modillions on the upper two) and small stair windows; the ledge, the attic ring and six stepped concrete rings of the lower dome (radii and heights from OSM); the lead-covered upper dome with 48 standing seams; the open oculus (8.2 m) with its bronze lip. The intermediate block (28.5 m) with its second pediment in relief, its cornices, the two great niches, the bronze doors and the grille; the portico with the 16 unfluted granite Corinthian columns (8 grey in front, two rows of 4 pink ones behind the 1st, 3rd, 6th and 8th), the entablature with the bronze letters of the inscription M·AGRIPPA·L·F·COS·TERTIVM·FECIT, the pediment with the holes of the lost bronze relief, the raking cornices and the tiled roof, the three steps. The brick mass against the back of the rotunda (towards the Basilica of Neptune) as a plain block 14.8 m high with niches and a marble band. Inside (seen through the oculus and the door): the floor of squares and circles, the seven exedrae (three semicircular, four rectangular) with their columns, the main apse, eight aediculae, the entablature, the attic with blind windows, the cornice and the coffered dome (5 rings of 28 coffers). The Piazza della Rotonda is paved in sampietrini (a flat slab, its slope ignored), with della Porta's fountain (basin from OSM, two steps, the rock with dolphins, the papal arms) and the Macuteo obelisk with ball, star and cross (14.52 m). Simplified or uncertain: the heights of the drum cornices (11.4 / 20.4 m, from photos), the column spacing (uniform 4.5 m) and the depth of the portico rows; the sunken trench round the sides and back of the building (about 2 m below the street, behind the retaining wall) is not modelled; the sculpture of the fountain is stylised; the interior is simplified (no statues, no tombs of Raphael and of the kings, the exedrae as plain recesses).",
-  "triangles": 67760,
+  "triangles": 67714,
   "footprint": [
     [
       19.3,
@@ -927,5 +927,6 @@
         -36.0
       ]
     ]
-  ]
+  ],
+  "terrain_source": "tiles"
 }

@@ -74,7 +74,7 @@
   ],
   "ground_elev": 124.3,
   "ground_low": -40,
-  "triangles": 69659,
+  "triangles": 69655,
   "seat": {
     "v": 1,
     "skirt": 8.0,
@@ -1323,5 +1323,6 @@
         -72.0
       ]
     ]
-  ]
+  ],
+  "terrain_source": "tiles"
 }

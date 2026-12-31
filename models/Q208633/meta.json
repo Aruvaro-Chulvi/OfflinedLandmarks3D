@@ -8,10 +8,62 @@
     "source": "https://www.openstreetmap.org/relation/5342094 (centroid of the bridge outline, on the river under the middle of the bridge; long axis at 25.5°, heading = the downstream face)"
   },
   "ground": "keep",
-  "ground_at": [0, 0],
+  "ground_at": [
+    0,
+    0
+  ],
   "ground_low": 0,
   "ground_fit": false,
-  "footprint": [[-57.5, 16.5], [52.5, 16.5], [52.5, 0.5], [65.5, 0.5], [65.5, -5.5], [73.0, -5.5], [73.0, -12.5], [54.0, -13.0], [-46.0, -14.5], [-45.5, -104.5], [-57.0, -104.5], [-57.5, -14.5]],
+  "footprint": [
+    [
+      -57.5,
+      16.5
+    ],
+    [
+      52.5,
+      16.5
+    ],
+    [
+      52.5,
+      0.5
+    ],
+    [
+      65.5,
+      0.5
+    ],
+    [
+      65.5,
+      -5.5
+    ],
+    [
+      73.0,
+      -5.5
+    ],
+    [
+      73.0,
+      -12.5
+    ],
+    [
+      54.0,
+      -13.0
+    ],
+    [
+      -46.0,
+      -14.5
+    ],
+    [
+      -45.5,
+      -104.5
+    ],
+    [
+      -57.0,
+      -104.5
+    ],
+    [
+      -57.5,
+      -14.5
+    ]
+  ],
   "authors": [
     {
       "name": "Álvaro C. Chulvi",
@@ -66,8 +118,13 @@
     {
       "title": "Wikidata Q208633, Q913058 (Vasari Corridor), Q1092486 (Torre dei Mannelli)",
       "url": "https://www.wikidata.org/wiki/Q208633"
+    },
+    {
+      "title": "Wikimedia Commons — photographs consulted when it was rebuilt in December 2026: «Ponte Vecchio panorama.jpg», «Firenze-ponte vecchio01.jpg», «View of Ponte Vecchio from Uffizi Gallery.jpg», «Ponte Vecchio dall'alto.jpg», «Ponte Vecchio dai tetti.JPG», «Firenze - Florence - Il Ponte Santa Trìnita 1571 (1958) - View ESE on Ponte Vecchio 1345.jpg», «Ponte Vecchio from Ponte alle Grazie.jpg», «View of Ponte Vecchio from Ponte Santa Trinita 01.jpg», «Torre dei Mannelli-Vasari Corridor.jpg», «Lungarno degli archibugieri (corridoio vasariano) visto dal fiume 01.JPG»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Ponte_Vecchio_(Florence)"
     }
   ],
-  "notes": "Built by code (model_sources/Q208633_ponte_vecchio.py, tools/meshkit.py) with AI assistance. Modelled: the three segmental arches (27, 30, 27 m, rises 3.4/4.3/3.4 m, springing 3.6 m over the summer water) with their voussoirs and string course, the two piers with pointed cutwaters on both faces; the street rising from about 6.5 m at the banks to 9.2 m in the middle; the four rows of shops cut into units 3–4.5 m wide in varied colours, with wooden shop shutters on the street, windows with shutters, lean-to tiled roofs and the back rooms hanging over the river on wooden struts (downstream to OSM's outer edges, upstream 0.9–2.1 m out as in the photos); the downstream terrace with its parapet and the Cellini monument (railing, basin, pedestal, bust); the Vasari Corridor over the upstream row (floor 16.2 m, eaves 20.8 m, ridge 22 m) with its windows and the three big windows of 1860 over the loggia of three arches; the corridor round the west side of the Torre dei Mannelli on stone corbels and on to the start of Via de' Guicciardini (cut at x 72.6); the Torre dei Mannelli (stone, brick top, hipped roof, about 25 m above the street: estimated); the corridor on its arcaded loggia along the Lungarno degli Archibusieri up to 104 m upstream (it stops before the Uffizi, a separate model); the embankment walls of both banks for about 150 m downstream and upstream (the north-downstream one with the Lungarno degli Acciaiuoli's parapet and pavement; on the south bank the footings of the houses of Borgo San Jacopo and Via de' Bardi, which the game draws). Not modelled: the river (drawn by the game), the houses along the banks, the rest of the corridor, shop signs, lamps and padlocks. Estimated (±): the exact downstream face of the bridge (z +9.2) and the depth of each back room, the shop heights (±1 m), the tower's height (±3 m), the deck levels (±0.5 m). Axes: X along the bridge (+X to 205.5°, towards the Oltrarno), +Z the downstream (west-north-west) face; y = 0 is the summer level of the Arno, origin on the water under the middle of the bridge. ground: keep with ground_fit false (a bridge): the banks are left as they are; piers, abutments and walls go down to y = −3.5. The footprint covers the bridge, the tower and the corridor only, so the game keeps its own houses along the banks.",
-  "triangles": 12166
+  "notes": "Built by code (model_sources/Q208633_ponte_vecchio.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The three segmental arches with their piers, the four rows of shops, each placed from two near-frontal photographs with its colour, height, shutters and back room on brackets, the Vasari Corridor with its windows, the loggia of the middle, the Mannelli tower with the corridor going round it on brackets and the arcade of the Lungarno. Plan from OpenStreetMap; heights measured on photographs (±0.5 m). The sides seen only at an angle are approximate. The bridge is not adapted to the terrain, because the terrain model available there includes the river banks and the bridge itself.",
+  "triangles": 28840,
+  "terrain_source": "tiles"
 }

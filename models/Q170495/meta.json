@@ -112,7 +112,7 @@
       "url": "https://www.wikidata.org/wiki/Q170495"
     }
   ],
-  "triangles": 86412,
+  "triangles": 86332,
   "notes": "Built by code (model_sources/Q170495_topkapi_palace.py, tools/meshkit.py) with AI assistance. Plan from OpenStreetMap (palace outline, courts, every building of the palace, the Harem and Hagia Irene relations, walls, pools, hedges, paths, trees); origin at the Gate of Felicity. Modelled: the Imperial Gate in the Sur-u Sultani (west stretch with its three towers), the First Court (lawns, paths, plane trees and cypresses, Hagia Irene sunk 4.5 m below the court with its atrium, two domes, transept gables and apse, the small buildings and the wall along the east side), the Gate of Salutation (battlements, two octagonal towers with lead cones to 22.9 m, court portico), the Second Court (lawns, paths, cypresses, plane trees), the Imperial Council with three domes and its portico, the Tower of Justice (shaft, marble lantern with arched windows, cone to 40.5 m), the Outer Treasury (eight domes), the Halberdiers' quarters, the kitchens (portico, inner street, two rows of domes crowned by twenty chimneys, the high east wall over the slope), the Gate of Felicity (broad eave on four columns, dome with finials), the Third Court (Audience Chamber, Library of Ahmed III, dormitories, Mosque of the Ağas with minaret, Holy Relics and Has Oda with domes, Conqueror's Pavilion with four domes over the sea), the Harem (walls, courts, big domes of the Imperial Hall and the sultan's rooms, many small domes, hipped roofs and chimneys; its roofscape is generated, not mapped dome by dome), the Fourth Court (marble terrace and pool, Baghdad and Revan kiosks, Circumcision Room, İftariye canopy, Sofa Kiosk, Sofa mosque, Mecidiye Kiosk, terraced gardens), the enclosure and retaining walls, the ground of all the courts and about 160 trees. Heights: Gate of Salutation measured on a photo (±10 %), Hagia Irene from the OSM parts, the Tower of Justice estimated from photos (±10 %); the rest estimated (±20 %): walls 5–11 m, domes, chimneys. Ground: keep; y = 0 is the lawn of the Second Court (ground_elev 48.8 m); the First Court falls to −4 m at the Imperial Gate, the Fourth Court terraces are at −1, −4.5 and −7 m, the Harem steps down the west slope to −7 m; walls and terraces go down to −22/−24 m. Left out: Hagia Sophia and the Blue Mosque (separate models), the Archaeological Museums, the Tiled Kiosk, the Mint, Gülhane Park, the sea walls, interiors, most windows and carved detail. Uncertain: the exact levels of the terraces (±3 m), the Harem roofs, the heights of the minor buildings.",
   "footprint": [
     [
@@ -2624,5 +2624,6 @@
         -204.0
       ]
     ]
-  ]
+  ],
+  "terrain_source": "tiles"
 }

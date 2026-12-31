@@ -1,32 +1,13 @@
 """
-Madraza de Granada (Q4115057), Palacio de la Madraza, the madrasa of Yusuf I, Granada (Spain) — built by code.
+Madraza de Granada (Q4115057), Palacio de la Madraza — built by code.
 
 Author: Álvaro C. Chulvi (with AI assistance). Licence of the resulting model: CC BY 4.0.
-The building: the first public madrasa of al-Andalus, founded by the Nasrid sultan Yusuf I (inaugurated 1349); given
-to the city council in 1500, which added the Sala de los Caballeros XXIV and turned the oratory into a chapel
-(1500–1513); almost rebuilt in the Baroque manner by José de Bada (1722–1729), who gave it the street front with its
-painted ashlar and carved window frames; restored by the University of Granada (2006–2011). Public domain.
+The building: the madrasa of Yusuf I (1349), town hall from 1500, given its Baroque front by José de Bada (1722–1729).
+Public domain.
 
-What is modelled:
-- The Baroque front on Calle Oficios, facing the Capilla Real: the grey painted ashlar with its white joints, the
-  carved cream window frames, the balconies with their iron railings, the barred windows of the ground floor, the
-  portal in its stone frame, the coats of arms, the wooden eaves and the tiled hipped roofs.
-- The ranges round the small courtyard (the patio with its pool, the galleries, and the glazed octagonal lantern
-  over it, as seen on the orthophoto) and the Nasrid oratory at its back (south-east, the qibla side): the square
-  room raised over the roofs, with its octagonal drum and the low tiled dome over the wooden lantern inside.
-- Not modelled: the interiors (the mihrab, the plasterwork, the armadura of the Sala de los Caballeros XXIV).
-
-Measurements (see meta.json for the sources):
-- Plan: OpenStreetMap way 124074945 (702 m²) and its building:parts ways 1119144768–1119144772 (1–3 levels), in
-  model x/z for heading 326.4° (python tools/osm.py way 124074945 --heading 326.4) (© OpenStreetMap contributors,
-  ODbL). The patio is the notch of the OSM outline between the parts (x 0–11, z −6.5–4.6); it is included.
-- Heights measured on Wikimedia Commons photographs scaled by the OSM widths (±10 %): front eaves 12.5 m (the
-  three-storey range 13.3 m), back ranges 9 m and 6 m, the oratory 8.5 m with its dome to 11.6 m.
-- PNOA orthophoto (IGN): the roofs, the glazed lantern over the patio, the round dome of the oratory.
-- Ground: IGN MDT05: y = 0 is Calle Oficios in front of the portal (684.4 m); the ground rises 2 m towards the back.
-
-Axes (docs/MODEL_SPEC.md): +Y up, the Calle Oficios front faces +Z (heading 326.4°, north-west, towards the Capilla
-Real), +X points to 236.4° (south-west). Origin at the centroid of the OSM outline.
+Plan from OpenStreetMap way 124074945 and its parts (© OpenStreetMap contributors, ODbL); the roofs, the glazed
+courtyard and the glass lantern of the oratory from the PNOA orthophoto (IGN); heights scaled on photographs of
+Wikimedia Commons (see meta.json). The front on Calle Oficios looks to +Z (326.4°).
 
     python model_sources/Q4115057_madraza_de_granada.py   -> models/Q4115057/model.glb
 """
@@ -38,298 +19,237 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import GLASS as GLASS_MAT, Mesh, merge, box, cyl, lathe, extrude, cap, triangulate, ring_area, write_glb  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+import archkit as A  # noqa: E402
+import granadakit as G  # noqa: E402
+import toledokit as T  # noqa: E402
+from granadakit import BRICK, COBBLE, DARK, IRON, TILE, WATER, WHITE, WOOD, arr, rect_ring  # noqa: E402
 
-rng = np.random.default_rng(1349)
+import villakit as V  # noqa: E402
 
-ASHLAR = (0.40, 0.41, 0.42)      # the grey painted ashlar of the front
-JOINT = (0.86, 0.85, 0.82)
-FRAME = (0.86, 0.80, 0.66)       # the cream stone of the window frames and the arms
-MARBLE = (0.66, 0.66, 0.64)
-WALL = (0.84, 0.80, 0.71)        # the plain walls of the back ranges
-TILE = (0.60, 0.45, 0.36)
-WOOD = (0.30, 0.19, 0.12)
-DARK = (0.10, 0.09, 0.09)
-GLASS = (0.20, 0.23, 0.26)
-IRON = (0.09, 0.09, 0.10)
-PAVE = (0.70, 0.66, 0.58)
-WATER = (0.22, 0.33, 0.36)
-FOUND = -3.0
-
-# ── Data (OpenStreetMap © OpenStreetMap contributors, ODbL), metres in the model axes (heading 326.4°) ──────
-P68 = [(11.1, -12.69), (11.11, -8.35), (11.14, -6.38), (1.65, -6.46), (1.72, -15.51), (2.9, -15.6), (4.85, -15.75),
-       (7.73, -15.5), (12.52, -15.07), (12.5, -12.87)]
-P69 = [(1.65, -6.46), (-0.11, -6.47), (-14.37, -6.58), (-14.3, -15.29), (-2.54, -15.19), (1.72, -15.51)]
-P70 = [(-0.14, -3.72), (-10.09, -3.67), (-10.2, 3.96), (-11.21, 3.94), (-11.18, 3.46), (-10.92, -1.1), (-16.45, -1.23),
-       (-16.5, -6.6), (-14.37, -6.58), (-0.11, -6.47)]
-P71 = [(2.63, 12.17), (-9.04, 12.29), (-9.08, 16.57), (-14.99, 16.32), (-14.59, 7.84), (-11.45, 7.97), (-11.21, 3.94),
-       (-10.2, 3.96), (-10.09, -3.67), (-0.14, -3.72), (-0.2, 4.53), (2.69, 4.55)]
-P72 = [(22.39, 12.18), (2.63, 12.17), (2.69, 4.55), (11.32, 4.63), (11.33, 2.25), (16.54, 2.17), (22.41, 2.09)]
-PATIO = [(-0.11, -6.47), (11.14, -6.38), (11.32, 4.63), (-0.2, 4.53)]          # the notch of the outline
-
-Y_FRONT, Y_HALL, Y_BACK, Y_LOW = 12.5, 13.3, 9.0, 6.0
-OR_C = (5.8, -10.8)                                                          # the oratory
+R = np.random.default_rng(1349)
+GREY = arr((0.50, 0.505, 0.52))
+JOINT = arr((0.91, 0.90, 0.86))
+STONE = arr((0.90, 0.835, 0.70))
+MARB = arr((0.70, 0.70, 0.685))
+WALL = arr((0.93, 0.875, 0.76))
+LEAF = arr((0.50, 0.30, 0.215))
+P_ = "plaster"
+H = 12.3
 
 
-# ── Helpers ──────────────────────────────────────────────────────────────────
-def tone(c, k=1.0, s=0.015):
-    return tuple(np.clip(np.asarray(c) * k * (1 + rng.normal(0, s)), 0, 1))
+def ashlar(u0, u1, y0, y1, gaps, w=0.0):
+    """The painted ashlar: white joints on grey, left out at the openings and their frames."""
+    A_ = 0.05
+    k, y, h = 0, y0, 0.56
+    while y < y1 - 0.1:
+        cut = sorted((g[0], g[1]) for g in gaps if g[2] < y + h and g[3] > y)
+        free, u = [], u0
+        for a, b in cut + [(u1, u1)]:
+            if a - u > 0.02:
+                free.append((u, min(a, u1)))
+            u = max(u, b)
+        for a, b in free:
+            A.rect(P_, a, b, y - A_ / 2, y + A_ / 2, JOINT, w + 0.02)
+        x = u0 + (0.55 if k % 2 else 1.1)
+        while x < u1:
+            if any(a < x - 0.05 and x + 0.05 < b for a, b in free):
+                A.rect(P_, x - A_ / 2, x + A_ / 2, y + A_ / 2, min(y1, y + h - A_ / 2), JOINT, w + 0.02)
+            x += 1.1
+        y += h; k += 1
 
 
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
+def scroll(u, y, s, w, c):
+    """A curl of the carved stone: a disc with its eye."""
+    A.disc("stone", u, y, s, c, w, 9)
+    A.disc("stone", u, y, s * 0.45, c * 0.72, w + 0.02, 7)
 
 
-def sphere(r, c, seg=8, rings=5):
-    prof = [(r * math.sin(t), -r * math.cos(t)) for t in np.linspace(0, math.pi, rings + 1)]
-    return lathe(prof, c, seg)
+def balcony(u, big, arms=None):
+    """A bay of the main floor: carved consoles, the balcony with its railing, the window and its baroque frame."""
+    k = 1.0 if big else 0.84
+    y, w, h = 5.9, 1.75 * k, 3.4
+    c = STONE
+    for i in range(3):                                       # the moulded slab
+        A.bx("stone", u - (1.55 - 0.14 * i) * k, u + (1.55 - 0.14 * i) * k, y - 0.16 * (i + 1), y - 0.16 * i, 0, (0.95 - 0.2 * i) * k, c * (1.03 - 0.03 * i), "xXZYy")
+    for s in (-1, -0.33, 0.33, 1):
+        A.bx("stone", u + s * 1.1 * k - 0.13, u + s * 1.1 * k + 0.13, y - 0.95, y - 0.48, 0, 0.42, c * 0.94, "xXZy")
+        scroll(u + s * 1.1 * k, y - 0.72, 0.15, 0.44, c)
+    W = 1.42 * k
+    with A.at(0, 0, 0):
+        V.rail(u - W, u + W, y, 0.85 * k, 1.0, IRON, 0.17)
+        for s in (-1, 1):
+            for z in np.linspace(0.12, 0.7 * k, 4):
+                A.bx("hierro", u + s * W - 0.015, u + s * W + 0.015, y, y + 1.0, z - 0.015, z + 0.015, IRON, "xXzZ")
+            A.bx("hierro", u + s * W - 0.025, u + s * W + 0.025, y + 0.96, y + 1.02, 0, 0.87 * k, IRON, "xXyY")
+    for s in (-1, 1):                                        # the frame: jambs with scrolls, broken pediment, crest
+        x0, x1 = sorted((u + s * w / 2, u + s * (w / 2 + 0.36)))
+        A.bx("stone", x0, x1, y, y + h, 0, 0.16, c, "xXZ")
+        for t, r in ((0.35, 0.2), (1.5, 0.24), (2.7, 0.27), (3.4, 0.24)):
+            scroll(u + s * (w / 2 + 0.36), y + t, r, 0.19, c * R.uniform(0.95, 1.05))
+        A.bx("stone", *sorted((u + s * 0.35, u + s * (w / 2 + 0.55))), y + h + 0.12, y + h + 0.36, 0, 0.36, c * 1.03, "xXZYy")
+        scroll(u + s * 0.45, y + h + 0.52, 0.24, 0.3, c)
+    A.bx("stone", u - w / 2 - 0.36, u + w / 2 + 0.36, y + h, y + h + 0.13, 0, 0.2, c * 0.96, "xXZYy")
+    A.flat("stone", [(u - 0.42, y + h + 0.36), (u + 0.42, y + h + 0.36), (u + 0.5, y + h + 0.9), (u + 0.22, y + h + 1.3), (u, y + h + 1.15), (u - 0.22, y + h + 1.3), (u - 0.5, y + h + 0.9)], c * 1.02, 0.28)
+    A.disc("stone", u, y + h + 0.82, 0.24, c * 0.78, 0.31, 10)
+    return A.op(u, w, y, y + h, 0)
 
 
-def ccw(ring):
-    return list(ring) if ring_area(ring) > 0 else list(ring)[::-1]
+def coat(u, y, k=1.0):
+    """A coat of arms in its cartouche, across the string course."""
+    c = STONE * 1.03
+    A.flat("stone", [(u - 0.62 * k, y), (u - 0.8 * k, y + 1.0 * k), (u - 0.55 * k, y + 1.9 * k), (u, y + 2.25 * k), (u + 0.55 * k, y + 1.9 * k), (u + 0.8 * k, y + 1.0 * k), (u + 0.62 * k, y), (u + 0.2 * k, y - 0.5 * k), (u, y - 0.85 * k), (u - 0.2 * k, y - 0.5 * k)][::-1], c, 0.22)
+    A.flat("stone", [(u - 0.4 * k, y + 0.35 * k), (u - 0.45 * k, y + 1.4 * k), (u + 0.45 * k, y + 1.4 * k), (u + 0.4 * k, y + 0.35 * k), (u, y + 0.05 * k)][::-1], c * 0.8, 0.26)
+    for s in (-1, 1):
+        for t, r in ((0.1, 0.2), (1.0, 0.22), (1.85, 0.2)):
+            scroll(u + s * 0.7 * k, y + t * k, r * k, 0.25, c)
+    A.ball("stone", u, y + 2.35 * k, 0.15, 0.2 * k, c, 6)
 
 
-def hip(x0, x1, z0, z1, y0, y1, c):
-    """Hipped roof over a rectangle."""
-    dx, dz = x1 - x0, z1 - z0
-    if dx >= dz:
-        h = dz / 2
-        a, b = (x0 + h, y1, (z0 + z1) / 2), (x1 - h, y1, (z0 + z1) / 2)
-    else:
-        h = dx / 2
-        a, b = ((x0 + x1) / 2, y1, z0 + h), ((x0 + x1) / 2, y1, z1 - h)
-    V = [(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1), a, b]
-    if dx >= dz:
-        f = [(0, 4, 5), (0, 5, 1), (1, 5, 2), (2, 5, 4), (2, 4, 3), (3, 4, 0)]
-    else:
-        f = [(0, 4, 1), (1, 4, 5), (1, 5, 2), (2, 5, 3), (3, 5, 4), (3, 4, 0)]
-    m = Mesh(V, f, c)
-    tri = m.v[m.f]
-    nn = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
-    m.f[nn[:, 1] < 0] = m.f[nn[:, 1] < 0][:, ::-1]
-    return m
+def leaves(o, d, rows=4):
+    """What closes a window: two panelled leaves with small panes."""
+    u, w, y0, ap, _ = o
+    for s in (-1, 1):
+        a, b = sorted((u + s * 0.03, u + s * (w / 2 - 0.05)))
+        A.rect("madera", a, b, y0 + 0.05, ap - 0.05, LEAF, d)
+        A.rect("madera", a + 0.09, b - 0.09, y0 + 0.14, y0 + (ap - y0) * 0.3, LEAF * 0.72, d + 0.01)
+        n = rows
+        for k in range(n):
+            t0 = y0 + (ap - y0) * (0.34 + 0.62 * k / n)
+            t1 = y0 + (ap - y0) * (0.34 + 0.62 * (k + 1) / n) - 0.06
+            A.rect("glass", a + 0.09, (a + b) / 2 - 0.025, t0, t1, (0.24, 0.28, 0.32), d + 0.012)
+            A.rect("glass", (a + b) / 2 + 0.025, b - 0.09, t0, t1, (0.26, 0.30, 0.34), d + 0.012)
 
 
-def lean(x0, x1, z0, z1, y_lo, y_hi, high_side, c):
-    """A single-pitch roof over a rectangle, rising towards high_side ('+x', '-x', '+z', '-z')."""
-    def y(x, z):
-        t = {"+x": (x - x0) / (x1 - x0), "-x": (x1 - x) / (x1 - x0), "+z": (z - z0) / (z1 - z0), "-z": (z1 - z) / (z1 - z0)}[high_side]
-        return y_lo + (y_hi - y_lo) * t
-    V = [(x, y(x, z), z) for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]
-    m = Mesh(V, [(0, 2, 1), (0, 3, 2)], c)
-    if np.cross(np.subtract(V[2], V[0]), np.subtract(V[1], V[0]))[1] < 0:
-        m.f = m.f[:, ::-1]
-    return m
+def grille(u, w, y0, y1):
+    A.band("stone", A.op(u, w, y0, y1, 0), 0.16, MARB * 0.9, 0.05, foot=True)
+    for k in range(7):
+        x = u - w / 2 + (k + 0.5) * w / 7
+        A.bx("hierro", x - 0.018, x + 0.018, y0, y1, 0.14, 0.18, IRON, "xXZ")
+    for y in np.linspace(y0 + 0.1, y1 - 0.1, 4):
+        A.bx("hierro", u - w / 2, u + w / 2, y - 0.02, y + 0.02, 0.13, 0.17, IRON, "yYZ")
 
 
-def fr(p, n):
-    nn = np.array([n[0], 0.0, n[1]], float)
-    nn /= np.linalg.norm(nn)
-    return np.array([p[0], 0.0, p[1]], float), np.array([nn[2], 0.0, -nn[0]]), nn
+def street(a, b, bays, portal=None, y1=H, arms=(), doors=()):
+    """A front of painted ashlar with its bays [(u, big)], a door and its coats of arms."""
+    L = math.dist(a, b)
+    with A.side(a, b):
+        ops, gaps = [], []
+        for u, big in bays:
+            ops.append(balcony(u, big))
+            k = 1.0 if big else 0.84
+            gaps.append((u - 1.35 * k, u + 1.35 * k, 5.9 - 1.0, 10.5))
+            if u != portal and u not in doors:
+                ops.append(A.op(u, 1.35, 2.35, 4.5, 0)); gaps.append((u - 0.85, u + 0.85, 2.2, 4.65)); grille(u, 1.35, 2.35, 4.5)
+                ops.append(A.op(u, 0.8, 0.85, 1.55, 0)); gaps.append((u - 0.4, u + 0.4, 0.85, 1.55))
+        for u in doors:
+            ops.append(A.op(u, 1.2, 0.0, 2.7, 0)); gaps.append((u - 0.85, u + 0.85, 0, 3.4))
+            A.band("stone", ops[-1], 0.24, MARB, 0.1)
+            A.bx("stone", u - 1.0, u + 1.0, 2.95, 3.15, 0, 0.28, MARB * 1.05, "xXZYy")
+            ops.append(A.op(u, 1.1, 3.4, 4.5, 0)); gaps.append((u - 0.75, u + 0.75, 3.2, 4.65)); grille(u, 1.1, 3.4, 4.5)
+        if portal is not None:
+            u = portal
+            ops.append(A.op(u, 2.1, 0.0, 3.7, 0)); gaps.append((u - 1.9, u + 1.9, 0, 4.9))
+            for s in (-1, 1):                                # the grey marble portal: columns, entablature, scrolls
+                A.bx("marmol", *sorted((u + s * 1.05, u + s * 1.8)), 0, 3.9, 0, 0.2, MARB * 0.95, "xXZ")
+                A.column("marmol", u + s * 1.45, 0.42, 0.5, 3.75, 0.19, MARB * 1.08, "corinthian", 10)
+                A.bx("marmol", u + s * 1.45 - 0.3, u + s * 1.45 + 0.3, 0, 0.5, 0, 0.72, MARB, "xXZY")
+                scroll(u + s * 0.75, 4.75, 0.26, 0.36, MARB * 1.05)
+            A.bx("marmol", u - 1.85, u + 1.85, 3.75, 4.15, 0, 0.62, MARB, "xXZYy")
+            A.bx("marmol", u - 2.0, u + 2.0, 4.15, 4.35, 0, 0.8, MARB * 1.08, "xXZYy")
+            A.flat("marmol", [(u - 0.6, 4.35), (u + 0.6, 4.35), (u + 0.45, 4.95), (u - 0.45, 4.95)], MARB * 1.05, 0.3)
+        for u in arms:
+            gaps.append((u - 0.65, u + 0.65, 4.3, 7.6)); coat(u, 5.3)
+        gaps.append((-99, 99, 5.02, 5.5))
+        A.wall(P_, -L / 2, L / 2, -1.0, y1, GREY, 0, ops)
+        for o in ops:
+            deep = 0.28
+            A.recess("stone", o, deep, STONE * 0.8 if o[2] > 5 else MARB * 0.8, DARK, pmat="madera")
+            leaves(o, -deep + 0.02, 5 if o[3] - o[2] > 3 else 2)
+        ashlar(-L / 2, L / 2, 1.25, y1 - 0.25, gaps)
+        A.bx("stone", -L / 2, L / 2, 5.1, 5.42, 0, 0.14, STONE, "xXZYy")
+        A.bx("marmol", -L / 2, L / 2, -1.0, 1.2, 0, 0.06, MARB * 0.92, "xXZY")
 
 
-def poly_on(F, pts, eps, c):
-    o, t, n = F
-    pts2, tris = triangulate(pts)
-    oo = o + n * eps
-    V = np.array([oo + u * t + np.array([0, v, 0]) for u, v in pts2])
-    m = Mesh(V, tris, c)
-    if len(tris):
-        a, b, cc = V[tris[0, 0]], V[tris[0, 1]], V[tris[0, 2]]
-        if np.dot(np.cross(b - a, cc - a), n) < 0:
-            m.f = m.f[:, ::-1]
-    return m
+def fronts():
+    # u of a bay = its x − 6.68 on the long front (from x −9.04 to 22.4)
+    m = (-9.04 + 22.39) / 2
+    street((-9.04, 12.29), (22.39, 12.18), [(x - m, b) for x, b in ((-6.4, 1), (-1.9, 0), (2.5, 1), (7.0, 0), (11.3, 1), (15.6, 0), (19.9, 1))], portal=2.5 - m,
+           arms=(-4.15 - m, 0.3 - m, 4.75 - m, 9.15 - m, 13.45 - m), doors=(-6.4 - m,))
+    street((-14.99, 16.32), (-9.08, 16.57), [(0.0, 1)])
+    street((-9.08, 16.57), (-9.04, 12.29), [], doors=())
+    street((22.39, 12.18), (22.41, 2.09), [])
+    with A.side((22.39, 12.18), (22.41, 2.09)):              # the niche with the old arms at the corner
+        A.bx("stone", -4.5, -2.7, 7.2, 10.0, 0, 0.18, MARB * 0.95, "xXZYy")
+        o = T.op("pointed", -3.6, 1.2, 7.5, 9.6, 6)
+        A.flat("stone", T.outline(o), MARB * 0.6, 0.2)
+        A.disc("stone", -3.6, 8.4, 0.42, STONE * 0.85, 0.24, 10)
 
 
-def rect_on(F, s, y0, w, h, eps, c):
-    return poly_on(F, [(s - w / 2, y0), (s + w / 2, y0), (s + w / 2, y0 + h), (s - w / 2, y0 + h)], eps, c)
-
-
-def wbox(F, s, y0, w, h, d0, d1, c):
-    """A box on a wall: s along the wall, from d0 to d1 out of it."""
-    o, t, n = F
-    ctr = o + t * s + n * (d0 + d1) / 2
-    m = box(w, h, d1 - d0, c)
-    a = math.atan2(-t[2], t[0])
-    return m.R(0, a, 0).T(ctr[0], y0, ctr[2])
-
-
-# ── The Baroque front on Calle Oficios ───────────────────────────────────────
-def ashlar(F, u0, u1, y0, y1, eps=0.03):
-    """The painted ashlar: grey wall with the white joints (courses of 0.55 m, blocks of 1.1 m, staggered)."""
-    ms = [rect_on(F, (u0 + u1) / 2, y0, u1 - u0, y1 - y0, eps * 0.5, tone(ASHLAR, 1.0, 0.01))]
-    k = 0
-    y = y0 + 0.55
-    while y < y1 - 0.2:
-        ms.append(rect_on(F, (u0 + u1) / 2, y, u1 - u0, 0.05, eps, JOINT))
-        off = 0.55 if k % 2 else 0.0
-        u = u0 + 0.6 + off
-        while u < u1 - 0.3:
-            ms.append(rect_on(F, u, y - 0.55, 0.05, 0.55, eps, JOINT))
-            u += 1.1
-        y += 0.55
-        k += 1
-    return ms
-
-
-def bay(F, s, y_top, portal=False, arms=False):
-    """One bay of the front: a barred window (or the portal) below, a balcony window with its carved frame above."""
-    ms = []
-    if portal:
-        ms.append(wbox(F, s, 0.0, 3.6, 5.0, 0.0, 0.35, tone(MARBLE)))                # the marble frame
-        ms.append(wbox(F, s, 4.9, 4.2, 0.4, 0.0, 0.55, tone(MARBLE, 1.05)))
-        ms.append(wbox(F, s, 5.3, 2.6, 1.1, 0.0, 0.3, tone(FRAME)))                  # the broken pediment
-        ms.append(rect_on(F, s, 0.0, 2.3, 4.0, 0.37, WOOD))
-    else:
-        ms.append(wbox(F, s, 1.0, 1.9, 2.6, 0.0, 0.12, tone(FRAME)))
-        ms.append(rect_on(F, s, 1.2, 1.4, 2.2, 0.13, DARK))
-        for k in range(6):                                                           # the grille
-            ms.append(wbox(F, s - 0.6 + k * 0.24, 1.15, 0.04, 2.3, 0.13, 0.22, IRON))
-    # main floor: balcony, window with the carved cream frame and its crest
-    y0 = 6.0
-    ms.append(wbox(F, s, y0 - 0.25, 2.6, 0.25, 0.0, 0.85, tone(FRAME, 0.97)))       # balcony slab
-    ms.append(wbox(F, s, y0 - 0.9, 1.4, 0.65, 0.0, 0.5, tone(FRAME, 0.95)))         # its corbel
-    ms.append(wbox(F, s, y0, 2.4, 0.06, 0.78, 0.83, IRON))
-    ms.append(wbox(F, s, y0 + 1.0, 2.4, 0.06, 0.78, 0.83, IRON))
-    for k in range(9):
-        ms.append(wbox(F, s - 1.15 + k * 0.29, y0, 0.03, 1.0, 0.79, 0.82, IRON))
-    for d in (-1, 1):
-        ms.append(wbox(F, s + d * 1.18, y0, 0.06, 1.05, 0.0, 0.83, IRON))
-    ms.append(wbox(F, s, y0, 2.3, 3.3, 0.0, 0.14, tone(FRAME)))
-    ms.append(rect_on(F, s, y0, 1.6, 2.9, 0.15, WOOD))
-    ms.append(rect_on(F, s, y0 + 0.2, 1.2, 2.4, 0.16, GLASS))
-    ms.append(wbox(F, s, y0 + 3.3, 2.7, 0.35, 0.0, 0.3, tone(FRAME, 1.04)))         # lintel cornice
-    ms.append(wbox(F, s, y0 + 3.65, 1.2, 0.9, 0.0, 0.2, tone(FRAME, 1.02)))         # crest
-    # the little window of the upper storey
-    ms.append(wbox(F, s, y_top - 2.4, 1.3, 1.3, 0.0, 0.1, tone(FRAME, 0.98)))
-    ms.append(rect_on(F, s, y_top - 2.25, 0.9, 1.0, 0.11, DARK))
-    if arms:
-        for d in (-1, 1):
-            ms.append(wbox(F, s + d * 2.4, 4.3, 1.2, 1.9, 0.0, 0.3, tone(FRAME, 1.05)))
-            ms.append(sphere(0.45, tone(FRAME, 1.05), 8, 4).S(1, 1, 0.5).T(*(F[0] + F[1] * (s + d * 2.4) + F[2] * 0.3 + np.array([0, 5.5, 0]))))
-    return ms
-
-
-def front():
-    ms = []
-    # the long front (z = 12.2) from x −9.0 to 22.4 (the frame runs along +x: u = x)
-    F = fr((0.0, 12.30), (0, 1))
-    ms += ashlar(F, -9.0, 22.4, 0.0, Y_FRONT - 0.4)
-    for x in (20.0, 15.6, 11.2, 7.0, -2.0, -6.6):
-        ms += bay(F, x, Y_FRONT)
-    ms += bay(F, 2.5, Y_FRONT, portal=True, arms=True)
-    ms.append(wbox(F, 6.7, -0.5, 31.4, 0.7, 0.0, 0.25, tone(MARBLE, 0.9)))           # the plinth
-    # the projecting range (the Sala de los Caballeros XXIV upstairs) on the south-west end
-    F2 = fr((0.0, 16.58), (0, 1))
-    ms += ashlar(F2, -15.0, -9.05, 0.0, Y_HALL - 0.4)
-    ms += bay(F2, -12.0, Y_HALL)
-    ms.append(wbox(F2, -12.0, -0.5, 6.0, 0.7, 0.0, 0.25, tone(MARBLE, 0.9)))
-    F3 = fr((-9.03, 0.0), (1, 0))                                                     # its north-east side (u = −z)
-    ms += ashlar(F3, -16.5, -12.25, 0.0, Y_HALL - 0.4)
-    # the wooden eaves along the front
-    for (a, b), y, n in ((((-9.04, 12.29), (22.39, 12.18)), Y_FRONT, (0, 1)),
-                         (((-14.99, 16.32), (-9.08, 16.57)), Y_HALL, (0, 1)),
-                         (((-9.08, 16.57), (-9.04, 12.29)), Y_HALL, (1, 0))):
-        dx, dz = b[0] - a[0], b[1] - a[1]
-        L = math.hypot(dx, dz)
-        mx, mz = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
-        m = box(L, 0.45, 0.9, tone(WOOD)).R(0, math.atan2(-dz, dx), 0).T(mx + n[0] * 0.35, y - 0.45, mz + n[1] * 0.35)
-        ms.append(m)
-    return ms
-
-
-# ── Ranges, patio and oratory ────────────────────────────────────────────────
-def ranges():
-    S, D = [], []
-    S.append(extrude(P71, FOUND, Y_FRONT, tone(WALL), top_c=TILE))
-    S.append(extrude([(-14.99, 16.32), (-14.59, 7.84), (-11.45, 7.97), (-9.04, 12.29), (-9.08, 16.57)], Y_FRONT - 1,
-                     Y_HALL, tone(WALL)))
-    S.append(extrude(P72, FOUND, Y_FRONT, tone(WALL), top_c=TILE))
-    S.append(extrude(P69, FOUND, Y_BACK, tone(WALL, 0.98), top_c=TILE))
-    S.append(extrude(P70, FOUND, Y_LOW, tone(WALL, 0.98), top_c=TILE))
-    S.append(extrude(P68, FOUND, Y_LOW, tone(WALL, 0.97), top_c=TILE))
-    # tiled roofs
-    S.append(hip(-15.0, 22.4, 4.6, 12.3, Y_FRONT, Y_FRONT + 2.6, tone(TILE)))
-    S.append(hip(-15.0, -9.1, 7.9, 16.5, Y_HALL, Y_HALL + 2.4, tone(TILE, 0.97)))
-    S.append(hip(-10.2, -0.2, -3.7, 6.0, Y_FRONT, Y_FRONT + 2.6, tone(TILE, 0.98)))
-    S.append(hip(11.3, 22.4, 2.1, 7.0, Y_FRONT, Y_FRONT + 1.8, tone(TILE, 0.98)))
-    S.append(hip(-14.35, 1.68, -15.3, -6.5, Y_BACK, Y_BACK + 2.2, tone(TILE, 0.96)))
-    S.append(lean(-16.5, -10.15, -6.6, -1.15, Y_LOW, Y_LOW + 1.2, "+x", tone(TILE, 0.95)))
-    S.append(lean(-10.15, -0.15, -6.5, -3.7, Y_LOW, Y_LOW + 1.0, "-z", tone(TILE, 0.95)))
-    S.append(lean(1.7, 12.5, -15.6, -6.4, Y_LOW, Y_LOW + 1.0, "+z", tone(TILE, 0.95)))
-    return S, D
+def blocks():
+    # way parts of OpenStreetMap: (ring, height)
+    P69 = [(1.65, -6.46), (-14.37, -6.58), (-14.3, -15.29), (-2.54, -15.19), (1.72, -15.51)]
+    P70 = [(-0.14, -3.72), (-10.09, -3.67), (-11.18, 3.46), (-10.92, -1.1), (-16.45, -1.23), (-16.5, -6.6), (-0.11, -6.47)]
+    P68 = [(11.1, -12.69), (11.14, -6.38), (1.65, -6.46), (1.72, -15.51), (4.85, -15.75), (12.52, -15.07), (12.5, -12.87)]
+    G.body(P69, -1, 9.6, P_, WALL)
+    G.body(P70, -1, 8.2, P_, WALL * 0.98, TILE)
+    G.body(P68, -1, 8.0, P_, WALL * 0.97, TILE * 0.98)
+    G.body([(-14.99, 16.32), (-14.59, 7.84), (-11.45, 7.97), (-11.2, 3.94), (-10.09, -3.67), (-0.14, -3.72), (-0.2, 4.53), (11.32, 4.63), (11.33, 2.09), (22.41, 2.09)], -1, H, P_, WALL, skip=(9,) )
+    # tiled roofs: the street range, the wing on the lane, the ranges round the courtyard, the great hall behind
+    G.roof([(-14.8, 12.2), (22.4, 12.2), (22.4, 4.5), (-14.8, 4.5)], H + 0.2, 2.3, (None, None), over=0.75)
+    G.roof([(-15.0, 8.0), (-15.0, 16.4), (-9.1, 16.4), (-9.1, 8.0)], H + 0.24, 1.9, (0, None), over=0.75)
+    G.roof([(-10.1, -3.7), (-10.1, 6.5), (0.0, 6.5), (0.0, -3.7)], H + 0.18, 2.3, (None, 0), over=0.3)
+    G.roof([(-0.4, 6.0), (11.4, 6.0), (11.4, 1.2), (-0.4, 1.2)], H + 0.1, 1.4, (0, 0), over=0.2)
+    G.roof([(-14.35, -6.5), (1.7, -6.5), (1.7, -15.3), (-14.35, -15.3)], 9.8, 2.5, (None, None), over=0.4)
+    G.body(rect_ring(11.3, 16.9, -6.4, 2.2), -1, 10.6, P_, WALL * 0.98)
+    G.roof([(11.3, 2.2), (11.3, -6.4), (16.9, -6.4), (16.9, 2.2)], 10.8, 1.9, (None, None), over=0.35)
+    A.bx(P_, 16.9, 22.4, -1, 9.8, -6.4, 2.1, WALL, "xXz")
+    A.bx("ladrill", 16.9, 22.4, 9.8, 9.82, -6.4, 2.1, BRICK * 0.95, "Y")
+    for x0, x1, z0, z1 in ((16.9, 22.4, -6.4, -6.1), (22.1, 22.4, -6.1, 2.1)):
+        A.bx(P_, x0, x1, 9.8, 10.7, z0, z1, WALL, "xXzZY")
+    for k in range(3):
+        A.bx("zinc", 18.2 + 1.2 * k, 19.0 + 1.2 * k, 9.82, 10.8, -4.6, -3.8, (0.78, 0.79, 0.80), "xXzZY")
 
 
 def patio():
-    """The small courtyard: its floor, the pool, the galleries on columns round it and the glazed lantern on top."""
-    S, D, G = [], [], []
-    x0, x1, z0, z1 = -0.15, 11.25, -6.45, 4.58
-    S.append(extrude(PATIO, FOUND, 0.2, tone(PAVE), top_c=PAVE))
-    S.append(B(3.2, 8.0, 0.2, 0.32, -2.9, 1.1, tone(FRAME, 0.95)))                  # the pool and its water
-    S.append(B(3.5, 7.7, 0.32, 0.36, -2.6, 0.8, WATER))
-    # walls round it (the backs of the ranges, and a party wall to the north-east neighbour)
-    S.append(B(11.1, 11.35, FOUND, Y_BACK, z0, z1, tone(WALL, 0.97)))
-    # galleries with columns on the four sides and their roofs
-    for (a0, a1, side) in (((x0, x1), (z1 - 1.8, z1), "+z"), ((x0, x1), (z0, z0 + 1.8), "-z"),
-                           ((x0, x0 + 1.8), (z0 + 1.8, z1 - 1.8), "-x"), ((x1 - 1.8, x1), (z0 + 1.8, z1 - 1.8), "+x")):
-        S.append(lean(a0[0], a0[1], a1[0], a1[1], 4.6, 5.6, side, tone(TILE, 0.98)))
-    for x in np.linspace(x0 + 1.8, x1 - 1.8, 4):
-        for z in (z0 + 1.8, z1 - 1.8):
-            D.append(cyl(0.15, 0.15, 4.4, tone(MARBLE), 8).T(x, 0.2, z))
-    for z in np.linspace(z0 + 1.8, z1 - 1.8, 3)[1:-1]:
-        for x in (x0 + 1.8, x1 - 1.8):
-            D.append(cyl(0.15, 0.15, 4.4, tone(MARBLE), 8).T(x, 0.2, z))
-    for x in (x0 + 1.8, x1 - 1.8):                                                  # the inner walls over the galleries
-        S.append(B(x - 0.15, x + 0.15, 4.6, 9.0, z0 + 1.65, z1 - 1.65, tone(WALL, 1.02)))
-    for z in (z0 + 1.8, z1 - 1.8):
-        S.append(B(x0 + 1.65, x1 - 1.65, 4.6, 9.0, z - 0.15, z + 0.15, tone(WALL, 1.02)))
-    # the glazed octagonal lantern over the patio
-    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
-    G.append(cap([(x0 + 1.65, z0 + 1.65), (x1 - 1.65, z0 + 1.65), (x1 - 1.65, z1 - 1.65), (x0 + 1.65, z1 - 1.65)], 9.0,
-                 tone(WALL, 0.9)))
-    G.append(cyl(3.4, 0.25, 1.9, GLASS, seg=8).R(0, math.pi / 8, 0).T(cx, 9.0, cz))
-    for k in range(8):
-        a = math.pi / 8 + 2 * math.pi * k / 8 + math.pi / 8
-        D.append(B(-0.06, 0.06, 0.0, 3.9, -0.06, 0.06, JOINT).R(0, 0, -math.atan2(3.3, 1.9)).R(0, -a, 0).T(
-            cx + 3.4 * math.cos(a) * 0.98, 9.0, cz + 3.4 * math.sin(a) * 0.98))
-    return S, D, G
+    """The courtyard, under its pyramid of glass."""
+    x0, x1, z0, z1, y = 1.6, 10.2, -5.7, 1.2, 9.6
+    A.bx(P_, -0.15, 11.3, 7.9, y, -6.45, 4.6, WALL, "xXzZ")
+    A.tiled("teja", -0.15, 11.3, -6.45, 4.6, y, TILE, [(x0, x1, z0, z1)])
+    for a, b in (((x0, z1), (x1, z1)), ((x1, z1), (x1, z0)), ((x1, z0), (x0, z0)), ((x0, z0), (x0, z1))):
+        L = math.dist(a, b)
+        with A.side(a, b):
+            A.bx("hierro", -L / 2, L / 2, y, y + 0.6, -0.15, 0, (0.52, 0.40, 0.36), "xXzZY")
+    c = ((x0 + x1) / 2, y + 2.3, (z0 + z1) / 2)
+    P = [(x0, y + 0.6, z0), (x1, y + 0.6, z0), (x1, y + 0.6, z1), (x0, y + 0.6, z1)]
+    for i in range(4):
+        a, b = arr(P[i]), arr(P[(i + 1) % 4])
+        A.up("glass", [a, b, c], arr((0.42, 0.55, 0.66)) * (1 + 0.05 * i))
+        A.limb("hierro", a, c, 0.07, 0.07, (0.60, 0.62, 0.64), 4)
+        for f in (0.2, 0.4, 0.6, 0.8):
+            q = a + (b - a) * f
+            t = 1 - abs(2 * f - 1)
+            A.limb("hierro", q, q + (arr(c) - (a + b) / 2) * t, 0.035, 0.035, (0.60, 0.62, 0.64), 4)
 
 
 def oratory():
-    """The Nasrid oratory (1349): a square room raised over the back range, its octagonal drum and low dome."""
-    S, D = [], []
-    cx, cz = OR_C
-    h = 3.6
-    S.append(B(cx - h, cx + h, FOUND, 8.5, cz - h, cz + h, tone(WALL, 1.03)))
-    S.append(B(cx - h - 0.25, cx + h + 0.25, 8.2, 8.6, cz - h - 0.25, cz + h + 0.25, tone(WOOD)))
-    S.append(hip(cx - h - 0.2, cx + h + 0.2, cz - h - 0.2, cz + h + 0.2, 8.6, 9.4, tone(TILE, 0.98)))
-    S.append(cyl(2.7, 2.7, 1.2, tone(WALL, 1.05), seg=8).R(0, math.pi / 8, 0).T(cx, 9.0, cz))
-    S.append(lathe([(2.95, 0.0), (2.95, 0.2), (2.6, 0.8), (1.9, 1.5), (1.0, 1.9), (0.0, 2.05)], tone(TILE, 1.04), 16).T(cx, 10.2, cz))
-    D.append(sphere(0.18, FRAME, 6, 4).T(cx, 12.3, cz))
+    """The oratory of 1349: a square room with its octagonal lantern, now under glass."""
+    cx, cz, y = 5.6, -11.0, 9.4
+    G.body(rect_ring(cx - 3.7, cx + 3.7, cz - 3.9, cz + 3.9), 7.9, y, P_, WALL, TILE)
     for k in range(8):
-        b = math.pi / 8 + 2 * math.pi * k / 8 + math.pi / 8
-        F = fr((cx + 2.6 * math.cos(b), cz + 2.6 * math.sin(b)), (math.cos(b), math.sin(b)))
-        D.append(rect_on(F, 0.0, 9.3, 0.5, 0.65, 0.05, DARK))
-    return S, D
+        a, b = (math.pi / 8 + k * math.pi / 4), (math.pi / 8 + (k + 1) * math.pi / 4)
+        p, q = arr((cx + 3.2 * math.cos(a), 0, cz + 3.2 * math.sin(a))), arr((cx + 3.2 * math.cos(b), 0, cz + 3.2 * math.sin(b)))
+        n = (math.cos((a + b) / 2), 0, math.sin((a + b) / 2))
+        A.add("glass", [p + (0, y, 0), q + (0, y, 0), q + (0, y + 1.5, 0), p + (0, y + 1.5, 0)], (0.42, 0.52, 0.60), n)
+        A.up("glass", [p + (0, y + 1.5, 0), q + (0, y + 1.5, 0), (cx, y + 2.9, cz)], arr((0.45, 0.57, 0.67)) * (1 + 0.04 * (k % 3)))
+        A.limb("hierro", p + (0, y, 0), p + (0, y + 1.5, 0), 0.07, 0.07, (0.60, 0.62, 0.64), 4)
+        A.limb("hierro", p + (0, y + 1.5, 0), (cx, y + 2.9, cz), 0.06, 0.05, (0.60, 0.62, 0.64), 4)
+        A.limb("hierro", p + (0, y + 1.5, 0), q + (0, y + 1.5, 0), 0.06, 0.06, (0.60, 0.62, 0.64), 4)
 
 
 def main():
-    out = ROOT / "models" / "Q4115057"
-    out.mkdir(parents=True, exist_ok=True)
-    S, D = ranges()
-    s2, d2, glass = patio(); S += s2; D += d2
-    s3, d3 = oratory(); S += s3; D += d3
-    D += front()
-    m = merge(S + D)
-    g = merge(glass)
-    tris, size = write_glb(out / "model.glb", [("madraza", m), ("lantern_glass", g, {"material": "glass"})],
-                           roughness=0.9, materials={"glass": GLASS_MAT})
-    allv = np.vstack([m.v, g.v])
-    lo, hi = allv.min(0), allv.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
+    fronts(); blocks(); patio(); oratory()
+    A.save("Q4115057", [(2.63, 12.3), (-8.9, 12.4), (-9.0, 16.75), (-15.15, 16.5), (-14.75, 7.84), (-11.45, 7.97), (-10.92, -1.1), (-16.6, -1.1), (-16.6, -6.7), (-14.5, -6.7), (-14.45, -15.4), (4.85, -15.9), (12.65, -15.2), (12.6, -12.8), (11.3, -12.6), (11.3, -6.55), (22.55, -6.55), (22.55, 12.3)], vary=0.08, freq=0.2)
 
 
 if __name__ == "__main__":

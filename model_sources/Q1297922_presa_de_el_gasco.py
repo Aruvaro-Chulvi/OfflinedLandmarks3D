@@ -48,6 +48,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import archkit as A  # noqa: E402
+import damkit as K  # noqa: E402
 from meshkit import Mesh, merge, box, lathe, triangulate, crumple, noise3, fbm, write_glb  # noqa: E402
 
 OUT = ROOT / "models" / "Q1297922"
@@ -399,102 +401,27 @@ def cracks():
 
 
 # ── Holm oaks ────────────────────────────────────────────────────────────────
-def sphere(r, c, seg=10, rings=6):
-    prof = [(r * math.sin(t), -r * math.cos(t)) for t in np.linspace(0, math.pi, rings + 1)]
-    return lathe(prof, c, seg)
-
-
-def blob(cx, cy, cz, r, flat, col, seed):
-    m = sphere(r, col).S(1, flat, 1)
-    crumple(m, r * 0.3, 1.3 / r, seed)
-    m.T(cx, cy, cz)
-    c = np.asarray(col, float)
-    lo = cy - r * flat
-
-    def tint(v):
-        t = np.clip((v[:, 1] - lo) / (2 * r * flat + 1e-6), 0, 1)
-        k = 0.66 + 0.44 * t + 0.16 * (noise3(v, 0.9, seed) - 0.5)
-        return np.clip(np.outer(k, c), 0, 1)
-    return m.paint(tint)
-
-
-def oak(x, y, z, r, seed):
-    ms = [B(x - 0.2, x + 0.2, y - 0.3, y + r * 0.6, z - 0.2, z + 0.2, (0.30, 0.25, 0.20))]
-    ms.append(blob(x, y + r * 0.95, z, r, 0.75, OAK, seed))
-    ms.append(blob(x + r * 0.45, y + r * 0.75, z - r * 0.3, r * 0.6, 0.8, OAK, seed + 1))
-    return ms
-
-
 def oaks():
-    ms = []
     spots = [(-74, 2), (-66, 15), (-55, -2), (-47, 9), (-38, 18), (-30, 3), (-26, 13), (-23, -3),
              (24, 6), (31, -1), (40, 15), (52, 4), (63, 12), (71, -2)]
     for i, (x, z) in enumerate(spots):
-        ms += oak(x + rng.uniform(-1, 1), YC, z + rng.uniform(-1, 1), rng.uniform(2.0, 3.4), 900 + i)
+        K.oak(x + rng.uniform(-1, 1), z + rng.uniform(-1, 1), YC, rng.uniform(1.6, 3.0), 900 + i)
     for i, (x, z) in enumerate([(-12, 4), (2, 8), (12, 0)]):           # on the fill of the breach
-        ms += oak(x, fill_y(z) - 1.0, z, rng.uniform(1.8, 2.6), 950 + i)
-    ms += oak(-5.0, fill_y(18.0) - 0.8, 18.0, 2.2, 960)                                # on its face (the drone photo)
-    ms += oak(-16.0, fill_y(21.0) - 0.8, 21.0, 1.6, 961)
-    return ms
+        K.oak(x, z, fill_y(z) - 1.0, rng.uniform(1.6, 2.4), 950 + i)
+    K.oak(-5.0, 18.0, fill_y(18.0) - 0.8, 2.1, 960)                    # on its face (the drone photo)
+    K.oak(-16.0, 21.0, fill_y(21.0) - 0.8, 1.5, 961)
 
 
-# ── The gorge (rock skirt) ───────────────────────────────────────────────────
-def gorge():
-    xs = xs_between(-104, 104, 4.0)
-    zs = xs_between(-66, 58, 4.0)
-    X, Z = np.meshgrid(xs, zs, indexing="ij")
-    G = ground(X, Z)
-    P0 = np.stack([X, G, Z], -1).reshape(-1, 3)
-    rough = (fbm(P0, 0.09, 101, 3) - 0.5).reshape(X.shape)
-    Y = G + 0.7 + 2.0 * rough
-    P = np.stack([X, Y, Z], -1)
-    nu, nv = X.shape[0] - 1, X.shape[1] - 1
-    idx = np.arange(X.size).reshape(X.shape)
-
-    def wanted(i, j):                                    # only the gorge round the dam
-        x, z = (X[i, j] + X[i + 1, j]) / 2, (Z[i, j] + Z[i, j + 1]) / 2
-        g = G[i:i + 2, j:j + 2].mean()
-        if g > YC + 10 or abs(x) > X1 + 16:
-            return False
-        return float(zu(min(g, YC))) - 24 < z < float(zf(min(g, YC))) + 30
-    faces, used, edge = [], np.zeros(X.shape, bool), np.zeros(X.shape, bool)
-    for i in range(nu):
-        for j in range(nv):
-            if not wanted(i, j):
-                edge[i:i + 2, j:j + 2] = True
-                continue
-            used[i:i + 2, j:j + 2] = True                # kept under the dam too: it closes the bottom
-            a, b, c, d = idx[i, j], idx[i + 1, j], idx[i + 1, j + 1], idx[i, j + 1]
-            faces += [(a, b, c), (a, c, d)]
-    edge[0, :] = edge[-1, :] = edge[:, 0] = edge[:, -1] = True
-    rim = used & edge
-    P[..., 1] = np.where(rim, P[..., 1] - 14.0, P[..., 1])   # the rim dips under the ground (a rock skirt)
-    m = Mesh(P.reshape(-1, 3), np.array(faces), ROCK)
-    m = orient(m, (0, 1, 0))
-    n = np.zeros_like(m.v)
-    fa, fb, fc = m.v[m.f[:, 0]], m.v[m.f[:, 1]], m.v[m.f[:, 2]]
-    fn = np.cross(fb - fa, fc - fa)
-    for k in range(3):
-        np.add.at(n, m.f[:, k], fn)
-    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
-
-    def paint(v):
-        steep = np.clip((0.9 - n[:, 1]) / 0.35, 0, 1)                    # bare granite on the steep sides
-        slab = np.clip((fbm(v, 0.05, 107, 3) - 0.45) * 3, 0, 1)
-        r = np.clip(steep + 0.6 * slab, 0, 1)[:, None]
-        c = SOIL * (1 - r) + ROCK * r
-        c = c * (1 + 0.22 * (fbm(v, 0.2, 109, 2) - 0.5))[:, None]
-        sc = np.clip((fbm(v, 0.07, 113, 3) - 0.52) * 3.5, 0, 1)[:, None] * (1 - 0.5 * r)
-        c = c * (1 - sc) + SCRUB * sc
-        wet = np.clip(1 - (np.abs(v[:, 0] - ARCH_X - 0.04 * (v[:, 2] - 30)) - 5) / 6, 0, 1)
-        wet = (wet * (v[:, 1] < 3.5) * (v[:, 2] > 20))[:, None]          # the river bed below the outlet
-        c = c * (1 - wet * 0.55) + np.array((0.16, 0.2, 0.17)) * wet * 0.55
-        return np.clip(c, 0, 1)
-    m.paint(paint)
-    keep = np.unique(m.f)                                 # drop the vertices no face uses
-    remap = np.full(len(m.v), -1)
-    remap[keep] = np.arange(len(keep))
-    return [Mesh(m.v[keep], remap[m.f], m.c[keep])]
+def rubble_heap():
+    """Loose stones fallen on the ledge and at the foot of the breach."""
+    for i in range(70):
+        x, on = rng.uniform(XB0 + 1, XB1 - 1), i < 45
+        z = rng.uniform(ZBAND_IN, float(zf(YBAND)) - 0.8) if on else float(zf(0)) + rng.uniform(0.8, 7)
+        if not on and abs(x - ARCH_X) < 5:
+            continue
+        y = YBAND if on else float(ground(x, z))
+        r = rng.uniform(0.3, 0.9)
+        A.ball("rock", x, y + r * 0.2, z, r, np.clip(BAND * rng.uniform(0.85, 1.12), 0, 1), 5, (1, rng.uniform(0.6, 0.9), 1))
 
 
 def footprint():
@@ -506,21 +433,41 @@ def footprint():
     return [[round(a, 1), round(b, 1)] for a, b in pts]
 
 
+def dam_sections():
+    """The relief without the dam: from each side the ground goes on level to the middle of the dam."""
+    xs = np.arange(X0 - 14, X1 + 14.1, 6.0)
+    return [[(x, ZD_REAL), (x, 6.0)] for x in xs] + [[(x, ZU_REAL), (x, 6.0)] for x in xs[::-1]]
+
+
 def main():
-    OUT.mkdir(parents=True, exist_ok=True)
-    wings = merge([face_down(X0, XB0, YC), face_down(XB1, X1, YC)]).paint(ashlar(FACE, 11, low=0))
-    dam = merge([wings, face_up(), lower_band()] + ends() + breach() + arch_parts() + top_of_wings() + cracks())
-    trees = merge(oaks())
-    rock = merge(gorge())
-    tris, size = write_glb(OUT / "model.glb", [("presa_de_el_gasco", dam), ("encinas", trees), ("roca", rock)],
-                           roughness=0.92)
-    allv = np.vstack([dam.v, trees.v, rock.v])
-    lo, hi = allv.min(0), allv.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
-    print("dam:", dam.tris, "trees:", trees.tris, "rock:", rock.tris)
-    print("footprint:", json.dumps(footprint()))
-    print("ground at the river below the outlet:", float(ground(ARCH_X, 46.0)) + E0)
+    if "--sections" in sys.argv:                                       # once, before tools/terrain.py
+        K.sections("Q1297922", dam_sections(), terrain_cell=4.0)
+        return
+    face = K.weathered(FACE, 11, YC, 0.9, 0.42, 0.5, 26, wet=3)
+    K.put("mamposter", [face_down(X0, XB0, YC).paint(face), face_down(XB1, X1, YC).paint(face)])
+    K.put("mamposter", [face_up().paint(K.weathered(UPF, 23, YC, 0.9, 0.35, 0.2, 14))] + ends())
+    b = breach()
+    K.put("mamposter", b)
+    K.put("mamposter", [lower_band().paint(K.weathered(BAND, 71, YBAND, 0.9, 0.4, 0.3, 12, wet=4))])
+    K.put("stone", arch_parts())
+    t = top_of_wings()
+    K.put("suelo", t[:2] if len(t) > 2 else t)
+    K.put("mamposter", t[2:])
+    K.put("suelo", cracks())
+    # the ragged edge of the crest: stones of the last courses, some missing
+    for x0, x1 in ((X0, XB0), (XB1, X1)):
+        x = x0 + 0.3
+        while x < x1 - 1:
+            w = rng.uniform(0.7, 2.2)
+            if rng.random() < 0.72:
+                A.bx("mamposter", x, min(x + w, x1), YC - 0.4, YC + rng.uniform(0.15, 0.65), ZF_TOP - rng.uniform(0.8, 1.4), ZF_TOP + 0.03, FACE * rng.uniform(0.9, 1.06))
+            x += w + rng.uniform(0, 0.4)
+    for x in RIBS:                                                      # the broken tops of the cell walls
+        for z in np.arange(ZIN + 1, float(zf(54)) - 1.5, 1.7):
+            A.bx("mamposter", x - 0.85, x + 0.85, 52.5, 53.9 + 1.5 * (z - ZIN) / 25 + rng.uniform(0, 0.7), z, z + rng.uniform(1.0, 1.7), BAND * rng.uniform(0.95, 1.08))
+    rubble_heap()
+    oaks()
+    A.save("Q1297922", footprint=footprint(), vary=0.06, freq=0.05)
 
 
 if __name__ == "__main__":

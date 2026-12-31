@@ -61,7 +61,7 @@
       "url": "https://registry.opendata.aws/terrain-tiles/"
     }
   ],
-  "triangles": 34586,
+  "triangles": 34550,
   "notes": "Built by code (model_sources/Q185382_fontana_di_trevi.py, tools/meshkit.py) with AI assistance. The fountain and the whole Palazzo Poli block (OSM outline; the 2.7 m strip at its south-west corner beyond the end of the fountain's façade is left out): travertine south front with rusticated basement, giant Corinthian pilasters, two rows of windows (pedimented and arched), entablature and attic storey; the central triumphal arch with four free-standing columns, the great niche with its coffered half-dome and four small columns, the side niches with Abundance and Health, the two relief panels, the inscribed attic with its balustrade, the four allegorical statues and Clement XII's arms with two Fames; the other façades in ochre stucco with plain windows and hipped tiled roofs. In front: the travertine reef (a height field plus blocks), Oceanus on his shell chariot, the two hippocamps with their tritons, the three cascading basins, the basin (OSM water outline) with its rim, the walk 1.6 m below the square and ten curved steps up to it (y = 0), the east parapet with rocks and the 'ace of cups' vase. Statues are stylised volumes. Height: the photos scaled by the OSM width give 29.3 m from the basin walk to the top of the arms (attic balustrade 24 m); Wikipedia quotes 26.3 m — the photo measurement was kept (±5 %). 'ground': 'keep' because the basin and its walk are sunk 1.6–1.8 m below the square, which Offlined must not fill. Not modelled: the water jets and spray, the carved plants and the inscriptions' letters, the shops and buildings around the square.",
   "ground": "keep",
   "ground_at": [
@@ -501,5 +501,6 @@
         -51.8
       ]
     ]
-  ]
+  ],
+  "terrain_source": "tiles"
 }

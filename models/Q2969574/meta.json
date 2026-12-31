@@ -44,6 +44,14 @@
     {
       "title": "Terrain and ground_elev (the path in front of the gate at ground_at; moat floor about 726.3 m): MDT05, © Instituto Geográfico Nacional de España, CC BY 4.0 (tools/terrain.py)",
       "url": "https://centrodedescargas.cnig.es"
+    },
+    {
+      "title": "IGN surface model MDS05, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es) — heights of roofs and eaves",
+      "url": "https://www.scne.es"
+    },
+    {
+      "title": "Wikimedia Commons — photographs consulted when it was rebuilt in December 2026: «Fachada principal del Castillo de la Mota.jpg», «Castillo de la Mota - Front.jpg», «Torre del homenaje - Castillo de la Mota - Medina del Campo 01.jpg», «Castillo de la Mota Inner Wall.jpg», «Castillo de la Mota Inner Ward.jpg», «Vista de la torre del homenaje y de la muralla exterior del castillo de Medina del Campo. (Valladolid).JPG», «Castillo de la mota por chefo.jpg»",
+      "url": "https://commons.wikimedia.org/wiki/Category:Castillo_de_la_Mota"
     }
   ],
   "ground": "keep",
@@ -53,8 +61,8 @@
   ],
   "ground_low": -11.5,
   "ground_elev": 737.9,
-  "triangles": 31751,
-  "notes": "Built by code (model_sources/Q2969574_castillo_de_la_mota.py, tools/meshkit.py) with AI assistance. y = 0 is the path round the glacis in front of the gate (737.9 m, MDT05); the liza is 0.5 m lower and the moat floor 11.6 m lower. Modelled: the dry moat with its flat floor, the low battered counterscarp and the grass glacis up to the path; the barrera with its battered talus, brick wall, white stone gun ports, rounded band, parapet and merlons, its four round corner towers and three round turrets; the gate on the north-west front between two round towers, with the stone panel of the arms of the Catholic Monarchs; the brick drum at the edge of the moat, the steel bridge from the path and the brick causeway to the gate; the inner castle with its plain brick curtains and putlog holes, its square towers (west, south, middle of the south-east front and the stepped one at the east corner) and the two round corbelled turrets on the north-west front, the tiled palace ranges and the patio with two storeys of arcades; the keep at the north corner, 13 m square and 38 m above the liza, with the machicolation gallery on stone corbels, eight garitones on long pointed corbels, merlons and the torre caballero. Uncertain: heights other than the keep (from photographs, ±10 %), the keep square placed from the OSM outline and the orthophoto (its top leans in the orthophoto), the roof forms, the depth of the moat on the south-east and south-west (taken flat), the level of the counterscarp top. The inner towers are square, as OSM and the photographs show (the round towers are those of the barrera). Not modelled: interiors, the chapel and the patio portal, flags, the remains of the town walls, the trees on the hill, the masonry detail.",
+  "triangles": 29487,
+  "notes": "Built by code (model_sources/Q2969574_castillo_de_la_mota.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. y = 0 is the path in front of the gate; the moat is lower. The barrera with its round towers, loopholes and gate with the arms of the Catholic Monarchs, the bridge, the inner castle with its older walls on rammed earth, its towers, the courtyard with its gallery and pointed arches, and the keep with its paired turrets on cones. Plan from OpenStreetMap; heights from the IGN surface model and photographs (±0.5–1 m): the previous version had the keep 3–4 m too low and the inner towers 4–5 m too tall. Estimated: the arrangement of the courtyard and the small openings. Not modelled: interiors, the galleries of the barrera.",
   "seat": {
     "v": 1,
     "skirt": 8.0,

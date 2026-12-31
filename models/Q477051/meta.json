@@ -62,20 +62,20 @@
       "url": "https://es.wikipedia.org/wiki/Archivo_General_de_Indias"
     },
     {
-      "title": "Wikimedia Commons — «Fachada del Archivo General de Indias. Sevilla..JPG» (near-frontal: heights, scaled by the 4.2 m centre bay ±6 %), «Cathedral and Archivo de Indias - Seville.jpg» (oblique aerial: the 11 bays, the three doors, the roof domes, staircase block and lantern), «Sevilla - Archivo General de Indias K01.jpg» and «Archivo de Indias 001.jpg» (corner obelisks, corner piers), «Sevilla Archivo General de Indias-side view.jpg», «Archivo de Indias. Fachada. 01.JPG», «Sevilla - Archivo General de Indias K02.jpg» (bays, pilasters, tablets, entrance), «Archivo de indias patio.jpg» and «Sevilla - Archivo General de Indias 2.jpg» (the courtyard)",
-      "url": "https://commons.wikimedia.org/wiki/Category:Archivo_General_de_Indias"
-    },
-    {
-      "title": "PNOA orthophoto (IGN, CC BY 4.0): courtyard opening, roof zones, domes, staircase block, lantern, edge of the platform; IGN MDT05 (via tools/terrain.py, CC BY 4.0 scne.es): the avenue at about 9.5 m, Plaza del Triunfo up to 11 m",
-      "url": "https://www.ign.es/wms-inspire/pnoa-ma"
-    },
-    {
       "title": "Wikidata Q477051",
       "url": "https://www.wikidata.org/wiki/Q477051"
+    },
+    {
+      "title": "IGN/CNIG (Spain) — terrain model MDT and lidar surface MDS: ground levels and heights, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es)",
+      "url": "https://centrodedescargas.cnig.es/CentroDescargas/"
+    },
+    {
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: Archivo de Indias. Fachada. 01.JPG; Archivo de Indias. Fachada. 03.JPG; Archivo General de Indias (9149282023).jpg; Archivo General de Indias (9920042054).jpg; Bâtiment Archives Générales Indes - Séville (ES-SE) - 2023-04-24 - 1.jpg; Bâtiment Archives Générales Indes - Séville (ES61) - 2023-04-25 - 1.jpg; Cathedral and Archivo de Indias - Seville.jpg; Cruz del Juramento.jpg; Alcázar, Archivo de las Índias and roof of the Cathedral from the Giralda.JPG; Catedral, Alcázar y Archivo de Indias desde la Giralda.JPG; Sevilla2005July 041.jpg; Archivo de Indias. Fachada. 02.JPG",
+      "url": "https://commons.wikimedia.org/wiki/Category:Exterior_of_the_Archivo_General_de_Indias"
     }
   ],
-  "notes": "Built by code (model_sources/Q477051_archivo_general_de_indias.py, tools/meshkit.py) with AI assistance. Modelled: the square block (55.2 m) on its stepped platform (gradas, 1.2 m over the avenue, six steps all round) with the old columns and chains on the OSM ring; four alike façades of 11 bays (2 + 1 + 5 + 1 + 2) with brick panels between stone pilasters, double pilasters with a brick strip beside the doors, barred lower windows, upper windows with hood cornices, stone tablets over every opening, three doors a side (the main one with its tapering tablet and the two flags over it), the middle entablature, the top entablature with modillions and spouts, the balustrade with balls on pedestals (top 16.45 m over the platform), the four rusticated corner obelisks with ball and vane; the courtyard (21.8 × 20.7 m, five bays a side) with glazed arches on Tuscan half-columns, arched windows on Ionic half-columns behind a balustrade, the top balustrade and the chequered marble floor; the flat roofs (azoteas) with the low extrados of the vaults, the paler ring over the galleries, the two domes and the staircase block of the front range and the small square lantern. Estimated (±): heights ±6 %; bay positions from an oblique aerial photo (±0.4 m); the four façades are taken as alike (the photos of the north, south and west sides agree); the height and roof of the staircase block, the domes and the lantern (photos and orthophoto only); the courtyard heights. Simplified: the steps go all round (on the Plaza del Triunfo side the ground is nearly at platform level, and Offlined fits the terrain); balusters are square bars; no interior. Left out: the Cruz del Juramento, the gardens and fountain of the Jardines de la Lonja, street lamps and trees (drawn by Offlined from the map), and Seville Cathedral next to it. ground: keep, y = 0 is the pavement of Avenida de la Constitución at the foot of the front steps (ground_at), the platform top is y +1.2.",
-  "triangles": 56373,
+  "notes": "Built by code (model_sources/Q477051_archivo_general_de_indias.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The two storeys of brick and stone with their pilasters, the terrace with balustrades and pyramids, the steps and the arcaded courtyard. Uncertain: details of the courtyard and the height of the domes on the roof.",
+  "triangles": 60341,
   "seat": {
     "v": 1,
     "skirt": 8.0,
@@ -84,136 +84,192 @@
   "ground_hole": [
     [
       [
-        -29.2,
-        -40.0
+        -6.2,
+        -43.0
       ],
       [
-        -29.8,
-        -40.0
+        -6.8,
+        -43.0
       ],
       [
-        -30.0,
-        -39.2
+        -7.0,
+        -42.2
       ],
       [
-        -32.2,
-        -38.5
+        -8.5,
+        -41.2
       ],
       [
-        -32.8,
-        -37.5
+        -9.0,
+        -40.5
       ],
       [
-        -33.5,
-        -37.0
-      ],
-      [
-        -35.0,
-        -36.8
-      ],
-      [
-        -35.0,
-        -36.2
-      ],
-      [
-        -36.5,
-        -35.2
-      ],
-      [
-        -37.2,
-        -33.0
-      ],
-      [
-        -37.8,
-        -33.0
-      ],
-      [
-        -38.0,
-        -29.2
-      ],
-      [
-        -38.2,
-        -28.0
-      ],
-      [
-        -38.8,
-        -28.0
-      ],
-      [
-        -38.8,
-        34.0
-      ],
-      [
-        -38.2,
-        34.0
-      ],
-      [
-        -37.2,
-        35.5
-      ],
-      [
-        -20.2,
-        36.0
-      ],
-      [
-        30.0,
-        35.8
-      ],
-      [
-        30.0,
-        35.2
-      ],
-      [
-        33.0,
-        34.8
-      ],
-      [
-        33.0,
-        34.2
-      ],
-      [
-        35.0,
-        32.5
-      ],
-      [
-        35.0,
-        31.5
-      ],
-      [
-        35.2,
-        31.0
-      ],
-      [
-        35.8,
-        31.0
-      ],
-      [
-        36.0,
-        30.2
-      ],
-      [
-        36.2,
-        28.0
-      ],
-      [
-        36.8,
-        28.0
-      ],
-      [
-        36.8,
-        -38.0
-      ],
-      [
-        36.2,
-        -38.0
-      ],
-      [
-        35.2,
+        -9.0,
         -39.5
       ],
       [
-        19.0,
-        -40.0
+        -14.8,
+        -39.0
+      ],
+      [
+        -32.0,
+        -38.8
+      ],
+      [
+        -32.0,
+        -38.2
+      ],
+      [
+        -32.8,
+        -38.0
+      ],
+      [
+        -33.0,
+        -37.2
+      ],
+      [
+        -33.8,
+        -37.0
+      ],
+      [
+        -34.0,
+        -36.2
+      ],
+      [
+        -34.8,
+        -36.0
+      ],
+      [
+        -35.0,
+        -35.2
+      ],
+      [
+        -36.5,
+        -34.2
+      ],
+      [
+        -37.2,
+        -32.0
+      ],
+      [
+        -37.8,
+        -32.0
+      ],
+      [
+        -37.8,
+        33.0
+      ],
+      [
+        -37.2,
+        33.0
+      ],
+      [
+        -35.5,
+        35.0
+      ],
+      [
+        -34.0,
+        35.2
+      ],
+      [
+        -34.0,
+        35.8
+      ],
+      [
+        13.2,
+        36.0
+      ],
+      [
+        29.0,
+        35.8
+      ],
+      [
+        29.0,
+        35.2
+      ],
+      [
+        32.0,
+        34.8
+      ],
+      [
+        32.0,
+        34.2
+      ],
+      [
+        32.8,
+        34.0
+      ],
+      [
+        33.0,
+        33.2
+      ],
+      [
+        34.5,
+        32.2
+      ],
+      [
+        35.2,
+        30.0
+      ],
+      [
+        35.8,
+        30.0
+      ],
+      [
+        36.0,
+        12.8
+      ],
+      [
+        36.2,
+        7.0
+      ],
+      [
+        36.8,
+        7.0
+      ],
+      [
+        37.0,
+        -4.0
+      ],
+      [
+        36.8,
+        -37.0
+      ],
+      [
+        36.2,
+        -37.0
+      ],
+      [
+        35.2,
+        -38.5
+      ],
+      [
+        26.2,
+        -39.0
+      ],
+      [
+        8.8,
+        -39.0
+      ],
+      [
+        0.0,
+        -39.5
+      ],
+      [
+        -0.2,
+        -41.0
+      ],
+      [
+        -0.8,
+        -41.0
+      ],
+      [
+        -1.8,
+        -42.5
+      ],
+      [
+        -3.0,
+        -43.0
       ]
     ]
   ]

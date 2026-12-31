@@ -1,22 +1,21 @@
 """
-Caleido (Torre Caleido, «la quinta torre», Q22970105), Cuatro Torres Business Area, Madrid — built by code.
+Caleido (Torre Caleido, Q22970105), Cuatro Torres Business Area, Madrid — built by code.
 
 Author: Álvaro C. Chulvi (with AI assistance). Licence of the resulting model: CC BY 4.0.
-The building: Fenwick Iribarren Architects with Serrano-Suñer Arquitectura, 2017–2021 (opened 19 October 2021),
-for Grupo Villar Mir and Megaworld; IE University. Protected.
+The building: Fenwick Iribarren Architects with Serrano-Suñer Arquitectura, 2017–2021 — protected.
 
 Measurements (see meta.json for the sources):
-- OpenStreetMap way 762323937 and its building:parts: the whole complex is an inverted T — a podium 69.6 m wide and
-  256 m long (north–south, 4 floors, 20 m) with two lower parts of 15 m inside it, and across its middle the tower,
-  69.4 × 16.9 m (1 : 4 proportion, Fenwick Iribarren: «a span of 17 m»), 181 m high, 36 floors. On both broad faces
-  a smooth glass block stands out 5 m (with a 1.2 m step at the face) over the middle 52 m of the face.
-- The blocks: OSM maps them from 40 to 150 m; on photos (Wikimedia Commons «Madrid - CTBA, Torre Caleido 01.jpg»,
-  «Torre Caleido - CTBA - Madrid 01/02/03.jpg») their top is at about 132 m (±5 %), which is used here.
-- Façade: black glass (a double-skin curtain wall); the main body is ribbed by thin vertical fins about 1.15 m apart
-  that rise above the roof as a serrated edge; the blocks are smooth, with a fine grid. The IE logo is left out.
+- OpenStreetMap way 762323937 and its building:parts: a podium of 69.6 × 256 m and across it the tower, 69.4 × 16.9 m, 181 m;
+  on both broad faces a smooth glass block 52 m wide stands out 5 m.
+- IGN terrain (MDT05): the park on the west side lies 12–13 m below the street on the east side, and the podium fills that step:
+  its roof garden is level with the street. y = 0 is the low (west) side.
+- Photograph from the west with the five towers: podium 12.5 m high above the west side; blocks from 26 to 127 m.
+- PNOA orthophoto: gardens, timber decks, pergolas, the open shopping court (south) and the row of skylights (north), the open roof.
+- Photographs: black glass with thin vertical fins that rise above the roof as a serrated edge, two columns of small windows on the
+  narrow ends, pale panelled boxes under the blocks, dark ribbed podium walls, timber slats round the court.
+Estimated: the depth of the court (6 m). Left out: the signs and the sphere in the court.
 
-Heading: like the Torre Moeve next to it, the main façade (+Z) is the south broad face (191.6°); +X points east
-(101.6°). Origin = centroid of the OSM outline of the whole complex (podium and tower).
+Axes: +Y up, +Z faces south (191.6°), +X points east (101.6°); origin = centroid of the OSM outline of the whole complex.
 
     python model_sources/Q22970105_torre_caleido.py   -> models/Q22970105/model.glb
 """
@@ -25,118 +24,236 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import merge, box, extrude, cap, walls, quad, write_glb, GLASS  # noqa: E402
+import numpy as np
 
-FOUND = -4.0
-BLACK = (0.15, 0.16, 0.19)          # black glass of the main body
-FIN = (0.29, 0.30, 0.33)            # the vertical fins
-BLOCK = (0.21, 0.24, 0.29)          # the smooth glass blocks, a little more reflective
-BLOCK_LINE = (0.13, 0.14, 0.16)
-ROOF = (0.20, 0.21, 0.22)
-POD_GLASS = (0.26, 0.30, 0.33)
-POD_WHITE = (0.86, 0.86, 0.84)
-POD_BROWN = (0.40, 0.30, 0.24)      # the brown cladding of the podium
-GREEN = (0.42, 0.53, 0.31)          # gardens on the podium
-GREEN_L = (0.50, 0.58, 0.36)
-PATH = (0.72, 0.71, 0.67)
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from archkit import add, at, bx, rect, save, side, sides  # noqa: E402
 
-# Plan in model x/z (osm.py way 762323937 --heading 191.6)
-TX, TZ0, TZ1 = 34.7, -2.2, 14.65    # tower: |x| < TX, TZ0 < z < TZ1
-H_TOP, FIN_UP = 181.0, 1.6
-BX, BX_IN, BD, STEP = 26.1, 24.7, 5.1, 1.2    # blocks: half width, half width of the step, depth, step depth
-B_Y0, B_Y1 = 40.0, 132.0
-POD_S = [(-34.54, 96.95), (-34.56, 14.62), (34.56, 14.66), (34.4, 92.88), (34.33, 128.27), (-34.78, 128.24)]
-POD_N = [(34.62, -112.51), (34.85, -128.1), (-34.26, -128.13), (-34.85, -14.06), (-34.84, -2.09), (34.79, -2.3)]
-LOW_S = [(-12.34, 88.71), (-12.18, 18.23), (10.28, 18.25), (10.13, 88.72)]          # the 15 m parts
-LOW_N = [(-11.89, -38.89), (-11.72, -109.37), (10.74, -109.35), (10.58, -38.88)]
-H_POD, H_LOW = 20.0, 15.0
+FND = -4.0
+BLK = np.array((0.11, 0.11, 0.11))
+FIN = np.array((0.17, 0.175, 0.19))
+BLO = np.array((0.155, 0.165, 0.18))
+LINE = np.array((0.30, 0.33, 0.37))
+POD = np.array((0.20, 0.20, 0.205))
+PAVE = np.array((0.74, 0.73, 0.70))
+WOOD = np.array((0.52, 0.42, 0.33))
+SLAT = np.array((0.60, 0.42, 0.24))
+GRASS = np.array((0.30, 0.42, 0.20))
+BED = np.array((0.42, 0.46, 0.28))
+DRY = np.array((0.55, 0.50, 0.37))
+WHT = np.array((0.84, 0.85, 0.85))
+rng = np.random.default_rng(22)
+
+TX, Z0, Z1, H = 34.7, -2.2, 14.65, 181.0
+B, D, BY0, BY1 = 26.1, 5.0, 26.0, 127.0
+R = 12.5                                                    # podium roof
+POD_X, PN, PS = 34.6, -128.1, 128.25
+CS = (-12.2, 10.2, 18.2, 92.0)                              # south court: x0, x1, z0, z1
+CN = (-11.8, 10.7, -109.3, -14.0)                           # north skylights
+YC = 6.5
 
 
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
+def flat(mat, x0, x1, z0, z1, y, c):
+    add(mat, [(x0, y, z0), (x0, y, z1), (x1, y, z1), (x1, y, z0)], c, (0, 1, 0))
+
+
+def face(half, y0, y1, w, blocked):
+    """One black glass face with its fins; w = distance of the glass from the local origin."""
+    n = round((y1 - y0) / 4.0)
+    for i in range(n):
+        a, b = y0 + (y1 - y0) * i / n, y0 + (y1 - y0) * (i + 1) / n
+        for u0, u1 in ((-half, -half / 3), (-half / 3, half / 3), (half / 3, half)):
+            rect("glass", u0, u1, a, b, BLK * (1 + rng.choice((-0.12, 0, 0, 0.1, 0.25))), w)
+    m = round(2 * half / 1.45)
+    for k in range(m + 1):
+        u = -half + 0.07 + (2 * half - 0.14) * k / m
+        spans = [(y0, H + 1.6)] if not blocked or abs(u) > B else [(y0, BY0), (BY1, H + 1.6)]
+        if blocked and abs(u) < 14.0:
+            spans = spans[1:]                                # the glazed lobby has no fins
+        for a, b in spans:
+            bx("steel", u - 0.07, u + 0.07, a, b, w, w + 0.45, FIN, "xXZ")
+            if b > H:
+                bx("steel", u - 0.07, u + 0.07, H, b, w - 0.3, w, FIN, "zYxX")
 
 
 def tower():
-    glass, fins = [], []
-    glass.append(B(-TX, TX, FOUND, H_TOP, TZ0, TZ1, BLACK))
-    fins.append(B(-TX + 0.4, TX - 0.4, H_TOP, H_TOP + 1.0, TZ0 + 0.4, TZ1 - 0.4, ROOF))          # plant floor
-    # fins on the broad faces (north z = TZ0, south z = TZ1); behind the blocks only above and below them
-    n = round(2 * TX / 1.15)
-    for k in range(n + 1):
-        x = -TX + 0.06 + (2 * TX - 0.12) * k / n
-        spans = [(0.0, H_TOP + FIN_UP)] if abs(x) > BX else [(0.0, B_Y0), (B_Y1, H_TOP + FIN_UP)]
-        for y0, y1 in spans:
-            fins.append(B(x - 0.06, x + 0.06, y0, y1, TZ1, TZ1 + 0.45, FIN))
-            fins.append(B(x - 0.06, x + 0.06, y0, y1, TZ0 - 0.45, TZ0, FIN))
-    # fins on the narrow ends (x = ±TX)
-    m = round((TZ1 - TZ0) / 1.15)
-    for k in range(m + 1):
-        z = TZ0 + 0.06 + (TZ1 - TZ0 - 0.12) * k / m
-        for sx in (-1, 1):
-            x0 = TX if sx > 0 else -TX - 0.45
-            fins.append(B(x0, x0 + 0.45, 0.0, H_TOP + FIN_UP, z - 0.06, z + 0.06, FIN))
-    return merge(glass), merge(fins)
+    for t, w in ((0, Z1), (180, -Z0)):
+        with at(t):
+            face(TX, FND, H, w, True)
+            # the smooth block
+            n = 25
+            for i in range(n):
+                a, b = BY0 + (BY1 - BY0) * i / n, BY0 + (BY1 - BY0) * (i + 1) / n
+                for u0, u1 in zip(np.linspace(-B, B, 9), np.linspace(-B, B, 9)[1:]):
+                    rect("glass", u0, u1, a, b, BLO * (1 + rng.choice((-0.10, 0, 0, 0.08, 0.2))), w + D)
+                rect("steel", -B, B, a - 0.07, a + 0.07, LINE * 0.8, w + D + 0.04)
+            for u in np.linspace(-B, B, 36):
+                rect("steel", u - 0.035, u + 0.035, BY0, BY1, LINE * 0.55, w + D + 0.06)
+            bx("glass", -B, B, BY0, BY1, w, w + D, BLO * 0.8, "xXyY")
+            # pale panelled boxes that carry it, and the glazed lobby
+            for s in (1, -1):
+                for k in range(4):
+                    y = R - 0.4 + k * 3.45
+                    bx("plaster", s * 18.6 - 3.4, s * 18.6 + 3.4, y, y + 3.05, w + 0.3, w + D - 0.6, WHT, "xXZY")
+                    bx("hierro", s * 18.6 - 3.2, s * 18.6 + 3.2, y + 3.05, y + 3.45, w + 0.3, w + D - 0.8, BLK, "xXZ")
+            rect("glass", -14, 14, R, 22.0, (0.22, 0.33, 0.42), w + 0.12)
+            for u in np.linspace(-14, 14, 15):
+                rect("steel", u - 0.05, u + 0.05, R, BY0, LINE * 0.7, w + 0.18)
+            for y in (15.8, 19.0, 22.0):
+                rect("steel", -14, 14, y - 0.06, y + 0.06, LINE * 0.7, w + 0.17)
+    for a, b in (((TX, Z1), (TX, Z0)), ((-TX, Z0), (-TX, Z1))):
+        with side(a, b):
+            h = (Z1 - Z0) / 2
+            face(h, FND, H, 0.0, False)
+            for k in range(33):
+                y = 26 + k * 4.35
+                rect("glass", -3.75, -2.55, y, y + 1.3, (0.40, 0.44, 0.47), 0.2)
+                if k > 22:
+                    rect("glass", 2.75, 3.95, y - 2.6, y - 1.3, (0.40, 0.44, 0.47), 0.2)
+    # the open roof: plant between white beams
+    Y = H - 2.6
+    flat("lead", -TX, TX, Z0, Z1, Y, (0.16, 0.17, 0.19))
+    for x0, x1 in ((-33.8, -26), (-24, -16), (-14, -4), (-2, 8), (10, 20), (22, 32)):
+        for z0, z1 in ((-0.2, 5.0), (7.2, 12.4)):
+            bx("lead", x0, x1, Y, Y + 1.5, z0, z1, (0.44, 0.46, 0.48), "xXzZY")
+    for x in np.linspace(-TX + 0.6, TX - 0.6, 30):
+        bx("steel", x - 0.18, x + 0.18, H - 0.5, H, Z0, Z1, (0.62, 0.62, 0.60), "xXY")
+    for z in (0.6, 6.2, 11.9):
+        bx("steel", -TX, TX, H - 0.55, H + 0.02, z - 0.2, z + 0.2, (0.62, 0.62, 0.60), "zZY")
 
 
-def blocks():
-    out = []
-    for sz, zf in ((1, TZ1), (-1, TZ0)):
-        z_step = zf + sz * STEP
-        z_out = zf + sz * BD
-        za, zb = sorted((zf, z_step))
-        out.append(B(-BX_IN, BX_IN, B_Y0, B_Y1, za, zb, BLOCK))
-        za, zb = sorted((z_step, z_out))
-        out.append(B(-BX, BX, B_Y0, B_Y1, za, zb, BLOCK))
-        # fine grid: floor lines every 3.83 m (24 floors) and mullions every 1.5 m on the outer face
-        nrm = "+z" if sz > 0 else "-z"
-        for k in range(1, 24):
-            y = B_Y0 + (B_Y1 - B_Y0) * k / 24
-            out.append(quad(0.0, y, z_out, 2 * BX, 0.12, nrm, BLOCK_LINE, eps=0.03))
-        nm = round(2 * BX / 1.5)
-        for k in range(1, nm):
-            x = -BX + 2 * BX * k / nm
-            out.append(quad(x, (B_Y0 + B_Y1) / 2, z_out, 0.08, B_Y1 - B_Y0, nrm, BLOCK_LINE, eps=0.03))
-    return merge(out)
+def roof_ring(x0, x1, z0, z1, hole):
+    """Paved roof with a rectangular opening."""
+    a0, a1, c0, c1 = hole
+    for r in ((x0, a0, z0, z1), (a1, x1, z0, z1), (a0, a1, z0, c0), (a0, a1, c1, z1)):
+        if r[1] - r[0] > 0.05 and r[3] - r[2] > 0.05:
+            flat("suelo", *r, R, PAVE)
 
 
 def podium():
-    solid, glass = [], []
-    for outer, low in ((POD_S, LOW_S), (POD_N, LOW_N)):
-        # ground floor glazed, then three floors: brown cladding and white bands with windows
-        glass.append(walls(outer, FOUND, 5.0, POD_GLASS))
-        for y0 in (5.0, 10.0, 15.0):
-            solid.append(walls(outer, y0, y0 + 1.4, POD_WHITE))
-            glass.append(walls(outer, y0 + 1.4, y0 + 4.0, POD_GLASS))
-            solid.append(walls(outer, y0 + 4.0, y0 + 5.0, POD_BROWN))
-        solid.append(walls(outer, H_POD, H_POD + 1.1, POD_WHITE))                             # garden parapet
-        # roof: gardens, with the lower part (15 m) as a sunken garden court
-        solid.append(cap(outer, H_POD, GREEN, holes=[low]))
-        solid.append(walls(low, H_LOW, H_POD, POD_WHITE, hole=True))
-        solid.append(cap(low, H_LOW, GREEN_L))
-    # paths along the gardens (light paving), on both halves
-    for z0, z1 in ((20.0, 125.0), (-125.0, -5.0)):
-        for x in (-23.0, 22.0):
-            solid.append(B(x - 1.5, x + 1.5, H_POD, H_POD + 0.08, z0, z1, PATH))
-    return merge(solid), merge(glass)
+    ring = [(-POD_X, PN), (-POD_X, PS), (POD_X, PS), (POD_X, PN)]
+    for a, b, L in sides(ring):
+        with side(a, b):
+            n = round(L / 8)
+            for k in range(n):
+                u0, u1 = -L / 2 + L * k / n, -L / 2 + L * (k + 1) / n
+                glazed = L > 100 and rng.random() < 0.38
+                if glazed:                                   # recessed looking glass bays between the ribbed panels
+                    rect("steel", u0, u1, FND, 0.4, POD)
+                    rect("glass", u0, u1, 0.4, 8.6, (0.15, 0.19, 0.21))
+                    rect("steel", u0, u1, 8.6, R + 0.9, POD)
+                    for u in np.linspace(u0, u1, 6):
+                        bx("steel", u - 0.05, u + 0.05, 0.4, 8.6, 0, 0.12, POD * 1.3, "xXZ")
+                    rect("steel", u0, u1, 4.3, 4.6, POD * 1.3, 0.05)
+                else:
+                    rect("steel", u0, u1, FND, R + 0.9, POD * (1 + rng.uniform(-0.06, 0.06)))
+                    for u in np.arange(u0 + 0.6, u1 - 0.2, 1.3):
+                        bx("steel", u - 0.06, u + 0.06, FND, R + 0.9, 0, 0.22, POD * 1.25, "xXZ")
+            bx("steel", -L / 2, L / 2, R + 0.9, R + 1.0, -0.5, 0.25, PAVE * 0.95, "zZY")
+    roof_ring(-POD_X, POD_X, Z1, PS, CS)
+    roof_ring(-POD_X, POD_X, PN, Z0, CN)
+    for s in (1, -1):                                        # inner side of the parapets
+        with at(90 * s):
+            for z0, z1 in ((PN, Z0), (Z1, PS)):
+                u0, u1 = sorted((-s * z0, -s * z1))
+                rect("steel", u0, u1, R, R + 0.95, POD * 1.8, -POD_X + 0.5)
+    for t, w in ((0, PN), (180, -PS)):
+        with at(t):
+            rect("steel", -POD_X, POD_X, R, R + 0.95, POD * 1.8, w + 0.5)
 
 
-def main():
-    out = ROOT / "models" / "Q22970105"
-    out.mkdir(parents=True, exist_ok=True)
-    t, f = tower()
-    b = blocks()
-    ps, pg = podium()
-    tris, size = write_glb(out / "model.glb", [("tower_glass", t, {"material": "glass"}), ("fins", f),
-                                                ("blocks", b, {"material": "glass"}),
-                                                ("podium", ps), ("podium_glass", pg, {"material": "glass"})],
-                           materials={"glass": GLASS}, roughness=0.85)
-    m = merge([t, f, b, ps, pg])
-    lo, hi = m.v.min(0), m.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
+def bed(mat, x0, x1, z0, z1, c, h=0.35):
+    bx(mat, x0, x1, R, R + h, z0, z1, c, "xXzZY")
 
 
-if __name__ == "__main__":
-    main()
+def tree(x, z, y, h):
+    g = np.array((0.24, 0.36, 0.16)) * rng.uniform(0.85, 1.15)
+    bx("madera", x - 0.1, x + 0.1, y, y + h * 0.5, z - 0.1, z + 0.1, (0.3, 0.24, 0.18), "xXzZ")
+    r = h * 0.3
+    for a, b, k in ((0.35, 0.7, 1.0), (0.7, 1.0, 0.65)):
+        bx("cesped", x - r * k, x + r * k, y + h * a, y + h * b, z - r * k, z + r * k, g, "xXzZY")
+
+
+def gardens():
+    # strips along both sides: planting, timber deck with a pergola, planting (from the orthophoto)
+    for z0, z1 in ((-123, -86), (-81, -55), (-49, -17), (31, 43), (45, 78), (81, 99), (102, 124)):
+        for xa, xb, dk in ((-28.3, -13.2, (-24.6, -19.6)), (15.2, 30.0, (20.4, 27.4))):
+            if xa > 0 and z0 == -49:
+                z1 = -8
+            zz = np.linspace(z0, z1, 4)
+            for a, b in zip(zz, zz[1:]):
+                for x0, x1 in ((xa, dk[0] - 0.4), (dk[1] + 0.4, xb)):
+                    if x1 - x0 > 1.5 and rng.random() < 0.85:
+                        c = (GRASS, BED, BED, DRY)[rng.integers(4)]
+                        bed("cesped", x0, x1, a + 0.7, b - 0.7, c)
+                        if rng.random() < 0.5:
+                            tree((x0 + x1) / 2, (a + b) / 2, R + 0.3, rng.uniform(2.4, 3.6))
+            if z1 - z0 > 20:                                  # pergola: a slatted roof on posts, with a dark plant box
+                x0, x1 = dk
+                bx("madera", x0, x1, R + 2.9, R + 3.15, z0 + 1, z1 - 1, WOOD, "xXzZyY")
+                for z in np.arange(z0 + 1.6, z1 - 1, 1.6):
+                    bx("madera", x0 - 0.1, x1 + 0.1, R + 3.15, R + 3.3, z - 0.12, z + 0.12, WOOD * 0.72, "xXzZY")
+                for z in np.arange(z0 + 1.2, z1, 6):
+                    for x in (x0 + 0.15, x1 - 0.15):
+                        bx("hierro", x - 0.09, x + 0.09, R, R + 2.9, z - 0.09, z + 0.09, POD, "xXzZ")
+                zc = z0 + (z1 - z0) * 0.62
+                bx("hierro", x0 + 1, x1 - 1, R + 3.15, R + 4.6, zc - 1.5, zc + 1.5, POD * 0.8, "xXzZY")
+            else:
+                flat("madera", dk[0], dk[1], z0 + 0.6, z1 - 0.6, R + 0.06, WOOD)
+    bed("cesped", -8, 12, -125, -110.5, GRASS, 0.12)
+    bed("cesped", -13.5, 14.5, 103, 125, GRASS * 1.05, 0.12)
+    for k in range(5):                                       # benches by the lawn
+        bx("madera", -9 + k * 3.8, -6.8 + k * 3.8, R, R + 0.5, 97, 98.6, WOOD * 0.8, "xXzZY")
+
+
+def well(c, y, inner):
+    """Inner faces of an opening, seen from inside."""
+    x0, x1, z0, z1 = c
+    for a, b in (((x1, z1), (x0, z1)), ((x0, z0), (x1, z0)), ((x0, z1), (x0, z0)), ((x1, z0), (x1, z1))):
+        with side(a, b):
+            inner(np.hypot(a[0] - b[0], a[1] - b[1]) / 2)
+
+
+def courts():
+    # south: the open shopping court with timber slats over the shop windows
+    x0, x1, z0, z1 = CS
+    flat("suelo", x0, x1, z0, z1, YC, PAVE * 0.98)
+
+    def shops(h):
+        rect("glass", -h, h, YC, R - 2.2, (0.20, 0.18, 0.16))
+        for u in np.arange(-h + 2.5, h, 5.0):
+            bx("hierro", u - 0.15, u + 0.15, YC, R - 2.2, 0, 0.2, POD, "xXZ")
+        for k in range(5):
+            y = R - 2.2 + k * 0.44
+            bx("madera", -h, h, y, y + 0.32, 0, 0.55 + k * 0.12, SLAT * (1 + 0.05 * (k % 2)), "yZY")
+        rect("glass", -h, h, R, R + 1.0, (0.50, 0.60, 0.62), 0.4)
+    well(CS, YC, shops)
+    for x, z in ((-7, 34), (-6, 39.5), (-7.5, 48), (-7, 54), (7, 52), (7.2, 58), (-7, 71), (6.5, 67), (6.5, 73)):
+        s = 2.3                                              # sunshades
+        c = np.array((0.88, 0.86, 0.80)) * (0.9 if z > 60 else 1)
+        bx("tela", x - s, x + s, YC + 2.6, YC + 2.85, z - s, z + s, c, "xXzZyY")
+        bx("tela", x - s * 0.45, x + s * 0.45, YC + 2.85, YC + 3.2, z - s * 0.45, z + s * 0.45, c, "xXzZY")
+        bx("hierro", x - 0.06, x + 0.06, YC, YC + 2.6, z - 0.06, z + 0.06, POD, "xXzZ")
+    for x, z, w in ((-4.5, 85, 4.4), (6.5, 85, 2.4)):         # the two white marquees
+        bx("tela", x - w, x + w, YC, YC + 3.2, z - 4, z + 4, WHT, "xXzZY")
+        bx("tela", x - w * 0.5, x + w * 0.5, YC + 3.2, YC + 4.0, z - 2, z + 2, WHT, "xXzZY")
+    for x, z in ((6.5, 40), (2, 64), (1.5, 76), (7, 45)):
+        bx("cesped", x - 1.6, x + 1.6, YC, YC + 0.6, z - 2.5, z + 2.5, BED, "xXzZY")
+        tree(x, z, YC + 0.5, 3.2)
+    # north: the glazed roof of the hall, saw-tooth skylights with pale louvres between dark strips
+    x0, x1, z0, z1 = CN
+    Y = R - 1.6
+    flat("lead", x0, x1, z0, z1, Y, (0.46, 0.48, 0.49))
+    well(CN, Y, lambda h: rect("plaster", -h, h, Y, R, PAVE * 0.95))
+    n = 9
+    for k in range(n):
+        a = z0 + 4 + (z1 - z0 - 6) * k / n
+        bx("glass", x0 + 2.6, x1 - 1.2, Y, Y + 1.0, a, a + 3.6, (0.19, 0.24, 0.29), "xXzZY")
+        bx("glass", x0 + 2.6, x1 - 1.2, Y, Y + 2.0, a + 3.6, a + 8.6, (0.42, 0.50, 0.52), "xXzZY")
+        for j in range(8):
+            z = a + 3.8 + j * 0.62
+            bx("steel", x0 + 2.5, x1 - 1.1, Y + 2.0, Y + 2.12, z - 0.1, z + 0.1, (0.74, 0.77, 0.76), "zZY")
+
+
+tower(); podium(); gardens(); courts()
+save("Q22970105", vary=0.05, look={"glass": {"roughness": 0.16}, "steel": {"roughness": 0.55}})

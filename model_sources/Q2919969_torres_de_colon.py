@@ -2,182 +2,176 @@
 Torres de Colón (Q2919969), Plaza de Colón, Madrid — built by code, as they are after the 2020–2024 reform.
 
 Author: Álvaro C. Chulvi (with AI assistance). Licence of the resulting model: CC BY 4.0.
-The building: Antonio Lamela (1926–2017), 1967–1976, a hung structure by Carlos Fernández Casado, Leonardo
-Fernández Troyano and Javier Manterola; crown («el enchufe») by Carlos Lamela, 1990s; rebuilt 2020–2024 by Luis Vidal
-+ Architects, who replaced the green crown with a double prismatic volume of four floors. Protected.
+The building: Antonio Lamela (1926–2017), 1967–1976, a hung structure by Carlos Fernández Casado, Leonardo Fernández
+Troyano and Javier Manterola; rebuilt 2020–2024 by Luis Vidal + Architects, who replaced the green crown of the 1990s
+with a double prismatic volume. Protected.
 
 Measurements (see meta.json for the sources):
-- OpenStreetMap way 336755231 and its building:parts: two towers, each a rectangle of 17.5 × 19.4 m (one turned 90°
-  to the other), set 7 m apart and 9.6 m out of line; their outlines zigzag every 1.8 m where the hangers stand
-  proud of the glass (18 hangers per tower, es.wikipedia); a concrete core of 8 × 8 m in each; the low podium covers
-  the whole plot. OSM still maps the 1990s crowns (107–125 m), not the present top.
-- Heights: 116–117 m to the top of the new crown (es.wikipedia, press on the reform: the height was kept). The rest
-  measured on photos (Wikimedia Commons «Torres de Colon - Plaza de Colon 2 - Madrid 01.jpg», «Torres de Colón -
-  Madrid - 001/013/015.jpg», 2025–2026), ±5 %: podium 13 m (recessed ground floor and a band of green glass), the
-  hung glass shafts from 14 m to the head beams at 86 m (the structural height of 86 m, El Mundo 2024), the head
-  slabs with their coffered soffit and a frosted-glass parapet to 92.5 m, a dark recessed floor, then the two
-  glass cubes of four floors (96.5–116.5 m) joined by a lower glass link.
-- Colours: light blue-green glass on the shafts, the hangers in light concrete, dark blue reflective glass on the
-  cubes (photos).
+- OpenStreetMap way 336755231 and its parts: two towers of 17.5 × 19.4 m, one turned 90° to the other, 7 m apart and
+  9.6 m out of line; 18 hangers per tower (es.wikipedia); a concrete core in each; the podium covers the plot.
+- Heights: 116–117 m (es.wikipedia, press on the reform); head beams 86 m (El Mundo 2024). From photos of 2024–2026
+  (Wikimedia Commons «Torres de Colón - Madrid - 004/010.jpg»): podium 13 m, hung glass 15–82.5 m with cut corners, an
+  open gap under the coffered head slab, frosted parapet to 92 m, dark set-back floor, glass cubes 96.5–116.5 m.
 
-Heading: the main façade (+Z) is the south-south-west one (197.5°), on the Calle de Génova (the address, Génova 31),
-where the two towers stand side by side; +X points east-south-east (107.5°), to the Paseo de la Castellana and the
-Plaza de Colón. Origin = centroid of the OSM outline (the podium).
-
-    python model_sources/Q2919969_torres_de_colon.py   -> models/Q2919969/model.glb
+Axes (docs/MODEL_SPEC.md): +Y up, +Z faces 197.5° (Calle de Génova), +X 107.5° (Paseo de la Castellana and the square).
+Origin = centroid of the podium, on the ground.
 """
 from __future__ import annotations
 
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import merge, box, extrude, cap, walls, offset, quad, write_glb, GLASS  # noqa: E402
+import numpy as np
 
-FOUND = -3.0
-SHAFT_GLASS = (0.47, 0.62, 0.64)       # light blue-green glass of the hung floors
-SHAFT_BAND = (0.36, 0.45, 0.48)        # floor edges
-HANGER = (0.80, 0.77, 0.70)            # the concrete hangers
-SOFFIT = (0.56, 0.55, 0.52)            # coffered underside of the head slabs
-PARAPET = (0.80, 0.86, 0.86)           # frosted glass parapet of the terraces
-DARK = (0.16, 0.17, 0.19)              # recessed plant floor under the cubes, the tower bottoms
-CUBE_GLASS = (0.24, 0.31, 0.42)        # dark blue reflective glass of the crown cubes
-CUBE_LINE = (0.15, 0.18, 0.23)
-LINK_GLASS = (0.18, 0.24, 0.31)
-POD_GLASS = (0.27, 0.40, 0.38)         # podium: band of green glass
-POD_LOW = (0.20, 0.24, 0.26)           # recessed ground floor
-ROOF = (0.42, 0.43, 0.44)
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from archkit import add, bx, deck, rect, save, side, sides  # noqa: E402
+from meshkit import offset  # noqa: E402
 
-# Plan in model x/z (osm.py way 336755231 --heading 197.5, the zigzag averaged)
-TOWERS = [  # (x0, x1, z0, z1): A = the west tower (in front), B = the east tower (set back 9.6 m)
-    (-19.2, 0.2, 1.2, 18.7),
-    (7.3, 24.8, -8.2, 11.2),
-]
+CONC = np.array((0.735, 0.685, 0.63))     # the hangers, a warm concrete
+SOF = np.array((0.72, 0.67, 0.61))
+FROST = np.array((0.68, 0.75, 0.76))
+DARK = np.array((0.145, 0.14, 0.145))
+GL = np.array((0.22, 0.29, 0.34))         # glass of the shafts
+CU = np.array((0.215, 0.26, 0.325))       # glass of the cubes
+LINE = np.array((0.13, 0.14, 0.16))
+ROOF = np.array((0.50, 0.50, 0.50))
+FND = -4.0
+rng = np.random.default_rng(1976)
+TOWERS = [(-19.2, 0.2, 1.2, 18.7), (7.3, 24.8, -8.2, 11.2)]                       # west and east: x0, x1, z0, z1
 SITE = [(4.6, 12.5), (4.6, 19.2), (-27.8, 19.2), (-24.1, 6.2), (-21.2, -3.6), (-21.1, -4.0), (-18.1, -3.2),
         (-13.0, -21.5), (13.4, -17.3), (18.9, -16.4), (25.0, -15.5), (25.0, 11.2)]
-Y_POD, Y_SHAFT0, Y_HEAD = 13.0, 14.0, 86.0
-Y_DECK, Y_PARAPET = 89.5, 92.5
-Y_CUBE0, Y_TOP = 96.5, 116.5
-INSET = 0.3                            # glass plane behind the line of the hangers
 
 
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
+def box(x0, x1, z0, z1, d=0.0, ch=0.0):
+    """A rectangular plan grown by d, with its corners cut by ch."""
+    x0, x1, z0, z1 = x0 - d, x1 + d, z0 - d, z1 + d
+    if not ch:
+        return [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+    return [(x0 + ch, z0), (x1 - ch, z0), (x1, z0 + ch), (x1, z1 - ch), (x1 - ch, z1), (x0 + ch, z1), (x0, z1 - ch), (x0, z0 + ch)]
 
 
-def rect(x0, x1, z0, z1):
-    return [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+def ringwall(mat, ring, y0, y1, c, w=0.0):
+    for a, b, L in sides(ring):
+        with side(a, b):
+            rect(mat, -L / 2 - w, L / 2 + w, y0, y1, c, w)
 
 
-def floor_lines(x0, x1, z0, z1, ys, h, c, eps=0.03):
-    """Thin horizontal bands (floor edges) on the four faces of a box."""
-    out = []
-    w, d = x1 - x0, z1 - z0
-    for y in ys:
-        out += [quad((x0 + x1) / 2, y, z1, w, h, "+z", c, eps), quad((x0 + x1) / 2, y, z0, w, h, "-z", c, eps),
-                quad(x1, y, (z0 + z1) / 2, d, h, "+x", c, eps), quad(x0, y, (z0 + z1) / 2, d, h, "-x", c, eps)]
-    return out
-
-
-def hanger_positions(L):
-    """18 hangers per tower: 5 on the long faces (19.4 m), 4 on the short ones (17.5 m), 3.6 m apart."""
-    n = 5 if L > 18.5 else 4
-    return [(k - (n - 1) / 2) * 3.6 for k in range(n)]
+def curtain(ring, y0, y1, c, step, rows, line=0.1, mull=True):
+    """A glass wall in panels of slightly different tone, with its floor lines and thin posts."""
+    for a, b, L in sides(ring):
+        n = max(1, round(L / step))
+        U, Y = np.linspace(-L / 2, L / 2, n + 1), np.linspace(y0, y1, rows + 1)
+        with side(a, b):
+            for i in range(n):
+                f0 = rng.uniform(0.93, 1.07)
+                j = 0
+                while j < rows:                                     # some panels show a lit or blind room
+                    k = min(rows, j + int(rng.integers(2, 6)))
+                    q = rng.random()
+                    rect("glass", U[i], U[i + 1], Y[j], Y[k], c * f0 * (1.55 if q > 0.93 else 0.8 if q < 0.1 else 1.0) * rng.uniform(0.95, 1.05))
+                    j = k
+            for y in Y[1:-1]:
+                rect("steel", -L / 2, L / 2, y - line, y + line, LINE, 0.04)
+            if mull:
+                for u in U[1:-1]:
+                    bx("steel", u - 0.05, u + 0.05, y0, y1, 0.0, 0.14, LINE * 1.5, "xXZ")
 
 
 def tower(x0, x1, z0, z1):
-    glass, solid, cube = [], [], []
+    R = (x0, x1, z0, z1)
     cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
-    # the hung glass shaft
-    g = (x0 + INSET, x1 - INSET, z0 + INSET, z1 - INSET)
-    glass.append(B(g[0], g[1], Y_SHAFT0 + 1.2, Y_HEAD, g[2], g[3], SHAFT_GLASS))
-    ys = [Y_SHAFT0 + 1.2 + 3.42 * k for k in range(1, 21)]
-    glass += floor_lines(*g, [y + 0.25 for y in ys], 0.5, SHAFT_BAND)
-    solid.append(B(g[0], g[1], Y_SHAFT0, Y_SHAFT0 + 1.2, g[2], g[3], DARK))          # bottom slab of the hung block
-    # the hangers, standing proud of the glass, from the bottom slab up to the head beam
-    for a in hanger_positions(x1 - x0):
-        for z in (z0, z1):
-            solid.append(B(cx + a - 0.35, cx + a + 0.35, Y_SHAFT0, Y_HEAD, z - 0.35 if z == z0 else z - 0.35,
-                           z + 0.35, HANGER))
-    for a in hanger_positions(z1 - z0):
-        for x in (x0, x1):
-            solid.append(B(x - 0.35, x + 0.35, Y_SHAFT0, Y_HEAD, cz + a - 0.35, cz + a + 0.35, HANGER))
-    # the concrete core, seen under the hung block (8 × 8 m), down into the podium
-    solid.append(B(cx - 4.0, cx + 4.0, FOUND, Y_SHAFT0, cz - 4.0, cz + 4.0, (0.62, 0.61, 0.58)))
-    # the head: slab 2.5 m out all round, coffered underside, terrace with a frosted parapet
-    deck = rect(x0 - 2.5, x1 + 2.5, z0 - 2.5, z1 + 2.5)
-    solid.append(extrude(deck, Y_HEAD, Y_DECK, SOFFIT, top=True, bottom=True, top_c=ROOF))
-    for k in range(1, 6):                                                    # beams of the coffers (both ways)
-        t = k / 6
-        xx = x0 - 2.5 + (x1 - x0 + 5) * t
-        zz = z0 - 2.5 + (z1 - z0 + 5) * t
-        solid.append(B(xx - 0.25, xx + 0.25, Y_HEAD - 0.6, Y_HEAD, z0 - 2.4, z1 + 2.4, (0.48, 0.47, 0.45)))
-        solid.append(B(x0 - 2.4, x1 + 2.4, Y_HEAD - 0.6, Y_HEAD, zz - 0.25, zz + 0.25, (0.48, 0.47, 0.45)))
-    par = offset(deck, 0.15)
-    glass.append(walls(par, Y_DECK - 1.2, Y_PARAPET, PARAPET))
-    glass.append(walls(offset(deck, -0.05), Y_DECK, Y_PARAPET, PARAPET, hole=True))
-    glass.append(cap(par, Y_PARAPET, PARAPET, holes=[offset(deck, -0.05)]))
-    # the dark recessed floor under the cube, then the four-storey glass cube, a little wider than the shaft
-    solid.append(B(x0 + 2.0, x1 - 2.0, Y_DECK, Y_CUBE0 + 0.5, z0 + 2.0, z1 - 2.0, DARK))
-    c0 = (x0 - 0.8, x1 + 0.8, z0 - 0.8, z1 + 0.8)
-    solid.append(B(c0[0], c0[1], Y_CUBE0, Y_CUBE0 + 0.9, c0[2], c0[3], DARK))               # dark soffit band
-    cube.append(B(c0[0], c0[1], Y_CUBE0 + 0.9, Y_TOP, c0[2], c0[3], CUBE_GLASS))
-    cube += floor_lines(*c0, [Y_CUBE0 + 0.9 + 2.4 * k for k in range(1, 8)], 0.18, CUBE_LINE)
-    # vertical mullions of the cube every 1.5 m
-    for face, (a0, a1) in (("z", (c0[0], c0[1])), ("x", (c0[2], c0[3]))):
-        n = int((a1 - a0) / 1.5)
-        for k in range(1, n):
-            a = a0 + (a1 - a0) * k / n
-            h = Y_TOP - Y_CUBE0 - 0.9
-            yc = (Y_CUBE0 + 0.9 + Y_TOP) / 2
-            if face == "z":
-                cube += [quad(a, yc, c0[3], 0.12, h, "+z", CUBE_LINE), quad(a, yc, c0[2], 0.12, h, "-z", CUBE_LINE)]
-            else:
-                cube += [quad(c0[1], yc, a, 0.12, h, "+x", CUBE_LINE), quad(c0[0], yc, a, 0.12, h, "-x", CUBE_LINE)]
-    solid.append(B(c0[0] + 0.3, c0[1] - 0.3, Y_TOP, Y_TOP + 0.6, c0[2] + 0.3, c0[3] - 0.3, ROOF))     # roof parapet
-    solid.append(B(cx - 3.0, cx + 3.0, Y_TOP + 0.6, Y_TOP + 2.4, cz - 2.0, cz + 2.0, (0.55, 0.56, 0.57)))  # plant
-    return glass, solid, cube
+    # the core and the hung glass, open under the head
+    ringwall("hormigon", box(cx - 4, cx + 4, cz - 4, cz + 4), 12.6, 15.0, SOF * 0.8)
+    ringwall("hormigon", box(cx - 4, cx + 4, cz - 4, cz + 4), 82.4, 86.0, SOF * 0.9)
+    G = box(*R, -0.55, 1.7)
+    add("steel", [(x, 14.2, z) for x, z in G], DARK, (0, -1, 0))
+    ringwall("steel", G, 14.2, 15.4, DARK)
+    curtain(G, 15.4, 82.6, GL, 3.6, 19, 0.16, False)
+    deck("lead", G, 82.4, ROOF * 0.8)
+    ringwall("glass", box(*R, -0.62, 1.7), 82.6, 83.5, FROST * 0.8)
+    # hangers: 5 on the long faces, 4 on the short ones
+    for a, b, L in sides(box(*R)):
+        with side(a, b):
+            n = 5 if L > 18.5 else 4
+            for k in range(n):
+                u = (k - (n - 1) / 2) * 3.6
+                bx("hormigon", u - 0.32, u + 0.32, 14.0, 86.0, -0.62, 0.2, CONC, "xXzZy")
+                for y in np.arange(18.9, 82, 7.07):
+                    bx("steel", u - 0.45, u + 0.45, y - 0.12, y + 0.12, -0.5, -0.2, LINE, "Zy")
+    # the head: coffered slab, frosted glass parapet
+    H = box(*R, 2.4)
+    for a, b, L in sides(H):
+        with side(a, b):
+            rect("hormigon", -L / 2, L / 2, 86.0, 88.6, SOF)
+            n = round(L / 2.0)
+            for k in range(n):
+                u0, u1 = -L / 2 - 0.25 + (L + 0.5) * k / n, -L / 2 - 0.25 + (L + 0.5) * (k + 1) / n
+                bx("glass", u0 + 0.03, u1 - 0.03, 87.0, 91.6, 0.1, 0.25, FROST * rng.uniform(0.94, 1.06), "xXzZY")
+    nx, nz = 6, 6
+    X, Z = np.linspace(x0 - 2.4, x1 + 2.4, nx + 1), np.linspace(z0 - 2.4, z1 + 2.4, nz + 1)
+    for i in range(nx):                                             # coffers: panels set up between the ribs
+        for j in range(nz):
+            bx("hormigon", X[i] + 0.22, X[i + 1] - 0.22, 86.45, 87, Z[j] + 0.22, Z[j + 1] - 0.22, SOF * 0.62, "y")
+    for x in X:
+        bx("hormigon", max(x - 0.22, X[0]), min(x + 0.22, X[-1]), 86.0, 86.5, Z[0], Z[-1], SOF, "xXy")
+    for z in Z:
+        bx("hormigon", X[0], X[-1], 86.02, 86.5, max(z - 0.22, Z[0]), min(z + 0.22, Z[-1]), SOF, "zZy")
+    deck("lead", H, 88.6, ROOF)
+    # the dark set-back floor and the cube
+    ringwall("steel", box(*R, -2.2), 88.6, 96.6, DARK * 1.2)
+    C = box(*R, 0.8)
+    bx("steel", C[0][0], C[1][0], 96.2, 97.0, C[0][1], C[2][1], DARK, "xXzZy")
+    curtain(C, 97.0, 116.4, CU, 1.45, 5, 0.09)
+    ringwall("steel", box(*R, 0.86), 116.3, 116.9, LINE * 1.5)
+    deck("lead", box(*R, 0.86), 116.6, ROOF * 0.9)
+    for a, b, L in sides(box(*R, 0.7)):
+        with side(b, a):
+            rect("steel", -L / 2, L / 2, 116.6, 116.9, LINE * 1.5)
+    for u, v, w, d in ((-4.5, -3, 5.5, 4.5), (3.4, 2.4, 6, 5), (3.6, -4.6, 4, 3)):
+        bx("steel", cx + u - w / 2, cx + u + w / 2, 116.6, 118.4, cz + v - d / 2, cz + v + d / 2, ROOF * rng.uniform(0.9, 1.25), "xXzZY")
 
 
-def building():
-    glass, solid, cube = [], [], []
-    for t in TOWERS:
-        g, s, c = tower(*t)
-        glass += g; solid += s; cube += c
-    # the glass link between the towers (stairs and lifts of the 1990s, rebuilt), set back from both faces
-    lz0, lz1 = 1.8, 10.6
-    xa, xb = TOWERS[0][1], TOWERS[1][0]
-    glass.append(B(xa - 0.5, xb + 0.5, Y_POD, Y_HEAD, lz0, lz1, LINK_GLASS))
-    glass += floor_lines(xa - 0.5, xb + 0.5, lz0, lz1, [Y_SHAFT0 + 1.2 + 3.42 * k + 0.25 for k in range(1, 21)],
-                         0.4, CUBE_LINE)
-    # the link between the cubes: a narrower glass box, a floor lower than the cubes
-    cube.append(B(xa - 0.5, xb + 0.5, Y_HEAD, Y_TOP - 3.0, lz0 + 0.4, lz1 - 0.4, LINK_GLASS))
-    cube += floor_lines(xa - 0.5, xb + 0.5, lz0 + 0.4, lz1 - 0.4, [Y_CUBE0 + 0.9 + 2.4 * k for k in range(0, 7)],
-                        0.18, CUBE_LINE)
-    # the podium over the whole plot: recessed ground floor, then a band of green glass
-    site_in = offset(SITE, -1.5)
-    solid.append(extrude(site_in, FOUND, 5.5, POD_LOW, top=False))
-    solid.append(cap(SITE, 5.5, DARK, up=False))
-    glass.append(extrude(SITE, 5.5, Y_POD, POD_GLASS, top=False))
-    glass += [walls(SITE, 8.9, 9.2, CUBE_LINE)]
-    solid.append(cap(SITE, Y_POD, ROOF))
-    solid.append(walls(offset(SITE, 0.05), Y_POD - 0.6, Y_POD + 0.9, (0.55, 0.57, 0.57)))
-    return merge(glass), merge(solid), merge(cube)
+for t in TOWERS:
+    tower(*t)
+# the glass link between the two towers, darker and set back
+A, B = TOWERS
+L0 = (A[1] - 0.5, B[0] + 0.5, 1.8, 10.6)
+for y0, y1, r, d in ((13.0, 86.0, 21, 0.0), (86.0, 97.0, 3, -0.6), (97.0, 115.6, 5, 0.2)):
+    ring = box(L0[0], L0[1], L0[2] - d, L0[3] + d)
+    for a, b, L in sides(ring):
+        if abs(a[1] - b[1]) < 1e-6:
+            with side(a, b):
+                Y = np.linspace(y0, y1, r + 1)
+                for j in range(r):
+                    rect("glass", -L / 2, L / 2, Y[j], Y[j + 1], CU * 0.66 * rng.uniform(0.85, 1.2))
+                    rect("steel", -L / 2, L / 2, Y[j] - 0.1, Y[j] + 0.1, LINE, 0.05)
+                for u in np.linspace(-L / 2, L / 2, 6)[1:-1]:
+                    bx("steel", u - 0.05, u + 0.05, y0, y1, 0, 0.12, LINE, "xXZ")
+deck("lead", box(L0[0], L0[1], L0[2] - 0.2, L0[3] + 0.2), 115.6, ROOF * 0.8)
 
-
-def main():
-    out = ROOT / "models" / "Q2919969"
-    out.mkdir(parents=True, exist_ok=True)
-    g, s, c = building()
-    tris, size = write_glb(out / "model.glb", [("glass", g, {"material": "glass"}), ("structure", s),
-                                                ("crown_glass", c, {"material": "glass"})],
-                           materials={"glass": GLASS}, roughness=0.85)
-    m = merge([g, s, c])
-    lo, hi = m.v.min(0), m.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
-
-
-if __name__ == "__main__":
-    main()
+# the podium: set-back ground floor, band of dark glass behind close fins, glass rail on the roof
+IN = offset(SITE, -1.6)
+for a, b, L in sides(IN):
+    with side(a, b):
+        rect("glass", -L / 2, L / 2, FND, 5.4, (0.13, 0.15, 0.16))
+        rect("sillares", -L / 2, L / 2, FND, 0.9, (0.45, 0.44, 0.43), 0.08)
+        n = max(1, round(L / 4.2))
+        for k in range(n + 1):
+            u = -L / 2 + L * k / n
+            bx("hormigon", u - 0.35, u + 0.35, FND, 5.4, 0, 0.5, SOF * 0.85, "xXZ")
+for a, b, L in sides(SITE):
+    with side(a, b):
+        add("hormigon", [(-L / 2, 5.4, 0), (L / 2, 5.4, 0), (L / 2, 5.4, -2.6), (-L / 2, 5.4, -2.6)], SOF * 0.7, (0, -1, 0))
+        rect("steel", -L / 2, L / 2, 5.4, 6.0, LINE * 1.3)
+        n = max(1, round(L / 2.4))
+        for k in range(n):
+            u0, u1 = -L / 2 + L * k / n, -L / 2 + L * (k + 1) / n
+            for y0, y1 in ((6.0, 9.0), (9.3, 12.4)):
+                rect("glass", u0, u1, y0, y1, np.array((0.20, 0.25, 0.25)) * rng.uniform(0.8, 1.35))
+            for u in (u0, (u0 + u1) / 2):
+                bx("steel", u - 0.06, u + 0.06, 6.0, 12.4, 0, 0.35, LINE * 1.2, "xXZ")
+        rect("steel", -L / 2, L / 2, 9.0, 9.3, LINE * 1.2)
+        rect("steel", -L / 2, L / 2, 12.4, 13.0, LINE * 1.5, 0.1)
+        bx("glass", -L / 2, L / 2, 13.0, 14.0, -0.3, -0.2, FROST, "zZY")
+deck("lead", offset(SITE, 0.1), 13.0, ROOF)
+save("Q2919969", vary=0.05, look={"glass": {"roughness": 0.2}})

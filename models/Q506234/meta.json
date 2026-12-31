@@ -104,7 +104,7 @@
   ],
   "ground_low": -2,
   "notes": "Built by code (model_sources/Q506234_vittoriano.py, tools/meshkit.py) with AI assistance. y = 0 is Piazza Venezia in front of the gate; the monument climbs the north slope of the Capitoline, so the ground is kept and the back stands about 20 m higher. Modelled: the gate and its railing, Il Pensiero and L'Azione on their pedestals, the lawns, the entrance stairs (1 → 6 m), the flagpoles with flags, the Altar terrace and its curved parapets, the two half-round fountains with their groups, the wings with the four allegorical groups, the Altar wall with its frieze, the aedicule of Dea Roma on gilded ground and the Tomb of the Unknown Soldier, the equestrian bronze on its drum with the 14 cities, the side flights and terraces (9, 16, 20 m), the great terrace (26 m) with its windowed fronts and balustrades, the curved portico (16 Corinthian columns 35.5 → 51 m, gilded lunettes, entablature, attic with the 16 regions and crest), the two propylaea (porches with pediments, columned halls, attics with roundels, stepped crowns to 70 m), the four Victory columns and the two quadrigae (to about 81 m). Uncertain or simplified: levels between the published ones are from OSM and one photo (±1–2 m); the quadrigae are set facing outwards, turned 25° to the front; all sculpture and reliefs are stylised volumes; the interiors (Museo del Risorgimento, the lifts, the glass panoramic lift behind) and the rear museum wing beyond the OSM outline are left out; the stairs between levels follow OSM only roughly.",
-  "triangles": 92901,
+  "triangles": 92909,
   "seat": {
     "v": 1,
     "skirt": 8.0,
@@ -201,6 +201,10 @@
         8.8
       ],
       [
+        -60.0,
+        12.2
+      ],
+      [
         -59.8,
         14.0
       ],
@@ -210,23 +214,19 @@
       ],
       [
         -59.0,
-        15.5
-      ],
-      [
-        -59.0,
-        18.5
+        26.0
       ],
       [
         -59.2,
-        20.0
+        30.0
       ],
       [
         -59.8,
-        20.0
+        30.0
       ],
       [
         -60.0,
-        27.2
+        34.8
       ],
       [
         -59.8,
@@ -237,19 +237,15 @@
         49.0
       ],
       [
-        -59.0,
-        49.8
-      ],
-      [
-        -58.2,
-        50.0
-      ],
-      [
-        -58.0,
-        50.8
+        -57.5,
+        51.0
       ],
       [
         -56.5,
+        51.0
+      ],
+      [
+        -56.0,
         51.8
       ],
       [
