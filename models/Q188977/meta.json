@@ -63,20 +63,16 @@
       "url": "https://en.wikipedia.org/wiki/Les_Invalides"
     },
     {
-      "title": "Wikimedia Commons — «South Façade of Dôme des Invalides.jpg» (the south front measured on it, ±8 %), «Hôtel des Invalides, façade nord, Paris (6170573816).jpg» and «Façade Nord Hôtel Invalides - Paris VII (FR75) - 2021-08-07 - 1.jpg» (cornice, roofs and frontispiece of the north front, ±10 %), «Cour d'honneur des Invalides, Paris April 2011 002.jpg» (the arcades of the Cour d'honneur, the clock pavilion), «Invalides Nord.jpg» (the trophy dormers, chimneys and clipped yews), «Façade Nord de l'Hôtel national des Invalides.jpg», «Invalides aerial view.jpg» and «Façade Sud Dôme des invalides.jpg»",
-      "url": "https://commons.wikimedia.org/wiki/File:South_Fa%C3%A7ade_of_D%C3%B4me_des_Invalides.jpg"
-    },
-    {
-      "title": "Wikimedia Commons — «Paris - Orthophotographie - 2018 - Hôtel des Invalides 01.jpg» (IGN BD ORTHO, Licence Ouverte): which courtyards are gardens and which are gravel",
-      "url": "https://commons.wikimedia.org/wiki/File:Paris_-_Orthophotographie_-_2018_-_H%C3%B4tel_des_Invalides_01.jpg"
-    },
-    {
       "title": "Terrain: Terrain Tiles (SRTM and others, tools/terrain.py)",
       "url": "https://registry.opendata.aws/terrain-tiles/"
+    },
+    {
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: Dome des Invalides 20200301.jpg; Dôme des Invalides, Cupola Detail.jpg; Dôme des Invalides, Paris 15 May 2014.jpg; Dôme des Invalides, South View 140201 1.jpg; Hôtel des Invalides - 20150801 15h59 (10623).jpg; Hôtel des Invalides, North View, Paris 7e 140402 1.jpg; Cour honneur invalides paris.jpg; Les Invalides from West, 7th arrondissement, Paris.jpg; Paris - Invalidendom - Kuppel.jpg; Paris - Le Dôme des Invalides - 107.jpg; Paris - Les Invalides - Façade nord - Statue de Mars - 001.jpg; Hôtel des Invalides - 20150801 16h29 (10631).jpg",
+      "url": "https://commons.wikimedia.org/wiki/Category:H%C3%B4tel_des_Invalides"
     }
   ],
-  "triangles": 72125,
-  "notes": "Built by code (model_sources/Q188977_les_invalides.py, tools/meshkit.py) with AI assistance. Modelled: all the ranges of the Hôtel des Invalides round its 15 courtyards on the OSM plan (cornice 17 m, slate mansard roofs with a steep brisis and a low terrasson to about 25–26 m, stone or lead dormers, brick chimneys, four rows of windows with an arched ground floor), the north front (196 m) with its corner pavilions under higher roofs and the arched frontispiece of the centre (to 25 m, the relief of Louis XIV as a flat panel), the Cour d'honneur with its two storeys of arcades, trophy dormers and the clock pavilion, the soldiers' church of Saint-Louis (nave to 25.8 m, slate roof to 35.6 m, aisles, the two rotundas and turrets), and the Dôme des Invalides from its OSM parts: the base with balustrade (28 m), the corner chapels with their roofs and cupolas, the south front with two orders of columns and the pediment (to 35 m), the drum with 12 windows and paired columns (34–46 m), the attic (to 55 m), the gilded dome (to 72 m; 24 gilded ribs, trophies and lead panels by vertex colour), the lantern with its four obelisks (to 85.6 m), the spire (to 100 m) and the cross (107 m). Grounds: the precinct paved, the courtyards as gravel or lawns, the garden between the north front and the esplanade (lawns and the clipped yews of OSM), the dry moat 4 m deep round it (estimated) with its walls, the causeway, the gate with its two lodges and the 18 cannons of the batterie triomphale. y = 0 is the ground of the courtyards and the garden; the outer walls of the moat go down to −9.5 m because the SRTM relief of the game puts the esplanade several metres below the complex. Simplified or uncertain: all the heights of the ranges (±10 %), the depth of the moat, the number and layout of the drum's columns (OSM maps only four groups), the dome's ornament, the minor courtyard buildings and the varied heights of the southern ranges (all drawn at the same cornice); the southern ranges are drawn as rectangles fitted to the OSM outline (±1.5 m). Left out: interiors, Napoleon's tomb, the gardens south of the Dôme (Jardin de l'Intendant, Place Vauban), statues, the tent in the Cour d'honneur and the museums' small annexes.",
+  "triangles": 141466,
+  "notes": "Built by code (model_sources/Q188977_les_invalides.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The Dôme with its drum, scrolls, gilded ribs and trophies, the south front, the church, the arcaded Cour d'honneur, the north front with Louis XIV, the roofs, garden, moat and gate. Roof shapes and the lower ranges round the Dôme corrected. Uncertain: the height of those lower ranges (8.6 m, ±1.5) and the windows of the inner courts.",
   "seat": {
     "v": 1,
     "skirt": 8.0,
@@ -105,55 +101,63 @@
         -136.8
       ],
       [
-        -24.2,
+        -24.0,
+        -132.2
+      ],
+      [
+        -24.5,
         -130.0
       ],
       [
-        -24.8,
+        -25.5,
         -130.0
       ],
       [
-        -25.8,
+        -26.2,
+        -129.5
+      ],
+      [
+        -26.8,
         -128.5
       ],
       [
-        -53.5,
+        -54.0,
         -128.0
       ],
       [
-        -136.0,
+        -135.0,
         -127.8
       ],
       [
-        -136.0,
+        -135.0,
         -127.2
       ],
       [
-        -137.5,
+        -136.5,
         -126.2
       ],
       [
-        -138.0,
+        -137.0,
         -94.2
       ],
       [
-        -137.8,
-        1.0
-      ],
-      [
-        -137.2,
+        -136.8,
         1.0
       ],
       [
         -136.2,
+        1.0
+      ],
+      [
+        -135.2,
         2.5
       ],
       [
-        -127.8,
+        -127.0,
         3.0
       ],
       [
-        -111.2,
+        -111.0,
         3.0
       ],
       [
@@ -178,23 +182,23 @@
       ],
       [
         -99.0,
-        22.2
+        22.0
       ],
       [
         -99.2,
-        53.0
+        52.0
       ],
       [
         -99.8,
-        53.0
+        52.0
       ],
       [
         -100.0,
-        56.8
+        56.0
       ],
       [
         -100.0,
-        64.2
+        64.0
       ],
       [
         -99.8,
@@ -906,27 +910,27 @@
       ],
       [
         104.0,
-        117.5
+        117.8
       ],
       [
         103.8,
-        110.0
+        111.0
       ],
       [
         103.2,
-        110.0
+        111.0
       ],
       [
         101.5,
-        108.0
+        109.0
       ],
       [
         100.5,
-        108.0
+        109.0
       ],
       [
         100.0,
-        94.0
+        94.8
       ],
       [
         99.8,
@@ -986,38 +990,22 @@
       ],
       [
         141.0,
-        -31.8
+        -31.5
       ],
       [
         140.8,
-        -127.0
+        -126.0
       ],
       [
         140.2,
-        -127.0
+        -126.0
       ],
       [
         139.2,
-        -128.5
+        -127.5
       ],
       [
-        114.2,
-        -129.0
-      ],
-      [
-        64.8,
-        -129.0
-      ],
-      [
-        40.0,
-        -128.8
-      ],
-      [
-        40.0,
-        -128.2
-      ],
-      [
-        36.8,
+        111.0,
         -128.0
       ],
       [

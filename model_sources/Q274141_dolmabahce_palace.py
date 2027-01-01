@@ -8,16 +8,17 @@ Sultan Abdülmecid I; the Dolmabahçe Clock Tower by Sarkis Balyan (died 1899), 
 What is modelled (what a pilot sees from 300–1000 m):
 - The palace along the Bosphorus, 284 m from the end of the Mabeyn (Selamlık, state wing, south-west) to the end
   of the Harem (north-east): two storeys over a raised basement in white marble and stone, pilasters, arched
-  windows on the ground floor, a cornice and a balustrade with urns over a flat roof, low lead hips behind it;
+  windows on the ground floor and paired ones above, a cornice and a balustrade with urns over a flat roof, low lead hips behind it;
   the two side avant-corps with their pediments; the glass dome over the Mabeyn's central hall.
 - In the middle the Ceremonial Hall (Muayede Salonu): the tall seven-bay block with paired columns on two giant
   storeys, the balustrade with its pedestals and urns at about 31.5 m, and the lead roof over the 36 m dome of the
-  hall.
+  hall. Its sea front is drawn symmetrical about the axis of the hall, with a projection of 1.4 m in the middle.
 - The Harem wing going back inland, the Crown Prince's apartments (Veliahd Dairesi, now the Painting Museum)
   with their columned portico, and the smaller buildings of the inner gardens (Uzun Yol, Camlı Köşk, Kuşluk,
   Koltuk Kapısı, İç Hazine).
 - The 600 m marble quay down to the water, the white iron railing on marble piers along it and the ornate
   sea gates; the gardens with lawns, the swan pool (Kuğulu Havuz) with its fountain, the pools, trees.
+- Simplified: the carving, the capitals, the crests of the gates and the urns.
 - On the land side the Treasury Gate (Hazine Kapısı) and the Imperial Gate (Saltanat Kapısı), the high walls,
   the Hazine-i Hassa and Mefruşat buildings with the two small towers by the Treasury Gate, and the Dolmabahçe
   Clock Tower (27 m) in front of it.
@@ -51,27 +52,14 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, lathe, tube, quad, extrude, offset, crumple, noise3, write_glb, ring_area  # noqa: E402
+import archkit as A  # noqa: E402
+import ottokit as O  # noqa: E402
+import townkit as K  # noqa: E402
+from archkit import add, at, bx, limb, op, save  # noqa: E402
+from meshkit import offset, ring_area  # noqa: E402
+from ottoground import ccw  # noqa: E402
 
-rng = np.random.default_rng(1856)
-
-MARBLE = np.array((0.91, 0.88, 0.81))
-STONE = (0.80, 0.77, 0.70)
-LEAD = (0.56, 0.58, 0.59)
-GLASS = (0.17, 0.20, 0.23)
-SKY_GLASS = (0.82, 0.86, 0.87)
-IRON = (0.92, 0.92, 0.89)            # the railings and sea gates are painted white
-GILT = (0.78, 0.63, 0.30)
-PAVE = (0.79, 0.76, 0.69)
-GRAVEL = (0.74, 0.70, 0.62)
-LAWN = (0.35, 0.50, 0.23)
-WATER = (0.20, 0.36, 0.42)
-QUAY = (0.72, 0.70, 0.65)
-BRICK_WALL = (0.84, 0.80, 0.72)      # the garden walls are rendered and whitewashed
-CLOCK_STONE = (0.66, 0.64, 0.60)
-FOUND = -3.0
-
-# ── OpenStreetMap, in model metres (x, z) ── © OpenStreetMap contributors, ODbL ──
+QID = "Q274141"
 PRECINCT = [(-404.6, 73.7), (-416.0, 11.9), (-417.1, 2.9), (-418.5, -3.8), (-378.9, -53.3), (-360.6, -62.8), (-280.4, -73.6), (-281.0, -51.5), (-321.0, -52.6), (-321.7, -24.3), (-314.0, -24.1), (-301.2, -23.7), (-300.7, -44.7), (-277.0, -44.0), (-276.7, -56.0), (-264.3, -55.6), (-263.8, -73.1), (-184.7, -72.7), (-182.7, -68.2), (-172.9, -62.5), (-153.8, -61.8), (-145.5, -67.8), (-145.4, -72.4), (-141.9, -72.3), (-141.8, -76.1), (-141.7, -84.2), (-140.6, -88.5), (-138.4, -90.2), (-135.5, -91.1), (-72.5, -139.4), (-52.6, -153.7), (-54.4, -120.9), (-43.5, -120.2), (-42.9, -129.0), (-33.5, -128.6), (-33.0, -143.1), (24.3, -139.8), (31.3, -149.8), (64.8, -147.5), (127.5, -144.3), (182.2, -142.0), (178.6, -61.8), (236.1, -59.8), (237.0, -24.2), (237.3, -10.1), (234.6, 59.2), (-362.3, 49.0), (-398.6, 79.8)]  # way 24826707
 SELAMLIK = [(-46.1, -19.7), (-51.4, -19.8), (-58.0, -19.8), (-58.0, -13.8), (-79.6, -14.0), (-79.6, -16.9), (-85.7, -16.9), (-85.7, -19.4), (-102.5, -19.6), (-102.5, -17.6), (-110.2, -17.6), (-110.2, -14.1), (-130.3, -14.3), (-130.3, -22.7), (-139.6, -22.7), (-139.6, -8.8), (-143.6, -8.9), (-143.6, -0.9), (-143.6, 13.8), (-140.0, 13.8), (-140.0, 24.8), (-130.7, 24.9), (-130.7, 20.9), (-108.2, 21.0), (-108.2, 24.9), (-79.1, 25.1), (-79.1, 20.1), (-56.1, 20.3), (-56.2, 25.1), (-47.0, 25.2), (-46.8, 17.9), (-46.2, -15.6)]  # way 175516451
 MUAYEDE = [(-29.0, 17.5), (-28.9, 21.8), (-16.4, 21.7), (-16.4, 28.4), (-7.3, 28.5), (-7.5, 29.8), (-7.5, 30.8), (-7.4, 32.0), (-7.0, 33.2), (-5.5, 35.0), (-4.3, 35.6), (-2.9, 35.8), (-1.8, 35.7), (-0.9, 35.4), (-0.1, 34.9), (0.5, 34.5), (1.1, 33.7), (1.8, 31.6), (1.8, 29.9), (1.6, 28.4), (10.6, 28.4), (10.6, 22.3), (34.4, 22.3), (34.3, 18.3), (44.9, 18.2), (45.4, -17.7), (31.7, -17.7), (31.9, 10.3), (26.6, 10.3), (26.3, -30.7), (-19.6, -30.6), (-19.5, -11.8), (-38.9, -11.8), (-39.0, -16.0), (-46.2, -15.6), (-46.8, 17.9)]  # way 263949162
@@ -165,603 +153,6 @@ LAWNS = [  # landuse=grass ways 263951479, 263951489, 263951491, 263951494, 2639
     [(140.4, 41.8), (136.6, 41.7), (136.5, 41.4), (136.2, 40.6), (135.4, 39.8), (134.2, 39.3), (134.3, 35.7), (140.7, 36.0)],
     [(-72.5, -139.4), (-135.5, -91.1), (-138.4, -90.2), (-140.6, -88.5), (-141.7, -84.2), (-141.8, -76.1), (-79.5, -72.0), (-79.3, -82.0), (-63.4, -81.8), (-60.3, -83.1), (-59.8, -132.3), (-60.6, -135.3), (-61.5, -137.1), (-63.4, -138.2), (-65.2, -138.5)],
 ]
-
-
-def marble(k=1.0):
-    return tuple(np.clip(MARBLE * k * (1 + rng.normal(0, 0.012)), 0, 1))
-
-
-def B(x0, x1, y0, y1, z0, z1, c):
-    x0, x1 = sorted((x0, x1)); z0, z1 = sorted((z0, z1))
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
-
-
-def rect(x0, x1, z0, z1):
-    return [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
-
-
-def sphere(r, c, seg=10, rings=6):
-    prof = [(r * math.sin(t), -r * math.cos(t)) for t in np.linspace(0, math.pi, rings + 1)]
-    return lathe(prof, c, seg)
-
-
-def frustum(ax, az, y0, bx, bz, y1, c, top=True):
-    lo = [(-ax, y0, -az), (ax, y0, -az), (ax, y0, az), (-ax, y0, az)]
-    hi = [(-bx, y1, -bz), (bx, y1, -bz), (bx, y1, bz), (-bx, y1, bz)]
-    F = []
-    for i in range(4):
-        j = (i + 1) % 4
-        F += [(i, 4 + j, j), (i, 4 + i, 4 + j)]
-    if top and bx > 0 and bz > 0:
-        F += [(4, 6, 5), (4, 7, 6)]
-    return Mesh(lo + hi, F, c)
-
-
-def inside(p, poly):
-    x, z = p; n = len(poly); c = False
-    for i in range(n):
-        (x0, z0), (x1, z1) = poly[i], poly[(i + 1) % n]
-        if (z0 > z) != (z1 > z) and x < x0 + (z - z0) * (x1 - x0) / (z1 - z0):
-            c = not c
-    return c
-
-
-def ccw(P):
-    return P if ring_area(P) > 0 else P[::-1]
-
-
-def panel(p0, p1, y0, y1, c, out=0.05):
-    """A flat rectangle on the outside of the wall p0→p1 (ring counter-clockwise in x, z: outside on the right)."""
-    (xa, za), (xb, zb) = p0, p1
-    L = math.hypot(xb - xa, zb - za)
-    nx, nz = (zb - za) / L, -(xb - xa) / L
-    V = [(xa + nx * out, y0, za + nz * out), (xb + nx * out, y0, zb + nz * out),
-         (xb + nx * out, y1, zb + nz * out), (xa + nx * out, y1, za + nz * out)]
-    return Mesh(V, [(0, 2, 1), (0, 3, 2)], c)
-
-
-def slab_on(p0, p1, y0, y1, d0, d1, c):
-    """A box standing on the wall p0→p1, from d0 to d1 metres out of it (pilasters, cornices of a bay)."""
-    (xa, za), (xb, zb) = p0, p1
-    L = math.hypot(xb - xa, zb - za)
-    ux, uz = (xb - xa) / L, (zb - za) / L
-    nx, nz = uz, -ux
-    m = box(L, y1 - y0, d1 - d0, c)
-    m.T(0, 0, (d0 + d1) / 2)
-    # local z must become the outward normal: rotate around y
-    m.R(0, math.atan2(nx, nz) - 0.0, 0)
-    m.v[:, 1] += y0
-    mx, mz = (xa + xb) / 2, (za + zb) / 2
-    return m.T(mx, 0, mz)
-
-
-def arch_window(p0, p1, t, w, y0, y1, out=0.06, frame=True, c=GLASS):
-    """A window with a round head at fraction t along the wall p0→p1."""
-    (xa, za), (xb, zb) = p0, p1
-    L = math.hypot(xb - xa, zb - za)
-    ux, uz = (xb - xa) / L, (zb - za) / L
-    nx, nz = uz, -ux
-    cx, cz = xa + ux * L * t, za + uz * L * t
-    r = w / 2
-    yc = y1 - r
-    pts = [(-r, y0), (r, y0)] + [(r * math.cos(a), yc + r * math.sin(a)) for a in np.linspace(0, math.pi, 7)] + [(-r, y0)]
-    V = [(cx + ux * s + nx * out, y, cz + uz * s + nz * out) for s, y in [(0.0, (y0 + yc) / 2)] + pts[:-1]]
-    n = len(V) - 1
-    F = [(0, i % n + 1, (i + 1) % n + 1) for i in range(n)]
-    F = [(a, c2, b) for a, b, c2 in F]
-    ms = [Mesh(V, F, c)]
-    if frame:
-        ms.append(panel((cx - ux * (r + 0.35), cz - uz * (r + 0.35)), (cx + ux * (r + 0.35), cz + uz * (r + 0.35)),
-                        y0 - 0.35, y0 - 0.1, marble(1.04), out + 0.03))
-    return ms
-
-
-def rect_window(p0, p1, t, w, y0, y1, out=0.06, hood=True):
-    (xa, za), (xb, zb) = p0, p1
-    L = math.hypot(xb - xa, zb - za)
-    ux, uz = (xb - xa) / L, (zb - za) / L
-    cx, cz = xa + ux * L * t, za + uz * L * t
-    a = (cx - ux * w / 2, cz - uz * w / 2); b = (cx + ux * w / 2, cz + uz * w / 2)
-    ms = [panel(a, b, y0, y1, GLASS, out)]
-    if hood:
-        a2 = (cx - ux * (w / 2 + 0.4), cz - uz * (w / 2 + 0.4)); b2 = (cx + ux * (w / 2 + 0.4), cz + uz * (w / 2 + 0.4))
-        ms.append(slab_on(a2, b2, y1 + 0.15, y1 + 0.55, 0.0, 0.35, marble(1.05)))
-    return ms
-
-
-# ── Generic palace range ─────────────────────────────────────────────────────
-def balustrade_ring(ring, y, h=1.4, step=3.0, urns=True, holes_in=()):
-    """Balustrade along a ring at height y: a base, a rail, dark gaps between balusters, pedestals with urns."""
-    out = []
-    P = ccw(ring)
-    for i in range(len(P)):
-        p0, p1 = P[i], P[(i + 1) % len(P)]
-        L = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
-        if L < 1.0:
-            continue
-        mid = ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)
-        if any(inside(mid, h_) for h_ in holes_in):
-            continue
-        out.append(slab_on(p0, p1, y, y + 0.25, -0.35, 0.05, marble(1.03)))
-        out.append(slab_on(p0, p1, y + h - 0.22, y + h, -0.35, 0.05, marble(1.05)))
-        out.append(panel(p0, p1, y + 0.25, y + h - 0.22, marble(0.86), -0.12))
-        n = max(1, int(L / step))
-        ux, uz = (p1[0] - p0[0]) / L, (p1[1] - p0[1]) / L
-        for k in range(n + 1):
-            x, z = p0[0] + ux * L * k / n, p0[1] + uz * L * k / n
-            out.append(B(x - 0.3, x + 0.3, y, y + h + 0.1, z - 0.3, z + 0.3, marble(1.04)))
-            if urns and k % 2 == 0:
-                out.append(lathe([(0.0, 0), (0.22, 0.05), (0.32, 0.35), (0.18, 0.65), (0.08, 0.95), (0, 1.0)],
-                                 marble(1.08), 8).T(x, y + h + 0.1, z))
-    return out
-
-
-def palace_range(ring, top, others=(), bay=4.3, storeys=None, plinth=2.6, cornice=True, bal=True, wall_c=None):
-    """A range of the palace: the walls from the foundation to `top` (cornice), the plinth, string course, cornice,
-    pilasters and windows on every outer wall that is not inside another building, the flat roof, balustrade."""
-    if storeys is None:
-        storeys = [("arch", plinth + 1.0, top * 0.53), ("rect", top * 0.62, top * 0.86)]
-    wc = wall_c or marble()
-    P = ccw(ring)
-    out = [extrude(P, FOUND, top, wc, top_c=LEAD)]
-    out.append(extrude(offset(P, 0.25), FOUND, plinth, marble(0.95), top=False))
-    out.append(extrude(offset(P, 0.18), top * 0.565, top * 0.565 + 0.5, marble(1.04), top=False))      # string course
-    if cornice:
-        out.append(extrude(offset(P, 0.45), top - 0.8, top - 0.3, marble(1.05), top=False))
-        out.append(extrude(offset(P, 0.8), top - 0.3, top, marble(1.07), top_c=LEAD))
-    for i in range(len(P)):
-        p0, p1 = P[i], P[(i + 1) % len(P)]
-        L = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
-        if L < 3.5:
-            continue
-        ux, uz = (p1[0] - p0[0]) / L, (p1[1] - p0[1]) / L
-        mid = ((p0[0] + p1[0]) / 2 + uz * 1.0, (p0[1] + p1[1]) / 2 - ux * 1.0)
-        if any(inside(mid, o) for o in others):
-            continue
-        n = max(1, int(round(L / bay)))
-        for k in range(n + 1):                                         # pilasters
-            if 0 < k < n or n == 1:
-                t = k / n
-                x, z = p0[0] + ux * L * t, p0[1] + uz * L * t
-                a, b = (x - ux * 0.45, z - uz * 0.45), (x + ux * 0.45, z + uz * 0.45)
-                out.append(slab_on(a, b, plinth, top - 0.8, 0.0, 0.28, marble(1.02)))
-        for k in range(n):
-            t = (k + 0.5) / n
-            for kind, y0, y1 in storeys:
-                w = min(1.9, L / n * 0.45)
-                if kind == "arch":
-                    out += arch_window(p0, p1, t, w, y0, y1)
-                else:
-                    out += rect_window(p0, p1, t, w, y0, y1)
-            # little basement window
-            out += rect_window(p0, p1, t, min(1.2, L / n * 0.3), 0.6, 1.6, hood=False)
-    if bal:
-        out += balustrade_ring(offset(P, 0.5), top)
-    return out
-
-
-def hip_roof(x0, x1, z0, z1, y, rise, c=LEAD):
-    hx, hz = (x1 - x0) / 2, (z1 - z0) / 2
-    k = min(hx, hz)
-    return frustum(hx, hz, 0, max(hx - k * 0.9, 0.3), max(hz - k * 0.9, 0.3), rise, c).T((x0 + x1) / 2, y, (z0 + z1) / 2)
-
-
-def pediment(xc, zf, w, y, h, depth=1.2, c=None, side=1):
-    """A triangular pediment facing +z (side=+1) at z = zf."""
-    c = c or marble(1.05)
-    z0, z1 = sorted((zf, zf - side * depth))
-    V = [(xc - w / 2, y, z0), (xc + w / 2, y, z0), (xc, y + h, z0), (xc - w / 2, y, z1), (xc + w / 2, y, z1), (xc, y + h, z1)]
-    F = [(0, 1, 2), (3, 5, 4), (0, 3, 4), (0, 4, 1), (1, 4, 5), (1, 5, 2), (0, 2, 5), (0, 5, 3)]
-    m = Mesh(V, F, c)
-    out = [m]
-    # the raking cornices
-    out.append(tube([(xc - w / 2 - 0.3, y, zf + side * 0.2), (xc, y + h + 0.25, zf + side * 0.2), (xc + w / 2 + 0.3, y, zf + side * 0.2)], 0.28, marble(1.08), 4))
-    out.append(B(xc - w / 2 - 0.3, xc + w / 2 + 0.3, y - 0.4, y, zf - side * depth, zf + side * 0.35, marble(1.08)))
-    return out
-
-
-# ── The main palace ──────────────────────────────────────────────────────────
-WING_TOP = 16.0                      # cornice of the Mabeyn and the Harem (balustrade to 17.4)
-HALL_TOP = 29.5                      # cornice of the Ceremonial Hall block (balustrade to 31.5)
-HALL = [(-29.0, -30.7), (34.4, -30.7), (34.4, 22.3), (10.6, 22.3), (10.6, 28.4), (-16.4, 28.4), (-16.4, 22.0), (-29.0, 22.0)]
-AXIS = -2.9                          # the axis of the sea front of the hall (its central projection, the sea gate)
-
-
-def ceremonial_hall():
-    out = []
-    P = ccw(HALL)
-    out.append(extrude(P, FOUND, HALL_TOP, marble(), top_c=LEAD))
-    out.append(extrude(offset(P, 0.3), FOUND, 3.0, marble(0.95), top=False))
-    out.append(extrude(offset(P, 0.35), 16.6, 17.6, marble(1.05), top=False))           # entablature between the storeys
-    out.append(extrude(offset(P, 0.6), HALL_TOP - 1.6, HALL_TOP - 0.6, marble(1.05), top=False))
-    out.append(extrude(offset(P, 1.0), HALL_TOP - 0.6, HALL_TOP, marble(1.08), top_c=LEAD))
-    out += balustrade_ring(offset(P, 0.7), HALL_TOP, h=2.0, step=4.5)
-    # The two façades (sea +z, land −z): seven bays, paired giant columns on both storeys, arched windows
-    for side, zf, xs in ((1, 28.4, (-16.4, 10.6)), (1, 22.3, (10.6, 34.4)), (1, 22.0, (-29.0, -16.4)), (-1, -30.7, (-29.0, 34.4))):
-        x0, x1 = xs
-        nb = max(1, int(round((x1 - x0) / 9.0)))
-        for k in range(nb + 1):
-            x = x0 + (x1 - x0) * k / nb
-            for dx in (-0.75, 0.75):
-                xx = min(max(x + dx, x0 + 0.5), x1 - 0.5)
-                for y0, h in ((3.0, 13.6), (17.6, 10.3)):
-                    out.append(cyl(0.42, 0.38, h, marble(1.06), 8).T(xx, y0, zf + side * 0.45))
-                    out.append(B(xx - 0.55, xx + 0.55, y0 + h - 0.6, y0 + h, zf, zf + side * 1.0, marble(1.08)))   # capital
-        for k in range(nb):
-            xc = x0 + (x1 - x0) * (k + 0.5) / nb
-            p0, p1 = ((xc + 2, zf), (xc - 2, zf)) if side > 0 else ((xc - 2, zf), (xc + 2, zf))
-            out += arch_window(p0, p1, 0.5, 2.8, 4.2, 13.2, frame=False)
-            out.append(B(xc - 1.9, xc + 1.9, 13.6, 15.8, zf, zf + side * 0.2, marble(1.1)))                  # carved panel
-            for dx in (-0.8, 0.8):                                                                             # paired windows
-                q0, q1 = ((xc + dx + 0.6, zf), (xc + dx - 0.6, zf)) if side > 0 else ((xc + dx - 0.6, zf), (xc + dx + 0.6, zf))
-                out += arch_window(q0, q1, 0.5, 1.15, 19.8, 24.6, frame=False)
-            out += pediment(xc, zf + side * 0.15, 4.4, 25.2, 1.2, depth=0.4, side=side)                         # window crests
-            out.append(cyl(0.7, 0.7, 0.15, marble(1.12), 12).R(math.pi / 2, 0, 0).T(xc, 27.0, zf + side * 0.1))  # roundel
-    # Sides (±x) above the wings: the upper windows
-    for sx, xf in ((-1, -29.0), (1, 34.4)):
-        for k in range(5):
-            z = -26 + 10 * k + 2
-            p0, p1 = ((xf, z + 1.5), (xf, z - 1.5)) if sx < 0 else ((xf, z - 1.5), (xf, z + 1.5))
-            out += arch_window(p0, p1, 0.5, 1.6, 19.8, 25.0, frame=False)
-            out.append(B(xf - 0.4, xf + 0.4, 17.6, HALL_TOP - 1.6, z + 2.8, z + 3.8, marble(1.05)) if False else
-                       B(*sorted((xf, xf + sx * 0.35)), 17.6, HALL_TOP - 1.6, z + 3.4, z + 4.3, marble(1.04)))
-    # The roof over the dome of the hall: a broad lead pyramid with a flat top, a small lantern, the rod
-    cx, cz = 2.7, -4.2
-    out.append(frustum(30.5, 25.5, 0.0, 6.0, 5.0, 7.4, LEAD).T(cx, HALL_TOP, cz))
-    out.append(frustum(6.0, 5.0, 0.0, 2.2, 2.2, 1.4, (0.62, 0.64, 0.65)).T(cx, HALL_TOP + 7.4, cz))
-    out.append(cyl(1.2, 1.0, 1.2, SKY_GLASS, 10).T(cx, HALL_TOP + 8.8, cz))
-    out.append(cyl(1.3, 0.1, 0.9, LEAD, 10).T(cx, HALL_TOP + 10.0, cz))
-    out.append(cyl(0.06, 0.04, 5.5, (0.3, 0.3, 0.3), 4).T(cx, HALL_TOP + 10.9, cz))
-    # The round sea porch on the axis: marble steps in a half circle
-    for k in range(4):
-        r = 7.0 - k * 1.1
-        prof = [(cx2, cz2) for cx2, cz2 in [(AXIS + r * math.cos(a), 28.4 + r * math.sin(a)) for a in np.linspace(0, math.pi, 13)]]
-        out.append(extrude(ccw(prof), FOUND, 0.35 * (k + 1), marble(1.0 + 0.02 * k)))
-    return out
-
-
-def side_avant_corps(x0, x1, zf):
-    """Raised centre of a wing on the sea front, with its pediment and a small portico of columns."""
-    out = [B(x0, x1, WING_TOP, WING_TOP + 3.2, zf - 13, zf, marble())]
-    out.append(B(x0 - 0.4, x1 + 0.4, WING_TOP + 3.2, WING_TOP + 3.8, zf - 13.4, zf + 0.4, marble(1.07)))
-    out += pediment((x0 + x1) / 2, zf + 0.4, x1 - x0 + 0.8, WING_TOP + 3.8, 3.6, depth=13.8)
-    for k in range(6):
-        x = x0 + 2.0 + (x1 - x0 - 4.0) * k / 5
-        out.append(cyl(0.45, 0.4, WING_TOP - 3.4, marble(1.06), 8).T(x, 2.6, zf + 1.2))
-    out.append(B(x0 + 1.2, x1 - 1.2, 2.2, 2.6, zf, zf + 2.0, marble(1.05)))
-    out.append(B(x0 + 1.2, x1 - 1.2, WING_TOP - 0.8, WING_TOP, zf, zf + 2.0, marble(1.07)))
-    return out
-
-
-def palace():
-    out = []
-    hall = HALL
-    others_s = [MUAYEDE, hall, HAREM]
-    out += palace_range(SELAMLIK, WING_TOP, others=[MUAYEDE, hall])
-    out += palace_range([p for p in MUAYEDE if p[1] <= 28.6], WING_TOP, others=[SELAMLIK, HAREM, hall])
-    out += palace_range(HAREM, WING_TOP, others=[MUAYEDE, hall])
-    out += ceremonial_hall()
-    # low lead hips behind the balustrades (seen on the photos from the Bosphorus)
-    for x0, x1, z0, z1 in ((-139.0, -48.0, -13.5, 20.0), (-129.0, -112.0, -21.5, -13.5), (48.0, 140.0, -13.0, 22.0),
-                           (106.0, 142.0, -108.0, -14.0), (-46.0, -30.0, -15.0, 17.0), (35.0, 44.5, -17.0, 17.5)):
-        out.append(hip_roof(x0, x1, z0, z1, WING_TOP, 2.6))
-    out += side_avant_corps(-108.2, -79.1, 25.0)
-    out += side_avant_corps(79.9, 110.4, 27.7)
-    # the end pavilions of the sea front, slightly raised
-    for x0, x1, zf in ((-140.0, -130.7, 24.8), (132.6, 141.2, 27.8), (-56.1, -47.0, 25.1), (47.9, 58.4, 26.9)):
-        out.append(B(x0, x1, WING_TOP, WING_TOP + 1.8, zf - 9, zf, marble(1.02)))
-        out.append(B(x0 - 0.3, x1 + 0.3, WING_TOP + 1.8, WING_TOP + 2.3, zf - 9.3, zf + 0.3, marble(1.07)))
-    # the glass dome over the central hall of the Mabeyn
-    gx, gz = -88.0, 2.0
-    out.append(cyl(7.4, 7.4, 2.4, marble(1.03), 20).T(gx, WING_TOP - 0.5, gz))
-    out.append(lathe([(7.0, 0), (6.6, 1.6), (5.4, 3.2), (3.6, 4.3), (1.5, 4.9), (0, 5.0)], SKY_GLASS, 20).T(gx, WING_TOP + 1.9, gz))
-    for k in range(12):
-        a = 2 * math.pi * k / 12
-        out.append(tube([(gx + r * math.cos(a), WING_TOP + 1.9 + y, gz + r * math.sin(a)) for r, y in
-                         ((7.05, 0), (6.65, 1.6), (5.45, 3.2), (3.65, 4.3), (1.5, 4.9))], 0.08, (0.85, 0.85, 0.82), 4))
-    out.append(lathe([(0.5, 0), (0.35, 0.6), (0, 1.0)], GILT, 8).T(gx, WING_TOP + 6.9, gz))
-    return out
-
-
-def veliahd():
-    """The Crown Prince's apartments (now the Painting Museum): a lower range with a columned portico."""
-    out = palace_range(VELIAHD, 14.5, others=[])
-    out.append(hip_roof(155.0, 229.0, -6.0, 25.0, 14.5, 2.4))
-    x0, x1, zf = 184.8, 199.9, 28.8
-    out.append(B(x0 - 1, x1 + 1, FOUND, 2.4, zf, zf + 5.0, marble(1.0)))
-    for k in range(6):
-        x = x0 + (x1 - x0) * k / 5
-        out.append(cyl(0.5, 0.45, 10.2, marble(1.06), 8).T(x, 2.4, zf + 4.2))
-    out.append(B(x0 - 0.8, x1 + 0.8, 12.6, 14.3, zf, zf + 5.0, marble(1.07)))
-    out += pediment((x0 + x1) / 2, zf + 5.0, x1 - x0 + 1.6, 14.3, 3.4, depth=5.2)
-    return out
-
-
-def minor(ring, top, c=None, parapet=True):
-    c = c or marble(0.97)
-    P = ccw(ring)
-    out = [extrude(P, FOUND, top, c, top_c=LEAD)]
-    out.append(extrude(offset(P, 0.3), top - 0.5, top, marble(1.05), top_c=LEAD))
-    if parapet:
-        out.append(extrude(offset(P, 0.3), top, top + 0.9, marble(1.04), holes=[offset(P, -0.1)], top=True))
-    for i in range(len(P)):
-        p0, p1 = P[i], P[(i + 1) % len(P)]
-        L = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
-        if L < 4:
-            continue
-        n = int(L / 3.6)
-        for k in range(n):
-            t = (k + 0.5) / n
-            for y0, y1 in ((1.2, top * 0.42), (top * 0.55, top * 0.85)) if top > 7 else ((1.0, top * 0.7),):
-                out += rect_window(p0, p1, t, 1.2, y0, y1, hood=False)
-    return out
-
-
-# ── Gates ────────────────────────────────────────────────────────────────────
-def triumphal_gate(w, d, h, arch_w, arch_h, c=None):
-    """A gate block w wide (x) and d deep (z), centred on the origin, with a round-headed passage along z,
-    paired columns on both faces, an attic with a crest and urns. Faces ±z."""
-    c = c or marble(1.04)
-    out = []
-    hw = w / 2
-    r = arch_w / 2
-    yc = arch_h - r
-    # piers either side of the passage, the lintel/arch block above
-    out.append(B(-hw, -r, FOUND, h * 0.72, -d / 2, d / 2, c))
-    out.append(B(r, hw, FOUND, h * 0.72, -d / 2, d / 2, c))
-    out.append(B(-r, r, yc + r, h * 0.72, -d / 2, d / 2, c))
-    seg = 8                                                                          # the vault spandrels
-    for s in (-1, 1):
-        V, F = [], []
-        pts = [(s * r * math.cos(a), yc + r * math.sin(a)) for a in np.linspace(0, math.pi / 2, seg + 1)]
-        for zz in (-d / 2, d / 2):
-            V += [(s * r, yc + r, zz)] + [(x, y, zz) for x, y in pts]
-        n = seg + 2
-        for i in range(1, n - 1):
-            F += [(0, i, i + 1), (n, n + i + 1, n + i)]
-        for i in range(1, n - 1):
-            a, b = i, i + 1
-            F += [(a, b, n + b), (a, n + b, n + a)]
-        out.append(Mesh(V, F, c))
-    out.append(B(-r, r, -0.05, 0.0, -d / 2, d / 2, PAVE))
-    for zf, s in ((d / 2, 1), (-d / 2, -1)):
-        for x in (-r - 0.8, -r - 2.0, r + 0.8, r + 2.0):
-            if abs(x) < hw - 0.4:
-                out.append(cyl(0.45, 0.4, h * 0.62, marble(1.08), 8).T(x, 0.6, zf + s * 0.5))
-        out.append(B(-hw - 0.3, hw + 0.3, h * 0.62 + 0.6, h * 0.72, zf - s * 0.2, zf + s * 1.0, marble(1.09)))
-        out.append(cyl(0.9, 0.9, 0.2, GILT, 14).R(math.pi / 2, 0, 0).T(0, h * 0.82, zf + s * 0.15))    # tughra roundel
-        for x in (-hw * 0.6, hw * 0.6):
-            q0, q1 = ((x + 1.0, zf), (x - 1.0, zf)) if s > 0 else ((x - 1.0, zf), (x + 1.0, zf))
-            out += arch_window(q0, q1, 0.5, 1.8, 2.0, h * 0.42, out=0.08, frame=False,
-                               c=marble(0.8))
-    out.append(B(-hw + 0.5, hw - 0.5, h * 0.72, h * 0.88, -d / 2 + 0.3, d / 2 - 0.3, c))              # attic
-    out.append(B(-hw * 0.45, hw * 0.45, h * 0.88, h * 0.97, -d / 2 + 0.6, d / 2 - 0.6, marble(1.06)))  # crest
-    out.append(lathe([(1.4, 0), (1.2, 0.5), (0.6, 0.9), (0, 1.1)], marble(1.1), 10).S(1, 1, 0.6).T(0, h * 0.97, 0))
-    for x in (-hw + 0.8, hw - 0.8):
-        for z in (-d / 2 + 0.8, d / 2 - 0.8):
-            out.append(lathe([(0, 0), (0.4, 0.1), (0.55, 0.6), (0.3, 1.1), (0.1, 1.6), (0, 1.7)], marble(1.1), 8).T(x, h * 0.88, z))
-    return out
-
-
-def place(ms, x, z, rot):
-    for m in ms:
-        m.R(0, rot, 0).T(x, 0, z)
-    return ms
-
-
-def clock_tower():
-    """Dolmabahçe Clock Tower (Sarkis Balyan, 1890–1895): four tiers of grey stone, 27 m."""
-    C = CLOCK_STONE
-    out = []
-    tiers = [(-2.5, 1.0, 11.6), (1.0, 9.6, 11.0), (9.6, 10.5, 12.0), (10.5, 15.8, 9.4), (15.8, 16.6, 10.2),
-             (16.6, 20.4, 7.8), (20.4, 21.2, 9.2), (21.2, 24.6, 6.8), (24.6, 25.2, 7.6), (25.2, 26.2, 4.2)]
-    for k, (y0, y1, s) in enumerate(tiers):
-        out.append(B(-s / 2, s / 2, y0, y1, -s / 2, s / 2, tuple(np.clip(np.asarray(C) * (1.0 + 0.04 * (k % 2)), 0, 1))))
-    for s, y0, y1 in ((11.0, 1.0, 9.6), (9.4, 10.5, 15.8)):                                 # paired corner columns
-        for sx in (-1, 1):
-            for sz in (-1, 1):
-                for px, pz in ((s / 2 + 0.2, s / 2 - 1.0), (s / 2 - 1.0, s / 2 + 0.2)):
-                    out.append(cyl(0.3, 0.28, y1 - y0, (0.72, 0.70, 0.66), 8).T(sx * px, y0, sz * pz))
-    for f in range(4):                                                                       # doors, windows, clocks
-        rot = f * math.pi / 2
-        ms = []
-        ms += arch_window((1.3, 5.5), (-1.3, 5.5), 0.5, 2.4, 1.0, 6.5, out=0.05, frame=False, c=(0.36, 0.25, 0.16))
-        ms += arch_window((0.9, 4.7), (-0.9, 4.7), 0.5, 1.6, 11.2, 15.0, out=0.05, frame=False)
-        ms += [panel((0.8, 3.9), (-0.8, 3.9), 17.2, 19.8, GLASS, 0.05)]
-        ms.append(cyl(1.15, 1.15, 0.12, (0.95, 0.95, 0.93), 16).R(math.pi / 2, 0, 0).T(0, 22.9, 3.45))
-        ms.append(tube([(1.2 * math.cos(a), 22.9 + 1.2 * math.sin(a), 3.5) for a in np.linspace(0, 2 * math.pi, 17)], 0.1, (0.25, 0.25, 0.25), 4))
-        ms.append(B(-0.03, 0.03, 22.9, 23.8, 3.55, 3.6, (0.1, 0.1, 0.1)))
-        ms += pediment(0, 3.8, 3.4, 24.6, 1.3, depth=0.6)
-        for m in ms:
-            m.R(0, rot, 0)
-        out += ms
-    out += balustrade_ring(rect(-4.6, 4.6, -4.6, 4.6), 21.2, h=1.0, step=2.3, urns=False)
-    out.append(lathe([(2.1, 0), (1.6, 0.4), (0.6, 0.8), (0, 0.9)], (0.5, 0.52, 0.53), 8).T(0, 26.2, 0))
-    out.append(cyl(0.05, 0.04, 2.0, (0.2, 0.2, 0.2), 4).T(0, 26.9, 0))
-    out.append(B(-0.6, 0.6, 28.3, 28.36, -0.03, 0.03, (0.2, 0.2, 0.2)))
-    return out
-
-
-def sea_gate(x, z, w=4.8, h=9.5, big=False):
-    """An ornate sea gate of the quay railing: two pairs of marble piers, the entablature and an arched crest."""
-    out = []
-    k = 1.2 if big else 1.0
-    for s in (-1, 1):
-        for dx in (0.0, 1.5):
-            px = s * (w / 2 + 0.7 + dx) * k
-            out.append(B(px - 0.6, px + 0.6, -0.2, h * 0.65 * k, -0.6, 0.6, marble(1.06)))
-            out.append(lathe([(0, 0), (0.35, 0.1), (0.5, 0.5), (0.25, 0.9), (0.1, 1.4), (0, 1.5)], marble(1.1), 8).T(px, h * 0.65 * k + 0.6, 0))
-        out.append(B(s * (w / 2) * k - 0.05 * s, s * (w / 2 + 3.0) * k, h * 0.65 * k, h * 0.65 * k + 0.6, -0.8, 0.8, marble(1.08)))
-    out.append(B(-w / 2 * k - 0.4, w / 2 * k + 0.4, h * 0.65 * k - 0.4, h * 0.65 * k + 0.6, -0.8, 0.8, marble(1.08)))
-    out.append(tube([((w / 2) * k * math.cos(a), h * 0.65 * k + 0.6 + (w / 2) * k * 0.6 * math.sin(a), 0) for a in np.linspace(0, math.pi, 11)],
-                    0.35, marble(1.1), 6))
-    out.append(lathe([(0.8, 0), (0.6, 0.6), (0, 1.3)], GILT, 8).S(1, 1, 0.5).T(0, h * 0.65 * k + 0.6 + w / 2 * k * 0.6, 0))
-    for s in (-1, 1):                                                                         # the iron leaves
-        for j in range(5):
-            xx = s * (0.15 + (w / 2 * k - 0.3) * j / 4)
-            out.append(B(xx - 0.05, xx + 0.05, 0.0, h * 0.5 * k, -0.05, 0.05, IRON))
-        for y in (0.3, h * 0.25 * k, h * 0.5 * k):
-            out.append(B(*sorted((s * 0.05, s * w / 2 * k)), y - 0.06, y + 0.06, -0.06, 0.06, IRON))
-        out.append(cyl(0.6, 0.6, 0.06, GILT, 10).R(math.pi / 2, 0, 0).T(s * w / 4 * k, h * 0.36 * k, 0))
-    for m in out:
-        m.T(x, 0, z)
-    return out
-
-
-# ── Quay, railing, grounds ───────────────────────────────────────────────────
-QUAY_TOP = 0.3
-
-
-def coast_quay():
-    """The marble quay: the coastline of OSM between the clock tower and the end of the palace grounds."""
-    pts = [p for p in COAST if -365 <= p[0] <= 236]
-    pts = [(-362.3, 49.0)] + [p for p in pts if p[0] > -362.3] + [(234.6, 59.2)]
-    pts.sort()
-    out = []
-    for (xa, za), (xb, zb) in zip(pts, pts[1:]):
-        if xb - xa < 0.5:
-            continue
-        # wall face towards the sea (+z): a slab 1.2 m thick, from the sea bed up to the coping
-        out.append(slab_on((xb, zb), (xa, za), -7.0, QUAY_TOP - 0.2, -1.2, 0.0, QUAY))
-        out.append(slab_on((xb, zb), (xa, za), QUAY_TOP - 0.2, QUAY_TOP, -1.4, 0.25, marble(1.02)))
-        out.append(slab_on((xb, zb), (xa, za), -2.6, -2.1, 0.0, 0.08, (0.40, 0.42, 0.38)))     # the tide line
-    return out, pts
-
-
-def quay_line_z(pts, x):
-    for (xa, za), (xb, zb) in zip(pts, pts[1:]):
-        if xa <= x <= xb:
-            return za + (zb - za) * (x - xa) / max(xb - xa, 1e-6)
-    return pts[0][1] if x < pts[0][0] else pts[-1][1]
-
-
-def railing(pts, gates):
-    out = []
-    x = -352.0
-    posts = []
-    while x <= 232.0:
-        posts.append(x); x += 8.6
-    gx = [g[0] for g in gates]
-    for i, x in enumerate(posts):
-        if any(abs(x - g) < 6.0 for g in gx):
-            continue
-        z = quay_line_z(pts, x) - 2.0
-        out.append(B(x - 0.5, x + 0.5, -0.2, 0.9, z - 0.5, z + 0.5, marble(1.03)))
-        out.append(B(x - 0.38, x + 0.38, 0.9, 3.6, z - 0.38, z + 0.38, marble(1.06)))
-        out.append(lathe([(0, 0), (0.3, 0.1), (0.42, 0.45), (0.2, 0.8), (0, 1.3)], marble(1.1), 6).T(x, 3.6, z))
-    # the plinth, the rails and the bars between the posts (bars every 1.4 m)
-    xs = np.arange(-352.0, 232.0, 1.4)
-    for x in xs:
-        if any(abs(x - g) < 3.3 for g in gx):
-            continue
-        z = quay_line_z(pts, x) - 2.0
-        out.append(B(x - 0.04, x + 0.04, 0.9, 2.9, z - 0.04, z + 0.04, IRON))
-    seg = [x for x in np.arange(-352.0, 232.1, 4.3)]
-    for xa, xb in zip(seg, seg[1:]):
-        if any(xa - 3.3 < g < xb + 3.3 for g in gx):
-            continue
-        za, zb = quay_line_z(pts, xa) - 2.0, quay_line_z(pts, xb) - 2.0
-        out.append(slab_on((xb, zb), (xa, za), -0.2, 0.9, -0.35, 0.35, marble(1.0)))
-        for y in (1.1, 2.9):
-            out.append(tube([(xa, y, za), (xb, y, zb)], 0.05, IRON, 4))
-    for x, big in gates:
-        z = quay_line_z(pts, x) - 2.0
-        out += sea_gate(x, z, big=big)
-    return out
-
-
-def pool(ring, y=0.0, rim=0.45, c=WATER, rim_h=0.5):
-    P = ccw(ring)
-    return [extrude(offset(P, rim), y - 0.1, y + rim_h, marble(1.03), holes=[P]),
-            extrude(P, y - 0.6, y + rim_h - 0.2, c)]
-
-
-def fountain(x, z, h=3.0):
-    return [lathe([(0.6, 0), (0.4, 0.8), (1.6, 1.2), (1.7, 1.45), (0.3, 1.45), (0.25, h - 0.6), (0.8, h - 0.4),
-                   (0.85, h - 0.25), (0.1, h - 0.25), (0.05, h)], marble(1.08), 14).T(x, 0, z)]
-
-
-def grounds():
-    out = []
-    P = ccw(PRECINCT)
-    out.append(extrude(P, -6.0, 0.0, QUAY, top_c=PAVE))
-    for L in LAWNS:
-        if abs(ring_area(L)) < 4:
-            continue
-        out.append(extrude(ccw(L), -0.2, 0.12, (0.30, 0.42, 0.20), top_c=LAWN))
-    out += pool(SWAN_POOL)
-    out += fountain(-213.4, -1.4, 4.2)
-    for st in (STAR_W, STAR_E):
-        out += pool(st, rim=0.3, rim_h=0.4)
-    out += pool(HAREM_POOL)
-    out += fountain(67.4, -78.3, 3.0)
-    out += pool(HAREM_POND, rim=0.3)
-    # walls of the grounds
-    for line, h in WALLS:
-        for (xa, za), (xb, zb) in zip(line, line[1:]):
-            if math.hypot(xb - xa, zb - za) < 0.3:
-                continue
-            out.append(slab_on((xa, za), (xb, zb), -2.0, h, -0.45, 0.45, BRICK_WALL))
-            out.append(slab_on((xa, za), (xb, zb), h, h + 0.3, -0.65, 0.65, marble(1.04)))
-    return out
-
-
-# ── Trees ────────────────────────────────────────────────────────────────────
-def blob(cx, cy, cz, r, flat, col, seed, seg=8, rings=5):
-    m = sphere(r, col, seg, rings).S(1, flat, 1)
-    crumple(m, r * 0.3, 1.3 / r, seed)
-    m.T(cx, cy, cz)
-    c = np.asarray(col, float)
-    lo = cy - r * flat
-
-    def tint(v):
-        t = np.clip((v[:, 1] - lo) / (2 * r * flat + 1e-6), 0, 1)
-        k = 0.68 + 0.42 * t + 0.14 * (noise3(v, 0.9, seed) - 0.5)
-        return np.clip(np.outer(k, c), 0, 1)
-    return m.paint(tint)
-
-
-def broadleaf(x, z, h, crown, seed, col=(0.22, 0.36, 0.17)):
-    rr = np.random.default_rng(seed)
-    BK = (0.36, 0.30, 0.24)
-    out = [cyl(0.35, 0.22, h * 0.55, BK, 6).T(x, -0.2, z)]
-    for k in range(6):
-        a = rr.uniform(0, 2 * math.pi); d = crown * 0.25 * rr.random()
-        out.append(blob(x + d * math.cos(a), h * (0.55 + 0.25 * rr.random()), z + d * math.sin(a),
-                        crown * (0.28 + 0.1 * rr.random()), 0.8, col, seed + k))
-    return out
-
-
-def cypress(x, z, h, seed):
-    col = (0.14, 0.25, 0.14)
-    m = lathe([(0.0, 0), (0.9, 0.4), (1.25, h * 0.3), (1.05, h * 0.65), (0.45, h * 0.92), (0, h)], col, 8)
-    crumple(m, 0.18, 1.2, seed)
-    return [cyl(0.2, 0.2, 0.6, (0.35, 0.28, 0.22), 5).T(x, -0.2, z), m.T(x, 0.3, z)]
-
-
-def palm(x, z, h, seed):
-    rr = np.random.default_rng(seed)
-    out = [cyl(0.32, 0.25, h, (0.48, 0.40, 0.30), 6).T(x, -0.2, z)]
-    for k in range(9):
-        a = 2 * math.pi * k / 9 + rr.normal(0, 0.2)
-        tip = (x + 3.2 * math.cos(a), h - 1.4, z + 3.2 * math.sin(a))
-        out.append(tube([(x, h, z), (x + 1.8 * math.cos(a), h + 0.5, z + 1.8 * math.sin(a)), tip], 0.28, (0.27, 0.40, 0.18), 4))
-    return out
-
-
-def cedar(x, z, h, crown, seed):
-    rr = np.random.default_rng(seed)
-    out = [cyl(0.5, 0.3, h * 0.7, (0.35, 0.30, 0.26), 6).T(x, -0.2, z)]
-    for k, t in enumerate((0.35, 0.5, 0.65, 0.8, 0.93)):
-        for j in range(3):
-            a = rr.uniform(0, 2 * math.pi); d = crown * 0.32 * (1 - t) * rr.random()
-            out.append(blob(x + d * math.cos(a), h * t, z + d * math.sin(a), crown * 0.5 * (1.1 - t), 0.3,
-                            (0.18, 0.29, 0.22), seed + 10 * k + j))
-    return out
-
-
-# Trees: OSM maps none inside the grounds; these follow the photos — palms and cedars along the quay garden,
-# cypresses and broadleaf trees in the gardens of the Mabeyn and the Harem.
 TREES = [
     ("palm", -120.0, 36.0, 11), ("palm", -66.0, 37.0, 10), ("palm", 22.0, 38.0, 11), ("cedar", 64.0, 41.0, 14),
     ("cedar", 120.0, 42.0, 15), ("cypress", 85.0, 41.0, 13), ("cypress", -25.0, 38.0, 12), ("cypress", -150.0, 38.0, 12),
@@ -769,69 +160,802 @@ TREES = [
 ]
 
 
-def trees():
-    out = []
+C3 = O.C3
+MARBLE, SHADE, LEAD, LEAD_D = C3(0.80, 0.765, 0.69), C3(0.62, 0.585, 0.515), O.LEAD, O.LEAD_D
+WALLC, TRIM, WHITE = C3(0.765, 0.715, 0.62), C3(0.835, 0.805, 0.735), C3(0.87, 0.865, 0.84)
+GLASS, WOOD, IRON, GOLD = C3(0.105, 0.12, 0.135), C3(0.30, 0.20, 0.13), C3(0.86, 0.86, 0.83), O.GOLD
+GREY, PAVING, GRAVEL = C3(0.60, 0.585, 0.545), C3(0.67, 0.65, 0.60), C3(0.66, 0.61, 0.52)
+GRASS, BOX_C, ROSE, TILEC = C3(0.235, 0.35, 0.135), C3(0.13, 0.225, 0.095), C3(0.70, 0.455, 0.41), C3(0.58, 0.335, 0.235)
+RQ = np.random.default_rng(1856)
+WING, HALLT, AX = 15.6, 29.3, 0.8         # the cornice of the wings, that of the Ceremonial Hall, and its axis
+X0, X1, P0, P1 = AX - 31.7, AX + 31.7, AX - 13.6, AX + 13.6
+ZF, ZC, ZB = 24.4, 25.8, -30.7
+HALL = [(X0, ZB), (X1, ZB), (X1, ZF), (P1, ZF), (P1, ZC), (P0, ZC), (P0, ZF), (X0, ZF)]
+MUA = [p for p in MUAYEDE if p[1] < 28.3]
+R_SEL, R_MUA, R_HAR, R_VEL, R_HALL = (ccw(P) for P in (SELAMLIK, MUA, HAREM, VELIAHD, HALL))
+MAIN = [R_SEL, R_MUA, R_HAR, R_HALL]
+OTHER = [ccw(P) for P in (HAZINE_I_HASSA, MEFRUSAT, TOWER_N, TOWER_S, UZUN_YOL, CAMLI_KOSK, KUSLUK, KOLTUK, IC_HAZINE, SHED, SMALL_B)]
+SOLID = MAIN + [R_VEL] + OTHER
+
+
+def free_side(a, b, me):
+    L = math.dist(a, b)
+    with A.side(a, b):
+        q = A.put([(0, 0, 1.2), (-L * 0.35, 0, 1.2), (L * 0.35, 0, 1.2)])
+    return sum(any(K.in_poly(p[0], p[2], R) for R in SOLID if R is not me) for p in q) < 2
+
+
+# ── Pieces of the façades ────────────────────────────────────────────────────
+def column(u, w, y0, y1, r, rich=True, c=None):
+    """A marble column: plinth, tapered shaft and the palace's leafy capital (rich: with its volutes and a ring)."""
+    c = TRIM if c is None else c
+    h = (2.3 if rich else 1.6) * r
+    bx("marmol", u - 1.35 * r, u + 1.35 * r, y0, y0 + 0.5 * r, w - 1.35 * r, w + 1.35 * r, c, "xXZY")
+    A.lat("marmol", [(1.2 * r, y0 + 0.5 * r), (r, y0 + 0.9 * r), (0.86 * r, y1 - h)], c, 10 if rich else 8, u, w)
+    if rich:
+        A.prism("marmol", 0.84 * r, 1.0 * r, y1 - h, y1 - 0.5 * h, c * 0.86, 4, u, w, caps="")
+    A.prism("marmol", 0.9 * r, 1.4 * r, y1 - (0.5 if rich else 1.0) * h, y1 - 0.14 * h, c * 0.92, 4, u, w, caps="")
+    bx("marmol", u - 1.4 * r, u + 1.4 * r, y1 - 0.14 * h, y1, w - 1.4 * r, w + 1.4 * r, c * 1.03, "xXZy")
+    if rich:
+        for s in (-1, 1):
+            A.disc("marmol", u + s * 1.0 * r, y1 - 0.34 * h, 0.36 * r, c * 1.04, w + 1.3 * r, 6)
+
+
+def pane(u, y0, y1, w, arch=0.0, deep=0.0, c=None, hood=0, fr=0.24, sill=True, mat="marmol", frame=None, rows=3):
+    """A window: its moulded marble frame, the dark glass and the wooden sashes; deep > 0 cuts it into the wall."""
+    c = WALLC if c is None else c
+    t = TRIM if frame is None else frame
+    o = op(u, w, y0, y1, arch)
+    n = (4 if w > 2.5 else 2) if deep else 1
+    if deep:
+        A.recess("marmol", o, deep, c * 0.85, GLASS, 0, pmat="glass", n=n); A.band(mat, o, fr, t, 0.1, n=n); z = 0.04 - deep
+    else:
+        A.flat(mat, A.shape(o, fr, n, fr), t, 0.05); A.flat("glass", A.shape(o, 0, n), GLASS, 0.10); z = 0.14
+    A.rect("madera", u - 0.05, u + 0.05, y0, y1 - 0.05, WOOD, z)
+    for i in range(1, rows if deep else min(rows, 2)):
+        y = y0 + (y1 - arch - y0) * i / max(1, rows - 1)
+        A.rect("madera", u - w / 2, u + w / 2, min(y, y1 - 0.1) - 0.05, min(y, y1 - 0.1) + 0.04, WOOD, z)
+    if sill and deep:
+        bx(mat, u - w / 2 - fr - 0.1, u + w / 2 + fr + 0.1, y0 - 0.28, y0 - 0.02, 0, 0.3, t, "ZYy")
+    if hood == 1:                                               # a small cornice on two consoles
+        bx(mat, u - w / 2 - fr - 0.15, u + w / 2 + fr + 0.15, y1 + fr + 0.12, y1 + fr + 0.34, 0, 0.36, t, "ZYy")
+    elif hood == 2:                                             # a curved pediment with its shell
+        h, y = w / 2 + fr + 0.2, y1 + fr + 0.1
+        P = [(u + h * math.cos(a), y + 0.55 * h * math.sin(a)) for a in np.linspace(0, math.pi, 7)]
+        A.flat(mat, P, t, 0.24); A.strip(mat, P, [(u + (p - u) * 1.14, y + (q - y) * 1.2) for p, q in P], t * 1.04, 0.36)
+        A.disc("marmol", u, y + 0.2 * h, 0.15 * h, SHADE, 0.27, 6)
+    elif hood == 3:                                             # a keystone and its garland
+        bx(mat, u - 0.16, u + 0.16, y1 - 0.05, y1 + 0.5, 0, 0.3, t, "xXZYy")
+    return o if deep else None
+
+
+def order(u, y0, y1, w, d, c, mat="marmol", cap=0.55):
+    """A flat pilaster: base, shaft and a leafy capital, all light."""
+    r = w / 2
+    bx(mat, u - r, u + r, y0, y1 - cap, 0, d, c, "xXZ"); 
+    add(mat, [(u - r, y1 - cap, d), (u + r, y1 - cap, d), (u + r * 1.35, y1 - 0.12, d + 0.2), (u - r * 1.35, y1 - 0.12, d + 0.2)], c * 0.88, (0, -0.3, 1))
+    A.rect(mat, u - r * 1.35, u + r * 1.35, y1 - 0.12, y1, c, d + 0.2)
+
+
+def urn(x, z, y, h=1.6, c=None, seg=7):
+    c = TRIM if c is None else c
+    A.lat("marmol", [(0.15 * h, 0), (0.09 * h, 0.18 * h), (0.28 * h, 0.5 * h), (0.13 * h, 0.72 * h), (0.0, 1.0 * h)] if seg < 8 else [(0.16 * h, 0), (0.09 * h, 0.2 * h), (0.27 * h, 0.44 * h), (0.28 * h, 0.58 * h), (0.14 * h, 0.7 * h), (0.17 * h, 0.8 * h), (0.0, h)], c, 5 if seg < 8 else 8, x, z, y)
+
+
+def parapet(L, y, h=1.35, w=0.0, c=None, step=4.3, urns=0.0, bal=True, ends=True):
+    """The balustrade over a cornice: pedestals, rails and turned balusters, with urns (their height) if wanted."""
+    c = TRIM if c is None else c
+    n = max(1, int(round(L / step)))
+    A.bx("marmol", -L / 2, L / 2, y, y + 0.22, w - 0.34, w, c, "Z"); A.bx("marmol", -L / 2, L / 2, y + h - 0.2, y + h, w - 0.36, w + 0.04, c, "ZY")
+    for i in range(n + 1):
+        u = -L / 2 + L * i / n
+        bx("marmol", u - 0.34, u + 0.34, y, y + h + 0.1, w - 0.5, w + 0.1, c, "ZY")
+        if urns and (ends or 0 < i < n) and (i % 2 == 0 or i == n):
+            with at(0, 0, 0):
+                p = A.put([(u, y + h + 0.1, w - 0.2)])[0]
+            URNS.append((p[0], p[2], p[1], urns))
+        if i < n and not bal:
+            A.rect("marmol", u + 0.34, u + L / n - 0.34, y + 0.22, y + h - 0.2, SHADE * 1.15, w - 0.15)
+        if i < n and bal:
+            m = max(2, int((L / n - 0.7) / 0.7))
+            for k in range(m):
+                v = u + 0.34 + (L / n - 0.68) * (k + 0.5) / m
+                A.rect("marmol", v - 0.14, v + 0.14, y + 0.22, y + h - 0.2, c * 0.97, w - 0.1)
+
+
+URNS = []
+
+
+def roof(ring, y, rise, pitch=0.3, c=None, mat="lead", eave=0.0):
+    c = LEAD if c is None else c
+    for Q, n, d in K.hipped(ring, (), eave):
+        t = d + rise / pitch
+        for S, hz in ((K.clip(Q, -n, -t), False), (K.clip(Q, n, t), True)):
+            if len(S) > 2 and abs(K.area(S)) > 1e-2:
+                add(mat, [(p[0], y + (rise if hz else pitch * max(0, float(np.dot(n, p)) - d)), p[1]) for p in S], c * (1.0 if hz else RQ.uniform(0.95, 1.05)), (0, 1, 0))
+
+
+def wing(ring, top, rich, plinth=2.2, bay=4.3, urns=1.5, ymin=None, c=None, only=None):
+    """A wing in two storeys over its basement: arched windows below, hooded ones above, pilasters, entablature and parapet.
+    rich(a, b) says whether a wall is one of the show fronts, with its openings cut into the wall."""
+    c = WALLC if c is None else c
+    yb = (top + plinth) * 0.5 + 0.35                            # the string course between the storeys
+    for a, b, L in A.sides(ring):
+        if not free_side(a, b, ring):
+            continue
+        r = rich(a, b)
+        with A.side(a, b):
+            al = []
+            n = max(1, int(round(L / bay)))
+            g = L / n
+            if L > 2.2:
+                for i in range(n):
+                    u = -L / 2 + g * (i + 0.5)
+                    w = min(1.75, g * 0.45)
+                    al.append(pane(u, plinth + 1.0, yb - 1.5, w, w / 2, 0.45 if r else 0, c, 3 if r else 0))
+                    if g > 3.4 and r:                           # above, the windows go in pairs
+                        for s in (-0.78, 0.78):
+                            pane(u + s, yb + 1.5, top - 2.0, 1.1, 0, 0, c, 0, 0.17, False, rows=3)
+                        bx("marmol", u - 1.75, u + 1.75, yb + 1.15, yb + 1.45, 0, 0.35, TRIM, "ZYy"); bx("marmol", u - 1.8, u + 1.8, top - 1.72, top - 1.5, 0, 0.35, TRIM, "ZYy")
+                        A.rect("marmol", u - 1.2, u + 1.2, yb - 0.95, yb - 0.5, SHADE * 1.1, 0.06)
+                    else:
+                        pane(u, yb + 1.3, top - 2.1, w * 0.92, 0, 0, c, 1)
+                    if r:
+                        A.rect("glass", u - 0.6, u + 0.6, 0.6, 1.5, GLASS, 0.1); A.band("marmol", op(u, 1.2, 0.6, 1.5, 0), 0.16, TRIM, 0.12)
+            A.wall("sillares", -L / 2, L / 2, -2.5, top, c, 0, [o for o in al if o], 4)
+            A.rect("sillares", -L / 2 - 0.15, L / 2 + 0.15, -2.5, plinth - 0.25, c * 0.9, 0.16); A.cornice("marmol", -L / 2 - 0.15, L / 2 + 0.15, plinth - 0.3, 0.35, 0.3, TRIM) if r else A.rect("marmol", -L / 2 - 0.15, L / 2 + 0.15, plinth - 0.3, plinth, TRIM, 0.22)
+            A.cornice("marmol", -L / 2 - 0.2, L / 2 + 0.2, yb - 0.3, 0.5, 0.32, TRIM)
+            if L > 2.2:
+                for i in range(n + 1):
+                    if not r:                                   # on the plain sides, one flat strip through both storeys
+                        u = min(max(-L / 2 + g * i, -L / 2 + 0.36), L / 2 - 0.36); A.rect("marmol", u - 0.34, u + 0.34, plinth + 0.05, top - 1.0, TRIM, 0.13)
+                        continue
+                    for s in ((-0.5, 0.5) if 0 < i < n else (0,)):
+                        u = min(max(-L / 2 + g * i + s, -L / 2 + 0.36), L / 2 - 0.36)
+                        order(u, plinth + 0.05, yb - 0.3, 0.55 if s else 0.7, 0.2, TRIM); order(u, yb + 0.2, top - 1.0, 0.5 if s else 0.62, 0.17, TRIM)
+            A.rect("marmol", -L / 2 - 0.1, L / 2 + 0.1, top - 1.0, top - 0.45, TRIM * 0.98, 0.14); A.cornice("marmol", -L / 2 - 0.55, L / 2 + 0.55, top - 0.5, 0.6, 0.6, TRIM * 1.03)
+            if r and L > 4:                                     # dentils under the show cornice
+                for i in range(int(L / 1.1)):
+                    u = -L / 2 + 0.55 + 1.1 * i
+                    A.bx("marmol", u - 0.2, u + 0.2, top - 0.62, top - 0.32, 0.1, 0.45, TRIM, "xXZ")
+            parapet(L + 0.3, top + 0.1, 1.35, 0.15, urns=urns if r or L > 6 else 0, bal=r, ends=L > 4, step=bay if r else 9.0)
+    A.deck("lead", ring, top + 0.08, LEAD_D)
+
+
+# ── The Ceremonial Hall ──────────────────────────────────────────────────────
+def colonnette(u):
+    bx("marmol", u - 0.17, u + 0.17, 19.0, 23.3, 0, 0.42, WHITE, "xXZ"); bx("marmol", u - 0.28, u + 0.28, 23.3, 23.65, 0, 0.5, WHITE, "ZyY")
+
+
+def hall():
+    R = R_HALL
+    for a, b, L in A.sides(R):
+        front = abs(a[1] - b[1]) < 0.1 and a[1] > 0
+        with A.side(a, b):
+            if L < 2:                                           # the returns of the central projection
+                A.rect("marmol", -L / 2, L / 2, -2.5, HALLT, MARBLE, 0)
+                for y, h, d in ((2.4, 0.4, 0.3), (16.2, 1.0, 0.6), (28.0, 1.4, 1.0)):
+                    A.cornice("marmol", -L / 2, L / 2 + d, y, h, d, TRIM)
+                continue
+            n = max(1, int(round(L / 9.06)))
+            g = L / n
+            al = []
+            low = front or a[1] < -20
+            for i in range(n):
+                u = -L / 2 + g * (i + 0.5)
+                if low:
+                    al.append(pane(u, 3.5, 12.2, 3.1, 1.55, 0.7 if front else 0.35, MARBLE, 3, 0.42, False, rows=3))
+                    bx("marmol", u - 2.3, u + 2.3, 2.95, 3.3, 0, 0.5, TRIM, "xXZYy")
+                    A.band("marmol", op(u, 4.5, 3.3, 13.1, 2.2), 0.2, TRIM * 1.03, 0.14, n=5)
+                    for s in (-1, 1):                           # carved spandrels and the garland over the arch
+                        A.disc("marmol", u + s * 2.25, 13.3, 0.5, TRIM, 0.16, 8); A.disc("marmol", u + s * 2.25, 13.3, 0.24, SHADE, 0.19, 6)
+                        A.bar("marmol", (u + s * 0.3, 13.95), (u + s * 1.1, 14.5), 0.34, TRIM, 0.18); A.bar("marmol", (u + s * 1.05, 14.45), (u + s * 1.9, 14.2), 0.26, TRIM, 0.2)
+                for s in (-1, 1):                               # the double window of the upper storey
+                    al.append(pane(u + s * 0.98, 19.3, 24.0, 1.35, 0.675, 0.5 if front else 0.0, MARBLE, 0, 0.22, False, rows=3))
+                    colonnette(u + s * 1.88)
+                colonnette(u)
+                bx("marmol", u - 2.3, u + 2.3, 18.55, 18.95, 0, 0.55, TRIM, "xXZYy")
+                P = [(u + 2.25 * math.cos(t), 24.45 + 1.55 * math.sin(t)) for t in np.linspace(0, math.pi, 9)]
+                A.flat("marmol", P, SHADE * 1.12, 0.12); A.strip("marmol", P, [(u + 2.6 * math.cos(t), 24.45 + 1.95 * math.sin(t)) for t in np.linspace(0, math.pi, 9)], TRIM, 0.4)
+                A.disc("marmol", u, 25.1, 0.42, TRIM, 0.2, 8)
+                for s in (-1, 1):
+                    A.bar("marmol", (u + s * 0.45, 25.15), (u + s * 1.6, 24.75), 0.28, TRIM, 0.2)
+            if low:
+                A.wall("marmol", -L / 2, L / 2, -2.5, 16.0, MARBLE, 0, [o for o in al if o and o[2] < 10], 4)
+            A.wall("marmol", -L / 2, L / 2, 16.0 if low else 13.0, HALLT, MARBLE, 0, [o for o in al if o and o[2] > 10], 2)
+            if low:
+                A.rect("marmol", -L / 2 - 0.3, L / 2 + 0.3, -2.5, 2.5, MARBLE * 0.92, 0.3); A.cornice("marmol", -L / 2 - 0.3, L / 2 + 0.3, 2.35, 0.4, 0.5, TRIM)
+                A.rect("marmol", -L / 2, L / 2, 15.2, 16.3, TRIM * 0.98, 0.1); A.cornice("marmol", -L / 2 - 0.5, L / 2 + 0.5, 16.3, 0.9, 0.6, TRIM * 1.03)
+            A.rect("marmol", -L / 2, L / 2, 27.0, 28.1, TRIM * 0.98, 0.1); A.cornice("marmol", -L / 2 - 0.9, L / 2 + 0.9, 28.1, 1.2, 1.0, TRIM * 1.03)
+            m = int(L / 1.1)
+            for i in range(m):
+                u = -L / 2 + L * (i + 0.5) / m
+                bx("marmol", u - 0.2, u + 0.2, 28.15, 28.6, 0, 0.75, TRIM, "xXZ")
+            for i in range(n + 1):                              # pairs of giant columns, the entablature breaking out over them
+                u = -L / 2 + g * i
+                u = min(max(u, -L / 2 + 1.25), L / 2 - 1.25)
+                for y0, y1 in ((2.75, 15.2), (17.2, 27.0)):
+                    if y0 < 10 and not low:
+                        continue
+                    bx("marmol", u - 1.2, u + 1.2, y0, y0 + 0.9, 0, 1.15, TRIM, "xXZY")
+                    for s in (-0.62, 0.62):
+                        if front:
+                            column(u + s, 0.62, y0 + 0.9, y1, 0.42)
+                        else:
+                            order(u + s, y0 + 0.9, y1, 0.75, 0.3, TRIM, cap=0.9)
+                    e = 1.15 if front else 0.55
+                    bx("marmol", u - 1.2, u + 1.2, y1, y1 + 1.1, 0, e, TRIM, "xXZy"); bx("marmol", u - 1.45, u + 1.45, y1 + 1.1, y1 + 2.0 if y0 < 10 else HALLT + 0.03, 0, e + 0.5, TRIM * 1.03, "xXZyY")
+                # the pedestals of the sky line with their carved crowns
+                bx("marmol", u - 1.1, u + 1.1, HALLT, HALLT + 2.3, -0.9, 0.95, TRIM, "xXzZY"); bx("marmol", u - 1.3, u + 1.3, HALLT + 2.3, HALLT + 2.55, -1.1, 1.15, TRIM * 1.03, "xXzZYy")
+                urn(u, 0.0, HALLT + 2.55, 2.5, seg=8)
+                for s in (-1, 1):
+                    A.limb("marmol", (u + s * 1.05, HALLT + 2.55, 0), (u + s * 0.35, HALLT + 3.8, 0), 0.25, 0.14, TRIM, 4)
+            parapet(L, HALLT + 0.02, 1.9, 0.55, step=4.5)
+    A.deck("lead", R, HALLT + 0.05, LEAD_D)
+    cx, cz = AX, -3.1                                           # the lead roof over the great dome
+    levels = [(28.5, 24.0, HALLT), (16.0, 13.0, HALLT + 4.6), (7.2, 6.0, HALLT + 7.9), (2.4, 2.4, HALLT + 9.6)]
+    for (x0, z0, y0), (x1, z1, y1) in zip(levels, levels[1:]):
+        for k in range(4):
+            (p, q), (p1, q1) = ((x0, z0), (x1, z1)) if k % 2 == 0 else ((z0, x0), (z1, x1))
+            with at(90 * k, cx, cz):
+                m = 4
+                for i in range(m):
+                    f, e = -1 + 2 * i / m, -1 + 2 * (i + 1) / m
+                    add("lead", [(p * f, y0, q), (p * e, y0, q), (p1 * e, y1, q1), (p1 * f, y1, q1)], LEAD * RQ.uniform(0.94, 1.05), (0, 1, 0.5))
+    A.prism("marmol", 2.0, 2.0, HALLT + 9.5, HALLT + 11.0, TRIM, 8, cx, cz); O.dome(cx, cz, HALLT + 11.0, 2.0, 1.2, 12, 3, 0.5)
+    A.limb("hierro", (cx, HALLT + 12, cz), (cx, HALLT + 19, cz), 0.08, 0.05, C3(0.5, 0.5, 0.5), 4); flag(cx, HALLT + 17.2, cz, 3.0)
+    for k in range(6):                                          # the round steps of the sea porch
+        r = 8.2 - k * 0.95
+        P = [(AX + r * math.cos(t), ZC + 0.3 + r * math.sin(t)) for t in np.linspace(0, math.pi, 15)]
+        y = 0.45 * (k + 1)
+        for (a, b), (c_, d) in zip(P, P[1:]):
+            add("marmol", [(a, y - 0.5, b), (c_, y - 0.5, d), (c_, y, d), (a, y, b)], TRIM * 0.93, ((a + c_) / 2 - AX, 0, (b + d) / 2 - ZC))
+        A.deck("marmol", P, y, TRIM * (0.96 + 0.01 * k))
+
+
+def flag(x, y, z, w):
+    """The flag of Türkiye, waving."""
+    h = w / 1.5
+    X = np.linspace(0, w, 5)
+    Z = 0.12 * w * np.sin(X / w * 5.5)
+    for i in range(4):
+        for s in (1, -1):
+            add("tela", [(x + X[i], y, z + Z[i] + 0.01 * s), (x + X[i + 1], y, z + Z[i + 1] + 0.01 * s), (x + X[i + 1], y + h, z + Z[i + 1] + 0.01 * s), (x + X[i], y + h, z + Z[i] + 0.01 * s)], C3(0.72, 0.06, 0.07), (0, 0, s))
+    for s in (0, 180):
+        with at(s, x, z):
+            k = 1 if s == 0 else -1
+            A.disc("tela", k * w * 0.36, y + h / 2, h * 0.25, WHITE, 0.16 * w, 10); A.disc("tela", k * w * 0.41, y + h / 2, h * 0.2, C3(0.72, 0.06, 0.07), 0.16 * w + 0.03, 10)
+
+
+# ── The palace by the water ──────────────────────────────────────────────────
+def avant_corps(x0, x1, zf):
+    """The raised middle of a wing: an upper storey with its pediment over a portico of columns."""
+    L, cx = x1 - x0, (x0 + x1) / 2
+    for a, b, l in A.sides([(x0, zf - 13), (x1, zf - 13), (x1, zf), (x0, zf)]):
+        with A.side(a, b):
+            A.rect("sillares", -l / 2, l / 2, WING, WING + 3.0, WALLC, 0); A.cornice("marmol", -l / 2 - 0.6, l / 2 + 0.6, WING + 2.6, 0.6, 0.6, TRIM)
+            if l > 20:
+                for i in range(7):
+                    u = -l / 2 + l * (i + 0.5) / 7
+                    pane(u, WING + 0.9, WING + 2.2, 1.5, 0, 0, fr=0.18, sill=False, rows=1)
+    y = WING + 3.2
+    with at(0, cx, zf):
+        A.pediment("marmol", L / 2 + 0.7, y, y + 4.0, TRIM, 0.8, 0.9, 10)
+        A.disc("marmol", 0, y + 1.5, 0.95, TRIM, 0.16, 12); A.disc("marmol", 0, y + 1.5, 0.6, SHADE, 0.2, 10)
+        for s in (-1, 1):
+            A.limb("marmol", (s * 1.2, y + 1.3, 0.2), (s * 5.0, y + 1.0, 0.2), 0.4, 0.12, TRIM, 5)
+            add("lead", [(s * (L / 2 + 0.7), y, 0.8), (0, y + 4.0, 0.8), (0, y + 4.0, -13.5), (s * (L / 2 + 0.7), y, -13.5)], LEAD, (s * 0.3, 1, 0))
+        with at(180, 0, -13):
+            A.flat("sillares", [(-L / 2, y), (L / 2, y), (0, y + 3.9)], WALLC, 0)
+        for i in range(8):                                      # the columned porch on the garden
+            u = -L / 2 + 3.2 + (L - 6.4) * i / 7
+            column(u, 2.6, 2.2, 8.6, 0.33, False)
+        bx("marmol", -L / 2 + 2.2, L / 2 - 2.2, -2.5, 2.2, 0, 3.3, TRIM * 0.96, "xXZY"); bx("marmol", -L / 2 + 2.3, L / 2 - 2.3, 8.6, 9.3, 0, 3.2, TRIM, "xXZYy")
+        with at(0, 0, 3.1):
+            parapet(L - 4.8, 9.3, 1.0, 0, step=(L - 6.4) / 7)
+        for k in range(6):
+            bx("marmol", -5 + 0.0, 5, -0.2, 2.2 - 0.37 * (k + 1), 3.3, 3.3 + 0.42 * (k + 1), TRIM * 0.95, "xXZY")
+
+
+def palace():
+    sea = lambda a, b: (abs(a[1] - b[1]) < 0.6 and a[1] > 10) or (a[0] < -130 and abs(a[0] - b[0]) < 0.6)                       # noqa: E731
+    wing(R_SEL, WING, sea); wing(R_MUA, WING, sea); wing(R_HAR, WING, lambda a, b: abs(a[1] - b[1]) < 0.6 and a[1] > 10, c=WALLC * C3(1.0, 0.985, 0.97))
+    for P in ([(-142, -13), (-112, -13), (-112, -18), (-48, -12.6), (-48, 19), (-142, 12.5)], [(47, -14), (100, -14), (140, -4), (140, 15.5), (131, 22), (47, 17)], [(109.5, -101), (131, -106), (142, -101), (142, -6), (110, -15)]):
+        roof(ccw(P), WING + 0.1, 2.4, 0.24)
+    avant_corps(-108.2, -79.1, 25.0); avant_corps(79.9, 110.4, 27.4)
+    for x0, x1, zf in ((-140.0, -130.7, 24.8), (132.6, 141.2, 27.8), (-56.1, -47.0, 25.1), (47.9, 58.4, 26.9)):         # the raised end pavilions
+        for a, b, l in A.sides([(x0, zf - 9), (x1, zf - 9), (x1, zf), (x0, zf)]):
+            with A.side(a, b):
+                A.rect("marmol", -l / 2, l / 2, WING, WING + 2.0, TRIM, 0.04); A.cornice("marmol", -l / 2 - 0.4, l / 2 + 0.4, WING + 1.7, 0.5, 0.45, TRIM * 1.03)
+                for i in range(3):
+                    A.disc("glass", -l / 2 + l * (i + 0.5) / 3, WING + 0.95, 0.42, GLASS, 0.1, 10); A.ring("marmol", -l / 2 + l * (i + 0.5) / 3, WING + 0.95, 0.42, 0.62, SHADE, 0.12, 10)
+                parapet(l, WING + 2.2, 1.2, 0.1, urns=1.5)
+        A.deck("lead", [(x0, zf - 9), (x1, zf - 9), (x1, zf), (x0, zf)], WING + 2.15, LEAD_D)
+    gx, gz = -88.0, 2.0                                         # the glass dome over the crystal staircase
+    A.prism("marmol", 7.6, 7.6, WING, WING + 4.2, TRIM, 16, gx, gz)
+    for k in range(16):
+        with O.facet(gx, gz, 22.5 * k, 7.6):
+            A.flat("glass", A.shape(op(0, 1.7, WING + 2.0, WING + 3.8, 0.5), 0, 2), GLASS, 0.05)
+    A.prism("marmol", 7.95, 7.95, WING + 3.9, WING + 4.2, WHITE, 16, gx, gz)
+    pr = [(7.2, 0), (6.7, 1.7), (5.4, 3.2), (3.6, 4.3), (1.5, 4.9)]
+    A.lat("glass", pr + [(0, 5.0)], C3(0.56, 0.64, 0.68), 16, gx, gz, WING + 4.2)
+    for k in range(8):
+        t = 2 * math.pi * k / 8
+        for (r0, y0), (r1, y1) in zip(pr, pr[1:]):
+            A.limb("hierro", (gx + r0 * math.sin(t), WING + 4.25 + y0, gz + r0 * math.cos(t)), (gx + r1 * math.sin(t), WING + 4.25 + y1, gz + r1 * math.cos(t)), 0.1, 0.1, WHITE, 3)
+    O.alem(gx, WING + 9.2, gz, 0.5)
+
+
+def veliahd():
+    """The apartments of the Crown Prince, now the Museum of Painting."""
+    top = 14.2
+    wing(R_VEL, top, lambda a, b: abs(a[1] - b[1]) < 0.6 and a[1] > 20, c=WALLC * 1.03)
+    roof([(153, -5), (230, -5), (230, 25), (153, 25)][::-1], top + 0.1, 2.4, 0.24)
+    x0, x1, zf = 184.8, 199.9, 28.7
+    with at(0, (x0 + x1) / 2, zf):
+        L = x1 - x0
+        al = []
+        A.wall("marmol", -L / 2 - 0.6, L / 2 + 0.6, -2.5, 7.6, MARBLE, 4.6, [pane_hole(-L / 2 + L * (i + 0.5) / 5, 0.6, 6.0, 2.0) for i in range(5)], 4)
+        for s in (-1, 1):
+            add("marmol", [(s * (L / 2 + 0.6), -2.5, 0), (s * (L / 2 + 0.6), -2.5, 4.6), (s * (L / 2 + 0.6), 7.6, 4.6), (s * (L / 2 + 0.6), 7.6, 0)], MARBLE, (s, 0, 0))
+        A.cornice("marmol", -L / 2 - 1.0, L / 2 + 1.0, 7.1, 0.6, 0.4, TRIM, 4.6, ends=True); A.deck("losas", [(-L / 2 - 0.6, 0), (L / 2 + 0.6, 0), (L / 2 + 0.6, 4.6), (-L / 2 - 0.6, 4.6)], 7.62, PAVING) if False else bx("losas", -L / 2 - 0.6, L / 2 + 0.6, 7.6, 7.7, 0, 4.6, PAVING, "Y")
+        for i in range(6):
+            column(-L / 2 + 0.2 + (L - 0.4) * i / 5, 4.0, 7.7, top - 0.7, 0.36)
+        with at(0, 0, 4.1):
+            parapet(L - 0.4, 7.7, 1.0, 0, step=(L - 0.4) / 5)
+        bx("marmol", -L / 2 - 0.5, L / 2 + 0.5, top - 0.7, top + 0.1, 0, 4.5, TRIM, "xXZYy")
+        with at(0, 0, 4.5):
+            A.pediment("marmol", L / 2 + 1.0, top + 0.1, top + 3.9, TRIM, 0.6, 0.8, 8); A.disc("marmol", 0, top + 1.5, 0.8, TRIM, 0.15, 10)
+            for s in (-1, 1):
+                add("lead", [(s * (L / 2 + 1.0), top + 0.1, 0.6), (0, top + 3.9, 0.6), (0, top + 3.9, -12), (s * (L / 2 + 1.0), top + 0.1, -12)], LEAD, (s * 0.3, 1, 0))
+
+
+def pane_hole(u, y0, y1, w):
+    with at(0, 0, 4.6):
+        o = op(u, w, y0, y1, w / 2)
+        A.recess("marmol", o, 1.0, MARBLE * 0.9, GLASS, 0, pmat="glass"); A.band("marmol", o, 0.25, TRIM, 0.08)
+    return o
+
+
+# ── The gates and the clock tower ────────────────────────────────────────────
+def great_gate(W, D, H, aw, ah, c=None, medal=True):
+    """A triumphal gate: paired columns on pedestals, a deep coffered arch, and the stepped crest with the imperial monogram."""
+    c = MARBLE if c is None else c
+    e = H * 0.64
+    o = op(0, aw, -0.3, ah, aw / 2)
+    for s in (0, 180):
+        with at(s, 0, 0):
+            with at(0, 0, D / 2):
+                A.wall("marmol", -W / 2, W / 2, -2, e, c, 0, [o], 6); A.band("marmol", o, 0.5, TRIM, 0.16, n=6); bx("marmol", -0.45, 0.45, ah - 0.1, ah + 1.2, 0, 0.6, TRIM * 1.03, "xXZYy")
+                A.band("marmol", op(0, aw + 1.5, 0, ah + 0.75, aw / 2 + 0.75), 0.14, SHADE, 0.1, n=6)
+                for q in (-1, 1):
+                    A.disc("marmol", q * (aw / 2 + 0.9), ah - 0.1, 0.62, TRIM, 0.14, 10); A.disc("marmol", q * (aw / 2 + 0.9), ah - 0.1, 0.34, SHADE, 0.18, 8)
+                    x = aw / 2 + (W - aw) / 4 + 0.15
+                    w_ = (W - aw) / 4 - 0.5
+                    A.rect("marmol", q * x - w_ * 0.42, q * x + w_ * 0.42, 3.4, e - 2.6, SHADE * 1.15, 0.05); A.band("marmol", op(q * x, w_ * 0.84, 3.4, e - 2.6, 0), 0.16, TRIM, 0.1)
+                    for k in range(4):                          # its carved trophies
+                        A.ball("marmol", q * x, 4.3 + (e - 7.2) * k / 3, 0.12, 0.42, TRIM, 6, (1.0, 1.2, 0.35))
+                    for u in (aw / 2 + 1.6, W / 2 - 1.95, W / 2 - 0.65):
+                        bx("marmol", q * u - 0.62, q * u + 0.62, -2, 2.3, 0, 1.45, TRIM * 0.96, "xXZY"); column(q * u, 0.78, 2.3, e - 1.5, 0.44)
+                    u0, u1 = sorted((q * (aw / 2 + 0.95), q * (W / 2 + 0.05)))
+                    bx("marmol", u0, u1, e - 1.5, e - 0.5, 0, 1.4, TRIM, "xXZy"); bx("marmol", u0 - 0.3, u1 + 0.3, e - 0.5, e + 0.2, 0, 1.9, TRIM * 1.03, "xXZYy")
+                A.cornice("marmol", -W / 2, W / 2, e - 0.5, 0.7, 0.6, TRIM)
+                for i in range(int(W / 0.7)):
+                    u = -W / 2 + 0.35 + 0.7 * i
+                    bx("marmol", u - 0.13, u + 0.13, e - 0.85, e - 0.5, 0, 0.5, TRIM, "xXZ")
+                # the attic and its curved crest
+                A.rect("marmol", -W / 2, W / 2, e, e + H * 0.1, c, -0.2); A.cornice("marmol", -W / 2, W / 2, e + H * 0.1 - 0.25, 0.4, 0.3, TRIM, -0.2)
+                h0 = e + H * 0.1
+                P = [(aw * 0.95, h0), (aw * 0.95, h0 + H * 0.07), (aw * 0.62, h0 + H * 0.085), (aw * 0.5, h0 + H * 0.16), (aw * 0.2, h0 + H * 0.2), (0, h0 + H * 0.215)]
+                A.flat("marmol", P + [(-a, b) for a, b in P[::-1][1:]], TRIM, 0.1)
+                Q = P + [(-a, b) for a, b in P[::-1][1:]]
+                for (a, ya), (b, yb) in zip(Q, Q[1:]):
+                    add("marmol", [(a, ya, 0.35), (b, yb, 0.35), (b, yb, -D / 2), (a, ya, -D / 2)], TRIM * 1.03, (ya - yb if a > b else yb - ya, abs(b - a) + 0.1, 0) if False else (a + b, 1.5, 0)); add("marmol", [(a, ya, 0.35), (b, yb, 0.35), (b * 0.94, yb - 0.3, 0.35), (a * 0.94, ya - 0.3, 0.35)], TRIM * 1.03, (0, 0, 1))
+                if medal:
+                    A.disc("piedra", 0, h0 + H * 0.095, H * 0.058, C3(0.10, 0.17, 0.13), 0.2, 16); A.ring("gilt", 0, h0 + H * 0.095, H * 0.056, H * 0.07, GOLD, 0.25, 16)
+                    for a in (-0.35, 0, 0.35):
+                        A.bar("gilt", (a * H * 0.06, h0 + H * 0.07), (a * H * 0.03, h0 + H * 0.13), 0.1, GOLD, 0.26)
+                    A.bar("gilt", (-H * 0.03, h0 + H * 0.085), (H * 0.03, h0 + H * 0.08), 0.1, GOLD, 0.27)
+                for q in (-1, 1):
+                    for u, h in ((W / 2 - 1.3, 2.6), (aw / 2 + 1.6, 2.2), (aw * 0.5, 1.5)):
+                        y = e + H * 0.1 + 0.15 if u > aw * 0.95 or h > 2 else h0 + H * 0.16
+                        if h > 2:
+                            bx("marmol", q * u - 0.7, q * u + 0.7, y, y + 0.9, -1.2, 0.3, TRIM, "xXzZY"); y += 0.9
+                        urn(q * u, -0.4, y, h)
+    n = 12                                                      # the coffered vault and the jambs, right through
+    P = A.curve(aw, ah, aw / 2, 0, 6)
+    P = [(aw / 2, -0.3)] + P + [(-aw / 2, -0.3)]
+    for i, (a, b) in enumerate(zip(P, P[1:])):
+        N = (-(a[0] + b[0]) / 2, -(max(a[1], ah - aw / 2) + b[1]) / 2 + ah - aw / 2, 0) if 0 < i < len(P) - 2 else (-a[0], 0, 0)
+        add("marmol", [(a[0], a[1], D / 2), (b[0], b[1], D / 2), (b[0], b[1], -D / 2), (a[0], a[1], -D / 2)], TRIM * 0.9, N)
+        if 0 < i < len(P) - 2:
+            m = max(1, int(D / 1.7))
+            for j in range(m):
+                z0, z1 = D / 2 - D * (j + 0.18) / m, D / 2 - D * (j + 0.82) / m
+                l = lambda f, d=0.05: (a[0] + (b[0] - a[0]) * f) * (1 - d / aw * 2)                      # noqa: E731, B023
+                y = lambda f: a[1] + (b[1] - a[1]) * f - 0.05                                           # noqa: E731, B023
+                add("piedra", [(l(0.14), y(0.14), z0), (l(0.86), y(0.86), z0), (l(0.86), y(0.86), z1), (l(0.14), y(0.14), z1)], C3(0.42, 0.15, 0.12), N)
+    for q in (-1, 1):
+        add("marmol", [(q * W / 2, -2, D / 2), (q * W / 2, -2, -D / 2), (q * W / 2, e + H * 0.1, -D / 2), (q * W / 2, e + H * 0.1, D / 2)], c, (q, 0, 0))
+    bx("lead", -W / 2, W / 2, e, e + H * 0.1 + 0.1, -D / 2 + 0.2, D / 2 - 0.2, LEAD_D, "Y")
+    for q in (-1, 1):                                           # its gilded iron leaves, open
+        for i in range(7):
+            z = -D / 2 + 0.3 + i * (aw / 2 - 0.4) / 6
+            add("hierro", [(q * (aw / 2 - 0.15), 0, z), (q * (aw / 2 - 0.15), 0, z + 0.1), (q * (aw / 2 - 0.15), ah * 0.6, z + 0.1), (q * (aw / 2 - 0.15), ah * 0.6, z)], C3(0.12, 0.14, 0.13), (-q, 0, 0))
+        for y in (0.3, ah * 0.3, ah * 0.6):
+            add("gilt", [(q * (aw / 2 - 0.17), y, -D / 2 + 0.3), (q * (aw / 2 - 0.17), y, -D / 2 - 0.1 + aw / 2), (q * (aw / 2 - 0.17), y + 0.12, -D / 2 - 0.1 + aw / 2), (q * (aw / 2 - 0.17), y + 0.12, -D / 2 + 0.3)], GOLD, (-q, 0, 0))
+
+
+def corner_tower(ring, h):
+    """A little tower at the end of the curved wall: coupled columns, arched niches and a carved crown."""
+    x, z = np.mean(ccw(ring), 0)
+    with at(-90, x, z):
+        for k in range(4):
+            with at(90 * k):
+                with at(0, 0, 2.7):
+                    o = pane(0, 1.4, h * 0.52, 1.5, 0.75, 0.5, MARBLE, 3)
+                    A.wall("marmol", -2.7, 2.7, -2, h, MARBLE, 0, [o], 4); A.cornice("marmol", -3.2, 3.2, h - 0.6, 0.7, 0.6, TRIM); A.rect("marmol", -2.75, 2.75, h * 0.68, h * 0.72, TRIM, 0.12)
+                    for s in (-1, 1):
+                        bx("marmol", s * 1.9 - 0.45, s * 1.9 + 0.45, -2, 1.5, 0, 0.95, TRIM * 0.96, "xXZY"); column(s * 1.9, 0.5, 1.5, h * 0.66, 0.3, False); bx("marmol", s * 1.9 - 0.5, s * 1.9 + 0.5, h * 0.66, h * 0.74, 0, 1.0, TRIM, "xXZYy")
+                        A.disc("marmol", 0, h * 0.84, 0.6, SHADE, 0.08, 10); A.ring("marmol", 0, h * 0.84, 0.6, 0.8, TRIM, 0.12, 10)
+                    p = A.put([(2.5, h + 0.1, -0.25)])[0]
+                    URNS.append((p[0], p[2], p[1], 2.0))
+        A.prism("marmol", 2.1, 1.9, h + 0.1, h + 2.4, TRIM, 8, 0, 0)
+        for k in range(8):
+            with O.facet(0, 0, 45 * k, 2.0):
+                A.disc("glass", 0, h + 1.3, 0.38, GLASS, 0.06, 8)
+        A.lat("marmol", [(2.35, 0), (2.35, 0.3), (1.9, 0.6), (1.75, 1.5), (1.0, 2.3), (0.5, 2.7), (0.62, 3.2), (0.3, 3.6), (0, 4.6)], GREY * 1.1, 10, 0, 0, h + 2.4)
+
+
+def curved_wall(x0, z0, x1, z1, n, h=7.4):
+    """One of the concave walls beside the Treasury Gate: half columns, panels with oculi, balustrade."""
+    c = ((x0 + x1) / 2 + 2.5, (z0 + z1) / 2)
+    P = []
+    for i in range(n + 1):
+        t = i / n
+        s = math.sin(math.pi * t) * 2.4
+        P.append((x0 + (x1 - x0) * t + s, z0 + (z1 - z0) * t))
+    if P[0][1] > P[-1][1]:
+        P = P[::-1]
+    for a, b in zip(P, P[1:]):
+        L = math.dist(a, b)
+        for s in (0, 1):
+            with A.side(*((a, b) if s == 0 else (b, a))):
+                with at(0, 0, 0.5):
+                    A.rect("marmol", -L / 2 - 0.1, L / 2 + 0.1, -2, h, MARBLE, 0); A.cornice("marmol", -L / 2 - 0.15, L / 2 + 0.15, h - 0.6, 0.7, 0.45, TRIM); A.rect("marmol", -L / 2, L / 2, -2, 1.5, MARBLE * 0.92, 0.2)
+                    A.ring("marmol", 0, h * 0.72, 0.5, 0.72, TRIM, 0.1, 10); A.disc("marmol", 0, h * 0.72, 0.5, SHADE, 0.06, 10); A.rect("marmol", -0.8, 0.8, 2.1, h * 0.55, SHADE * 1.14, 0.05); A.band("marmol", op(0, 1.6, 2.1, h * 0.55, 0), 0.13, TRIM, 0.09)
+                    if s == 0:
+                        column(-L / 2, 0.3, 1.5, h - 0.6, 0.3, False); parapet(L, h + 0.1, 1.1, 0, step=L)
+
+
+def clock_tower():
+    c = GREY * 1.05
+    x, z = np.mean(np.array(CLOCK), 0)
+    a = math.degrees(math.atan2(CLOCK[1][1] - CLOCK[0][1], CLOCK[1][0] - CLOCK[0][0]))
+    T = TRIM * 0.88
+    with at(-a, x, z):
+        for k in range(3):
+            s = 6.9 - 0.45 * k
+            bx("marmol", -s, s, -2.5, 0.35 * (k + 1), -s, s, T * 0.95, "xXzZY")
+        tiers = ((4.3, 1.05, 9.4, 1.9, 5.9, 0.95, 0.34), (3.45, 10.3, 15.6, 1.5, 14.0, 0.75, 0.28), (2.75, 16.6, 20.5, 1.2, 19.4, 0.0, 0.22), (2.45, 21.3, 25.0, 0, 0, 0, 0.2))
+        for j, (s, y0, y1, w, ya, arch, r) in enumerate(tiers):
+            for k in range(4):
+                with at(90 * k):
+                    with at(0, 0, s):
+                        al = []
+                        if w:
+                            al = [pane(0, y0 + (0.05 if j == 0 else 0.9), ya, w, arch, 0.45, c, 2 if j < 2 else 1, 0.28, j > 0, frame=T)]
+                            if j == 0:
+                                A.rect("madera", -w / 2, w / 2, y0, ya - arch, WOOD * 1.25, -0.38)
+                        else:                                   # the clocks
+                            A.disc("marmol", 0, 23.2, 1.25, WHITE, 0.1, 18); A.ring("gilt", 0, 23.2, 1.2, 1.42, GOLD * 0.9, 0.14, 18)
+                            for m in range(12):
+                                t = math.pi * m / 6
+                                A.bar("hierro", (0.92 * math.sin(t), 23.2 + 0.92 * math.cos(t)), (1.12 * math.sin(t), 23.2 + 1.12 * math.cos(t)), 0.09, C3(0.05, 0.05, 0.05), 0.15)
+                            A.bar("hierro", (0, 23.2), (0.45, 23.55), 0.11, C3(0.05, 0.05, 0.05), 0.16); A.bar("hierro", (0, 23.2), (-0.3, 24.1), 0.08, C3(0.05, 0.05, 0.05), 0.17)
+                        A.wall("marmol", -s, s, y0 - 0.4, y1, c, 0, al, 4)
+                        for e, h, d in ((y1, 0.5, 0.2), (y1 + 0.45, 0.5, 0.75)):
+                            A.cornice("marmol", -s - d, s + d, e, h, d, T, ends=False)
+                        for q in (-1, 1):
+                            for u in ((s - 0.45, s - 1.35) if j < 2 else (s - 0.4,)):
+                                if j < 3:
+                                    bx("marmol", q * u - r * 1.5, q * u + r * 1.5, y0 - 0.1, y0 + 0.75, 0, r * 2.9, T, "xXZY"); column(q * u, r * 1.4, y0 + 0.75, y1, r, j < 2); bx("marmol", q * u - r * 1.5, q * u + r * 1.5, y1, y1 + 0.95, 0, r * 2.9, T, "xXZYy")
+                                else:
+                                    order(q * u, y0, y1, 0.55, 0.2, T)
+                            p = A.put([(q * (s - 0.4), y1 + 0.95, -0.2)])[0]
+                            if q > 0:
+                                URNS.append((p[0], p[2], p[1], 1.6 if j < 3 else 1.9))
+                        if j < 2:
+                            with at(0, 0, 0.35):
+                                parapet(2 * s - 2.0, y1 + 0.95, 0.8, 0, T, 2.5)
+                        if j == 3:
+                            A.flat("marmol", [(1.5 * math.cos(t), y1 + 0.95 + 1.1 * math.sin(t)) for t in np.linspace(0, math.pi, 9)], T, 0.1); A.disc("marmol", 0, y1 + 1.4, 0.3, SHADE, 0.13, 8)
+            A.deck("lead", [(-s - 0.5, -s - 0.5), (s + 0.5, -s - 0.5), (s + 0.5, s + 0.5), (-s - 0.5, s + 0.5)], y1 + 0.94, LEAD_D)
+        A.lat("lead", [(2.0, 0), (1.7, 0.6), (0.8, 1.1), (0.3, 1.3), (0, 1.5)], LEAD, 10, 0, 0, 25.9); A.limb("hierro", (0, 27, 0), (0, 29.5, 0), 0.06, 0.04, C3(0.2, 0.2, 0.2), 4)
+
+
+def sea_gate(x, z, big=False):
+    """A gate of the quay: pairs of marble columns, an entablature, an arched crest and white iron leaves."""
+    k = 1.2 if big else 1.0
+    w, h = 2.4 * k, 6.1 * k
+    with at(0, x, z):
+        for s in (-1, 1):
+            bx("marmol", s * (w + 1.55) - 1.5, s * (w + 1.55) + 1.5, -0.3, 1.1, -1.0, 1.0, TRIM * 0.96, "xXzZY")
+            bx("marmol", s * (w + 1.55) - 0.55, s * (w + 1.55) + 0.55, 1.1, h, -0.5, 0.5, MARBLE, "xXzZ")
+            for d in (0.55, 2.55):
+                for q in (-0.5, 0.5) if big else (0.0,):
+                    column(s * (w + d), q, 1.1, h, 0.27 * k, False)
+            bx("marmol", s * (w + 1.55) - 1.6, s * (w + 1.55) + 1.6, h, h + 0.75, -1.05, 1.05, TRIM * 1.03, "xXzZYy")
+            for d in (0.5, 2.6):
+                urn(s * (w + d), 0, h + 0.75, 1.7 * k)
+            for q in range(6):                                  # the iron leaves
+                u = s * (0.12 + (w - 0.3) * q / 5)
+                for r in (0, 180):
+                    with at(r):
+                        A.rect("hierro", (u if r == 0 else -u) - 0.05, (u if r == 0 else -u) + 0.05, 0.1, h * 0.72 + 0.5 * math.sin(q / 5 * 1.5), IRON, 0.02)
+            for y in (0.25, h * 0.36, h * 0.68):
+                for r in (0, 180):
+                    with at(r):
+                        a, b = sorted((s * 0.06, s * w)) if r == 0 else sorted((-s * 0.06, -s * w))
+                        A.rect("hierro", a, b, y - 0.07, y + 0.07, IRON, 0.05)
+            A.ring("gilt", s * w / 2, h * 0.5, 0.35 * k, 0.5 * k, GOLD, 0.08, 10); A.disc("marmol", s * w / 2, h * 0.5, 0.35 * k, WHITE, 0.07, 10)
+        bx("marmol", -w - 0.2, w + 0.2, h, h + 0.7, -0.75, 0.75, TRIM, "zZYy")
+        for r in (0, 180):
+            with at(r):
+                P = [(w * 0.95 * math.cos(t), h + 0.7 + w * 0.62 * math.sin(t)) for t in np.linspace(0, math.pi, 13)]
+                A.flat("marmol", P, MARBLE, 0.25); A.strip("marmol", P, [(a * 1.13, h + 0.7 + (b - h - 0.7) * 1.18) for a, b in P], TRIM * 1.03, 0.45)
+                for i in range(7):                              # the rays of the sun round the monogram
+                    t = math.pi * (i + 0.5) / 7
+                    A.bar("marmol", (0.5 * w * math.cos(t), h + 0.7 + 0.34 * w * math.sin(t)), (0.86 * w * math.cos(t), h + 0.7 + 0.56 * w * math.sin(t)), 0.14, TRIM, 0.3)
+                A.disc("gilt", 0, h + 0.7 + 0.22 * w, 0.2 * w, GOLD, 0.34, 12)
+        P = [(w * 1.07 * math.cos(t), h + 0.7 + w * 0.73 * math.sin(t)) for t in np.linspace(0, math.pi, 13)]
+        for (a, b), (c_, d) in zip(P, P[1:]):
+            add("marmol", [(a, b, 0.45), (c_, d, 0.45), (c_, d, -0.45), (a, b, -0.45)], TRIM, (a + c_, b + d - 2 * h - 1.4 + 0.1, 0))
+        urn(0, 0, h + 0.7 + w * 0.72, 1.8 * k)
+
+
+# ── The quay and its railing ─────────────────────────────────────────────────
+QP = sorted([(-362.3, 49.0)] + [p for p in COAST if -362.3 < p[0] <= 234.0] + [(234.6, 59.2)])
+
+
+def qz(x):
+    return float(np.interp(x, [p[0] for p in QP], [p[1] for p in QP]))
+
+
+def quay():
+    for (xa, za), (xb, zb) in zip(QP, QP[1:]):
+        L = math.hypot(xb - xa, zb - za)
+        if L < 0.5:
+            continue
+        with A.side((xa, za), (xb, zb)):
+            A.rect("sillares", -L / 2, L / 2, -7, -0.05, PAVING * 0.95, 0.0); bx("marmol", -L / 2, L / 2, -0.05, 0.35, -1.5, 0.3, TRIM * 0.95, "zZYy"); A.rect("sillares", -L / 2, L / 2, -2.9, -1.9, C3(0.30, 0.33, 0.27), 0.06)
+    gates = [(-213.4, False), (-93.6, False), (AX, True), (95.1, False), (192.3, False)]
+    n = int((232 + 352) / 7.3)
+    X = [-352 + 584 * i / n for i in range(n + 1)]
+    gx = [(g, 6.9 if b else 5.5) for g, b in gates]
+    for i, x in enumerate(X):
+        if any(abs(x - g) < r + 1.0 for g, r in gx):
+            continue
+        z = qz(x) - 2.0
+        big = i % 4 == 0
+        s, h = (0.6, 4.4) if big else (0.42, 3.4)
+        bx("marmol", x - s, x + s, 0, h, z - s, z + s, TRIM, "xXzZ"); bx("marmol", x - s - 0.2, x + s + 0.2, 0, 1.0, z - s - 0.2, z + s + 0.2, TRIM * 0.96, "xXzZ"); bx("marmol", x - s - 0.15, x + s + 0.15, h, h + 0.3, z - s - 0.15, z + s + 0.15, TRIM * 1.03, "xXzZY")
+        urn(x, z, h + 0.3, 1.9 if big else 1.4, seg=6)
+    ends = []
+    for a, b in zip(X, X[1:]):
+        cuts = [(a, b)]
+        for g, r in gx:
+            cuts = [q for p0, p1 in cuts for q in ((p0, min(p1, g - r)), (max(p0, g + r), p1)) if q[1] - q[0] > 0.4]
+        ends += cuts
+    for a, b in ends:
+        za, zb = qz(a) - 2, qz(b) - 2
+        L = math.hypot(b - a, zb - za)
+        with A.side((a, za), (b, zb)):
+            bx("marmol", -L / 2, L / 2, 0, 0.9, -0.36, 0.36, TRIM * 0.97, "zZY")
+            m = max(2, int(L / 0.95))
+            top = lambda u: 2.55 + 0.75 * (2 * u / L) ** 2                                              # noqa: E731, B023
+            U = np.linspace(-L / 2, L / 2, m + 1)
+            for r in (0, 180):
+                with at(r):
+                    for u in U[1:-1]:
+                        A.rect("hierro", u - 0.045, u + 0.045, 0.9, top(u), IRON, 0.02)
+                    V = np.linspace(-L / 2, L / 2, 7)
+                    A.strip("hierro", [(u, top(u) - 0.1) for u in V], [(u, top(u) + 0.04) for u in V], IRON, 0.05); A.rect("hierro", -L / 2, L / 2, 1.15, 1.27, IRON, 0.05)
+                   
+    for g, b in gates:
+        sea_gate(g, qz(g) - 2.0, b)
+
+
+# ── Gardens, walls and minor buildings ───────────────────────────────────────
+def pool(ring, rim=0.45, h=0.5, c=C3(0.17, 0.31, 0.33)):
+    P = ccw(ring)
+    R = offset(P, rim)
+    for Q, s in ((R, 1), (P, -1)):
+        for a, b, L in A.sides(Q):
+            with A.side(*((a, b) if s > 0 else (b, a))):
+                A.rect("marmol", -L / 2, L / 2, 0, h, TRIM * (1 if s > 0 else 0.8), 0)
+    A.deck("marmol", R, h, TRIM, holes=[P]); A.deck("water", P, h - 0.2, c)
+
+
+def fountain(x, z, h, swan=False):
+    A.lat("marmol", [(1.0, 0), (0.7, 0.5), (0.35, 0.9), (0.3, h * 0.4), (h * 0.42, h * 0.48), (h * 0.44, h * 0.52), (0.25, h * 0.5), (0.2, h * 0.78), (h * 0.22, h * 0.84), (h * 0.23, h * 0.87), (0.1, h * 0.85), (0, h)], TRIM * 1.03, 12, x, z)
+    A.lat("water", [(h * 0.41, h * 0.515), (0, h * 0.515)], C3(0.5, 0.6, 0.62), 10, x, z)
+    if swan:
+        for k in range(4):                                      # the swans that give the pool its name
+            a = math.pi / 2 * k + 0.4
+            X, Z = x + 2.5 * math.cos(a), z + 2.5 * math.sin(a)
+            A.ball("marmol", X, 0.95, Z, 0.55, WHITE, 7, (1.3 if k % 2 == 0 else 0.8, 0.7, 0.8 if k % 2 == 0 else 1.3)); A.limb("marmol", (X + 0.5 * math.cos(a), 1.1, Z + 0.5 * math.sin(a)), (X + 0.85 * math.cos(a), 2.0, Z + 0.85 * math.sin(a)), 0.16, 0.1, WHITE, 5); A.limb("marmol", (X + 0.85 * math.cos(a), 2.0, Z + 0.85 * math.sin(a)), (X + 1.25 * math.cos(a), 1.85, Z + 1.25 * math.sin(a)), 0.12, 0.05, GOLD, 4)
+
+
+def minor(ring, top, c, tiles=True, rows=2, rise=2.2, mat="plaster"):
+    R = ccw(ring)
+    for a, b, L in A.sides(R):
+        with A.side(a, b):
+            A.rect(mat, -L / 2, L / 2, -2, top, c, 0); A.cornice("marmol", -L / 2 - 0.35, L / 2 + 0.35, top - 0.5, 0.5, 0.4, TRIM); A.rect("marmol", -L / 2, L / 2, -2, 0.9, TRIM * 0.9, 0.06)
+            if L > 2.4 and free_side(a, b, R):
+                n = max(1, int(L / 4.0))
+                for i in range(n):
+                    u = -L / 2 + L * (i + 0.5) / n
+                    for j in range(rows):
+                        h = (top - 1.2) / rows
+                        pane(u, 1.3 + h * j, 0.9 + h * (j + 1) - 0.5, 1.25, 0.3 if j == 0 else 0, 0, c, 0, 0.18, False, rows=2)
+    roof(R, top, rise, 0.36, TILEC if tiles else LEAD, "teja" if tiles else "lead", 0.35)
+
+
+def palm(x, z, h, seed):
+    q = np.random.default_rng(seed)
+    limb("madera", (x, -0.4, z), (x + 0.3, h, z), 0.34, 0.26, C3(0.36, 0.28, 0.19), 7)
+    n = 14
+    for i in range(n):
+        a = 2.4 * i
+        e = 0.95 - 1.5 * i / n + q.uniform(-0.1, 0.1)
+        L = h * q.uniform(0.27, 0.34)
+        d, s = np.array((math.cos(a), 0, math.sin(a))), np.array((-math.sin(a), 0, math.cos(a)))
+        o = np.array((x + 0.3, h, z))
+        P = [o + d * L * t * math.cos(e) + np.array((0, L * t * math.sin(e) - 0.55 * L * t * t, 0)) for t in (0, 0.45, 0.8, 1.05)]
+        W = (0.08, 0.5, 0.42, 0.04)
+        c = C3(0.20, 0.31, 0.12) * q.uniform(0.85, 1.15)
+        for (p, w0), (r, w1) in zip(zip(P, W), list(zip(P, W))[1:]):
+            for g in (1, -1):
+                add("jardin", [p, r, r + s * g * w1 - np.array((0, w1 * 0.5, 0)), p + s * g * w0 - np.array((0, w0 * 0.5, 0))], c * (1 if g > 0 else 0.88), (0, 1, 0))
+
+
+def cedar(x, z, h, r, seed):
+    q = np.random.default_rng(seed)
+    limb("madera", (x, -0.5, z), (x, h * 0.95, z), 0.45, 0.12, C3(0.34, 0.27, 0.21), 6)
+    for i in range(6):                                          # flat spreading layers
+        t = i / 5
+        a = 2.4 * i
+        R = r * (1 - 0.72 * t) * 0.5
+        A.pad(x + R * 0.75 * math.cos(a), h * (0.3 + 0.66 * t), z + R * 0.75 * math.sin(a), R, C3(0.135, 0.235, 0.135) * q.uniform(0.88, 1.15), seed + i, 7)
+
+
+def lamp(x, z):
+    A.lat("marmol", [(0.3, 0), (0.28, 0.5), (0.09, 0.7), (0.07, 2.9), (0.16, 3.0)], WHITE, 4, x, z); A.prism("glass", 0.15, 0.24, 3.0, 3.6, C3(0.75, 0.74, 0.62), 4, x, z, caps=""); A.prism("marmol", 0.3, 0.02, 3.6, 4.0, WHITE, 4, x, z, caps="b")
+
+
+def grounds():
+    A.deck("losas", ccw(PRECINCT), 0.0, PAVING)
+    for a, b, L in A.sides(PRECINCT):
+        with A.side(a, b):
+            A.rect("sillares", -L / 2, L / 2, -6, 0, PAVING * 0.9, 0)
+    q = np.random.default_rng(42)
+    big = []
+    for P in LAWNS:
+        a = abs(ring_area(P))
+        if a < 12:
+            continue
+        P = ccw(P)
+        A.deck("cesped", P, 0.14, GRASS * q.uniform(0.94, 1.08))
+        for u, v, L in A.sides(P):
+            if L < 2.5:
+                continue
+            with A.side(u, v):
+                A.rect("marmol", -L / 2, L / 2, 0, 0.17, TRIM * 0.93, 0.0)
+        if a > 220:
+            big.append((a, P))
+        if a > 120:                                             # box hedges and flowers along the lawns
+            c = np.mean(P, 0)
+            for u, v, L in A.sides(P):
+                if L < 5:
+                    continue
+                with A.side(u, v):
+                    bx("jardin", -L / 2 + 1.3, L / 2 - 1.3, 0.1, 0.65, -1.35, -0.75, BOX_C, "xXzZY")
+                    k = [C3(0.72, 0.16, 0.20), C3(0.82, 0.66, 0.16), C3(0.72, 0.42, 0.58), C3(0.80, 0.78, 0.74)][int(q.integers(4))]
+                    add("jardin", [(-L / 2 + 1.8, 0.2, -1.4), (L / 2 - 1.8, 0.2, -1.4), (L / 2 - 2.4, 0.45, -2.1), (-L / 2 + 2.4, 0.45, -2.1)], k, (0, 1, 0)); add("jardin", [(-L / 2 + 2.4, 0.45, -2.1), (L / 2 - 2.4, 0.45, -2.1), (L / 2 - 1.8, 0.15, -2.7), (-L / 2 + 1.8, 0.15, -2.7)], k * 0.85, (0, 1, -0.5))
+    pool(SWAN_POOL); fountain(-213.4, -1.4, 5.6, True)
+    for s in (STAR_W, STAR_E):
+        pool(s, 0.3, 0.4); x, z = np.mean(s, 0); fountain(x, z, 2.2)
+    pool(HAREM_POOL); fountain(67.4, -78.3, 3.4); pool(HAREM_POND, 0.3)
+    for line, h in WALLS[:-1]:
+        for a, b in zip(line, line[1:]):
+            L = math.dist(a, b)
+            if L < 0.3:
+                continue
+            for p, r in ((a, b), (b, a)):
+                with A.side(p, r):
+                    n = max(1, int(L / 11))
+                    A.rect("plaster", -L / 2 - 0.3, L / 2 + 0.3, -2, h, ROSE if h > 6.5 else WALLC, 0.45); add("marmol", [(-L / 2 - 0.3, h, 0.7), (L / 2 + 0.3, h, 0.7), (L / 2 + 0.3, h + 0.5, 0), (-L / 2 - 0.3, h + 0.5, 0)], TRIM, (0, 1, 0.6)); A.rect("marmol", -L / 2, L / 2, -2, 0.9, TRIM * 0.92, 0.55)
+                    for i in range(n + 1):
+                        u = -L / 2 + L * i / n
+                        bx("marmol", u - 0.35, u + 0.35, 0.9, h, 0.45, 0.62, TRIM * 0.97, "xXZ")
+    return big
+
+
+def planted(big):
+    q = np.random.default_rng(7)
+    done = []
+
+    def ok(x, z, r):
+        return not any(K.in_poly(x + a, z + b, R) for R in SOLID for a, b in ((0, 0), (r, 0), (-r, 0), (0, r), (0, -r))) and all(math.hypot(x - a, z - b) > r + s for a, b, s in done)
     for kind, x, z, h in TREES:
+        done.append((x, z, 2.5))
         s = int(abs(x * 7 + z * 13)) + 3
         if kind == "palm":
-            out += palm(x, z, h, s)
+            palm(x, z, h, s)
         elif kind == "cedar":
-            out += cedar(x, z, h, 13, s)
+            cedar(x, z, h, h * 0.95, s)
         elif kind == "cypress":
-            out += cypress(x, z, h, s)
+            O.cypress(x, z, 0, h, s)
         else:
-            out += broadleaf(x, z, h, 9, s)
-    # trees scattered on the lawns of the gardens (fixed seed)
-    rr = np.random.default_rng(42)
-    for L in LAWNS:
-        a = abs(ring_area(L))
-        if a < 300:
-            continue
-        xs = [p[0] for p in L]; zs = [p[1] for p in L]
-        n = min(5, int(a / 700) + 1)
-        k = 0; tries = 0
-        while k < n and tries < 60:
-            tries += 1
-            x, z = rr.uniform(min(xs), max(xs)), rr.uniform(min(zs), max(zs))
-            if not inside((x, z), L) or any(inside((x, z), b) for b in (SELAMLIK, MUAYEDE, HAREM, VELIAHD)):
+            O.plane_tree(x, z, 0, h, h * 0.38, s, n=5, seg=7, boughs=False)
+    for a, P in big:
+        X = np.array(P)
+        n = min(9, int(a / 235) + 1)
+        k = t = 0
+        n = min(n, 6)
+        while k < n and t < 70:
+            t += 1
+            x, z = q.uniform(X[:, 0].min(), X[:, 0].max()), q.uniform(X[:, 1].min(), X[:, 1].max())
+            if not all(K.in_poly(x + d, z + e, P) for d, e in ((0, 0), (2, 0), (-2, 0), (0, 2), (0, -2))) or not ok(x, z, 2.6):
                 continue
-            r = rr.random()
-            s = 1000 + int(x * 3 + z * 5)
-            if r < 0.4:
-                out += cypress(x, z, rr.uniform(9, 14), s)
-            elif r < 0.85:
-                out += broadleaf(x, z, rr.uniform(8, 14), rr.uniform(6, 10), s,
-                                 col=(0.22, 0.36, 0.17) if rr.random() < 0.6 else (0.27, 0.40, 0.19))
-            else:
-                out += palm(x, z, rr.uniform(8, 11), s)
-            k += 1
-    return out
+            done.append((x, z, 2.6)); k += 1
+            r, s = q.random(), int(q.integers(1, 10 ** 6))
+            if r < 0.48:
+                h = q.uniform(10, 17)
+                O.plane_tree(x, z, 0, h, h * 0.37, s, n=3, seg=6, boughs=False, c=C3(0.19, 0.30, 0.125) if r < 0.25 else C3(0.235, 0.35, 0.15))
+            elif r < 0.62:
+                cedar(x, z, q.uniform(12, 17), 11, s)
+            elif r < 0.78:
+                O.cypress(x, z, 0, q.uniform(9, 15), s)
+            elif r < 0.9:
+                palm(x, z, q.uniform(6, 10), s)
+            else:                                               # a clipped dome of yew
+                A.lat("jardin", [(1.5, 0.1), (1.7, 1.0), (1.45, 2.1), (0.8, 2.9), (0, 3.2)], BOX_C * 1.1, 9, x, z)
+    for x in np.arange(-340, 228, 30.0):
+        z = qz(x) - 7.5
+        if ok(x, z, 0.5):
+            lamp(x, z)
+    for x, z, sx, sz, n in ((AX, 41, 14, 3, 12), (-93, 38, 12, 4, 8), (-213, 9, 12, 5, 12), (-260, 0, 14, 5, 10), (-335, 0, 6, 9, 12), (95, 40, 14, 4, 8), (192, 42, 12, 3, 6), (-380, 32, 9, 3, 6)):
+        for _ in range(n // 3 + 1):
+            a, b = x + q.normal(0, sx), z + q.normal(0, sz)
+            if ok(a, b, 0.5) and K.in_poly(a, b, PRECINCT) and b < qz(a) - 3.5:
+                O.visitor(a, 0.05, b, q)
 
 
 def main():
-    out = ROOT / "models" / "Q274141"
-    out.mkdir(parents=True, exist_ok=True)
-    quay, qpts = coast_quay()
-    gates = [(-213.4, False), (-93.6, False), (AXIS, True), (95.1, False), (192.3, False)]
-    land = []
-    land += place(triumphal_gate(19.0, 9.0, 17.0, 6.0, 10.0), -309.6, -0.5, math.pi / 2)      # Treasury Gate, faces −x
-    land += place(triumphal_gate(19.0, 4.4, 15.0, 5.0, 8.5), -163.5, -60.3, 0.0)              # Imperial Gate
-    land += minor(HAZINE_I_HASSA, 10.5) + minor(MEFRUSAT, 10.5)
-    for t in (TOWER_N, TOWER_S):
-        land += minor(t, 13.0)
-        xs = [p[0] for p in t]; zs = [p[1] for p in t]
-        land.append(hip_roof(min(xs) - 0.3, max(xs) + 0.3, min(zs) - 0.3, max(zs) + 0.3, 13.9, 2.6))
-    for ring, h in ((UZUN_YOL, 9.0), (CAMLI_KOSK, 9.0), (KUSLUK, 6.0), (KOLTUK, 8.0), (IC_HAZINE, 6.0), (SHED, 6.0),
-                    (KUSLUK_KOSKU, 5.0), (SMALL_B, 5.0)):
-        land += minor(ring, h)
-    cxs = [p[0] for p in CLOCK]; czs = [p[1] for p in CLOCK]
-    ang = math.atan2(CLOCK[1][1] - CLOCK[0][1], CLOCK[1][0] - CLOCK[0][0])
-    land += place(clock_tower(), sum(cxs) / 4, sum(czs) / 4, -ang)
-    m = merge(palace() + veliahd() + quay + railing(qpts, gates) + grounds() + land + trees())
-    tris, size = write_glb(out / "model.glb", [("dolmabahce_palace", m)], roughness=0.85)
-    lo, hi = m.v.min(0), m.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.1f}..{hi[0]:.1f}, "
-          f"y {lo[1]:.1f}..{hi[1]:.1f}, z {lo[2]:.1f}..{hi[2]:.1f}")
+    big = grounds()
+    hall(); palace(); veliahd()
+    quay()
+    with at(-90, -309.6, -0.5):
+        great_gate(18.5, 7.0, 18.0, 5.8, 10.0)
+    with at(0, -163.5, -60.3):
+        great_gate(18.5, 4.2, 15.5, 5.0, 8.6)
+    for a, b in (((-314.2, 9.1), (-318.5, 14.0)), ((-314.2, -10.0), (-318.5, -18.8))):
+        curved_wall(a[0], a[1], b[0], b[1], 3)
+    corner_tower(TOWER_N, 11.0); corner_tower(TOWER_S, 11.0)
+    with at(90, -313.9, -0.5):
+        pass
+    A.limb("hierro", (-309.6, 17, -0.5), (-309.6, 24.5, -0.5), 0.08, 0.05, C3(0.5, 0.5, 0.5), 4); flag(-309.6, 22.2, -0.5, 3.2)
+    minor(HAZINE_I_HASSA, 10.5, WALLC, False); minor(MEFRUSAT, 10.5, WALLC, False)
+    minor(UZUN_YOL, 9.0, ROSE, True); minor(CAMLI_KOSK, 9.0, C3(0.78, 0.74, 0.65), False)
+    for R, h, c in ((KUSLUK, 6.0, ROSE), (KOLTUK, 8.0, WALLC), (IC_HAZINE, 6.0, ROSE), (SHED, 6.0, WALLC), (KUSLUK_KOSKU, 5.0, C3(0.62, 0.70, 0.66)), (SMALL_B, 5.0, ROSE)):
+        minor(R, h, c, True, 1, 1.6)
+    clock_tower()
+    for x, z, y, h in URNS:
+        urn(x, z, y, h, seg=8 if h > 1.8 else 6)
+    planted(big)
+    save(QID, PRECINCT, vary=0.09, freq=0.05, seed=7, foot=0.0, join={"tela": "madera", "piedra": "marmol", "bronce": "marmol"})
 
 
 if __name__ == "__main__":

@@ -74,9 +74,9 @@ HEADING = 49.9
 LAT0, LON0 = 51.1788594, -1.8261942     # centre of the sarsen circle (fitted to the OSM stones)
 
 # ── Colours ──────────────────────────────────────────────────────────────────
-SARSEN = (0.57, 0.56, 0.53)
+SARSEN = (0.60, 0.59, 0.55)
 SARSEN_D = (0.40, 0.39, 0.37)
-LICHEN_Y = (0.70, 0.69, 0.44)          # yellow-green crustose lichen
+LICHEN_Y = (0.67, 0.65, 0.47)          # yellow-green crustose lichen
 LICHEN_W = (0.80, 0.79, 0.75)          # pale grey lichen
 BLUE = (0.42, 0.44, 0.47)              # spotted dolerite and rhyolite bluestones
 ALTAR = (0.50, 0.52, 0.45)             # the greenish sandstone of the Altar Stone
@@ -178,11 +178,11 @@ def g0(x, z):
 _FACES = [(0, 1, 1, 2), (0, -1, 2, 1), (1, 1, 2, 0), (1, -1, 0, 2), (2, 1, 0, 1), (2, -1, 1, 0)]   # (axis, sign, u, v)
 
 
-def rock(w, h, d, seed, y0=0.0, rnd=4.0, amp=None, taper=0.0, seg=0.55, lump=0.10):
+def rock(w, h, d, seed, y0=0.0, rnd=4.0, amp=None, taper=0.0, seg=0.30, lump=0.10, pits=1.0):
     """A rough block w (x) × (h - y0) (y) × d (z), from y0 to h, centred on x/z: a subdivided, rounded and
     crumpled box with welded vertices (smooth shading)."""
     dims = np.array([w, h - y0, d])
-    n = [int(max(2, min(10, round(s / seg)))) for s in dims]
+    n = [int(max(3, min(19, round(s / seg)))) for s in dims]
     P, F = [], []
     for k, s, a, b in _FACES:
         ga = np.linspace(-1, 1, n[a] + 1); gb = np.linspace(-1, 1, n[b] + 1)
@@ -214,6 +214,12 @@ def rock(w, h, d, seed, y0=0.0, rnd=4.0, amp=None, taper=0.0, seg=0.55, lump=0.1
     d1 = np.stack([fbm(v, 0.33, seed + 31 * q, 2) - 0.5 for q in range(3)], 1) * 2 * lump * big
     d2 = np.stack([fbm(v, 1.1, seed + 7 + 13 * q, 2) - 0.5 for q in range(3)], 1) * 2 * a
     keep_base = sstep(y0, y0 + 0.4, v[:, 1])[:, None]
+    # weathering: hollows and pits eaten into the faces, and vertical flutes left by the dressing and the rain
+    n = normals(m)
+    hol = sstep(0.60, 0.80, fbm(v, 0.75, seed + 41, 2)) * 0.16 + sstep(0.62, 0.78, fbm(v, 1.9, seed + 43, 2)) * 0.07
+    flu = (fbm(v, (2.4, 0.16, 2.4), seed + 47, 2) - 0.5) * 0.10
+    side = 1 - np.abs(n[:, 1])
+    d2 = d2 - n * ((hol - flu) * pits * min(1.0, big) * (0.25 + 0.75 * side))[:, None]
     m.v = v + (d1 + d2) * np.array([1.0, 0.35, 1.0]) * keep_base
     return m
 
@@ -223,14 +229,16 @@ def paint_stone(m, base, seed, lichen=1.0):
     p = m.v
     k = 0.88 + 0.22 * fbm(p, 0.8, seed, 3)
     c = np.array(base)[None, :] * k[:, None]
-    ly = sstep(0.50, 0.68, fbm(p, 0.9, seed + 5, 3)) * (0.55 + 0.45 * sstep(-0.2, 0.8, n[:, 1])) * lichen
-    lw = sstep(0.54, 0.68, fbm(p, 1.6, seed + 9, 2)) * 0.85 * lichen
+    ly = sstep(0.50, 0.68, fbm(p, 0.9, seed + 5, 3)) * (0.35 + 0.45 * sstep(-0.2, 0.8, n[:, 1])) * lichen
+    lw = sstep(0.54, 0.68, fbm(p, 1.6, seed + 9, 2)) * 0.6 * lichen
     st = sstep(0.55, 0.75, fbm(p, (0.9, 0.12, 0.9), seed + 13, 2)) * 0.45         # dark weathering streaks
     c = c * (1 - st[:, None]) + np.array(SARSEN_D) * st[:, None]
     c = c * (1 - ly[:, None]) + np.array(LICHEN_Y) * ly[:, None]
     c = c * (1 - lw[:, None]) + np.array(LICHEN_W) * lw[:, None]
     dark = sstep(-0.1, -0.7, n[:, 1]) * 0.35                     # overhangs and the under-sides
     c = c * (1 - dark[:, None]) + np.array(SARSEN_D) * dark[:, None]
+    low = sstep(0.55, 0.0, p[:, 1])[:, None] * 0.3                  # damp and moss at the foot
+    c = c * (1 - low) + np.array((0.36, 0.38, 0.28)) * low
     m.c = np.clip(c, 0, 1)
     return m
 
@@ -249,7 +257,7 @@ def place(m, x, z, yaw, y=None, lean_x=0.0, lean_z=0.0):
     return m.T(x, g0(x, z) if y is None else y, z)
 
 
-def upright(theta, r, w, h, d, base=SARSEN, lean=(0.0, 0.0), taper=0.08, dest=STONES, bury=1.2, rnd=5.0, seed=None):
+def upright(theta, r, w, h, d, base=SARSEN, lean=(0.0, 0.0), taper=0.08, dest=STONES, bury=1.2, rnd=9.0, seed=None):
     """A standing stone whose wide face faces the centre (tangential), at polar (theta, r)."""
     x, z = polar(theta, r)
     s = nseed() if seed is None else seed
@@ -368,7 +376,7 @@ def sarsen_circle():
         tc = (t0 + t1) / 2
         L = math.radians(t1 - t0) * R_SC - 0.06
         s = nseed()
-        m = rock(L, 0.8, 1.0, s, y0=0.0, rnd=6.0, amp=0.03, lump=0.03)
+        m = rock(L, 0.8, 1.05, s, y0=-0.10, rnd=14.0, amp=0.03, lump=0.03, pits=0.5)
         paint_stone(m, SARSEN, s)
         tcr = math.radians(tc)
         lx, ly, lz = m.v[:, 0], m.v[:, 1], m.v[:, 2]
@@ -401,13 +409,13 @@ def trilithon(i, h, lintel=True):
     ca, sa = math.cos(yaw), -math.sin(yaw)                                  # local +X in model (x, z)
     for side in (-1, 1):
         s = nseed()
-        m = rock(2.2, h, 1.15, s, y0=-1.5, taper=0.07, rnd=6.0, amp=0.04, lump=0.04)
+        m = rock(2.45, h, 1.2, s, y0=-1.5, taper=0.07, rnd=11.0, amp=0.04, lump=0.05)
         paint_stone(m, SARSEN, s)
-        m.R(0, yaw, 0).T(x + side * 1.25 * ca, gy, z + side * 1.25 * sa)
+        m.R(0, yaw, 0).T(x + side * 1.36 * ca, gy, z + side * 1.36 * sa)
         STONES.append(m)
     if lintel:
         s = nseed()
-        m = rock(4.8, 1.0, 1.1, s, y0=0.0, rnd=6.0, amp=0.03, lump=0.03)
+        m = rock(4.9, 1.05, 1.25, s, y0=-0.12, rnd=14.0, amp=0.03, lump=0.04, pits=0.6)
         paint_stone(m, SARSEN, s)
         STONES.append(m.R(0, yaw, 0).T(x, gy + h * 0.995, z))
 
@@ -419,7 +427,11 @@ def horseshoe():
     # the Great Trilithon: stone 56 stands (7.3 m), its partner lies broken across the Altar Stone
     th, r = osm_theta(99207718)
     th56 = th - 15.5
-    upright(th56, r - 0.4, 2.4, 7.3, 1.2, taper=0.05, bury=2.0, rnd=6.0)
+    upright(th56, r - 0.4, 2.4, 7.3, 1.2, taper=0.08, bury=2.0, rnd=14.0)
+    x, z = polar(th56, r - 0.4)                                            # the tenon that held the lost lintel
+    s = nseed()
+    m = paint_stone(rock(0.42, 0.34, 0.42, s, y0=-0.2, rnd=4.0, amp=0.02, lump=0.05, pits=0.0), SARSEN, s)
+    STONES.append(m.T(x, g0(x, z) + 7.3, z))
     upright(th, r, 2.2, 0.9, 1.2, bury=0.8, taper=0.0)                     # stump of 55
     osm_lying(99207761, 1.1, y=g0(*to_model(*OSM[99207761][:2])) + 0.2, tilt=0.04)
     osm_lying(99207722, 1.0)
@@ -427,7 +439,7 @@ def horseshoe():
     lying(e - 0.5 * math.sin(math.radians(HEADING)), n - 0.5 * math.cos(math.radians(HEADING)), 4.6, 1.1, ori, 1.0)
     # the north-western trilithon: one upright stands, the other and the lintel lie inside
     th, r = osm_theta(99207745)
-    upright(th, r, 2.2, 6.0, 1.15, bury=1.5, rnd=6.0, taper=0.07)
+    upright(th, r, 2.2, 6.0, 1.15, bury=1.5, rnd=10.0, taper=0.07)
     osm_lying(99207741, 1.05)
     lx, lz = polar(276.0, 9.6)
     lying(lx, lz, 4.6, 1.1, (HEADING + 276 + 90) % 360 + 8, 0.95, model_xy=True)
@@ -493,7 +505,7 @@ def singular():
     e, n, L, W, ori = OSM[133262440]
     x, z = to_model(e, n)
     s = nseed()
-    m = rock(2.5, 5.1, 2.0, s, y0=-1.2, rnd=3.0, amp=0.18, lump=0.16, taper=0.25)
+    m = rock(2.5, 5.1, 2.0, s, y0=-1.2, rnd=3.4, amp=0.2, lump=0.18, taper=0.25, pits=2.2, seg=0.26)
     paint_stone(m, SARSEN, s)
     # lean ~25° towards the circle (-Z in the model, the circle lies behind it)
     m.R(-math.radians(25), 0, 0)
@@ -556,8 +568,8 @@ def polar_grid(cx, cz, radii, seg, hfn):
 
 
 def earthwork():
-    radii = [0.0] + list(np.arange(3.0, 27.1, 3.0)) + list(np.arange(28.0, R_OUT + 0.01, 0.6))
-    m = polar_grid(EW_C[0], EW_C[1], radii, 320, ground)
+    radii = [0.0] + list(np.arange(3.0, 27.1, 3.0)) + list(np.arange(29.0, R_OUT + 0.01, 0.85))
+    m = polar_grid(EW_C[0], EW_C[1], radii, 200, ground)
     m.c = grass_colour(m.v)
     sk = m.v[:, 1] < GROUND_LOW
     m.c[sk] = np.array(GRASS_D) * 0.8
@@ -618,12 +630,13 @@ def footprint():
 
 
 def build():
+    # "plaster" is the finish of Offlined with no masonry joints: a megalith is one stone
     sarsen_circle()
     horseshoe()
     bluestones()
     singular()
     grass, heel, aubrey = earthwork()
-    return [("sarsens", merge(STONES)), ("bluestones", merge(BLUES)), ("altar_heel_slaughter_station", merge(SPECIAL)),
+    return [("sarsens", merge(STONES), {"material": "plaster"}), ("bluestones", merge(BLUES), {"material": "plaster"}), ("altar_heel_slaughter_station", merge(SPECIAL), {"material": "plaster"}),
             ("earthwork", grass), ("heel_stone_ditch", heel), ("aubrey_holes", aubrey)]
 
 
@@ -631,7 +644,7 @@ def main():
     parts = build()
     out_dir = ROOT / "models" / "Q39671"
     out_dir.mkdir(parents=True, exist_ok=True)
-    tris, size = write_glb(out_dir / "model.glb", parts, roughness=0.95)
+    tris, size = write_glb(out_dir / "model.glb", parts, roughness=0.95, materials={"plaster": {"roughness": 0.95}})
     meta = out_dir / "meta.json"
     if meta.exists():
         mj = json.loads(meta.read_text(encoding="utf-8"))

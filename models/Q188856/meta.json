@@ -63,24 +63,12 @@
       "url": "https://en.wikipedia.org/wiki/Panth%C3%A9on"
     },
     {
-      "title": "Wikimedia Commons — «Le tambour et le dôme du Panthéon, Paris 2021.jpg» (drum, colonnade, dome and lantern heights, scaled by the mapped colonnade)",
-      "url": "https://commons.wikimedia.org/wiki/File:Le_tambour_et_le_d%C3%B4me_du_Panth%C3%A9on,_Paris_2021.jpg"
-    },
-    {
-      "title": "Wikimedia Commons — «Paris 75005 Place du Panthéon 20161111 Panthéon facade west.jpg» and «Panthéon, Paris 25 March 2012.jpg» (portico, entablature, pediment, railing)",
-      "url": "https://commons.wikimedia.org/wiki/File:Paris_75005_Place_du_Panth%C3%A9on_20161111_Panth%C3%A9on_facade_west.jpg"
-    },
-    {
-      "title": "Wikimedia Commons — «Le Panthéon côté statue de Corneille (août 2023).jpg», «Panthéon de Paris (façade, depuis la rue Souflot).jpg» and «Panthéon et perspective.JPG» (blind walls, garland frieze, balustrades, slate roofs, square base of the drum)",
-      "url": "https://commons.wikimedia.org/wiki/File:Le_Panth%C3%A9on_c%C3%B4t%C3%A9_statue_de_Corneille_(ao%C3%BBt_2023).jpg"
-    },
-    {
-      "title": "Terrain: Terrain Tiles (SRTM, EU-DEM…) via tools/terrain.py",
-      "url": "https://registry.opendata.aws/terrain-tiles/"
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: Pantheon wider centered.jpg; Panteón, París, Francia, 2022-10-29, DD 66.jpg; Facade nord du Panthéon PA00088420 4 septembre.jpg; Coupole du Panthéon (est) PA00088420 6 septembre.jpg; Dome of Panthéon de Paris - 2012-05-28.jpg; P1030653 Paris V Panthéon-sud-est rwk.JPG; Panthéon de Paris in July 2022 (2).jpg; Fronton Panthéon Paris Dome chapiteaux.jpg; Panthéon et perspective.JPG; F5532 Paris 5e Pantheon et rue Sainte Genevieve rwk.jpg; Paris, Panthéon -- 2014 -- 1676.jpg; Panorama of the Panthéon.jpg",
+      "url": "https://commons.wikimedia.org/wiki/Category:Panth%C3%A9on_%28Paris%29"
     }
   ],
-  "triangles": 55717,
-  "notes": "Built by code (model_sources/Q188856_pantheon_paris.py, tools/meshkit.py) with AI assistance. The Greek-cross body with its blind walls (the windows were walled up in 1791), frieze of garlands, cornice and balustrade round the terraces at 19.5 m; the raised arms of the cross with hipped slate roofs (ridge 32.4 m, OSM); the gables at the ends of the transept and of the chevet, the two little towers of the chevet and the low rear annex; the portico of 22 Corinthian columns (16 placed from OSM, 6 estimated from photos) on its 1.8 m floor with the steps, the entablature with the inscription «Aux grands hommes la patrie reconnaissante», the pediment with David d'Angers' relief as shallow stylised figures, the doors and reliefs under the portico; the square base of the drum, the colonnade of 32 columns with its balustrade, the attic with 16 windows, the ribbed lead dome and the lantern with ball and cross. Total height 89.5 m: Wikipedia's «83 m» matches the top of the lantern (83.6 m here); the cross on top reaches ~90 m (OSM: 90 m; measured on photos ±3 %). The place du Panthéon (setts) with the parvis inside the iron railing, the pale band on the axis of the rue Soufflot and the statues of Corneille and Rousseau are included; the streets around and the rue Soufflot itself are left to the map. Simplified: sculpture, capitals and coffers as plain volumes, no interior, the outline drawn symmetric and steps of under 1 m left out; intermediate heights of the body and the arms ±1 m.",
+  "triangles": 83884,
+  "notes": "Built by code (model_sources/Q188856_pantheon_paris.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The portico and its pediment, the walls with garlands, the drum with its colonnade, the dome and lantern. Heights of the walls corrected. Uncertain: the roofs behind the parapets.",
   "ground": "keep",
   "seat": {
     "v": 1,

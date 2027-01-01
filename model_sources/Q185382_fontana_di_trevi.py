@@ -22,7 +22,8 @@ Measurements (see meta.json for the sources):
 - Abundance (viewer's left, cornucopia) and Health (right, cup and snake) in the side niches; the agitated
   horse on the left, the placid one on the right; four allegories on the attic; Clement XII's arms with two
   Fames on top; the "ace of cups" vase on the east parapet.
-Sculpture is stylised: volumes and silhouettes, as seen from the air or across the square.
+Bays, storeys and openings are measured on a frontal photograph (Commons, «Trevi Fountain, Rome, Italy 2 - May 2007.jpg»).
+Sculpture is stylised: poses and volumes, as seen from the air or across the square.
 
 Axes (docs/MODEL_SPEC.md): +Y up, the fountain faces +Z, origin on the ground at the centroid of the fountain
 (OSM relation 13448560); y = 0 is the level of the square at the top of the steps.
@@ -39,17 +40,18 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import GLASS, Mesh, merge, box, cyl, lathe, tube, grid, cap, walls, extrude, offset, ring_area, write_glb, fbm, sstep, crumple  # noqa: E402
+import archkit as A  # noqa: E402
+from meshkit import Mesh, merge, box, cyl, lathe, tube, grid, cap, walls, extrude, offset, ring_area, write_glb, fbm, sstep, crumple  # noqa: E402
 
 rng = np.random.default_rng(1762)
 
-TRAV = np.array((0.86, 0.82, 0.74))       # travertine of the façade
+TRAV = np.array((0.87, 0.83, 0.75))       # travertine of the façade
 TRAV_D = np.array((0.74, 0.70, 0.62))
 TRAV_L = np.array((0.92, 0.89, 0.82))
-MARBLE = np.array((0.93, 0.92, 0.88))     # the statues (Carrara marble)
+MARBLE = np.array((0.92, 0.89, 0.83))     # the statues (Carrara marble)
 ROCK = np.array((0.85, 0.81, 0.72))       # travertine reef
 STUCCO = np.array((0.87, 0.74, 0.52))     # the other façades of the palace
-TILE = np.array((0.66, 0.40, 0.29))
+TILE = np.array((0.60, 0.44, 0.35))
 GLASSC = np.array((0.24, 0.26, 0.27))
 DARK = np.array((0.36, 0.34, 0.31))
 PAVE = np.array((0.68, 0.65, 0.60))
@@ -79,10 +81,10 @@ REL = [(23.643, -13.361), (16.766, -13.357), (-13.426, -13.385), (-14.017, -13.3
        (-13.528, 14.222), (-11.985, 14.662), (-10.363, 14.93), (-6.947, 15.126), (0.556, 15.191), (7.691, 15.255),
        (11.847, 15.077), (13.546, 14.678), (15.161, 14.071), (16.178, 13.559), (17.088, 12.904), (17.669, 12.06),
        (21.966, -3.904), (22.686, -6.583)]
-POLI = [(-23.45, -13.35), (-23.45, -24.8), (-26.11, -24.8), (-26.112, -26.167), (-26.056, -36.245), (-26.034, -40.185),
+POLI = [(-23.45, -14.35), (-23.45, -24.8), (-26.11, -24.8), (-26.112, -26.167), (-26.056, -36.245), (-26.034, -40.185),
         (-9.177, -40.06), (-9.193, -37.179), (-6.919, -37.163), (-6.995, -24.818), (0.473, -24.753), (0.585, -37.298),
         (0.604, -38.47), (6.498, -38.386), (6.873, -49.388), (17.654, -49.034), (20.736, -48.614), (17.872, -39.978),
-        (26.614, -39.286), (26.069, -34.142), (24.122, -33.888), (23.638, -13.357)]
+        (26.614, -39.286), (26.069, -34.142), (24.122, -33.888), (23.638, -14.35)]
 WATER_XZ = [(-15.595, -0.432), (-15.548, 2.318), (-14.387, 4.532), (-13.574, 5.468), (-11.56, 6.841), (-9.159, 7.444),
             (8.425, 7.355), (11.527, 6.651), (13.333, 5.428), (14.68, 3.714), (15.279, 1.923), (15.239, -0.825),
             (16.581, -0.762), (16.563, -5.706), (16.756, -5.979), (16.901, -6.363), (16.822, -6.91), (16.629, -7.285),
@@ -354,7 +356,7 @@ def poli_block():
     P = POLI if ring_area(POLI) > 0 else POLI[::-1]
     for i in range(len(P)):
         a, b = np.array(P[i]), np.array(P[(i + 1) % len(P)])
-        if abs(a[1] - ZF) < 0.2 and abs(b[1] - ZF) < 0.2:
+        if abs(a[1] + 14.35) < 0.2 and abs(b[1] + 14.35) < 0.2:
             continue                                   # the travertine front is done separately
         L = float(np.linalg.norm(b - a))
         n = int(L // 3.8)
@@ -370,264 +372,404 @@ def poli_block():
     return out
 
 
-def wing_facade(side):
-    """One side wing of the travertine front (side −1 = west/left, +1 = east/right), seen from the square."""
-    out = []
-    zf = ZF
-    u0, u1 = 10.9, 23.6 if side > 0 else 23.55
-    sgn = side
-
-    def X(u):
-        return XC + sgn * u
-
-    def span(ua, ub):
-        a, b = sorted((X(ua), X(ub)))
-        return a, b
-    a, b = span(u0, u1)
-    out.append(bx(a, b, H(0) - 3.0, H(19.5), zf, zf + 0.3, jit(TRAV)))                    # the travertine skin
-    out.append(bx(a, b, H(0) - 3.0, H(3.3), zf, zf + 0.6, jit(TRAV_D)))                   # rusticated basement
-    out.append(bx(a, b, H(3.1), H(3.5), zf, zf + 0.75, TRAV))                             # its cornice
-    # giant pilasters
-    for u in (14.1, 18.2, 22.4):
-        p0, p1 = span(u - 0.55, u + 0.55)
-        out.append(bx(p0, p1, H(3.5), H(14.0), zf, zf + 0.75, jit(TRAV_L)))
-        out.append(bx(p0 - 0.12, p1 + 0.12, H(14.0), H(14.8), zf, zf + 0.9, jit(TRAV_D)))   # capital
-    # entablature, cornice, attic storey with its small windows and the crowning cornice
-    out.append(bx(a, b, H(14.8), H(16.6), zf, zf + 0.8, jit(TRAV)))
-    out.append(bx(a - (0.3 if side < 0 else 0), b + (0.3 if side > 0 else 0), H(16.6), H(17.2), zf, zf + 1.3, TRAV_D))
-    out.append(bx(a, b, H(17.2), H(19.0), zf, zf + 0.5, jit(TRAV)))
-    out.append(bx(a - (0.3 if side < 0 else 0), b + (0.3 if side > 0 else 0), H(19.0), H(19.5), zf, zf + 0.9, TRAV_D))
-    for u in (12.1, 16.15, 20.2):
-        w0, w1 = span(u - 0.55, u + 0.55)
-        # basement window with grille
-        out.append(fquad(w0, w1, H(0.6), H(2.3), zf + 0.62, DARK))
-        # piano nobile: balcony, window, pediment
-        out.append(bx(w0 - 0.35, w1 + 0.35, H(3.6), H(4.6), zf, zf + 1.0, jit(TRAV_L)))
-        out.append(bx(w0 - 0.25, w1 + 0.25, H(5.1), H(8.0), zf, zf + 0.5, jit(TRAV_L)))
-        out.append(fquad(w0, w1, H(5.3), H(7.8), zf + 0.52, GLASSC))
-        ped = Mesh([(w0 - 0.5, H(8.0), zf + 0.6), (w1 + 0.5, H(8.0), zf + 0.6), ((w0 + w1) / 2, H(9.0), zf + 0.6),
-                    (w0 - 0.5, H(8.0), zf + 0.3), (w1 + 0.5, H(8.0), zf + 0.3), ((w0 + w1) / 2, H(9.0), zf + 0.3)],
-                   [(0, 1, 2), (3, 5, 4), (0, 2, 5), (0, 5, 3), (1, 4, 5), (1, 5, 2)], TRAV)
-        out.append(ped)
-        out.append(bx(a, b, H(10.0), H(10.35), zf, zf + 0.5, TRAV) if u == 12.1 else Mesh())   # string course
-        # second floor: balcony, window with an arched head
-        out.append(bx(w0 - 0.3, w1 + 0.3, H(10.5), H(11.3), zf, zf + 0.8, jit(TRAV_L)))
-        out.append(bx(w0 - 0.25, w1 + 0.25, H(11.6), H(14.3), zf, zf + 0.45, jit(TRAV_L)))
-        out.append(fquad(w0, w1, H(11.8), H(14.1), zf + 0.47, GLASSC))
-        out.append(cyl(0.95, 0.95, 0.35, TRAV, 10).R(math.pi / 2, 0, 0).T((w0 + w1) / 2, H(14.4), zf + 0.1))
-        # attic window
-        out.append(fquad(w0 + 0.1, w1 - 0.1, H(17.6), H(18.6), zf + 0.52, GLASSC))
-    return out
+LT, MD, DK = TRAV_L, TRAV, TRAV_D
+SOOT = np.array((0.52, 0.48, 0.42))
+PANE, FRAME = (0.33, 0.40, 0.40), (0.74, 0.76, 0.70)
 
 
-def centre_facade():
-    """The triumphal arch: piers with the side niches, four columns, the great niche with its half-dome,
-    the entablature, the attic with the inscription, the balustrade, four statues and the papal arms."""
-    out, stat = [], []
-    zf, zc = ZF, -11.0                    # wall plane, front of the projecting arch
-    U = 10.9
-    # the front of the arch, an outline in (u, h) extruded from the wall to zc
-    arc = [(3.0 * math.cos(t), 10.5 + 3.0 * math.sin(t)) for t in np.linspace(0, math.pi, 13)]
-    sil = [(-U, -3.0), (-3.0, -3.0)] + [(-3.0, 10.5)] + arc[::-1][1:-1] + [(3.0, 10.5), (3.0, -3.0), (U, -3.0),
-                                                                             (U, 18.6), (-U, 18.6)]
-    sil = [(XC + u, h) for u, h in sil]
-    m = extrude(sil, -zc, -zf, jit(TRAV), top=False, bottom=True)         # y = depth for now
-    m.R(-math.pi / 2, 0, 0)                                               # (x, depth, h) -> (x, h, -depth)
-    m.v[:, 1] += FY
-    out.append(m)
-    # archivolt
-    for k in range(12):
-        t0, t1 = math.pi * k / 12, math.pi * (k + 1) / 12
-        tm = (t0 + t1) / 2
-        seg = box(0.95 * 2 * 3.5 * math.sin(math.pi / 24), 0.75, 0.25, TRAV_L if k % 2 else TRAV, bottom=False)
-        seg.R(0, 0, tm + math.pi / 2).T(XC + 3.38 * math.cos(tm), H(10.5) + 3.38 * math.sin(tm), zc + 0.12)
-        out.append(seg)
-    out.append(bx(XC - 0.45, XC + 0.45, H(13.2), H(14.4), zc, zc + 0.4, TRAV_L))              # keystone
-    # the exedra: half cylinder and coffered half-dome, 2.3 m deep
-    apse = lathe([(3.0, H(-1.0)), (3.0, H(10.5))], jit(TRAV_D), 24)
-    apse.v[:, 2] *= 0.77
-    keep = apse.v[:, 2] <= 1e-6
-    apse = _cut(apse, keep)
-    out.append(apse.T(XC, 0, zc))
-    dome = lathe([(3.0 * math.cos(t), H(10.5) + 3.0 * math.sin(t)) for t in np.linspace(0, math.pi / 2, 6)], (0.66, 0.6, 0.5), 24)
-    dome.v[:, 2] *= 0.77
-    dome = _cut(dome, dome.v[:, 2] <= 1e-6)
-    dome.paint(lambda v: np.where(((np.floor((v[:, 1] - H(10.5)) / 0.55) + np.floor(np.arctan2(v[:, 2], v[:, 0] - XC) / 0.26)) % 2)[:, None] > 0,
-                                  np.array([0.6, 0.55, 0.46]), np.array([0.78, 0.73, 0.63])))
-    out.append(dome.T(XC, 0, zc))
-    out.append(bx(XC - 3.2, XC + 3.2, H(9.9), H(10.5), zc - 2.4, zc + 0.2, TRAV_L))           # impost cornice
-    # small columns of the exedra
-    for su in (-1, 1):
-        for u, z in ((3.45, zc + 0.35), (2.55, zc - 1.6)):
-            out.append(cyl(0.38, 0.33, 6.0, jit(TRAV_L), 10).T(XC + su * u, H(3.3), z))
-            out.append(cyl(0.36, 0.5, 0.6, TRAV, 10).T(XC + su * u, H(9.3), z))
-    # side niches with Abundance (left) and Health (right), relief panels above
-    for su, attr in ((-1, "cornucopia"), (1, "cup")):
-        u = 7.3
-        out.append(fquad(XC + su * u - 1.25, XC + su * u + 1.25, H(4.0), H(9.3), zc + 0.01, (0.55, 0.52, 0.46)))
-        out.append(bx(XC + su * u - 1.5, XC + su * u + 1.5, H(3.6), H(4.0), zc, zc + 0.6, TRAV_L))
-        out.append(bx(XC + su * u - 1.5, XC + su * u + 1.5, H(9.3), H(9.7), zc, zc + 0.35, TRAV_L))
-        stat.append(robed(3.4, jit(MARBLE), attr).T(XC + su * u, H(4.0), zc + 0.45))
-        # relief panel (Agrippa / the virgin showing the spring): frame and a few figures in low relief
-        out.append(bx(XC + su * u - 1.4, XC + su * u + 1.4, H(10.8), H(14.6), zc, zc + 0.2, TRAV_L))
-        out.append(fquad(XC + su * u - 1.2, XC + su * u + 1.2, H(11.0), H(14.4), zc + 0.21, (0.72, 0.68, 0.6)))
-        for k, du in enumerate((-0.65, 0.05, 0.7)):
-            hh = 2.2 - 0.3 * k
-            stat.append(bx(XC + su * u + du - 0.22, XC + su * u + du + 0.22, H(11.4), H(11.4) + hh, zc + 0.2, zc + 0.38, MARBLE))
-            stat.append(ell(0.17, 0.2, 0.12, MARBLE, 8, 5).T(XC + su * u + du, H(11.6) + hh, zc + 0.3))
-    # the four giant columns on pedestals, capitals, and the entablature breaking forward over them
-    for u in (-10.0, -4.6, 4.6, 10.0):
-        x = XC + u
-        out.append(bx(x - 1.1, x + 1.1, H(-2.0), H(3.3), zc - 0.2, zc + 2.0, jit(TRAV)))
-        out.append(bx(x - 1.2, x + 1.2, H(3.0), H(3.3), zc - 0.2, zc + 2.1, TRAV_L))
-        out.append(cyl(0.95, 0.95, 0.5, TRAV_L, 16).T(x, H(3.3), zc + 0.95))
-        out.append(cyl(0.8, 0.68, 10.7, jit(TRAV_L), 16).T(x, H(3.8), zc + 0.95))
-        out.append(cyl(0.7, 1.05, 1.1, jit(TRAV_D), 12).T(x, H(14.5), zc + 0.95))
-        out.append(bx(x - 1.15, x + 1.15, H(15.6), H(15.75), zc - 0.2, zc + 2.15, TRAV))
-        out.append(bx(x - 1.15, x + 1.15, H(15.75), H(17.9), zc - 0.2, zc + 2.05, jit(TRAV)))
-        out.append(bx(x - 1.4, x + 1.4, H(17.9), H(18.6), zc - 0.2, zc + 2.45, TRAV_D))
-        # pedestal for the statue on the attic
-        out.append(bx(x - 0.9, x + 0.9, H(18.6), H(19.4), zc - 0.2, zc + 1.6, jit(TRAV)))
-    out.append(bx(XC - U - 0.3, XC + U + 0.3, H(15.6), H(17.9), zf, zc + 0.6, jit(TRAV)))        # entablature
-    out.append(fquad(XC - 3.8, XC + 3.8, H(16.2), H(17.0), zc + 0.61, (0.5, 0.46, 0.4)))          # PERFECIT BENEDICTVS…
-    out.append(bx(XC - U - 0.6, XC + U + 0.6, H(17.9), H(18.6), zf, zc + 1.0, TRAV_D))           # cornice
-    # attic
-    out.append(bx(XC - U, XC + U, H(18.6), H(22.0), zf, zc - 0.3, jit(TRAV)))
-    out.append(bx(XC - U - 0.3, XC + U + 0.3, H(22.0), H(22.5), zf, zc + 0.1, TRAV_D))
-    out.append(bx(XC - 3.7, XC + 3.7, H(19.2), H(21.6), zc - 0.3, zc - 0.15, TRAV_L))           # inscription table
-    for row in range(4):
-        out.append(fquad(XC - 3.2 + row * 0.3, XC + 3.2 - row * 0.3, H(20.95 - row * 0.5), H(21.2 - row * 0.5),
-                         zc - 0.14, (0.42, 0.4, 0.36)))
-    for su in (-1, 1):
-        out.append(bx(XC + su * 7.3 - 1.6, XC + su * 7.3 + 1.6, H(19.4), H(21.4), zc - 0.3, zc - 0.18, TRAV_D))
-    # balustrade over the side parts of the attic, end pedestals
-    for su in (-1, 1):
-        u0, u1 = 3.8, U
-        a, b = sorted((XC + su * u0, XC + su * u1))
-        out.append(bx(a, b, H(22.5), H(22.75), zf, zc - 0.4, TRAV))
-        out.append(bx(a, b, H(23.65), H(23.95), zf, zc - 0.4, TRAV))
-        for k in range(int((b - a) / 0.45)):
-            out.append(cyl(0.12, 0.12, 0.9, TRAV_L, 6).T(a + 0.25 + k * 0.45, H(22.75), zc - 0.6))
-        for u in (u0, u1 - 0.4):
-            out.append(bx(XC + su * u - 0.45, XC + su * u + 0.45, H(22.5), H(24.1), zf, zc - 0.3, jit(TRAV)))
-    # attic statues: Abundance of fruits, Fertility of the fields, Riches of autumn, Pleasures of the gardens
-    for u, attr in ((-10.0, "basket"), (-4.6, "wreath"), (4.6, "cornucopia"), (10.0, "raised")):
-        stat.append(robed(3.9, jit(MARBLE), attr if attr != "basket" else None).T(XC + u, H(19.4), zc + 0.7))
-    # the papal arms of Clement XII held by two Fames
-    ya = H(22.5)
-    ar = [bx(XC - 2.6, XC + 2.6, ya, ya + 1.0, zf, zc - 0.5, jit(TRAV))]
-    ar.append(ell(1.4, 1.7, 0.35, jit(TRAV_L), 14, 8).T(XC, ya + 2.8, zc - 0.6))                   # shield
-    ar.append(ell(1.9, 2.1, 0.3, TRAV_D, 14, 8).T(XC, ya + 2.8, zc - 0.9))                        # cartouche
-    ar.append(tube([(XC - 0.9, ya + 3.9, zc - 1.0), (XC + 0.9, ya + 5.3, zc - 1.0)], 0.12, TRAV_D, 6))   # keys
-    ar.append(tube([(XC + 0.9, ya + 3.9, zc - 1.0), (XC - 0.9, ya + 5.3, zc - 1.0)], 0.12, TRAV_D, 6))
-    ar.append(lathe([(0.55, 0.0), (0.6, 0.35), (0.55, 0.4), (0.5, 0.75), (0.45, 0.8), (0.38, 1.15), (0.3, 1.2),
-                     (0.12, 1.45), (0.0, 1.5)], jit(TRAV_L), 12).T(XC, ya + 4.7, zc - 0.7))           # tiara
-    ar.append(bx(XC - 0.06, XC + 0.06, ya + 6.15, ya + 6.8, zc - 0.76, zc - 0.64, TRAV_L))           # its cross
-    ar.append(bx(XC - 0.22, XC + 0.22, ya + 6.45, ya + 6.57, zc - 0.76, zc - 0.64, TRAV_L))
-    out += ar
-    for su in (-1, 1):
-        stat.append(fame(jit(MARBLE), su).S(1.35).T(XC + su * 2.4, ya + 0.8, zc - 0.5))
-    return out, stat
+def front(z):
+    """The façade as seen from the square: u from its axis, heights above the walk of the basin, w towards the square."""
+    return A.at(0, XC, z, FY)
 
 
-def boulder(r, y, seed=None):
-    """An angular block of the reef: a coarse ellipsoid crumpled by noise, flat-ish on top."""
-    sd = int(rng.integers(0, 10000)) if seed is None else seed
-    m = ell(r * rng.uniform(1.1, 1.5), r * rng.uniform(0.45, 0.7), r, ROCK, 7, 4)
-    m.R(0, rng.uniform(0, 3), 0)
-    crumple(m, 0.28 * r, 0.9 / r, sd)
-    m.v[:, 1] = np.minimum(m.v[:, 1], m.v[:, 1].max() * rng.uniform(0.75, 0.95))
-    m.T(0, y, 0)
-    k = 0.86 + 0.22 * fbm(m.v, 0.8, sd, 2)
-    m.c = np.clip(np.asarray(jit(ROCK, 0.04))[None, :] * k[:, None], 0, 1)
-    return m
+def run(prof, cs, u0, u1, ends=(0, 0), w=0.0):
+    """Mouldings along the wall [(y, projection)], mitred at the ends that turn a corner."""
+    for i, ((ya, wa), (yb, wb)) in enumerate(zip(prof, prof[1:])):
+        c = cs[i % len(cs)] if isinstance(cs, list) else cs
+        A.add("stone", [(u0 - ends[0] * wa, ya, w + wa), (u1 + ends[1] * wa, ya, w + wa), (u1 + ends[1] * wb, yb, w + wb), (u0 - ends[0] * wb, yb, w + wb)], c, (0, -(wb - wa), yb - ya + 1e-4))
 
 
-def _cut(m, keep):
-    """Keep only the faces whose three vertices are all kept (to halve a lathe)."""
-    fk = keep[m.f].all(1)
-    return Mesh(m.v, m.f[fk], m.c)
+def entabl(y0, y1, k):
+    """Architrave, frieze and cornice between two heights; k = how far the cornice stands out."""
+    h = y1 - y0
+    return ([(y0, 0.0), (y0, 0.08), (y0 + 0.12 * h, 0.08), (y0 + 0.12 * h, 0.14), (y0 + 0.25 * h, 0.14), (y0 + 0.29 * h, 0.26), (y0 + 0.29 * h, 0.06), (y0 + 0.6 * h, 0.06), (y0 + 0.65 * h, 0.2),
+             (y0 + 0.74 * h, 0.26), (y0 + 0.74 * h, 0.8 * k), (y0 + 0.88 * h, 0.84 * k), (y1, k), (y1, 0.0)], [SOOT, LT, SOOT, LT, MD, SOOT, LT, MD, LT, SOOT, LT, MD, DK])
+
+
+def dentils(y0, y1, k, u0, u1, w=0.0, step=0.5):
+    h, n = y1 - y0, max(1, int((u1 - u0) / step))
+    for i in range(n):
+        u = u0 + (i + 0.5) * (u1 - u0) / n
+        A.bx("stone", u - 0.12, u + 0.12, y0 + 0.65 * h, y0 + 0.74 * h, w + 0.2, w + 0.7 * k, LT, "xXZ")
+
+
+def sash(o, d, w0=0.0):
+    """A window: its reveal, the panes and a frame with one mullion and two bars."""
+    u, wd, a, b, _ = o
+    A.recess("stone", o, d, DK, PANE, w0, pmat="glass")
+    w = w0 - d + 0.03
+    for x in (-wd / 2 + 0.05, 0, wd / 2 - 0.05):
+        A.rect("plaster", u + x - 0.04, u + x + 0.04, a, b, FRAME, w)
+    for y in (a + 0.05, a + (b - a) * 0.36, a + (b - a) * 0.68, b - 0.05):
+        A.rect("plaster", u - wd / 2, u + wd / 2, y - 0.035, y + 0.035, FRAME, w)
+
+
+def balcony(u, y0, y1, wd, w):
+    A.bx("stone", u - wd / 2, u + wd / 2, y0 + 0.3, y0 + 0.55, w, w + 0.62, LT, "xXZYy")
+    for q in (-1, 1):
+        A.bx("stone", u + q * wd * 0.36 - 0.14, u + q * wd * 0.36 + 0.14, y0 - 0.25, y0 + 0.3, w, w + 0.42, MD, "xXZy")
+        A.bx("stone", *sorted((u + q * wd / 2, u + q * (wd / 2 - 0.22))), y0 + 0.55, y1, w, w + 0.56, MD, "xXZY")
+    A.bx("stone", u - wd / 2, u + wd / 2, y1 - 0.16, y1, w + 0.3, w + 0.6, LT, "xXzZYy")
+    n = 7
+    for i in range(n):
+        x = u + ((i + 0.5) / n - 0.5) * (wd - 0.5)
+        A.lat("stone", [(0.05, y0 + 0.55), (0.10, y0 + 0.75), (0.05, y1 - 0.16)], LT, 4, x, w + 0.45)
+    A.rect("stone", u - wd / 2 + 0.2, u + wd / 2 - 0.2, y0 + 0.55, y1 - 0.16, SOOT, w + 0.05)
+
+
+def wings():
+    """The two side wings of the Palazzo Poli: basement, giant pilasters, three bays of windows, attic."""
+    wd = 1.28
+    for s in (-1, 1):
+        with front(ZF + 0.3):
+            a, b = sorted((s * 10.9, s * 23.5))
+            U = [s * u for u in (12.2, 16.35, 20.4)]
+            A.wall("stone", a, b, -3.0, 3.3, DK, 0.4, [A.op(u, 1.25, 0.2, 2.45, 0) for u in U])
+            for u in U:
+                A.recess("stone", A.op(u, 1.25, 0.2, 2.45, 0), 0.4, DK, (0.14, 0.15, 0.13), 0.4)
+                for x in np.linspace(-0.5, 0.5, 5):
+                    A.rect("stone", u + x - 0.03, u + x + 0.03, 0.2, 2.45, (0.3, 0.33, 0.28), 0.1)
+            for y in (0.9, 1.7, 2.5):                                  # its rustication
+                for p, q in zip([a] + [u + 0.75 for u in sorted(U)], [u - 0.75 for u in sorted(U)] + [b]):
+                    A.rect("stone", p, q, y, y + 0.07, SOOT, 0.42)
+            run([(2.9, 0.4), (3.0, 0.62), (3.3, 0.66), (3.3, 0.0)], [LT, LT, MD], a, b)
+            low, up_, att = ([A.op(u, w_, y0, y1, 0) for u in U] for w_, y0, y1 in ((wd, 5.4, 8.2), (wd, 12.4, 14.6), (1.0, 17.75, 18.65)))
+            A.wall("stone", a, b, 3.3, 15.0, MD, 0.0, low + up_)
+            A.wall("stone", a, b, 15.0, 19.2, MD, 0.0, att)
+            for i, u in enumerate(U):
+                for o in (low[i], up_[i]):
+                    sash(o, 0.35)
+                    A.band("stone", A.op(*o), 0.24, LT, 0.10)
+                    A.bx("stone", u - 1.02, u + 1.02, o[3] + 0.24, o[3] + 0.42, 0, 0.34, LT, "xXZYy")
+                y = 8.62                                                # gabled heads below, segmental ones above
+                A.slab("stone", [(u - 1.12, y), (u + 1.12, y), (u, y + 0.75)], 0, 0.36, LT)
+                A.flat("stone", [(u - 0.75, y + 0.1), (u + 0.75, y + 0.1), (u, y + 0.52)], DK, 0.38)
+                t = np.linspace(0, math.pi, 9)
+                A.slab("stone", [(u + 1.1 * math.cos(q), 14.9 + 0.55 * math.sin(q)) for q in t], 0, 0.36, LT)
+                balcony(u, 3.95, 5.4, 2.2, 0.0); balcony(u, 10.95, 12.4, 2.1, 0.0)
+                sash(att[i], 0.25)
+                A.band("stone", att[i], 0.16, LT, 0.1)
+            P = sorted([s * u for u in (14.35, 18.4, 22.65)])
+            for u in P:
+                A.pilaster("stone", u, 3.3, 15.0, 1.3, 0.34, LT, 0.0, "corinthian", cc=LT)
+            lo = 0 if s > 0 else 1
+            pf, cs = entabl(15.0, 17.2, 0.9)
+            run(pf, cs, a, b, (lo, 1 - lo)); dentils(15.0, 17.2, 0.9, a, b)
+            for u in P:                                                 # the frieze steps forward over the pilasters
+                A.bx("stone", u - 0.72, u + 0.72, 15.0, 15.62, 0, 0.42, LT, "xXZy"); A.bx("stone", u - 0.68, u + 0.68, 15.62, 16.35, 0, 0.38, MD, "xXZ")
+                A.bx("stone", u - 0.7, u + 0.7, 17.2, 18.8, 0, 0.12, LT, "xXZ")
+                A.relief("stone", u - 0.6, u + 0.6, 17.55, 18.65, 0.12, MD, [(u + 0.5 * math.cos(q), 18.35 - 0.4 * abs(math.sin(q)), u + 0.5 * math.cos(q + 0.5), 18.35 - 0.4 * abs(math.sin(q + 0.5)), 0.11, 0.11, 0) for q in np.linspace(math.pi, 2 * math.pi - 0.5, 6)], 0.12, 0.12)
+            run([(18.7, 0.0), (18.8, 0.2), (18.9, 0.24), (18.9, 0.7), (19.2, 0.8), (19.2, -0.6)], [LT, LT, SOOT, LT, DK], a, b, (lo, 1 - lo))
+            e = s * 23.5
+        with A.at(90 * s, XC + s * 23.5, ZF, FY):                       # the ends turn the corner
+            A.bx("stone", -1.0, 1.0, -3.0, 19.2, -0.1, 0.02, MD, "xXZ")
+
+
+def centre():
+    """The triumphal arch: four columns, the great niche with its half-dome, the side niches and panels, the attic, the arms."""
+    zc = -11.0
+    U, V = 10.9, (-10.0, -4.8, 4.8, 10.0)
+    with front(zc):
+        big = A.op(0, 6.6, -3.0, 9.9, 0)
+        arch = A.op(0, 5.6, 10.9, 13.7, 2.8)
+        N = [A.op(q * 7.35, 2.6, 4.2, 9.5, 0) for q in (-1, 1)]
+        A.wall("stone", -U, -4.0, -3.0, 15.9, MD, 0, [N[0]]); A.wall("stone", 4.0, U, -3.0, 15.9, MD, 0, [N[1]])
+        A.wall("stone", -4.0, 4.0, -3.0, 9.9, MD, 0, [big]); A.wall("stone", -4.0, 4.0, 9.9, 15.9, MD, 0, [arch], 8)
+        for q in (-1, 1):                                            # the flanks of the block
+            with A.at(90 * q, q * U):
+                A.rect("stone", *sorted((0, q * 2.4)), -3.0, 22.6, MD)
+        # basement
+        for a, b in ((-U, -3.3), (3.3, U)):
+            run([(-3.0, 0.5), (2.9, 0.5), (3.0, 0.7), (3.3, 0.74), (3.3, 0.0)], [DK, LT, LT, MD], a, b, (a < -5, b > 5))
+        # the great niche
+        n, kd = 20, 0.82
+        T = np.linspace(math.pi, 2 * math.pi, n + 1)
+        p = lambda r, t: (r * math.cos(t), r * math.sin(t) * kd - 0.35)      # noqa: E731
+        for t0, t1 in zip(T, T[1:]):
+            (a, c), (b, d) = p(2.8, t0), p(2.8, t1)
+            nr = (-math.cos((t0 + t1) / 2), 0, -math.sin((t0 + t1) / 2))
+            A.add("stone", [(a, 1.0, c), (b, 1.0, d), (b, 9.9, d), (a, 9.9, c)], DK * 0.93, nr)
+            for y0, y1, g0, g1, cc in ((9.9, 10.3, 0.34, 0.34, LT), (10.3, 10.3, 0.34, 0.26, SOOT), (10.3, 10.6, 0.26, 0.26, MD), (10.6, 10.6, 0.26, 0.5, SOOT), (10.6, 10.9, 0.5, 0.56, LT), (10.9, 10.9, 0.56, 0.0, MD), (9.9, 9.9, 0.34, 0, SOOT)):
+                (a, c), (b, d), (e, f_), (g, h) = p(2.8 - g0, t0), p(2.8 - g0, t1), p(2.8 - g1, t1), p(2.8 - g1, t0)
+                A.add("stone", [(a, y0, c), (b, y0, d), (e, y1, f_), (g, y1, h)], cc, nr if y1 > y0 else (0, 1 if y0 > 10.7 else -1, 0))
+        F = np.linspace(0, math.pi / 2, 9)
+        D_ = lambda f, t, g=0.0: (((2.8 - g) * math.cos(f)) * math.cos(t), 10.9 + (2.8 - g) * math.sin(f), (2.8 - g) * math.cos(f) * math.sin(t) * kd - 0.35 * math.cos(f))        # noqa: E731
+        for f0, f1 in zip(F, F[1:]):
+            for t0, t1 in zip(T, T[1:]):
+                q = D_((f0 + f1) / 2, (t0 + t1) / 2)
+                nr = (-q[0], 10.9 - q[1], -q[2])
+                A.add("stone", [D_(f0, t0), D_(f0, t1), D_(f1, t1), D_(f1, t0)], LT * 0.92, nr)
+        for i in range(7):                                             # its lozenge coffers, gold and shadow
+            for j in range(n // 2 + 1):
+                fm = F[0] + (i + 0.9) * F[-1] / 8.6; tm = math.pi * (1 + (j + 0.5 * (i % 2)) / (n / 2))
+                df, dt = 0.12, math.pi / n * 0.74
+                if tm - dt < math.pi or tm + dt > 2 * math.pi:
+                    continue
+                q = D_(fm, tm)
+                A.add("stone", [D_(fm - df, tm, 0.03), D_(fm, tm + dt, 0.03), D_(fm + df, tm, 0.03), D_(fm, tm - dt, 0.03)], (0.55, 0.45, 0.30), (-q[0], 10.9 - q[1], -q[2]))
+        for q in (-1, 1):                                              # impost, small Ionic columns
+            a, b = sorted((q * 2.3, q * 3.95))
+            A.rect("stone", *sorted((q * 2.8, q * 3.3)), -3.0, 9.9, DK, -0.35)
+            with A.at(-90 * q, q * 3.3):
+                A.rect("stone", -0.4 if q > 0 else 0.0, 0.0 if q > 0 else 0.4, -3.0, 9.9, DK)
+            run([(9.9, 0.42), (10.3, 0.42), (10.3, 0.34), (10.6, 0.34), (10.6, 0.6), (10.9, 0.68), (10.9, 0.0)], [LT, SOOT, MD, SOOT, LT, MD], a, b, (1 if q > 0 else 0, 1 if q < 0 else 0))
+            with A.at(-90 * q, q * 2.3):
+                u = sorted((0, -q * 0.6))
+                A.rect("stone", u[0], u[1], 9.9, 10.9, MD, 0.02)
+            A.bx("stone", a, b, 9.8, 9.9, -0.4, 0.42, SOOT, "y")
+            for x, z in ((q * 2.72, 0.02), (q * 1.55, -1.85)):
+                A.column("stone", x, z, 3.55, 9.9, 0.34, LT, "ionic", 10, cc=LT)
+                A.bx("stone", x - 0.5, x + 0.5, 1.0, 3.55, z - 0.5, z + 0.5, MD, "xXZY")
+        A.band("stone", arch, 0.35, LT, 0.16, n=8); A.band("stone", A.op(0, 6.3, 10.9, 14.05, 3.15), 0.42, MD, 0.08, n=8); A.band("stone", A.op(0, 7.14, 10.9, 14.47, 3.57), 0.2, LT, 0.22, n=8)
+        for t in np.linspace(0.06, math.pi - 0.06, 23):                   # the garland round the arch
+            A.ball("stone", 3.36 * math.cos(t), 10.9 + 3.36 * math.sin(t), 0.12, 0.2, LT, 5, (1, 1, 0.8))
+        A.ball("stone", 0, 13.95, 0.25, 0.5, LT, 8, (1.3, 0.8, 0.7))
+        # the side niches and the panels over them
+        for q, o in zip((-1, 1), N):
+            u = o[0]
+            A.recess("stone", o, 1.2, DK, DK * 0.88)
+            A.band("stone", o, 0.2, LT, 0.1)
+            A.bx("stone", u - 1.5, u + 1.5, 3.8, 4.2, 0, 0.45, LT, "xXZYy")
+            run([(9.9, 0.0), (9.9, 0.2), (10.3, 0.2), (10.3, 0.12), (10.6, 0.12), (10.6, 0.4), (10.9, 0.46), (10.9, 0.0)], [SOOT, LT, SOOT, MD, SOOT, LT, MD], u - 1.75, u + 1.75)
+            A.bx("stone", u - 1.42, u + 1.42, 11.35, 14.85, 0, 0.14, LT, "xXZYy")
+            c = sum((A.caps_man(u + g, 11.65 + e, h_, l_, z_, k_) for g, e, h_, l_, z_, k_ in ((-0.55, 0.0, 2.3, 0.12, 0, 1), (0.35, 0.1, 2.5, -0.1, 0, 3), (0.85, 0.0, 1.5, -0.35, -0.1, 7), (-0.95, 0.9, 1.9, 0.0, -0.4, 5))), [])
+            c += [(u + 0.9, 13.3, u + 0.6, 14.4, 0.3, 0.35, -0.4), (u - 0.2, 13.9, u + 0.2, 14.4, 0.25, 0.3, -0.5)]
+            A.relief("stone", u - 1.22, u + 1.22, 11.55, 14.65, 0.14, LT, c, 0.34, 0.1)
+            with A.at(0, u, -0.35):
+                A.figure("marmol", 0, 4.45, 0, 4.15, MARBLE, -8 * q, 3 * q, robe=True, seg=7, la=((0.21, 0.6, 0.06), (0.17, 0.52, 0.2)) if q < 0 else ((0.22, 0.62, 0.05), (0.24, 0.62, 0.18)),
+                         ra=((-0.2, 0.62, 0.05), (-0.16, 0.66, 0.2)), ll=((0.09, 0.27, 0.1), (0.1, 0.03, 0.03)), held="spear" if q > 0 else None)
+                if q < 0:                                              # Abundance: horn and overturned urn
+                    A.limb("marmol", (-0.75, 7.0, 0.7), (0.5, 7.9, 0.55), 0.1, 0.32, MARBLE, 7); A.ball("marmol", 0.62, 7.98, 0.55, 0.36, LT, 6)
+                    A.ball("marmol", 0.8, 4.75, 0.3, 0.42, MARBLE, 7)
+                else:
+                    A.ball("marmol", -0.7, 7.15, 0.8, 0.2, MARBLE, 6, (1.3, 0.6, 1.3))
+                A.boulder("marmol", 0, 4.2, 0.0, 0.8, MARBLE, 3, 6, (1.3, 0.5, 0.9))
+        # the order
+        W = 0.95
+        for x in V:
+            for a, y0, y1, g, c in ((1.12, -3.0, 0.3, 0.12, DK), (1.02, 0.3, 2.9, 0.0, MD), (1.14, 2.9, 3.3, 0.12, LT)):
+                A.bx("stone", x - a, x + a, y0, y1, 0, W + 1.05 + g, c, "xXZYy")
+            A.column("stone", x, W, 3.3, 15.9, 0.76, LT, "corinthian", 18, cc=LT)
+            A.pilaster("stone", x, 3.3, 15.9, 1.5, 0.12, MD, 0.0, "corinthian", cc=LT)
+        pf, cs = entabl(15.9, 19.1, 1.15)
+        e = [-U] + [v for x in V for v in (x - 0.95, x + 0.95)] + [U]
+        for a, b in zip(e[::2], e[1::2]):
+            if b - a > 0.05:
+                run(pf, cs, a, b, w=0.35); dentils(15.9, 19.1, 1.15, a, b, 0.35)
+        A.bx("stone", -U, U, 15.88, 15.9, -0.1, 0.4, SOOT, "y")
+        for x in V:
+            with A.at(0, x):
+                run(pf, cs, -0.95, 0.95, (1, 1), W + 0.85); dentils(15.9, 19.1, 1.15, -0.95, 0.95, W + 0.85)
+                for q in (-1, 1):
+                    with A.at(90 * q, q * 0.95):
+                        run(pf, cs, *sorted((-q * 0.2, -q * (W + 0.85))))
+                A.bx("stone", -0.95, 0.95, 15.88, 15.9, 0, W + 0.85, SOOT, "y")
+                A.bx("stone", -1.0, 1.0, 19.1, 19.55, -0.6, W + 0.8, LT, "xXZY")
+        for t, u in (("PERFECIT", -7.4), ("BENEDICTVS XIV", 0.0), ("PON MAX", 7.4)):
+            A.letters(t, 17.35, 0.44, 0.066 if u else 0.086, (0.62, 0.50, 0.30), "stone", u)
+        # the attic
+        A.rect("stone", -U, U, 19.1, 22.6, MD, -0.3)
+        run([(19.1, 0.25), (19.45, 0.25), (19.55, 0.05), (19.55, 0.0)], [MD, LT, LT], -U, U, (1, 1), -0.3)
+        A.bx("stone", -4.0, 4.0, 19.75, 22.3, -0.3, -0.08, LT, "xXZYy")
+        A.rect("marmol", -3.8, 3.8, 19.9, 22.15, MARBLE, -0.06)
+        for i, (t, px) in enumerate((("CLEMENS XII PONT MAX", 0.052), ("AQVAM VIRGINEM", 0.036), ("COPIA ET SALVBRITATE COMMENDATAM", 0.034), ("CVLTV MAGNIFICO ORNAVIT", 0.036), ("ANNO DOMINI MDCCXXXV PONTIF VI", 0.034))):
+            A.letters(t, 21.82 - i * 0.42, -0.04, px, (0.40, 0.36, 0.32), "stone")
+        for q in (-1, 1):
+            A.bx("stone", q * 7.4 - 1.5, q * 7.4 + 1.5, 19.85, 22.2, -0.3, -0.18, LT, "xXZYy"); A.rect("stone", q * 7.4 - 1.25, q * 7.4 + 1.25, 20.1, 21.95, DK, -0.15)
+        run([(22.4, 0.0), (22.5, 0.3), (22.6, 0.34), (22.6, 0.75), (22.95, 0.85), (22.95, -0.8)], [LT, LT, SOOT, LT, DK], -U, U, (1, 1), -0.3)
+        A.up("stone", [(-U, 22.9, 0), (U, 22.9, 0), (U, 22.9, -2.4), (-U, 22.9, -2.4)], DK)
+        with A.at(180, 0, -2.4):
+            A.rect("stone", -U, U, 17.0, 22.9, DK)
+        for q in (-1, 1):
+            a, b = sorted((q * 4.6, q * 9.4))
+            for x in (4.1, 10.1):
+                A.bx("stone", q * x - 0.75, q * x + 0.75, 22.95, 24.35, -1.0, 0.0, MD, "xXzZY"); A.bx("stone", q * x - 0.85, q * x + 0.85, 24.35, 24.6, -1.1, 0.1, LT, "xXzZYy")
+            A.balustrade("stone", a, b, 22.95, 1.4, LT, -0.45, 0.42)
+        pose = (dict(la=((0.2, 0.68, 0.1), (0.13, 0.86, 0.14)), lean=4), dict(la=((0.2, 0.64, 0.08), (0.07, 0.62, 0.2)), lean=-5), dict(ra=((-0.24, 0.74, 0.05), (-0.22, 0.98, 0.08)), lean=5), dict(ra=((-0.2, 0.64, 0.08), (-0.05, 0.66, 0.2)), lean=-4))
+        for x, o in zip(V, pose):
+            A.figure("marmol", x, 19.55, W - 0.1, 4.0, MARBLE, 0, robe=True, seg=6, **o)
+            A.limb("marmol", (x + 0.25, 21.3, W + 0.35), (x + 0.75, 22.0, W + 0.3), 0.12, 0.3, MARBLE, 6)
+        # the arms of Clement XII between two Fames
+        A.ball("marmol", 0, 26.3, -0.35, 1.55, LT, 14, (0.95, 1.2, 0.35))
+        for t in np.linspace(0, 2 * math.pi, 15)[:-1]:
+            A.ball("marmol", 1.75 * math.cos(t), 26.3 + 2.1 * math.sin(t), -0.3, 0.5, MARBLE * (0.94 + 0.06 * math.cos(3 * t)), 6, (1, 1, 0.7))
+        A.limb("stone", (-0.9, 25.3, 0.28), (0.9, 27.2, 0.28), 0.12, 0.12, DK, 4)
+        for q in (-1, 1):
+            A.limb("marmol", (q * 1.0, 27.3, -0.4), (-q * 1.5, 29.3, -0.4), 0.12, 0.12, LT, 5); A.ball("marmol", -q * 1.5, 29.35, -0.4, 0.3, LT, 6, (1, 1, 0.4))
+            A.figure("marmol", q * 2.95, 23.6, -0.2, 3.5, MARBLE, -18 * q, 10 * q, wings=0.95, seg=6, la=((0.24, 0.66, 0.1), (0.38, 0.74, 0.12)), ra=((-0.24, 0.66, 0.1), (-0.38, 0.74, 0.12)),
+                     ll=((0.12, 0.34, 0.16), (0.06, 0.06, 0.04)), rl=((-0.12, 0.36, 0.16), (-0.02, 0.08, 0.04)))
+            A.limb("marmol", (q * 3.2, 25.3, 0.1), (q * 1.6, 24.0, 0.2), 0.32, 0.3, MARBLE, 6)
+            A.limb("marmol", (q * 4.2, 26.1, 0.1), (q * 5.2, 26.6, 0.2), 0.04, 0.16, LT, 5)
+            for i in range(5):                                          # the festoon along the attic
+                u0, u1 = q * (0.8 + i * 0.75), q * (0.8 + (i + 1) * 0.75)
+                g = lambda x: 23.5 - 0.55 * math.sin(abs(x - q * 0.8) / 3.75 * math.pi)      # noqa: E731
+                A.limb("marmol", (u0, g(u0), 0.15), (u1, g(u1), 0.15), 0.2, 0.2, MARBLE, 6)
+        A.lat("marmol", [(0.62, 28.2), (0.7, 28.5), (0.62, 28.6), (0.66, 28.95), (0.56, 29.05), (0.55, 29.35), (0.4, 29.6), (0.14, 29.9), (0.0, 30.0)], LT, 10, 0, -0.35)
+        A.bx("marmol", -0.05, 0.05, 29.95, 30.5, -0.4, -0.3, LT); A.bx("marmol", -0.2, 0.2, 30.2, 30.3, -0.4, -0.3, LT)
 
 
 # ── The reef, the basin, the cascades and the steps ──────────────────────────
+STAINED = np.array((0.62, 0.50, 0.36))
+_G = np.random.default_rng(12)
+CELLS = np.stack([_G.uniform(-23.5, 24.0, 420), _G.uniform(ZF - 1, 1.5, 420)], 1)
+OFF, TILT = _G.normal(0.0, 0.42, 420), _G.normal(0, 0.16, (420, 2))
+
+
+def base_height(X, Z):
+    """The mass of the reef before it is broken into blocks."""
+    d_in = in_poly(X, Z, WATER_XZ)
+    d = dist_poly(X, Z, WATER_XZ)
+    u = np.abs(X - XC)
+    back = sstep(ZF + 7.5, ZF + 1.5, Z)
+    centre = sstep(15.0, 8.0, u)
+    corner = sstep(18.0, 22.0, u) * sstep(ZF + 10.0, ZF + 2.5, Z)
+    y = WY + 0.55 + 1.1 * sstep(0, 1.2, d) + 0.7 * sstep(1.0, 4.5, d) + back * (0.4 + 1.3 * centre) + corner * 3.2
+    return y, d_in, d
+
+
 def reef():
-    x0, x1, z0, z1 = -22.8, 23.2, ZF, 1.0
-    nx, nz = 150, 46
+    x0, x1, z0, z1 = -22.8, 23.2, ZF + 0.4, 1.0
+    nx, nz = 176, 52
+    rel = [(x, -15.0 if z < -13.0 else z) for x, z in REL]
 
     def hf(X, Z):
-        d_in = in_poly(X, Z, WATER_XZ)
-        d = dist_poly(X, Z, WATER_XZ)
-        rel = in_poly(X, Z, [(x, -14.0 if z < -13.0 else z) for x, z in REL])
-        u = np.abs(X - XC)
-        n1 = fbm(np.stack([X, np.zeros_like(X), Z], -1).reshape(-1, 3), 0.33, 11, 3).reshape(X.shape)
-        n2 = fbm(np.stack([X, np.ones_like(X), Z], -1).reshape(-1, 3), 0.9, 23, 2).reshape(X.shape)
-        back = sstep(ZF + 7.0, ZF + 0.5, Z)
-        centre = sstep(14.5, 9.0, u)                                   # high under the arch, lower at the wings
-        corner = sstep(19.0, 22.5, u) * sstep(ZF + 9.0, ZF + 2.0, Z)   # rock piles at both ends
-        y = (WY + 0.35 + 1.3 * sstep(0, 2.0, d) + 1.2 * sstep(1.0, 5.0, d) * (0.4 + 0.6 * centre)
-             + back * (0.5 + 1.1 * centre) + corner * 3.0 + 1.6 * (n1 - 0.5) + 0.6 * (n2 - 0.5))
-        # a ledge of chunky blocks: terrace the heights a little
-        y = y - 0.35 * np.sin(y * 2.4)
-        y = np.where(d_in, WY - 0.5 - 0.8 * sstep(0, 2.5, d), y)
-        side_walk = ((X < -16.9) & (Z > -7.4)) | ((X > 16.4) & (Z > -5.7)) | (Z > -0.3) & ~d_in
-        y = np.where(side_walk & ~d_in, np.minimum(y, WALK - 0.25), y)
-        y = np.where(rel, y, WALK - 0.4)
-        return np.maximum(y, WY - 1.5)
+        y, d_in, d = base_height(X, Z)
+        warp = 0.5 * (fbm(np.stack([X, 0 * X, Z], -1).reshape(-1, 3), 0.8, 3, 2).reshape(X.shape) - 0.5)
+        D2 = (X[..., None] + warp[..., None] - CELLS[:, 0]) ** 2 + ((Z[..., None] - warp[..., None] - CELLS[:, 1]) * 1.35) ** 2
+        o = np.argpartition(D2, 1, axis=-1)[..., :2]
+        a, b = np.take_along_axis(D2, o, -1)[..., 0], np.take_along_axis(D2, o, -1)[..., 1]
+        i = np.where(a < b, o[..., 0], o[..., 1])
+        gap = np.abs(np.sqrt(a) - np.sqrt(b))
+        y = y + OFF[i] + (X - CELLS[i, 0]) * TILT[i, 0] + (Z - CELLS[i, 1]) * TILT[i, 1] - 0.55 * np.exp(-(gap / 0.14) ** 2)
+        y = np.where(d_in, np.where(d < 0.35, np.minimum(y - 1.2, WY - 0.2), WY - 1.3), np.maximum(y, WY + 0.12))
+        walk = (((X < -16.9) & (Z > -7.4)) | ((X > 16.4) & (Z > -5.7)) | (Z > -0.3)) & ~d_in
+        y = np.where(walk, WALK - 0.4, y)
+        y = np.where(in_poly(X, Z, rel), y, WALK - 0.5)
+        r = np.hypot(X - XC, (Z + 6.3) * 1.15)                             # room for the great basin and the shell steps
+        return np.where((r < 4.9) & ~d_in, np.minimum(y, -1.3), y)
 
     g = grid(x0, x1, z0, z1, nx, nz, hf, ROCK)
-    k = 0.84 + 0.26 * fbm(g.v, 0.7, 5, 3)
-    g.c = np.clip(np.asarray(ROCK)[None, :] * k[:, None], 0, 1)
-    g.c[g.v[:, 1] < WY + 0.05] *= 0.85
-    # drop the faces that stay below the water or the walk everywhere
-    lowv = g.v[:, 1] < WY - 0.05
-    g.f = g.f[~lowv[g.f].all(1)]
-    out = [g]
-    # boulders on top for a chunkier silhouette
-    for _ in range(70):
-        x = rng.uniform(-22, 22.5)
-        z = rng.uniform(ZF + 0.5, -2.0)
-        if in_poly(np.array([x]), np.array([z]), WATER_XZ)[0]:
+    n = np.zeros_like(g.v)
+    t = g.v[g.f]
+    fn = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+    for q in range(3):
+        np.add.at(n, g.f[:, q], fn)
+    ny = np.abs(n[:, 1]) / (np.linalg.norm(n, axis=1) + 1e-9)
+    wet = np.clip(1.15 - (g.v[:, 1] - WY) / 1.3, 0, 1) * np.clip(fbm(g.v, 0.35, 9, 2) * 2.2 - 0.5, 0, 1)
+    c = ROCK * (0.70 + 0.32 * ny ** 1.5)[:, None] * (0.86 + 0.26 * fbm(g.v, 0.6, 5, 3))[:, None]
+    g.c = np.clip(c * (1 - 0.75 * wet[:, None]) + STAINED * 0.75 * wet[:, None], 0, 1)
+    low = g.v[:, 1] < WY - 0.3
+    walk = g.v[:, 1] < WALK - 0.3
+    g.f = g.f[~(low[g.f].all(1) | (walk[g.f].all(1) & (g.v[g.f][:, :, 2].mean(1) > -7.4)))]
+    A.mesh("plaster", g)
+    k = 0
+    while k < 46:                                                          # loose slabs leaning on it
+        x, z = _G.uniform(-22, 22.5), _G.uniform(ZF + 0.9, -3.0)
+        X, Z = np.array([[x]]), np.array([[z]])
+        if in_poly(X, Z, WATER_XZ)[0, 0] or (abs(x - XC) > 16 and z > -7) or math.hypot(x - XC, z + 6.5) < 5.6:
             continue
-        if abs(x - XC) > 16.5 and z > -6.0:
-            continue
-        y = hf(np.array([[x]]), np.array([[z]]))[0, 0]
-        if y < WY + 0.3:
-            continue
-        r = rng.uniform(0.6, 1.5)
-        b = boulder(r, y + 0.1).T(x, 0, z)
-        out.append(b)
-    # plants carved on the reef (the fig, the agave): darker lumps
-    return out
+        y = hf(X, Z)[0, 0]; r = _G.uniform(0.7, 1.5)
+        A.boulder("plaster", x, y - 0.05, z, r, ROCK * _G.uniform(0.86, 1.05), int(_G.integers(0, 9999)), 8, (1.35, 0.42, 0.95))
+        k += 1
+    for x, z, y, r, h in ((-20.8, -11.2, -0.2, 1.7, 2.6), (-18.6, -11.9, 0.0, 1.3, 1.8), (21.2, -11.4, 0.2, 1.7, 3.0), (18.9, -12.0, 0.0, 1.3, 2.0), (22.3, -8.6, 0.0, 1.3, 1.9), (13.2, -11.8, 0.6, 1.0, 1.4)):
+        A.boulder("plaster", x, y, z, r, ROCK * 0.95, int(x * 10) + 500, 9, (1.0, h / r * 0.6, 0.9))   # the tall crags at the ends
+
+
+def basin(r, y, z, y_low, squash, c, n=30):
+    """One of the shells: a thick lip, the water in it and the sheet falling from its front all the way down to y_low."""
+    a = np.linspace(0, 2 * math.pi, n + 1)
+    p = lambda q, t, h: (XC + q * math.cos(t), h, z + q * math.sin(t) * squash)             # noqa: E731
+    for i, (t0, t1) in enumerate(zip(a, a[1:])):
+        tm = (t0 + t1) / 2
+        nr = (math.cos(tm), 0, math.sin(tm))
+        A.add("plaster", [p(r * 0.93, t0, y_low - 0.5), p(r * 0.93, t1, y_low - 0.5), p(r, t1, y - 0.25), p(r, t0, y - 0.25)], c * _G.uniform(0.8, 1.05), nr)
+        A.add("plaster", [p(r, t0, y - 0.25), p(r, t1, y - 0.25), p(r + 0.18, t1, y - 0.12), p(r + 0.18, t0, y - 0.12)], c * 0.8, (0, -1, 0))
+        A.add("plaster", [p(r + 0.18, t0, y - 0.12), p(r + 0.18, t1, y - 0.12), p(r + 0.18, t1, y), p(r + 0.18, t0, y)], ROCK, nr)
+        A.add("water", [p(0, t0, y + 0.02), p(r + 0.2, t0, y + 0.02), p(r + 0.2, t1, y + 0.02)], WATER * 1.12, (0, 1, 0))
+        if math.sin(tm) > -0.15:                                       # threads of falling water, with gaps
+            A.add("water", [p(r + 0.36, t0, y_low), p(r + 0.36, t1, y_low), p(r + 0.19, t1, y + 0.01), p(r + 0.19, t0, y + 0.01)], (WATER * 0.35 + FOAM * 0.4 + c * 0.25) * _G.uniform(0.88, 1.05), nr)
+            for q in range(3):
+                f0, f1 = t0 + (t1 - t0) * (q + 0.1) / 3, t0 + (t1 - t0) * (q + _G.uniform(0.5, 0.95)) / 3
+                A.add("water", [p(r + 0.42, f0, y_low), p(r + 0.42, f1, y_low), p(r + 0.21, f1, y + 0.02), p(r + 0.21, f0, y + 0.02)], FOAM * _G.uniform(0.9, 1.05), nr)
+            w = _G.uniform(0.5, 1.1)
+            A.add("water", [p(r + 0.3, t0, y_low + 0.03), p(r + 0.3, t1, y_low + 0.03), p(r + 0.5 + w, t1, y_low + 0.03), p(r + 0.5 + w * 0.8, t0, y_low + 0.03)], FOAM, (0, 1, 0))
 
 
 def group():
-    """Oceanus on his shell, the two hippocamps with their tritons, the three cascading basins."""
-    stat, stone, water = [], [], []
+    """Oceanus on his shell, the two sea horses with their tritons, the three basins."""
     zc = -11.0
-    # platform of rock in the niche and in front of it
-    stone.append(boulder(2.8, H(2.0)).S(1.3, 1, 0.9).T(XC, 0, zc - 0.3))
-    stat.append(shell_car(jit(MARBLE)).S(1.25).T(XC, H(3.0), zc - 0.4))
-    stat.append(oceanus(jit(MARBLE)).S(1.05).T(XC, H(3.3), zc - 0.6))
-    # agitated horse (left, rearing) and placid horse (right), led by tritons
-    hl = hippocamp(jit(MARBLE), rear=True).R(0, -0.3, 0).S(1.5).T(XC - 5.2, H(2.5), -7.6)
-    hr = hippocamp(jit(MARBLE), rear=False).R(0, 0.3, 0).S(1.5).T(XC + 5.2, H(2.5), -7.6)
-    stat += [hl, hr]
-    stat.append(triton(jit(MARBLE)).R(0, 0.3, 0).S(1.5).T(XC - 3.0, H(2.1), -6.4))
-    stat.append(triton(jit(MARBLE), conch=True).R(0, -0.3, 0).S(1.5).T(XC + 3.1, H(2.1), -6.6))
-    for x, z in ((XC - 5.2, -7.8), (XC + 5.2, -7.8), (XC - 3.0, -6.2), (XC + 3.0, -6.4)):
-        stone.append(boulder(1.9, H(1.7)).T(x, 0, z))
-    # the three basins below the chariot, stepping down to the pool
-    for r, y, z in ((1.8, H(2.8), -8.6), (2.4, H(1.6), -6.9), (3.2, H(0.45), -5.0)):
-        stone.append(cyl(r + 0.35, r + 0.45, 0.6, jit(TRAV), 18).T(XC, y - 0.6, z))
-        stone.append(cyl(r + 0.2, r + 0.2, 0.9, jit(ROCK), 18).T(XC, y - 1.5, z))
-        water.append(cyl(r, r, 0.02, WATER, 18).T(XC, y - 0.12, z))
-        # the water falling over its front lip
-        zf = z + r + 0.42
-        water.append(fquad(XC - r * 0.7, XC + r * 0.7, y - 1.35, y - 0.05, zf, FOAM))
-    # spouts at the sides of the reef
-    for x, z in ((XC - 9.5, -5.3), (XC + 9.8, -4.6), (XC - 13.0, -7.0)):
-        water.append(fquad(x - 0.6, x + 0.6, WY, H(1.4), z, FOAM))
-    return stat, stone, water
+    for r, y, z, yl, sq in ((3.9, 0.55, -6.4, WY, 0.86), (2.3, 1.15, -7.9, 0.55, 0.8), (1.35, 1.75, -8.9, 1.15, 0.8)):
+        basin(r, y, z, yl, sq, STAINED if r > 3 else ROCK * 0.9)
+    for x, z, y, r, k in ((0, -11.0, 1.0, 2.4, (1.5, 0.55, 0.9)), (-1.9, -9.9, 0.9, 1.4, (1.2, 0.6, 1)), (1.9, -9.9, 0.9, 1.4, (1.2, 0.6, 1)), (-6.3, -8.8, -0.3, 2.1, (1.5, 0.5, 1)), (-3.7, -8.2, -0.2, 1.4, (1.2, 0.6, 1)),
+                          (5.2, -8.8, -0.3, 2.1, (1.4, 0.5, 1)), (8.0, -8.8, -0.2, 1.7, (1.3, 0.55, 1))):
+        A.boulder("plaster", XC + x, y, z, r, ROCK, int(x * 7 + 99), 10, k)
+    with front(zc):
+        # the shell car: a fan of flutes behind him, its scrolled lip in front
+        n = 18
+        T = np.linspace(-0.25, math.pi + 0.25, n + 1)
+        for i, (t0, t1) in enumerate(zip(T, T[1:])):
+            r = 2.35 + 0.18 * (i % 2)
+            A.add("marmol", [(0, 3.2, -0.2), (r * math.cos(t0), 3.4 + r * 0.95 * math.sin(t0), -1.0), (r * math.cos(t1), 3.4 + r * 0.95 * math.sin(t1), -1.0 + 0.12 * (i % 2))], MARBLE * (0.80 if i % 2 else 0.95), (0, 0.3, 1))
+        for q in (-1, 1):
+            for i in range(5):
+                t = i * 0.55
+                A.limb("marmol", (q * (1.0 + 0.5 * math.sin(t)), 2.4 + 0.32 * i, 0.9 - 0.18 * i), (q * (1.0 + 0.5 * math.sin(t + 0.55)), 2.4 + 0.32 * (i + 1), 0.9 - 0.18 * (i + 1)), 0.42, 0.36, MARBLE * 0.97, 7)
+            A.ball("marmol", q * 1.15, 2.35, 0.95, 0.55, MARBLE, 7, (1, 0.9, 0.8))
+        A.limb("marmol", (0, 3.6, 0.3), (0, 2.2, 1.3), 0.75, 0.55, MARBLE * 0.96, 9)
+        # Oceanus
+        A.figure("marmol", 0, 3.55, 0.05, 5.6, MARBLE, 4, 3, seg=8, la=((0.21, 0.63, -0.02), (0.15, 0.49, 0.08)), ra=((-0.2, 0.66, 0.06), (-0.2, 0.52, 0.19)), ll=((0.11, 0.3, 0.13), (0.19, 0.08, 0.10)), rl=((-0.07, 0.27, 0.03), (-0.05, 0.02, 0.0)))
+        O = lambda u, v, w=0.0: (u * 5.6, 3.55 + v * 5.6, 0.05 + w * 5.6)                   # noqa: E731
+        A.ball("marmol", *O(0.055, 0.86, 0.06), 0.34, MARBLE * 0.96, 7, (0.8, 1.2, 0.8)); A.ball("marmol", *O(0.05, 0.945, -0.01), 0.42, MARBLE * 0.93, 8, (1, 0.8, 1))
+        for K, r0, r1 in (((O(-0.12, 0.79, -0.05), O(-0.27, 0.77, -0.08), O(-0.35, 0.66, -0.08), O(-0.31, 0.53, -0.06), O(-0.17, 0.46, 0.03)), 0.2, 0.36),
+                          ((O(-0.17, 0.47, 0.03), O(-0.03, 0.47, 0.1), O(0.1, 0.44, 0.08), O(0.14, 0.33, 0.1), O(0.12, 0.2, 0.05)), 0.3, 0.2),
+                          ((O(-0.1, 0.47, -0.02), O(-0.13, 0.25, -0.05), O(-0.16, 0.04, -0.04)), 0.3, 0.44), ((O(0.03, 0.45, -0.05), O(0.05, 0.25, -0.07), O(0.05, 0.03, -0.08)), 0.36, 0.6)):
+            for i, (a, b) in enumerate(zip(K, K[1:])):                  # the cloak blown by the wind, the folds round the hips
+                g = lambda t: r0 + (r1 - r0) * t / (len(K) - 1)      # noqa: E731
+                A.limb("marmol", a, b, g(i), g(i + 1), MARBLE * (0.97 - 0.03 * (i % 2)), 7); A.ball("marmol", *b, g(i + 1) * 1.02, MARBLE * 0.95, 6)
+        # the sea horses and the tritons
+        for q, rear, ang in ((-1, 0.75, 212), (1, 0.25, -36)):
+            x = -6.6 if q < 0 else 5.4
+            with A.at(0, x, 2.6, 1.35 if q < 0 else 1.15):
+                A.horse("marmol", 0, 0, 0, 2.15, MARBLE, ang, rear, seg=8)
+                with A.at(ang):
+                    up_ = 0.35 * rear * 2.15
+                    for i in range(7):                                 # mane
+                        A.limb("marmol", (0.75 + 0.1 * i, 2.1 + 0.17 * i + up_, -0.05), (0.5 + 0.09 * i, 1.95 + 0.17 * i + up_, 0.12 * (-1) ** i), 0.13, 0.06, MARBLE * 0.93, 4)
+                    for e in (-1, 1):                                  # the webbed wings
+                        for i in range(5):
+                            a0, a1 = 1.5 + i * 0.32, 1.5 + (i + 1) * 0.32
+                            P = [(0.35, 1.75 + up_, e * 0.35), (0.35 + 2.0 * math.cos(a0), 1.75 + up_ + 1.5 * math.sin(a0), e * 0.95), (0.35 + 1.75 * math.cos(a1), 1.75 + up_ + 1.35 * math.sin(a1), e * 0.95)]
+                            for k in (-1, 1):
+                                A.add("marmol", P, MARBLE * (0.9 if i % 2 else 1.0), (0, 0, k))
+                    K = [(-0.8, 1.5, 0), (-1.8, 0.9, 0.2), (-2.6, 1.0, 0.1), (-3.0, 1.7, 0), (-2.7, 2.3, 0)]        # and the fish tail
+                    for i, (a, b) in enumerate(zip(K, K[1:])):
+                        A.limb("marmol", a, b, 0.5 - 0.1 * i, 0.4 - 0.1 * i, MARBLE, 8)
+                    for k in (-1, 1):
+                        A.slab("marmol", [(-2.7, 2.25), (-2.7 + k * 0.75, 2.8), (-2.7 + k * 0.2, 2.75)], -0.08, 0.08, MARBLE)
+            x = -3.6 if q < 0 else 7.6
+            hold = ((-0.28, 0.82, 0.05), (-0.46, 0.96, 0.05))
+            A.figure("marmol", x, 0.55, 2.9, 3.1, MARBLE, 0, -10 if q < 0 else -6, seg=7, ra=hold, la=((0.24, 0.68, 0.02), (0.2, 0.52, 0.1)) if q < 0 else ((0.2, 0.72, 0.12), (0.06, 0.88, 0.16)))
+            A.ball("marmol", x + (-0.5 if q < 0 else -0.25), 3.5, 2.95, 0.27, MARBLE * 0.93, 6)
+            if q > 0:
+                A.limb("marmol", (7.65, 3.3, 3.4), (8.5, 3.0, 3.6), 0.05, 0.28, MARBLE, 6)       # the conch
+            K = [(x, 1.6, 2.9), (x + 0.4, 0.9, 2.7), (x + 1.3, 0.8, 2.5), (x + 1.7, 1.5, 2.4)]
+            for i, (a, b) in enumerate(zip(K, K[1:])):
+                A.limb("marmol", a, b, 0.42 - 0.08 * i, 0.34 - 0.08 * i, MARBLE, 7)
+    for x, z, w in ((-9.6, -5.0, 1.0), (9.9, -4.3, 0.9), (-13.0, -6.6, 1.1), (6.2, -2.2, 0.7), (12.6, -5.2, 0.8)):          # rills among the rocks
+        for i in range(7):
+            u = x + (i / 6 - 0.5) * w
+            A.add("water", [(u - 0.05, WY, z + 0.5), (u + 0.06, WY, z + 0.5), (u + 0.05, WY + 1.7, z), (u - 0.05, WY + 1.7, z)], FOAM, (0, 0.2, 1))
+        A.up("water", [(x - w, WY + 0.03, z + 0.4), (x + w, WY + 0.03, z + 0.4), (x + 0.7 * w, WY + 0.03, z + 1.3), (x - 0.7 * w, WY + 0.03, z + 1.3)], FOAM)
 
 
 def square():
@@ -674,30 +816,45 @@ def square():
     return out, water
 
 
-def main():
-    out = ROOT / "models" / "Q185382"
-    out.mkdir(parents=True, exist_ok=True)
-    stone = poli_block() + wing_facade(-1) + wing_facade(1)
-    cf, stat = centre_facade()
-    stone += cf
-    st2, rocks2, water = group()
-    stat += st2
-    rocks = reef() + rocks2
-    sq, w2 = square()
-    water += w2
-    palazzo = merge(stone + sq)
-    statues = merge(stat)
-    reefm = merge(rocks)
-    waterm = merge(water)
-    parts = [("palazzo_poli", palazzo), ("statues", statues), ("scogli", reefm), ("water", waterm, {"material": "glass"})]
-    tris, size = write_glb(out / "model.glb", parts, roughness=0.88, materials={"glass": GLASS})
-    allv = np.vstack([p[1].v for p in parts])
-    lo, hi = allv.min(0), allv.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
-    for n, m, *_ in parts:
-        print(f"  {n}: {m.tris:,}")
+def feed(m, mat, split=()):
+    """Give a mesh to archkit; faces near the colours in split go to another material."""
+    c0 = m.c[m.f[:, 0]]
+    left = np.ones(len(m.f), bool)
+    for c, to in split:
+        hit = left & (np.abs(c0 - np.asarray(c)).max(1) < 0.09)
+        if hit.any():
+            A.mesh(to, Mesh(m.v, m.f[hit], m.c))
+        left &= ~hit
+    if left.any():
+        A.mesh(mat, Mesh(m.v, m.f[left], m.c))
+
+
+def people():
+    clo = [(0.86, 0.86, 0.84), (0.75, 0.25, 0.2), (0.25, 0.4, 0.62), (0.88, 0.74, 0.35), (0.2, 0.22, 0.26), (0.45, 0.58, 0.45)]
+    RB = [p if p[1] > -13.0 else (p[0], -17.0) for p in REL]
+    ins, k = [offset(RB, -0.27 * i) for i in range(12)], 0
+    wat = offset(RIM + [(16.5, -9.0), (-18.0, -9.0)], 0)
+    while k < 95:
+        x, z = _G.uniform(-21, 21), _G.uniform(-6, 15)
+        X, Z = np.array([x]), np.array([z])
+        lev = sum(int(in_poly(X, Z, r)[0]) for r in ins)
+        if lev < 1 or (z < 9.5 and abs(x) < 18.6) or (abs(x) > 17 and z < -4) or in_poly(X, Z, WATER_XZ)[0]:
+            continue
+        y = -0.16 * min(lev, 10) + (0.16 if lev < 1 else 0)
+        if dist_poly(X, Z, RIM)[0] < 1.3:
+            continue
+        with A.at(_G.uniform(0, 180), x, z, y):
+            A.bx("tela", -0.2, 0.2, 0, 0.82, -0.12, 0.12, (0.24, 0.27, 0.34), "xXzZ")
+            A.bx("tela", -0.24, 0.24, 0.82, 1.45, -0.14, 0.14, clo[k % 6], "xXzZY")
+            A.bx("tela", -0.1, 0.1, 1.45, 1.72, -0.1, 0.1, (0.72, 0.54, 0.42), "xXzZY")
+        k += 1
 
 
 if __name__ == "__main__":
-    main()
+    feed(merge(poli_block()), "stone", ((STUCCO, "plaster"), (TILE, "teja"), (GLASSC, "glass")))
+    wings(); centre()
+    reef(); group()
+    st, wa = square()
+    feed(merge(st), "stone"); feed(merge(wa), "water")
+    people()
+    A.save("Q185382", None, vary=0.10, freq=0.25, join={"tela": "stone", "stone": "marmol"})

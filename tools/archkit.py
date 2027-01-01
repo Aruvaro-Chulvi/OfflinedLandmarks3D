@@ -541,6 +541,148 @@ def person(mat, x, y, z, h, c, ang=0.0, pose="stand", arm=0, wings=False, robe=T
                     add(mat, P, c, (0, 0, 1)); add(mat, P, c, (0, 0, -1))
 
 
+def skin(mat, P, r, c, n=6, k=1.0, pleat=0.0, cap=True):
+    """One continuous skin over a line of points (x, y, z) with a radius at each: limbs, bodies, necks, drapery.
+    k = depth of the section (1 = round), pleat = depth of the folds."""
+    P = np.asarray(P, float); m = len(P); r = np.broadcast_to(np.asarray(r, float), m)
+    T = np.gradient(P, axis=0); T /= np.maximum(np.linalg.norm(T, axis=1), 1e-9)[:, None]
+    V = []
+    for p, t, q in zip(P, T, r):
+        a = np.cross(t, (0, 0, 1.0)); a = np.array((1.0, 0, 0)) if np.linalg.norm(a) < 0.15 else a / np.linalg.norm(a)
+        b = np.cross(a, t)
+        for i in range(n):
+            g = 2 * math.pi * i / n; w = q * (1 - pleat * (i % 2))
+            V.append(p + w * (a * math.cos(g) + b * k * math.sin(g)))
+    F = []
+    for i in range(m - 1):
+        for j in range(n):
+            e = (j + 1) % n
+            F += [(i * n + j, i * n + e, (i + 1) * n + e), (i * n + j, (i + 1) * n + e, (i + 1) * n + j)]
+    if cap:
+        V += [P[0] - T[0] * r[0] * 0.5, P[-1] + T[-1] * r[-1] * 0.7]
+        o = m * n
+        F += [(o, (j + 1) % n, j) for j in range(n)] + [(o + 1, (m - 1) * n + j, (m - 1) * n + (j + 1) % n) for j in range(n)]
+    V, F = np.array(V), np.array(F)
+    t = V[F[:n * 2]]; f = t.mean(1) - (P[0] + P[1]) / 2
+    if (np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]) * f).sum() < 0:
+        F = F[:, ::-1]
+    mesh(mat, Mesh(V, F, np.clip(np.asarray(c, float), 0, 1)))
+
+
+def figure(mat, x, y, z, h, c, ang=0.0, lean=0.0, la=None, ra=None, ll=None, rl=None, robe=False, wings=0.0, helmet=False, held=None,
+           shield=False, seg=5, flat_z=1.0):
+    """A carved figure in any pose, h tall, facing +z. lean turns it in its own plane (degrees, + = to its left, +u).
+    la / ra = (elbow, wrist) and ll / rl = (knee, ankle) of the +u and −u side as (u, y, w) in heights of the figure;
+    held = "sword" | "spear" | "trumpet" | "flag" in the +u hand. flat_z < 1 presses it against a wall (relief)."""
+    t = math.radians(-lean)
+    ct, st = math.cos(t), math.sin(t)
+    P = lambda q: ((q[0] * ct - q[1] * st) * h, (q[0] * st + q[1] * ct) * h, q[2] * h * flat_z)      # noqa: E731
+    c = np.asarray(c, float)
+    la = la or ((0.19, 0.62, 0.03), (0.16, 0.47, 0.11)); ra = ra or ((-0.19, 0.62, 0.03), (-0.14, 0.48, 0.11))
+    ll = ll or ((0.08, 0.27, 0.05), (0.09, 0.03, 0.0)); rl = rl or ((-0.08, 0.27, 0.02), (-0.09, 0.03, -0.03))
+    with at(ang, x, z, y):
+        S = lambda Q, r, tone=1.0, n=seg, **o: skin(mat, [P(q) for q in Q], np.asarray(r) * h, c * tone, n, **o)       # noqa: E731
+        L = lambda a, b, r0, r1, k=1.0, n=seg: limb(mat, P(a), P(b), r0 * h, r1 * h, c * k, n)                   # noqa: E731
+        S([(0, 0.46, 0), (0, 0.53, 0), (0, 0.62, 0), (0, 0.72, 0.015), (0, 0.79, 0.01), (0, 0.82, 0.01), (0, 0.87, 0.015)], (0.07, 0.10, 0.08, 0.118, 0.11, 0.05, 0.042), 1.0, seg + 2, k=0.72)
+        hd = P((0, 0.915, 0.02))
+        ball(mat, hd[0], hd[1], hd[2], 0.062 * h, c * 1.03, 6, (0.88, 1.15, 1.0))
+        if helmet:
+            q = P((0, 0.945, 0.0)); ball(mat, q[0], q[1], q[2], 0.072 * h, c * 0.92, 6, (0.85, 0.8, 1.15))
+        for s, (e, w) in ((1, la), (-1, ra)):
+            S([(s * 0.085, 0.775, 0), (s * 0.125, 0.75, 0.0), e, w], (0.04, 0.045, 0.034, 0.024))
+        if robe:
+            kx = (ll[0][0] + rl[0][0]) / 2; kz = (ll[0][2] + rl[0][2]) / 2; ax = (ll[1][0] + rl[1][0]) / 2; ay = (ll[1][1] + rl[1][1]) / 2
+            w = 0.075 + 0.2 * abs(ll[1][0] - rl[1][0])
+            S([(0, 0.66, 0.01), (0, 0.5, 0.0), (kx, 0.27, kz), (ax, max(ay - 0.02, 0.0), 0.0)], (0.085, 0.12, w + 0.03, w + 0.05), 0.94, 2 * seg + 2, k=0.75, pleat=0.28)
+            S([(-0.1, 0.77, 0.045), (0.0, 0.64, 0.105), (0.1, 0.5, 0.09), (0.12, 0.3, 0.04)], (0.03, 0.045, 0.05, 0.03), 0.9, 4)
+        else:
+            for s, (k, a) in ((1, ll), (-1, rl)):
+                S([(s * 0.05, 0.5, 0), k, a, (a[0] + s * 0.015, max(a[1] - 0.01, 0.01), a[2] + 0.1)], (0.075, 0.05, 0.028, 0.02))
+        if wings:
+            A = ((0.04, 0.74), (0.17, 0.94), (0.34, 1.04), (0.53, 1.0), (0.70, 0.80)); B = ((0.04, 0.55), (0.16, 0.50), (0.29, 0.53), (0.45, 0.60), (0.70, 0.80))
+            W = lambda q, s, d=0.0: P((s * (0.03 + (q[0] - 0.03) * wings), 0.72 + (q[1] - 0.72) * wings, -0.07 - 0.12 * q[0] + d))     # noqa: E731
+            for s in (-1, 1):
+                for i in range(4):
+                    F = [W(A[i], s), W(A[i + 1], s), W(B[i + 1], s, 0.02 * (i % 2)), W(B[i], s, 0.02 * (i % 2))]
+                    add(mat, F, c * (1.0 if i % 2 else 0.88), (0, 0, 1)); add(mat, F, c * 0.85, (0, 0, -1))
+                    m0, m1 = np.array(A[i]) * 0.62 + np.array(B[i]) * 0.38, np.array(A[i + 1]) * 0.62 + np.array(B[i + 1]) * 0.38
+                    add(mat, [W(A[i], s, 0.03), W(A[i + 1], s, 0.03), W(m1, s, 0.045), W(m0, s, 0.045)], c * 1.04, (0, 0, 1))
+        w, e = np.array(la[1]), np.array(la[0])
+        d = (w - e) / max(np.linalg.norm(w - e), 1e-6)
+        if held in ("sword", "trumpet"):
+            L(w, w + d * (0.38 if held == "sword" else 0.4), 0.014, 0.006 if held == "sword" else 0.045, 1.0, 4)
+        elif held in ("spear", "flag"):
+            L((w[0], 0.05, w[2]), (w[0], 1.3, w[2]), 0.011, 0.009, 0.95, 3)
+            if held == "flag":
+                F = [P((w[0], 1.28, w[2])), P((w[0] - 0.42, 1.2, w[2] - 0.05)), P((w[0] - 0.36, 0.94, w[2] - 0.02)), P((w[0], 0.96, w[2]))]
+                add(mat, F, c * 0.95, (0, 0, 1)); add(mat, F, c * 0.85, (0, 0, -1))
+        if shield:
+            q = P((ra[1][0], ra[1][1], ra[1][2] + 0.04))
+            ball(mat, q[0], q[1], q[2], 0.15 * h, c * 0.95, 8, (1, 1.15, 0.28))
+
+
+def horse(mat, x, y, z, h, c, ang=0.0, rear=0.0, seg=5):
+    """A horse in profile, its head towards +u, h = height at the withers; rear = 0…1 lifts the forehand."""
+    t = 0.55 * rear
+    P = lambda u, v, w=0.0: ((u * math.cos(t) - (v - 0.5) * math.sin(t)) * h, (0.5 + 0.35 * rear + u * math.sin(t) + (v - 0.5) * math.cos(t)) * h, w * h)   # noqa: E731
+    with at(ang, x, z, y):
+        L = lambda a, b, r0, r1, n=seg: limb(mat, a, b, r0 * h, r1 * h, c, n)                 # noqa: E731
+        L(P(-0.5, 0.78), P(0.05, 0.74), 0.22, 0.2, 7); L(P(0.05, 0.74), P(0.5, 0.82), 0.2, 0.17, 7)
+        L(P(0.42, 0.88), P(0.72, 1.3), 0.15, 0.09); L(P(0.7, 1.32), P(1.0, 1.12), 0.095, 0.05); L(P(-0.68, 0.85), P(-0.92, 0.4), 0.06, 0.02, 4)
+        for u, w in ((-0.55, 0.12), (-0.55, -0.12)):
+            a = P(u, 0.7, w); k = (a[0] + 0.12 * h, 0.36 * h, w * h); f = (a[0] - 0.02 * h, 0.0, w * h)
+            L(a, k, 0.12, 0.05); L(k, f, 0.045, 0.035)
+        for u, w, g in ((0.42, 0.11, 0.0), (0.42, -0.11, 0.5)):
+            a = P(u, 0.68, w)
+            if rear > 0.05 or g:
+                k = P(u + 0.2, 0.42 + 0.1 * g, w); f = P(u + 0.12, 0.2, w)
+            else:
+                k = (a[0], 0.34 * h, w * h); f = (a[0], 0.0, w * h)
+            L(a, k, 0.08, 0.045); L(k, f, 0.04, 0.035)
+
+
+def vault(mat, r, ys, z0, z1, c, na=7, nz=5, d=0.2, frame=0.22, rib=None, boss=True, a0=0.0, a1=math.pi, cp=None, u=0.0):
+    """A barrel vault along w with sunk coffers seen from below: radius r, springing ys, na × nz coffers d deep."""
+    c = np.asarray(c, float); cp = c * 0.9 if cp is None else np.asarray(cp, float)
+    dz = (z1 - z0) / nz; da = (a1 - a0) / na
+    S = lambda rr, a, z: (u + rr * math.cos(a), ys + rr * math.sin(a), z)                    # noqa: E731
+    fa = frame / r
+    for i in range(na):
+        p, q = a0 + i * da, a0 + (i + 1) * da
+        m = (p + q) / 2
+        n = (-math.cos(m), -math.sin(m), 0)
+        for j in range(nz):
+            a, b = z0 + j * dz, z0 + (j + 1) * dz
+            O = [(p, a), (q, a), (q, b), (p, b)]; I = [(p + fa, a + frame), (q - fa, a + frame), (q - fa, b - frame), (p + fa, b - frame)]
+            zc = (a + b) / 2
+            for k in range(4):
+                o0, o1, i0, i1 = O[k], O[(k + 1) % 4], I[k], I[(k + 1) % 4]
+                add(mat, [S(r, *o0), S(r, *o1), S(r, *i1), S(r, *i0)], c, n)
+                mm = ((i0[0] + i1[0]) / 2, (i0[1] + i1[1]) / 2)
+                t = (m - mm[0]) * r
+                add(mat, [S(r, *i0), S(r, *i1), S(r + d, *i1), S(r + d, *i0)], c * 0.94, (-math.sin(m) * t, math.cos(m) * t, zc - mm[1]))
+            add(mat, [S(r + d, *k) for k in I], cp, n)
+            if boss:
+                g = 0.3 * min(da * r, dz) - 0.3 * frame
+                B = [S(r + d * 0.9, m - g / r, zc - g), S(r + d * 0.9, m + g / r, zc - g), S(r + d * 0.9, m + g / r, zc + g), S(r + d * 0.9, m - g / r, zc + g)]
+                top = S(r + d * 0.2, m, zc)
+                for k in range(4):
+                    e = (np.array(B[k]) + np.array(B[(k + 1) % 4])) / 2 - np.array(top)
+                    add(mat, [B[k], B[(k + 1) % 4], top], c * 1.03, np.array(n) + 0.5 * e / max(np.linalg.norm(e), 1e-6))
+
+
+def fret(mat, u0, u1, y, h, c, w, ground=None):
+    """A band of Greek keys, h high; ground = colour of the sunk field behind."""
+    if ground is not None:
+        rect(mat, u0, u1, y, y + h, ground, w - 0.02)
+    n = max(1, int(round((u1 - u0) / (1.15 * h)))); g = (u1 - u0) / n; t = 0.13 * h
+    for i in range(n):
+        a = u0 + i * g + 0.06 * g; b = a + 0.88 * g
+        for p in ((a, b, y + h - t, y + h), (a, a + t, y, y + h - t), (a + t, b - 2 * t, y, y + t), (b - 3 * t, b - 2 * t, y + t, y + 0.62 * h), (a + 2.2 * t, b - 3 * t, y + 0.62 * h - t, y + 0.62 * h), (b - t, b, y, y + h - t)):
+            if p[1] > p[0]:
+                rect(mat, *p, c, w)
+
+
 def column(mat, x, z, y0, y1, r, c, order="ionic", seg=12, cmat=None, cc=None, ang=0.0, flutes=False):
     """A free or engaged column from y0 to y1: base, tapered shaft and its capital (tuscan, ionic, corinthian)."""
     cmat, cc = cmat or mat, c if cc is None else cc
@@ -705,6 +847,84 @@ def tiled(mat, x0, x1, z0, z1, y, c, holes=()):
             if a is not None and (hole or xb == xs[-1]):
                 e = xa if hole else xb
                 up(mat, [(a, y, za), (e, y, za), (e, y, zb), (a, y, zb)], c); a = None
+
+
+# ── Carved relief ────────────────────────────────────────────────────────────
+def caps_man(x, y, h, lean=0.0, z=0.0, pose=0, wing=0):
+    """A figure h tall standing at (x, y) as capsules (x0, y0, x1, y1, r0, r1, z), for relief(); lean in radians."""
+    P = lambda a, b: (x + (a * math.cos(lean) + b * math.sin(lean)) * h, y + (b * math.cos(lean) - a * math.sin(lean)) * h)    # noqa: E731
+    L = [((0, 0.5), (0, 0.76), 0.10, 0.12), ((0, 0.90), (0, 0.92), 0.066, 0.066), ((-0.04, 0.5), (-0.09 - 0.05 * (pose % 2), 0.02), 0.075, 0.045),
+         ((0.04, 0.5), (0.09 + 0.06 * (pose % 3), 0.02), 0.075, 0.045)]
+    a = [((0.3, 0.62), (0.34, 0.86)), ((0.2, 0.6), (0.06, 0.55)), ((0.28, 0.95), (0.34, 1.05))][pose % 3]
+    b = [((-0.2, 0.58), (-0.08, 0.5)), ((-0.24, 0.6), (-0.33, 0.72)), ((-0.18, 0.56), (-0.2, 0.42))][(pose // 3) % 3]
+    for s, (e, g) in ((0.13, a), (-0.13, b)):
+        L += [((s, 0.76), e, 0.045, 0.04), (e, g, 0.04, 0.032)]
+    if pose % 4 == 0:
+        L.append(((0, 0.5), (0.02, 0.1), 0.12, 0.13))
+    if wing:
+        L += [((wing * 0.05, 0.75), (wing * 0.45, 1.0), 0.08, 0.1), ((wing * 0.45, 1.0), (wing * 0.62, 0.62), 0.1, 0.02), ((wing * 0.2, 0.8), (wing * 0.4, 0.55), 0.07, 0.03)]
+    return [(*P(*p), *P(*q), r0 * h, r1 * h, z) for p, q, r0, r1 in L]
+
+
+def caps_horse(x, y, h, s=1, z=0.0, rear=0.0):
+    """A horse h high at the withers in profile (s = 1 looks to +u), with its rider."""
+    c, n = math.cos(rear), math.sin(rear)
+    P = lambda a, b: (x + s * (a * c - b * n) * h, y + (a * n + b * c) * h)          # noqa: E731
+    L = [((-0.45, 0.78), (0.4, 0.82), 0.26, 0.24), ((0.45, 0.9), (0.72, 1.28), 0.17, 0.11), ((0.72, 1.3), (0.98, 1.12), 0.1, 0.06), ((-0.68, 0.85), (-0.88, 0.35), 0.06, 0.05),
+         ((-0.55, 0.65), (-0.62, 0.0), 0.11, 0.05), ((-0.4, 0.65), (-0.3, 0.02), 0.11, 0.05), ((0.4, 0.65), (0.62, 0.3), 0.09, 0.05), ((0.62, 0.3), (0.5, 0.05), 0.05, 0.05),
+         ((0.3, 0.65), (0.32, 0.0), 0.09, 0.05), ((-0.05, 1.05), (0.0, 1.5), 0.16, 0.15), ((0.02, 1.74), (0.02, 1.78), 0.11, 0.11), ((0.05, 1.45), (0.35, 1.6), 0.07, 0.05),
+         ((0.0, 1.0), (0.12, 0.6), 0.1, 0.06)]
+    return [(*P(*p), *P(*q), r0 * h, r1 * h, z) for p, q, r0, r1 in L]
+
+
+def crowd(u0, u1, y0, y1, seed=0, horses=0.2, rows=1, gap=0.36):
+    """The figures of a crowded panel, back rows higher and shallower."""
+    G = np.random.default_rng(seed)
+    out = []
+    H_ = y1 - y0
+    h = H_ * (0.86 if rows == 1 else 0.66)
+    for r in range(rows - 1, -1, -1):
+        x = u0 + 0.12 * h
+        yy = y0 + (H_ - h * 1.05) * r / max(rows - 1, 1)
+        while x < u1 - 0.1 * h:
+            if G.random() < horses and x < u1 - 0.55 * h and r == 0:
+                out += caps_horse(x + 0.3 * h, yy, 0.5 * h, G.choice([-1, 1]), -0.35 * r, G.uniform(0, 0.35)); x += 0.62 * h
+            else:
+                out += caps_man(x, yy, h * G.uniform(0.92, 1.04), G.normal(0, 0.09), -0.35 * r, int(G.integers(0, 12))); x += gap * h * G.uniform(0.85, 1.15)
+    return out
+
+
+def relief(mat, u0, u1, y0, y1, w, c, caps, d=0.16, cell=0.11, mask=None, seed=0):
+    """A carved panel: the capsules caps [(x0, y0, x1, y1, r0, r1, z)] stand out of the plane w by up to d; the hollows are darker.
+    mask(u, y) -> bool keeps only part of the grid."""
+    nu, ny = max(2, int(round((u1 - u0) / cell))), max(2, int(round((y1 - y0) / cell)))
+    U, Y = np.meshgrid(np.linspace(u0, u1, nu + 1), np.linspace(y0, y1, ny + 1))
+    Hh = np.zeros_like(U)
+    for a, b, e, f, r0, r1, z in caps:
+        dx, dy = e - a, f - b
+        t = np.clip(((U - a) * dx + (Y - b) * dy) / (dx * dx + dy * dy + 1e-9), 0, 1)
+        r = np.maximum(r0 + (r1 - r0) * t, 0.62 * cell)
+        q = 1 - ((U - a - t * dx) ** 2 + (Y - b - t * dy) ** 2) / r ** 2
+        Hh = np.maximum(Hh, np.where(q > 0, (0.45 + 0.55 * np.sqrt(np.maximum(q, 0))) * (1 + z) * (0.8 + 0.2 * np.sin(9 * U / max(r0, 0.05) * 0.2)), 0))
+    c = np.asarray(c, float)
+    C = c * (0.60 + 0.46 * np.clip(Hh, 0, 1))[..., None]
+    V = np.stack([U, Y, w + 0.012 + d * Hh], -1).reshape(-1, 3)
+    i = (np.arange(ny)[:, None] * (nu + 1) + np.arange(nu)).ravel()
+    if mask is not None:
+        i = i[np.asarray(mask((U[:-1, :-1] + U[1:, 1:]) / 2, (Y[:-1, :-1] + Y[1:, 1:]) / 2)).ravel()]
+    F = np.concatenate([np.stack([i, i + 1, i + nu + 2], 1), np.stack([i, i + nu + 2, i + nu + 1], 1)])
+    mesh(mat, Mesh(V, F, C.reshape(-1, 3)))
+
+
+def tondo(mat, u, y, r, w, c, caps, d=0.16, seg=28, cell=0.1):
+    """A round relief with its moulded rim (which hides the steps of the grid)."""
+    a = np.linspace(0, 2 * math.pi, seg + 1)
+    relief(mat, u - r * 1.06, u + r * 1.06, y - r * 1.06, y + r * 1.06, w, c, caps, d, cell, lambda p, q: np.hypot(p - u, q - y) < r * 1.05)
+    for ra, rb, wa, wb, k in ((r * 1.13, r * 1.12, 0.0, 0.13, 0.95), (r * 1.12, r * 1.04, 0.13, 0.15, 1.06), (r * 1.04, r * 0.98, 0.15, 0.0, 0.8)):
+        P, Q = [[(u + q * math.cos(t), y + q * math.sin(t), w + h) for t in a] for q, h in ((ra, wa), (rb, wb))]
+        for j in range(seg):
+            m = (a[j] + a[j + 1]) / 2
+            add(mat, [P[j], P[j + 1], Q[j + 1], Q[j]], np.asarray(c) * k, (math.cos(m) * (1 if wb >= wa else -1), math.sin(m) * (1 if wb >= wa else -1), 0.8))
 
 
 # ── Output ───────────────────────────────────────────────────────────────────

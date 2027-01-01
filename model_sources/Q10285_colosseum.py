@@ -31,15 +31,12 @@ Measurements (see meta.json for the sources):
   ring stands as the outside of the building, to 26–34 m (OSM part 1834828: 36 m), with the stubs of the
   radial walls of the lost outer ambulatory in front. The north side inside: ambulatory vaults at each storey,
   the second ring to 39 m.
-- Cavea: the seats are gone; the radial walls and the vaults that carried them are modelled as a ruined, ribbed
-  slope (OSM parts: 24 m between the second ring and the praecinctio, 12–15 m lower down), higher on the north,
-  falling to the podium (≈4.5 m above the arena). The two axial passages at the ends of the long axis open
-  into the arena.
-- Arena: the exposed hypogeum, its walls from OSM part 3371742 (simplified to 0.25 m) and the ring corridor
-  wall. Its real depth (≈6 m) is not modelled: Offlined and the viewers draw the ground at y = 0 over the whole
-  footprint, so the pit is drawn as a dark floor at ground level (its shadowed depth seen from above) with the
-  wall tops standing 0.5 m. The reconstructed wooden floor (2000) over the east end, 0.6 m high, cut where the
-  OSM part 19666835 cuts it (a line at x ≈ −21 m).
+- Cavea: the seats are gone. Three ring walls with arches (d = 13.6, 28.2 and 41.2 m), a radial wall on every pier line
+  and, where they still stand, the sloping vaults between them; which bays keep their vaults and the broken tops are
+  read from aerial photographs and partly invented. The few marble seats put back in the 1930s are on the east side.
+- Arena: the exposed hypogeum at its real depth (about 6 m), its walls from OSM part 3371742 (simplified to 0.25 m),
+  their broken tops 0.7–2 m under the arena, and the wall of the ring corridor. The reconstructed wooden floor (2000)
+  covers the east end and is cut where OSM part 19666835 cuts it (a line at x ≈ −21 m).
 - Around it: the travertine paving ring, 10 m wide outside the outer wall (the Roman one was 17.5 m wide, with
   boundary stones; it survives only in part), and the paved floor where the outer ambulatory stood on the south.
 Colours: travertine (warm cream, cleaned 2011–2016), brick and tufa for the ruins, buttresses and hypogeum.
@@ -59,317 +56,347 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, cap, triangulate, fbm, sstep, write_glb  # noqa: E402
-from meshkit import _orient  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+import archkit as A  # noqa: E402
+from archkit import (add, at, band, bx, cap, column, deck, disc, flat, mesh, op, rect, recess, save, slab, triangulate, up, wall, Mesh, ring_area)  # noqa: E402,F401
 
-rng = np.random.default_rng(80)
+R = np.random.default_rng(80)
 
 # ── Colours ──────────────────────────────────────────────────────────────────
-TRAV = (0.86, 0.80, 0.68)          # travertine
-TRAV_L = (0.90, 0.85, 0.74)        # cornices, bands
-TRAV_D = (0.74, 0.68, 0.57)        # inner faces, weathered
-BRICK = (0.70, 0.44, 0.31)         # Valadier / Stern buttresses
-BRICK_D = (0.60, 0.40, 0.30)
-RUIN = (0.69, 0.56, 0.43)          # brick and tufa of the cavea
-TUFA = (0.72, 0.65, 0.52)
-PAVE = (0.80, 0.77, 0.70)
-EARTH = (0.36, 0.30, 0.25)         # hypogeum, seen from above: its depth in shadow
-WOOD = (0.58, 0.45, 0.32)          # reconstructed arena floor
+TRAV, TRAV_L, TRAV_D = (0.83, 0.77, 0.66), (0.89, 0.84, 0.74), (0.66, 0.59, 0.49)
+SOOT, SHADE = (0.52, 0.47, 0.40), (0.42, 0.36, 0.30)
+BRICK, BRICK_L, BRICK_D = (0.68, 0.53, 0.42), (0.74, 0.61, 0.49), (0.47, 0.36, 0.28)
+TUFA, CONC, RUBBLE = (0.64, 0.55, 0.43), (0.66, 0.61, 0.53), (0.55, 0.45, 0.35)
+SETTS, FLAG, EARTH, DECKC = (0.50, 0.48, 0.46), (0.74, 0.70, 0.62), (0.44, 0.37, 0.30), (0.80, 0.75, 0.66)
 
-# ── Plan ─────────────────────────────────────────────────────────────────────
-A, B = 94.0, 78.0                  # semi-axes of the outer face
-NB = 80                            # bays
-D_RING2, D_RING2_IN, D_AMB = 7.7, 10.0, 2.4
-D_PRAEC, D_ARENA = 28.6, 51.0
-FOUND = -4.0
-
+# ── Plan: everything round the ellipse is drawn straight (u along the outer face, y, w = −depth) and bent at the end ─
+AX, BZ, NB = 94.0, 78.0, 80
 _T = np.linspace(0, 2 * math.pi, 40001)
-_sp = np.hypot(A * np.sin(_T), B * np.cos(_T))
+_sp = np.hypot(AX * np.sin(_T), BZ * np.cos(_T))
 _S = np.concatenate([[0], np.cumsum((_sp[1:] + _sp[:-1]) / 2 * np.diff(_T))])
 PER = float(_S[-1])
 BAY = PER / NB
+H = BAY / 2
+FOUND = -4.0
 
 
-def to_world(v):
-    """Flat coordinates (s along the outer face, y, w = depth inwards) -> model x, y, z."""
+def bend(v):
+    """(u, y, w) with u = −distance along the outer face, w = −depth → model x, y, z."""
     v = np.asarray(v, float)
-    t = np.interp(np.mod(v[:, 0], PER), _S, _T)
-    nx, nz = B * np.cos(t), A * np.sin(t)
+    t = np.interp(np.mod(-v[:, 0], PER), _S, _T)
+    nx, nz = BZ * np.cos(t), AX * np.sin(t)
     ln = np.hypot(nx, nz)
-    nx, nz = nx / ln, nz / ln
-    return np.stack([A * np.cos(t) - v[:, 2] * nx, v[:, 1], B * np.sin(t) - v[:, 2] * nz], 1)
+    return np.stack([AX * np.cos(t) + v[:, 2] * nx / ln, v[:, 1], BZ * np.sin(t) + v[:, 2] * nz / ln], 1)
+
+
+def bay(k, d=0.0):
+    return at(0, x=-k * BAY, z=-d)
 
 
 def ring_xz(d, n=160):
-    s = np.linspace(0, PER, n, endpoint=False)
-    p = to_world(np.stack([s, np.zeros(n), np.full(n, d)], 1))
+    p = bend(np.stack([-H - np.linspace(0, PER, n, endpoint=False), np.zeros(n), np.full(n, -d)], 1))
     return [(float(a), float(b)) for a, b in p[:, [0, 2]]]
 
 
-def B3(s0, s1, y0, y1, w0, w1, c):
-    """Box from its flat extents (s, y, w)."""
-    return box(s1 - s0, y1 - y0, w1 - w0, c).T((s0 + s1) / 2, y0, (w0 + w1) / 2)
+def run(mat, prof, c, u0=-H, u1=H):
+    """A moulding along one bay: profile [(y, w)] from bottom to top; c: a colour or one per strip."""
+    for i, ((ya, wa), (yb, wb)) in enumerate(zip(prof, prof[1:])):
+        cc = c[i] if isinstance(c, list) else c
+        add(mat, [(u0, ya, wa), (u1, ya, wa), (u1, yb, wb), (u0, yb, wb)], cc, (0, -(wb - wa), (yb - ya) + 1e-4))
 
 
-def prism(outer, w0, w1, c, holes=()):
-    """A polygon in the (s, y) plane, with holes, extruded from depth w0 to w1."""
-    pts, tris = triangulate(outer, holes)
-    n = len(pts)
-    V = [(p[0], p[1], w1) for p in pts] + [(p[0], p[1], w0) for p in pts]
-    F = [tuple(t) for t in tris] + [(n + t[0], n + t[2], n + t[1]) for t in tris]
-    ms = [Mesh(V, F, c)]
-    for ring, ccw in [(outer, True)] + [(h, False) for h in holes]:
-        R = _orient(ring, ccw)
-        sv, sf = [], []
-        for i in range(len(R)):
-            (u0, y0), (u1, y1) = R[i], R[(i + 1) % len(R)]
-            o = len(sv)
-            sv += [(u0, y0, w0), (u1, y1, w0), (u1, y1, w1), (u0, y0, w1)]
-            sf += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
-        ms.append(Mesh(sv, sf, c))
-    return merge(ms)
+def ends(mat, prof, c, w_in, u0=-H, u1=H):
+    """The two ends of a moulding where the wall stops."""
+    P = prof + [(prof[-1][0], w_in), (prof[0][0], w_in)]
+    for u, n in ((u0, -1), (u1, 1)):
+        with at(90 * n, x=u):
+            flat(mat, [(-n * w, y) for y, w in P], c)
 
 
-def arch_curve(sc, ys, r, seg=8):
-    return [(sc + r * math.cos(a), ys + r * math.sin(a)) for a in np.linspace(0, math.pi, seg + 1)]
+def holes(mat, y0, y1, n, w=0.0, u0=-H, u1=H, avoid=()):
+    """The pock marks left by the robbed iron clamps."""
+    for _ in range(n):
+        u, y, s = R.uniform(u0 + 0.3, u1 - 0.3), R.uniform(y0, y1), R.uniform(0.09, 0.17)
+        if any(abs(u - a[0]) < a[1] / 2 + 0.6 and a[2] - 0.3 < y < a[3] + 0.6 for a in avoid):
+            continue
+        rect(mat, u - s, u + s, y - s, y + s, SHADE, w + 0.03)
 
 
-def jag(s0, s1, y_a, y_b, amp, n=3):
-    """A broken top edge from (s1, y_b) back to (s0, y_a)."""
-    pts = []
-    for k in range(n, -1, -1):
-        f = k / n
-        y = y_a + (y_b - y_a) * f + (rng.uniform(-amp, amp) if 0 < k < n else 0)
-        pts.append((s0 + (s1 - s0) * f, y))
-    return pts
+def thick(mat, y0, y1, d, c, c_back, al=(), top=None, u0=-H, u1=H, jamb=None, cap_c=None, n=3, bmat=None):
+    """A wall d thick with both faces, the jambs of its openings and its top; top = (left, middle, right) heights."""
+    f = None if top is None else (lambda u: float(np.interp(u, (u0, (u0 + u1) / 2, u1), top)))
+    wall(mat, u0, u1, y0, y1, c, 0.0, al, n, f)
+    with at(180, z=-d):
+        wall(bmat or mat, -u1, -u0, y0, y1, c_back, 0.0, [(-a[0],) + tuple(a[1:]) for a in al], n, None if f is None else (lambda u: f(-u)))
+    for o in al:
+        recess(mat, o, d, jamb or c_back, None, pane=False, n=n)
+    T = (y1, y1, y1) if top is None else top
+    us = (u0, (u0 + u1) / 2, u1)
+    for a, b, ya, yb in zip(us, us[1:], T, T[1:]):
+        add(mat, [(a, ya, 0), (b, yb, 0), (b, yb, -d), (a, ya, -d)], cap_c or c, (0, 1, 0))
 
 
-def arch_bay(sc, half, y0, y1, yb, ys, r, w0, w1, c, top_l=None, top_r=None, amp=0.0):
-    """One bay of an arcaded wall: the wall from y0 to its top, an arch r wide (springing ys) opening from yb.
-    top_l/top_r give a broken top (ruin) instead of y1. If the top falls below the crown, two piers remain."""
-    s0, s1 = sc - half, sc + half
-    tl = y1 if top_l is None else top_l
-    tr = y1 if top_r is None else top_r
-    crown = ys + r
-    if min(tl, tr) > crown + 0.5:
-        top = [(s1, tr)] + (jag(s0, s1, tl, tr, amp)[1:-1] if amp else []) + [(s0, tl)]
-        if yb <= y0 + 0.01:
-            outer = [(s0, y0), (sc - r, y0), (sc - r, ys)] + arch_curve(sc, ys, r)[::-1][1:-1] + \
-                [(sc + r, ys), (sc + r, y0), (s1, y0)] + top
-            return prism(outer, w0, w1, c)
-        hole = [(sc - r, yb), (sc + r, yb), (sc + r, ys)] + arch_curve(sc, ys, r)[1:-1] + [(sc - r, ys)]
-        return prism([(s0, y0), (s1, y0)] + top, w0, w1, c, holes=[hole])
-    ms = []
-    for a, b, ya, yb_ in ((s0, sc - r, tl, tl - rng.uniform(0, 1.5)), (sc + r, s1, tr - rng.uniform(0, 1.5), tr)):
-        if max(ya, yb_) > y0 + 0.3:
-            ms.append(prism([(a, y0), (b, y0), (b, max(yb_, y0 + 0.3)), (a, max(ya, y0 + 0.3))], w0, w1, c))
-    return merge(ms)
-
-
-# ── Outer wall ───────────────────────────────────────────────────────────────
-# (y0, y1, opening bottom, springing, entablature bottom) per storey
+# ── The outer wall ───────────────────────────────────────────────────────────
+#          y0    y1    sill  spring entabl.
 STOREYS = [(0.0, 10.6, 0.0, 4.95, 8.9), (10.6, 22.4, 12.2, 16.55, 20.8), (22.4, 33.9, 24.0, 28.35, 32.3)]
-R_ARCH = 2.1
-ATTIC = (33.9, 48.5)
-COL_R = {0: 0.48, 1: 0.44, 2: 0.42}
+RA, D_OUT = 2.1, 2.4
+ORDER, COL_R = ("tuscan", "ionic", "corinthian"), (0.50, 0.46, 0.44)
 
 
-def outer_bay(k, colour=TRAV, columns=True, top=None, filled=False):
-    """Bay k of the outer wall, with its orders; top: storeys kept (Valadier's steps)."""
-    sc, half = k * BAY, BAY / 2
-    ms, light, dark = [], [], []
-    nst = 4 if top is None else top
-    for i, (y0, y1, yb, ys, ye) in enumerate(STOREYS[:min(nst, 3)]):
-        ms.append(arch_bay(sc, half, y0, y1, yb, ys, R_ARCH, 0.0, D_AMB, colour))
-        if filled:                                            # Stern walled up the last arches
-            dark.append(prism([(sc - R_ARCH, max(y0, yb)), (sc + R_ARCH, max(y0, yb))] +
-                              arch_curve(sc, ys, R_ARCH), 0.6, 1.2, BRICK))
-        if i:                                                 # pedestal course under the upper arches
-            light.append(B3(sc - half, sc + half, y0, yb, -0.35, 0.0, TRAV_L if columns else colour))
-        light.append(B3(sc - half, sc + half, ye, y1 - 0.45, -0.55, 0.0, TRAV_L if columns else colour))
-        light.append(B3(sc - half, sc + half, y1 - 0.45, y1, -0.9, 0.0, TRAV_L if columns else colour))
-        for e in (sc - half, sc + half):                      # half-columns (pilasters on the buttress)
-            yc0 = 0.4 if i == 0 else yb
-            if columns:
-                light.append(cyl(COL_R[i], COL_R[i] * 0.9, ye - yc0, TRAV_L, seg=10).T(e, yc0, 0.0))
-                light.append(B3(e - 0.6, e + 0.6, ye - 0.55, ye, -0.6, 0.0, TRAV_L))     # capital
-                light.append(B3(e - 0.6, e + 0.6, yc0 - 0.4, yc0, -0.62, 0.0, TRAV_L))   # base / plinth
-            else:
-                light.append(B3(e - 0.45, e + 0.45, (0 if i == 0 else yb), ye, -0.25, 0.0, TRAV_D))
-    if nst >= 4:
-        y0, y1 = ATTIC
-        win = (k % 2 == 0)
-        holes = [[(sc - 0.65, 39.6), (sc + 0.65, 39.6), (sc + 0.65, 41.8), (sc - 0.65, 41.8)]] if win else []
-        ms.append(prism([(sc - half, y0), (sc + half, y0), (sc + half, 45.5), (sc - half, 45.5)], 0.0, 1.9,
-                        colour, holes=holes))
-        light.append(B3(sc - half, sc + half, y0, 35.2, -0.4, 0.0, TRAV_L if columns else colour))
-        for e in (sc - half, sc + half):
-            light.append(B3(e - 0.5, e + 0.5, 35.2, 45.5, -0.22, 0.0, TRAV_L if columns else TRAV_D))
-        for u in (-1.65, 0.0, 1.65):                          # corbels for the velarium masts
-            light.append(B3(sc + u - 0.3, sc + u + 0.3, 43.4, 44.0, -0.55, 0.0, TRAV_L))
-        light.append(B3(sc - half, sc + half, 45.5, 47.5, 0.0, 1.9, colour))
-        light.append(B3(sc - half, sc + half, 47.5, 48.5, -0.7, 1.9, TRAV_L if columns else colour))
-    return merge(ms + light), merge(dark)
+def storey(i, mat, c, orders, fill, last_l, last_r):
+    y0, y1, yb, ys, ye = STOREYS[i]
+    o = op(0, 2 * RA, yb, ys + RA, RA)
+    thick(mat, y0, y1, D_OUT, c, BRICK_L if i else TUFA, [o], jamb=TRAV_D if mat == "stone" else BRICK_D, n=4)
+    if fill:
+        flat("ladrillo", A.shape(o, 0, 4), BRICK_L, -0.45)
+    band("stone", o, 0.42, TRAV_L if orders else TRAV, 0.10, n=4)
+    for q in (-1, 1):                                          # imposts of the arch
+        bx("stone", *sorted((q * RA, q * (H - 0.5))), ys - 0.35, ys, 0, 0.16, TRAV_L, "ZYy")
+    h = y1 - ye                                                 # architrave, frieze with its soot, cornice
+    prof = [(ye, 0.0), (ye, 0.24), (ye + 0.30 * h, 0.30), (ye + 0.30 * h, 0.16), (ye + 0.62 * h, 0.16), (ye + 0.70 * h, 0.62), (y1 - 0.12, 0.86), (y1, 0.80), (y1, 0.0)]
+    cs = [SOOT, TRAV_L, TRAV_L, TRAV, SOOT, TRAV_L, TRAV_L, TRAV_D]
+    if not orders:
+        cs = [SOOT, TRAV, TRAV, BRICK_L, SOOT, TRAV, TRAV, TRAV_D]
+    run("stone", prof, cs)
+    if i:                                                       # pedestal course under the upper arches
+        p2 = [(y0, 0.30), (yb - 0.2, 0.30), (yb - 0.2, 0.42), (yb, 0.40), (yb, 0.0)]
+        run("stone", p2, TRAV if orders else BRICK_L)
+    for w in (([H] if last_r else []) + [-H]):                    # half-columns on the pier lines
+        rr = COL_R[i]
+        base = 0.15 if i == 0 else yb
+        if orders:
+            if i:
+                bx("stone", w - 0.72, w + 0.72, y0, yb, 0.3, 0.75, TRAV_L, "xXZY")
+            column("stone", w, 0.12, base, ye, rr, TRAV, ORDER[i], 8, cc=TRAV_L)
+            bx("stone", w - 0.62, w + 0.62, ye, ye + 0.62 * h, 0.16, 0.62, TRAV_L, "xXZy")
+        else:
+            bx("ladrillo", w - 0.5, w + 0.5, y0 + (0.15 if i == 0 else 0.0), ye, 0, 0.28, BRICK, "xXZY")
+            bx("stone", w - 0.6, w + 0.6, ye - 0.5, ye, 0, 0.42, TRAV_L, "xXZYy")
+    if orders:
+        holes("stone", y0 + 1.0, ye - 0.5, 9, avoid=[(0, 2 * RA + 1.0, yb, ys + RA)])
+    if last_l:
+        ends("stone", prof, TRAV, 0.0, -H, -H + 1e-3)
 
 
-def wall_down(s0, s1, w0, w1, c):
-    return B3(s0, s1, FOUND, 0.0, w0, w1, c)
+def attic(k, mat, c, orders, last_r):
+    y0, yt = 33.9, float(R.choice([48.5, 48.5, 48.5, 47.7, 47.5]))
+    lo = op(0, 1.15, 36.6, 38.5, 0) if k % 2 else op(0, 1.3, 40.6, 43.0, 0)
+    thick(mat, y0, yt, 1.9, c, BRICK_L, [lo], jamb=TRAV_D, cap_c=TRAV_D, bmat="ladrillo")
+    run("stone", [(y0, 0.35), (y0 + 1.7, 0.35), (y0 + 1.7, 0.5), (y0 + 2.0, 0.45), (y0 + 2.0, 0)], [TRAV, SOOT, TRAV_L, TRAV_L])
+    if yt > 48:
+        run("stone", [(46.6, 0.0), (46.75, 0.3), (47.3, 0.34), (47.6, 0.85), (48.2, 1.0), (48.5, 0.95), (48.5, -0.4)], [SOOT, TRAV_L, SOOT, TRAV_L, TRAV_L, TRAV_D])
+        for q in range(8):
+            u = -H + (q + 0.5) * BAY / 8
+            bx("stone", u - 0.17, u + 0.17, 47.3, 47.72, 0.3, 0.72, TRAV, "xXZ")
+    else:
+        run("stone", [(46.6, 0.0), (46.75, 0.3), (yt, 0.34), (yt, 0.0)], [SOOT, TRAV_L, TRAV_D])
+    for w in (([H] if last_r else []) + [-H]):
+        bx("stone", w - 0.55, w + 0.55, y0 + 2.0, 45.2, 0, 0.26, TRAV_L if orders else TRAV, "xXZ")
+        bx("stone", w - 0.7, w + 0.7, 45.2, 46.6, 0, 0.42, TRAV_L, "xXZYy")
+        bx("stone", w - 0.7, w + 0.7, y0, y0 + 2.0, 0.35, 0.6, TRAV_L, "xXZY")
+    for u in (-1.75, 0.0, 1.75):                                # corbels of the masts of the velarium
+        bx("stone", u - 0.28, u + 0.28, 43.4, 44.1, 0, 0.6, TRAV_L, "xXZY")
+        add("stone", [(u - 0.28, 43.4, 0.6), (u + 0.28, 43.4, 0.6), (u + 0.28, 42.8, 0), (u - 0.28, 42.8, 0)], SOOT, (0, -1, 0.5))
+    holes("stone", 36.2, 45.0, 14, avoid=[lo[:4]])
 
 
-trav, brick, ruin, pave, arena, wood = [], [], [], [], [], []
-
-K_W, K_E = 4, 36                                  # travertine arcade
-for k in range(K_W, K_E + 1):
-    m, d = outer_bay(k, filled=(k == K_E))
-    trav.append(m); brick.append(d)
-    trav.append(wall_down(k * BAY - BAY / 2, k * BAY + BAY / 2, -0.9, D_AMB, TRAV_D))
-
-# Valadier's buttress (west end, 1820s): the arcade repeated in brick, stepping down
-for k, nst in ((3, 4), (2, 3), (1, 2)):
-    m, _ = outer_bay(k, colour=BRICK, columns=False, top=nst)
-    brick.append(m)
-    brick.append(wall_down(k * BAY - BAY / 2, k * BAY + BAY / 2, -0.5, D_AMB, BRICK_D))
-s_end = 0.5 * BAY                                   # sloping end wall, from the outer face to the second ring
-brick.append(prism([(s_end - 2.6, 0.0), (s_end, 0.0), (s_end, 22.4), (s_end - 2.6, 18.0)], 0.0, D_RING2_IN, BRICK))
-
-# Stern's buttress (east end, 1807): a sloping brick spur against the walled-up end of the wall
-s0, s1 = (K_E + 0.5) * BAY, 39.9 * BAY
-STERN = [(s0, 48.5), (s0 + 2.0, 44.0), (s1 - 3.0, 12.0), (s1, 7.0)]      # the top of the spur (s, y)
-cuts = sorted(set(np.round(np.r_[np.arange(s0, s1, 2.0), [p[0] for p in STERN], s1], 4)))
-for a, b in zip(cuts[:-1], cuts[1:]):                  # in 2 m slices, so that it follows the curve
-    ya, yb_ = (float(np.interp(x, [p[0] for p in STERN], [p[1] for p in STERN])) for x in (a, b))
-    brick.append(prism([(a, FOUND), (b, FOUND), (b, yb_), (a, ya)], -0.4, D_RING2_IN, BRICK))
-
-# ── North: ambulatory vaults and the second ring ─────────────────────────────
-for k in range(1, K_E + 1):
-    sc, half = k * BAY, BAY / 2
-    nst = 4 if k >= 3 else (3 if k == 2 else 2)
-    levels = [(9.8, 10.6), (21.6, 22.4), (33.1, 33.9), (37.2, 38.0)][:nst - (0 if nst == 4 else 1)]
-    for y0, y1 in levels:
-        ruin.append(B3(sc - half, sc + half, y0, y1, D_AMB, D_RING2, TUFA))
-    top2 = 39.0 if nst == 4 else (34.5 if nst == 3 else 25.0)
-    for i, (y0, y1, yb, ys, ye) in enumerate(STOREYS):
-        if y0 >= top2:
-            break
-        trav.append(arch_bay(sc, half, y0, min(y1, top2), yb, ys, 1.9, D_RING2, D_RING2_IN, TRAV_D))
-    if top2 > 33.9:
-        trav.append(B3(sc - half, sc + half, 33.9, top2, D_RING2, D_RING2_IN, TRAV_D))
-    trav.append(wall_down(sc - half, sc + half, D_RING2, D_RING2_IN, TRAV_D))
-
-# ── South: the second ring as the outside, ruined, with the stubs of the radial walls ─────────
-south = list(range(40, 80)) + [0]
-tops = {}
-for k in south:
-    u = ((k - 40) % NB) / 40.0                                    # 0 at the east end … 1 at the west end
-    base = 30.5 + 3.5 * (abs(u - 0.5) * 2) ** 2
-    tops[k] = base + rng.uniform(-3.5, 2.5)
-for k in south:
-    sc, half = k * BAY, BAY / 2
-    tl = (tops[k] + tops.get(k - 1, tops[k])) / 2 + rng.uniform(-0.8, 0.8)
-    tr = (tops[k] + tops.get((k + 1) % NB, tops[k])) / 2 + rng.uniform(-0.8, 0.8)
-    if k == 40:
-        tl = 36.0
-    for i, (y0, y1, yb, ys, ye) in enumerate(STOREYS):
-        t_l, t_r = min(tl, y1), min(tr, y1)
-        if min(tl, tr) <= y0 + 0.3:
-            break
-        last = tl < y1 + 0.5 or tr < y1 + 0.5
-        trav.append(arch_bay(sc, half, y0, y1, yb, ys, 1.9, D_RING2, D_RING2_IN, TRAV,
-                             top_l=t_l if last else None, top_r=t_r if last else None, amp=0.8 if last else 0))
-        if not last:
-            trav.append(B3(sc - half, sc + half, y1 - 0.5, y1, D_RING2 - 0.35, D_RING2, TRAV_L))
-    if max(tl, tr) > 33.9:
-        trav.append(prism([(sc - half, 33.9), (sc + half, 33.9), (sc + half, max(tr, 34.0)),
-                           (sc - half, max(tl, 34.0))], D_RING2, D_RING2_IN, TRAV))
-    trav.append(wall_down(sc - half, sc + half, D_RING2, D_RING2_IN, TRAV_D))
-    # stub of the radial wall that joined this pier to the lost outer wall
-    if k not in (0, 40):
-        e = sc + half
-        ln = rng.uniform(1.2, 4.0)
-        h_in = rng.uniform(3.0, min(16.0, min(tl, tr) - 6.0))
-        h_out = max(0.8, h_in - rng.uniform(2.0, 7.0))
-        pts = [(D_RING2 - ln, 0.0), (D_RING2, 0.0), (D_RING2, h_in), (D_RING2 - ln, h_out)]
-        st = prism(pts, e - 0.75, e + 0.75, TUFA)
-        st.v = st.v[:, [2, 1, 0]]; st.f = st.f[:, ::-1]           # built in (w, y), along s
-        ruin.append(st)
-        ruin.append(B3(e - 0.8, e + 0.8, 0.0, 0.45, 0.4, 1.8, TRAV_D))   # base of the lost outer pier
-
-# ── Cavea: the ribbed ruin of the radial walls and vaults ────────────────────
-NORTH_PROF = [(10.0, 33.5), (17.5, 31.0), (28.45, 21.0), (28.75, 18.0), (40.0, 10.5), (50.6, 4.5)]
-SOUTH_PROF = [(10.0, 25.0), (17.5, 22.5), (28.45, 15.5), (28.75, 12.5), (40.0, 8.5), (50.6, 4.5)]
+KW, KE = 4, 36
+for k in range(KW, KE + 1):                                     # travertine: bays 4 … 36
+    with bay(k):
+        for i in range(3):
+            storey(i, "stone", TRAV, True, k >= KE - 1, k == KE, k == KW)
+        attic(k, "stone", TRAV, True, k == KW)
+        bx("stone", -H, H, FOUND, 0.15, -D_OUT, 0.35, TRAV_D, "ZzY")
+for k, nst in ((3, 4), (2, 3), (1, 2)):                          # Valadier's buttress, brick, stepping down to the west
+    with bay(k):
+        for i in range(min(nst, 3)):
+            storey(i, "ladrillo", BRICK, False, True if i == 0 else False, False, True)
+        if nst == 4:
+            attic(k, "ladrillo", BRICK, False, True)
+        bx("stone", -H, H, FOUND, 0.15, -D_OUT, 0.35, TRAV_D, "ZzY")
+        y1 = (STOREYS[nst - 1][1] if nst < 4 else 48.5); y0 = STOREYS[nst - 2][1] if nst > 2 else 0.0
+        bx("ladrillo", H - 0.05, H + 0.6, y0, y1 - 0.5, -10, 0.3, BRICK, "xXzZ")
+        up("stone", [(H - 0.05, y1 - 0.5, 0.45), (H + 0.7, y1 - 0.5, 0.45), (H + 0.7, y1 - 0.5, -10), (H - 0.05, y1 - 0.5, -10)], TRAV)
+with bay(KE):                                                   # Stern's buttress, a sloping spur
+    X = [0, 1.2, 4.6, 8.0, 11.4, 14.4]; Y = [48.5, 47.6, 36.3, 25.0, 13.7, 3.6]
+    for a, b, ya, yb in zip(X, X[1:], Y, Y[1:]):
+        u0, u1 = -H - b, -H - a
+        flat("ladrillo", [(u0, FOUND), (u1, FOUND), (u1, ya), (u0, yb)], BRICK_L, 0.55)
+        with at(180, z=-9.8):
+            flat("ladrillo", [(-u1, FOUND), (-u0, FOUND), (-u0, yb), (-u1, ya)], BRICK, 0.0)
+        for i in range(5):
+            za, zb = 0.55 - i * 2.07, 0.55 - (i + 1) * 2.07
+            add("ladrillo", [(u1, ya, za), (u0, yb, za), (u0, yb, zb), (u1, ya, zb)], BRICK_L, (0, 1, 0))
+        add("stone", [(u1, ya + 0.12, 0.7), (u0, yb + 0.12, 0.7), (u0, yb + 0.12, 0.1), (u1, ya + 0.12, 0.1)], TRAV, (0, 1, 0))
+        flat("stone", [(u0, yb - 0.5), (u1, ya - 0.5), (u1, ya + 0.12), (u0, yb + 0.12)], TRAV, 0.7)
+    with at(-90, x=-H - 14.4):
+        rect("ladrillo", -9.8, 0.55, FOUND, 3.6, BRICK)
+    rect("marmol", -H - 6.4, -H - 4.2, 7.0, 8.6, (0.9, 0.88, 0.82), 0.62)   # the tablet of Pius VII
 
 
-def prof(d, P):
-    return np.interp(d, [p[0] for p in P], [p[1] for p in P])
-
-
-s_list = []
+# ── Second ring: the outside of the building on the south ───────────────────────────────────────────────────
+north = lambda k: 1 <= k <= 38                                 # noqa: E731
+D2, D2T = 7.7, 2.3
+edge = [32.4 + 0.9 * math.cos(k * 0.7) + R.uniform(-0.6, 0.6) - (2.6 if k in (47, 48, 66, 71) else 0) for k in range(NB)]
 for k in range(NB):
-    p = (k + 0.5) * BAY
-    s_list += [p - 0.6, p + 0.6, p + 1.0, (k + 1) * BAY, p + BAY - 1.0]
-for c_ax in (0.0, PER / 2):                              # axial passages to the arena
-    s_list += [c_ax - 2.45, c_ax - 2.2, c_ax + 2.2, c_ax + 2.45]
-s_arr = np.unique(np.mod(np.round(np.array(s_list), 4), PER))
-d_arr = np.array([10.0, 11.2, 12.6, 14.0, 15.5, 17.5, 19.3, 21.1, 22.9, 24.7, 26.5, 28.45, 28.75, 30.5, 32.5,
-                  34.5, 36.5, 38.5, 40.5, 42.5, 44.5, 46.5, 48.5, 50.6, 51.0])
-S_, D_ = np.meshgrid(s_arr, d_arr)                      # rows = d, cols = s
-kpos = S_ / BAY
-nw = sstep(0.0, 2.0, kpos) * (1 - sstep(38.0, 40.5, kpos))   # 1 on the north (bays 1–39)
-Hn, Hs = prof(D_, NORTH_PROF), prof(D_, SOUTH_PROF)
-H = Hs + (Hn - Hs) * nw
-ph = np.mod(S_ - 0.5 * BAY, BAY)                        # distance after the pier line
-rib = (ph <= 0.61) | (ph >= BAY - 0.61)
-pts3 = np.stack([S_.ravel(), H.ravel(), D_.ravel()], 1)
-nz = fbm(pts3 * np.array([1, 0, 1]), (0.09, 1, 0.3), 5, 3).reshape(H.shape)
-nz2 = fbm(pts3 * np.array([1, 0, 1]), (0.03, 1, 0.08), 9, 2).reshape(H.shape)
-kk = np.round(S_ / BAY).astype(int) % NB              # bay of each sample: every bay is ruined its own way
-VD = rng.uniform(0.25, 1.4, NB)                         # how much of its vaults fell
-RB = rng.uniform(-2.0, 0.8, NB)                         # how much of its radial wall is left
-drop = np.where(rib, -RB[kk], (1.2 + 3.2 * nz) * VD[kk]) * (1.0 - 0.45 * nw)
-H = H - drop - (nz2 - 0.5) * 6.0 * (1 - 0.6 * nw) * sstep(10.5, 14, D_) * sstep(50.6, 47, D_)
-H[-1, :] = H[-2, :]
-for c_ax in (0.0, PER / 2):                              # the passages
-    dd = np.abs(((S_ - c_ax + PER / 2) % PER) - PER / 2)
-    H = np.where((dd < 2.3) & (D_ > 10.2), 0.3, H)
-H[-2:, :] = np.maximum(H[-2:, :], 0.3)
-H = np.maximum(H, 0.3)
-ns, nd = len(s_arr), len(d_arr)
-V = np.stack([S_.ravel(), H.ravel(), D_.ravel()], 1)
-F = []
-for j in range(nd - 1):
-    for i in range(ns):
-        i2 = (i + 1) % ns
-        a, b, c_, d_ = j * ns + i, j * ns + i2, (j + 1) * ns + i2, (j + 1) * ns + i
-        F += [(a, c_, b), (a, d_, c_)]
-col = np.array(RUIN) * (0.9 + 0.2 * nz.ravel()[:, None])
-col = np.where(rib.ravel()[:, None], np.array(TUFA) * 1.03, col)
-mix = sstep(0.55, 0.75, nz2.ravel())[:, None] * 0.5
-col = col * (1 - mix) + np.array(BRICK) * mix
-cavea = Mesh(V, F, col)
-# podium: the wall of the arena, from the hypogeum floor up to the cavea
-pod_v, pod_f = [], []
-for i in range(ns):
-    i2 = (i + 1) % ns
-    for (si, hi) in ((s_arr[i], H[-1, i]), (s_arr[i2], H[-1, i2])):
-        pod_v += [(si, 0.0, D_ARENA), (si, hi, D_ARENA)]
-    o = len(pod_v) - 4
-    pod_f += [(o, o + 1, o + 3), (o, o + 3, o + 2)]
-podium = Mesh(pod_v, pod_f, BRICK_D)
+    nst = {1: 2, 2: 3, 38: 3, 37: 4}.get(k, 4)
+    with bay(k, D2):
+        c = TRAV_D if north(k) else TRAV
+        for i in (0, 1):
+            y0, y1, yb, ys, ye = STOREYS[i]
+            o = op(0, 3.9, yb if i == 0 else 11.4, ys + 1.95, 1.95)
+            thick("stone", y0, y1, D2T, c, TUFA, [o], jamb=TRAV_D, bmat="mamposteria")
+            if not north(k):
+                band("stone", o, 0.5, TRAV_L, 0.07, n=3)
+                run("stone", [(ys - 0.4, 0.0), (ys - 0.4, 0.12), (ys, 0.16), (ys, 0.0)], TRAV_L, -H, -1.95)
+                run("stone", [(ys - 0.4, 0.0), (ys - 0.4, 0.12), (ys, 0.16), (ys, 0.0)], TRAV_L, 1.95, H)
+                run("stone", [(y1 - 0.8, 0.0), (y1 - 0.7, 0.25), (y1 - 0.2, 0.35), (y1, 0.3), (y1, 0.0)], [SOOT, TRAV_L, TRAV_L, TRAV])
+                bx("stone", -H - 0.75, -H + 0.75, y0 + 0.15, ye - 1.2 + R.uniform(-1.5, 0.6), 0, 0.5, TRAV_D, "xXZY")   # scar of the lost vaults
+                holes("stone", y0 + 1, ye, 5, avoid=[(0, 4.8, yb, ys + 2)])
+        if north(k):
+            if nst >= 3:
+                o = op(0, 3.4, 24.0, 29.0, 1.7)
+                thick("ladrillo", 22.4, 33.9, D2T, BRICK, BRICK_L, [o], jamb=BRICK_D, cap_c=CONC)
+            if nst == 4:
+                o = op(0, 1.5, 35.2, 37.0, 0)
+                t = 38.4 + R.uniform(-0.3, 0.3)
+                thick("ladrillo", 33.9, t, D2T, BRICK, BRICK_L, [o], jamb=BRICK_D, cap_c=CONC)
+        else:
+            t = edge[k]
+            al = [op(0, 1.5, 24.2, 26.6, 0)] + ([op(0, 1.1, 28.0, 29.2, 0)] if k % 3 else [])
+            thick("ladrillo", 22.4, t, D2T, BRICK_L if k % 7 else TUFA, BRICK, al, top=((t + edge[(k + 1) % NB]) / 2, t, (t + edge[k - 1]) / 2), jamb=BRICK_D, cap_c=CONC)
+        bx("stone", -H, H, FOUND, 0.15, -D2T, 0.4, TRAV_D, "Zz")
 
-# ── Paving ───────────────────────────────────────────────────────────────────
-PAVE_OUT = -10.0
-Y_PAVE = 0.15                                          # just above the levelled ground
+# ── Inside: corridors, ring walls and the radial walls that carried the seats ────────────────────────────────
+AXIS = {0, 20, 40, 60}                                         # the four axial passages
 for k in range(NB):
-    s_a, s_b = k * BAY - BAY / 2, k * BAY + BAY / 2
-    w_in = D_RING2 if 1 <= k <= 39 else D_RING2_IN
-    pave.append(B3(s_a, s_b, -0.5, Y_PAVE, PAVE_OUT, w_in, PAVE))
-    pave.append(B3(s_a, s_b, FOUND, -0.5, PAVE_OUT, PAVE_OUT + 0.4, PAVE))
-pave_m = merge(pave)
-pave_m.paint(lambda v: np.array(PAVE) * (0.94 + 0.1 * fbm(v * np.array([1, 0, 1]), 0.15, 3, 2))[:, None])
+    N = north(k)
+    hA = 33.6 if N else 23.6 + R.uniform(-1.4, 0.8)
+    lA, lB = (24.8, 16.2) if N else (21.8, 15.0)                # top of the upper radial walls, outside and inside
+    cov = (3 <= k <= 32 and k % 9 != 0) or k in (50, 51, 58, 63, 72, 73)          # vaults still in place
+    with bay(k):
+        if N:                                                  # vaults over the outer corridors, terraces on them
+            for y in (10.2, 22.0, 33.5):
+                if (k in (1, 38) and y > 11) or (k in (2, 37) and y > 23):
+                    continue
+                up("mamposteria", [(-H, y + 0.4, -2.4), (H, y + 0.4, -2.4), (H, y + 0.4, -D2), (-H, y + 0.4, -D2)], CONC)
+                add("mamposteria", [(-H, y - 0.2, -2.4), (H, y - 0.2, -2.4), (H, y - 0.2, -D2), (-H, y - 0.2, -D2)], TUFA, (0, -1, 0))
+        for y in ((10.6, 22.4, 33.4) if N else (10.6,) + ((22.4,) if k % 5 == 0 else ())):    # inner corridor
+            up("mamposteria", [(-H, y, -10), (H, y, -10), (H, y, -13.6), (-H, y, -13.6)], CONC if y > 11 else FLAG)
+            add("mamposteria", [(-H, y - 0.5, -10), (H, y - 0.5, -10), (H, y - 0.5, -13.6), (-H, y - 0.5, -13.6)], TUFA, (0, -1, 0))
+    with bay(k, 13.6):                                          # ring wall A
+        thick("mamposteria", 0, 10.6, 1.2, TUFA, RUBBLE, [op(0, 3.4, 0.15, 7.6, 1.7)], jamb=BRICK_D, n=2)
+        o = op(0, 3.3, 11.2, 18.6, 1.65)
+        thick("ladrillo", 10.6, 22.4, 1.2, BRICK, BRICK_L, [o], top=None if N else tuple(min(hA + R.uniform(-1.2, 0.4), 24) for _ in range(3)), jamb=BRICK_D, cap_c=CONC)
+        if N:
+            thick("ladrillo", 22.4, hA, 1.2, BRICK, BRICK_L, [op(0, 3.0, 25.6, 30.8, 1.5)], jamb=BRICK_D, cap_c=CONC)
+    with at(90, x=-(k + 0.5) * BAY):                             # upper radial wall, its broken top
+        ds = np.linspace(14.8, 28.2, 6)
+        dy = -0.75 if cov else -R.uniform(0.2, 3.2)
+        top = [lA + (lB - lA) * (d - 14.8) / 13.4 + dy + (R.uniform(-1.3, 0.6) if not cov else 0.35) for d in ds]
+        slab("mamposteria", [(14.8, 0), (28.2, 0)] + list(zip(ds[::-1], top[::-1])), -0.75, 0.75, RUBBLE if k % 4 else BRICK, skip=(0,))
+        a, b = 30.0, 41.2                                        # lower one
+        t0, t1 = 11.6 + R.uniform(-1.6, 0.2), 7.0 + R.uniform(-1.0, 0.2)
+        slab("mamposteria", [(a, 0), (b, 0), (b, t1), ((a + b) / 2, (t0 + t1) / 2 + R.uniform(-1.2, 0.3)), (a, t0)], -0.9, 0.9, RUBBLE, skip=(0,))
+    with bay(k):
+        us = (-H, 0.0, H)
+        def slope(d0, d1, y0, y1, c, n, amp, mat="mamposteria"):
+            """The bed of the seats between two radial walls."""
+            ds = np.linspace(d0, d1, n + 1)
+            Y = [[y0 + (y1 - y0) * i / n + (R.uniform(-amp, amp) if amp else 0) for _ in us] for i in range(n + 1)]
+            for i in range(n):
+                for j in range(2):
+                    q = np.array(c) * R.uniform(0.93, 1.07)
+                    add(mat, [(us[j], Y[i][j], -ds[i]), (us[j + 1], Y[i][j + 1], -ds[i]), (us[j + 1], Y[i + 1][j + 1], -ds[i + 1])], q, (0, 1, 0))
+                    add(mat, [(us[j], Y[i][j], -ds[i]), (us[j + 1], Y[i + 1][j + 1], -ds[i + 1]), (us[j], Y[i + 1][j], -ds[i + 1])], q, (0, 1, 0))
+        if cov:
+            slope(14.8, 28.2, lA, lB, CONC, 4, 0.18)
+            if k % 3 == 1:                                      # a vomitorium cut in the slope
+                bx("ladrillo", -1.3, 1.3, lB + 2.4, lB + 4.7, -24.2, -22.6, BRICK, "xXzY")
+                rect("ladrillo", -0.9, 0.9, lB + 2.4, lB + 4.2, SHADE, -22.55)
+                with at(180, z=-24.25):
+                    rect("ladrillo", -0.9, 0.9, lB + 2.0, lB + 4.2, SHADE)
+        elif k not in AXIS:
+            slope(14.8, 28.2, 9.8, 4.5, RUBBLE, 4, 1.2)
+    with bay(k, 28.2):                                          # ring wall B: the arches that look on the arena
+        w = 4.4 if k in AXIS else 3.6
+        t = lB + (0.6 if cov else R.uniform(-1.6, 0.2))
+        thick("ladrillo", 0, t, 1.8, BRICK, BRICK_L if k % 5 else CONC, [op(0, w, 0.15 if k in AXIS else 5.6, 11.4, w / 2)], top=(t, t + R.uniform(-0.5, 0.3), t), jamb=BRICK_D, cap_c=CONC)
+    with bay(k):
+        if k in AXIS:
+            pass
+        elif 36 <= k <= 39:                                     # the marble seats put back in the 1930s
+            for i in range(9):
+                d = 30 + i * 1.24; y = 11.2 - i * 0.5
+                bx("marmol", -H, H, y - 0.9, y, -d - 1.24, -d, (0.86, 0.84, 0.79), "zY")
+        elif k % 8 in (2, 5):
+            slope(30.0, 41.2, 5.6, 4.0, RUBBLE, 2, 0.9)
+        else:
+            slope(30.0, 41.2, 11.0, 6.9, CONC if k % 3 else RUBBLE, 3, 0.3)
+    with bay(k, 41.2):                                          # ring wall C and the terrace of the podium
+        t = 7.1 + R.uniform(-0.9, 0.3)
+        thick("ladrillo", 0, t, 1.6, BRICK, BRICK, [op(0, 4.4 if k in AXIS else 3.2, 0.15 if k in AXIS else 3.4, 5.6, 1.4 if k not in AXIS else 0.9)], top=(t, t + R.uniform(-0.8, 0.2), t), jamb=BRICK_D, cap_c=CONC, n=2)
+    with bay(k):
+        y = 0.15 if k in AXIS else 3.6
+        up("mamposteria", [(-H, y, -42.8), (H, y, -42.8), (H, y, -49.8), (-H, y, -49.8)], FLAG if k % 4 else TUFA)
+        if k in AXIS:                                           # the walls of the passage
+            for q in (-1, 1):
+                add("mamposteria", [(q * H, 0, -42.8), (q * H, 0, -50.6), (q * H, 4.6, -50.6), (q * H, 4.6, -42.8)], TUFA, (-q, 0, 0))
+        if k not in AXIS:                                       # podium wall with its parapet; drums of columns on the terrace
+            rect("ladrillo", -H, H, 3.6, 4.7, BRICK, -49.8)
+            with at(180, z=-51.0):
+                rect("ladrillo", -H, H, -6.0, 4.7, BRICK if k % 2 else BRICK_L)
+                rect("mamposteria", -1.6, 1.6, 0.4, 2.4, SHADE, 0.03)
+            up("stone", [(-H, 4.7, -49.8), (H, 4.7, -49.8), (H, 4.7, -51.0), (-H, 4.7, -51.0)], TRAV)
+            if k % 5 == 1:
+                mesh("marmol", A.cyl(0.45, 0.42, R.uniform(0.8, 3.0), (0.84, 0.81, 0.76), 8).T(R.uniform(-2, 2), 3.6, -46))
+        else:
+            with at(180, z=-51.0):
+                rect("ladrillo", -H, H, -6.0, 0.15, BRICK_D)
+            up("stone", [(-H, 0.15, -49.8), (H, 0.15, -49.8), (H, 0.15, -51.0), (-H, 0.15, -51.0)], FLAG)
 
-# ── Arena: hypogeum and the reconstructed floor (model x/z, from OSM) ────────
+# ── Ground: the flagged ring, the setts and, on the south, the plan of the lost outer ring ─────────────────────────────
+for k in range(NB):
+    with bay(k):
+        for a, b, c in ((10.0, 9.4, FLAG), (9.4, 5.2, SETTS), (5.2, 0.0, FLAG if k % 2 else np.array(FLAG) * 0.94)):
+            up("suelo", [(-H, 0.15, a), (H, 0.15, a), (H, 0.15, b), (-H, 0.15, b)], c)
+        rect("suelo", -H, H, FOUND, 0.15, FLAG, 10.0)
+        up("suelo", [(-H, 0.15, 0), (H, 0.15, 0), (H, 0.15, -D2), (-H, 0.15, -D2)], FLAG)
+        for a, b in ((-10.0, -28.2), (-30.0, -42.8)):
+            up("suelo", [(-H, 0.15, a), (H, 0.15, a), (H, 0.15, b), (-H, 0.15, b)], TUFA)
+        if not north(k):
+            if k not in (39, 40, 41):
+                bx("stone", -H - 1.1, -H + 1.1, 0.15, 0.35 + (0.5 if k % 6 == 0 else 0), -2.3, -0.1, TRAV_L, "xXzZY")   # where the outer piers stood
+            if k % 4 == 1:                                       # what is left of a radial vault wall
+                ln, h = R.uniform(1.4, 3.6), R.uniform(4, 9)
+                with at(90, x=-H):
+                    slab("mamposteria", [(D2 - ln, 0.15), (D2, 0.15), (D2, h), (D2 - ln * 0.5, h * 0.75), (D2 - ln, h * 0.35)], -0.7, 0.7, TUFA, skip=(0,))
+        if 28 <= k <= 32:                                       # the boundary stones on the east side
+            bx("stone", -0.35, 0.35, 0.15, 1.9, 6.4, 7.0, TRAV, "xXzZY")
+
+
+def visitor(x, z, y, c):
+    a = R.uniform(0, 180)
+    with at(a, x, z, y):
+        bx("tela", -0.2, 0.2, 0, 0.82, -0.12, 0.12, (0.24, 0.27, 0.34), "xXzZ")
+        bx("tela", -0.24, 0.24, 0.82, 1.45, -0.14, 0.14, c, "xXzZY")
+        bx("tela", -0.1, 0.1, 1.45, 1.72, -0.1, 0.1, (0.72, 0.54, 0.42), "xXzZY")
+
+
+CLO = [(0.86, 0.86, 0.84), (0.75, 0.25, 0.2), (0.25, 0.4, 0.62), (0.88, 0.74, 0.35), (0.2, 0.22, 0.26), (0.45, 0.58, 0.45)]
+for i in range(120):
+    k = R.uniform(0, NB)
+    visitor(-k * BAY, R.uniform(1.6, 8.8), 0.15, CLO[i % 6])
+for i in range(44):
+    k = int(R.integers(0, NB))
+    if k not in AXIS:
+        visitor(-k * BAY + R.uniform(-2.6, 2.6), -R.uniform(47.5, 49.4), 3.6, CLO[i % 6])
+
+# ── Bend all that ────────────────────────────────────────────────────────────
+for V, _, _ in A.D.values():
+    V[:] = [bend(v) for v in V]
+
+# ── Arena: the cells and lifts under the floor, 6 m deep, and the floor put back over the east end ───────────────────────
 HYPO = json.loads(
     '{"outer":[[[-6.8,17.9],[-1.8,18.0],[2.8,17.5],[8.8,16.8],[13.8,15.7],[21.1,12.7],[24.7,10.2],[24.1,9.7],[19.3,12.6],'
     '[15.7,14.1],[11.5,15.2],[2.2,16.6],[-6.9,17.2]],[[-7.1,18.8],[0.9,19.1],[9.7,18.4],[13.7,17.7],[20.8,15.1],[23.5,13.7],'
@@ -438,88 +465,63 @@ def inside(p, P):
     return c
 
 
-Y_HF, Y_HW = 0.08, 0.5                                  # hypogeum: dark floor at ground level, top of its walls
-ARENA = ring_xz(D_ARENA, 160)
-arena.append(cap(ARENA, Y_HF, EARTH))
-for o in HYPO["outer"]:
+Y_PIT = -6.0
+ARENA = ring_xz(51.0, 80)
+deck("suelo", ARENA, Y_PIT, EARTH)
+for j, o in enumerate(HYPO["outer"]):
     hs = [h for h in HYPO["inner"] if inside(h[0], o)]
     pts, tris = triangulate(o, hs)
-    top = Mesh(np.stack([pts[:, 0], np.full(len(pts), Y_HW), pts[:, 1]], 1), tris[:, ::-1], RUIN)
-    sides = []
-    for ring, ccw in [(o, True)] + [(h, False) for h in hs]:
-        R = _orient(ring, ccw)
-        for i in range(len(R)):
-            (x0, z0), (x1, z1) = R[i], R[(i + 1) % len(R)]
-            sides.append(Mesh([(x0, Y_HF, z0), (x0, Y_HW, z0), (x1, Y_HW, z1), (x1, Y_HF, z1)],
-                              [(0, 1, 2), (0, 2, 3)], BRICK_D))
-    arena.append(merge([top] + sides))
-# the ring corridor wall of the hypogeum, 2.5 m inside the podium
-for i in range(0, 160, 2):
-    a, b = ARENA[i], ARENA[(i + 2) % 160]
-    pa = np.array(a) * (1 - 2.5 / max(np.hypot(*a), 1)); pb = np.array(b) * (1 - 2.5 / max(np.hypot(*b), 1))
-    if (pa[0] + pb[0]) / 2 < -21.0:
+    s = np.cross(pts[tris[:, 1]] - pts[tris[:, 0]], pts[tris[:, 2]] - pts[tris[:, 0]])
+    tris = np.where((s > 0)[:, None], tris[:, ::-1], tris)
+    f = lambda x, z: -0.7 - 1.3 * (0.5 + 0.5 * np.sin(x * 0.9 + j * 2.1) * np.cos(z * 0.7 + x * 0.21))       # noqa: E731
+    mesh("ladrillo", Mesh(np.stack([pts[:, 0], f(pts[:, 0], pts[:, 1]), pts[:, 1]], 1), tris, TUFA))
+    for ring_, out in [(o, True)] + [(h, False) for h in hs]:
+        P = ring_ if (ring_area(ring_) > 0) == out else ring_[::-1]
+        for (x0, z0), (x1, z1) in zip(P, P[1:] + P[:1]):
+            add("ladrillo", [(x0, Y_PIT, z0), (x1, Y_PIT, z1), (x1, f(x1, z1), z1), (x0, f(x0, z0), z0)], BRICK if (x0 + z0) % 2 < 1 else TUFA, (z1 - z0, 0, -(x1 - x0)))
+Q = ring_xz(48.4, 80)                                          # the wall of the ring corridor
+for i, (a, b) in enumerate(zip(Q, Q[1:] + Q[:1])):
+    if (a[0] + b[0]) / 2 < -20 or abs(a[0]) > 38:
         continue
-    arena.append(Mesh([(pa[0], Y_HF, pa[1]), (pa[0], Y_HW, pa[1]), (pb[0], Y_HW, pb[1]), (pb[0], Y_HF, pb[1])],
-                      [(0, 1, 2), (0, 2, 3)], BRICK_D))
+    with A.side(a, b):
+        L = math.dist(a, b) / 2
+        t = -0.9 - 0.8 * math.sin(i * 1.3) ** 2
+        slab("mamposteria", [(-L, Y_PIT), (L, Y_PIT), (L, t), (-L, t)], -0.6, 0, TUFA, skip=(0, 1, 3))
+        rect("mamposteria", -0.6, 0.6, Y_PIT, -3.4, SHADE, 0.03)
 
 
 def clip_half(P, a, b):
     """Keep the part of polygon P on the left of the line a -> b."""
-    def side(p):
+    def side_(p):
         return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
     out = []
     for i in range(len(P)):
         p, q = P[i - 1], P[i]
-        sp, sq = side(p), side(q)
-        if sq >= 0:
-            if sp < 0:
-                t = sp / (sp - sq); out.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
-            out.append(q)
-        elif sp >= 0:
+        sp, sq = side_(p), side_(q)
+        if (sq >= 0) != (sp >= 0):
             t = sp / (sp - sq); out.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
+        if sq >= 0:
+            out.append(q)
     return out
 
 
-Y_FL = 0.6                                             # top of the reconstructed deck
-FLOOR = clip_half(ARENA, (-20.52, -22.26), (-22.03, 21.51))   # OSM 19666835: the cut of the floor
-wood.append(cap(FLOOR, Y_FL, WOOD))
-wood.append(cap(FLOOR, Y_FL - 0.45, WOOD, up=False))
-for i in range(len(FLOOR)):
-    (x0, z0), (x1, z1) = FLOOR[i - 1], FLOOR[i]
-    wood.append(Mesh([(x0, Y_FL - 0.45, z0), (x0, Y_FL, z0), (x1, Y_FL, z1), (x1, Y_FL - 0.45, z1)], [(0, 1, 2), (0, 2, 3)], WOOD))
+FLOOR = clip_half(ARENA, (-20.52, -22.26), (-22.03, 21.51))     # OSM 19666835: the cut of the floor
+deck("madera", FLOOR, 0.10, DECKC)
+for a, b in zip(FLOOR, FLOOR[1:] + FLOOR[:1]):
+    if max(a[0], b[0]) > -23 and min(a[0], b[0]) > -23:            # the cut edge, on posts, with its rail
+        n = 12
+        for i in range(n):
+            p, q = [(a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n) for t in (i, i + 1)]
+            add("madera", [(p[0], -0.5, p[1]), (q[0], -0.5, q[1]), (q[0], 0.1, q[1]), (p[0], 0.1, p[1])], (0.5, 0.42, 0.34), (1, 0, 0))
+            bx("madera", p[0] - 0.35, p[0] - 0.1, Y_PIT, -0.5, p[1] - 0.12, p[1] + 0.12, (0.45, 0.38, 0.3), "xXzZ")
+            A.limb("hierro", (p[0] - 0.2, 1.1, p[1]), (q[0] - 0.2, 1.1, q[1]), 0.035, 0.035, (0.3, 0.3, 0.3), 3)
+            A.limb("hierro", (p[0] - 0.2, 0.1, p[1]), (p[0] - 0.2, 1.1, p[1]), 0.03, 0.03, (0.3, 0.3, 0.3), 3)
+for i in range(26):
+    a, r = R.uniform(0, 2 * math.pi), math.sqrt(R.uniform(0, 1))
+    x, z = -31 + 7 * r * math.cos(a), 13 * r * math.sin(a)
+    if inside((x, z), FLOOR):
+        visitor(x, z, 0.1, CLO[i % 6])
 
-# ── Colour, assemble, write ──────────────────────────────────────────────────
-
-
-def flat_part(ms):
-    m = merge(ms)
-    m.v = to_world(m.v)
-    return m
-
-
-def weather(m, k=0.10, seed=1):
-    n = fbm(m.v, (0.05, 0.12, 0.05), seed, 3)
-    low = sstep(6.0, -1.0, m.v[:, 1]) * 0.08
-    m.c = np.clip(m.c * (1 - k / 2 + k * n)[:, None] * (1 - low)[:, None], 0, 1)
-    return m
-
-
-trav_m = weather(flat_part(trav), 0.12, 3)
-brick_m = weather(flat_part(brick), 0.10, 5)
-ruin_m = weather(flat_part(ruin + [cavea, podium]), 0.10, 7)
-pave_m.v = to_world(pave_m.v)
-arena_m = weather(merge(arena), 0.12, 11)
-wood_m = merge(wood)
-
-FOOTPRINT = [[round(x, 1), round(z, 1)] for x, z in ring_xz(PAVE_OUT - 1.0, 64)]
-
+FOOTPRINT = ring_xz(-10.0, 64)
 if __name__ == "__main__":
-    out = ROOT / "models" / "Q10285"
-    out.mkdir(parents=True, exist_ok=True)
-    parts = [("travertine", trav_m), ("brick_buttresses", brick_m), ("cavea_ruins", ruin_m), ("paving", pave_m),
-             ("hypogeum", arena_m), ("arena_floor", wood_m)]
-    tris, size = write_glb(out / "model.glb", parts)
-    allv = np.vstack([p[1].v for p in parts])
-    print(f"{tris} triangles, {size / 1e6:.2f} MB, x {allv[:, 0].min():.1f}..{allv[:, 0].max():.1f}, "
-          f"y {allv[:, 1].min():.1f}..{allv[:, 1].max():.1f}, z {allv[:, 2].min():.1f}..{allv[:, 2].max():.1f}")
-    print("footprint", json.dumps(FOOTPRINT))
+    save("Q10285", FOOTPRINT, join={"madera": "suelo", "hierro": "tela", "marmol": "stone"})

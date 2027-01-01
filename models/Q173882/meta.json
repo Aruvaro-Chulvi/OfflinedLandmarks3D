@@ -40,24 +40,12 @@
       "url": "https://en.wikipedia.org/wiki/St_Paul%27s_Cathedral"
     },
     {
-      "title": "Wikimedia Commons — «St Pauls Cathedral from West - Feb 2007.jpg» (the heights of the orders, portico and towers measured on it, scaled by the 54.8 m of the west front)",
-      "url": "https://commons.wikimedia.org/wiki/File:St_Pauls_Cathedral_from_West_-_Feb_2007.jpg"
-    },
-    {
-      "title": "Wikimedia Commons — «St Pauls aerial.jpg» and «Aerial view of St Paul's Cathedral.jpg» (roofs, screen walls, drum and dome from the air)",
-      "url": "https://commons.wikimedia.org/wiki/File:St_Pauls_aerial.jpg"
-    },
-    {
-      "title": "Wikimedia Commons — «North transept of St. Paul's Cathedral - geograph.org.uk - 2474780.jpg» (a transept front with its half-round porch, the peristyle, attic, dome and lantern)",
-      "url": "https://commons.wikimedia.org/wiki/File:North_transept_of_St._Paul%27s_Cathedral_-_geograph.org.uk_-_2474780.jpg"
-    },
-    {
-      "title": "Terrain: Terrain Tiles (registry.opendata.aws/terrain-tiles), SRTM / EU-DEM (tools/terrain.py)",
-      "url": "https://registry.opendata.aws/terrain-tiles/"
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: St Paul's Cathedral West Front City of London England 01.jpg; St. Pauls Cathedral West Front London England.jpg; Dome of St Paul's Cathedral from One New Change 01.jpg; Dome of St. Paul IMG 9182.JPG; 2017 Exterior of St. Paul's Cathedral 03.jpg; Detail of south front of St Paul's Cathedral.jpg; St Paul's Cathedral - lantern ball and cross.jpg; Catedral de San Pablo, Londres, Inglaterra, 2014-08-11, DD 121.JPG; Facade of St. Paul's Cathedral.jpg; St Paul's Cathedral reflections at One New Change 01.jpg; St Paul's Cathedral from Paternoster Square City of London England 01.jpg; Dome of the Cathedral Church of St Paul, view from the Thames City of London 1079157 20230820 0245.jpg",
+      "url": "https://commons.wikimedia.org/wiki/Category:South_facade_of_St._Paul%27s_Cathedral"
     }
   ],
-  "triangles": 97788,
-  "notes": "Built by code (model_sources/Q173882_st_pauls_cathedral.py, tools/meshkit.py) with AI assistance. The plan follows OpenStreetMap, drawn symmetric about the axis. Two storeys of paired pilasters (lower Corinthian, upper Composite as flat strips) with round-headed windows below and pedimented windows above, cornices and the balustrade; the upper storey of the aisles is Wren's screen wall, with the aisle roofs and simple flying buttresses behind it. Low lead roofs over the nave, choir (with the apse) and transepts. The west front: the two-storey portico of six and four pairs of columns, the pediment with a simplified relief and the statues of St Paul, St Peter and St James, the 14 steps, and the two Baroque towers (clock on the south tower, round window on the north one) with their belfries, lead cupolas and gilded pineapples. The transept fronts with their half-round porches of six columns, half-domes and pediments with three statues. The dome: plain lower drum, peristyle of 32 columns with 8 filled bays and windows behind, Stone Gallery, attic, lead dome with 32 ribs, Golden Gallery, lantern, gilded ball and cross at 111 m. The churchyard: paving, the mapped lawns and flower beds, the north railing, St Paul's Cross, Queen Anne's statue with its railing, and the mapped trees (London planes and other broadleaved trees, one conifer; their heights are not mapped: 12–20 m, uncertain). Simplified or left out: carvings, the statues on the transepts and towers (stylised), the exact shapes of the tower belfries and of the lantern, the interior; the separate buildings of the churchyard (Chapter House, the school) and the streets. y = 0 is the churchyard at the foot of the west steps; the portico floor is 2.5 m above it.",
+  "triangles": 140779,
+  "notes": "Built by code (model_sources/Q173882_st_pauls_cathedral.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. Both orders with paired pilasters, the garlanded windows and blind aedicules, the west portico with its pediment, the west towers, the peristyle of 32 columns, the ribbed lead dome, the lantern, ball and cross, the transept porches and the churchyard. Uncertain: the roofs behind the screen walls, the statues are simplified, and the trees are not placed one by one.",
   "footprint": [
     [
       -40.0,
@@ -173,31 +161,27 @@
         -106.0
       ],
       [
-        -25.5,
+        -24.8,
+        -104.5
+      ],
+      [
+        -25.8,
         -104.0
       ],
       [
-        -27.0,
+        -28.0,
         -103.8
       ],
       [
-        -27.0,
+        -28.0,
         -103.2
       ],
       [
-        -27.8,
-        -103.0
+        -30.0,
+        -101.5
       ],
       [
-        -28.0,
-        -102.2
-      ],
-      [
-        -28.8,
-        -102.0
-      ],
-      [
-        -29.8,
+        -30.0,
         -100.5
       ],
       [
@@ -213,32 +197,48 @@
         -99.2
       ],
       [
-        -33.8,
+        -33.5,
         -99.0
       ],
       [
-        -36.0,
-        -98.8
+        -34.5,
+        -99.0
       ],
       [
-        -36.0,
-        -98.2
+        -35.2,
+        -99.5
       ],
       [
-        -41.2,
-        -98.0
+        -35.8,
+        -100.5
       ],
       [
-        -43.0,
+        -36.5,
+        -101.0
+      ],
+      [
+        -37.5,
+        -101.0
+      ],
+      [
+        -38.2,
+        -100.0
+      ],
+      [
+        -39.2,
+        -99.5
+      ],
+      [
+        -39.8,
+        -98.5
+      ],
+      [
+        -42.0,
         -97.8
       ],
       [
-        -43.0,
+        -42.0,
         -97.2
-      ],
-      [
-        -45.8,
-        -97.0
       ],
       [
         -54.0,
@@ -509,48 +509,40 @@
         86.0
       ],
       [
-        34.2,
-        82.0
+        34.0,
+        83.8
       ],
       [
-        34.8,
-        82.0
+        34.5,
+        82.8
       ],
       [
-        35.0,
-        80.5
-      ],
-      [
-        35.2,
-        80.0
-      ],
-      [
-        35.8,
-        80.0
+        35.5,
+        82.2
       ],
       [
         36.0,
-        77.8
+        80.8
       ],
       [
-        36.2,
-        77.0
+        36.0,
+        78.2
       ],
       [
-        36.8,
-        77.0
+        36.5,
+        76.8
       ],
       [
-        37.0,
+        37.5,
+        76.2
+      ],
+      [
+        38.0,
         74.8
       ],
       [
-        37.2,
-        74.0
-      ],
-      [
-        37.8,
-        74.0
+        38.0,
+        72.2
       ],
       [
         38.2,
@@ -561,6 +553,10 @@
         71.0
       ],
       [
+        39.0,
+        70.0
+      ],
+      [
         39.2,
         67.0
       ],
@@ -569,19 +565,15 @@
         67.0
       ],
       [
-        40.0,
+        40.5,
         64.8
       ],
       [
-        40.2,
-        64.0
+        41.5,
+        64.2
       ],
       [
-        40.8,
-        64.0
-      ],
-      [
-        41.0,
+        41.8,
         63.0
       ],
       [
@@ -594,19 +586,39 @@
       ],
       [
         42.0,
+        57.8
+      ],
+      [
+        42.5,
+        56.8
+      ],
+      [
+        43.5,
         56.2
       ],
       [
-        42.2,
-        55.0
+        44.0,
+        55.5
       ],
       [
-        42.8,
-        55.0
+        44.0,
+        54.5
+      ],
+      [
+        43.8,
+        54.0
+      ],
+      [
+        43.2,
+        54.0
       ],
       [
         43.0,
-        53.5
+        52.8
+      ],
+      [
+        43.0,
+        50.2
       ],
       [
         43.2,
@@ -618,15 +630,27 @@
       ],
       [
         44.0,
-        47.2
+        45.2
       ],
       [
-        44.2,
+        44.5,
+        43.8
+      ],
+      [
+        46.0,
+        42.8
+      ],
+      [
+        46.0,
+        42.2
+      ],
+      [
+        45.2,
         42.0
       ],
       [
-        44.8,
-        42.0
+        45.0,
+        36.0
       ],
       [
         45.2,
@@ -638,7 +662,7 @@
       ],
       [
         46.0,
-        31.8
+        33.2
       ],
       [
         46.2,
@@ -689,28 +713,28 @@
         -24.0
       ],
       [
-        45.2,
-        -24.0
+        45.0,
+        -24.2
       ],
       [
         45.0,
         -24.8
       ],
       [
-        45.0,
-        -26.2
+        45.8,
+        -25.0
       ],
       [
-        45.2,
-        -27.0
+        46.0,
+        -25.8
       ],
       [
         46.0,
         -27.2
       ],
       [
-        46.0,
-        -27.8
+        45.8,
+        -28.0
       ],
       [
         45.2,
@@ -718,15 +742,31 @@
       ],
       [
         45.0,
-        -33.2
+        -29.8
       ],
       [
-        44.8,
+        45.2,
         -35.0
       ],
       [
-        44.2,
+        45.8,
         -35.0
+      ],
+      [
+        46.0,
+        -36.5
+      ],
+      [
+        45.5,
+        -37.2
+      ],
+      [
+        44.5,
+        -37.8
+      ],
+      [
+        44.0,
+        -39.0
       ],
       [
         43.8,
@@ -738,19 +778,23 @@
       ],
       [
         43.0,
-        -50.2
+        -51.8
       ],
       [
         42.8,
-        -53.0
+        -55.0
       ],
       [
         42.2,
-        -53.0
+        -55.0
       ],
       [
         42.0,
-        -57.8
+        -59.2
+      ],
+      [
+        42.0,
+        -67.8
       ],
       [
         42.2,
@@ -759,6 +803,10 @@
       [
         42.8,
         -72.0
+      ],
+      [
+        43.0,
+        -75.8
       ],
       [
         43.2,

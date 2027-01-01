@@ -46,36 +46,20 @@
       "url": "https://en.wikipedia.org/wiki/Blue_Mosque,_Istanbul"
     },
     {
-      "title": "Wikimedia Commons — «Blue Mosque Courtyard Dusk Wikimedia Commons.jpg» (the courtyard, the hall front and the cascade of domes, the minaret balconies)",
-      "url": "https://commons.wikimedia.org/wiki/File:Blue_Mosque_Courtyard_Dusk_Wikimedia_Commons.jpg"
-    },
-    {
-      "title": "Wikimedia Commons — «Blue mosque - Istanbul - 06.jpg» (a side portal of the courtyard, walls, windows and balustrade)",
-      "url": "https://commons.wikimedia.org/wiki/File:Blue_mosque_-_Istanbul_-_06.jpg"
-    },
-    {
-      "title": "Wikimedia Commons — «Blue Mosque Istanbul (2831847285).jpg» (the side entrance of the prayer hall and its arcaded gallery, the garden)",
-      "url": "https://commons.wikimedia.org/wiki/File:Blue_Mosque_Istanbul_(2831847285).jpg"
-    },
-    {
-      "title": "Wikimedia Commons — «Blue mosque fom At Meydan in 2016 1430.jpg» (the outer precinct wall with its grilled windows and a gate building)",
-      "url": "https://commons.wikimedia.org/wiki/File:Blue_mosque_fom_At_Meydan_in_2016_1430.jpg"
-    },
-    {
-      "title": "Wikimedia Commons — «Istanbul.Sultan Ahmed mosque001.jpg» (the mosque and its minarets from the Hippodrome)",
-      "url": "https://commons.wikimedia.org/wiki/File:Istanbul.Sultan_Ahmed_mosque001.jpg"
-    },
-    {
       "title": "Wikidata Q80541 — architect and dates",
       "url": "https://www.wikidata.org/wiki/Q80541"
     },
     {
       "title": "Terrain Tiles (SRTM, via tools/terrain.py, terrain.json): the precinct falls about 5 m from the Hippodrome wall to the south-east",
       "url": "https://registry.opendata.aws/terrain-tiles/"
+    },
+    {
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: Istanbul - The Blue Mosque.jpg; Mezquita Azul, Estambul, Turquía, 2024-09-30, DD 40.jpg; Mezquita Azul, Estambul, Turquía, 2024-09-30, DD 57.jpg; Blue Mosque 2017.jpg; Blue Mosque from SE in 2008 0985.jpg; Blue Mosque Courtyard Dusk Wikimedia Commons.jpg; Blue Mosque Courtyard (2024).jpg; Blue Mosque panorama.jpg; Blue Mosque (Sultanahmet Mosque).jpg; Blue Mosque Facade and Minaret - Sultanahmet District - Istanbul - Turkey (5726856902).jpg; DSC04720 Istanbul - La Moschea Blu - Foto G. Dall'Orto 29-5-2006.jpg; 20180114 BlueMosque 7463 (39247926255).jpg; Blaue Moschee (Sultanahmet Camii), Istanbul - panoramio.jpg; Historical peninsula and modern skyline of Istanbul.jpg; Blue Mosque (14099405930).jpg; Istanbul 2018 (40725356112).jpg; Blue Mosque from SE in 2008 0987.jpg; Istanbul (34162508071).jpg; DSC04737 Istanbul - La Moschea Blu - Minareti - Foto G. Dall'Orto 29-5-2006.jpg; Hagia Sophia and Blue Mosque (7704201480).jpg",
+      "url": "https://commons.wikimedia.org/wiki/Category:Sultan_Ahmed_Mosque"
     }
   ],
-  "notes": "Built by code (model_sources/Q80541_sultan_ahmed_mosque.py, tools/meshkit.py) with AI assistance. Plan from the OpenStreetMap outline (65.4 × 114.1 m: prayer hall 65 × 59 m, courtyard 65 × 55 m with its porticos, open court 46.6 × 38.1 m) and its building:parts; Wikipedia gives the hall as 64 × 72 m — the OSM plan is followed. Heading 313.8° from the long axis of the outline; origin at the centre of the central dome. Modelled: the hall in grey stone with three rows of windows, cornice and balustrade, the shallow mihrab projection, the two-storey arcaded galleries and tall side portals on the north-east and south-west; the central dome (crown 43 m, gilded finial to ≈ 47 m) with 28 ribs on a drum of 28 windows and buttresses over a square base; the four semi-domes on rings of 14 windows, each with three exedrae; four corner domes on window drums; the four octagonal elephant-foot turrets over the piers and four small roof turrets; four hall minarets with three balconies (30.5, 37, 43.5 m, from the OSM balcony rings; cone tip 61.4 m, finial ≈ 64 m) and two courtyard minarets with two balconies (cone tip 52.4 m, ≈ 54.5 m with the finial, OSM height 54 m); the courtyard walls with windows and balustrade, the arcade of 24 columns and pointed arches round the court, 30 portico domes, the portal of the hall, the north-west portal with its dome on a drum and the two side portals; the hexagonal şadırvan (placed in the centre of the court, where the photos show it; OSM maps it 9 m off); the Hünkâr Kasrı (L-shaped, simplified, with its bridge to the hall); the precinct ground (lawns, walks, the platform round the mosque) following the terrain, the stone wall with grilled windows on the Hippodrome, north-east and south-west sides, three gates and the corner building, 52 trees (the OSM trees inside the precinct and others on the lawns). Estimated from photos (±10–20 %): hall cornice 18 m, the levels of the semi-domes (rings 18.5–24.6 m, crowns ≈ 31 m), exedrae (≈ 24 m), corner domes (≈ 25 m), turrets (≈ 31.5 m), drum (27.3–33.7 m), the galleries (11 m), courtyard walls (11.2 m + balustrade), arcade and portico domes (≈ 13.5 m), portals (15.6–17.6 m), the pavilion (10.4 m + roof), the precinct wall (4.6 m), the gates and the trees. The OSM heights of the domes and turrets (central dome 52–62 m) are higher than the 43 m of Wikipedia and were not used. The south-east side of the precinct (towards the Arasta bazaar) is left open; the tomb, madrasa and other buildings of the külliye, the Arasta bazaar, the interiors and the Iznik tiles are not modelled. ground: keep — the precinct falls ≈ 5 m from the Hippodrome wall (+2 m) to the qibla side (−2.3 m) and the south-east corner (−3.4 m) (SRTM, smoothed over 8 m); y = 0 is the ground in front of the north-west portal (ground_at [0, 90]), the level of the courtyard and the hall floor; the walls of the mosque go down to −6 m.",
-  "triangles": 76144,
+  "notes": "Built by code (model_sources/Q80541_sultan_ahmed_mosque.py, tools/archkit.py) with AI assistance; rebuilt in January 2027 from photographs. The cascade of domes and half-domes on their rings of windows, the six fluted minarets with their balconies, the side galleries, the courtyard with its arcades, portals and ablution kiosk, the precinct with its grilled walls and trees. Uncertain: levels between the OSM heights measured on photographs (±5 %).",
+  "triangles": 119736,
   "footprint": [
     [
       58.5,
@@ -122,48 +106,28 @@
   "ground_hole": [
     [
       [
-        -62.2,
+        -65.2,
         -45.0
       ],
       [
-        -62.8,
+        -65.8,
         -45.0
       ],
       [
-        -63.0,
+        -66.0,
         -44.2
       ],
       [
-        -63.8,
-        -44.0
-      ],
-      [
-        -64.0,
+        -67.5,
         -43.2
       ],
       [
-        -64.8,
-        -43.0
-      ],
-      [
-        -65.0,
-        -42.2
-      ],
-      [
-        -66.5,
-        -41.2
-      ],
-      [
-        -67.2,
-        -39.0
-      ],
-      [
-        -67.8,
-        -39.0
-      ],
-      [
         -68.0,
-        -38.2
+        -41.8
+      ],
+      [
+        -68.2,
+        -38.0
       ],
       [
         -68.8,
@@ -206,36 +170,36 @@
         -33.2
       ],
       [
-        -73.8,
-        -33.0
-      ],
-      [
-        -74.0,
+        -74.5,
         -32.2
       ],
       [
-        -74.8,
-        -32.0
-      ],
-      [
-        -75.0,
-        -31.2
+        -75.2,
+        -30.0
       ],
       [
         -75.8,
-        -31.0
+        -30.0
       ],
       [
         -76.0,
-        -30.2
-      ],
-      [
-        -77.5,
         -29.2
       ],
       [
-        -78.2,
-        -27.0
+        -76.8,
+        -29.0
+      ],
+      [
+        -77.0,
+        -28.2
+      ],
+      [
+        -77.8,
+        -28.0
+      ],
+      [
+        -78.0,
+        -27.2
       ],
       [
         -78.8,
@@ -274,56 +238,44 @@
         -21.0
       ],
       [
-        -84.0,
-        -20.2
-      ],
-      [
-        -84.8,
+        -84.5,
         -20.0
       ],
       [
-        -85.0,
-        -19.2
-      ],
-      [
-        -85.8,
-        -19.0
+        -86.0,
+        -19.8
       ],
       [
         -86.0,
+        -19.2
+      ],
+      [
+        -87.5,
         -18.2
       ],
       [
-        -86.8,
-        -18.0
-      ],
-      [
-        -87.0,
-        -17.2
-      ],
-      [
-        -87.8,
-        -17.0
+        -88.0,
+        -17.5
       ],
       [
         -88.0,
-        -16.2
+        -16.5
       ],
       [
-        -88.8,
-        -16.0
+        -90.0,
+        -14.5
       ],
       [
-        -89.0,
-        -15.2
+        -90.2,
+        -13.0
       ],
       [
-        -90.5,
-        -14.2
+        -90.8,
+        -13.0
       ],
       [
-        -91.2,
-        -12.0
+        -91.0,
+        -12.2
       ],
       [
         -91.8,
@@ -366,24 +318,16 @@
         -7.2
       ],
       [
-        -96.8,
-        -7.0
-      ],
-      [
-        -97.0,
+        -97.5,
         -6.2
       ],
       [
-        -98.5,
-        -5.2
+        -98.2,
+        -4.0
       ],
       [
-        -99.0,
-        -4.5
-      ],
-      [
-        -99.0,
-        -3.5
+        -98.8,
+        -4.0
       ],
       [
         -99.5,
@@ -398,24 +342,28 @@
         -2.2
       ],
       [
-        -103.0,
-        -0.5
+        -102.5,
+        -1.2
       ],
       [
         -103.0,
-        0.5
+        -0.2
+      ],
+      [
+        -103.0,
+        1.2
       ],
       [
         -102.8,
-        1.0
+        2.0
       ],
       [
         -102.2,
-        1.0
+        2.0
       ],
       [
         -102.0,
-        12.2
+        12.5
       ],
       [
         -101.8,
@@ -424,10 +372,6 @@
       [
         -101.2,
         16.0
-      ],
-      [
-        -101.0,
-        20.0
       ],
       [
         -100.8,
@@ -439,63 +383,39 @@
       ],
       [
         -100.0,
-        36.5
+        33.2
+      ],
+      [
+        -100.0,
+        35.8
+      ],
+      [
+        -100.2,
+        37.0
+      ],
+      [
+        -100.8,
+        37.0
+      ],
+      [
+        -101.0,
+        39.5
+      ],
+      [
+        -101.0,
+        44.5
       ],
       [
         -100.5,
-        38.0
+        47.2
       ],
       [
-        -102.0,
-        38.2
+        -99.5,
+        47.8
       ],
       [
-        -102.0,
-        38.8
-      ],
-      [
-        -103.5,
-        39.8
-      ],
-      [
-        -104.0,
-        40.5
-      ],
-      [
-        -104.0,
-        41.5
-      ],
-      [
-        -103.8,
-        42.0
-      ],
-      [
-        -103.2,
-        42.0
-      ],
-      [
-        -102.8,
-        44.0
-      ],
-      [
-        -102.2,
-        44.0
-      ],
-      [
-        -102.0,
-        44.8
-      ],
-      [
-        -100.5,
-        45.8
-      ],
-      [
-        -99.8,
-        48.0
-      ],
-      [
-        -99.2,
-        48.0
+        -99.0,
+        51.8
       ],
       [
         -99.0,
@@ -510,28 +430,32 @@
         63.0
       ],
       [
+        -98.8,
+        65.0
+      ],
+      [
+        -98.2,
+        65.0
+      ],
+      [
         -98.0,
-        67.0
+        76.2
       ],
       [
         -97.8,
-        79.0
+        80.0
       ],
       [
         -97.2,
-        79.0
-      ],
-      [
-        -97.0,
-        83.0
+        80.0
       ],
       [
         -96.8,
-        95.0
+        96.0
       ],
       [
         -96.2,
-        95.0
+        96.0
       ],
       [
         -95.8,
@@ -594,6 +518,22 @@
         122.2
       ],
       [
+        -74.2,
+        122.0
+      ],
+      [
+        -72.0,
+        121.8
+      ],
+      [
+        -72.0,
+        121.2
+      ],
+      [
+        -65.2,
+        121.0
+      ],
+      [
         -63.0,
         120.8
       ],
@@ -602,43 +542,27 @@
         120.2
       ],
       [
-        -57.0,
+        -56.2,
         120.0
       ],
       [
-        -55.0,
+        -54.0,
         119.8
       ],
       [
-        -55.0,
+        -54.0,
         119.2
       ],
       [
-        -48.2,
-        119.0
-      ],
-      [
-        -46.0,
-        118.8
-      ],
-      [
-        -46.0,
-        118.2
-      ],
-      [
-        -39.2,
-        118.0
-      ],
-      [
-        -37.0,
+        -36.0,
         117.8
       ],
       [
-        -37.0,
+        -36.0,
         117.2
       ],
       [
-        -30.2,
+        -30.0,
         117.0
       ],
       [
@@ -650,6 +574,18 @@
         116.2
       ],
       [
+        -21.2,
+        116.0
+      ],
+      [
+        -19.0,
+        115.8
+      ],
+      [
+        -19.0,
+        115.2
+      ],
+      [
         -10.0,
         114.8
       ],
@@ -658,83 +594,59 @@
         114.2
       ],
       [
+        -8.8,
+        114.0
+      ],
+      [
+        -6.2,
+        114.0
+      ],
+      [
         -5.0,
-        113.8
+        114.2
       ],
       [
-        -4.8,
-        113.0
+        -5.0,
+        114.8
       ],
       [
-        -4.2,
-        113.0
-      ],
-      [
-        -3.8,
+        -4.0,
         115.0
       ],
       [
-        -3.2,
+        -2.0,
         115.0
       ],
       [
-        -3.0,
-        115.8
+        -1.0,
+        114.8
       ],
       [
-        -2.2,
-        116.0
+        -1.0,
+        114.2
       ],
       [
-        -1.2,
-        117.5
-      ],
-      [
-        0.0,
-        118.0
-      ],
-      [
-        2.0,
-        118.0
-      ],
-      [
-        3.0,
-        117.8
-      ],
-      [
-        3.0,
-        117.2
-      ],
-      [
-        5.0,
-        115.5
-      ],
-      [
-        5.0,
-        114.5
-      ],
-      [
-        4.0,
+        6.0,
         113.8
       ],
       [
-        4.0,
+        6.0,
         113.2
       ],
       [
-        6.2,
+        7.5,
         113.0
       ],
       [
-        7.0,
+        8.0,
         112.8
       ],
       [
-        7.0,
+        8.0,
         112.2
       ],
       [
-        13.8,
+        14.0,
         112.0
       ],
       [
@@ -746,7 +658,7 @@
         111.2
       ],
       [
-        22.8,
+        18.2,
         111.0
       ],
       [
@@ -758,7 +670,7 @@
         110.2
       ],
       [
-        31.8,
+        27.2,
         110.0
       ],
       [
@@ -768,6 +680,22 @@
       [
         34.0,
         109.2
+      ],
+      [
+        36.2,
+        109.0
+      ],
+      [
+        43.0,
+        108.8
+      ],
+      [
+        43.0,
+        108.2
+      ],
+      [
+        45.2,
+        108.0
       ],
       [
         52.0,
@@ -803,31 +731,35 @@
       ],
       [
         72.0,
-        101.2
+        101.0
       ],
       [
         72.0,
-        95.8
+        95.0
       ],
       [
         71.8,
-        93.0
+        92.0
       ],
       [
         71.2,
-        93.0
+        92.0
       ],
       [
         71.0,
-        84.0
+        83.0
       ],
       [
         70.8,
-        81.0
+        80.0
       ],
       [
         70.2,
-        81.0
+        80.0
+      ],
+      [
+        70.0,
+        77.2
       ],
       [
         69.8,
@@ -850,76 +782,48 @@
         56.0
       ],
       [
+        68.0,
+        53.0
+      ],
+      [
         67.8,
-        50.0
+        44.0
+      ],
+      [
+        67.2,
+        44.0
       ],
       [
         66.8,
-        32.0
-      ],
-      [
-        66.2,
-        32.0
-      ],
-      [
-        65.8,
-        30.0
-      ],
-      [
-        65.0,
-        29.8
-      ],
-      [
-        65.0,
-        29.2
-      ],
-      [
-        68.0,
-        28.8
-      ],
-      [
-        68.0,
-        28.2
-      ],
-      [
-        69.5,
-        27.2
-      ],
-      [
-        70.0,
-        26.0
-      ],
-      [
-        70.0,
-        24.0
-      ],
-      [
-        69.8,
-        23.0
-      ],
-      [
-        69.2,
-        23.0
-      ],
-      [
-        67.5,
-        21.0
-      ],
-      [
-        66.5,
-        21.0
+        31.0
       ],
       [
         66.0,
-        20.5
+        30.8
       ],
       [
-        65.8,
-        19.0
+        66.0,
+        30.2
       ],
       [
-        65.2,
-        19.0
+        66.8,
+        30.0
+      ],
+      [
+        67.0,
+        22.5
+      ],
+      [
+        66.5,
+        19.8
+      ],
+      [
+        65.5,
+        19.2
+      ],
+      [
+        65.0,
+        16.0
       ],
       [
         65.0,
@@ -970,239 +874,31 @@
         -29.0
       ],
       [
+        61.0,
+        -32.2
+      ],
+      [
         60.8,
-        -41.0
+        -42.0
       ],
       [
         60.2,
-        -41.0
+        -42.0
       ],
       [
-        59.8,
-        -43.0
+        60.0,
+        -42.8
       ],
       [
         59.2,
         -43.0
       ],
       [
-        57.5,
-        -45.0
-      ],
-      [
-        56.0,
-        -44.8
-      ],
-      [
-        56.0,
-        -44.2
-      ],
-      [
-        54.0,
-        -42.8
-      ],
-      [
-        54.0,
-        -42.2
-      ],
-      [
-        54.8,
-        -42.0
-      ],
-      [
-        55.0,
-        -39.8
-      ],
-      [
-        54.5,
-        -39.0
-      ],
-      [
-        53.0,
-        -38.8
-      ],
-      [
-        53.0,
-        -38.2
-      ],
-      [
-        51.0,
-        -36.5
-      ],
-      [
-        51.2,
-        -35.0
-      ],
-      [
-        51.8,
-        -35.0
-      ],
-      [
-        53.5,
-        -33.0
-      ],
-      [
-        54.5,
-        -33.0
-      ],
-      [
-        55.0,
-        -32.2
-      ],
-      [
-        55.2,
-        -30.0
-      ],
-      [
-        55.8,
-        -30.0
-      ],
-      [
-        56.0,
-        -21.8
-      ],
-      [
-        55.8,
-        -19.0
-      ],
-      [
-        55.2,
-        -19.0
-      ],
-      [
-        55.0,
-        -19.8
-      ],
-      [
-        54.2,
-        -20.0
-      ],
-      [
-        54.0,
-        -20.8
-      ],
-      [
-        53.2,
-        -21.0
-      ],
-      [
-        53.0,
-        -21.8
-      ],
-      [
-        52.2,
-        -22.0
-      ],
-      [
-        52.0,
-        -22.8
-      ],
-      [
-        51.2,
-        -23.0
-      ],
-      [
-        51.0,
-        -23.8
-      ],
-      [
-        50.2,
-        -24.0
-      ],
-      [
-        50.0,
-        -24.8
-      ],
-      [
-        49.2,
-        -25.0
-      ],
-      [
-        49.0,
-        -25.8
-      ],
-      [
-        47.0,
-        -27.5
-      ],
-      [
-        47.0,
-        -28.5
-      ],
-      [
-        46.8,
-        -29.0
-      ],
-      [
-        46.2,
-        -29.0
-      ],
-      [
-        46.0,
-        -30.5
-      ],
-      [
-        45.8,
-        -31.0
-      ],
-      [
-        45.2,
-        -31.0
-      ],
-      [
-        45.0,
-        -32.5
-      ],
-      [
-        44.8,
-        -33.0
-      ],
-      [
-        44.2,
-        -33.0
-      ],
-      [
-        44.0,
-        -34.5
-      ],
-      [
-        43.8,
-        -35.0
-      ],
-      [
-        43.2,
-        -35.0
-      ],
-      [
-        42.8,
-        -37.0
-      ],
-      [
-        42.2,
-        -37.0
-      ],
-      [
-        41.8,
-        -42.0
-      ],
-      [
-        41.2,
-        -42.0
-      ],
-      [
-        41.0,
-        -42.8
-      ],
-      [
-        40.2,
-        -43.0
-      ],
-      [
-        39.2,
+        58.2,
         -44.5
       ],
       [
-        13.8,
+        27.2,
         -45.0
       ]
     ]

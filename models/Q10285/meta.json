@@ -45,278 +45,278 @@
       "url": "https://it.wikipedia.org/wiki/Colosseo"
     },
     {
-      "title": "Wikimedia Commons — Colosseum (category): elevations of the outer wall and photos of the south side, the buttresses and the arena (storey heights measured on near-frontal photos, ±5 %)",
-      "url": "https://commons.wikimedia.org/wiki/Category:Colosseum"
-    },
-    {
       "title": "Parco archeologico del Colosseo — the monument, the hypogeum and the arena floor",
       "url": "https://colosseo.it/en/area/the-colosseum/"
     },
     {
       "title": "Wikidata Q10285",
       "url": "https://www.wikidata.org/wiki/Q10285"
+    },
+    {
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: Rom Colosseum Sept 2021 1.jpg; Rom Colosseum Sept 2021 3.jpg; Rom Colosseum Sept 2021 5.jpg; Rom Colosseum Sept 2021 7.jpg; Foto aerea del Colosseo.jpg; Rome - Exterior of the Colosseum (5178267201).jpg; A daytime view of Colosseum, Rome 1.jpg; 0 Colosseum - Rome 111001 (3).JPG",
+      "url": "https://commons.wikimedia.org/wiki/Category:Aerial_photographs_of_the_Colosseum"
     }
   ],
   "footprint": [
     [
-      105.0,
-      0.0
+      103.9,
+      3.9
     ],
     [
-      104.4,
-      9.9
+      102.8,
+      13.6
     ],
     [
-      102.4,
-      19.5
+      100.4,
+      23.0
     ],
     [
-      99.3,
-      28.9
+      96.9,
+      32.0
     ],
     [
-      95.1,
-      37.7
+      92.3,
+      40.5
     ],
     [
-      90.0,
-      45.9
+      86.9,
+      48.4
     ],
     [
-      84.0,
-      53.5
+      80.7,
+      55.6
     ],
     [
-      77.3,
-      60.3
+      73.8,
+      62.1
     ],
     [
-      70.0,
-      66.4
+      66.3,
+      67.8
     ],
     [
-      62.2,
-      71.8
+      58.4,
+      72.8
     ],
     [
-      54.0,
-      76.4
+      50.2,
+      77.1
     ],
     [
-      45.4,
-      80.3
+      41.6,
+      80.7
     ],
     [
-      36.6,
-      83.4
+      32.8,
+      83.5
     ],
     [
-      27.6,
-      85.9
+      23.8,
+      85.7
     ],
     [
-      18.5,
-      87.6
+      14.7,
+      87.1
     ],
     [
-      9.3,
-      88.7
+      5.5,
+      87.9
     ],
     [
-      -0.0,
-      89.0
+      -3.7,
+      87.9
     ],
     [
-      -9.3,
-      88.7
+      -12.9,
+      87.3
     ],
     [
-      -18.5,
-      87.6
+      -22.0,
+      86.0
     ],
     [
-      -27.6,
-      85.9
+      -31.0,
+      84.0
     ],
     [
-      -36.6,
-      83.4
+      -39.8,
+      81.3
     ],
     [
-      -45.4,
-      80.3
+      -48.5,
+      77.9
     ],
     [
-      -54.0,
-      76.4
+      -56.8,
+      73.7
     ],
     [
-      -62.2,
-      71.8
+      -64.8,
+      68.9
     ],
     [
-      -70.0,
-      66.4
+      -72.3,
+      63.3
     ],
     [
-      -77.3,
-      60.3
+      -79.3,
+      57.0
     ],
     [
-      -84.0,
-      53.5
+      -85.7,
+      49.9
     ],
     [
-      -90.0,
-      45.9
+      -91.3,
+      42.2
     ],
     [
-      -95.1,
-      37.7
+      -96.1,
+      33.8
     ],
     [
-      -99.3,
-      28.9
-    ],
-    [
-      -102.4,
-      19.5
-    ],
-    [
-      -104.4,
-      9.9
-    ],
-    [
-      -105.0,
-      -0.0
-    ],
-    [
-      -104.4,
-      -9.9
+      -99.8,
+      24.9
     ],
     [
       -102.4,
-      -19.5
+      15.5
     ],
     [
-      -99.3,
-      -28.9
+      -103.8,
+      5.9
     ],
     [
-      -95.1,
-      -37.7
+      -103.9,
+      -3.9
     ],
     [
-      -90.0,
-      -45.9
+      -102.8,
+      -13.6
     ],
     [
-      -84.0,
-      -53.5
+      -100.4,
+      -23.0
     ],
     [
-      -77.3,
-      -60.3
+      -96.9,
+      -32.0
     ],
     [
-      -70.0,
-      -66.4
+      -92.3,
+      -40.5
     ],
     [
-      -62.2,
-      -71.8
+      -86.9,
+      -48.4
     ],
     [
-      -54.0,
-      -76.4
+      -80.7,
+      -55.6
     ],
     [
-      -45.4,
-      -80.3
+      -73.8,
+      -62.1
     ],
     [
-      -36.6,
-      -83.4
+      -66.3,
+      -67.8
     ],
     [
-      -27.6,
-      -85.9
+      -58.4,
+      -72.8
     ],
     [
-      -18.5,
-      -87.6
+      -50.2,
+      -77.1
     ],
     [
-      -9.3,
-      -88.7
+      -41.6,
+      -80.7
     ],
     [
-      0.0,
-      -89.0
+      -32.8,
+      -83.5
     ],
     [
-      9.3,
-      -88.7
+      -23.8,
+      -85.7
     ],
     [
-      18.5,
-      -87.6
+      -14.7,
+      -87.1
     ],
     [
-      27.6,
-      -85.9
+      -5.5,
+      -87.9
     ],
     [
-      36.6,
-      -83.4
+      3.7,
+      -87.9
     ],
     [
-      45.4,
-      -80.3
+      12.9,
+      -87.3
     ],
     [
-      54.0,
-      -76.4
+      22.0,
+      -86.0
     ],
     [
-      62.2,
-      -71.8
+      31.0,
+      -84.0
     ],
     [
-      70.0,
-      -66.4
+      39.8,
+      -81.3
     ],
     [
-      77.3,
-      -60.3
+      48.5,
+      -77.9
     ],
     [
-      84.0,
-      -53.5
+      56.8,
+      -73.7
     ],
     [
-      90.0,
-      -45.9
+      64.8,
+      -68.9
     ],
     [
-      95.1,
-      -37.7
+      72.3,
+      -63.3
     ],
     [
-      99.3,
-      -28.9
+      79.3,
+      -57.0
+    ],
+    [
+      85.7,
+      -49.9
+    ],
+    [
+      91.3,
+      -42.2
+    ],
+    [
+      96.1,
+      -33.8
+    ],
+    [
+      99.8,
+      -24.9
     ],
     [
       102.4,
-      -19.5
+      -15.5
     ],
     [
-      104.4,
-      -9.9
+      103.8,
+      -5.9
     ]
   ],
-  "triangles": 74372,
-  "notes": "Built by code (model_sources/Q10285_colosseum.py, tools/meshkit.py) with AI assistance. The Colosseum as it stands today. Plan: the published 188 × 156 m ellipse (Wikipedia gives 189 × 156), placed and oriented by the low ring of the cavea in OpenStreetMap (an exact offset of that ellipse); the OSM trace of the tall outer wall lies 3–6 m inside it, probably traced on the leaning top of the wall in the imagery, so it was not used for the size. Every ring is an offset of the outer ellipse (constant depth), 80 bays of 6.77 m with the gates on the axes. Modelled: the outer wall on the north (33 travertine bays, arches XXIII–LIV and the north gate) with Tuscan, Ionic and Corinthian half-columns, entablatures, pedestal courses, the attic with pilasters, windows in every other bay and three velarium corbels per bay, to 48.5 m; Valadier's brick buttress at the west end repeating the arcades and stepping down (3 bays), Stern's sloping brick spur at the east end with the last arches walled up; behind the north wall the ambulatory vaults at each storey and the second ring to 39 m; on the south the second ring of travertine piers as the outside wall, broken at 26–34 m, with stubs of the radial walls of the lost outer ambulatory and the bases of its piers; the cavea as a ribbed ruin of radial walls and collapsed vaults (higher on the north), the praecinctio step, the axial passages at both ends; the podium; the exposed hypogeum (walls from OSM) and the reconstructed wooden floor over the east end; the hypogeum is drawn at ground level as its maze of walls over a dark floor, because Offlined and the viewers draw the ground at y = 0 over the footprint and would hide a pit (its real depth, about 6 m, is not modelled); the travertine paving 10 m wide around. Not modelled: seats (the small reconstructed section of seating), the cross, the lifts and the modern stairs, the boundary stones, the clamp holes in the travertine, the Arch of Constantine and the streets. Uncertain (estimated): storey heights ±5 %, the height of the ruined south ring and of the cavea ruins (±3 m, shaped after the OSM part heights), the exact extent and shape of the two buttresses, the line where the arena floor ends. Site: flat by default (ground: flatten); the ground rises a few metres to the north (Colle Oppio side), so walls and the paving edge go down to −4 m.",
+  "triangles": 95429,
+  "notes": "Built by code (model_sources/Q10285_colosseum.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The surviving outer ring with its three orders and attic, the inner ring, the vaulted passages, the seating with its stairs, the arena floor and the walls under it, the brick buttresses of the nineteenth century and the paving with its marker stones. Uncertain: which stretches of the upper wall are missing, and the corridors under the arena are simplified.",
   "ground": "keep",
   "seat": {
     "v": 1,
@@ -982,20 +982,20 @@
         58.0
       ],
       [
-        -81.0,
-        58.8
-      ],
-      [
         -80.2,
-        59.0
+        59.5
       ],
       [
-        -79.2,
-        60.5
+        -78.0,
+        60.2
       ],
       [
-        -77.0,
-        61.2
+        -78.0,
+        60.8
+      ],
+      [
+        -77.2,
+        61.0
       ],
       [
         -77.0,
@@ -1450,20 +1450,20 @@
         63.0
       ],
       [
+        76.0,
+        62.2
+      ],
+      [
         76.8,
-        61.5
+        62.0
       ],
       [
-        79.0,
-        60.8
+        77.8,
+        60.5
       ],
       [
-        79.0,
-        60.2
-      ],
-      [
-        79.8,
-        60.0
+        80.0,
+        59.8
       ],
       [
         80.0,

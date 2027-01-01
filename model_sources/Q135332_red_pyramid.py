@@ -6,20 +6,14 @@ The monument: the third pyramid of king Sneferu (4th Dynasty, begun c. 2590 BC),
 smooth-sided true pyramid. About 4,600 years old: public domain.
 
 What is modelled:
-- The pyramid: a true pyramid of 220 m base at the shallow slope of 43°22′ (≈ 104 m to the apex, 105 m in the
-  usual figures), drawn as its stepped courses of reddish-grey weathered limestone, because the white Tura casing
-  is almost all gone; worn corners, the blunt top.
-- The remains of the white casing at the foot of the east face, where it was excavated, and the reconstructed
-  pyramidion on its plinth in front of it.
-- The entrance on the north face, ~28 m up, with the modern wooden platform and scaffolding that frame it, the
-  stone stair with parapets that climbs the debris slope from the plain and the stepped path with its railings on
-  the courses above.
-- The debris and sand banked against the four faces (higher in the middle of the north face, cleared on the east
-  side), the rubble scattered round the base and a low apron of gravelly desert around it.
-- The foundations of the mortuary temple on the east side (enclosure, central passage, two halls with pillar
-  stumps, the offering place against the face).
-- Not modelled: the Bent Pyramid (~2 km south, its own model), the pyramid town, the ventilation pipe, the
-  ticket and guard huts, the road and parking.
+- The pyramid: 220 m of base at 43°22′, in courses of worn reddish blocks whose fronts go in and out, with patches of
+  darker and lighter stone, rounded corners and the blunt top.
+- The entrance on the north face, 28 m up, with its wooden platform and scaffolding and the stone stair that climbs the
+  bank of sand; the remains of the white casing at the foot of the east face, the rebuilt pyramidion on its plinth, the
+  foundations of the mortuary temple.
+- The banks of sand and chips against the faces, about 480 loose blocks, the desert round it on the real relief,
+  visitors and camels.
+- Not modelled: the Bent Pyramid (its own model), the huts, the road and the car park.
 
 Measurements (see meta.json for the sources):
 - Plan: OpenStreetMap way 39918835 (centroid = origin; its sides lie within 0.2° of the cardinal points; the
@@ -42,122 +36,37 @@ east face (temple) is at x = −110. Origin on the ground at the centre of the b
 """
 from __future__ import annotations
 
-import json
 import math
 import sys
 from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, tube, cap, fbm, write_glb  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+import archkit as A  # noqa: E402
+import egyptkit as E  # noqa: E402
+import ottokit as O  # noqa: E402
+from archkit import at, bx  # noqa: E402
+from ground_fill import terrain_height  # noqa: E402
+from meshkit import Mesh, box, cap, fbm, merge, noise3, tube  # noqa: E402
 
-# ── Colours ──────────────────────────────────────────────────────────────────
-LIME = (0.78, 0.60, 0.47)              # weathered reddish-grey core limestone
-LEDGE = (0.79, 0.64, 0.50)             # tops of the courses, with sand on them
-ROCK_D = (0.58, 0.46, 0.37)            # foundations below the base
+QID = "Q135332"
 CASING = (0.90, 0.86, 0.76)            # Tura limestone casing (remains)
-DEBRIS = (0.77, 0.65, 0.51)            # sand and limestone chips banked on the faces
-GRAVEL = (0.80, 0.69, 0.54)            # the desert gravel around
-RUBBLE = (0.78, 0.66, 0.52)
-STAIR = (0.86, 0.80, 0.68)             # modern limestone stair
 WOOD = (0.46, 0.34, 0.23)
 METAL = (0.36, 0.30, 0.26)             # brown-painted railings
 DARK = (0.06, 0.05, 0.05)
+STAIR = (0.86, 0.80, 0.68)             # modern limestone stair
 TEMPLE = (0.82, 0.74, 0.61)            # limestone foundations of the temple
 MUD = (0.56, 0.43, 0.33)               # mudbrick enclosure
-
+RUBBLE = (0.78, 0.66, 0.52)
 HALF = 110.0                           # half of the 220 m base
 TAN = math.tan(math.radians(43 + 22 / 60))
 TOP = 103.2
-
-
-# ── Stepped pyramid (after Q37200) ───────────────────────────────────────────
-def courses(total, h_bottom, h_top, jitter, seed):
-    r = np.random.default_rng(seed)
-    ys, y = [0.0], 0.0
-    while y < total - 1e-6:
-        t = y / total
-        hk = max(0.3, h_bottom + (h_top - h_bottom) * t + r.uniform(-jitter, jitter))
-        y = min(total, y + hk)
-        if total - y < 0.25:
-            y = total
-        ys.append(y)
-    return ys
-
-
-def stepped(seed, chamfer=1.6, rough=0.3, ch=(1.05, 0.6), jitter=0.12, found=5.0):
-    """Stepped core: one ring per course (8 chamfered corners, each side split in three and worn back unevenly),
-    its vertical face and the ledge on top."""
-    r = np.random.default_rng(seed)
-    ys = courses(TOP, ch[0], ch[1], jitter, seed)
-    nc = len(ys) - 1
-    rings = []
-    for k in range(nc):
-        yt = ys[k + 1]
-        a = HALF - yt / TAN
-        d = r.uniform(0, rough, 4)
-        e, n_, w_, s_ = a - d[0], a - d[1], a - d[2], a - d[3]
-        c = np.clip(chamfer * (0.5 + r.uniform(0, 1, 4)), 0.15, a * 0.45)
-        P = [(e, -s_ + c[0]), (e, n_ - c[1]), (e - c[1], n_), (-w_ + c[2], n_), (-w_, n_ - c[2]), (-w_, -s_ + c[3]),
-             (-w_ + c[3], -s_), (e - c[0], -s_)]
-        Q = []
-        for i in range(len(P)):
-            pa, pb = np.array(P[i]), np.array(P[(i + 1) % len(P)])
-            L = float(np.hypot(*(pb - pa)))
-            Q.append(tuple(pa))
-            ns = 3 if L < 36 else int(L / 12)
-            ts = (np.arange(1, ns) + r.uniform(-0.3, 0.3, ns - 1)) / ns
-            for t in ts:
-                q = pa + (pb - pa) * t
-                if L > 6:
-                    nn = np.array([(pb - pa)[1], -(pb - pa)[0]]) / L
-                    q = q - nn * r.uniform(0, rough * 2.5) * (r.random() < 0.65)
-                Q.append(tuple(q))
-        rings.append(np.array(Q))
-    V, F, C = [], [], []
-    for k in range(nc):
-        yb = -found if k == 0 else ys[k]
-        yt = ys[k + 1]
-        R = rings[k]
-        N = len(R)
-        shade = 0.92 + 0.1 * r.random()
-        for i in range(N):
-            a, b = R[i], R[(i + 1) % N]
-            if np.hypot(*(b - a)) < 1e-6:
-                continue
-            o = len(V)
-            pts = [(a[0], yb, a[1]), (b[0], yb, b[1]), (b[0], yt, b[1]), (a[0], yt, a[1])]
-            V += pts
-            F += [(o, o + 2, o + 1), (o, o + 3, o + 2)]
-            blk = shade * r.uniform(0.86, 1.12)                     # blocks of other tones
-            for q in pts:
-                C.append(np.array(ROCK_D) if q[1] < -0.3 else np.array(LIME) * blk)
-        if k + 1 < nc:
-            # ledge: from this ring in to the next one (rings differ in points: map them by angle round the
-            # square, as a fan between the two rings)
-            U = rings[k + 1]
-            ledge = cap([tuple(q) for q in R], yt, LEDGE, holes=[[tuple(q) for q in U]])
-            o = len(V)
-            V += [tuple(q) for q in ledge.v]
-            F += [tuple(t + o) for t in ledge.f]
-            C += [np.array(LEDGE) * shade * r.uniform(0.95, 1.05)] * len(ledge.v)
-    m = Mesh(np.array(V), np.array(F), np.array(C))
-    tp = cap([tuple(q) for q in rings[-1]], ys[-1], LEDGE)
-    return merge([m, tp])
-
-
-# ── Faces in "square polar" coordinates ──────────────────────────────────────
-# face f: outward n, along t; a point at "radius" r and u in [−1, 1] is n·r + t·u·r, so the four faces meet on
-# the diagonals. Corners: 0 = NW (+x+z), 1 = SW (+x−z), 2 = SE (−x−z), 3 = NE (−x+z).
 FACES = [((0, 1), (1, 0), 3, 0),      # north (+z): u −1 at NE, +1 at NW
          ((1, 0), (0, -1), 0, 1),     # west (+x)
          ((0, -1), (-1, 0), 1, 2),    # south (−z)
          ((-1, 0), (0, 1), 2, 3)]     # east (−x)
 CORNER_H = [3.0, 2.5, 2.0, 2.5]       # debris at the corners (m)
-
-
 def bumps(f, u):
     """Debris height along face f (u in −1..1), without the corner part."""
     g = lambda c, w, h: h * np.exp(-((u - c) / w) ** 2)          # noqa: E731
@@ -181,16 +90,6 @@ def debris_reach(H):
     return 1.6 * H + 4.0                # how far out beyond the base line the bank runs
 
 
-ROWS = np.array([0.0, 0.08, 0.2, 0.36, 0.55, 0.75, 1.0])
-
-
-def debris_profile(H, t):
-    """(r, y) on the bank at parameter t (0 = buried in the face at y = H, 1 = its foot on the plain)."""
-    r0 = HALF - H / TAN - 1.2
-    r1 = HALF + debris_reach(H)
-    return r0 + t * (r1 - r0), H * (1 - t) ** 1.4 + 0.05
-
-
 def to_xz(f, u, r):
     n, t, _, _ = FACES[f]
     return n[0] * r + t[0] * u * r, n[1] * r + t[1] * u * r
@@ -208,93 +107,8 @@ def from_xz(x, z):
     return f, u, r
 
 
-def surface_y(x, z):
-    """Height of the debris bank / apron at a point outside the pyramid (approximate, for placing things)."""
-    f, u, r = from_xz(x, z)
-    H = float(debris_h(f, u))
-    r0, _ = debris_profile(H, 0)
-    r1, _ = debris_profile(H, 1)
-    if r >= r1:
-        return 0.05
-    t = np.clip((r - r0) / (r1 - r0), 0, 1)
-    y_bank = H * (1 - t) ** 1.4 + 0.05
-    y_face = (HALF - r) * TAN
-    return max(y_bank, y_face)
-
-
-def ground_rings():
-    """The debris banks on the four faces and the gravel apron round them, as one height field."""
-    nu = 44
-    V, F, C = [], [], []
-    seed_r = np.random.default_rng(5)
-    for f in range(4):
-        us = np.linspace(-1, 1, nu + 1)
-        H = debris_h(f, us)
-        rows = []
-        for t in ROWS:
-            r, y = debris_profile(H, t)
-            rows.append((r, y, np.where(t < 1, DEBRIS, GRAVEL)))
-        foot = rows[-1][0]
-        jag = 1 + 0.06 * np.sin(us * 7 + f) + 0.04 * seed_r.uniform(-1, 1, nu + 1)
-        jag[0] = jag[-1] = 1.0
-        for dr, y in ((6, 0.12), (12, 0.06), (16, -0.4), (18.0, -5.0)):
-            rows.append((foot + dr * jag, np.full(nu + 1, y), GRAVEL))
-        o = len(V)
-        for j, (r, y, c) in enumerate(rows):
-            r = np.broadcast_to(r, us.shape)
-            y = np.broadcast_to(y, us.shape).copy()
-            if 0 < j < len(ROWS) + 2:
-                pts = np.stack([*to_xz(f, us, r)], 1)
-                y = y + (fbm(np.stack([pts[:, 0], np.zeros(len(us)), pts[:, 1]], 1), 0.12, 3, 2) - 0.5) * \
-                    (1.2 if j < len(ROWS) - 1 else 0.3)
-            x, z = to_xz(f, us, r)
-            for i in range(nu + 1):
-                V.append((x[i], y[i], z[i]))
-                C.append(c)
-        W = nu + 1
-        for j in range(len(rows) - 1):
-            for i in range(nu):
-                a = o + j * W + i
-                F += [(a, a + 1, a + W + 1), (a, a + W + 1, a + W)]
-    m = Mesh(np.array(V), np.array(F), np.array(C, float))
-    # wind every triangle facing up (or outwards on the steep skirt)
-    a, b, c = m.v[m.f[:, 0]], m.v[m.f[:, 1]], m.v[m.f[:, 2]]
-    nrm = np.cross(b - a, c - a)
-    ctr = (a + b + c) / 3
-    out = nrm[:, 1] + 0.01 * (nrm[:, 0] * ctr[:, 0] + nrm[:, 2] * ctr[:, 2]) / (np.hypot(ctr[:, 0], ctr[:, 2]) + 1)
-    flip = out < 0
-    m.f[flip] = m.f[flip][:, ::-1]
-    return m
-
-
-def rubble(n, seed):
-    r = np.random.default_rng(seed)
-    ms = []
-    while len(ms) < n:
-        f = int(r.integers(0, 4))
-        u = r.uniform(-0.95, 0.95)
-        H = float(debris_h(f, u))
-        t = r.uniform(0.15, 1.6)
-        r0, _ = debris_profile(H, 0)
-        r1, _ = debris_profile(H, 1)
-        rr = r0 + t * (r1 - r0)
-        x, z = to_xz(f, u, rr)
-        if f == 0 and abs(x + 1.6) < 3.5:               # keep the stair clear
-            continue
-        if f == 3 and -148 < x < -105 and -40 < z < 30:  # and the temple
-            continue
-        y = surface_y(x, z)
-        s = r.uniform(0.6, 1.8) * (1.4 if t < 1 else 1.0)
-        ms.append(box(s * r.uniform(0.9, 1.6), s * r.uniform(0.5, 0.8), s, RUBBLE)
-                  .R(r.uniform(-0.3, 0.3), r.uniform(0, math.pi), r.uniform(-0.3, 0.3)).T(x, y - 0.25 * s, z))
-    return merge(ms)
-
-
-# ── North entrance: stair, railings, wooden platform and scaffold ────────────
 XS = -1.6                              # centre line of the stair and the entrance (OSM node 5784657553)
 YE = 28.0                              # sill of the entrance
-
-
 def face_z(y):
     return HALF - y / TAN
 
@@ -359,7 +173,6 @@ def entrance():
     return merge(ms)
 
 
-# ── East side: casing remains, pyramidion, mortuary temple ───────────────────
 def casing_east():
     """A few courses of the smooth white casing at the foot of the east face, with a ragged top."""
     r = np.random.default_rng(9)
@@ -459,38 +272,75 @@ def temple():
     return merge(ms)
 
 
-# ── Build ────────────────────────────────────────────────────────────────────
-def build():
-    pyr = stepped(1)
-    # colour: lower courses redder and patchier, the top a little lighter and greyer; a hint of the courses
-    v = pyr.v
-    hgt = np.clip(v[:, 1] / TOP, 0, 1)
-    tone = np.stack([1.0 - 0.06 * hgt, 1.0 - 0.01 * hgt, 1.0 + 0.04 * hgt], 1)
-    patch = 0.86 + 0.22 * fbm(v, 0.02, 19, 3)
-    keep = v[:, 1] > -0.3
-    pyr.c = np.where(keep[:, None], np.clip(pyr.c * tone * patch[:, None], 0, 1), pyr.c)
-    gr = ground_rings()
-    gr.c = np.clip(gr.c * (0.9 + 0.16 * fbm(gr.v, 0.05, 23, 3))[:, None], 0, 1)
-    return [("pyramid", pyr), ("debris", gr), ("rubble", rubble(260, 31)), ("entrance", entrance()),
-            ("casing", casing_east()), ("pyramidion", pyramidion()), ("temple", temple())]
+
+
+RED = (0.75, 0.57, 0.43)                # weathered reddish limestone of the core
+RED_L = (0.83, 0.66, 0.51)
+TERRAIN = terrain_height(QID)
+SITE = [(166, 120), (172, -40), (150, -150), (40, -172), (-90, -168), (-172, -120), (-180, 30), (-160, 140), (-60, 172), (30, 196), (110, 170)]
+
+
+def relief(x, z):
+    """The plain, levelled at the base, and the banks of sand and chips against the faces."""
+    x, z = np.atleast_1d(np.asarray(x, float)), np.atleast_1d(np.asarray(z, float))
+    d = np.maximum(np.maximum(np.abs(x), np.abs(z)) - HALF, 0)
+    t = np.clip(1 - (d - 14) / 40, 0, 1)
+    t = t * t * (3 - 2 * t)
+    h = TERRAIN(x, z) * (1 - t)
+    b = np.zeros(x.shape)
+    for i in np.ndindex(x.shape):
+        r = max(abs(x[i]), abs(z[i]))
+        if r < HALF + 34 and r > 60:
+            f, u, r = from_xz(x[i], z[i])
+            H = float(debris_h(f, u))
+            a, e = HALF - H / TAN - 1.2, HALF + debris_reach(H)
+            b[i] = H * (1 - min(max((r - a) / (e - a), 0), 1)) ** 1.4
+    return h + b + 0.5 * (fbm(np.stack([x.ravel(), 0 * x.ravel(), z.ravel()], 1), 0.06, 3, 2).reshape(x.shape) - 0.5) * (b > 0.3) * 2
+
+
+GROUND = E.Desert(relief, (-185.0, 190.0, -185.0, 205.0), 6.0)
+Y = GROUND.y
+
+
+def surface_y(x, z):
+    r = max(abs(x), abs(z))
+    return max(Y(x, z), (HALF - r) * TAN if r < HALF else -9)
+
+
+def tint(f, u, y):
+    k = float(noise3(np.array([[f * 40 + u * 8.0, y * 0.06, 2.0]]), 0.5, 4)[0])
+    g = min(y / 100, 1)
+    return np.array(RED) * (1 + 0.06 * g) * (1 - 0.24 * np.clip((k - 0.45) * 3, -0.3, 1)) * (1, 1 + 0.03 * g, 1 + 0.07 * g)
+
+
+def pyramid():
+    half = E.slopes(HALF, HALF, TAN)
+    E.stepped("sillares", 0, 0, 0.0, half, E.courses(TOP, 1.25, 0.95, 0.15, 1), RED, seg=7.5, rough=0.7, corner=1.9, seed=1, tint=tint, found=5.0,
+              push=lambda f, u, y: 2.4 if f == 0 and abs(u * half(y)[0] - XS) < 2.6 and YE - 1.5 < y < YE + 3.5 else 0.0)
+    E.rocks("sillares", 14, lambda R: (R.normal(0, 0.9), TOP - 0.1, R.normal(0, 0.9)), 1.1, RED, 3)
+
+    def place(R):
+        while True:
+            f, u = int(R.integers(4)), R.uniform(-0.95, 0.95)
+            x, z = to_xz(f, u, HALF + R.exponential(9) - 3)
+            if not (f == 0 and abs(x - XS) < 4) and not (f == 3 and -36 < z < 30):
+                return x, surface_y(x, z), z
+    E.rocks("sillares", 420, place, 1.3, RED_L, 31)
+    E.rocks("sillares", 60, lambda R: (lambda x, z: (x, surface_y(x, z), z))(*to_xz(int(R.integers(4)), R.uniform(-0.9, 0.9), HALF + R.uniform(10, 45))), 0.9, CASING, 32)
 
 
 def main():
-    parts = build()
-    out_dir = ROOT / "models" / "Q135332"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    named = []
-    for name, m in parts:
-        k = 0.95 + 0.07 * fbm(m.v, 0.08, 7, 2)
-        m.c = np.clip(m.c * k[:, None], 0, 1)
-        named.append((name, m))
-    tris, size = write_glb(out_dir / "model.glb", named, roughness=0.92)
-    meta = out_dir / "meta.json"
-    if meta.exists():
-        mj = json.loads(meta.read_text(encoding="utf-8"))
-        mj["triangles"] = int(tris)
-        meta.write_bytes((json.dumps(mj, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
-    print(f"{tris} triangles, {size / 1e6:.2f} MB")
+    GROUND.sheet("suelo", SITE, (0.84, 0.70, 0.53), [[(92, 92), (-92, 92), (-92, -92), (92, -92)]], seed=5, var=0.12, freq=0.03)
+    pyramid()
+    for m, p in (("madera", entrance()), ("concrete", casing_east()), ("concrete", pyramidion()), ("mamposteria", temple())):
+        A.mesh(m, p)
+    R = np.random.default_rng(6)
+    for _ in range(22):
+        x, z = XS + R.normal(0, 9), R.uniform(140, 185)
+        O.visitor(x, Y(x, z), z, R)
+    for i in range(4):
+        E.camel(40 + i * 4, 160 + R.uniform(-3, 3), Y(40 + i * 4, 160), R.uniform(0, 360), np.array((0.70, 0.52, 0.33)) * R.uniform(0.85, 1.15))
+    A.save(QID, vary=0.14, freq=0.025)
 
 
 if __name__ == "__main__":

@@ -53,16 +53,16 @@
       "url": "https://whc.unesco.org/en/list/166"
     },
     {
-      "title": "Photographs used to place the tips and pedestals of the shells and scale their heights (Wikimedia Commons): «Aerial view of the Sydney Opera House.jpg» (from the Harbour Bridge), «Sydney Opera House, botanic gardens 1.jpg» (from the east), «Sydney Opera House 2018-08-22 hires.jpg» (from the south-west)",
-      "url": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_the_Sydney_Opera_House.jpg"
-    },
-    {
       "title": "Esri World Imagery orthophoto (used only as a reference to place the tips and mouths of the shells; nothing copied)",
       "url": "https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9"
     },
     {
       "title": "Wikidata Q45178 — architects and dates",
       "url": "https://www.wikidata.org/wiki/Q45178"
+    },
+    {
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: Sydney (AU), Opera House -- 2019 -- 2896.jpg; Sydney Opera house 3.jpg; Sydney (AU), Opera House -- 2019 -- 2130.jpg; Sydney (AU), Opera House -- 2019 -- 2280.jpg; Sydney (AU), Opera House -- 2019 -- 3054.jpg; Sydney Opera House - Dec 2008.jpg; Sydney Opera House 01.jpg; AUS Sydney, Central Business District, Sydney Opera House 013.jpg; AUS Sydney, Central Business District, Sydney Opera House 020.jpg; AUS Sydney, Central Business District, Sydney Opera House 030.jpg; View from Mrs Macquaries Point, Sydney.jpg",
+      "url": "https://commons.wikimedia.org/wiki/Category:Sydney_Opera_House"
     }
   ],
   "footprint": [
@@ -247,8 +247,8 @@
       -10.2
     ]
   ],
-  "triangles": 60295,
-  "notes": "Built by code (model_sources/Q45178_sydney_opera_house.py, tools/meshkit.py) with AI assistance. The shells follow Utzon's spherical solution literally: every half-shell is a spherical triangle of a sphere of radius 75.2 m, standing on its pedestal (a pole of the sphere), swept rib by rib along great circles through the pedestal, 3.65° apart, and cut at the top by the vertical plane of the hall axis; each is fixed by its pedestal, its tip and the rear end of its ridge, the centre of the sphere follows from them, and the other half is its mirror image. Concert Hall (west, axis 2.0° true): main shells A1–A3 facing the harbour, a louvre shell and the big shell A4 facing the steps, side shells between the pedestals; the Joan Sutherland Theatre (east, axis 24.4°) is the same family at 0.80 of the length, 0.88 of the height and 0.78 of the width; the Bennelong restaurant has two small shells back to back. Highest point 54.6 m above the podium (Lewis) = 67 m above sea level; the other heights were scaled on photographs: Concert Hall A1/A2/A3/C/A4 ≈ 34/44/54.6/40/31 m above the podium, Joan Sutherland Theatre ≈ 30/39/48/35/27 m, Bennelong ≈ 11.5 m (north shell, from the upper podium) and 18 m (south shell, from the lower podium); ±10 %. Tips and mouths placed on the OSM ridge lines and an orthophoto (±3 m, the tall tips lean in the imagery); pedestals estimated (±3 m, the A1 pedestals from the ends of the north glass walls in OSM). The underside of every shell is ribbed (one rib per 3.65°) so the ribs show at the open ends; the tiles are vertex colours (cream lid borders along the ribs, white fields with cream chevrons). Glass walls: the north walls hang from the shell rims and lean out to the podium edge (≈10 m at the Concert Hall's A1 tip, as the OSM glass ways show), the others are vertical; mullions as stripes. Podium: upper podium 9 m above the forecourt (≈ RL 12.4, from 67 − 54.6 m), lower podium and landings at 4.5 m, the monumental steps (≈ 52 m wide in the middle and the full 86 m in their lowest flight) with landings, stepped tiers under the north glass walls, strip windows, granite parapet; Bennelong Point's broadwalk and forecourt at y = 0 (≈ 3.5 m above sea level) with the sea walls going down to −6 m. Simplified: the side shells and the warped surfaces between them are lofted between the edges of the neighbouring shells, the folded geometry of the glass walls is a ruled surface, the vehicle concourse under the steps and the interiors are not modelled. Uncertain: the levels of the podium and the broadwalk (no survey found), the exact pedestal positions, the heights of the lower shells and of the Joan Sutherland Theatre. ground: the default (flatten) — Bennelong Point is low and surrounded by water, so the model sits on the lowest ground of the footprint (about sea level, the broadwalk ends up 2–3 m lower than in reality but nothing of the terrain can pierce the podium). footprint: the sea walls of Bennelong Point (the broadwalk around the building) and the forecourt as far as the end of Macquarie Street.",
+  "triangles": 57367,
+  "notes": "Built by code (model_sources/Q45178_sydney_opera_house.py, tools/archkit.py) with AI assistance; rebuilt in January 2027 from photographs. The shells as spherical triangles of one sphere, with their fanned ribs, chevrons of tiles, edge beams and ribbed underside, the glass mouths over the foyers, the side shells, the podium with its steps, the quay and the forecourt. Placed on photographs, some 11 m further north than before. Uncertain: heights of the lower shells (±10 %) and pedestals (±3 m).",
   "ground": "keep",
   "seat": {
     "v": 1,
@@ -258,55 +258,43 @@
   "ground_hole": [
     [
       [
-        -7.2,
-        -115.0
+        3.8,
+        -116.0
       ],
       [
-        -7.8,
-        -115.0
+        3.2,
+        -116.0
       ],
       [
-        -8.0,
+        3.0,
+        -115.2
+      ],
+      [
+        -9.0,
+        -114.8
+      ],
+      [
+        -9.0,
         -114.2
       ],
       [
-        -12.5,
-        -114.0
-      ],
-      [
-        -14.0,
-        -113.8
-      ],
-      [
-        -14.0,
-        -113.2
-      ],
-      [
-        -15.0,
-        -113.0
-      ],
-      [
-        -18.0,
+        -19.0,
         -112.8
       ],
       [
-        -18.0,
+        -19.0,
         -112.2
       ],
       [
-        -20.2,
-        -112.0
-      ],
-      [
-        -21.0,
+        -22.0,
         -111.8
       ],
       [
-        -21.0,
+        -22.0,
         -111.2
       ],
       [
-        -23.2,
+        -23.5,
         -111.0
       ],
       [
@@ -318,10 +306,6 @@
         -110.2
       ],
       [
-        -26.2,
-        -110.0
-      ],
-      [
         -27.0,
         -109.8
       ],
@@ -330,52 +314,40 @@
         -109.2
       ],
       [
-        -27.5,
-        -109.0
-      ],
-      [
         -28.5,
         -109.0
       ],
       [
-        -30.5,
-        -107.0
+        -29.0,
+        -108.8
       ],
       [
-        -31.5,
-        -107.0
+        -29.0,
+        -108.2
       ],
       [
-        -32.0,
-        -106.8
+        -33.2,
+        -106.5
       ],
       [
-        -32.0,
-        -106.2
+        -33.8,
+        -105.5
       ],
       [
         -35.0,
-        -105.2
+        -104.8
       ],
       [
-        -36.2,
-        -104.5
+        -38.0,
+        -103.8
       ],
       [
-        -36.8,
-        -103.5
+        -38.0,
+        -103.2
       ],
       [
-        -37.5,
+        -38.8,
         -103.0
-      ],
-      [
-        -38.5,
-        -103.0
-      ],
-      [
-        -39.0,
-        -102.8
       ],
       [
         -39.0,
@@ -386,24 +358,32 @@
         -102.0
       ],
       [
-        -41.2,
-        -101.5
+        -42.5,
+        -100.0
       ],
       [
-        -41.8,
-        -100.5
+        -43.5,
+        -100.0
       ],
       [
-        -43.0,
+        -44.0,
         -99.8
       ],
       [
-        -45.0,
+        -44.0,
         -99.2
       ],
       [
-        -48.0,
-        -96.8
+        -48.2,
+        -97.5
+      ],
+      [
+        -48.8,
+        -96.5
+      ],
+      [
+        -49.5,
+        -96.0
       ],
       [
         -51.0,
@@ -566,40 +546,40 @@
         121.8
       ],
       [
-        82.8,
-        121.0
-      ],
-      [
-        82.0,
+        82.5,
         120.8
       ],
       [
-        81.8,
-        120.0
-      ],
-      [
-        81.0,
-        119.8
+        81.5,
+        120.2
       ],
       [
         80.8,
-        119.0
+        118.0
+      ],
+      [
+        80.2,
+        118.0
       ],
       [
         80.0,
-        118.8
-      ],
-      [
-        79.5,
-        117.8
-      ],
-      [
-        78.5,
         117.2
       ],
       [
-        77.8,
-        115.0
+        79.2,
+        117.0
+      ],
+      [
+        79.0,
+        116.2
+      ],
+      [
+        78.2,
+        116.0
+      ],
+      [
+        78.0,
+        115.2
       ],
       [
         77.2,
@@ -646,28 +626,16 @@
         107.0
       ],
       [
-        71.8,
-        104.0
-      ],
-      [
-        71.2,
-        104.0
-      ],
-      [
-        71.0,
-        102.5
-      ],
-      [
         70.8,
-        102.0
+        101.0
       ],
       [
         70.2,
-        102.0
+        101.0
       ],
       [
         70.0,
-        99.8
+        99.5
       ],
       [
         69.8,
@@ -676,6 +644,10 @@
       [
         69.2,
         99.0
+      ],
+      [
+        69.0,
+        98.2
       ],
       [
         68.8,
@@ -696,6 +668,18 @@
       [
         67.2,
         94.0
+      ],
+      [
+        67.0,
+        91.8
+      ],
+      [
+        66.8,
+        91.0
+      ],
+      [
+        66.2,
+        91.0
       ],
       [
         65.8,
@@ -719,11 +703,15 @@
       ],
       [
         63.8,
-        84.0
+        83.0
       ],
       [
         63.2,
-        84.0
+        83.0
+      ],
+      [
+        63.0,
+        81.5
       ],
       [
         62.8,
@@ -735,15 +723,27 @@
       ],
       [
         62.0,
-        79.5
+        80.2
       ],
       [
         61.8,
-        79.0
+        78.0
       ],
       [
         61.2,
-        79.0
+        78.0
+      ],
+      [
+        61.0,
+        76.5
+      ],
+      [
+        60.8,
+        76.0
+      ],
+      [
+        60.2,
+        76.0
       ],
       [
         59.8,
@@ -771,43 +771,43 @@
       ],
       [
         56.0,
-        59.2
+        56.2
       ],
       [
         55.8,
-        30.0
+        18.0
       ],
       [
         55.2,
-        30.0
+        18.0
       ],
       [
         55.0,
-        16.2
+        7.5
       ],
       [
         55.2,
-        -25.0
+        -24.0
       ],
       [
         55.8,
-        -25.0
+        -24.0
       ],
       [
         56.0,
-        -26.5
+        -25.5
       ],
       [
         56.2,
-        -27.0
+        -26.0
       ],
       [
         56.8,
-        -27.0
+        -26.0
       ],
       [
         57.0,
-        -28.5
+        -26.8
       ],
       [
         57.2,
@@ -974,24 +974,32 @@
         -89.0
       ],
       [
-        50.8,
-        -93.0
+        51.2,
+        -92.0
       ],
       [
-        50.2,
-        -93.0
+        50.5,
+        -93.2
       ],
       [
-        50.0,
+        49.5,
         -93.8
       ],
       [
-        48.5,
-        -94.8
+        49.0,
+        -94.5
       ],
       [
-        47.8,
-        -97.0
+        48.8,
+        -96.0
+      ],
+      [
+        48.2,
+        -96.0
+      ],
+      [
+        48.0,
+        -96.8
       ],
       [
         47.2,
@@ -1002,64 +1010,68 @@
         -97.8
       ],
       [
-        46.2,
-        -98.0
-      ],
-      [
-        46.0,
+        45.5,
         -98.8
       ],
       [
-        44.5,
-        -99.8
+        44.8,
+        -101.0
       ],
       [
-        43.8,
-        -102.0
+        44.2,
+        -101.0
+      ],
+      [
+        44.0,
+        -101.8
       ],
       [
         43.2,
         -102.0
       ],
       [
+        43.0,
+        -102.8
+      ],
+      [
         42.2,
-        -103.5
+        -103.0
       ],
       [
-        40.0,
-        -104.2
+        41.2,
+        -104.5
       ],
       [
-        40.0,
-        -104.8
+        39.0,
+        -105.2
       ],
       [
-        39.2,
-        -105.0
+        39.0,
+        -105.8
       ],
       [
         38.2,
-        -106.5
+        -106.0
       ],
       [
-        36.0,
-        -107.2
+        37.2,
+        -107.5
       ],
       [
-        36.0,
-        -107.8
-      ],
-      [
-        35.2,
+        36.5,
         -108.0
       ],
       [
-        33.5,
-        -110.0
+        35.5,
+        -108.0
       ],
       [
-        32.5,
-        -110.0
+        34.8,
+        -108.5
+      ],
+      [
+        34.2,
+        -109.5
       ],
       [
         32.0,
@@ -1070,32 +1082,20 @@
         -110.8
       ],
       [
-        31.2,
+        31.5,
         -111.0
       ],
       [
-        29.0,
+        30.0,
         -111.2
       ],
       [
-        29.0,
+        30.0,
         -111.8
       ],
       [
-        27.5,
-        -112.0
-      ],
-      [
-        27.0,
-        -112.2
-      ],
-      [
-        27.0,
+        25.5,
         -112.8
-      ],
-      [
-        26.2,
-        -113.0
       ],
       [
         24.0,
@@ -1106,16 +1106,24 @@
         -113.8
       ],
       [
-        19.5,
+        20.2,
         -114.0
       ],
       [
-        18.0,
+        19.0,
         -114.2
       ],
       [
-        18.0,
+        19.0,
         -114.8
+      ],
+      [
+        5.0,
+        -115.2
+      ],
+      [
+        4.8,
+        -116.0
       ]
     ]
   ]

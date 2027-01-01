@@ -16,7 +16,7 @@ What is modelled (from 300–1000 m, what a pilot sees):
   dark bell-shaped roofs over the old block behind, with the white chimneys.
 - The formal garden laid out as a cross round the palace, along the north–south axis that climbs both slopes:
   * south: the forecourt with its balustrade and vases, the stairs down to the Water Parterre with its basin and
-    the gilded Flora group (the jet of up to ~22–25 m, which plays only every half hour, is not drawn), the
+    the gilded Flora group with its jet (drawn about 13 m high; the real one, every half hour, reaches ~22–25 m), the
     rows of clipped limes and the flower borders; the Königslinde; then the Terrace Gardens up the southern
     hill: the Naiad fountain under the first terrace, the terraces with their fountains and parterres, the
     stairs and the round Temple of Venus at the top;
@@ -27,6 +27,7 @@ What is modelled (from 300–1000 m, what a pilot sees):
     east: the parterre with Cupid's fountain, the steps and the trellis pavilion;
 - The Venus Grotto (~235 m north-east, inside ~300 m) as a simple exterior: its artificial rock hill with the
   rocky entrance. The Moorish Kiosk (~300 m east, its own Wikidata item Q1911517) is left out.
+- Simplified: the figures and the stucco of the façades, the trellis arbours of the west parterre (solid hedges).
 - The forest of the valley sides is left to Offlined ("surround": forest), the rest of the landscape park to the map.
 
 Measurements (see meta.json for the sources):
@@ -61,7 +62,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, lathe, tube, quad, extrude, offset, crumple, noise3, cap, write_glb  # noqa: E402
+from meshkit import Mesh, merge, box, cyl, lathe, quad, extrude, offset, crumple, noise3, cap  # noqa: E402
+import archkit as A  # noqa: E402
+from archkit import add, at, band, bx, deck, limb, op, save  # noqa: E402
 
 QID = "Q162052"
 HEADING = 179.5
@@ -130,15 +133,6 @@ def B(x0, x1, y0, y1, z0, z1, c):
 def sphere(r, c, seg=10, rings=6):
     prof = [(r * math.sin(t), -r * math.cos(t)) for t in np.linspace(0, math.pi, rings + 1)]
     return lathe(prof, c, seg)
-
-
-def mirror_x(m):
-    n = m.copy(); n.v[:, 0] *= -1; n.f = n.f[:, ::-1]; return n
-
-
-def both_x(ms):
-    ms = [m for m in ms if m is not None]
-    return ms + [mirror_x(m) for m in ms]
 
 
 def ngon(cx, cz, r, n=20, a0=0.0):
@@ -239,58 +233,8 @@ def flat(y):
     return lambda x, z: y
 
 
-def statue(x, y, z, h=1.8, c=MARBLE, seg=6, face=0.0):
-    """A standing figure: plinth-less robe, body, head (cheap)."""
-    s = h / 1.8
-    out = [lathe([(0.32 * s, 0), (0.30 * s, 0.5 * s), (0.22 * s, 1.0 * s), (0.25 * s, 1.35 * s), (0.12 * s, 1.5 * s), (0, 1.52 * s)], c, seg).T(x, y, z),
-           sphere(0.13 * s, c, 6, 4).T(x, y + 1.63 * s, z)]
-    return out
-
-
-def vase(x, y, z, s=1.0, c=None):
-    c = c or stone(1.08)
-    return [lathe([(0.12 * s, 0), (0.2 * s, 0.1 * s), (0.12 * s, 0.25 * s), (0.3 * s, 0.55 * s), (0.34 * s, 0.75 * s),
-                   (0.2 * s, 0.95 * s), (0.24 * s, 1.02 * s), (0.08 * s, 1.15 * s), (0, 1.25 * s)], c, 8).T(x, y, z)]
-
-
 def pedestal_vase(x, y, z, s=1.0):
     return [B(x - 0.35 * s, x + 0.35 * s, y, y + 0.9 * s, z - 0.35 * s, z + 0.35 * s, stone(1.06))] + vase(x, y + 0.9 * s, z, s)
-
-
-def bell_roof(cx, cz, ax, az, y0, h, D, c, steps=6, top=True):
-    """A dark bell-shaped (convex) roof on a rectangle ±ax × ±az at y0, rising h with inset D at the top."""
-    V, F = [], []
-    rings = []
-    for k in range(steps + 1):
-        th = (math.pi / 2) * k / steps
-        ins = D * (1 - math.cos(th)) ** 1.0
-        yy = y0 + h * math.sin(th)
-        rx, rz = ax - ins, az - ins
-        rings.append([(cx - rx, yy, cz - rz), (cx + rx, yy, cz - rz), (cx + rx, yy, cz + rz), (cx - rx, yy, cz + rz)])
-    for r in rings:
-        V += r
-    for k in range(steps):
-        for i in range(4):
-            j = (i + 1) % 4
-            a, b = k * 4 + i, k * 4 + j
-            F += [(a, b + 4, b), (a, a + 4, b + 4)]
-    if top:
-        o = steps * 4
-        F += [(o, o + 2, o + 1), (o, o + 3, o + 2)]
-    m = Mesh(V, F, c)
-    return m
-
-
-def hip(ax, az, y0, bx, bz, y1, c, cx=0.0, cz=0.0):
-    lo = [(-ax, y0, -az), (ax, y0, -az), (ax, y0, az), (-ax, y0, az)]
-    hi = [(-bx, y1, -bz), (bx, y1, -bz), (bx, y1, bz), (-bx, y1, bz)]
-    F = []
-    for i in range(4):
-        j = (i + 1) % 4
-        F += [(i, 4 + j, j), (i, 4 + i, 4 + j)]
-    if bx > 0 and bz > 0:
-        F += [(4, 6, 5), (4, 7, 6)]
-    return Mesh(lo + hi, F, c).T(cx, 0, cz)
 
 
 # ── Terrain (models/Q162052/terrain.json, made by tools/terrain.py) ──────────
@@ -376,153 +320,6 @@ def window(u, y0, y1, w, face, axis="z", arched=False, c=(0.80, 0.81, 0.81), fra
         if not arched:
             out.append(BX(u - w / 2 - 0.25, u + w / 2 + 0.25, y1, y1 + 0.3, 0, 0.12, stucco(1.04)))
     return out
-
-
-def niche(u, y0, face, axis="z", h=2.0):
-    pos, sgn = face
-    n = ("+z" if sgn > 0 else "-z") if axis == "z" else ("+x" if sgn > 0 else "-x")
-    out = [quad(u, y0 + h / 2, pos, 0.9, h, n, NICHE, eps=0.02) if axis == "z" else quad(pos, y0 + h / 2, u, 0.9, h, n, NICHE, eps=0.02)]
-    if axis == "z":
-        out += statue(u, y0 + 0.05, pos + 0.25 * sgn, 1.7, MARBLE)
-    else:
-        out += statue(pos + 0.25 * sgn, y0 + 0.05, u, 1.7, MARBLE)
-    return out
-
-
-def balustrade(pts, gfn, c=None, closed=False):
-    prof = [(-0.18, -0.05), (-0.18, 0.15), (-0.08, 0.15), (-0.08, 0.72), (-0.18, 0.72), (-0.18, 0.88),
-            (0.18, 0.88), (0.18, 0.72), (0.08, 0.72), (0.08, 0.15), (0.18, 0.15), (0.18, -0.05)]
-    return sweep(pts, prof, gfn, c or stone(1.08), closed=closed)
-
-
-def palace():
-    parts = []
-    # walls: the main floor in white stucco on the rusticated ground floor
-    parts.append(extrude(PLAN, FOUND, COR0, stucco()))
-    parts.append(extrude(offset(PLAN, 0.06), FOUND, SC - 0.1, STUCCO_D))
-    for y in (0.95, 1.55, 2.15, 2.75, 3.35):                      # rustication joints
-        parts.append(extrude(offset(PLAN, 0.075), y, y + 0.05, (0.74, 0.71, 0.65), top=False))
-    parts.append(extrude(offset(PLAN, 0.16), SC - 0.1, SC + 0.18, stucco(1.03)))                  # string course
-    parts.append(extrude(offset(PLAN, 0.07), 7.55, COR0, stucco(1.02)))                            # frieze
-    parts.append(extrude(offset(PLAN, 0.24), COR0, 8.42, stucco(1.04)))                            # cornice
-    parts.append(extrude(offset(PLAN, 0.42), 8.42, COR, stucco(1.06), top_c=(0.70, 0.70, 0.68)))
-
-    # balustrade all round on the cornice, broken by the three attics
-    ring = offset(PLAN, 0.22)
-    n = len(ring)
-    for i in range(n):
-        a, b = ring[i], ring[(i + 1) % n]
-        mx, mz = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
-        if (abs(mz - 14.97) < 0.1 and abs(mx) < 4.0) or (abs(abs(mx) - 12.69) < 0.1 and -5.9 < mz < 0.2):
-            continue
-        parts.append(balustrade([a, b], flat(COR)))
-    for (x, z) in ring:                                                                        # pedestals and vases
-        parts.append(B(x - 0.3, x + 0.3, COR, BAL + 0.1, z - 0.3, z + 0.3, stucco(1.05)))
-        if abs(z - 14.97) > 0.2 or abs(x) > 6:
-            parts += vase(x, BAL + 0.1, z, 0.85, stucco(1.06))
-
-    # ── south (entrance) front, z = 14.75 on the avant-corps, 13.3 on the wings
-    fS, fW = (14.75, 1), (13.3, 1)
-    for sx in (-1, 1):
-        parts += window(sx * 7.65, 4.75, 7.3, 1.5, fW)                      # main floor windows of the wings
-        parts += window(sx * 7.65, 1.35, 2.85, 0.95, fW, c=GLASS)            # ground floor
-        for u in (5.65, 9.85):
-            parts += niche(sx * u, 4.7, fW, h=2.1)
-        for u in (5.05, 10.25):                                              # pilasters of the wings
-            parts.append(B(sx * u - 0.28, sx * u + 0.28, SC + 0.18, 7.55, 13.3, 13.42, stucco(1.03)))
-        # avant-corps: arched windows, columns
-        parts += window(sx * 2.2, 4.7, 6.75, 1.4, fS, arched=True)
-        for u in (1.25, 3.35, 4.05):
-            parts.append(cyl(0.3, 0.3, 0.3, stucco(1.05), 10).T(sx * u, SC + 0.18, 15.1))
-            parts.append(cyl(0.25, 0.23, 3.1, stucco(1.02), 10, caps=False).T(sx * u, SC + 0.48, 15.1))
-            parts.append(B(sx * u - 0.34, sx * u + 0.34, 7.55, 7.85, 14.75, 15.45, stucco(1.06)))
-        parts.append(B(sx * 3.0, sx * 4.55, 7.85, COR0, 14.75, 15.4, stucco(1.04)))               # entablature breaks
-        parts.append(B(sx * 0.9, sx * 1.6, 7.85, COR0, 14.75, 15.4, stucco(1.04)))
-        # ground floor: atlantes between the doors
-        for u in (1.1, 3.3):
-            parts += statue(sx * u, 0.8, 15.0, 2.4, stucco(0.98))
-            parts.append(B(sx * u - 0.3, sx * u + 0.3, 3.2, SC - 0.1, 14.75, 15.25, stucco(1.0)))
-    parts += niche(0.0, 4.7, fS, h=2.4)
-    for u in (-2.2, 0.0, 2.2):                                               # three arched doors with gilded grilles
-        parts += window(u, GF, 2.75, 1.3, fS, arched=True, c=(0.33, 0.27, 0.13))
-    for k in range(3):                                                       # entrance steps
-        parts.append(B(-3.8 + 0.25 * k, 3.8 - 0.25 * k, FOUND if k == 0 else 0.0, 0.1 * (k + 1), 14.75, 15.9 - 0.35 * k, stone(1.05)))
-    # the balcony with its gilded railing
-    parts.append(B(-4.55, 4.55, SC - 0.12, SC + 0.2, 14.75, 15.75, stucco(1.05)))
-    parts.append(quad(0, SC + 0.65, 15.68, 8.9, 0.85, "+z", GILT, eps=0.0))
-    parts.append(B(-4.55, 4.55, SC + 1.08, SC + 1.16, 15.6, 15.75, GILT))
-    for u in (-4.45, -1.35, 1.35, 4.45):
-        parts.append(B(u - 0.18, u + 0.18, SC + 0.2, SC + 1.2, 15.4, 15.75, stucco(1.06)))
-    # the attic of the avant-corps with its three oval windows
-    parts.append(B(-4.6, 4.6, COR, 10.6, 12.6, 14.7, stucco()))
-    parts.append(B(-4.8, 4.8, 10.45, 10.78, 12.45, 14.95, stucco(1.05)))
-    for u in (-2.2, 0.0, 2.2):
-        parts.append(cyl(0.42, 0.42, 0.04, GLASS, 14, sx=1.35).R(math.pi / 2, 0, 0).T(u, 9.55, 14.72))
-    for sx in (-1, 1):
-        for u in (3.2, 4.25):                                                # the four personifications
-            parts.append(B(sx * u - 0.35, sx * u + 0.35, 10.78, 11.15, 13.6, 14.4, stucco(1.05)))
-            parts += statue(sx * u, 11.15, 14.0, 1.9, stucco(1.02))
-        parts += vase(sx * 2.45, 10.78, 13.9, 0.9, stucco(1.05))
-    # the sculpture group: segmental gable with the Bavarian arms and the two Fama figures, the Atlas on top
-    gable = [(-3.0, 10.78), (3.0, 10.78), (3.0, 11.55), (2.2, 12.25), (1.1, 12.75), (0.0, 12.95), (-1.1, 12.75), (-2.2, 12.25), (-3.0, 11.55)]
-    g = extrude(gable, 0.0, 1.1, stucco(1.02)).R(-math.pi / 2, 0, 0).T(0, 0, 14.6)
-    parts.append(g)
-    parts.append(sphere(0.75, stucco(1.06), 10, 6).S(1.0, 1.2, 0.45).T(0, 11.95, 14.65))         # the arms
-    parts.append(lathe([(0.35, 0), (0.42, 0.2), (0.0, 0.45)], GILT, 8).T(0, 12.75, 14.5))        # the crown
-    for sx in (-1, 1):                                                                         # Fama figures
-        parts.append(sphere(0.42, stucco(1.03), 8, 5).S(1.5, 0.75, 0.75).R(0, 0, sx * 0.5).T(sx * 1.75, 11.75, 14.75))
-        parts.append(sphere(0.18, stucco(1.03), 6, 4).T(sx * 1.2, 12.35, 14.75))
-    parts.append(B(-0.55, 0.55, 12.8, 13.45, 13.5, 14.5, stucco(1.05)))                            # the Atlas
-    parts += statue(0.0, 13.45, 14.0, 1.95, stucco(1.02))
-    parts.append(sphere(0.72, (0.86, 0.85, 0.82), 12, 8).T(0, 15.72, 13.9))
-
-    # ── side fronts (x = ±10.65 / ±12.47) and their attics
-    for sx in (-1, 1):
-        fM, fA = (sx * 10.65, sx), (sx * 12.47, sx)
-        for z in (6.6,):
-            parts += window(z, 4.75, 7.3, 1.4, fM, axis="x")
-            parts += window(z, 1.35, 2.85, 0.95, fM, axis="x", c=GLASS)
-        parts += niche(10.9, 4.7, fM, axis="x", h=2.1)
-        for z in (-4.55, -1.15):
-            parts += window(z, 4.75, 6.85, 1.3, fA, axis="x", arched=True)
-            parts += window(z, 1.35, 2.85, 0.95, fA, axis="x", c=GLASS)
-            parts.append(B(sx * 12.47, sx * 13.05, SC - 0.1, SC + 0.15, z - 0.85, z + 0.85, stucco(1.05)))
-            parts.append(quad(sx * 13.0, SC + 0.6, z, 1.6, 0.8, "+x" if sx > 0 else "-x", GILT, eps=0.0))
-        parts += niche(-2.85, 4.7, fA, axis="x", h=2.1)
-        parts.append(B(sx * 10.9, sx * 12.4, COR, 10.25, -5.75, 0.05, stucco()))
-        parts.append(B(sx * 10.75, sx * 12.6, 10.1, 10.4, -5.95, 0.25, stucco(1.05)))
-        parts.append(cyl(0.5, 0.5, 0.04, GLASS, 14).R(0, 0, math.pi / 2).S(1, 0.74, 1).T(sx * 12.46, 9.4, -2.85))
-        parts += statue(sx * 11.8, 10.4, -3.6, 1.6, stucco(1.03)) + statue(sx * 11.8, 10.4, -2.1, 1.6, stucco(1.03))
-        parts += vase(sx * 11.7, 10.4, -5.4, 0.8, stucco(1.05)) + vase(sx * 11.7, 10.4, -0.3, 0.8, stucco(1.05))
-        # back windows on the wings
-        parts += window(-10.2, 4.75, 7.3, 1.2, (sx * 10.6, sx), axis="x")
-
-    # ── north front: the bedroom wing with three tall arched windows
-    fN, fNW = (-15.3, -1), (-11.4, -1)
-    for u in (-2.2, 0.0, 2.2):
-        parts += window(u, 4.6, 6.95, 1.35, fN, arched=True)
-        parts += window(u, 1.35, 2.85, 0.95, fN, c=GLASS)
-    for sx in (-1, 1):
-        parts += window(sx * 8.15, 4.75, 7.3, 1.4, fNW)
-        parts += window(sx * 8.15, 1.35, 2.85, 0.95, fNW, c=GLASS)
-        parts.append(B(sx * 3.9 - 0.3, sx * 3.9 + 0.3, SC + 0.18, 7.55, -15.42, -15.3, stucco(1.03)))
-
-    # ── roofs: the low hipped roof of the south wing, the three bell roofs of the old block, chimneys
-    parts.append(hip(10.2, 5.0, COR, 8.0, 3.2, 9.6, ROOF_L, cz=8.25))
-    for sx in (-1, 1):
-        parts.append(quad(sx * 6.3, 9.62, 8.2, 2.2, 1.4, "+y", (0.55, 0.60, 0.63), eps=0.0))   # skylights
-    parts.append(bell_roof(0.0, -6.4, 5.9, 8.6, COR, 5.7, 3.4, ROOF, steps=7))
-    parts.append(B(-2.65, 2.65, 14.28, 14.45, -11.75, -1.05, ROOF_L))
-    for sx in (-1, 1):
-        parts.append(bell_roof(sx * 8.65, -4.6, 3.35, 6.6, COR, 4.6, 2.6, ROOF, steps=6))
-        parts.append(B(sx * 8.65 - 0.85, sx * 8.65 + 0.85, 13.17, 13.3, -8.65, -0.55, ROOF_L))
-        for (x, z) in ((6.0, 1.6), (6.0, -13.4), (10.4, -3.0)):
-            parts.append(B(sx * x - 0.45, sx * x + 0.45, COR, 15.0, z - 0.65, z + 0.65, stucco(1.02)))
-            parts.append(B(sx * x - 0.58, sx * x + 0.58, 15.0, 15.25, z - 0.78, z + 0.78, stucco(1.06)))
-            parts.append(B(sx * x - 0.3, sx * x + 0.3, 15.25, 15.6, z - 0.4, z + 0.4, stucco(1.03)))
-    # floor slab inside the palace (seen from above nowhere, keeps the base closed)
-    parts.append(cap(PLAN, GF, STUCCO_D))
-    return parts
 
 
 # ── OpenStreetMap elements in model metres (© OpenStreetMap contributors, ODbL) ──
@@ -770,6 +567,7 @@ def ground_h(X, Z):
     s = south_axis(Z) - 0.11 * np.maximum(0.0, np.abs(X - 1.0) - 16.0)
     south = (Z > 84.0)
     g = np.where(south, np.maximum(d, s), g)
+    g = np.where((Z > -43.8) & (Z < -30) & (X > -14) & (X < 15), L_N - 0.4, g)            # behind the Neptune wall
     # under the platforms the lawn stays hidden
     for name, Pg, lv, top, wall in PLATFORMS:
         m = inside_v(X, Z, Pg)
@@ -892,75 +690,6 @@ def leafy(m, seed, c):
     return m.paint(f)
 
 
-def pool(P, y, rim_h=0.45, rim_w=0.45, c=None, water=0.3):
-    out = [extrude(P, y - 0.6, y + rim_h, c or stone(1.05), holes=[offset(P, -rim_w)]),
-           cap(offset(P, -rim_w), y + water, WATER)]
-    return out
-
-
-def flowerbed(P, y, col=FLOWER_R, lawn=True, border=0.7):
-    out = []
-    if lawn:
-        out.append(cap(P, y + 0.05, LAWN))
-        out.append(extrude(P, y, y + 0.18, tint(col, 0.04), holes=[offset(P, -border)], top=True))
-    else:
-        out.append(extrude(P, y, y + 0.16, tint(col, 0.04)))
-    return out
-
-
-def trellis_kiosk(cx, cz, y, s, h, c=TRELLIS):
-    """A small square trellis pavilion with a bell roof (the two kiosks at the top of the cascade, the east one)."""
-    out = []
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            out.append(B(cx + sx * s - 0.25 * sx, cx + sx * s + 0.05 * sx, y - 0.5, y + h, cz + sz * s - 0.25 * sz, cz + sz * s + 0.05 * sz, tint(c)))
-    for a, b in (((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1))):
-        x0, z0 = cx + a[0] * s, cz + a[1] * s
-        x1, z1 = cx + b[0] * s, cz + b[1] * s
-        out.append(B(min(x0, x1) - 0.1, max(x0, x1) + 0.1, y + h - 0.6, y + h, min(z0, z1) - 0.1, max(z0, z1) + 0.1, tint(c, 0.01)))
-        nrm = "+z" if (a[1] == 1 and b[1] == 1) else "-z" if (a[1] == -1 and b[1] == -1) else "+x" if a[0] == 1 else "-x"
-        if nrm in ("+z", "-z"):
-            out.append(quad(cx, y + (h - 0.6) / 2, z0, 2 * s - 0.4, h - 0.6, nrm, tuple(np.array(c) * 0.8), eps=-0.1))
-        else:
-            out.append(quad(x0, y + (h - 0.6) / 2, cz, 2 * s - 0.4, h - 0.6, nrm, tuple(np.array(c) * 0.8), eps=-0.1))
-    out.append(bell_roof(cx, cz, s + 0.2, s + 0.2, y + h, s * 0.9, s * 0.75, tint(c, 0.01), steps=5))
-    out.append(cyl(0.3, 0.05, 0.9, tint(c), 6).T(cx, y + h + s * 0.9, cz))
-    return out
-
-
-def deciduous(x, z, y, h, crown, seed, col=(0.24, 0.38, 0.17), clumps=14):
-    rr = np.random.default_rng(seed)
-    BK = (0.33, 0.29, 0.24)
-    out = [cyl(0.06 * h ** 0.8 / 2 + 0.25, 0.18, h * 0.55, BK, 7).T(x, y - 0.5, z)]
-    cy = y + h * 0.62
-    for k in range(clumps):
-        u = rr.normal(size=3); u /= np.linalg.norm(u)
-        u[1] = abs(u[1]) * 0.8 - 0.15
-        f = 0.55 + 0.4 * rr.random()
-        p = (x + u[0] * crown / 2 * f, cy + u[1] * h * 0.33 * f, z + u[2] * crown / 2 * f)
-        b = sphere(crown * (0.2 + 0.08 * rr.random()), col, 8, 5).S(1, 0.8, 1)
-        crumple(b, crown * 0.05, 0.6, seed + k)
-        b.T(*p)
-        out.append(leafy(b, seed + k, col))
-    return out
-
-
-def clipped_lime(x, z, y, seed):
-    out = [cyl(0.13, 0.1, 2.6, (0.33, 0.29, 0.24), 6).T(x, y - 0.3, z)]
-    b = sphere(1.9, (0.26, 0.42, 0.18), 9, 6).S(1, 0.85, 1)
-    crumple(b, 0.12, 1.0, seed)
-    out.append(leafy(b.T(x, y + 3.9, z), seed, (0.26, 0.42, 0.18)))
-    return out
-
-
-def conifer(x, z, y, h, r, seed):
-    out = [cyl(0.25, 0.15, h * 0.3, (0.32, 0.26, 0.21), 6).T(x, y - 0.5, z)]
-    m = lathe([(r, 0), (r * 0.85, h * 0.25), (r * 0.55, h * 0.55), (r * 0.25, h * 0.8), (0, h * 0.95)], (0.14, 0.27, 0.16), 9)
-    crumple(m, r * 0.12, 0.6, seed)
-    out.append(leafy(m.T(x, y + h * 0.12, z), seed, (0.15, 0.28, 0.17)))
-    return out
-
-
 # ── Garden features ─────────────────────────────────────────────────────────
 def south_garden(gilt, water):
     parts = []
@@ -992,16 +721,7 @@ def south_garden(gilt, water):
     rock = sphere(2.4, ROCK, 12, 6).S(1.35, 0.55, 1.0)
     crumple(rock, 0.35, 0.6, 3)
     parts.append(rock.T(0.7, L_P + 0.3, 61.2))
-    gx, gy, gz = 0.7, L_P + 1.4, 61.2
-    gilt.append(sphere(0.75, GILT, 10, 6).S(1.0, 1.25, 0.85).T(gx, gy + 0.9, gz))            # Flora seated
-    gilt.append(sphere(0.24, GILT, 8, 5).T(gx, gy + 2.15, gz + 0.1))
-    gilt.append(sphere(0.6, GILT, 8, 5).S(1.3, 0.6, 1.0).T(gx, gy + 0.25, gz + 0.4))
-    for k in range(5):                                                                        # putti and garlands
-        a = k * 2 * math.pi / 5 + 0.3
-        px, pz = gx + 1.6 * math.cos(a), gz + 1.2 * math.sin(a)
-        gilt.append(sphere(0.3, GILT, 7, 4).S(1, 1.3, 1).T(px, gy + 0.1, pz))
-        gilt.append(sphere(0.14, GILT, 6, 4).T(px, gy + 0.55, pz))
-    gilt.append(cyl(0.06, 0.04, 0.6, GILT, 6).T(gx, gy + 2.35, gz + 0.1))                 # the nozzle
+    flora(0.7, L_P + 1.4, 61.2)
     for nm, col in (("FB_P_E", FLOWER_R), ("FB_P_W", FLOWER_R), ("FB_P", FLOWER_P)):
         parts += flowerbed(poly(nm), L_P, col, lawn=False)
     for xa, xb in ((-21.0, -10.6), (12.0, 23.0)):
@@ -1066,57 +786,6 @@ def south_garden(gilt, water):
     return parts
 
 
-def venus_temple(cx, cz, y, gilt):
-    """The round Temple of Venus (OSM building:parts): three steps, six columns, entablature, dome, the gilded
-    crowning group; the statue of Venus with two cupids inside."""
-    out = []
-    for r, h in ((4.2, 0.3), (3.75, 0.6), (3.3, 0.9)):
-        out.append(cyl(r, r, h + 1.0, MARBLE, 28).T(cx, y - 1.0, cz))
-    for k in range(6):
-        a = k * math.pi / 3 + math.pi / 2
-        px, pz = cx + 2.75 * math.cos(a), cz + 2.75 * math.sin(a)
-        out.append(cyl(0.3, 0.3, 0.2, MARBLE, 10).T(px, y + 0.9, pz))
-        out.append(cyl(0.24, 0.21, 2.9, MARBLE, 10, caps=False).T(px, y + 1.1, pz))
-        out.append(cyl(0.24, 0.36, 0.3, MARBLE, 10).T(px, y + 4.0, pz))
-    out.append(cyl(3.15, 3.15, 0.7, MARBLE, 28).T(cx, y + 4.3, cz))
-    out.append(cyl(3.3, 3.3, 0.18, MARBLE, 28).T(cx, y + 5.0, cz))
-    out.append(lathe([(3.05, 0), (2.95, 0.45), (2.6, 0.9), (1.9, 1.25), (1.0, 1.45), (0.0, 1.5)], (0.32, 0.33, 0.36), 24).T(cx, y + 5.18, cz))
-    gilt.append(cyl(3.2, 3.2, 0.2, GILT, 24, caps=False).T(cx, y + 5.18, cz))               # gilded crest
-    gilt.append(lathe([(0.6, 0), (0.5, 0.35), (0.25, 0.8), (0.4, 1.0), (0.0, 1.25)], GILT, 8).T(cx, y + 6.65, cz))
-    gilt.append(sphere(0.3, GILT, 7, 4).T(cx - 0.4, y + 7.0, cz))
-    gilt.append(sphere(0.3, GILT, 7, 4).T(cx + 0.4, y + 7.0, cz))
-    out.append(cyl(0.6, 0.6, 0.6, MARBLE, 12).T(cx, y + 0.9, cz))
-    out += statue(cx, y + 1.5, cz, 2.1, MARBLE)
-    out.append(sphere(0.3, MARBLE, 7, 4).T(cx - 0.6, y + 1.9, cz + 0.2))
-    out.append(sphere(0.3, MARBLE, 7, 4).T(cx + 0.6, y + 1.9, cz + 0.2))
-    return out
-
-
-def music_pavilion(cx, cz, y):
-    """The Music Pavilion: a green octagonal trellis pavilion with a curved roof, an upper lattice drum, a second
-    roof and a lantern (OSM 9.4 m across; heights from photos)."""
-    out = [cyl(5.0, 5.0, 1.0, stone(1.04), 8).R(0, math.pi / 8, 0).T(cx, y - 0.6, cz)]
-    R = 4.7
-    for k in range(8):
-        a = k * math.pi / 4 + math.pi / 8
-        px, pz = cx + R * math.cos(a), cz + R * math.sin(a)
-        out.append(cyl(0.38, 0.38, 5.1, tint(TRELLIS), 6).T(px, y + 0.4, pz))
-        a2 = a + math.pi / 4
-        qx, qz = cx + R * math.cos(a2), cz + R * math.sin(a2)
-        mx, mz = (px + qx) / 2, (pz + qz) / 2
-        out.append(tube([(px, y + 5.2, pz), (qx, y + 5.2, qz)], 0.25, tint(TRELLIS), 5))
-        # the lattice of the panel, a darker screen
-        V = [(px, y + 0.5, pz), (qx, y + 0.5, qz), (qx, y + 5.0, qz), (px, y + 5.0, pz)]
-        out.append(Mesh(V, [(0, 1, 2), (0, 2, 3)], tuple(np.array(TRELLIS) * 0.9)))
-    out.append(lathe([(5.4, 0), (5.1, 0.35), (4.3, 0.75), (3.2, 1.05), (2.6, 1.2), (0.0, 1.2)], tint(TRELLIS), 8).R(0, math.pi / 8, 0).T(cx, y + 5.4, cz))
-    out.append(cyl(2.4, 2.4, 1.4, tuple(np.array(TRELLIS) * 0.8), 8).R(0, math.pi / 8, 0).T(cx, y + 6.5, cz))
-    out.append(lathe([(2.9, 0), (2.4, 0.4), (1.2, 0.85), (0.0, 0.95)], tint(TRELLIS), 8).R(0, math.pi / 8, 0).T(cx, y + 7.9, cz))
-    out.append(cyl(0.75, 0.75, 0.7, tuple(np.array(TRELLIS) * 0.8), 8).T(cx, y + 8.7, cz))
-    out.append(lathe([(0.95, 0), (0.6, 0.3), (0.0, 0.45)], tint(TRELLIS), 8).T(cx, y + 9.4, cz))
-    out.append(cyl(0.08, 0.02, 0.8, GILT, 5).T(cx, y + 9.8, cz))
-    return out
-
-
 def north_garden(gilt, water):
     parts = []
     # the north parterre: lawn with the blue Bourbon lily, flower beds, hedges, the Neptune fountain and its wall
@@ -1125,7 +794,7 @@ def north_garden(gilt, water):
     parts.append(cap(lawn, L_N + 0.04, LAWN))
     lily = [(0.5, -21.0), (1.6, -23.0), (3.6, -22.0), (4.6, -24.0), (2.6, -26.0), (1.4, -25.2), (1.6, -29.0), (0.5, -30.0),
             (-0.6, -29.0), (-0.4, -25.2), (-1.6, -26.0), (-3.6, -24.0), (-2.6, -22.0), (-0.6, -23.0)]
-    parts.append(extrude(lily, L_N, L_N + 0.15, FLOWER_B))
+    bed(lily, L_N + 0.05, [C3(0.25, 0.32, 0.75), C3(0.33, 0.38, 0.80), C3(0.42, 0.36, 0.76)], 0.5)
     for nm in ("FB_N_W", "FB_N_E"):
         parts += flowerbed(poly(nm), L_N, FLOWER_P, lawn=False)
     for nm, h in (("HEDGE_N_E", 1.0), ("HEDGE_N_W", 1.0), ("HEDGE_NE2", 1.5), ("HEDGE_NW2", 1.5)):
@@ -1137,10 +806,7 @@ def north_garden(gilt, water):
     rock = sphere(1.8, ROCK, 10, 6).S(2.0, 0.6, 0.9)
     crumple(rock, 0.3, 0.7, 11)
     parts.append(rock.T(0.4, L_N + 0.2, -37.8))
-    for k, (x, z) in enumerate(((-2.0, -36.6), (0.4, -36.0), (2.8, -36.6))):                    # sea horses
-        parts.append(sphere(0.65, BRONZE, 8, 5).S(0.7, 1.0, 1.6).R(-0.5, 0, 0).T(x, L_N + 1.5, z))
-        parts.append(sphere(0.25, BRONZE, 6, 4).T(x, L_N + 2.3, z + 0.9))
-    parts += statue(0.4, L_N + 1.6, -38.6, 2.4, BRONZE)                                          # Neptune
+    neptune(0.4, L_N, -37.2)
     for sx in (-1, 1):
         parts.append(sphere(0.45, stone(1.0), 7, 4).S(1.4, 1.0, 1.0).T(sx * 2.6, CASC_Y0 + 0.75, -41.2))  # putti on the wall
         parts += statue(sx * 13.0, L_N + 1.0, -33.0, 2.0, MARBLE)
@@ -1288,34 +954,584 @@ def footprint():
     return P[:i + 1] + wedge + P[i + 1:]
 
 
+# ── Drawing with archkit ─────────────────────────────────────────────────────
+C3 = lambda *c: np.array(c, float)                              # noqa: E731
+RN = np.random.default_rng(1878)
+ST, SG = C3(0.90, 0.85, 0.775), C3(0.80, 0.745, 0.68)           # the white-washed stucco, the greyer rusticated ground floor
+SH, GL, GD = C3(0.73, 0.68, 0.61), C3(0.80, 0.85, 0.89), C3(0.86, 0.66, 0.24)          # hollows, blinds behind the glass, gilding
+LD, IR = C3(0.17, 0.185, 0.215), C3(0.13, 0.12, 0.11)           # the dark sheet roofs, wrought iron
+GR = C3(0.25, 0.42, 0.17)
+MATS = [(GRAVEL, "plaster"), (STONE, "sillares"), (GRASS, "cesped"), (LAWN, "cesped"), (HEDGE, "jardin"), (TRELLIS, "jardin"), (WATER, "water"), (FALL, "water"), ((0.80, 0.86, 0.88), "water"),
+        (FLOWER_R, "jardin"), (FLOWER_P, "jardin"), (FLOWER_B, "jardin"), (GILT, "gilt"), (ROCK, "piedra"), (BRONZE, "bronce"), (MARBLE, "marmol"), (DARK, "bronce"), (NICHE, "sillares"), ((0.42, 0.41, 0.38), "piedra"), ((0.20, 0.19, 0.17), "bronce")]
+
+
+def route(ms):
+    """Each piece drawn by the garden functions goes to the material of its colour."""
+    K = np.array([m[0] for m in MATS], float)
+    for m in ms:
+        if isinstance(m, list) or not len(m.f):
+            continue
+        c = np.broadcast_to(np.asarray(m.c, float), (len(m.v), 3))[m.f[:, 0]]
+        k = np.argmin(((c[:, None] - K[None]) ** 2).sum(-1), 1)
+        for i in np.unique(k):
+            F = m.f[k == i]
+            u, r = np.unique(F, return_inverse=True)
+            col = np.broadcast_to(np.asarray(m.c, float), (len(m.v), 3))[u]
+            if MATS[i][1] == "water":
+                col = np.where(col[:, :1] > 0.6, col, C3(0.27, 0.37, 0.27))
+            A.mesh(MATS[i][1], Mesh(m.v[u], r.reshape(-1, 3), col))
+
+
+def mat_of(c):
+    c = np.asarray(c, float)
+    return "gilt" if c[2] < 0.4 and c[0] > 0.7 else "bronce" if c[0] < 0.5 else "piedra"
+
+
+# ── The pieces of the garden, drawn anew ─────────────────────────────────────
+def statue(x, y, z, h=1.8, c=MARBLE, seg=6, face=0.0):
+    k = int(abs(x * 7 + z * 13 + y)) % 4
+    la, ra = [(((0.17, 0.62, 0.05), (0.2, 0.8, 0.1)), ((-0.18, 0.6, 0.0), (-0.12, 0.46, 0.1))), (((0.19, 0.62, 0.0), (0.12, 0.48, 0.12)), ((-0.2, 0.8, 0.02), (-0.16, 1.02, 0.05))),
+              (((0.18, 0.6, 0.02), (0.08, 0.66, 0.14)), ((-0.17, 0.6, 0.0), (-0.18, 0.42, 0.04))), (((0.22, 0.75, 0.0), (0.3, 0.93, 0.05)), ((-0.18, 0.62, 0.04), (-0.06, 0.55, 0.13)))][k]
+    A.figure(mat_of(c), x, y, z, h, np.asarray(c, float) * RN.uniform(0.94, 1.0), face, la=la, ra=ra, robe=k != 1, seg=5)
+    return []
+
+
+def vase(x, y, z, s=1.0, c=None):
+    c = C3(0.24, 0.24, 0.23) if c is None else np.asarray(c, float)
+    A.lat("piedra" if c[0] > 0.5 else "bronce", [(0.17 * s, 0), (0.2 * s, 0.06 * s), (0.08 * s, 0.22 * s), (0.27 * s, 0.4 * s), (0.31 * s, 0.68 * s), (0.36 * s, 0.76 * s), (0.27 * s, 0.77 * s)], c, 8, x, z, y)
+    A.clump(x, y + 0.85 * s, z, 0.33 * s, [GR, GR, C3(0.72, 0.25, 0.28)][int(abs(x + z)) % 3], int(abs(x * 31 + z * 17)), 4)
+    return []
+
+
+def balustrade(pts, gfn, c=None, closed=False):
+    """Plinth, turned balusters and rail."""
+    c = np.asarray(c if c is not None else stone(1.05), float)
+    P = [tuple(p) for p in pts] + ([tuple(pts[0])] if closed else [])
+    for a, b in zip(P, P[1:]):
+        L = math.dist(a, b)
+        if L < 0.1:
+            continue
+        g = gfn((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        with A.side(a, b), at(0, 0, 0, g):
+            bx("sillares", -L / 2, L / 2, -0.05, 0.16, -0.17, 0.17, c, "zZY"); bx("sillares", -L / 2, L / 2, 0.74, 0.9, -0.19, 0.19, c * 1.03, "zZYy")
+            n = max(1, int(round(L / 0.36)))
+            for i in range(n):
+                u = (i + 0.5) * L / n - L / 2
+                if i % 9 == 4 or n < 3:
+                    bx("sillares", u - 0.17, u + 0.17, 0.16, 0.74, -0.15, 0.15, c, "xXzZ")
+                else:
+                    A.prism("sillares", 0.085, 0.085, 0.16, 0.42, c * 0.97, 4, u, 0, ""); A.prism("sillares", 0.045, 0.05, 0.42, 0.74, c * 0.97, 4, u, 0, "")
+    return []
+
+
+def deciduous(x, z, y, h, crown, seed, col=(0.24, 0.38, 0.17), clumps=14):
+    A.leafy(x, z, y, h, crown / 2, C3(0.27, 0.40, 0.17) * RN.uniform(0.92, 1.1), seed, 46 if h > 23 else 26, 0.24)
+    return []
+
+
+def conifer(x, z, y, h, r, seed):
+    A.fir(x, z, y, h, r, C3(0.14, 0.26, 0.15), seed, tiers=13, n=8)
+    return []
+
+
+def clipped_lime(x, z, y, seed):
+    limb("madera", (x, y - 0.2, z), (x, y + 2.6, z), 0.12, 0.09, C3(0.34, 0.29, 0.23), 5)
+    A.clump(x, y + 3.2, z, 1.85, C3(0.28, 0.43, 0.18), seed, 8, 0.75); A.clump(x + 0.2, y + 4.1, z - 0.2, 1.2, C3(0.31, 0.46, 0.20), seed + 5, 6, 0.7)
+    return []
+
+
+def pool(P, y, rim_h=0.45, rim_w=0.45, c=None, water=0.3):
+    P = [tuple(p) for p in P]
+    P = P if A.ring_area(P) > 0 else P[::-1]
+    c = C3(0.62, 0.60, 0.55)
+    Q = offset(P, -rim_w)
+    A.mould("sillares", P, [(0.0, y - 0.6), (0.0, y + rim_h * 0.55), (0.09, y + rim_h * 0.65), (0.09, y + rim_h * 0.9), (0.0, y + rim_h)], c)
+    if len(Q) == len(P):
+        A.loop("sillares", P, y + rim_h, Q, y + rim_h, c * 1.08, "up"); A.loop("sillares", Q, y - 0.2, Q, y + rim_h, c * 0.8, "in")
+    else:
+        A.mesh("sillares", extrude(P, y - 0.2, y + rim_h, c, holes=[Q]))
+    deck("water", Q, y + water, C3(0.27, 0.37, 0.27))
+    return []
+
+
+TUFT = [C3(0.76, 0.17, 0.24), C3(0.82, 0.35, 0.45), C3(0.70, 0.13, 0.20), C3(0.52, 0.30, 0.62), C3(0.85, 0.75, 0.70)]
+
+
+def tuft(x, z, y, r, c, k=0.0):
+    K = [(x + r * math.cos(q + k), z + r * math.sin(q + k)) for q in (0, 2.09, 4.19)]
+    A.fan("jardin", K + K[:1], y, (x, y + 0.28, z), c * RN.uniform(0.85, 1.1))
+
+
+def bed(P, y, cs, step=0.75):
+    """Flowers filling a bed."""
+    X, Z = np.array(P).T
+    for i, x in enumerate(np.arange(X.min(), X.max(), step)):
+        for z in np.arange(Z.min() + (i % 2) * step / 2, Z.max(), step):
+            if inside(x, z, P):
+                tuft(x + RN.uniform(-0.12, 0.12), z + RN.uniform(-0.12, 0.12), y, step * 0.5, cs[int(RN.integers(len(cs)))], i + z)
+
+
+def flowerbed(P, y, col=FLOWER_R, lawn=True, border=0.7):
+    P = [tuple(p) for p in P]
+    P = P if A.ring_area(P) > 0 else P[::-1]
+    Q = offset(P, -border)
+    if lawn:
+        deck("cesped", P, y + 0.06, C3(0.36, 0.52, 0.22))
+    A.mesh("jardin", extrude(P, y, y + 0.16, C3(0.40, 0.27, 0.20) if lawn else C3(0.33, 0.40, 0.2), holes=[Q] if lawn else []))
+    if not lawn:
+        bed(P, y + 0.14, TUFT[2:] + [C3(0.45, 0.30, 0.62)] if col is FLOWER_P else TUFT)
+        return []
+    R = offset(P, -border / 2)
+    for a, b in zip(R, R[1:] + R[:1]):
+        L = math.dist(a, b)
+        n = int(L / 0.62)
+        for i in range(n):
+            t = (i + RN.uniform(0.2, 0.8)) / n
+            x, z, r = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, border * 0.42
+            c = TUFT[int(RN.integers(5))] * RN.uniform(0.85, 1.1)
+            tuft(x, z, y + 0.14, r, c, i)
+    return []
+
+
+def lattice(L, y0, y1, c, step=0.45, mat="jardin"):
+    """A trellis screen in the local wall, seen from both sides."""
+    for w in (0.03, -0.03):
+        s = 1 if w > 0 else -1
+        n, m = max(2, int(L / step)), max(2, int((y1 - y0) / step))
+        for i in range(n + 1):
+            u = -L / 2 + L * i / n
+            add(mat, [(u - 0.05, y0, w), (u + 0.05, y0, w), (u + 0.05, y1, w), (u - 0.05, y1, w)], c, (0, 0, s))
+        for j in range(m + 1):
+            y = y0 + (y1 - y0) * j / m
+            add(mat, [(-L / 2, y - 0.05, w), (L / 2, y - 0.05, w), (L / 2, y + 0.05, w), (-L / 2, y + 0.05, w)], c * 0.93, (0, 0, s))
+
+
+TG = C3(0.17, 0.36, 0.25)
+
+
+def kiosk_ring(cx, cz, R, n, y, h, door=lambda k: False, c=TG):
+    Q = [(cx + R * math.cos(a), cz + R * math.sin(a)) for a in (np.arange(n) + 0.5) * 2 * math.pi / n]
+    for k, (a, b, L) in enumerate(A.sides(Q)):
+        with A.side(a, b), at(0, 0, 0, y):
+            for u in (-L / 2 + 0.16, L / 2 - 0.16):
+                bx("jardin", u - 0.16, u + 0.16, 0, h, -0.16, 0.16, c * 1.05, "xXzZ")
+            bx("jardin", -L / 2, L / 2, h - 0.35, h, -0.2, 0.2, c * 1.1, "zZYy")
+            if door(k):
+                band("jardin", op(0, L * 0.6, 0, h - 0.6, L * 0.3), 0.14, c * 1.2, 0.05)
+            else:
+                lattice(L - 0.6, 0.1, h - 0.4, c)
+    return Q
+
+
+def trellis_kiosk(cx, cz, y, s, h, c=TRELLIS):
+    kiosk_ring(cx, cz, s * 1.2, 8, y, h, lambda k: k % 2 == 0)
+    A.lat("jardin", [(s * 1.45, 0), (s * 1.38, 0.25 * s), (s * 1.0, 0.62 * s), (s * 0.45, 0.85 * s), (s * 0.3, 1.05 * s), (s * 0.34, 1.15 * s), (0, 1.5 * s)], TG * 0.95, 8, cx, cz, y + h)
+    A.ball("gilt", cx, y + h + 1.55 * s, cz, 0.18, GD, 6)
+    return []
+
+
+def music_pavilion(cx, cz, y):
+    A.prism("sillares", 5.0, 5.0, y - 0.8, y + 0.4, SG, 8, cx, cz)
+    kiosk_ring(cx, cz, 4.7, 8, y + 0.4, 5.0, lambda k: k % 2 == 0)
+    A.lat("jardin", [(5.5, 0), (5.2, 0.35), (4.3, 0.8), (3.2, 1.1), (2.6, 1.2)], TG * 0.95, 8, cx, cz, y + 5.4)
+    kiosk_ring(cx, cz, 2.6, 8, y + 6.5, 1.5)
+    A.lat("jardin", [(3.0, 0), (2.5, 0.45), (1.3, 0.9), (0.7, 1.0)], TG * 0.95, 8, cx, cz, y + 8.0)
+    kiosk_ring(cx, cz, 0.8, 8, y + 8.9, 0.8, lambda k: True)
+    A.lat("jardin", [(1.0, 0), (0.6, 0.4), (0.0, 0.8)], TG, 8, cx, cz, y + 9.7); A.ball("gilt", cx, y + 10.6, cz, 0.2, GD, 6)
+    return []
+
+
+def venus_temple(cx, cz, y, gilt):
+    M = C3(0.87, 0.85, 0.80)
+    for r, h in ((4.3, 0.3), (3.85, 0.6), (3.4, 0.9)):
+        A.lat("sillares", [(r, -1.0), (r, h), (0, h)], M * 0.95, 24, cx, cz, y)
+    for k in range(6):
+        a = k * math.pi / 3 + math.pi / 2
+        A.column("piedra", cx + 2.75 * math.cos(a), cz + 2.75 * math.sin(a), y + 0.9, y + 4.6, 0.27, M, "corinthian", 10)
+    A.lat("piedra", [(2.4, 0), (3.1, 0), (3.1, 0.25), (3.02, 0.28), (3.02, 0.62), (3.35, 0.8), (3.4, 0.95), (3.0, 1.0)], M, 28, cx, cz, y + 4.6)
+    A.lat("piedra", [(2.4, 0.0), (1.6, 0.8), (0.0, 1.2)], M * 0.8, 20, cx, cz, y + 4.6)
+    A.lat("lead", [(3.05, 0), (2.98, 0.45), (2.62, 0.95), (1.9, 1.35), (1.0, 1.58), (0.0, 1.62)], C3(0.42, 0.44, 0.45), 24, cx, cz, y + 5.6)
+    for k in range(24):
+        a = k * math.pi / 12
+        A.ball("gilt", cx + 3.12 * math.cos(a), y + 5.75, cz + 3.12 * math.sin(a), 0.17, GD, 5)
+    A.lat("gilt", [(0.7, 0), (0.45, 0.35), (0.3, 0.7), (0.5, 0.85)], GD, 8, cx, cz, y + 7.1)
+    for s in (-1, 1):
+        A.figure("gilt", cx + 0.25 * s, y + 7.9, cz, 1.2, GD, 90 - 90 * s, wings=0.4)
+    A.prism("marmol", 0.62, 0.55, y + 0.9, y + 1.7, M, 8, cx, cz)
+    A.figure("marmol", cx, y + 1.7, cz, 2.2, M * 1.05, 180, la=((0.2, 0.7, 0.0), (0.16, 0.95, 0.05)), robe=True); A.figure("marmol", cx - 0.55, y + 1.7, cz + 0.2, 1.0, M, 180, wings=0.3); A.figure("marmol", cx + 0.55, y + 1.7, cz + 0.2, 1.0, M, 180, wings=0.3)
+    return []
+
+
+def flora(x, y, z):
+    """The gilded group of the Water Parterre and its jet."""
+    A.figure("gilt", x, y + 0.2, z - 0.2, 2.5, GD, 0, la=((0.2, 0.66, 0.05), (0.3, 0.85, 0.1)), ra=((-0.2, 0.62, 0.05), (-0.3, 0.5, 0.12)), ll=((0.12, 0.3, 0.2), (0.14, 0.04, 0.26)), rl=((-0.1, 0.3, 0.2), (-0.16, 0.05, 0.3)))
+    A.ball("gilt", x, y + 0.7, z - 0.3, 0.75, GD, 8, (1.1, 0.8, 0.9))
+    for k in range(6):
+        a = k * math.pi / 3 + 0.4
+        with at(90 - math.degrees(a), x + 1.75 * math.cos(a), z + 1.35 * math.sin(a), y - 0.35):
+            A.figure("gilt", 0, 0, 0, 1.15, GD * RN.uniform(0.9, 1.05), 0, 20 - 40 * (k % 2), la=((0.25, 0.75, 0.05), (0.3, 1.0, 0.1)), ll=((0.13, 0.28, 0.15), (0.2, 0.05, 0.05)), wings=0.35 if k % 2 else 0.0)
+            A.ball("gilt", 0, 0.1, -0.1, 0.4, GD * 0.95, 6, (1.3, 0.6, 1.0))
+    P = [(0.09, 0.0), (0.16, 4.0), (0.28, 8.0), (0.42, 11.0), (0.3, 12.3), (0.0, 13.0)]
+    A.lat("water", P, C3(0.90, 0.94, 0.96), 7, x, z + 1.4, y)
+    for k in range(9):
+        a = k * 2 * math.pi / 9
+        limb("water", (x + 0.25 * math.cos(a), y + 11.8, z + 1.4 + 0.25 * math.sin(a)), (x + 0.8 * math.cos(a), y + 6 + (k % 3), z + 1.4 + 0.8 * math.sin(a)), 0.13, 0.04, C3(0.90, 0.94, 0.96), 4)
+
+
+def neptune(x, y, z):
+    BZ = C3(0.30, 0.33, 0.29)
+    A.figure("bronce", x, y + 1.5, z - 0.6, 2.7, BZ, 0, ra=((-0.2, 0.78, 0.0), (-0.24, 1.0, 0.1)), held="spear")
+    for s in (-1, 0, 1):
+        with at(s * 28, x + s * 2.0, z + 0.9 - abs(s) * 0.5, y + 0.3):
+            limb("bronce", (0, 0.3, -0.9), (0, 0.9, 0.0), 0.42, 0.4, BZ, 7); limb("bronce", (0, 0.9, 0.0), (0, 1.75, 0.55), 0.36, 0.2, BZ, 7); limb("bronce", (0, 1.75, 0.5), (0, 1.5, 1.05), 0.2, 0.11, BZ, 6)
+            for q in (-1, 1):
+                limb("bronce", (q * 0.2, 0.8, 0.2), (q * 0.3, 1.0, 0.85), 0.12, 0.08, BZ, 5); limb("bronce", (q * 0.3, 1.0, 0.85), (q * 0.3, 0.6, 1.1), 0.08, 0.08, BZ, 5)
+            limb("water", (0, 1.5, 1.05), (0, 0.2, 2.2), 0.05, 0.12, C3(0.88, 0.93, 0.95), 5)
+
+
+# ── The palace ───────────────────────────────────────────────────────────────
+def scrolls(u0, u1, y0, y1, w, seed=0, d=0.13, cell=0.12, c=None):
+    """A trophy or cartouche of stucco between u0 and u1: an oval shield and curling sprays."""
+    m, h, W = (u0 + u1) / 2, y1 - y0, u1 - u0
+    q = np.random.default_rng(seed)
+    caps = [(m, y0 + h * 0.4, m, y0 + h * 0.62, h * 0.24, h * 0.2, 1.0)]
+    for s in (-1, 1):
+        for a, r, k in ((0.12, 0.35, 0.75), (0.5, 0.42, 0.6), (0.85, 0.3, 0.5)):
+            t = q.uniform(-0.1, 0.1)
+            caps.append((m + s * W * 0.14, y0 + h * a, m + s * W * (r + 0.05), y0 + h * (a + t + 0.12), h * 0.11, h * 0.05, k))
+            caps.append((m + s * W * r, y0 + h * (a + 0.12), m + s * W * (r - 0.1), y0 + h * min(0.95, a + 0.26), h * 0.06, h * 0.03, k))
+    A.relief("plaster", u0, u1, y0, y1, w, ST if c is None else c, caps, d, cell)
+
+
+def tall(u, w, y0, y1, arch=False, blind=True, bal=False):
+    """A window of the main floor: moulded frame, blinds or glazing bars, a cornice or a scallop over it."""
+    o = op(u, w, y0, y1 + (w / 2 if arch else 0), w / 2 if arch else 0)
+    A.flat("plaster" if blind else "glass", A.shape(o, 0.0), GL if blind else C3(0.30, 0.34, 0.38), 0.015)
+    band("plaster", o, 0.17, ST * 1.04, 0.13)
+    for q in (0.0,) if blind else (-w / 6, w / 6):
+        bx("plaster", u + q - 0.03, u + q + 0.03, y0, y1, 0, 0.05, ST, "xXZ")
+    for q in ((0.72,) if blind else (0.25, 0.5, 0.75)):
+        bx("plaster", u - w / 2, u + w / 2, y0 + (y1 - y0) * q - 0.03, y0 + (y1 - y0) * q + 0.03, 0, 0.05, ST, "yYZ")
+    if arch:
+        for a in (0.8, 1.57, 2.34):
+            A.bar("plaster", (u, y1), (u + w / 2 * math.cos(a), y1 + w / 2 * math.sin(a)), 0.05, ST, 0.05)
+        bx("plaster", u - 0.16, u + 0.16, y1 + w / 2 - 0.05, y1 + w / 2 + 0.42, 0, 0.24, ST * 1.05, "xXyYZ")
+    else:
+        A.cornice("plaster", u - w / 2 - 0.3, u + w / 2 + 0.3, y1 + 0.2, 0.2, 0.22, ST * 1.05, ends=True)
+    bx("plaster", u - w / 2 - 0.25, u + w / 2 + 0.25, y0 - 0.18, y0, 0, 0.2, ST * 1.05, "xXyYZ")
+
+
+def ground(u, w=0.95, y0=1.35, y1=2.95):
+    o = op(u, w, y0, y1, 0)
+    A.flat("glass", A.shape(o, 0.0), C3(0.15, 0.17, 0.2), 0.06); band("sillares", o, 0.16, SG * 1.1, 0.13)
+    bx("plaster", u - 0.035, u + 0.035, y0, y1, 0, 0.1, ST, "xXZ"); bx("plaster", u - w / 2, u + w / 2, 2.35, 2.42, 0, 0.1, ST, "yYZ")
+    bx("sillares", u - 0.16, u + 0.16, y1, y1 + 0.4, 0, 0.16, SG * 1.12, "xXyYZ")
+
+
+def niche(u, y0, h, w=0.85, hh=1.75, k=0):
+    o = op(u, w, y0, y0 + h, w / 2)
+    A.recess("plaster", o, 0.22, SH, SH * 0.92, 0.24, pane=True); band("plaster", o, 0.13, ST * 1.03, 0.27)
+    bx("plaster", u - w / 2 - 0.12, u + w / 2 + 0.12, y0 - 0.3, y0, 0, 0.42, ST * 1.03, "xXyYZ")
+    with at(0, u, 0.24, y0):
+        statue(0.0, 0, 0.0, hh, C3(0.88, 0.84, 0.77))
+
+
+def order(u, w=0.36, r=0.235, y0=4.45, y1=7.6):
+    """A column girt with bands, under its break of the entablature."""
+    with at(0, u, w):
+        bx("plaster", -r * 1.5, r * 1.5, 4.18, y0, -r * 1.5, r * 1.5, ST, "xXZY")
+        A.lat("plaster", [(r * 1.4, y0), (r * 1.4, y0 + 0.08), (r * 1.05, y0 + 0.18), (r, y1 - 0.5)], ST * 1.02, 10)
+        for q in (0.22, 0.47, 0.72):
+            y = y0 + (y1 - y0) * q
+            A.prism("plaster", r * 1.14, r * 1.14, y, y + 0.34, ST * 0.98, 10, caps="tb")
+        A.lat("plaster", [(r * 0.95, y1 - 0.5), (r * 1.25, y1 - 0.4), (r * 1.05, y1 - 0.3), (r * 1.55, y1 - 0.1), (r * 1.3, y1 - 0.08)], ST * 0.95, 8)
+        bx("plaster", -r * 1.5, r * 1.5, y1 - 0.08, y1, -r * 1.5, r * 1.5, ST * 1.03, "xXZyY")
+
+
+def ressaut(u0, u1, d):
+    """The entablature breaking forward over the columns."""
+    for a, b, e in ((7.6, 7.72, 0.0), (7.72, 8.1, -0.05), (8.1, 8.3, 0.1), (8.3, 8.46, 0.26), (8.46, 8.6, 0.34)):
+        bx("plaster", u0 - e, u1 + e, a, b, 0, d + e, ST * (1.03 if e >= 0 else 0.97), "xXZyY")
+
+
+def railing(u0, u1, y, w, gold=True):
+    """The wrought iron and gilding of a balcony."""
+    for a, b, m in ((0.02, 0.1, 0), (0.86, 0.95, 0)):
+        bx("hierro", u0, u1, y + a, y + b, w - 0.05, w + 0.05, IR, "yYzZ")
+    n = max(2, int((u1 - u0) / 0.42))
+    for i in range(n):
+        u, r = u0 + (u1 - u0) * (i + 0.5) / n, (u1 - u0) / n / 2
+        for s in (1, -1):
+            for k in range(6):
+                a, b = k * math.pi / 3, (k + 1) * math.pi / 3
+                f = lambda t, q: (u + q * r * 0.95 * math.cos(t), y + 0.48 + q * 0.36 * math.sin(t), w + 0.02 * s)      # noqa: E731
+                add("gilt" if gold else "hierro", [f(a, 1), f(b, 1), f(b, 0.72), f(a, 0.72)], GD if gold else IR, (0, 0, s))
+        A.ball("gilt" if gold else "hierro", u, y + 0.48, w, 0.09, GD if gold else IR, 5)
+
+
+def balcony(u, w, y, d, gold):
+    bx("plaster", u - w / 2, u + w / 2, y - 0.2, y, 0, d, ST, "xXZyY")
+    for s in (-1, 1):
+        bx("plaster", *sorted((u + s * w * 0.36 - 0.12, u + s * w * 0.36 + 0.12)), y - 0.75, y - 0.2, 0, d * 0.6, ST * 0.95, "xXZy")
+    railing(u - w / 2 + 0.05, u + w / 2 - 0.05, y, d - 0.06, gold)
+    for s in (-1, 1):
+        with at(s * 90, u + s * (w / 2 - 0.05), 0):
+            railing(*((-d + 0.05, 0) if s > 0 else (0, d - 0.05)), y, 0, gold)
+
+
+def eye(u, y, a, b, w=0.02, c=None):
+    P = [(u + a * math.cos(t), y + b * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 15)[:-1]]
+    Q = [(u + (a + 0.13) * math.cos(t), y + (b + 0.13) * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 15)]
+    A.flat("glass" if c is None else "plaster", P, C3(0.17, 0.19, 0.22) if c is None else c, w); A.strip("plaster", P + P[:1], Q, ST * 1.05, w + 0.08)
+
+
+def atlas(u, y, w, h):
+    A.figure("sillares", u, y, w, h, SG * 1.1, 0, la=((0.2, 0.83, 0.05), (0.1, 1.02, 0.1)), ra=((-0.2, 0.83, 0.05), (-0.1, 1.02, 0.1)), ll=((0.05, 0.3, 0.04), (0.03, 0.12, 0.02)), rl=((-0.05, 0.3, 0.04), (-0.03, 0.12, 0.02)))
+    A.prism("sillares", 0.16, 0.3, y - 0.3, y + h * 0.42, SG * 1.05, 6, u, w)
+
+
+def south_centre(L):
+    for s in (-1, 1):
+        tall(s * 2.2, 1.45, 4.7, 6.55, True)
+        for u in (4.25, 3.45, 1.2):
+            order(s * u)
+        ressaut(*sorted((s * 3.05, s * 4.62)), 0.62); ressaut(*sorted((s * 0.85, s * 1.55)), 0.62)
+        for u in (1.12, 3.32):
+            atlas(s * u, 1.75, 0.35, 2.05)
+    niche(0, 4.75, 2.65, 1.25, 2.1); A.lat("plaster", [(0.05, 0), (0.6, 0.25), (0.62, 0.3)], ST, 9, 0, 0.2, 6.9)
+    for u in (-2.2, 0.0, 2.2):
+        o = op(u, 1.45, GF, 3.35, 0.72)
+        A.flat("hierro", A.shape(o, 0.0), C3(0.07, 0.06, 0.06), 0.07); band("sillares", o, 0.28, SG * 1.1, 0.12)
+        for q in (-0.36, 0.36):
+            for y in np.arange(0.6, 2.9, 0.42):
+                A.disc("gilt", u + q, y, 0.13, GD, 0.1, 6)
+            A.bar("gilt", (u + q, 0.4), (u + q, 2.95), 0.05, GD, 0.09)
+        A.bar("gilt", (u, GF), (u, 3.2), 0.07, GD, 0.1); A.disc("gilt", u, 2.95, 0.22, GD, 0.11, 8)
+        bx("sillares", u - 0.2, u + 0.2, 3.3, 3.85, 0, 0.35, SG * 1.12, "xXyYZ")
+    for k in range(3):
+        bx("losas", -3.8 + 0.25 * k, 3.8 - 0.25 * k, -0.4, 0.1 * (k + 1), 0, 1.3 - 0.35 * k, SG, "xXZY")
+    bx("plaster", -4.5, 4.5, 3.88, 4.18, 0, 1.0, ST, "xXZyY")
+    for a, b, d in ((-3.55, -1.55, 1.0), (-1.2, 1.2, 1.12), (1.55, 3.55, 1.0)):
+        railing(a, b, 4.18, d)
+    for u in (-3.75, -1.37, 1.37, 3.75):
+        bx("plaster", u - 0.18, u + 0.18, 4.18, 5.2, 0.75, 1.12, ST * 1.03, "xXzZY")
+    for s in (-1, 1):
+        with at(s * 90, s * 3.9, 0):
+            railing(*((-0.9, -0.05) if s > 0 else (0.05, 0.9)), 4.18, 0.0)
+    # the attic: oval windows, winged figures, cornice; four women; the gable with the arms of Bavaria
+    A.rect("plaster", -4.6, 4.6, COR, 10.3, ST, -0.1)
+    for u in (-2.2, 0.0, 2.2):
+        eye(u, 9.4, 0.5, 0.3, -0.08)
+    for u, q in ((-1.15, 14), (1.15, -14)):
+        with at(0, u, 0.35, COR + 0.05):
+            A.figure("plaster", 0, 0, 0, 1.55, ST * 1.02, 0, q, wings=0.55, robe=True)
+    for s in (-1, 1):
+        for u in (3.45, 4.3):
+            statue_at(s * u, COR + 0.05, 0.25, 1.35)
+            bx("plaster", s * u - 0.3, s * u + 0.3, 10.68, 11.1, -0.95, -0.35, ST, "xXzZY"); statue_at(s * u, 11.1, -0.65, 1.75)
+        with at(0, s * 2.45, -0.7, 0):
+            vase(0, 12.0, 0, 0.95, ST * 1.02)
+    G = [(-3.0, 10.68), (3.0, 10.68), (2.85, 11.2), (2.55, 11.45), (2.6, 11.95), (2.0, 12.1), (1.55, 12.45), (1.2, 12.95), (0.6, 13.15), (0.0, 13.25)]
+    G = G + [(-u, y) for u, y in G[2:9][::-1]]
+    A.flat("plaster", G, ST * 0.98, -0.25); add_back(G, -1.0)
+    P = G[1:] + G[:1]
+    for (a, b), (c, d) in zip(P, P[1:]):
+        if b == d == 10.68:
+            continue
+        n = (d - b, a - c)
+        add("plaster", [(a, b, 0.05), (c, d, 0.05), (c, d, -1.0), (a, b, -1.0)], ST * 1.04, (n[0], n[1], 0))
+    H = [(u * 0.93, 10.68 + (y - 10.68) * 0.93) for u, y in G[1:]]
+    A.strip("plaster", H + [(-3.0 * 0.93, 10.68)], list(G[1:]) + [G[0]], ST * 1.06, 0.05)
+    scrolls(-2.5, 2.5, 10.75, 12.75, -0.2, 3, 0.34, 0.13)
+    for s in (-1, 1):
+        with at(0, s * 0.95, 0.1, 11.35):
+            A.figure("plaster", 0, 0, 0, 1.7, ST * 1.03, 0, -s * 38, la=((0.2, 0.75, 0.0), (0.3, 0.9, 0.1)), wings=0.75, robe=True)
+    A.ball("plaster", 0, 11.75, 0.1, 0.55, ST * 1.05, 10, (0.85, 1.05, 0.4)); A.lat("gilt", [(0.3, 0), (0.42, 0.25), (0.1, 0.45)], GD, 8, 0, 0.05, 12.45)
+    A.prism("plaster", 0.6, 0.42, 13.1, 13.75, ST, 6, 0, -0.5)
+    A.figure("plaster", 0, 13.75, -0.5, 2.1, ST * 1.02, 0, la=((0.2, 0.82, 0.0), (0.12, 1.05, 0.05)), ra=((-0.2, 0.82, 0.0), (-0.12, 1.05, 0.05)))
+    A.ball("plaster", 0, 16.35, -0.5, 0.78, ST * 0.95, 12, (0.95, 1.1, 0.95))
+
+
+def add_back(G, w):
+    p2, tr = A.triangulate(G)
+    for t in tr:
+        add("plaster", [(p2[i][0], p2[i][1], w) for i in t], ST * 0.95, (0, 0, -1))
+
+
+def statue_at(u, y, w, h):
+    with at(0, u, w, y):
+        A.figure("plaster", 0, 0, 0, h, C3(0.88, 0.84, 0.77), 0, la=((0.18, 0.62, 0.04), (0.1, 0.72 if int(u * 7) % 2 else 0.45, 0.12)), ra=((-0.18, 0.6, 0.0), (-0.16, 0.42, 0.05)), robe=True)
+
+
+def palace():
+    segs = list(A.sides(PLAN))
+    for a, b, L in segs:
+        mx, mz = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+        ax = abs(mx)
+        with A.side(a, b):
+            # the ground floor in deep courses, the string course, the main floor
+            for i in range(9):
+                y = FOUND if i == 0 else 0.45 * i - 0.05
+                y1 = 0.36 if i == 0 else 0.45 * (i + 1) - 0.09
+                A.rect("sillares", -L / 2 - 0.04, L / 2 + 0.04, y, y1, SG * RN.uniform(0.97, 1.03) * (0.9 if i == 0 else 1), 0.04); A.rect("sillares", -L / 2 - 0.01, L / 2 + 0.01, y1 - 0.06, y1 + 0.1, SG * 0.72, 0.01)
+            A.rect("plaster", -L / 2, L / 2, 4.1, 7.75, ST * RN.uniform(0.985, 1.01), 0.0)
+            if ax < 0.1 and mz > 14:
+                south_centre(L)
+            elif ax < 0.1:                                      # the bedroom wing to the north
+                for u in (-3.3, 0.0, 3.3):
+                    tall(u, 1.45, 4.55, 7.0, blind=False); ground(u); railing(u - 0.95, u + 0.95, 4.3, 0.45); bx("plaster", u - 1.0, u + 1.0, 4.12, 4.3, 0, 0.5, ST, "xXZyY")
+                for u in (-5.2, -1.65, 1.65, 5.2):
+                    bx("plaster", u - 0.33, u + 0.33, 4.2, 7.7, 0, 0.12, ST * 1.02, "xXZ"); bx("plaster", u - 0.4, u + 0.4, 7.25, 7.7, 0, 0.2, ST * 1.04, "xXZy")
+                    for y in np.arange(4.5, 7.1, 0.55):
+                        bx("plaster", u - 0.37, u + 0.37, y, y + 0.36, 0, 0.17, ST, "xXyYZ")
+            elif mz > 13:                                       # the wings of the entrance front
+                if L > 5:
+                    tall(0, 1.35, 4.8, 6.75); ground(0); scrolls(-0.95, 0.95, 7.0, 7.65, 0.02, 5)
+                    for u in (-2.0, 2.0):
+                        niche(u, 4.85, 1.95, 0.8, 1.6); scrolls(u - 0.6, u + 0.6, 7.0, 7.65, 0.02, 7)
+                    for u in (-2.75, -1.2, 1.2, 2.75):
+                        for y in np.arange(4.35, 7.0, 0.5):
+                            bx("plaster", u - 0.24, u + 0.24, y, y + 0.38, 0, 0.1, ST, "xXyYZ")
+            elif abs(ax - 10.65) < 0.05 and L > 8:
+                for u in (-2.6, 2.6):
+                    tall(u, 1.35, 4.8, 7.0); ground(u)
+                for u in (-4.6, 4.6, 0):
+                    bx("plaster", u - 0.36, u + 0.36, 4.2, 7.7, 0, 0.1, ST * 1.02, "xXZ")
+                    for y in np.arange(4.35, 7.4, 0.5):
+                        bx("plaster", u - 0.4, u + 0.4, y, y + 0.36, 0, 0.15, ST, "xXyYZ")
+            elif ax > 12 and L > 5:                                       # the rounded pavilions of the side fronts
+                for u in (-1.95, 1.95):
+                    tall(u, 1.3, 4.5, 6.6); ground(u); balcony(u, 1.75, 4.2, 0.65, False); scrolls(u - 0.7, u + 0.7, 7.0, 7.6, 0.02, 9)
+                niche(0, 4.8, 2.4, 1.1, 1.85)
+                for u in (-2.85, -0.98, 0.98, 2.85):
+                    order(u, 0.22, 0.2)
+                ressaut(-3.0, -2.6, 0.45); ressaut(2.6, 3.0, 0.45); ressaut(-1.2, 1.2, 0.45)
+            elif L > 4 and mz < -11:
+                tall(0, 1.3, 4.8, 7.0, blind=False); ground(0)
+                for u in (-1.75, 1.75):
+                    niche(u, 4.85, 1.95, 0.8, 1.6) if L > 4.5 else None
+            elif L > 2.9 and mz > 0:
+                tall(0, 1.1, 4.8, 6.9); ground(0)
+            elif L > 2.2:
+                tall(0, 0.95, 4.8, 6.9)
+    A.mould("plaster", PLAN, [(0.0, 3.86), (0.14, 3.9), (0.14, 4.12), (0.0, 4.2)], ST * 1.02)
+    A.mould("plaster", PLAN, [(0.0, 7.6), (0.1, 7.62), (0.1, 7.74), (0.02, 7.76), (0.02, 8.06), (0.14, 8.1), (0.14, 8.26), (0.4, 8.32), (0.44, COR), (0.0, COR)], ST * 1.03)
+    for a, b, L in segs:                                        # modillions under the cornice
+        with A.side(a, b):
+            n = max(1, int(L / 0.42))
+            for i in range(n):
+                u = (i + 0.5) * L / n - L / 2
+                bx("plaster", u - 0.08, u + 0.08, 8.14, 8.31, 0.12, 0.36, ST, "xXyZ")
+    deck("lead", PLAN, COR + 0.02, LD * 1.5)
+    ring = offset(PLAN, 0.2)
+    n = len(ring)
+    for i in range(n):
+        a, b = ring[i], ring[(i + 1) % n]
+        mx, mz = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+        if (mz > 14.5 and abs(mx) < 4) or abs(mx) > 12 or mz < -11.8:
+            continue
+        balustrade([a, b], flat(COR), ST * 1.03)
+    for x, z in ring:
+        if z > -11.9 and z < 14:
+            bx("plaster", x - 0.28, x + 0.28, COR, 9.6, z - 0.28, z + 0.28, ST * 1.03); vase(x, 9.6, z, 0.75, ST * 1.02) if abs(z) > 3 else None
+    # attics: over the entrance, over the side pavilions and over the bedroom
+    bx("plaster", -4.6, 4.6, COR, 10.3, 11.6, 14.65, ST, "xXz")
+    A.mould("plaster", rect(-4.6, 4.6, 11.6, 14.65), [(0.0, 10.2), (0.12, 10.25), (0.3, 10.42), (0.34, 10.66), (0.0, 10.68)], ST * 1.04, top=ST)
+    for s in (-1, 1):
+        R = [(s * 8.4, -5.9), (s * 11.6, -5.9), (s * 12.35, -5.2), (s * 12.35, -0.5), (s * 11.6, 0.2), (s * 8.4, 0.2)]
+        for a, b, L in A.sides(R):
+            with A.side(a, b):
+                A.rect("plaster", -L / 2, L / 2, COR, 10.2, ST)
+                if L > 4 and abs(a[0]) > 12:
+                    for u in (-1.5, 1.5):
+                        eye(u, 9.4, 0.42, 0.28)
+                    scrolls(-0.8, 0.8, 9.0, 10.15, 0.02, 11, 0.2)
+                    for u in (-1.9, 1.9, -0.5, 0.5):
+                        statue_at(u, 10.55, -0.35, 1.25)
+        A.mould("plaster", R, [(0.0, 10.1), (0.1, 10.15), (0.26, 10.3), (0.3, 10.5), (0.0, 10.55)], ST * 1.04, top=ST * 0.95)
+    N = rect(-5.65, 5.65, -15.25, -2.0)
+    for a, b, L in A.sides(N):
+        with A.side(a, b):
+            A.rect("plaster", -L / 2, L / 2, COR, 10.5, ST)
+            for u in np.linspace(-L / 2, L / 2, 4 if L < 12 else 5)[:-1] + L / (6 if L < 12 else 8):
+                eye(u, 9.55, 0.75, 0.42, 0.03, ST * 0.88)
+    A.mould("plaster", N, [(0.0, 10.4), (0.1, 10.45), (0.28, 10.6), (0.32, 10.82), (0.0, 10.85)], ST * 1.04, top=LD * 1.3)
+    # roofs: standing seams on the bells, glazed ridge, iron stairs and the chimneys
+    bell(0.0, -8.6, 5.3, 6.3, 10.85, 3.3, 2.9)
+    for s in (-1, 1):
+        bell(s * 8.2, -5.0, 3.6, 6.3, COR + 0.3, 4.3, 2.4)
+    A.hip("lead", [(-10.2, 13.0), (10.2, 13.0), (10.2, 3.2), (-10.2, 3.2)], COR + 0.1, 1.6, LD * 1.15, inset=(4.5, 4.5))
+    for x, z in ((6.3, 1.2), (6.3, -11.0), (10.2, 2.0)):
+        for s in (-1, 1):
+            X = s * x
+            bx("plaster", X - 0.5, X + 0.5, COR, 14.9, z - 0.65, z + 0.65, ST); A.mould("plaster", rect(X - 0.5, X + 0.5, z - 0.65, z + 0.65), [(0.0, 14.5), (0.12, 14.6), (0.12, 14.75), (0.24, 14.85), (0.24, 15.05), (0.0, 15.1)], ST * 1.04, top=ST)
+            bx("plaster", X - 0.33, X + 0.33, 15.1, 15.7, z - 0.45, z + 0.45, ST); bx("lead", X - 0.45, X + 0.45, 15.7, 15.8, z - 0.57, z + 0.57, LD)
+
+
+def bell(cx, cz, ax, az, y0, h, D):
+    """A swelling roof of dark sheet with its seams, flat on top with a low glazed pyramid."""
+    P = [((ax - D * (1 - math.cos(t))), (az - D * (1 - math.cos(t))), y0 + h * math.sin(t)) for t in np.linspace(0, math.pi / 2, 7)]
+    for k, ((a0, b0, ya), (a1, b1, yb)) in enumerate(zip(P, P[1:])):
+        for s in (-1, 1):
+            c = LD * (0.92 + 0.07 * k)
+            add("lead", [(cx - a0, ya, cz + s * b0), (cx + a0, ya, cz + s * b0), (cx + a1, yb, cz + s * b1), (cx - a1, yb, cz + s * b1)], c, (0, 1 + k, 3 * s)); add("lead", [(cx + s * a0, ya, cz - b0), (cx + s * a0, ya, cz + b0), (cx + s * a1, yb, cz + b1), (cx + s * a1, yb, cz - b1)], c, (3 * s, 1 + k, 0))
+            for q in (-0.6, -0.2, 0.2, 0.6):                    # the raised seams
+                for (p, r, n) in (((cx + q * a0, ya, cz + s * b0), (cx + q * a1, yb, cz + s * b1), (0, 1, s)), ((cx + s * a0, ya, cz + q * b0), (cx + s * a1, yb, cz + q * b1), (s, 1, 0))):
+                    d = 0.05
+                    e = (d, 0) if n[0] == 0 else (0, d)
+                    f = lambda v, g: (v[0] + g * e[0] + n[0] * 0.05, v[1] + 0.04, v[2] + g * e[1] + n[2] * 0.05)                 # noqa: E731
+                    add("lead", [f(p, -1), f(p, 1), f(r, 1), f(r, -1)], LD * 1.7, n)
+            for q in (-1, 1):
+                limb("lead", (cx + s * a0, ya, cz + q * b0), (cx + s * a1, yb, cz + q * b1), 0.09, 0.09, LD * 1.5, 4)
+    a, b, y = P[-1]
+    R = rect(cx - a, cx + a, cz - b, cz + b)
+    A.mould("lead", R, [(0.1, y - 0.1), (0.15, y + 0.05), (0.0, y + 0.12)], LD * 1.4)
+    m = min(a, b)
+    A.hip("lead", [(cx - a, cz + b), (cx + a, cz + b), (cx + a, cz - b), (cx - a, cz - b)] if a >= b else [(cx + a, cz + b), (cx + a, cz - b), (cx - a, cz - b), (cx - a, cz + b)], y + 0.1, m * 0.45, LD * 1.9, inset=(m, m))
+
+
+def visitors():
+    q = np.random.default_rng(6)
+    cl = [C3(0.25, 0.33, 0.50), C3(0.62, 0.25, 0.28), C3(0.86, 0.84, 0.80), C3(0.3, 0.3, 0.33), C3(0.35, 0.55, 0.55), C3(0.75, 0.6, 0.35)]
+    S = [(q.uniform(-8, 8), q.uniform(18, 26), 0.0) for _ in range(16)] + [(q.uniform(-17, 17), q.uniform(80, 85), L_P) for _ in range(7)] + [(q.uniform(-3, 5), q.uniform(140, 153), L_T2B) for _ in range(6)] + [(q.uniform(25, 47), 2.6, L_N) for _ in range(5)] + [(q.uniform(-6, 6), q.uniform(-18.6, -16.6), L_N) for _ in range(5)] + [(-10.2, q.uniform(42, 70), L_P) for _ in range(4)]
+    for x, z, y in S:
+        h = q.uniform(0.92, 1.06)
+        with at(0, x, z, y + 0.02):
+            limb("tela", (0, 0, 0), (0, 0.85 * h, 0), 0.12, 0.15, cl[int(q.integers(6))] * 0.7, 5); limb("tela", (0, 0.85 * h, 0), (0, 1.45 * h, 0), 0.18, 0.17, cl[int(q.integers(6))], 5)
+            A.ball("tela", 0, 1.62 * h, 0, 0.12, C3(0.74, 0.58, 0.48), 5)
+    for u in np.arange(-6.5, 6.6, 1.3):                         # the barrier of the queue
+        A.prism("hierro", 0.04, 0.04, 0, 1.0, IR, 5, u, 18.0)
+        if u < 6:
+            limb("hierro", (u, 0.9, 18.0), (u + 1.3, 0.9, 18.0), 0.02, 0.02, IR, 3)
+    for x in (-3.4, 4.3, -8.4, 9.3):                            # orange trees in tubs on the terraces
+        for z, y in ((29.2, 0.0), (41.4, L_P), (110.3, L_T1), (138.6, L_T2B)):
+            A.prism("teja", 0.32, 0.42, y, y + 0.7, C3(0.60, 0.33, 0.22), 8, x, z); limb("madera", (x, y + 0.7, z), (x, y + 1.6, z), 0.04, 0.03, C3(0.35, 0.28, 0.2), 4); A.clump(x, y + 1.95, z, 0.6, GR, int(abs(x) * 9 + z), 6, 0.8)
+
+
+def lawns():
+    m = lawn_grid()
+    c = np.asarray(m.c)[m.f].mean(1)
+    e = m.v[m.f]
+    n = np.cross(e[:, 1] - e[:, 0], e[:, 2] - e[:, 0])
+    g = (c[:, 2] > 0.45) & (np.abs(n[:, 1]) > 0.93 * np.linalg.norm(n, axis=1))
+    for k, mat in ((g, "plaster"), (~g, "cesped")):
+        u, r = np.unique(m.f[k], return_inverse=True)
+        A.mesh(mat, Mesh(m.v[u], r.reshape(-1, 3), np.tile(np.array(GRAVEL) * 0.95, (len(u), 1)) if mat == "plaster" else np.minimum(np.asarray(m.c)[u], np.array(GRASS) * 1.12)))
+
+
 def main():
     global GP
-    out = ROOT / "models" / QID
-    out.mkdir(parents=True, exist_ok=True)
     plat = platforms()
     GP = garden_outline()
     gilt, water = [], []
-    stone_parts = palace() + plat
-    stone_parts += south_garden(gilt, water) + north_garden(gilt, water) + side_gardens(gilt, water)
-    plants = [lawn_grid()] + park_trees() + grotto()
-    main_m = merge(stone_parts)
-    plant_m = merge(plants)
-    gilt_m = merge(gilt)
-    # every water surface of the basins is drawn by pool(): pick them out by colour for the water material
-    water_m = merge(water) if water else Mesh()
-    parts = [("palace_and_garden", main_m), ("lawns_and_trees", plant_m, {"material": "foliage"}),
-             ("gilding", gilt_m, {"material": "gilt"}), ("cascade_water", water_m, {"material": "water"})]
-    tris, size = write_glb(out / "model.glb", parts, roughness=0.88,
-                           materials={"gilt": {"metallic": 0.75, "roughness": 0.35},
-                                      "water": {"metallic": 0.1, "roughness": 0.2},
-                                      "foliage": {"metallic": 0.0, "roughness": 1.0}})
-    allv = np.vstack([p[1].v for p in parts if len(p[1].v)])
-    lo, hi = allv.min(0), allv.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.1f}..{hi[0]:.1f}, "
-          f"y {lo[1]:.1f}..{hi[1]:.1f}, z {lo[2]:.1f}..{hi[2]:.1f}")
-    for name, m in (("palace+garden stone", main_m), ("lawns/trees", plant_m), ("gilt", gilt_m), ("water", water_m)):
-        print(f"  {name}: {m.tris:,}")
-    print("footprint:", json.dumps([[round(x, 1), round(z, 1)] for x, z in footprint()]))
+    palace()
+    route(plat + south_garden(gilt, water) + north_garden(gilt, water) + side_gardens(gilt, water))
+    route(gilt); route(water)
+    deck("cesped", rect(-10.6, 11.6, -46.0, -42.0), CASC_Y0 + 0.02, GRASS)
+    lawns()
+    route(park_trees() + grotto())
+    visitors()
+    save(QID, [[round(x, 1), round(z, 1)] for x, z in footprint()], vary=0.07, freq=0.05, plain=("gilt", "water", "glass", "tela"), join={"tela": "hierro", "glass": "hierro", "teja": "hierro", "losas": "sillares", "piedra": "sillares", "bronce": "hierro"})
 
 
 if __name__ == "__main__":

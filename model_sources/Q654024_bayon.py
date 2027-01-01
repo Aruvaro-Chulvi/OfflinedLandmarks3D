@@ -6,26 +6,12 @@ The building: late 12th – early 13th century, for the Khmer king Jayavarman VI
 Jayavarman VIII and later; the architects are not known. Public domain.
 
 What is modelled:
-- The cleared ground round the temple (the low platform of OSM way 579869569) with its kerb.
-- The outer gallery (the third enclosure) on its plinth, as it stands today: the inner wall with its long
-  bas-relief panels (as plain, darker panels on its outer face, towards the gallery), the outer row of square
-  pillars with broken architraves, a few stretches of the corbelled roof left next to the pavilions, the four
-  cruciform corner pavilions (their towers ruined) and the four axial gopuras with face towers broken above the
-  faces; steps on the axes.
-- The two libraries of the outer court, east of the inner gallery.
-- The inner gallery (second enclosure) on its raised base, with its roofed galleries, the doubled corners, the
-  axial gopuras and the towers along it (corners, entrances and between them), all face towers.
-- The upper terrace (first enclosure), cruciform, with its face towers round the centre and along the east arm,
-  the short galleries joining them, and the central round sanctuary with its eight radiating chapels and its
-  tower to 43 m, with four large faces on its upper part.
-- Every face tower: a redented shrine body with doors, a tier with the four calm, smiling faces (diadem, brows,
-  closed downcast eyes, nose, smiling lips, long ear-lobes), then receding tiers with antefixes up to a lotus
-  bud. 38 towers in all: 37 standing with faces (counting the central one) and the ruined corner towers of the
-  outer gallery without them.
-- The entrance terrace on the east (OSM relation 10925106) with its steps, its naga balustrades and its lions,
-  and a lower causeway joining it to the east gopura.
-- Not modelled: the carvings themselves, the interiors, the 16 demolished chapels of the outer court, the
-  basins either side of the east approach (Offlined draws the water from the map), the roads.
+- The outer gallery with its wall of reliefs, its pillars that lost their roof, the gopuras and corner pavilions; the two
+  libraries of the court; the inner gallery with its towers.
+- The upper terrace with the face towers (each with its two to four sculpted faces under the diadem and a broken lotus
+  top) and the round central tower with its chapels, 43 m high.
+- Loose blocks, trodden grass and earth, the forest round the clearing, visitors. Built with tools/khmerkit.py.
+- Not modelled: the reliefs and devatas, the interiors; the faces are one sculpted type, not portraits of each stone.
 
 Measurements (see meta.json for the sources):
 - Plan: OpenStreetMap — way 598533978 (the outer gallery with its redents: body about 123 × 130 m, 150 × 152 m
@@ -47,653 +33,262 @@ galleries in OSM), +X points north. Origin at the centre of the central tower (O
 """
 from __future__ import annotations
 
-import json
 import math
 import sys
 from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, lathe, tube, cap, walls, extrude, triangulate, grid, fbm, sstep, write_glb  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+import archkit as A  # noqa: E402
+import egyptkit as E  # noqa: E402
+import khmerkit as H  # noqa: E402
+import ottokit as O  # noqa: E402
+from archkit import at, bx  # noqa: E402
+from ground_fill import terrain_height  # noqa: E402
+from meshkit import Mesh, fbm  # noqa: E402
 
-rng = np.random.default_rng(654024)
-
-# ── Colours ─────────────────────────────────────────────────────────────
-SAND = (0.50, 0.49, 0.45)              # grey sandstone
-SAND_L = (0.58, 0.56, 0.51)            # sunlit sandstone, ledges, paving
-SAND_O = (0.53, 0.51, 0.46)            # wall bodies
-SAND_D = (0.22, 0.21, 0.19)            # doors, eye slits, shadowed openings
-RELIEF = (0.41, 0.40, 0.36)            # the bas-relief panels
-FACE = (0.57, 0.55, 0.50)
-ROOF = (0.45, 0.44, 0.40)
-LAT = (0.50, 0.36, 0.27)               # laterite of the platform kerb
-EARTH = (0.58, 0.50, 0.38)
-GRASS = (0.42, 0.52, 0.27)
-
-# levels
+QID = "Q654024"
 F_O = 1.0                              # outer gallery floor (plinth)
 F_I = 3.2                              # inner gallery floor
 F_U = 7.5                              # upper terrace
 TOP_C = 43.0                           # central tower
-# outer gallery: inner line (wall) and outer line (pillars), model axes (x north, z east)
 RI = (-55.5, 57.5, -53.5, 68.5)
 RO = (-60.0, 62.0, -58.0, 71.0)
-# inner gallery: outer line
 GI = (-32.0, 34.0, -30.3, 43.5)
-
-
-# ── Helpers (after model_sources/Q43473_angkor_wat.py) ──────────────────
-def B(x0, x1, y0, y1, z0, z1, c):
-    x0, x1 = sorted((x0, x1)); z0, z1 = sorted((z0, z1))
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
-
-
-def rect(x0, x1, z0, z1):
-    return [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
-
-
-def ccw(P):
-    P = [tuple(map(float, p)) for p in P]
-    a = sum(P[i][0] * P[(i + 1) % len(P)][1] - P[(i + 1) % len(P)][0] * P[i][1] for i in range(len(P)))
-    return P if a > 0 else P[::-1]
-
-
-def cross_ring(cx, cz, lx, lz, wx, wz):
-    P = [(wx, lz), (-wx, lz), (-wx, wz), (-lx, wz), (-lx, -wz), (-wx, -wz), (-wx, -lz), (wx, -lz), (wx, -wz),
-         (lx, -wz), (lx, wz), (wx, wz)]
-    return ccw([(cx + x, cz + z) for x, z in P])
-
-
-def redent(cx, cz, h, r):
-    return cross_ring(cx, cz, h, h, h - r, h - r)
-
-
-def round_ring(cx, cz, r, n=16):
-    return ccw([(cx + r * math.cos(2 * math.pi * (i + 0.5) / n), cz + r * math.sin(2 * math.pi * (i + 0.5) / n))
-                for i in range(n)])
-
-
-def loft(r0, y0, r1, y1, c, top=False):
-    r0, r1 = ccw(r0), ccw(r1)
-    n = len(r0)
-    v, f = [], []
-    for i in range(n):
-        j = (i + 1) % n
-        o = len(v)
-        v += [(r0[i][0], y0, r0[i][1]), (r0[j][0], y0, r0[j][1]), (r1[j][0], y1, r1[j][1]), (r1[i][0], y1, r1[i][1])]
-        f += [(o, o + 2, o + 1), (o, o + 3, o + 2)]
-    ms = [Mesh(v, f, c)]
-    if top:
-        ms.append(cap(r1, y1, c))
-    return merge(ms)
-
-
-def run(p0, p1, prof, c, seg=8.0, caps=True):
-    """A prism along p0 → p1 (x, z) with the closed profile prof = [(u, y)]; faces turned outwards."""
-    p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
-    L = float(np.linalg.norm(p1 - p0))
-    t = (p1 - p0) / L
-    nrm = np.array([-t[1], t[0]])
-    prof = [tuple(map(float, q)) for q in prof]
-    m = len(prof)
-    k = max(1, int(math.ceil(L / seg)))
-    uc = sum(q[0] for q in prof) / m; yc = sum(q[1] for q in prof) / m
-    v, f = [], []
-    for s in range(k + 1):
-        base = p0 + t * (L * s / k)
-        for u, y in prof:
-            p = base + nrm * u
-            v.append((p[0], y, p[1]))
-    for s in range(k):
-        for i in range(m):
-            j = (i + 1) % m
-            a, b, c2, d = s * m + i, s * m + j, (s + 1) * m + j, (s + 1) * m + i
-            f += [(a, b, c2), (a, c2, d)]
-    V = np.array(v); F = np.array(f)
-    A, Bv, C = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]
-    fn = np.cross(Bv - A, C - A)
-    cen = (A + Bv + C) / 3
-    sc = (cen[:, [0, 2]] - p0) @ t
-    ref = np.stack([p0[0] + t[0] * sc + nrm[0] * uc, np.full(len(sc), yc), p0[1] + t[1] * sc + nrm[1] * uc], 1)
-    flip = np.einsum("ij,ij->i", fn, cen - ref) < 0
-    F[flip] = F[flip][:, ::-1]
-    ms = [Mesh(V, F, c)]
-    if caps:
-        pts, tr = triangulate(prof)
-        for s, sgn in ((0, -1), (k, 1)):
-            base = p0 + t * (L * s / k)
-            P = np.array([(base[0] + nrm[0] * u, y, base[1] + nrm[1] * u) for u, y in pts])
-            tr2 = tr.copy()
-            a, b, c2 = P[tr2[:, 0]], P[tr2[:, 1]], P[tr2[:, 2]]
-            n2 = np.cross(b - a, c2 - a)
-            fl = (n2[:, [0, 2]] @ t) * sgn < 0
-            tr2[fl] = tr2[fl][:, ::-1]
-            ms.append(Mesh(P, tr2, c))
-    return merge(ms)
-
-
-def roof_prof(w, eave, ridge, over=0.45):
-    h = ridge - eave
-    a = w / 2 + over
-    return [(-a, eave), (a, eave), (a, eave + 0.22), (a * 0.72, eave + 0.55 * h), (a * 0.40, eave + 0.86 * h),
-            (0.0, ridge), (-a * 0.40, eave + 0.86 * h), (-a * 0.72, eave + 0.55 * h), (-a, eave + 0.22)]
-
-
-def gallery(p0, p1, fl, w, eave, ridge, plinth=None, win=True):
-    """A roofed gallery along p0 → p1: plinth, body, window bands (balustered windows), corbelled roof."""
-    ms = []
-    if plinth is not None:
-        ms.append(run(p0, p1, [(-w / 2 - 0.6, plinth), (w / 2 + 0.6, plinth), (w / 2 + 0.6, fl), (-w / 2 - 0.6, fl)], SAND))
-    ms.append(run(p0, p1, [(-w / 2, fl), (w / 2, fl), (w / 2, eave), (-w / 2, eave)], SAND_O))
-    ms.append(run(p0, p1, [(-w / 2 - 0.25, eave - 0.45), (w / 2 + 0.25, eave - 0.45), (w / 2 + 0.25, eave + 0.05),
-                           (-w / 2 - 0.25, eave + 0.05)], SAND_L, caps=False))
-    if win:
-        for s in (-1, 1):
-            u = s * (w / 2 + 0.04)
-            ms.append(run(p0, p1, [(u - 0.03, fl + 1.0), (u + 0.03, fl + 1.0), (u + 0.03, eave - 0.8), (u - 0.03, eave - 0.8)],
-                          SAND_D, seg=40.0, caps=False))
-    ms.append(run(p0, p1, roof_prof(w, eave, ridge), ROOF))
-    return ms
-
-
-def bud(t):
-    t = np.clip(t, 0, 1)
-    return (1 - t ** 2.1) ** 0.6 * (1 + 0.10 * np.sin(math.pi * t))
-
-
-def prasat(cx, cz, y0, y1, w0, ntier=4, c=SAND, finial=True, trunc=1.0):
-    """Khmer tower top (Q43473): tiers of a redented plan along a lotus-bud profile, antefixes, a lotus finial."""
-    ms = []
-    H = y1 - y0
-    body = 0.88 * H
-    for i in range(ntier):
-        t0, t1 = i / ntier, (i + 0.72) / ntier
-        if t0 >= trunc:
-            break
-        wa, wb = w0 * bud(t0), w0 * bud(t1) * 0.96
-        ya, yb = y0 + body * t0, y0 + body * t1
-        yc = y0 + body * (i + 1) / ntier
-        ms.append(loft(redent(cx, cz, wa, wa * 0.24), ya, redent(cx, cz, wb, wb * 0.24), yb, c))
-        wl = wb * 1.05
-        ms.append(loft(redent(cx, cz, wl, wl * 0.24), yb, redent(cx, cz, wl, wl * 0.24), yc, SAND_L if i % 2 else c,
-                       top=True))
-        a = wl * 0.92
-        hh = (yc - yb) * 1.8 + 0.3
-        for px, pz in ((a, a), (-a, a), (a, -a), (-a, -a), (0, wl), (0, -wl), (wl, 0), (-wl, 0)):
-            r = max(0.18, wl * 0.11)
-            ms.append(cyl(r, 0.0, hh, c, seg=4, caps=False).R(0, math.pi / 4, 0).T(cx + px, yc, cz + pz))
-    if finial and trunc >= 1.0:
-        wt = w0 * bud(0.97)
-        ms.append(lathe([(wt * 0.9, y0 + body), (wt * 1.05, y0 + body + 0.3 * (H - body)), (wt * 0.5, y0 + body + 0.7 * (H - body)),
-                         (0.05, y1)], SAND_L, seg=8).T(cx, 0, cz))
-    elif trunc < 1.0:
-        k = min(ntier, int(math.ceil(trunc * ntier)))
-        wl = w0 * bud((k - 1 + 0.72) / ntier) * 0.96 * 1.05
-        ms.append(cap(redent(cx, cz, wl * 0.8, wl * 0.2), y0 + body * k / ntier + 0.01, SAND_D))
-    return ms
-
-
-def gable_roof_cross(cx, cz, lx, lz, wx, wz, eave, ridge, c=ROOF):
-    return [run((cx - lx - 0.4, cz), (cx + lx + 0.4, cz), roof_prof(2 * wz, eave, ridge), c),
-            run((cx, cz - lz - 0.4), (cx, cz + lz + 0.4), roof_prof(2 * wx, eave, ridge + 0.05), c)]
-
-
-def pavilion(cx, cz, fl, lx, lz, wx, wz, eave, base=None, c=SAND_O, doors=True):
-    """A cruciform pavilion or gopura: body, doors at the four ends, crossing roofs. Returns (meshes, ridge)."""
-    ms = []
-    if base is not None:
-        ms.append(extrude(cross_ring(cx, cz, lx + 0.8, lz + 0.8, wx + 0.8, wz + 0.8), base, fl, SAND, top_c=SAND_L))
-    ms.append(extrude(cross_ring(cx, cz, lx, lz, wx, wz), fl, eave, c, top=False))
-    if doors:
-        dh = fl + min(3.0, eave - fl - 0.6)
-        ms += [B(cx + lx - 0.05, cx + lx + 0.06, fl, dh, cz - 0.9, cz + 0.9, SAND_D),
-               B(cx - lx - 0.06, cx - lx + 0.05, fl, dh, cz - 0.9, cz + 0.9, SAND_D),
-               B(cx - 0.9, cx + 0.9, fl, dh, cz + lz - 0.05, cz + lz + 0.06, SAND_D),
-               B(cx - 0.9, cx + 0.9, fl, dh, cz - lz - 0.06, cz - lz + 0.05, SAND_D)]
-    rr = eave + 0.55 * (wx + wz)
-    ms += gable_roof_cross(cx, cz, lx, lz, wx, wz, eave, rr)
-    return ms, rr
-
-
-def stairs(cx, cz, ax, length, width, y0, y1, n=None, c=SAND):
-    """A flight of steps going up from (cx, cz) along ax ('+z', '-z', '+x', '-x') over `length` metres."""
-    n = n or max(3, int(abs(y1 - y0) / 0.4))
-    ms = []
-    for i in range(n):
-        d0 = length * i / n
-        yt = y0 + (y1 - y0) * (i + 1) / n
-        if ax in ("+z", "-z"):
-            s = 1 if ax == "+z" else -1
-            ms.append(B(cx - width / 2, cx + width / 2, y0, yt, cz + s * d0, cz + s * length, c))
-        else:
-            s = 1 if ax == "+x" else -1
-            ms.append(B(cx + s * d0, cx + s * length, y0, yt, cz - width / 2, cz + width / 2, c))
-    return ms
-
-
-def solid(V, F, c):
-    """A small closed mesh with its faces turned away from its centre."""
-    V = np.asarray(V, float); F = np.asarray(F, np.int64)
-    cen = V.mean(0)
-    n = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
-    flip = np.einsum("ij,ij->i", n, V[F].mean(1) - cen) < 0
-    F[flip] = F[flip][:, ::-1]
-    return Mesh(V, F, c)
-
-
-# ── The faces ────────────────────────────────────────────────────────────
-def face(H, W):
-    """One face of Lokesvara, built facing +z on the plane z = 0, from y = 0 to H, W wide: the face slab, the
-    diadem, arched brows, heavy closed lids over downcast eyes, the nose, the smiling lips, the ear-lobes."""
-    ms = [B(-W / 2, W / 2, 0.06 * H, 0.86 * H, -0.3, 0.10, FACE),                         # face slab
-          B(-W * 0.36, W * 0.36, 0.0, 0.10 * H, -0.3, 0.06, FACE),                        # chin
-          B(-W / 2 - 0.15, W / 2 + 0.15, 0.84 * H, H, -0.3, 0.26, SAND_L),                # diadem
-          B(-W * 0.18, W * 0.18, 0.90 * H, 1.06 * H, -0.3, 0.30, SAND_L)]                 # its central jewel
-    r = 0.035 * H
-    for s in (-1, 1):
-        ms.append(tube([(s * 0.42 * W, 0.66 * H, 0.14), (s * 0.26 * W, 0.725 * H, 0.20), (s * 0.06 * W, 0.69 * H, 0.18)],
-                       r * 1.3, FACE, seg=4))                                               # brow
-        ms.append(tube([(s * 0.38 * W, 0.60 * H, 0.14), (s * 0.23 * W, 0.575 * H, 0.21), (s * 0.08 * W, 0.60 * H, 0.15)],
-                       r * 1.2, FACE, seg=4))                                               # lid
-        ms.append(tube([(s * 0.36 * W, 0.575 * H, 0.17), (s * 0.23 * W, 0.548 * H, 0.235), (s * 0.10 * W, 0.575 * H, 0.18)],
-                       r * 0.45, SAND_D, seg=4))                                            # closed eye
-        ms.append(B(s * 0.50 * W, s * 0.62 * W, 0.18 * H, 0.66 * H, -0.3, 0.05, FACE))    # ear
-        ms.append(B(s * 0.52 * W, s * 0.60 * W, 0.08 * H, 0.20 * H, -0.3, 0.02, FACE))    # long lobe
-    ms.append(solid([(0, 0.64 * H, 0.10), (0, 0.38 * H, 0.52), (-0.11 * W, 0.35 * H, 0.16), (0.11 * W, 0.35 * H, 0.16),
-                     (0, 0.35 * H, 0.10)], [(0, 2, 1), (0, 1, 3), (2, 4, 1), (1, 4, 3), (0, 3, 4), (0, 4, 2)], FACE))  # nose
-    ms.append(tube([(-0.20 * W, 0.275 * H, 0.15), (-0.09 * W, 0.245 * H, 0.22), (0, 0.255 * H, 0.24),
-                    (0.09 * W, 0.245 * H, 0.22), (0.20 * W, 0.275 * H, 0.15)], r * 1.1, FACE, seg=4))   # upper lip
-    ms.append(tube([(-0.18 * W, 0.262 * H, 0.17), (-0.08 * W, 0.230 * H, 0.235), (0.08 * W, 0.230 * H, 0.235),
-                    (0.18 * W, 0.262 * H, 0.17)], r * 0.4, SAND_D, seg=4))                  # the smile
-    ms.append(tube([(-0.13 * W, 0.205 * H, 0.15), (0, 0.19 * H, 0.22), (0.13 * W, 0.205 * H, 0.15)], r * 1.2, FACE, seg=4))  # lower lip
-    return merge(ms)
-
-
-def faces_on(cx, cz, y, half, H, W, dirs=(0, 1, 2, 3)):
-    """Faces on the sides of a square tower tier of half-width `half`, looking +z, +x, -z, -x (dirs 0..3)."""
-    base = face(H, W)
-    out = []
-    for d in dirs:
-        ang = d * math.pi / 2
-        out.append(base.copy().T(0, 0, half).R(0, ang, 0).T(cx, y, cz))
-    return out
-
-
-def face_tower(cx, cz, y0, top, w0, faces=True, trunc=1.0, body_k=0.30, porch=True):
-    """A Bayon face tower of half-width w0 from y0 to top: the redented shrine body with its doors, a cornice,
-    the tier with the four faces, then the receding tiers (prasat) to the lotus bud. trunc < 1: ruined above
-    the faces (or, without faces, a broken stump)."""
-    ms = []
-    H = top - y0
-    hb = body_k * H
-    y1 = y0 + hb
-    ms.append(extrude(redent(cx, cz, w0, w0 * 0.24), y0, y1, SAND_O, top=False))
-    if porch:
-        dh = min(2.6, hb - 0.8)
-        for d in range(4):
-            ang = d * math.pi / 2
-            ms.append(B(-0.7, 0.7, 0.0, dh, w0 - 0.05, w0 + 0.06, SAND_D).R(0, ang, 0).T(cx, y0, cz))
-    ms.append(loft(redent(cx, cz, w0 * 1.07, w0 * 0.26), y1, redent(cx, cz, w0 * 1.07, w0 * 0.26), y1 + 0.45, SAND_L, top=True))
-    y1 += 0.45
-    wt = w0 * 0.94
-    hf = min(1.45 * wt, 0.34 * H)
-    if faces:
-        y2 = y1 + hf
-        ms.append(extrude(redent(cx, cz, wt, wt * 0.22), y1, y2, SAND, top=False))
-        ms += faces_on(cx, cz, y1 + 0.04 * hf, wt, 0.88 * hf, 1.22 * wt)
-        ms.append(loft(redent(cx, cz, wt * 1.06, wt * 0.24), y2, redent(cx, cz, wt * 1.06, wt * 0.24), y2 + 0.4, SAND_L, top=True))
-        y2 += 0.4
-        if trunc < 1.0:
-            ms.append(extrude(redent(cx, cz, wt * 0.85, wt * 0.2), y2, y2 + 1.2, SAND, top_c=SAND_D))
-            return ms
-        ms += prasat(cx, cz, y2, top, wt * 0.80, ntier=4)
-    else:
-        ms += prasat(cx, cz, y1, top, wt, ntier=5, trunc=trunc)
-    return ms
-
-
-# ── The ground and the outer gallery ─────────────────────────────────────
-PLAT = (-76.7, 81.6, -76.8, 91.9)
-
-
-def ground():
-    """The cleared ground of the platform (OSM 579869569), worn grass and earth, and its low laterite kerb."""
-    x0, x1, z0, z1 = PLAT
-    m = grid(x0, x1, z0, z1, 32, 34, lambda X, Z: np.full_like(X, 0.06), GRASS)
-    p = m.v
-    n = fbm(p, 0.035, 41, 3)
-    col = np.array(GRASS)[None, :] * (1 - n[:, None] * 0.7) + np.array(EARTH)[None, :] * (n[:, None] * 0.7)
-    near = (p[:, 0] > RO[0] - 6) & (p[:, 0] < RO[1] + 6) & (p[:, 2] > RO[2] - 6) & (p[:, 2] < RO[3] + 6)
-    col[near] = col[near] * 0.45 + np.array(EARTH) * 0.55
-    m.c = col
-    kerb = [walls(rect(x0, x1, z0, z1), -0.8, 0.35, LAT), walls(rect(x0 + 0.8, x1 - 0.8, z0 + 0.8, z1 - 0.8), 0.06, 0.35, LAT, hole=True),
-            cap(rect(x0, x1, z0, z1), 0.35, LAT, holes=[rect(x0 + 0.8, x1 - 0.8, z0 + 0.8, z1 - 0.8)])]
-    return [m] + kerb
-
-
-def outer_gallery():
-    ms = []
-    xi0, xi1, zi0, zi1 = RI
-    xo0, xo1, zo0, zo1 = RO
-    # the plinth: a frame from the wall to beyond the pillars
-    ms.append(extrude(rect(xo0 - 0.7, xo1 + 0.7, zo0 - 0.7, zo1 + 0.7), -1.5, F_O, SAND, holes=[rect(xi0, xi1, zi0, zi1)], top_c=SAND_L))
-    ms.append(walls(rect(xo0 - 0.9, xo1 + 0.9, zo0 - 0.9, zo1 + 0.9), -0.2, 0.45, SAND_L))
-    # the wall with the bas-reliefs on its outer face (towards the gallery)
-    t = 1.1
-    WH = 5.2
-    ms.append(extrude(rect(xi0 - t, xi1 + t, zi0 - t, zi1 + t), F_O, WH, SAND_O, holes=[rect(xi0, xi1, zi0, zi1)], top_c=SAND))
-    ms.append(walls(rect(xi0 - t - 0.2, xi1 + t + 0.2, zi0 - t - 0.2, zi1 + t + 0.2), WH - 0.35, WH, SAND_L))
-    ms.append(walls(rect(xi0 - t - 0.05, xi1 + t + 0.05, zi0 - t - 0.05, zi1 + t + 0.05), F_O + 0.35, F_O + 3.3, RELIEF))
-    ms.append(walls(rect(xi0, xi1, zi0, zi1), -1.5, F_O, SAND, hole=True))
-    # pillars on the outer line with broken architraves
-    def pillars(p0, p1):
-        p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
-        L = float(np.linalg.norm(p1 - p0)); tt = (p1 - p0) / L
-        n = int(L // 3.1)
-        tops = []
-        for i in range(n + 1):
-            q = p0 + tt * (L * i / n)
-            if rng.random() < 0.06:
-                ms.append(B(q[0] - 0.3, q[0] + 0.3, F_O, F_O + rng.uniform(0.6, 1.8), q[1] - 0.3, q[1] + 0.3, SAND))
-                tops.append(None); continue
-            ms.append(B(q[0] - 0.32, q[0] + 0.32, F_O, F_O + 3.4, q[1] - 0.32, q[1] + 0.32, SAND_L))
-            ms.append(B(q[0] - 0.42, q[0] + 0.42, F_O + 3.4, F_O + 3.6, q[1] - 0.42, q[1] + 0.42, SAND))
-            tops.append(q)
-        for a, b in zip(tops[:-1], tops[1:]):
-            if a is None or b is None or rng.random() < 0.3:
-                continue
-            ms.append(B(min(a[0], b[0]) - 0.35, max(a[0], b[0]) + 0.35, F_O + 3.6, F_O + 4.25,
-                        min(a[1], b[1]) - 0.35, max(a[1], b[1]) + 0.35, SAND_O))
-    xp0, xp1, zp0, zp1 = xo0 + 0.4, xo1 - 0.4, zo0 + 0.4, zo1 - 0.4
-    for (a, b) in (((xp0, zp0 + 8), (xp0, -6.0)), ((xp0, 10.0), (xp0, zp1 - 8)),
-                   ((xp1, zp0 + 8), (xp1, -6.0)), ((xp1, 8.0), (xp1, zp1 - 8)),
-                   ((xp0 + 8, zp0), (-9.0, zp0)), ((6.0, zp0), (xp1 - 8, zp0)),
-                   ((xp0 + 8, zp1), (-6.0, zp1)), ((12.0, zp1), (xp1 - 8, zp1))):
-        pillars(a, b)
-    # what is left of the roof: stretches next to the pavilions and gopuras
-    w = (xi0 - xo0) + t * 0.0
-    def roof(p0, p1, u):
-        return run(p0, p1, roof_prof(4.6, F_O + 4.25, F_O + 6.6), ROOF)
-    mx = (xi0 - t + xo0) / 2, (xi1 + t + xo1) / 2
-    mz = (zi0 - t + zo0) / 2, (zi1 + t + zo1) / 2
-    for x in mx:
-        ms += [roof((x, zo0 + 7), (x, zo0 + 15), 0), roof((x, zo1 - 15), (x, zo1 - 7), 0), roof((x, 6.5), (x, 13.0), 0)]
-    for z in mz:
-        ms += [roof((xo0 + 7, z), (xo0 + 14, z), 0), roof((xo1 - 14, z), (xo1 - 7, z), 0), roof((-12.0, z), (-6.0, z), 0)]
-    return ms
-
-
-def outer_pavilions():
-    ms = []
-    mx = ((RI[0] - 1.1 + RO[0]) / 2, (RI[1] + 1.1 + RO[1]) / 2)
-    mz = ((RI[2] - 1.1 + RO[2]) / 2, (RI[3] + 1.1 + RO[3]) / 2)
-    # corner pavilions, their towers broken (no faces left)
-    for x in mx:
-        for z in mz:
-            m, rr = pavilion(x, z, F_O, 7.5, 7.5, 3.4, 3.4, F_O + 5.0, base=-1.5)
-            ms += m
-            ms += face_tower(x, z, rr - 0.6, rr + 10.0, 2.9, faces=False, trunc=0.45, porch=False)
-    # gopuras (OSM: east x -1.3…7.1 to z 81.6, west to z -67.3, north to x 80 with its steps, south to x -70.4)
-    gop = [((2.9, mz[1]), 10.0, 11.8, 4.2, 3.6, "+z", 81.6),
-           ((-1.4, mz[0]), 10.0, 11.0, 5.0, 3.6, "-z", -67.3),
-           ((mx[1], 0.8), 12.6, 9.5, 3.6, 5.0, "+x", 73.0),
-           ((mx[0], 2.1), 12.6, 9.5, 3.6, 5.0, "-x", -70.4)]
-    for (cx, cz), lx_or_lz, l2, wa, wb, ax, end in gop:
-        if ax in ("+z", "-z"):
-            m, rr = pavilion(cx, cz, F_O, l2, lx_or_lz, wa, wb, F_O + 5.6, base=-1.5)
-        else:
-            m, rr = pavilion(cx, cz, F_O, lx_or_lz, l2, wb, wa, F_O + 5.6, base=-1.5)
-        ms += m
-        ms += face_tower(cx, cz, rr - 0.8, rr + 12.0, 3.1, trunc=0.5, porch=False)
-        s = 1 if ax[0] == "+" else -1
-        if ax[1] == "z":
-            ms += stairs(cx, end + s * 2.4, "-z" if s > 0 else "+z", 2.4, 4.0, 0.0, F_O, 3)
-        else:
-            ms += stairs(end + s * 2.4, cz, "-x" if s > 0 else "+x", 2.4, 4.0, 0.0, F_O, 3)
-    # the north porch with its steps out to x = 80 (OSM)
-    ms.append(B(73.0, 79.0, -1.5, F_O - 0.1, -4.0, 5.5, SAND))
-    ms += stairs(80.0, 0.8, "-x", 1.0, 5.0, 0.0, F_O - 0.1, 2)
-    return ms
-
-
-def libraries():
-    """The two libraries of the outer court (OSM ways 503318833, 576746168): on a base, gabled, with a porch."""
-    ms = []
-    for cx, cz, hx, hz in ((-35.0, 56.3, 4.7, 7.1), (46.2, 53.2, 4.8, 7.4)):
-        ms.append(extrude(rect(cx - hx, cx + hx, cz - hz, cz + hz), -1.0, 1.5, SAND, top_c=SAND_L))
-        ms.append(extrude(rect(cx - hx + 0.9, cx + hx - 0.9, cz - hz + 0.9, cz + hz - 0.9), 1.5, 5.4, SAND_O, top=False))
-        ms.append(run((cx, cz - hz + 0.5), (cx, cz + hz - 0.5), roof_prof(2 * hx - 1.8, 5.4, 8.2), ROOF))
-        ms.append(B(cx - 1.6, cx + 1.6, 1.5, 6.2, cz - hz - 1.4, cz - hz + 1.0, SAND_O))           # west porch
-        ms.append(B(cx - 0.6, cx + 0.6, 1.5, 4.0, cz - hz - 1.45, cz - hz - 1.35, SAND_D))
-        ms += stairs(cx, cz - hz - 1.4 - 2.0, "+z", 2.0, 2.6, 0.0, 1.5, 4)
-        for s in (-1, 1):                                                               # side windows
-            for k in (-1, 0, 1):
-                ms.append(B(cx + s * (hx - 0.9) - 0.05, cx + s * (hx - 0.9) + 0.05, 2.4, 4.4, cz + k * 3.6 - 0.6,
-                            cz + k * 3.6 + 0.6, SAND_D))
-    return ms
-
-
-# ── The inner gallery ────────────────────────────────────────────────────
-def inner_gallery():
-    ms = []
-    x0, x1, z0, z1 = GI
-    # the raised base with its mouldings; the courts inside at the gallery floor
-    ms.append(extrude(rect(x0 - 1.4, x1 + 1.4, z0 - 1.4, z1 + 1.4), -1.5, 1.2, SAND, top_c=SAND_L))
-    ms.append(loft(rect(x0 - 1.0, x1 + 1.0, z0 - 1.0, z1 + 1.0), 1.2, rect(x0 - 0.4, x1 + 0.4, z0 - 0.4, z1 + 0.4), 1.9, SAND_L))
-    ms.append(extrude(rect(x0 - 0.4, x1 + 0.4, z0 - 0.4, z1 + 0.4), 1.9, F_I, SAND, top_c=SAND_D))
-    w = 4.6
-    gx0, gx1, gz0, gz1 = x0 + w / 2, x1 - w / 2, z0 + w / 2, z1 - w / 2
-    E, R = F_I + 3.6, F_I + 5.6
-    for p0, p1 in (((gx0, gz0 - w / 2), (gx0, gz1 + w / 2)), ((gx1, gz0 - w / 2), (gx1, gz1 + w / 2)),
-                   ((gx0 + w / 2, gz0), (gx1 - w / 2, gz0)), ((gx0 + w / 2, gz1), (gx1 - w / 2, gz1))):
-        ms += gallery(p0, p1, F_I, w, E, R)
-    towers = []
-    # the doubled corners: a cruciform pavilion with a face tower
-    for x in (gx0, gx1):
-        for z in (gz0, gz1):
-            m, rr = pavilion(x, z, F_I, 5.4, 5.4, 3.0, 3.0, E + 0.4)
-            ms += m
-            towers.append((x, z, rr - 0.5, 21.5, 2.9))
-    # the axial gopuras (OSM: north arm z 1.85, south 4.55, west x -1.1, east 0) with their outer steps
-    for (cx, cz), ax in (((gx1, 1.85), "+x"), ((gx0, 4.55), "-x"), ((-1.1, gz0), "-z"), ((0.0, gz1), "+z")):
-        if ax[1] == "x":
-            m, rr = pavilion(cx, cz, F_I, 4.6, 6.4, 3.4, 3.0, E + 0.8)
-        else:
-            m, rr = pavilion(cx, cz, F_I, 6.4, 4.6, 3.0, 3.4, E + 0.8)
-        ms += m
-        towers.append((cx, cz, rr - 0.5, 23.0, 3.1))
-        s = 1 if ax[0] == "+" else -1
-        if ax[1] == "x":
-            ms += stairs(cx + s * (4.6 + 3.6), cz, "-x" if s > 0 else "+x", 3.6, 3.6, 0.0, F_I, 8)
-        else:
-            ms += stairs(cx, cz + s * (4.6 + 3.6), "-z" if s > 0 else "+z", 3.6, 3.6, 0.0, F_I, 8)
-    # towers between the corners and the gopuras
-    for x in (gx0, gx1):
-        for z in (-13.0, 22.5):
-            m, rr = pavilion(x, z, F_I, 3.4, 3.6, 2.8, 2.8, E + 0.5, doors=False)
-            ms += m
-            towers.append((x, z, rr - 0.5, 20.5, 2.7))
-    for z in (gz0, gz1):
-        for x in (-15.0, 16.5):
-            m, rr = pavilion(x, z, F_I, 3.6, 3.4, 2.8, 2.8, E + 0.5, doors=False)
-            ms += m
-            towers.append((x, z, rr - 0.5, 20.5, 2.7))
-    for cx, cz, y0, top, w0 in towers:
-        ms += face_tower(cx, cz, y0, top + rng.uniform(-0.8, 0.8), w0, porch=False, body_k=0.12)
-    return ms
-
-
-# ── The upper terrace and the central sanctuary ──────────────────────────
 UPPER = [(23.1, 13.7), (16.4, 13.9), (16.4, 25.9), (9.7, 25.9), (9.8, 38.5), (-9.7, 38.5), (-9.8, 26.2),
          (-15.4, 26.2), (-15.5, 15.5), (-27.0, 15.4), (-27.0, -6.2), (-15.8, -6.3), (-15.9, -14.8), (-9.0, -14.9),
          (-9.1, -25.3), (6.9, -25.3), (7.0, -15.4), (13.5, -15.4), (13.5, -10.1), (29.0, -10.1), (29.0, 13.8)]
-
-
-def upper_terrace():
-    ms = []
-    P = ccw(UPPER)
-    ms.append(extrude(P, F_I - 0.2, F_U - 0.5, SAND, top=False))
-    from meshkit import offset
-    ms.append(loft(P, F_U - 0.5, offset(P, 0.35), F_U - 0.15, SAND_L))
-    ms.append(extrude(offset(P, 0.35), F_U - 0.15, F_U, SAND_L, top_c=SAND))
-    # stairs from the courts up to the terrace, on the four corners of the core
-    for (cx, cz, ax) in ((16.4, 20.0, "+x"), (-15.5, 21.0, "-x"), (13.5, -12.8, "+x"), (-15.9, -10.5, "-x")):
-        s = 1 if ax[0] == "+" else -1
-        ms += stairs(cx + s * 3.4, cz, "-x" if s > 0 else "+x", 3.4, 2.2, F_I, F_U, 10)
-    # towers of the terrace (OSM building:parts and the plan), half-widths, tops
-    T = [((17.3, 1.0), 3.5, 26.0), ((-18.7, 0.0), 3.6, 26.0), ((0.5, -18.6), 3.5, 26.0), ((0.1, 17.8), 3.7, 26.5),
-         ((0.4, 28.7), 3.4, 25.0), ((10.2, 17.0), 2.5, 22.5), ((-9.9, 19.1), 2.5, 22.5),
-         ((12.5, -11.5), 2.6, 23.0), ((-12.5, -11.0), 2.6, 23.0), ((12.6, 9.2), 2.5, 22.0), ((-12.6, 9.4), 2.5, 22.0),
-         ((7.0, 34.5), 2.4, 21.0), ((-7.0, 34.5), 2.4, 21.0)]
-    # galleries joining them: the cross galleries to the axial towers and on to the inner gopuras
-    gal = [((9.0, 0.5), (14.2, 0.9)), ((20.7, 1.2), (29.2, 1.8)), ((-9.0, 0.3), (-15.2, 0.1)), ((-22.2, 0.5), (-27.4, 4.5)),
-           ((0.3, -9.0), (0.4, -15.2)), ((0.6, -22.0), (-1.0, -25.6)), ((0.0, 9.0), (0.1, 14.2)), ((0.2, 21.4), (0.3, 25.4)),
-           ((0.4, 32.0), (0.1, 38.6)), ((10.2, 13.3), (10.2, 3.6)), ((-9.9, 15.4), (-9.9, 3.6)), ((7.0, 28.8), (3.6, 28.8)),
-           ((-7.0, 28.8), (-3.6, 28.8))]
-    for p0, p1 in gal:
-        ms += gallery(p0, p1, F_U, 3.8, F_U + 3.0, F_U + 4.8, win=False)
-    for (cx, cz), w0, top in T:
-        ms += face_tower(cx, cz, F_U, top, w0, body_k=0.22)
-    return ms
-
-
-def central_tower():
-    """The round central sanctuary (OSM 572387375, 20 m across) with eight radiating chapels, the round tiers,
-    a tier with four large faces and the stepped top to 43 m."""
-    ms = []
-    y0 = F_U
-    ms.append(extrude(round_ring(0, 0, 10.4, 16), y0 - 0.5, y0 + 0.5, SAND, top_c=SAND_L))
-    ms.append(extrude(round_ring(0, 0, 9.6, 16), y0 + 0.5, y0 + 9.0, SAND_O, top=False))
-    ms.append(loft(round_ring(0, 0, 10.0, 16), y0 + 9.0, round_ring(0, 0, 10.0, 16), y0 + 9.6, SAND_L, top=True))
-    # radiating chapels: little shrines with gabled porches all round
-    for k in range(8):
-        ang = k * math.pi / 4
-        ch = merge([B(-2.4, 2.4, 0.0, 6.4, 6.0, 12.6, SAND_O),
-                    B(-1.0, 1.0, 0.0, 3.0, 12.6, 12.7, SAND_D),
-                    run((0.0, 6.0), (0.0, 13.0), roof_prof(4.8, 6.4, 8.6), ROOF)])
-        ms.append(ch.R(0, ang, 0).T(0, y0, 0))
-    # round tiers
-    rs = [(y0 + 9.6, 8.8), (y0 + 12.2, 7.9), (y0 + 14.6, 7.1), (y0 + 16.8, 6.4)]
-    for (ya, ra), (yb, rb) in zip(rs[:-1], rs[1:]):
-        ms.append(loft(round_ring(0, 0, ra, 16), ya, round_ring(0, 0, rb * 1.02, 16), yb - 0.4, SAND))
-        ms.append(loft(round_ring(0, 0, rb * 1.08, 16), yb - 0.4, round_ring(0, 0, rb * 1.08, 16), yb, SAND_L, top=True))
-        for k in range(16):                                                        # antefixes
-            a = 2 * math.pi * k / 16
-            ms.append(cyl(0.35, 0.0, 1.4, SAND, seg=4, caps=False).T(rb * 1.02 * math.cos(a), yb, rb * 1.02 * math.sin(a)))
-    # the face tier (the round mass is carved into four faces towards the cardinal points)
-    yf = y0 + 16.8
-    hf = 6.0
-    wt = 5.7
-    ms.append(extrude(redent(0, 0, wt, wt * 0.22), yf, yf + hf, SAND, top=False))
-    ms += faces_on(0, 0, yf + 0.2, wt, 0.9 * hf, 1.25 * wt)
-    ms.append(loft(redent(0, 0, wt * 1.06, wt * 0.24), yf + hf, redent(0, 0, wt * 1.06, wt * 0.24), yf + hf + 0.5, SAND_L, top=True))
-    ms += prasat(0, 0, yf + hf + 0.5, TOP_C, wt * 0.82, ntier=6)
-    return ms
-
-
-# ── The east terrace ─────────────────────────────────────────────────────
-def naga_rail(p0, p1, y, heads=(True, True)):
-    ms = [tube([(p0[0], y + 0.85, p0[1]), (p1[0], y + 0.85, p1[1])], 0.3, SAND, seg=6)]
-    d = math.dist(p0, p1)
-    n = max(2, int(d // 2.6))
-    for i in range(n + 1):
-        x = p0[0] + (p1[0] - p0[0]) * i / n; z = p0[1] + (p1[1] - p0[1]) * i / n
-        ms.append(B(x - 0.2, x + 0.2, y, y + 0.7, z - 0.2, z + 0.2, SAND_L))
-    for end, (q, o) in enumerate(((p0, p1), (p1, p0))):
-        if not heads[end]:
-            continue
-        dz = np.subtract(q, o); dz = dz / np.linalg.norm(dz)
-        ang = math.atan2(dz[0], dz[1])
-        hood = [tube([(0, y + 0.85, -0.6), (0, y + 1.6, 0.3), (0, y + 2.3, 0.5)], 0.36, SAND, seg=6)]
-        prof = [(0.0, y + 1.5)] + [(1.2 * math.sin(math.pi * (k / 8 - 0.5)), y + 1.5 + 1.5 * math.cos(math.pi * (k / 8 - 0.5)))
-                                   for k in range(9)]
-        hood.append(run((0.0, 0.35), (0.0, 0.65), prof, SAND))
-        for h in hood:
-            ms.append(h.R(0, ang, 0).T(q[0], 0, q[1]))
-    return ms
-
-
-def lion(x, z, y, ang):
-    m = merge([B(-0.6, 0.6, 0.0, 0.9, -0.9, 0.9, SAND), B(-0.5, 0.5, 0.9, 2.0, 0.1, 0.95, SAND),
-               B(-0.45, 0.45, 1.7, 2.3, 0.7, 1.25, SAND_L)])
-    return m.R(0, ang, 0).T(x, y, z)
-
-
-def east_terrace():
-    """The entrance terrace (OSM relation 10925106, z 98–151) and a lower causeway to the east gopura."""
-    ms = []
-    h = 1.8
-    xc = 4.0
-    parts = [(xc - 7.5, xc + 7.5, 98.3, 128.2), (xc - 12.0, xc + 12.0, 128.0, 144.0), (xc - 4.2, xc + 4.2, 143.8, 151.2)]
-    for x0, x1, z0, z1 in parts:
-        ms.append(extrude(rect(x0, x1, z0, z1), -1.0, h - 0.35, SAND))
-        ms.append(loft(rect(x0, x1, z0, z1), h - 0.35, rect(x0 - 0.3, x1 + 0.3, z0 - 0.3, z1 + 0.3), h - 0.1, SAND_L))
-        ms.append(extrude(rect(x0 - 0.3, x1 + 0.3, z0 - 0.3, z1 + 0.3), h - 0.1, h, SAND_L, top_c=SAND_L))
-    # the lower causeway from the gopura steps to the terrace (not in OSM: estimated)
-    ms.append(extrude(rect(xc - 4.5, xc + 4.5, 83.8, 98.4), -1.0, 0.9, SAND, top_c=SAND_L))
-    ms += stairs(xc, 98.3 - 0.01, "-z", 0.01, 6.0, 0.9, 0.9, 1)
-    ms += stairs(xc, 98.4 - 2.2, "+z", 2.2, 6.0, 0.9, h, 3)
-    # steps down at the east end and on the sides of the cross
-    ms += stairs(xc, 151.2 + 3.0, "-z", 3.0, 6.0, 0.0, h, 5)
-    for s in (-1, 1):
-        ms += stairs(xc + s * 12.0 + s * 3.0, 136.0, "-x" if s > 0 else "+x", 3.0, 5.0, 0.0, h, 5)
-        ms += naga_rail((xc + s * 7.0, 100.0), (xc + s * 7.0, 127.5), h, heads=(True, True))
-        ms.append(lion(xc + s * 3.6, 150.3, h, 0.0))
-        ms.append(lion(xc + s * 3.0, 97.6, h, math.pi))
-    return ms
-
-
-# ── Build ────────────────────────────────────────────────────────────────
-def weather(m, seed, amount=0.5):
-    """Grey sandstone with patches, dark lichen streaks running down, darker low down."""
-    p = m.v
-    k = 0.86 + 0.24 * fbm(p, 0.11, seed, 3)
-    st = sstep(0.40, 0.66, fbm(p, (0.30, 0.035, 0.30), seed + 5, 3))
-    pa = sstep(0.42, 0.72, fbm(p, 0.045, seed + 9, 2))
-    low = sstep(3.0, 0.0, p[:, 1]) * 0.25
-    a = np.clip(amount * (0.85 * st + 0.65 * pa) + low, 0, 0.85)[:, None]
-    dark = np.array([0.16, 0.17, 0.14])
-    m.c = np.clip(m.c * k[:, None] * (1 - a) + dark * a, 0, 1)
-    return m
-
-
-def build():
-    m_ground = merge(ground())
-    m_outer = weather(merge(outer_gallery() + outer_pavilions()), 3, 0.8)
-    m_lib = weather(merge(libraries()), 5, 0.8)
-    m_inner = weather(merge(inner_gallery()), 7, 0.85)
-    m_upper = weather(merge(upper_terrace() + central_tower()), 9, 0.9)
-    m_east = weather(merge(east_terrace()), 11, 0.7)
-    return [("temple_upper", m_upper), ("inner_gallery", m_inner), ("outer_gallery", m_outer), ("libraries", m_lib),
-            ("east_terrace", m_east), ("ground", m_ground)]
-
-
+PLAT = (-76.7, 81.6, -76.8, 91.9)
 FOOTPRINT = [(PLAT[0] - 1, PLAT[2] - 1), (PLAT[1] + 1, PLAT[2] - 1), (PLAT[1] + 1, PLAT[3] + 1),
              (19.0, PLAT[3] + 1), (19.0, 155.5), (-11.0, 155.5), (-11.0, PLAT[3] + 1), (PLAT[0] - 1, PLAT[3] + 1)]
 
 
+H.LITE, H.RIB = True, 1.6
+H.STONE = np.array((0.58, 0.545, 0.47))
+H.LIGHT = np.array((0.68, 0.635, 0.55))
+H.ROOF = np.array((0.48, 0.455, 0.40))
+H.RNG = np.random.default_rng(654)
+GRASS = np.array((0.40, 0.48, 0.22))
+EARTH = np.array((0.62, 0.50, 0.36))
+WARM = np.array((0.68, 0.56, 0.42))                          # the ochre side of the sandstone
+GX, GZ = (GI[0] + 2.3, GI[1] - 2.3), (GI[2] + 2.3, GI[3] - 2.3)   # centre lines of the inner gallery
+
+
+def hue(seed):
+    """Each tower has its own mix of grey and ochre stone."""
+    return H.STONE + (WARM - H.STONE) * np.random.default_rng(seed).uniform(0, 0.75)
+
+
+def ground():
+    x0, x1, z0, z1 = PLAT
+    X, Z = np.linspace(x0, x1, 27), np.linspace(z0, z1, 29)
+    V = np.array([(x, 0.06, z) for z in Z for x in X])
+    n = fbm(V, 0.04, 41, 3)
+    d = np.maximum(np.maximum(RO[0] - V[:, 0], V[:, 0] - RO[1]), np.maximum(RO[2] - V[:, 2], V[:, 2] - RO[3]))
+    k = np.clip(n * 0.9 + np.clip(1 - np.abs(d - 3) / 8, 0, 1) * 0.55, 0, 1)[:, None]
+    F = [f for j in range(28) for i in range(26) for q in [j * 27 + i] for f in ((q, q + 27, q + 1), (q + 1, q + 27, q + 28))]
+    A.mesh("suelo", Mesh(V, F, GRASS * (1 - k) + EARTH * k))
+    R = np.random.default_rng(3)
+    for xa, xb, za, zb in ((RI[0] + 1, GI[0] - 2.5, RI[2] + 1, RI[3] - 1), (GI[1] + 2.5, RI[1] - 1, RI[2] + 1, RI[3] - 1), (GI[0] - 2.5, GI[1] + 2.5, RI[2] + 1, GI[2] - 2.5), (GI[0] - 2.5, GI[1] + 2.5, GI[3] + 2.5, RI[3] - 1)):
+        nx, nz = max(1, round((xb - xa) / 6)), max(1, round((zb - za) / 6))          # trodden earth and grass over the floor of the court
+        for i in range(nx):
+            for j in range(nz):
+                k = np.clip(R.normal(0.72, 0.18), 0, 1)
+                A.add("suelo", [(xa + (xb - xa) * (i + a) / nx, F_O + 0.12, za + (zb - za) * (j + b) / nz) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))], GRASS * (1 - k) + EARTH * 0.92 * k, (0, 1, 0))
+    P = np.array(H.rring(x0, x1, z0, z1, 12))
+    H.skin("mamposteria", [(H.grown(P, 0.6), -0.8), (H.grown(P, 0.6), 0.1), (H.grown(P, 0.3), 0.1), (H.grown(P, 0.3), 0.36), (H.grown(P, -0.8), 0.36), (H.grown(P, -0.8), 0.05)], H.LATERITE, jit=0.14)
+    with at(0, 0, 0):
+        E.rocks("sillares", 190, lambda R: (lambda s, e, f: (s, 0.05, 1.5 + e) if f < 0.35 else ((-66 - e * 0.5, 0.05, s) if f < 0.65 else (69 + e * 0.5, 0.05, s)) if f < 0.9 else (s, 0.05, 80 + e))(R.uniform(-58, 60), R.uniform(0, 8), R.random()) if R.random() < 0.72
+                else (R.choice([-1, 1]) * R.uniform(39, 51) + 1, F_O + 0.1, R.uniform(-45, 60)), 1.15, H.STONE, 8)
+
+
+def outer_gallery():
+    """The gallery of the bas-reliefs: its wall, the pillars with what is left of their beams, and a few stretches of vault."""
+    R = np.random.default_rng(4)
+    xi0, xi1, zi0, zi1 = RI
+    xo0, xo1, zo0, zo1 = RO
+    H.plinth(H.rring(xo0 - 0.4, xo1 + 0.4, zo0 - 0.4, zo1 + 0.4, 10), 0.0, F_O, prof=H.PLINTH, top=H.LIGHT * 0.86)
+    for k, (a, b) in enumerate((((xi0 - 1.1, zi1 + 1.1), (xi1 + 1.1, zi1 + 1.1)), ((xi1 + 1.1, zi1 + 1.1), (xi1 + 1.1, zi0 - 1.1)), ((xi1 + 1.1, zi0 - 1.1), (xi0 - 1.1, zi0 - 1.1)), ((xi0 - 1.1, zi0 - 1.1), (xi0 - 1.1, zi1 + 1.1)))):
+        L = math.dist(a, b)
+        out = (xo1 - xi1 if k == 1 else xi0 - xo0 if k == 3 else zo1 - zi1 if k == 0 else zi0 - zo0) - 1.5
+        mid = {0: 2.9, 1: -0.8, 2: 1.4, 3: 2.1}[k]                    # the gopura on this side
+        with A.side(a, b):
+            cu = (a[0] + b[0]) / 2 if k in (0, 2) else (a[1] + b[1]) / 2
+            g = (mid - cu) * (1 if k in (0, 3) else -1)
+            n = int(L / 4.2)
+            hs = [R.uniform(4.6, 5.3) for _ in range(n + 1)]
+            for i in range(n):
+                u0, u1 = -L / 2 + L * i / n, -L / 2 + L * (i + 1) / n
+                c = H.tone(H.STONE, 0.1)
+                h = hs[i]
+                bx(H.MAT, u0, u1, F_O, h, -1.1, 0, c, "ZzY" + ("x" if i and hs[i - 1] < h else "") + ("X" if i < n - 1 and hs[i + 1] < h else ""))
+                A.rect(H.MAT, u0, u1, F_O + 0.3, F_O + 0.55, c * 1.1, 0.08)
+                for r in range(3):                                        # the registers of the reliefs
+                    A.rect(H.MAT, u0 + 0.05, u1 - 0.05, F_O + 0.62 + 0.95 * r, F_O + 1.5 + 0.95 * r, np.clip(H.STONE * R.uniform(0.66, 0.88), 0, 1), 0.05)
+            m = int(L / 3.0)
+            on = []
+            for i in range(m + 1):
+                u = -L / 2 - 2.2 + (L + 4.4) * i / m
+                ok = abs(u - g) > 7.4 and abs(u) < L / 2 - 4.5
+                h = 3.4 if R.random() > 0.12 else R.uniform(0.7, 2.4)
+                on.append((u, ok and h == 3.4))
+                if ok:
+                    H.pillar(u, out, F_O, F_O + h, 0.3, H.STONE * 1.12)
+                    if R.random() < 0.55:
+                        H.pillar(u, out - 2.0, F_O, F_O + 3.4, 0.27, H.STONE * 1.05)
+            for (u, p), (v, q) in zip(on, on[1:]):
+                if p and q and R.random() < 0.72:
+                    bx(H.MAT, u - 0.3, v + 0.3, F_O + 3.4, F_O + 4.0, out - 0.35, out + 0.35, H.tone(H.STONE * 1.03, 0.1))
+                    if R.random() < 0.3:
+                        bx(H.MAT, u + 0.2, v - 0.6, F_O + 4.0, F_O + 4.5, out - 0.3, out + 0.3, H.tone(H.STONE, 0.1))
+            for u0, u1 in ((-L / 2 + 5, -L / 2 + 13), (L / 2 - 14, L / 2 - 5), (g - 13, g - 6.5), (g + 6.5, g + 11)):      # the roof that is left
+                with at(90, 0, out / 2 - 0.1):
+                    H.vault(out / 2 + 0.5, F_O + 4.1, F_O + 6.6, u0, u1, lost=0.12)
+
+
+def outer_pavilions():
+    mx = ((RI[0] - 1.1 + RO[0]) / 2, (RI[1] + 1.1 + RO[1]) / 2)
+    mz = ((RI[2] - 1.1 + RO[2]) / 2, (RI[3] + 1.1 + RO[3]) / 2)
+    for i, x in enumerate(mx):
+        for j, z in enumerate(mz):
+            y = H.pavilion(x, z, F_O, 7.4, 3.5, F_O + 4.7, F_O + 7.2, step=1.2)
+            H.prasat(x, z, y - 1.3, y + 9.5, 3.5, 4, trunc=0.45, worn=0.09, c=hue(i * 2 + j))
+            E.rocks("sillares", 12, lambda R: (x + R.uniform(-9, 9), F_O * 0.3, z + R.uniform(7, 11) * (1 if j else -1)), 1.2, H.STONE, i * 2 + j)
+    for n, (a, x, z, end, tr) in enumerate(((0, 2.9, mz[1], 81.6, 0.62), (180, -1.4, mz[0], -67.3, 0.5), (90, mx[1], 0.8, 73.0, 0.5), (270, mx[0], 2.1, -70.4, 0.55))):
+        ext = abs(end - (z if a in (0, 180) else x))
+        y = H.pavilion(x, z, F_O, [ext - 2.6, 10.5, 9.0, 10.5], 4.1, F_O + 5.6, F_O + 8.6, arms=(a, a + 90, a + 180, a + 270), porch=[2.6, 0, 1.8, 0], step=1.8)
+        H.face_tower(x, z, y - 2.2, y + 13.0, 4.0, hue(20 + n), fine=1, body=0.0, trunc=tr, head=6.0, tiers=3)
+        H.steps(a, x, z, 0, F_O, ext + 0.5, 1.8, 5.0)
+        for s in (-1, 1):
+            with at(a, x, z):
+                H.lion(s * 3.6, ext + 1.4, 0.1, 0, 1.15)
+
+
+def libraries():
+    for s, (cx, cz) in enumerate(((-36.5, 56.3), (46.2, 53.2))):
+        H.plinth(H.cross(cx, cz, 4.9, 7.4, 3.2, 5.2), F_O - 0.2, 4.0, prof=H.PLINTH)
+        H.pavilion(cx, cz, 4.0, [6.4, 4.2, 6.4, 4.2], 2.6, 7.3, 9.4, step=1.1, porch=[0.0, 0, 0.0, 0])
+        for a in (0, 180):
+            H.steps(a, cx, cz, F_O - 0.2, 4.0, 7.9, 3.4, 2.6)
+
+
+def inner_gallery():
+    """The second enclosure on its base, and the ring of face towers that rises over it."""
+    x0, x1, z0, z1 = GI
+    H.plinth(H.rring(x0, x1, z0, z1, 9), F_O - 0.4, F_I, prof=H.PLINTH, top=H.STONE * 0.8, k=1.3)
+    Y, e, r, W = F_I, F_I + 3.7, F_I + 6.0, 4.6
+    c0, c1 = 5.2, 5.0
+    for (xa, xb, z, t) in ((GX[0], GX[1], z1, 1), (GX[0], GX[1], z0, -1)):
+        cut = [xa + c0, -15 - 3.6, -15 + 3.6, -5.2, 5.2, 16.5 - 3.6, 16.5 + 3.6, xb - c1]
+        for u, v in zip(cut[::2], cut[1::2]):
+            a, b = ((u, z), (v, z)) if t > 0 else ((v, z), (u, z))
+            H.gallery(a, b, Y, W, e, r, out="pillars", back="wall", step=2.5, rib=1.2)
+    for (za, zb, x, t) in ((GZ[0], GZ[1], x1, 1), (GZ[0], GZ[1], x0, -1)):
+        cut = [za + c0, -13 - 3.6, -13 + 3.6, 1.85 - 5 if t > 0 else 4.55 - 5, 1.85 + 5 if t > 0 else 4.55 + 5, 22.5 - 3.6, 22.5 + 3.6, zb - c1]
+        for u, v in zip(cut[::2], cut[1::2]):
+            a, b = ((x, v), (x, u)) if t > 0 else ((x, u), (x, v))
+            H.gallery(a, b, Y, W, e, r, out="pillars", back="wall", step=2.5, rib=1.2)
+    T = [(x, z, 5.4, 3.0, 21.5, 0.0) for x in GX for z in GZ]
+    T += [(x, z, 3.7, 2.8, 20.5, 0.0) for x in GX for z in (-13.0, 22.5)] + [(x, z, 3.7, 2.8, 20.5, 0.0) for z in GZ for x in (-15.0, 16.5)]
+    G4 = [(90, GX[1], 1.85), (270, GX[0], 4.55), (180, -1.1, GZ[0]), (0, 0.0, GZ[1])]
+    for i, (x, z, l, w, top, _) in enumerate(T):
+        y = H.pavilion(x, z, Y, l, w, e + 0.3, r + 0.3, step=1.1)
+        H.face_tower(x, z, y - 1.8, top + H.RNG.uniform(-0.9, 0.9), w * 1.06, hue(40 + i), fine=1, body=0.0, tiers=3, turn=H.RNG.uniform(-1.5, 1.5))
+    for i, (a, x, z) in enumerate(G4):
+        y = H.pavilion(x, z, Y, [5.0, 5.2, 4.6, 5.2], 3.3, e + 0.8, r + 0.9, arms=(a, a + 90, a + 180, a + 270), porch=[2.2, 0, 0, 0], step=1.5)
+        H.face_tower(x, z, y - 2.0, 23.5, 3.4, hue(60 + i), fine=1, body=0.0, tiers=3)
+        H.steps(a, x, z, F_O - 0.4, F_I, 7.9, 3.4, 3.4)
+        with at(a, x, z):
+            for s in (-1, 1):
+                H.lion(s * 2.6, 10.6, F_O + 0.3, 0, 1.0)
+
+
+def upper_terrace():
+    H.plinth(UPPER, F_I, F_U, prof=H.PLINTH, top=H.LIGHT * 0.84, k=0.9)
+    for a, cx, cz in ((90, 16.4, 20.0), (270, -15.5, 21.0), (90, 13.5, -12.8), (270, -15.9, -10.5)):
+        H.steps(a, cx, cz, F_I, F_U, 0.6, 3.6, 2.3)
+    T = [((17.3, 1.0), 3.3, 26.0), ((-18.7, 0.0), 3.4, 26.0), ((0.5, -18.6), 3.3, 26.0), ((0.1, 17.8), 3.4, 26.5),
+         ((0.4, 28.7), 3.3, 25.0), ((10.2, 17.0), 2.5, 22.5), ((-9.9, 19.1), 2.5, 22.5), ((12.5, -11.5), 2.6, 23.0), ((-12.5, -11.0), 2.6, 23.0), ((12.6, 9.2), 2.5, 22.0), ((-12.6, 9.4), 2.5, 22.0),
+         ((7.0, 34.5), 2.5, 21.0), ((-7.0, 34.5), 2.5, 21.0)]
+    for p, q in (((20.4, 1.2), (29.2, 1.8)), ((-22.0, 0.5), (-27.4, 4.5)), ((0.6, -21.7), (-1.0, -25.6)), ((0.2, 21.0), (0.3, 25.6)), ((0.4, 31.8), (0.1, 38.6)), ((9.8, 28.8), (3.6, 28.8)), ((-9.8, 28.8), (-3.6, 28.8))):
+        L = math.dist(p, q)
+        d = ((q[0] - p[0]) / L, (q[1] - p[1]) / L)
+        o = (-d[1] * 1.8, d[0] * 1.8)
+        H.gallery((p[0] + o[0], p[1] + o[1]), (q[0] + o[0], q[1] + o[1]), F_U, 3.6, F_U + 3.1, F_U + 5.0, out="windows", back="windows", step=2.2, rib=1.0)
+    for i, ((x, z), w, top) in enumerate(T):
+        H.face_tower(x, z, F_U, top, w, hue(80 + i), fine=1 if math.hypot(x, z - 4) > 15 else 0, body=0.30, tiers=3, turn=H.RNG.uniform(-2, 2))
+
+
+def central_tower():
+    """The round central mass: its ring of radiating chapels, ribbed tiers, the great faces and the broken summit at 43 m."""
+    c = H.STONE * 0.5 + WARM * 0.5
+
+    def gear(r, k=0.9, n=16):
+        t = np.repeat(np.arange(n), 4) + np.tile((-0.30, -0.22, 0.22, 0.30), n)
+        a = 2 * math.pi * t / n
+        q = r * np.tile((k, 1.0, 1.0, k), n) * H.RNG.uniform(0.985, 1.01, 4 * n)
+        return np.stack([q * np.cos(a), q * np.sin(a)], 1)
+    y0 = F_U
+    H.skin(H.MAT, [(gear(11.2, 0.97), y0), (gear(11.2, 0.97), y0 + 0.9), (gear(10.2), y0 + 1.1), (gear(10.0), y0 + 7.2), (gear(10.8), y0 + 8.0), (gear(10.8), y0 + 8.6), (gear(9.3), y0 + 8.9),
+                   (gear(9.1), y0 + 11.2), (gear(9.8), y0 + 11.9), (gear(8.2), y0 + 12.3), (gear(8.0), y0 + 14.6), (gear(8.7), y0 + 15.3), (gear(7.0), y0 + 15.7)],
+           [c * k for k in (0.95, 1, 0.85, 1.05, 1, 0.95, 0.82, 1.08, 1, 0.82, 1.08, 1)], c, jit=0.12)
+    for k in range(8):                                                        # the radiating chapels, with doors and pediments one over the other
+        with at(45 * k + 11, 0, 0):
+            big = k % 2 == 0
+            H.arm(0, 0, 0, y0, 9.0, 12.6 if big else 11.9, 2.2, y0 + 4.6, y0 + 6.8, c, windows=False, crest=False)
+            H.pediment(2.3, y0 + 7.6, 3.0, 10.9, c); H.pediment(1.8, y0 + 11.6, 2.5, 9.7, c)
+            with at(0, 0, 0):
+                H.window(0, 1.2, 1.9, y0 + 8.9, 9.3, c)
+    for k in range(16):
+        a = 2 * math.pi * k / 16
+        for r, y, h in ((10.5, y0 + 8.6, 2.2), (9.5, y0 + 11.9, 2.1), (8.4, y0 + 15.3, 1.9)):
+            if H.RNG.random() < 0.8:
+                H.antefix(H.MAT, r * math.cos(a), y, r * math.sin(a), math.cos(a), math.sin(a), 0.65, h * H.RNG.uniform(0.7, 1.1), c * 1.05)
+    yf, hf = y0 + 15.2, 7.0
+    H.skin(H.MAT, [(H.star(5.9, a=0.7, m=0.86), yf), (H.star(5.7, a=0.7, m=0.86), yf + 0.8 * hf), (H.star(6.2, a=0.66, m=0.84), yf + 0.86 * hf), (H.star(5.9, a=0.6, m=0.82), yf + hf)], [c * 0.9, c * 1.06, c], c)
+    for d in range(4):
+        with at(90 * d, 0, 0, yf + 0.3):
+            with at(0, 0, 5.2):
+                H.face(7.8, 0.93 * hf, c, 1)
+        with at(90 * d + 45, 0, 0, y0 + 11.9):                                   # smaller towers on the diagonals
+            H.prasat(0, 8.6, 0, 8.4, 2.1, 3, c=c, worn=0.06, peds=False)
+    H.prasat(0, 0, yf + hf, TOP_C, 5.5, 5, prof=lambda t: (1 - t ** 1.6) ** 0.62, c=c, a=0.5, m=0.78, worn=0.07)
+
+
+def east_terrace():
+    h, xc = 1.8, 4.0
+    ring = [(xc - 7.5, 98.3), (xc + 7.5, 98.3), (xc + 7.5, 128), (xc + 12, 128), (xc + 12, 144), (xc + 4.2, 144), (xc + 4.2, 151.2), (xc - 4.2, 151.2), (xc - 4.2, 144), (xc - 12, 144), (xc - 12, 128), (xc - 7.5, 128)]
+    H.plinth(ring, 0, h, prof=H.PLINTH, top=H.LIGHT * 0.95, k=0.8)
+    H.plinth([(xc - 4.5, 83.6), (xc + 4.5, 83.6), (xc + 4.5, 98.5), (xc - 4.5, 98.5)], 0, 0.9, top=H.LIGHT * 0.9, k=0.5)
+    H.steps(180, xc, 98.3, 0.9, h, 0.5, 1.6, 6.0, cheek=False)
+    H.steps(0, xc, 151.2, 0, h, 0.6, 2.8, 6.0)
+    for s in (-1, 1):
+        H.steps(90 * s, xc + s * 12, 136.0, 0, h, 0.6, 2.8, 5.0)
+        H.naga([(xc + s * 7.0, 99.0), (xc + s * 7.0, 128.6), (xc + s * 11.5, 128.6)], h, heads=(True, True), step=3.0, size=1.9)
+        H.naga([(xc + s * 11.5, 143.4), (xc + s * 3.8, 143.4), (xc + s * 3.8, 150.6)], h, heads=(True, True), step=3.0, size=1.9)
+        H.lion(xc + s * 2.9, 150.6, h, 0, 1.3); H.lion(xc + s * 11.3, 139.6, h, 90 * s, 1.2); H.lion(xc + s * 11.3, 132.4, h, 90 * s, 1.2); H.lion(xc + s * 3.4, 99.2, h, 180, 1.2)
+
+
+def life():
+    R = np.random.default_rng(12)
+    for _ in range(14):
+        O.visitor(4 + R.uniform(-5, 5), 1.8, R.uniform(100, 148), R)
+    for _ in range(16):
+        x, z = R.uniform(-70, 76), R.choice([-68, 79]) + R.uniform(-4, 5)
+        O.visitor(x, 0.06, z, R)
+    for _ in range(10):
+        a = R.uniform(0, 6.28)
+        O.visitor(13.6 * math.cos(a), F_U, 13.6 * math.sin(a), R)
+    for i, (x, z, h, r) in enumerate(((-72, 86, 20, 9), (77, 84, 23, 10), (78, -70, 21, 9), (-70, -72, 24, 11), (76, 30, 15, 7), (-73, 30, 14, 6))):
+        H.jungle(x, z, 0, h, r, 70 + i, n=5, leaves=6)
+
+
 def main():
-    parts = build()
-    out_dir = ROOT / "models" / "Q654024"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    named = []
-    for p in parts:
-        m = p[1]
-        used = np.unique(m.f)
-        remap = np.full(len(m.v), -1); remap[used] = np.arange(len(used))
-        named.append((p[0], Mesh(m.v[used], remap[m.f], m.c[used])) + tuple(p[2:]))
-    tris, size = write_glb(out_dir / "model.glb", named, roughness=0.9)
-    meta = out_dir / "meta.json"
-    if meta.exists():
-        mj = json.loads(meta.read_text(encoding="utf-8"))
-        mj["triangles"] = int(tris)
-        mj["footprint"] = [[round(x, 1), round(z, 1)] for x, z in FOOTPRINT]
-        meta.write_bytes((json.dumps(mj, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
-    for p in named:
-        print(f"  {p[0]:24s} {len(p[1].f):7d}")
-    print(f"{tris} triangles, {size / 1e6:.2f} MB")
+    outer_gallery(); outer_pavilions(); libraries(); inner_gallery(); upper_terrace(); central_tower(); east_terrace()
+    H.lichen(0.66, dark=(0.17, 0.17, 0.15), moss=(0.36, 0.38, 0.25), moss_k=0.22)
+    ground(); life()
+    A.save(QID, FOOTPRINT, vary=0.1, freq=0.05, join={"tela": "madera", "mamposteria": "sillares"})
 
 
 if __name__ == "__main__":

@@ -55,6 +55,10 @@
     {
       "title": "Structurae — Brandenburg Gate",
       "url": "https://structurae.net/en/structures/brandenburg-gate"
+    },
+    {
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: Berlin (DE), Brandenburger Tor -- 2021 -- 8686.jpg; Blick von Reichstagsgebäude auf Brandenburger Tor (2017).jpg; Brandenburg Gate, detail, 24-05-2025.jpg; Berlin, Brandenburger Tor 2012 02.jpg; Brandenburg Gate 202309 (5).jpg; Brandenburg Gate 202309 (12).jpg; 2016-02-29 Brandenburger Tor by DCB–10.jpg; Berlin (DE), Pariser Platz und Brandenburger Tor -- 2019 -- 9245.jpg; Archway of Brandenburg Gate during UEFA Euro 2024, July 2024.jpg; Brandenburg Gate - Architektur – west - Säulenhalle - links 1.jpg; Brandenburg-Gate side-face.jpg; Brandenburger Tor - Ostansicht - Torhaus - links 1.jpg; Brandenburger Tor - Ostansicht - Torhaus - rechts 1.jpg; View of Brandenburg Gate from Reichstag.jpg; Berlin - Brandenburg Gate - 20190825105500.jpg; Berlin, Quadriga auf dem Brandenburger Tor 2H1A0140WI.jpg; Brandenburger Tor( Detail), Berlin 2H1A0161WI.jpg; Brandenburg Gate from Ebertstr N.jpg",
+      "url": "https://commons.wikimedia.org/wiki/Category:Brandenburg_Gate"
     }
   ],
   "footprint": [
@@ -123,8 +127,8 @@
       -6.0
     ]
   ],
-  "triangles": 75492,
-  "notes": "Built by code (model_sources/Q82425_brandenburger_tor.py, tools/meshkit.py) with AI assistance. Plan from OpenStreetMap (column positions, walls, attic parts, Strack's colonnades and the two gatehouses towards Pariser Platz); heights of the gate from the published figures (columns 13.5 m, building 20.3 m, Quadriga to ≈26 m). Modelled: twelve fluted Doric columns with bases on granite plinths, transverse walls with relief panels in the passages, architrave, triglyph frieze with 16 metopes (centaurs and Lapiths, stylised) on each side, cornice with copper crown, stepped side attics and the central block with the relief «Folgen der Tapferkeit» on the east (the west panel is empty, as built), the Quadriga in green patina (Victoria with the staff, oak wreath, Iron Cross and eagle; four horses facing east), Strack's colonnades and the gatehouses with Doric peristyles. Estimated (±10–15 %): the subdivision of the order and of the attic steps, the heights of the colonnades and gatehouses (columns 8 m, flat roof at 11.2 m; OSM gives 10–12 m) and their roof colour; sculpture is stylised. Pariser Platz and the Platz des 18. März are not included.",
+  "triangles": 85338,
+  "notes": "Built by code (model_sources/Q82425_brandenburger_tor.py, tools/archkit.py) with AI assistance; rebuilt in January 2027 from photographs. The gate with its fluted columns, metopes, reliefs and medallions, the Quadriga, and the two temple-like wings with their colonnades and copper roofs. Uncertain: the sculptures are stylised and the heights of the wings are estimated (±10–15 %).",
   "ground": "keep",
   "seat": {
     "v": 1,
@@ -134,500 +138,144 @@
   "ground_hole": [
     [
       [
-        -32.2,
-        -8.0
+        -34.2,
+        -9.0
       ],
       [
-        -32.8,
-        -8.0
+        -34.8,
+        -9.0
       ],
       [
-        -33.0,
+        -35.0,
+        -8.2
+      ],
+      [
+        -36.5,
         -7.2
       ],
       [
-        -34.5,
-        -6.2
+        -37.0,
+        -3.5
+      ],
+      [
+        -37.0,
+        3.5
+      ],
+      [
+        -36.5,
+        7.2
+      ],
+      [
+        -35.5,
+        7.8
       ],
       [
         -35.0,
-        -3.0
+        12.2
       ],
       [
-        -35.0,
-        3.0
-      ],
-      [
-        -34.5,
-        6.2
-      ],
-      [
-        -33.5,
-        6.8
-      ],
-      [
-        -33.0,
-        11.2
-      ],
-      [
-        -32.8,
-        24.0
-      ],
-      [
-        -32.2,
-        24.0
-      ],
-      [
-        -30.5,
-        26.0
-      ],
-      [
-        -29.0,
-        25.8
-      ],
-      [
-        -28.8,
+        -34.8,
         25.0
       ],
       [
-        -28.2,
+        -34.2,
         25.0
       ],
       [
-        -27.5,
-        26.0
+        -33.2,
+        26.5
       ],
       [
-        -26.0,
-        25.8
+        -29.2,
+        27.0
       ],
       [
-        -25.8,
-        25.0
+        -18.0,
+        26.8
       ],
       [
-        -25.2,
-        25.0
+        -18.0,
+        26.2
       ],
       [
-        -24.5,
-        26.0
-      ],
-      [
-        -23.0,
-        25.8
-      ],
-      [
-        -22.8,
-        25.0
-      ],
-      [
-        -22.2,
-        25.0
-      ],
-      [
-        -21.5,
-        26.0
-      ],
-      [
-        -20.0,
-        25.8
-      ],
-      [
-        -20.0,
+        -16.5,
         25.2
       ],
       [
-        -18.5,
-        24.2
+        -16.0,
+        21.2
       ],
       [
-        -18.0,
-        20.0
+        -16.0,
+        13.8
       ],
       [
-        -18.0,
-        12.0
+        -8.0,
+        10.0
       ],
       [
-        -16.8,
-        8.0
+        8.0,
+        10.0
       ],
       [
-        -13.0,
-        7.8
+        16.0,
+        13.8
       ],
       [
-        -13.0,
-        7.2
-      ],
-      [
-        -12.5,
-        7.0
-      ],
-      [
-        -11.5,
-        7.0
-      ],
-      [
-        -11.0,
-        7.2
-      ],
-      [
-        -11.0,
-        7.8
-      ],
-      [
-        -10.2,
-        8.0
-      ],
-      [
-        -8.8,
-        8.0
-      ],
-      [
-        -7.8,
-        7.5
-      ],
-      [
-        -6.8,
-        6.0
-      ],
-      [
-        -6.2,
-        6.0
-      ],
-      [
-        -5.2,
-        7.5
-      ],
-      [
-        -4.2,
-        8.0
-      ],
-      [
-        -2.8,
-        8.0
-      ],
-      [
-        -1.8,
-        7.5
-      ],
-      [
-        -1.2,
-        6.5
-      ],
-      [
-        -0.5,
-        6.0
-      ],
-      [
-        0.5,
-        6.0
-      ],
-      [
-        1.2,
-        6.5
-      ],
-      [
-        1.8,
-        7.5
-      ],
-      [
-        2.8,
-        8.0
-      ],
-      [
-        4.2,
-        8.0
-      ],
-      [
-        5.2,
-        7.5
-      ],
-      [
-        6.2,
-        6.0
-      ],
-      [
-        6.8,
-        6.0
-      ],
-      [
-        7.8,
-        7.5
-      ],
-      [
-        8.8,
-        8.0
-      ],
-      [
-        11.0,
-        7.8
-      ],
-      [
-        11.0,
-        7.2
-      ],
-      [
-        11.5,
-        7.0
-      ],
-      [
-        12.5,
-        7.0
-      ],
-      [
-        13.0,
-        7.2
-      ],
-      [
-        13.0,
-        7.8
-      ],
-      [
-        14.2,
-        8.0
+        16.2,
+        25.0
       ],
       [
         16.8,
-        8.0
-      ],
-      [
-        18.0,
-        12.0
-      ],
-      [
-        18.2,
-        24.0
-      ],
-      [
-        18.8,
-        24.0
-      ],
-      [
-        20.5,
-        26.0
-      ],
-      [
-        22.0,
-        25.8
-      ],
-      [
-        22.2,
         25.0
       ],
       [
-        22.8,
-        25.0
+        17.8,
+        26.5
       ],
       [
-        23.5,
-        26.0
+        21.8,
+        27.0
       ],
       [
-        25.0,
-        25.8
+        33.0,
+        26.8
       ],
       [
-        25.2,
-        25.0
-      ],
-      [
-        25.8,
-        25.0
-      ],
-      [
-        26.5,
-        26.0
-      ],
-      [
-        28.0,
-        25.8
-      ],
-      [
-        28.2,
-        25.0
-      ],
-      [
-        28.8,
-        25.0
-      ],
-      [
-        29.5,
-        26.0
-      ],
-      [
-        30.5,
-        26.0
-      ],
-      [
-        31.5,
-        24.8
-      ],
-      [
-        32.5,
-        24.2
-      ],
-      [
-        33.5,
-        6.8
+        33.0,
+        26.2
       ],
       [
         34.5,
-        6.2
+        25.2
       ],
       [
-        35.0,
-        3.0
+        35.5,
+        7.8
       ],
       [
-        34.8,
-        -6.0
+        36.5,
+        7.2
       ],
       [
-        34.2,
-        -6.0
+        37.0,
+        3.5
       ],
       [
-        33.2,
-        -7.5
-      ],
-      [
-        28.0,
-        -8.0
-      ],
-      [
-        18.0,
-        -8.0
-      ],
-      [
-        13.0,
-        -7.8
-      ],
-      [
-        13.0,
-        -7.2
-      ],
-      [
-        11.5,
+        36.8,
         -7.0
       ],
       [
-        11.0,
-        -7.2
-      ],
-      [
-        11.0,
-        -7.8
-      ],
-      [
-        8.8,
-        -8.0
-      ],
-      [
-        7.8,
-        -7.5
-      ],
-      [
-        6.8,
-        -6.0
-      ],
-      [
-        6.2,
-        -6.0
-      ],
-      [
-        5.2,
-        -7.5
-      ],
-      [
-        4.2,
-        -8.0
-      ],
-      [
-        2.8,
-        -8.0
-      ],
-      [
-        1.8,
-        -7.5
-      ],
-      [
-        1.2,
-        -6.5
-      ],
-      [
-        0.5,
-        -6.0
-      ],
-      [
-        -0.5,
-        -6.0
-      ],
-      [
-        -1.2,
-        -6.5
-      ],
-      [
-        -1.8,
-        -7.5
-      ],
-      [
-        -2.8,
-        -8.0
-      ],
-      [
-        -4.2,
-        -8.0
-      ],
-      [
-        -5.2,
-        -7.5
-      ],
-      [
-        -6.2,
-        -6.0
-      ],
-      [
-        -6.8,
-        -6.0
-      ],
-      [
-        -7.8,
-        -7.5
-      ],
-      [
-        -8.8,
-        -8.0
-      ],
-      [
-        -11.0,
-        -7.8
-      ],
-      [
-        -11.0,
-        -7.2
-      ],
-      [
-        -11.5,
+        36.2,
         -7.0
       ],
       [
-        -12.5,
-        -7.0
+        35.2,
+        -8.5
       ],
       [
-        -13.0,
-        -7.2
-      ],
-      [
-        -13.0,
-        -7.8
-      ],
-      [
-        -17.8,
-        -8.0
+        17.8,
+        -9.0
       ]
     ]
   ]

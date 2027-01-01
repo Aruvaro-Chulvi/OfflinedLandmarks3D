@@ -53,16 +53,12 @@
       "url": "https://en.wikipedia.org/wiki/Windsor_Castle"
     },
     {
-      "title": "Wikimedia Commons — «Cmglee Windsor Castle aerial view.jpg» and «Aerial view of Windsor Castle.jpg» (the whole plan, roofs, gardens, the Long Walk), «Round Tower, Windsor Castle, England - Nov 2006.jpg» (the keep, its corbelled battlements and flag), «Windsor Castle Upper Ward Quadrangle Corrected - Nov 2006.jpg» (the heights of the Upper Ward ranges and towers), «South side of St. George's Chapel, Windsor - geograph.org.uk - 1990344.jpg» (the chapel's pinnacles and windows), «Windsor Castle from The Long Walk - geograph.org.uk - 7110173.jpg» (±15 %)",
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: Aerial view of Windsor Castle.jpg; Windsor Castle from the Air wideangle.jpg; Windsor Castle from the air - geograph.org.uk - 4598769.jpg; Windsor Castle from the air - geograph.org.uk - 4598782.jpg; Windsor Castle (6164600807).jpg; Windsor Castle Upper Ward Quadrangle Corrected 2- Nov 2006.jpg; The Quadrangle, Windsor Castle - geograph.org.uk - 7702692.jpg; Upper Ward, Windsor Castle in 2026.jpg; Round Tower, Windsor Castle, England - Nov 2006.jpg; Edward III Tower, Round Tower, and the Windsor Castle Moat Garden.jpg; Windsor Castle Lower Ward, St George's Chapel - geograph.org.uk - 4463302.jpg; Windsor Castle, view up the Lower Ward - geograph.org.uk - 4855339.jpg; Lower Ward, Windsor Castle.jpg; Windsor Castle, 2015-05-03.jpg",
       "url": "https://commons.wikimedia.org/wiki/Category:Windsor_Castle"
-    },
-    {
-      "title": "Terrain: Terrain Tiles (registry.opendata.aws/terrain-tiles; SRTM, GMTED2010, 3DEP courtesy of the U.S. Geological Survey, EU-DEM produced using Copernicus data) via tools/terrain.py — the ground outside the walls (the fall to the Thames on the north and west, Castle Hill, the Long Walk) and the levels of the wards",
-      "url": "https://registry.opendata.aws/terrain-tiles/"
     }
   ],
-  "triangles": 134149,
-  "notes": "Built by code (model_sources/Q42646_windsor_castle.py, tools/meshkit.py) with AI assistance. Origin at the centre of the Round Tower; y = 0 is the Upper Ward (about 50 m above sea level), ground_at in the Quadrangle. The whole castle on its chalk ridge (580 m from the Curfew Tower to the East Terrace): the Round Tower (OSM parts, 21 m above a 15 m motte, corbelled battlements, the flag tower with the Royal Standard) in the Moat Garden with its retaining walls, hedges and trees; the Upper Ward with the State Apartments and private apartments as one battlemented range 18.6 m high round the Quadrangle (lawn and Charles II's statue), Wyatville's towers 24–31 m (corner turrets on the tallest) and the George IV Gate between the Lancaster and York Towers; the Middle Ward towers and the Norman Gate; the Lower Ward with St George's Chapel (aisles and chantries 12.5 m, nave, quire and transepts 21.5 m with pierced parapets, pinnacles and the great west and east windows), the Albert Memorial Chapel, the Horseshoe Cloister (brick, tiled roof), the Curfew Tower with its conical slate roof, the Garter and Salisbury Towers, the Henry VIII Gate, the Military Knights' lodgings and the canons' houses round their cloisters; the curtain walls along the outline (5.5 m battlements above the Lower and Middle Wards, parapets along the North and East Terraces) and, on the north and west where the ridge falls to the Thames, a steep chalk-and-grass bank down to the ground outside; the East Terrace garden 3 m below the Upper Ward with its lawns, flowerbeds and fountain; the start of the Long Walk (lawn 48 m wide, the forecourt and the drive, 175 m). Trees: those mapped in OSM inside the castle and the strip, stylised. Uncertain or simplified: all heights except the Round Tower's (±15 %), the ward levels (±2 m; Terrain Tiles is a coarse surface model, so terrain_cut is off and the ground outside comes from it), the unmapped inner courts of the Upper Ward (Engine, Brick, Horn and Kitchen Courts) are roofed over, roofs and windows by eye, no interiors; left out: the Long Walk's avenue of trees further south, the town houses on Castle Hill and Thames Street, the Orangery under the East Terrace, cars, statues other than Charles II's.",
+  "triangles": 149557,
+  "notes": "Built by code (model_sources/Q42646_windsor_castle.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The Round Tower on its motte with its machicolations, St George's Chapel and the Albert Chapel, the State Apartments, the towers, gates and battlements of the three wards and the gardens. Uncertain: the heights of ranges and towers (estimated), the inner courts of the State Apartments are not modelled, and the roofs behind the parapets.",
   "seat": {
     "v": 1,
     "skirt": 8.0,
@@ -2171,27 +2167,35 @@
         105.5
       ],
       [
-        -121.0,
-        104.8
+        -122.5,
+        105.0
       ],
       [
-        -121.0,
-        104.2
+        -121.5,
+        105.0
       ],
       [
-        -120.2,
-        104.0
+        -119.5,
+        103.0
       ],
       [
-        -119.2,
-        102.5
+        -118.5,
+        103.0
       ],
       [
         -118.0,
+        102.8
+      ],
+      [
+        -118.0,
+        102.2
+      ],
+      [
+        -117.2,
         102.0
       ],
       [
-        -116.0,
+        -115.8,
         102.0
       ],
       [
@@ -2236,31 +2240,31 @@
       ],
       [
         -107.0,
-        96.8
+        96.5
       ],
       [
-        -107.2,
-        93.0
-      ],
-      [
-        -107.8,
-        93.0
-      ],
-      [
-        -108.0,
-        92.2
-      ],
-      [
-        -107.2,
+        -106.8,
         92.0
       ],
       [
-        -105.5,
-        90.0
+        -106.2,
+        92.0
       ],
       [
-        -104.0,
-        89.8
+        -106.0,
+        91.2
+      ],
+      [
+        -105.2,
+        91.0
+      ],
+      [
+        -105.0,
+        90.2
+      ],
+      [
+        -104.2,
+        90.0
       ],
       [
         -104.0,
@@ -2291,64 +2295,88 @@
         86.2
       ],
       [
-        -99.5,
+        -100.2,
+        86.0
+      ],
+      [
+        -100.0,
         85.2
       ],
       [
-        -98.8,
-        83.0
+        -99.2,
+        85.0
+      ],
+      [
+        -99.0,
+        84.2
       ],
       [
         -98.2,
-        83.0
+        84.0
       ],
       [
         -98.0,
-        82.2
+        83.2
       ],
       [
         -97.2,
-        82.0
+        83.0
       ],
       [
         -97.0,
-        81.2
+        82.2
       ],
       [
         -96.2,
-        81.0
+        82.0
       ],
       [
         -96.0,
-        80.2
+        81.2
       ],
       [
         -95.2,
-        80.0
+        81.0
       ],
       [
         -95.0,
-        79.2
+        80.2
       ],
       [
         -94.2,
-        79.0
+        80.0
       ],
       [
         -94.0,
-        78.2
+        79.2
       ],
       [
         -93.2,
-        78.0
+        79.0
+      ],
+      [
+        -93.0,
+        78.2
       ],
       [
         -92.2,
-        76.5
+        78.0
       ],
       [
-        -90.0,
-        75.8
+        -92.0,
+        77.2
+      ],
+      [
+        -91.2,
+        77.0
+      ],
+      [
+        -91.0,
+        76.2
+      ],
+      [
+        -90.2,
+        76.0
       ],
       [
         -90.0,
@@ -2423,80 +2451,64 @@
         67.0
       ],
       [
-        -81.0,
-        66.2
-      ],
-      [
         -80.2,
-        66.0
-      ],
-      [
-        -80.0,
-        65.2
-      ],
-      [
-        -79.2,
-        65.0
-      ],
-      [
-        -79.0,
-        64.2
-      ],
-      [
-        -78.2,
-        64.0
+        65.5
       ],
       [
         -78.0,
-        63.2
+        64.8
+      ],
+      [
+        -78.0,
+        64.2
       ],
       [
         -77.2,
-        63.0
+        64.0
       ],
       [
         -77.0,
-        62.2
+        63.2
       ],
       [
         -76.2,
-        62.0
+        63.0
       ],
       [
         -76.0,
-        61.2
+        62.2
       ],
       [
         -75.2,
-        61.0
+        62.0
       ],
       [
         -75.0,
-        60.2
+        61.2
       ],
       [
         -74.2,
-        60.0
+        61.0
       ],
       [
-        -72.8,
-        58.0
+        -72.5,
+        59.0
       ],
       [
-        -72.2,
-        58.0
+        -71.5,
+        59.0
       ],
       [
-        -70.5,
-        60.0
+        -70.8,
+        59.5
       ],
       [
-        -69.0,
-        60.2
+        -70.2,
+        60.5
       ],
       [
-        -69.0,
-        60.8
+        -68.5,
+        61.0
       ],
       [
         -64.0,
@@ -2515,96 +2527,88 @@
         59.2
       ],
       [
-        -62.2,
-        59.0
-      ],
-      [
-        -62.0,
-        58.2
-      ],
-      [
-        -60.5,
-        57.2
-      ],
-      [
-        -60.0,
-        56.5
-      ],
-      [
-        -60.0,
-        55.5
-      ],
-      [
-        -59.5,
-        55.0
-      ],
-      [
-        -58.5,
-        55.0
-      ],
-      [
-        -57.8,
-        56.0
-      ],
-      [
-        -56.8,
-        56.5
-      ],
-      [
-        -56.2,
-        57.5
-      ],
-      [
-        -54.0,
-        58.2
-      ],
-      [
-        -54.0,
+        -61.0,
         58.8
       ],
       [
-        -53.2,
+        -61.0,
+        58.2
+      ],
+      [
+        -59.0,
+        56.5
+      ],
+      [
+        -58.8,
+        55.0
+      ],
+      [
+        -58.2,
+        55.0
+      ],
+      [
+        -58.0,
+        55.8
+      ],
+      [
+        -57.2,
+        56.0
+      ],
+      [
+        -57.0,
+        56.8
+      ],
+      [
+        -56.2,
+        57.0
+      ],
+      [
+        -56.0,
+        57.8
+      ],
+      [
+        -55.2,
+        58.0
+      ],
+      [
+        -55.0,
+        58.8
+      ],
+      [
+        -54.2,
         59.0
       ],
       [
-        -53.0,
+        -54.0,
         59.8
       ],
       [
-        -52.2,
+        -53.2,
         60.0
       ],
       [
-        -52.0,
+        -53.0,
         60.8
       ],
       [
-        -51.2,
+        -52.2,
         61.0
       ],
       [
-        -51.0,
+        -52.0,
         61.8
       ],
       [
-        -50.2,
+        -51.2,
         62.0
       ],
       [
-        -50.0,
-        62.8
+        -50.2,
+        63.5
       ],
       [
-        -49.2,
-        63.0
-      ],
-      [
-        -49.0,
-        63.8
-      ],
-      [
-        -48.2,
-        64.0
+        -48.0,
+        64.2
       ],
       [
         -48.0,
@@ -2615,55 +2619,71 @@
         65.0
       ],
       [
-        -45.5,
-        67.0
+        -47.0,
+        65.8
       ],
       [
-        -44.0,
-        66.8
-      ],
-      [
-        -44.0,
-        66.2
-      ],
-      [
-        -43.2,
+        -46.2,
         66.0
       ],
       [
+        -44.8,
+        68.0
+      ],
+      [
+        -44.2,
+        68.0
+      ],
+      [
+        -44.0,
+        67.2
+      ],
+      [
+        -43.2,
+        67.0
+      ],
+      [
         -43.0,
-        65.2
+        66.2
       ],
       [
         -42.2,
-        65.0
+        66.0
+      ],
+      [
+        -42.0,
+        65.2
       ],
       [
         -41.2,
-        63.5
+        65.0
       ],
       [
-        -40.2,
+        -39.8,
         63.0
       ],
       [
-        -38.0,
-        63.2
+        -39.2,
+        63.0
       ],
       [
         -37.8,
-        64.0
+        65.0
       ],
       [
         -37.2,
-        64.0
+        65.0
       ],
       [
-        -37.0,
-        63.2
+        -36.2,
+        63.5
       ],
       [
-        -33.2,
+        -35.0,
+        63.0
+      ],
+      [
+        -33.0,
         63.0
       ],
       [
@@ -2675,7 +2695,7 @@
         63.8
       ],
       [
-        -28.2,
+        -30.8,
         64.0
       ],
       [
@@ -2685,10 +2705,6 @@
       [
         -27.0,
         64.8
-      ],
-      [
-        -26.0,
-        65.0
       ],
       [
         -23.0,
@@ -2727,12 +2743,20 @@
         66.0
       ],
       [
+        -13.8,
+        66.0
+      ],
+      [
         -13.0,
         65.8
       ],
       [
         -13.0,
         65.2
+      ],
+      [
+        -11.8,
+        65.0
       ],
       [
         -8.0,
@@ -2819,48 +2843,56 @@
         53.2
       ],
       [
-        19.0,
-        54.2
+        15.5,
+        53.0
       ],
       [
-        19.0,
+        17.0,
+        53.2
+      ],
+      [
+        17.0,
+        53.8
+      ],
+      [
+        17.8,
+        54.0
+      ],
+      [
+        18.0,
         54.8
       ],
       [
-        19.8,
+        18.8,
         55.0
       ],
       [
-        20.0,
+        19.0,
         55.8
       ],
       [
-        20.8,
+        19.8,
         56.0
       ],
       [
-        21.0,
-        56.8
+        20.8,
+        57.5
       ],
       [
-        21.8,
-        57.0
-      ],
-      [
-        22.5,
+        22.0,
         58.2
       ],
       [
-        24.0,
+        25.0,
         58.8
       ],
       [
-        24.0,
+        25.0,
         58.2
       ],
       [
-        26.0,
-        57.8
+        25.8,
+        58.0
       ],
       [
         26.0,
@@ -2915,63 +2947,87 @@
         50.2
       ],
       [
-        40.0,
+        34.5,
+        50.0
+      ],
+      [
+        35.5,
+        50.0
+      ],
+      [
+        36.0,
+        50.2
+      ],
+      [
+        36.0,
+        50.8
+      ],
+      [
+        38.0,
+        51.2
+      ],
+      [
+        38.0,
+        51.8
+      ],
+      [
+        39.5,
         51.2
       ],
       [
         40.0,
-        51.8
+        51.5
+      ],
+      [
+        40.2,
+        53.0
+      ],
+      [
+        40.8,
+        53.0
       ],
       [
         41.0,
-        52.5
-      ],
-      [
-        41.2,
-        54.0
+        53.8
       ],
       [
         41.8,
         54.0
       ],
       [
+        42.0,
+        54.8
+      ],
+      [
         42.8,
-        55.5
+        55.0
       ],
       [
-        45.0,
-        56.2
+        43.8,
+        56.5
       ],
       [
-        45.0,
-        56.8
-      ],
-      [
-        48.0,
+        46.0,
         57.2
       ],
       [
-        48.0,
+        46.0,
         57.8
       ],
       [
-        48.5,
+        50.5,
         58.0
       ],
       [
-        49.5,
-        58.0
-      ],
-      [
-        50.0,
+        52.0,
         57.8
       ],
       [
-        50.0,
+        52.0,
         57.2
       ],
       [
-        51.0,
+        53.5,
         57.0
       ],
       [
@@ -2981,10 +3037,6 @@
       [
         54.0,
         56.2
-      ],
-      [
-        55.0,
-        56.0
       ],
       [
         57.0,
@@ -3099,7 +3151,7 @@
         71.2
       ],
       [
-        263.0,
+        261.0,
         71.0
       ],
       [
@@ -3109,10 +3161,6 @@
       [
         264.0,
         70.2
-      ],
-      [
-        264.5,
-        70.0
       ],
       [
         266.0,
@@ -3143,16 +3191,16 @@
         65.5
       ],
       [
-        268.0,
-        64.5
+        268.2,
+        64.0
       ],
       [
-        269.0,
-        63.8
+        268.8,
+        64.0
       ],
       [
-        269.0,
-        63.2
+        269.5,
+        63.0
       ],
       [
         271.0,
@@ -3271,12 +3319,12 @@
         44.0
       ],
       [
-        294.0,
-        44.8
+        294.5,
+        45.0
       ],
       [
-        295.5,
-        45.0
+        296.0,
+        45.2
       ],
       [
         296.2,
@@ -3289,6 +3337,10 @@
       [
         297.0,
         45.2
+      ],
+      [
+        298.5,
+        44.2
       ],
       [
         299.0,
@@ -3307,14 +3359,6 @@
         41.2
       ],
       [
-        301.0,
-        40.5
-      ],
-      [
-        301.0,
-        39.5
-      ],
-      [
         301.2,
         39.0
       ],
@@ -3324,7 +3368,15 @@
       ],
       [
         302.0,
-        37.5
+        38.5
+      ],
+      [
+        302.2,
+        37.0
+      ],
+      [
+        302.8,
+        37.0
       ],
       [
         303.0,
@@ -3399,7 +3451,7 @@
         16.8
       ],
       [
-        307.2,
+        309.8,
         17.0
       ],
       [
@@ -3540,19 +3592,23 @@
       ],
       [
         310.0,
-        -34.5
+        -34.2
+      ],
+      [
+        310.0,
+        -36.8
       ],
       [
         309.8,
-        -39.0
+        -38.0
       ],
       [
         309.2,
-        -39.0
+        -38.0
       ],
       [
         309.0,
-        -40.5
+        -38.8
       ],
       [
         308.8,
@@ -3589,10 +3645,6 @@
       [
         303.0,
         -44.2
-      ],
-      [
-        302.0,
-        -44.0
       ],
       [
         299.0,

@@ -14,7 +14,8 @@ Measurements (see meta.json for the sources):
   fingertip to fingertip; reinforced concrete clad in soapstone; faces east, over Guanabara Bay, with its back
   to the Tijuca Forest; summit of Corcovado ~709–710 m.
 - Widely published figures (Santuário Cristo Redentor, press): head 3.75 m, each hand 3.2 m long.
-- The pedestal is clad in pale grey-green stone close to the soapstone of the statue, with a lighter cornice.
+- The pedestal is clad in black granite with thin pale joints, narrows upwards and ends in a pale edge (photographs on Commons,
+  «Christ on Corcovado mountain», «Cristo Redentor - Rio de Janeiro, Brasil»); the previous version had it pale.
 - OpenStreetMap: way 105667349 (the chapel = the pedestal: an octagon, a 7.87 m square with cut corners whose
   sides face 80.9° / 170.9° / 260.9° / 350.9°, so heading = 80.9°, the statue facing east as all sources say);
   relation 16147269 (the viewpoint: the paved platform around the statue, outer way 141708228, with its long
@@ -27,15 +28,15 @@ Measurements (see meta.json for the sources):
   OSM, the data.rio building bases 668–688 m, and the escalators at ~30° over their OSM length). The walkway
   behind the platform −2.5 m, the walkway to the lift −12 m (689 m), the restaurant terrace −13 m, the foot of
   the lift tower −33.2 m (667.8 m), its top −8.9 m.
-- The statue's outline measured on photos (Wikimedia Commons «Christ the Redeemer-(Corcovado) front view.jpg»
-  and «Christ on Corcovado mountain.JPG»), scaled by the 28 m arm span: the pleated tunic 5.3 m wide, the hem
-  of the mantle ~7 m above the feet in front and rising diagonally across the back, the body 6.7–7.2 m wide
-  over the mantle, arms horizontal ~23.6 m above the feet, wide sleeves hanging 3.5–4.5 m below the arms, the
-  head bowed. Depths (front to back) are estimated from side views (±15 %).
+- The statue: outline, hems and some fifty folds traced point by point on two photographs of Wikimedia Commons («Cristo Redentor»
+  from the air, front; the back from the foot of the escalators), scaled by the 30 m of height and the 28 m of span. Depths (front to
+  back) are estimated from side views (±15 %).
 
-The statue is lofted through superelliptic sections with relief: 26 vertical pleats of the tunic, the mantle
-standing out at its hem with broad folds, the hanging sleeves lofted along the arms, open hands with fingers,
-the head bowed ~10° with hair to the shoulders and beard, the Sacred Heart on the chest.
+The body is a loft of 188 points per ring carrying the relief of the clothes: pleated tunic, mantle wrapped from the left shoulder
+with its slanting hem, sash across the chest, double panel over the left shoulder, hanging end under the right arm; the wide sleeves
+cut on the slant and open; hands with the fingers together; the bowed head with its parted hair, long face, moustache and beard.
+The summit: terrace on ashlar walls with stone balustrades, stairs, north gallery, two pairs of escalators, the green lift tower with
+its glass canopy, the shop and restaurant terraces, and the daily crowd.
 
 Axes (docs/MODEL_SPEC.md): +Y up, the statue faces +Z (heading 80.9°, east), +X is its left (north). Origin at
 the centre of the pedestal on the platform.
@@ -44,38 +45,24 @@ the centre of the pedestal on the platform.
 """
 from __future__ import annotations
 
-import json
 import math
 import sys
 from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import (Mesh, merge, box, cyl, lathe, extrude, walls, cap, offset, write_glb,  # noqa: E402
-                     fbm, sstep, normals)
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+import archkit as A  # noqa: E402
 
+import ottokit as O  # noqa: E402
+from archkit import at, bx  # noqa: E402
+from meshkit import Mesh, cap, fbm, merge, offset, sstep  # noqa: E402
+from ground_fill import terrain_height  # noqa: E402
+
+QID = "Q79961"
 SOAP = np.array((0.80, 0.81, 0.77))        # soapstone tiles, pale grey-white with a green hint
-PED = (0.66, 0.67, 0.61)                   # the pale grey-green stone of the pedestal (chapel)
-PED_L = (0.80, 0.80, 0.75)                 # its lighter cornice
-PAVE = (0.71, 0.69, 0.65)
-WALL = (0.73, 0.72, 0.68)                  # the pale stone of the platform walls
-WALL_D = (0.62, 0.61, 0.57)
 ROCK = np.array((0.47, 0.45, 0.42))        # the granite-gneiss of Corcovado
-DARK = (0.10, 0.10, 0.10)
-STEP = (0.66, 0.64, 0.60)
-ESC = (0.30, 0.31, 0.32)
-GREEN_GLASS = (0.30, 0.55, 0.44)
-TOWER = (0.70, 0.72, 0.68)
-ROOF = (0.55, 0.54, 0.50)
-
 YS = 8.0                                   # top of the pedestal = feet of the statue
-H_PED = 3.935                              # half-width of the pedestal square (OSM 7.87 m)
-CH = 1.4                                   # its cut corners
-
-# OSM way 141708228 (outer ring of the viewpoint, relation 16147269) in model x/z (heading 80.9, origin
-# -22.9519171, -43.2104631)
 PLAT = [(10.0, -5.3), (3.6, -11.2), (1.9, -12.1), (-0.1, -12.5), (-2.1, -12.2), (-4.0, -11.2), (-9.9, -5.4),
         (-10.5, -0.7), (-12.0, -0.9), (-13.0, -1.0), (-13.1, 0.3), (-12.4, 2.2), (-10.5, 5.0), (-6.5, 9.0),
         (-4.4, 10.9), (-2.9, 12.9), (-2.4, 14.3), (-2.2, 15.7), (-2.3, 24.0), (-3.3, 24.4), (-4.1, 25.0),
@@ -83,7 +70,6 @@ PLAT = [(10.0, -5.3), (3.6, -11.2), (1.9, -12.1), (-0.1, -12.5), (-2.1, -12.2), 
         (-1.1, 50.3), (0.0, 50.6), (1.2, 50.3), (2.1, 49.4), (2.4, 48.2), (2.4, 35.4), (4.7, 32.4), (4.9, 26.8),
         (4.6, 26.0), (4.2, 25.3), (3.3, 24.6), (2.2, 24.3), (2.2, 15.1), (4.1, 15.1), (6.1, 13.0), (11.0, 7.8),
         (12.2, 0.9), (12.4, -1.7), (11.1, -1.8), (10.0, -2.0)]
-# walkway behind the platform (footways 274557377, 1021319651) and on to the top of the escalator 1021319648
 T1_PATH = [(-12.2, -4.2), (-11.4, -5.8), (-7.0, -10.2), (-3.3, -13.6), (-0.6, -14.3), (0.9, -14.2), (4.9, -11.3),
            (7.6, -13.4), (9.3, -16.4)]
 Y_T1 = -2.5
@@ -100,9 +86,6 @@ REST_TERR = [(-11.5, -43.8), (-13.2, -44.9), (-19.5, -47.3), (-26.1, -48.7), (-2
              (-27.5, -36.8), (-24.7, -33.6), (-21.1, -26.1), (-18.8, -28.2), (-20.6, -33.6), (-12.6, -37.1),
              (-9.8, -30.6), (-5.4, -33.7), (-7.9, -39.3)]                        # footway loop 274556230
 Y_REST = -13.0
-FOUND = -9.0                               # the platform walls go down to here, then the rock
-
-
 def jit(c, s=0.015, rng=np.random.default_rng(1931)):
     return tuple(np.clip(np.asarray(c) * (1 + rng.normal(0, s)), 0, 1))
 
@@ -114,15 +97,6 @@ def _fix(m, centre):
     bad = np.einsum("ij,ij->i", n, (a + b + c) / 3 - np.asarray(centre, float)) < 0
     m.f[bad] = m.f[bad][:, ::-1]
     return m
-
-
-def sphere(r, c, seg=16, rings=10):
-    prof = [(r * math.sin(t), -r * math.cos(t)) for t in np.linspace(0, math.pi, rings + 1)]
-    return lathe(prof, c, seg)
-
-
-def ell(rx, ry, rz, c, seg=16, rings=10):
-    return sphere(1.0, c, seg, rings).S(rx, ry, rz)
 
 
 def sweep(pts, radii, c, seg=12, sy=1.0):
@@ -204,244 +178,6 @@ def path_len(path):
     return np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P[:, :2], axis=0), axis=1))])
 
 
-# ── The statue ───────────────────────────────────────────────────────────────
-# (y above the feet, half-width x, half-depth z, centre z): measured on the photos, depths estimated
-BODY = [(-0.3, 2.62, 1.80, 0.0), (0.0, 2.62, 1.80, 0.0), (3.0, 2.64, 1.82, 0.0), (6.6, 2.80, 1.90, 0.0),
-        (7.4, 3.00, 2.08, 0.05), (9.0, 3.05, 2.14, 0.05), (12.0, 3.12, 2.18, 0.05), (15.0, 3.18, 2.20, 0.05),
-        (18.0, 3.24, 2.20, 0.05), (20.0, 3.30, 2.16, 0.08), (21.8, 3.30, 2.08, 0.10), (23.0, 3.05, 1.95, 0.08),
-        (24.0, 2.55, 1.75, 0.05), (24.8, 1.95, 1.50, 0.0), (25.5, 1.45, 1.25, 0.0), (26.0, 1.05, 1.00, 0.05)]
-
-
-def _hem(X, Z, ax):
-    """Height of the lower edge of the mantle: ~7 m in front, a diagonal across the back from ~7 m on the
-    statue's left (+X) up to ~14 m on its right (−X)."""
-    xn = np.clip(X / ax, -1.2, 1.2)
-    back = 7.0 + 7.0 * sstep(0.6, -1.0, xn)
-    w = sstep(-0.5, 0.3, Z / 2.0)                    # 1 in front, 0 at the back
-    front = 7.0 + 0.6 * sstep(0.5, 1.1, np.abs(xn))
-    return w * front + (1 - w) * back
-
-
-def body(N=128, dy=0.25, p=2.3):
-    T = np.array(BODY)
-    ys = np.arange(T[0, 0], T[-1, 0] + 1e-6, dy)
-    ax_, az_, cz_ = (np.interp(ys, T[:, 0], T[:, k]) for k in (1, 2, 3))
-    t = np.linspace(0, 2 * math.pi, N, endpoint=False)
-    ct, st = np.cos(t), np.sin(t)
-    S = lambda u: np.sign(u) * np.abs(u) ** (2 / p)
-    rings, cols = [], []
-    for i, y in enumerate(ys):
-        ax, az, cz = ax_[i], az_[i], cz_[i]
-        X = ax * S(ct); Z = cz + az * S(st)
-        tx = np.roll(X, -1) - np.roll(X, 1); tz = np.roll(Z, -1) - np.roll(Z, 1)
-        nx, nz = tz, -tx
-        ln = np.hypot(nx, nz) + 1e-9; nx /= ln; nz /= ln
-        flip = (nx * X + nz * (Z - cz)) < 0
-        nx[flip] *= -1; nz[flip] *= -1
-        h = _hem(X, Z - cz, ax)
-        mant = sstep(h - 0.08, h + 0.12, y)                          # 1 on the mantle
-        noise = fbm(np.stack([X, np.full(N, y), Z], 1), 0.3, 7, 2)
-        # tunic: 26 rounded vertical pleats
-        pl = (np.abs(np.cos(13 * t + 0.15 * np.sin(y * 0.4))) ** 0.6 - 0.62) * 0.30
-        # mantle: broad folds; on the front a V of folds on the chest, a vertical edge on the statue's left;
-        # on the back diagonal folds
-        front = sstep(-0.3, 0.4, st)
-        vf = np.sin(2 * math.pi * (y * 0.55 - 0.75 * np.abs(X)) / 3.0 + 1.5 * noise) * 0.22 * sstep(15, 19, y) * sstep(25.5, 23.5, y)
-        lf = np.sin(5 * t + 1.8 * noise + y * 0.08) * 0.18 * sstep(19, 15, y)
-        edge = 0.38 * np.exp(-((X - 0.62 * ax) / 0.35) ** 2) * sstep(7.0, 8.0, y) * sstep(23.5, 21.0, y)
-        bf = np.sin(2 * math.pi * (y + 0.9 * X) / 3.6 + 2.5 * noise + 0.8 * np.sin(t * 3)) * 0.14
-        md = 0.20 + front * (vf + lf + edge) + (1 - front) * bf
-        md = md * sstep(25.8, 24.0, y)
-        fold = (1 - mant) * pl + mant * md
-        X = X + nx * fold; Z = Z + nz * fold
-        rings.append(np.stack([X, np.full(N, y), Z], 1))
-        val = np.clip(0.55 + fold * 2.2 - 0.18 * (1 - mant), 0, 1)
-        lip = sstep(h - 0.05, h + 0.02, y) * (1 - sstep(h + 0.02, h + 0.25, y))
-        k = (0.82 + 0.25 * val) * (1 - 0.18 * lip)
-        cols.append(np.clip(np.outer(k, SOAP), 0, 1))
-    V = np.vstack(rings); C = np.vstack(cols)
-    f = []
-    for i in range(len(rings) - 1):
-        for j in range(N):
-            k = (j + 1) % N
-            a, b = i * N + j, i * N + k
-            f += [(a, a + N, b + N), (a, b + N, b)]
-    for i, up in ((0, False), (len(rings) - 1, True)):
-        o = len(V); V = np.vstack([V, rings[i].mean(0)]); C = np.vstack([C, SOAP])
-        for j in range(N):
-            k = (j + 1) % N
-            f.append((o, i * N + k, i * N + j) if up else (o, i * N + j, i * N + k))
-    m = Mesh(V, f, C)
-    a, b, c = m.v[m.f[:, 0]], m.v[m.f[:, 1]], m.v[m.f[:, 2]]
-    n = np.cross(b - a, c - a); cen = (a + b + c) / 3
-    d = cen * np.array([1, 0, 1])
-    side = np.abs(n[:, 1]) < 0.7 * np.linalg.norm(n, axis=1)
-    if ((np.einsum("ij,ij->i", n, d) < 0) & side).mean() > 0.3:
-        m.f = m.f[:, ::-1]
-    return m
-
-
-ARM_Y, ARM_Z = 23.6, 0.15
-
-
-def sleeve(side):
-    """The arm with its wide hanging sleeve, lofted along x from inside the shoulder to the cuff."""
-    xs = np.linspace(2.4, 10.3, 22)
-    M1, M2, M3 = 12, 8, 5
-    secs = []
-    for x in xs:
-        u = (x - 2.4) / 7.9
-        r = 1.05 - 0.30 * u - 0.10 * u * u                  # the arm inside (thicker at the shoulder)
-        yb = ARM_Y - (4.6 - 1.3 * u - 0.5 * u * u)           # the lowest point of the hanging cloth
-        wz = 0.55 - 0.25 * u
-        zc = ARM_Z
-        pts = []
-        for a in np.linspace(0, math.pi, M1 + 1)[:-1]:
-            pts.append((zc + r * math.cos(a), ARM_Y + r * math.sin(a)))
-        for s in np.linspace(0, 1, M2 + 1)[:-1]:
-            pts.append((zc - r + (r - wz) * s ** 1.5, ARM_Y + (yb - ARM_Y) * s))
-        for s in np.linspace(0, 1, M3 + 1)[:-1]:
-            pts.append((zc - wz + 2 * wz * s, yb - 0.25 * math.sin(math.pi * s)))
-        for s in np.linspace(0, 1, M2 + 1)[:-1]:
-            pts.append((zc + wz + (r - wz) * s ** 0.67, yb + (ARM_Y - yb) * s))
-        P = np.array([(x, yy, zz) for zz, yy in pts])
-        # drapery: the cloth below the arm ripples in folds hanging from the arm
-        dep = np.clip((ARM_Y - P[:, 1]) / (ARM_Y - yb), 0, 1)
-        P[:, 2] += np.sign(P[:, 2] - zc) * 0.10 * np.sin(x * 1.6 + P[:, 1] * 1.1) * dep
-        P[:, 1] += 0.18 * np.sin(x * 2.2) * dep ** 2
-        secs.append(P)
-    n = len(secs[0])
-    V = np.vstack(secs)
-    f = []
-    for i in range(len(secs) - 1):
-        for j in range(n):
-            k = (j + 1) % n
-            a, b = i * n + j, i * n + k
-            f += [(a, a + n, b + n), (a, b + n, b)]
-    o = len(V); V = np.vstack([V, secs[-1].mean(0)])
-    for j in range(n):
-        f.append((o, (len(secs) - 1) * n + j, (len(secs) - 1) * n + (j + 1) % n))
-    m = Mesh(V, f, SOAP)
-    # outward faces: away from the section centre
-    a, b, c = m.v[m.f[:, 0]], m.v[m.f[:, 1]], m.v[m.f[:, 2]]
-    nrm = np.cross(b - a, c - a); cen = (a + b + c) / 3
-    ref = np.stack([cen[:, 0], np.full(len(cen), ARM_Y - 1.2), np.full(len(cen), ARM_Z)], 1)
-    ref[cen[:, 0] > 10.25, 0] = 9.0
-    bad = np.einsum("ij,ij->i", nrm, cen - ref) < 0
-    m.f[bad] = m.f[bad][:, ::-1]
-    sh = 0.88 + 0.16 * np.clip((m.v[:, 1] - (ARM_Y - 4.5)) / 5.5, 0, 1)
-    m.c = np.clip(np.outer(sh, SOAP), 0, 1)
-    if side < 0:
-        m.v[:, 0] *= -1
-        m.f = m.f[:, ::-1]
-    return m
-
-
-def hand(side):
-    """An open hand, palm forward, fingers along the arm (hand 3.2 m from the wrist at |x| 10.8 to 14.0)."""
-    out = [sweep([(10.0, ARM_Y, ARM_Z), (10.9, ARM_Y, ARM_Z + 0.05)], [0.62, 0.55], SOAP, 12)]   # wrist
-    out.append(ell(0.95, 0.72, 0.30, SOAP, 14, 8).T(11.75, ARM_Y + 0.02, ARM_Z + 0.08))         # palm
-    for k, (dy, L) in enumerate(((0.45, 1.35), (0.15, 1.55), (-0.15, 1.5), (-0.45, 1.2))):
-        p0 = np.array([12.5, ARM_Y + dy * 0.9, ARM_Z + 0.1])
-        p1 = p0 + np.array([L, dy * 0.35, 0.12])
-        out.append(sweep([p0, (p0 + p1) / 2 + [0, 0, 0.05], p1], [0.17, 0.15, 0.11], SOAP, 8))
-    out.append(sweep([(11.2, ARM_Y + 0.45, ARM_Z + 0.15), (11.65, ARM_Y + 0.85, ARM_Z + 0.3),
-                      (12.0, ARM_Y + 1.15, ARM_Z + 0.35)], [0.24, 0.2, 0.15], SOAP, 8))        # thumb
-    m = merge(out)
-    if side < 0:
-        m.v[:, 0] *= -1
-        m.f = m.f[:, ::-1]
-    return m
-
-
-def head():
-    out = []
-    c = tuple(SOAP)
-    hc = np.array([0.0, 27.85, 0.25])
-    sk = ell(1.18, 1.85, 1.38, c, 22, 14).T(*hc)
-
-    def jaw(v):
-        t = np.clip((hc[1] - v[:, 1]) / 1.85, 0, 1)
-        v[:, 0] = v[:, 0] * (1 - 0.25 * t ** 2)
-        return v
-    out.append(sk.warp(jaw))
-    hair = tuple(SOAP * 0.95)
-    out.append(ell(1.36, 1.55, 1.36, hair, 20, 12).T(0, 28.35, -0.05))                   # hair over the crown
-    out.append(ell(1.22, 1.75, 0.85, hair, 18, 10).T(0, 26.7, -0.45))                     # hair down the back
-    for s in (-1, 1):                                                                     # hair at the sides
-        out.append(sweep([(s * 1.05, 28.6, 0.3), (s * 1.2, 27.3, 0.05), (s * 1.3, 25.9, -0.15),
-                          (s * 1.4, 25.0, -0.3)], [0.45, 0.48, 0.45, 0.3], hair, 10))
-    out.append(ell(1.0, 0.25, 0.32, c, 14, 6).T(0, 28.45, 1.42))                          # brow
-    for s in (-1, 1):
-        out.append(ell(0.30, 0.13, 0.12, tuple(SOAP * 0.72), 10, 6).T(s * 0.45, 28.1, 1.5))  # eyes
-    out.append(sweep([(0, 28.35, 1.6), (0, 27.5, 1.82)], [0.14, 0.22], c, 8))              # nose
-    out.append(ell(0.62, 0.22, 0.25, c, 12, 6).T(0, 27.15, 1.45))                         # moustache
-    out.append(ell(0.78, 0.85, 0.62, tuple(SOAP * 0.96), 14, 8).T(0, 26.55, 1.05))        # beard
-    out.append(cyl(0.95, 0.9, 1.8, c, 14).T(0, 25.2, 0.15))                               # neck
-    m = merge(out)
-    # bowed: about 10° forward around the base of the neck
-    m.v = m.v - [0, 25.6, 0.1]
-    m.R(math.radians(11), 0, 0)
-    m.v = m.v + [0, 25.6, 0.1]
-    return m
-
-
-def statue():
-    out = [body()]
-    for s in (-1, 1):
-        out += [sleeve(s), hand(s)]
-        # the mantle over the shoulder, sloping from the neck into the sleeve
-        out.append(ell(2.5, 0.75, 1.7, tuple(SOAP * 0.98), 18, 8).R(0, 0, -s * math.radians(16)).T(s * 2.4, 24.15, 0.12))
-    out.append(head())
-    out.append(ell(0.42, 0.40, 0.14, tuple(SOAP * 0.98), 12, 6).R(0, 0, math.radians(45)).T(0, 21.4, 2.32))  # heart
-    for s in (-1, 1):                                                                     # toes under the hem
-        out.append(ell(0.55, 0.32, 0.75, tuple(SOAP * 0.95), 10, 6).T(s * 0.75, 0.25, 1.75))
-    return merge(out).T(0, YS, 0)
-
-
-# ── The pedestal and its chapel ──────────────────────────────────────────────
-def octo(h, ch):
-    return [(h, -h + ch), (h, h - ch), (h - ch, h), (-h + ch, h), (-h, h - ch), (-h, -h + ch), (-h + ch, -h),
-            (h - ch, -h)]
-
-
-def pedestal():
-    out = [extrude(octo(H_PED + 0.35, CH + 0.15), FOUND, 0.45, jit(PED), top_c=PED),
-           extrude(octo(H_PED, CH), 0.45, 7.25, jit(PED), top=False),
-           extrude(octo(H_PED + 0.22, CH + 0.09), 7.25, 7.75, jit(PED_L), top_c=PED_L, bottom=True),
-           extrude(octo(H_PED - 0.25, CH - 0.1), 7.75, YS, PED_L, top_c=jit(PED_L))]
-    # thin shadow line under the cornice and between the stone courses
-    for y in (2.6, 4.9):
-        out.append(walls(octo(H_PED + 0.012, CH), y, y + 0.05, (0.50, 0.51, 0.47)))
-    # the door of the chapel at the back (−Z), with its frame
-    out.append(box(2.9, 3.6, 0.2, PED_L).T(0, 0.45, -H_PED - 0.08))
-    out.append(box(2.0, 2.9, 0.06, DARK).T(0, 0.45, -H_PED - 0.2))
-    # the plinth step on the platform
-    out.append(extrude(octo(H_PED + 0.9, CH + 0.4), -0.2, 0.15, jit(PAVE), top_c=(0.66, 0.64, 0.60)))
-    return out
-
-
-# ── The summit: platform, terraces, stairs, escalators, the lift tower ──────
-def parapet(ring, y, c, gaps=(), h=1.1, t=0.3, closed=True):
-    """A low wall on the edge of a terrace, skipping the edges whose middle lies near a point in gaps."""
-    out = []
-    P = list(ring)
-    n = len(P) if closed else len(P) - 1
-    for i in range(n):
-        a, b = np.array(P[i], float), np.array(P[(i + 1) % len(P)], float)
-        mid = (a + b) / 2
-        if any(np.hypot(*(mid - np.array(g))) < r for g, r in gaps):
-            continue
-        L = np.linalg.norm(b - a)
-        if L < 0.05:
-            continue
-        d = (b - a) / L
-        a2, b2 = a - d * t / 2, b + d * t / 2
-        out.append(pbox((a2[0], y + h, a2[1]), (b2[0], y + h, b2[1]), t, 0.0, c, down=h))
-        out.append(pbox((a2[0], y + h + 0.08, a2[1]), (b2[0], y + h + 0.08, b2[1]), t + 0.12, 0.0, WALL_D, down=0.1))
-    return out
-
-
 def resample(ring, step):
     P = np.asarray(ring, float)
     out = []
@@ -508,7 +244,7 @@ def rock(top_ring, y_top, levels):
     return merge([m, topcap])
 
 
-def flight(path, y0, y1, w, c=STEP, rail=True):
+def flight(path, y0, y1, w, c, rail=True):
     """A flight of steps along a polyline from level y0 to y1, with a sloping parapet on each side."""
     P = np.asarray(path, float)
     L = path_len(P)
@@ -534,116 +270,482 @@ def flight(path, y0, y1, w, c=STEP, rail=True):
     return out
 
 
-def escalator(p0, y0, p1, y1, canopy=False):
-    """Two escalators side by side between their balustrades, from (p0, y0) up to (p1, y1)."""
-    out = []
-    a = (p0[0], y0, p0[1]); b = (p1[0], y1, p1[1])
-    out.append(pbox(a, b, 2.6, 0.0, ESC, down=1.0))                                  # truss
-    out.append(pbox(a, b, 2.3, 0.05, (0.22, 0.22, 0.23)))                            # the steps
-    d = np.array(p1) - np.array(p0); d = d / np.linalg.norm(d)
-    nn = np.array([-d[1], d[0]])
-    for s in (-1.2, 0.0, 1.2):
-        q0, q1 = np.array(p0) + nn * s, np.array(p1) + nn * s
-        out.append(pbox((q0[0], y0 + 1.0, q0[1]), (q1[0], y1 + 1.0, q1[1]), 0.12, 0.0, (0.55, 0.60, 0.58), down=1.0))
-    glass = []
-    if canopy:
-        for s in (-1, 1):
-            q0, q1 = np.array(p0) + nn * s * 1.45, np.array(p1) + nn * s * 1.45
-            glass.append(pbox((q0[0], y0 + 3.0, q0[1]), (q1[0], y1 + 3.0, q1[1]), 0.08, 0.0, GREEN_GLASS, down=2.0))
-        glass.append(pbox((p0[0], y0 + 3.2, p0[1]), (p1[0], y1 + 3.2, p1[1]), 3.2, 0.0, (0.24, 0.42, 0.33), down=0.2))
-    return out, glass
+
+
+STONE, ASH, GRAN, PAVING = "stone", "sillares", "marmol", "losas"
+BLACK, BLACK_L = np.array((0.20, 0.17, 0.155)), np.array((0.36, 0.33, 0.31))
+WALL = np.array((0.66, 0.645, 0.59))
+PAVE = np.array((0.72, 0.70, 0.66))
+OPEN = np.array((0.28, 0.27, 0.25))
+LIFT = np.array((0.36, 0.46, 0.34))
+R = np.random.default_rng(1931)
+
+
+def put(mat, ms, c=None):
+    for m in (ms if isinstance(ms, list) else [ms]):
+        if c is not None:
+            m.c = np.ones_like(m.c) * np.asarray(c)
+        A.mesh(mat, m)
+
+
+# ── The drapery, traced on photographs: pixels → metres on the front (+Z) and on the back (−Z) of the statue ────────────
+def PF(pts):
+    """Front photograph («Christ the Redeemer … from the air»)."""
+    P = np.asarray(pts, float)
+    y = (1060 - P[:, 1]) / 32.8
+    return np.stack([(P[:, 0] - np.interp(y, (0, 20), (570, 550))) / 35.1, y], 1)
+
+
+def PB(pts):
+    """Back photograph, from the foot of the escalators: seen from behind, so x runs the other way."""
+    P = np.asarray(pts, float)
+    y = (1210 - P[:, 1]) / 42.5
+    return np.stack([-(P[:, 0] - 766) / np.interp(y, (0, 25), (60, 51)), y], 1)
+
+
+def dist(x, y, P):
+    """Distance from points to a polyline, and the fraction of its length at the nearest point."""
+    d, t, L = np.full(x.shape, 1e9), np.zeros(x.shape), np.linalg.norm(np.diff(P, axis=0), axis=1)
+    s0 = np.concatenate([[0], np.cumsum(L)])
+    for i, (a, b) in enumerate(zip(P[:-1], P[1:])):
+        e = b - a
+        k = np.clip(((x - a[0]) * e[0] + (y - a[1]) * e[1]) / (L[i] ** 2), 0, 1)
+        q = np.hypot(x - a[0] - k * e[0], y - a[1] - k * e[1])
+        m = q < d
+        d[m] = q[m]; t[m] = (s0[i] + k[m] * L[i]) / s0[-1]
+    return d, t
+
+
+def inside(x, y, P):
+    r = np.zeros(x.shape, bool)
+    for a, b in zip(P, np.roll(P, -1, 0)):
+        m = (a[1] > y) != (b[1] > y)
+        r ^= m & (x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1] + 1e-12) + a[0])
+    return r
+
+
+def layer(x, y, P, h, soft=0.1):
+    """A sheet of cloth h thick inside the outline P, its edge rolled over `soft` metres."""
+    d, _ = dist(x, y, np.vstack([P, P[:1]]))
+    s = np.where(inside(x, y, P), d, -d)
+    return h * np.clip(s / soft, 0, 1) ** 0.6
+
+
+def fold(x, y, P, w, h):
+    """A fold along a polyline: sharp on one side, soft on the other, dying at its ends."""
+    d, t = dist(x, y, P)
+    return h * np.exp(-(d / (1.12 * w)) ** 2) * np.clip(np.minimum(t, 1 - t) * 7 + 0.15, 0, 1)
+
+
+HEM_F = PF([(400, 752), (466, 752), (500, 778), (540, 803), (590, 826), (612, 832), (640, 846), (672, 856), (720, 856)])
+HEM_B = PB([(560, 985), (600, 940), (630, 870), (660, 835), (740, 750), (810, 670), (870, 590), (900, 520), (930, 430), (990, 300)])
+PANEL_1 = PF([(606, 200), (606, 772), (640, 774), (690, 764), (690, 200)])
+PANEL_2 = PF([(611, 760), (611, 830), (640, 812), (652, 800), (664, 778), (667, 850), (700, 858), (700, 750)])
+STRIP_F = PF([(415, 400), (415, 606), (450, 622), (452, 642), (478, 655), (487, 645), (486, 520), (481, 425)])
+SASH = PF([(318, 252), (360, 238), (430, 232), (470, 262), (510, 320), (545, 348), (606, 336), (606, 388), (575, 412), (540, 426), (485, 428), (425, 412), (385, 380), (350, 320)])
+ROBE = PF([(478, 212), (502, 225), (520, 300), (545, 345), (606, 335), (606, 212)])
+MANTLE_B = PB([(560, 985), (600, 940), (630, 870), (660, 835), (740, 750), (810, 670), (870, 590), (905, 500), (935, 400), (968, 320), (1004, 178), (960, 150), (860, 110), (790, 150), (720, 210), (640, 290), (612, 325), (560, 345)])
+FOLDS_F = [(PF(p), w, h) for p, w, h in (
+    # the lower mantle, falling from the left hip to the right foot
+    ([(487, 440), (498, 520), (530, 610), (575, 690), (604, 735)], 0.30, 0.30), ([(520, 432), (535, 510), (565, 590), (604, 650)], 0.30, 0.22),
+    ([(470, 600), (485, 680), (530, 755), (600, 808)], 0.28, 0.20), ([(545, 440), (570, 500), (604, 560)], 0.26, 0.14),
+    # the sash across the chest
+    ([(330, 254), (372, 320), (430, 380), (500, 408), (560, 405), (604, 380)], 0.26, 0.26), ([(385, 238), (430, 310), (490, 370), (545, 388), (604, 362)], 0.26, 0.24),
+    ([(440, 234), (478, 300), (520, 345), (560, 362)], 0.24, 0.20), ([(425, 410), (485, 428), (540, 424)], 0.2, 0.16),
+    # the belt
+    ([(558, 436), (580, 450), (604, 458)], 0.10, 0.12), ([(560, 450), (582, 464), (604, 472)], 0.10, 0.12), ([(566, 464), (584, 477), (604, 485)], 0.10, 0.10),
+    # the panel over the left shoulder
+    ([(622, 215), (622, 480), (620, 768)], 0.17, 0.12), ([(655, 225), (662, 480), (664, 765)], 0.22, 0.14),
+    ([(615, 826), (640, 806), (668, 784)], 0.16, 0.16), ([(440, 420), (446, 520), (444, 606)], 0.18, 0.16), ([(470, 430), (474, 540), (472, 648)], 0.16, 0.16),
+    # the right sleeve (left in the photograph)
+    ([(300, 268), (330, 320), (400, 372)], 0.26, 0.20), ([(240, 285), (275, 335), (345, 392)], 0.26, 0.22), ([(262, 318), (300, 345), (372, 388)], 0.18, 0.15), ([(355, 246), (400, 320), (425, 395)], 0.24, 0.18),
+    # the left sleeve
+    ([(700, 240), (692, 300), (676, 345)], 0.26, 0.24), ([(760, 262), (728, 320), (680, 375)], 0.28, 0.26), ([(830, 268), (775, 330), (690, 400)], 0.26, 0.22),
+    ([(868, 280), (830, 335), (765, 385)], 0.22, 0.16), ([(740, 252), (700, 330), (678, 362)], 0.18, 0.16))]
+FOLDS_B = [(PB(p), w, h) for p, w, h in (
+    ([(606, 900), (690, 745), (780, 625), (850, 490), (890, 350), (915, 180)], 0.30, 0.28), ([(612, 700), (690, 590), (760, 440), (800, 270)], 0.30, 0.22),
+    ([(612, 600), (660, 480), (730, 350), (790, 200)], 0.28, 0.22), ([(615, 500), (650, 410), (720, 310)], 0.26, 0.22), ([(618, 400), (665, 345), (730, 290)], 0.24, 0.22),
+    ([(622, 325), (690, 250), (775, 180)], 0.28, 0.34), ([(620, 780), (720, 650), (800, 520), (850, 380)], 0.24, 0.16), ([(925, 420), (965, 310), (1000, 185)], 0.24, 0.26),
+    ([(580, 140), (620, 215), (650, 270)], 0.24, 0.20), ([(520, 165), (565, 230), (620, 300)], 0.24, 0.20), ([(435, 190), (460, 240), (490, 272)], 0.22, 0.16), ([(310, 220), (340, 262), (385, 290)], 0.22, 0.14),
+    ([(640, 125), (665, 170), (690, 195)], 0.2, 0.14), ([(1115, 240), (1060, 320), (980, 365)], 0.26, 0.22), ([(1195, 290), (1150, 335), (1095, 370)], 0.22, 0.16), ([(1060, 215), (1010, 290), (970, 340)], 0.22, 0.18))]
+
+
+def drape(x, y, front, arc):
+    """Relief of the clothes (m): x, y on the statue, front = 1 on the front half … 0 on the back, arc = metres along the girth."""
+    w = (np.abs(((arc / 0.575) % 1) - 0.5) * 2)
+    pleat = 0.30 * (1 - np.clip((w - 0.12) / 0.88, 0, 1) ** 2.2) - 0.10 + 0.05 * np.sin(np.floor(arc / 0.575) * 2.4)
+    out = np.zeros(x.shape)
+    for s, hem, lay, folds in ((1, HEM_F, ((SASH, 0.26, 0.16), (PANEL_1, 0.30, 0.10), (PANEL_2, 0.18, 0.10), (STRIP_F, 0.30, 0.10), (ROBE, -0.12, 0.1)), FOLDS_F), (0, HEM_B, ((MANTLE_B, 0.20, 0.10),), FOLDS_B)):
+        o = np.argsort(hem[:, 0])
+        if s:
+            h = np.interp(x, hem[o, 0], hem[o, 1]); m = np.clip((y - h) / 0.10, 0, 1)
+        else:
+            up = np.clip((y - 18.2) / 2.6, 0, 1); up = up * up * (3 - 2 * up)
+            m = np.maximum(np.clip(layer(x, y, MANTLE_B, 1.0, 0.1), 0, 1), up)
+        d = pleat * (1 - m) + (0.24 if s else 0.1) * m
+        for P, t, soft in lay:
+            d = d + layer(x, y, P, t, soft)
+        g = np.zeros(x.shape)
+        for P, wd, hh in folds:
+            g = np.maximum(g, fold(x, y, P, wd, hh * 1.25))
+        out = out + (d + g * np.maximum(m, y > 19)) * (front if s else 1 - front)
+    return out
+
+
+def tone(d, V):
+    """Pale soapstone: darker in the hollows, with a faint patchwork of the mosaic."""
+    k = np.clip(0.80 + 0.42 * d, 0.70, 1.08) * (0.97 + 0.06 * fbm(V, 0.5, 5, 2))
+    return np.clip(np.outer(k, SOAP * (1.03, 1.02, 0.99)), 0, 1)
+
+
+def shell(G, C, wrap=True, flip=False, relief=None):
+    """Skin over a grid of points G[i, j]; each cell is cut along the folds of the relief."""
+    n, m = G.shape[:2]
+    i, j = np.meshgrid(np.arange(n - 1), np.arange(m if wrap else m - 1), indexing="ij")
+    a, b = (i * m + j).ravel(), (i * m + (j + 1) % m).ravel()
+    F = np.stack([np.stack([a, a + m, b + m], 1), np.stack([a, b + m, b], 1)], 1)
+    if relief is not None:
+        q = relief.ravel()
+        k = np.abs(q[a] - q[b + m]) > np.abs(q[b] - q[a + m])
+        F[k] = np.stack([np.stack([a, a + m, b], 1), np.stack([b, a + m, b + m], 1)], 1)[k]
+    F = F.reshape(-1, 3)
+    return Mesh(G.reshape(-1, 3), F[:, ::-1] if flip else F, C.reshape(-1, 3))
+
+
+BODY = [(0.0, 2.92, 2.15), (3, 2.86, 2.05), (6, 2.83, 2.0), (9, 2.86, 1.95), (12, 2.95, 1.95), (16, 3.05, 1.95), (19, 3.12, 1.95), (21, 3.25, 1.92), (23, 3.15, 1.78),
+        (24.2, 2.85, 1.5), (25.0, 2.3, 1.18), (25.5, 1.75, 0.92), (25.9, 1.1, 0.66), (26.05, 0.5, 0.35)]
+
+
+def body():
+    T = np.array(BODY)
+    N = 188
+    y = np.concatenate([np.arange(0.0, 24.0, 0.165), np.linspace(24.0, 26.05, 18)])
+    a, b = np.interp(y, T[:, 0], T[:, 1]), np.interp(y, T[:, 0], T[:, 2])
+    f = np.linspace(0, 2 * math.pi, 1441)
+    E = lambda u, p=2.7: np.sign(u) * np.abs(u) ** (2 / p)    # noqa: E731
+    ux, uz = E(np.cos(f)), E(np.sin(f))
+    s = np.concatenate([[0], np.cumsum(np.hypot(np.diff(ux * 2.9), np.diff(uz * 2.0)))])
+    q = np.linspace(0, s[-1], N, endpoint=False)
+    X = np.interp(q, s, ux)[None, :] * a[:, None]; Z = np.interp(q, s, uz)[None, :] * b[:, None]
+    Y = np.repeat(y[:, None], N, 1)
+    tx, tz = np.roll(X, -2, 1) - np.roll(X, 2, 1), np.roll(Z, -2, 1) - np.roll(Z, 2, 1)
+    L = np.hypot(tx, tz) + 1e-9
+    nx, nz = tz / L, -tx / L
+    fr = np.clip(0.5 + Z / (0.5 * b[:, None]), 0, 1)
+    d = drape(X, Y, fr, np.repeat(q[None, :], len(y), 0) * (s[-1] and 29 * 0.575 / s[-1]))
+    d = d * np.clip((26.0 - Y) / 1.2, 0, 1)
+    d = d + 0.22 * np.clip(1 - Y / 0.5, 0, 1) * 0.5            # the hem spreads a little on the plinth
+    G = np.stack([X + nx * d, Y, Z + nz * d], 2)
+    put(STONE, shell(G, tone(d.ravel(), G.reshape(-1, 3)).reshape(G.shape), relief=d))
+
+
+TOP = [(1.4, 25.75), (2.5, 25.45), (4.0, 25.0), (6.0, 24.6), (7.6, 24.35), (10.9, 23.98)]
+BOT = [(2.4, 19.1), (3.3, 19.55), (4.4, 19.8), (6.5, 20.05), (8.45, 20.25)]
+
+
+def sleeve(s):
+    """A wide hanging sleeve: an oval opening cut on the slant, folds running to the shoulder."""
+    n, h = 56, 36
+    u = np.linspace(0, 1, n)
+    xt, xb = 1.4 + 9.5 * u, 2.4 + 6.05 * u
+    yt, yb = np.interp(xt, *zip(*TOP)), np.interp(xb, *zip(*BOT))
+    v = 0.5 - 0.5 * np.cos(np.linspace(0, math.pi, h + 1))
+    v = np.concatenate([v, v[-2:0:-1]])
+    sg = np.where(np.arange(len(v)) <= h, 1.0, -1.0)
+    half = (1.45 - 0.55 * u)[:, None] * np.sqrt(np.clip(1 - np.abs(2 * v - 1) ** 3.2, 0, 1))[None, :] * (1 - 0.28 * v)[None, :]
+    X = xt[:, None] * (1 - v) + xb[:, None] * v + (0.55 * np.sin(math.pi * v))[None, :] * u[:, None] ** 3
+    Y = yt[:, None] * (1 - v) + yb[:, None] * v
+    e = np.sqrt(np.clip(1 - np.abs(2 * v - 1) ** 4, 0, 1))[None, :]
+    d = drape(s * X, Y, np.repeat((sg > 0)[None, :] * 1.0, n, 0), np.zeros(X.shape)) * e
+    G = np.stack([s * X, Y, 0.15 + sg * (half + d)], 2)
+    put(STONE, shell(G, tone(d.ravel(), G.reshape(-1, 3)).reshape(G.shape), flip=s < 0, relief=d))
+    r = G[-1]
+    c = r.mean(0)
+    I = [r, c + (r - c) * (0.94, 0.94, 0.80), c + (r - c) * (0.90, 0.90, 0.72) - (s * 1.6, 0, 0)]
+    K = [np.tile(SOAP * k, (len(r), 1)) for k in (1.0, 0.94, 0.42)]
+    put(STONE, shell(np.array(I), np.array(K), flip=s < 0))
+    A.add(STONE, [tuple(p) for p in I[2]], SOAP * 0.30, (s, 0, 0))
+
+
+def hand(s):
+    """Wrist and open hand, the palm to the front, the fingers together and the thumb lying along them."""
+    t = np.linspace(0, 2 * math.pi, 16, endpoint=False)
+    S_ = [(9.3, 23.28, 0.44, 0.38), (10.7, 23.38, 0.40, 0.34), (11.1, 23.42, 0.42, 0.33), (11.5, 23.46, 0.60, 0.34), (11.95, 23.48, 0.69, 0.32), (12.5, 23.46, 0.66, 0.27), (12.75, 23.44, 0.60, 0.20)]
+    G = np.array([[(s * x, y + hy * math.sin(a), 0.15 + hz * math.cos(a) - (0.10 * (math.cos(a) > 0.6) if 11.6 < x < 12.4 else 0)) for a in t] for x, y, hy, hz in S_])
+    put(STONE, shell(G, np.tile(SOAP, (G.shape[0], G.shape[1], 1)), flip=s > 0))
+    for (y0, y1, x1, r) in ((23.90, 23.84, 13.62, 0.165), (23.58, 23.56, 13.98, 0.172), (23.26, 23.30, 13.86, 0.165), (22.98, 23.06, 13.45, 0.145)):
+        put(STONE, sweep([(s * 12.45, y0, 0.15), (s * (12.45 + x1) / 2, (y0 + y1) / 2, 0.22), (s * (x1 - 0.25), y1, 0.20), (s * x1, y1, 0.17)], [r, r, r * 0.82, r * 0.35], SOAP, 7))
+    put(STONE, sweep([(s * 11.2, 23.72, 0.28), (s * 11.75, 24.10, 0.40), (s * 12.3, 24.22, 0.42), (s * 12.85, 24.20, 0.38), (s * 13.05, 24.18, 0.34)], [0.26, 0.24, 0.20, 0.17, 0.07], SOAP, 8))
+
+
+def head():
+    """The head, bowed: the long face by Leonida, the hair parted in the middle and falling to the shoulders."""
+    M = []
+    v = np.concatenate([[-0.02, 0.0], np.linspace(0.05, 3.7, 62)])
+    t = np.radians(np.linspace(-100, 100, 64))
+    w = np.interp(v, (-0.02, 0, 0.15, 0.5, 1.0, 1.6, 2.2, 2.8, 3.3, 3.7), (0.15, 0.42, 0.62, 0.84, 0.98, 1.06, 1.10, 1.07, 0.86, 0.3))
+    dz = np.interp(v, (-0.02, 0, 0.15, 0.5, 1.0, 1.6, 2.2, 2.8, 3.3, 3.7), (0.35, 1.12, 1.24, 1.24, 1.22, 1.22, 1.27, 1.24, 1.02, 0.5))
+    X = w[:, None] * np.sign(np.sin(t)) * np.abs(np.sin(t)) ** 0.9; Z = dz[:, None] * np.sign(np.cos(t)) * np.abs(np.cos(t)) ** 0.85
+    V = np.repeat(v[:, None], len(t), 1)
+    x, f = np.abs(X), np.clip(np.cos(t) * 2.2, 0, 1)
+    g = lambda cx, cy, sx, sy: np.exp(-((x - cx) / sx) ** 2 - ((V - cy) / sy) ** 2)    # noqa: E731
+    line = lambda P, wd: np.exp(-(dist(x, V, np.array(P, float))[0] / wd) ** 2)         # noqa: E731
+    nose = np.clip((2.32 - V) / 1.0, 0, 1) * (V > 1.24) * np.exp(-(x / (0.13 + 0.05 * np.clip((1.6 - V) / 0.35, 0, 1))) ** 4)
+    d = (0.14 * line([(0.14, 2.24), (0.40, 2.42), (0.84, 2.24)], 0.10) - 0.24 * g(0.44, 2.07, 0.30, 0.17) + 0.17 * g(0.46, 2.03, 0.22, 0.10) + 0.07 * line([(0.22, 2.06), (0.46, 2.17), (0.72, 2.04)], 0.035)
+         + 0.10 * np.exp(-(x / 0.12) ** 2) * (V > 1.3) * (V < 2.5) + 0.34 * nose + 0.12 * g(0.17, 1.33, 0.09, 0.09) * (V > 1.22) + 0.07 * g(0.70, 1.62, 0.26, 0.24) - 0.09 * g(0.66, 1.02, 0.22, 0.30)
+         + 0.11 * line([(0.03, 1.16), (0.25, 1.09), (0.42, 0.84)], 0.075) - 0.13 * line([(0, 0.97), (0.24, 0.93)], 0.04) + 0.10 * g(0, 0.86, 0.19, 0.06) - 0.06 * g(0, 0.72, 0.25, 0.06)
+         + 0.17 * g(0.13, 0.24, 0.20, 0.26) + 0.05 * g(0.45, 0.35, 0.3, 0.3))
+    Z = Z + d * f
+    col = np.clip((0.90 + 1.0 * np.clip(d, -0.2, 0.12)) - 0.16 * g(0.46, 2.02, 0.2, 0.07), 0.5, 1.05)
+    M.append(shell(np.stack([X, V, Z], 2), col[..., None] * SOAP, wrap=False, flip=True))
+    G = np.array([[(r * math.cos(a), y, z + r * 0.95 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 20, endpoint=False)] for y, r, z in ((-1.4, 1.0, 0.05), (-0.8, 0.82, 0.05), (-0.1, 0.74, 0.1), (0.7, 0.74, 0.1))])
+    M.append(shell(G, np.tile(SOAP * 0.9, (4, 20, 1))))
+    v = np.linspace(-0.85, 3.86, 54)                          # the hair: a shell open over the face
+    hw = np.interp(v, (-0.85, -0.3, 0.4, 1.2, 2.2, 2.8, 3.2, 3.5, 3.72, 3.86), (1.40, 1.44, 1.36, 1.34, 1.38, 1.33, 1.16, 0.90, 0.58, 0.05))
+    df = np.interp(v, (-0.85, 2.4, 2.8, 3.2, 3.5, 3.72, 3.86), (1.25, 1.34, 1.36, 1.24, 0.98, 0.62, 0.05))
+    t0 = np.radians(np.interp(v, (-0.85, 0, 1.0, 2.0, 2.5, 2.85, 3.08, 3.22, 3.3), (44, 50, 55, 53, 46, 33, 16, 4, 0)))
+    k = np.linspace(0, 1, 90)
+    T = t0[:, None] + (2 * math.pi - 2 * t0[:, None]) * k
+    V = np.repeat(v[:, None], 90, 1)
+    a = np.minimum(T, 2 * math.pi - T)
+    strand = 0.055 * np.sin(20 * a + 2.0 * np.sin(1.9 * V) + 0.8 * np.sin(5.1 * V)) + 0.05 * np.sin(5.5 * V + 2 * a) * np.clip((1.6 - V) / 1.6, 0, 1)
+    strand = strand * np.clip((3.8 - V) / 0.5, 0, 1) + 0.07 * np.exp(-((a - t0[:, None]) / 0.16) ** 2) * (V < 3.3) - 0.12 * np.exp(-(a / 0.05) ** 2) * (V > 3.25) * (V < 3.75)
+    r = np.where(np.cos(T) > 0, df[:, None], np.interp(v, (-0.85, 0, 2.5, 3.2, 3.5, 3.72, 3.86), (1.05, 1.2, 1.42, 1.2, 0.95, 0.6, 0.05))[:, None])
+    X, Z = (hw[:, None] + strand) * np.sin(T), (r + strand) * np.cos(T)
+    c = (0.90 + 1.5 * strand)[..., None] * SOAP
+    X, Z, V, c = (np.concatenate([p[:, :1] * q + o, p, p[:, -1:] * q + o], 1) for p, q, o in ((X, 0.80, 0), (Z, 0.72, -0.25), (V, 1, 0), (c, 0.55, 0)))
+    M.append(shell(np.stack([X, V, Z], 2), np.clip(c, 0, 1), wrap=False))
+    for m in M:
+        y, z = m.v[:, 1] + 0.4, m.v[:, 2] + 0.1
+        a = math.radians(11)
+        lo = np.clip((m.v[:, 1] + 0.9) / 0.9, 0, 1)            # the locks and the neck stay on the shoulders
+        m.v[:, 1], m.v[:, 2] = 25.72 + y * np.cos(a * lo) - z * np.sin(a * lo), z * np.cos(a * lo) + y * np.sin(a * lo) + 0.05
+        put(STONE, m)
+
+
+def statue():
+    body(); head()
+    for s in (-1, 1):
+        sleeve(s); hand(s)
+        for i, (x, r) in enumerate(((0.62, 0.27), (0.98, 0.22), (1.27, 0.20), (1.54, 0.18), (1.78, 0.16))):
+            A.ball(STONE, s * x, 0.20, 2.42 - 0.05 * i, r, SOAP * 0.97, 7, (1, 0.85, 1.7))
+    q = [(0.0, -0.42), (0.2, -0.2), (0.33, 0.05), (0.3, 0.25), (0.15, 0.32), (0, 0.2), (-0.15, 0.32), (-0.3, 0.25), (-0.33, 0.05), (-0.2, -0.2)]
+    zf = 2.02                                                  # the Sacred Heart
+    put(STONE, Mesh([(x - 0.05, 22.6 + y, zf - 0.25) for x, y in q] + [(x * 0.55 - 0.05, 22.6 + y * 0.55, zf) for x, y in q] + [(-0.05, 22.58, zf + 0.06)],
+                    [f for i in range(10) for j in [(i + 1) % 10] for f in ((i, j, 10 + j), (i, 10 + j, 10 + i), (10 + i, 10 + j, 20))], SOAP))
+
+
+# ── Pedestal and summit ─────────────────────────────────────────────────────
+def pedestal():
+    """The chapel in the base: an octagon of black granite that narrows upwards, its joints, its door at the back."""
+    def o(h, c=1.35):
+        return [(h, -h + c), (h, h - c), (h - c, h), (-h + c, h), (-h, h - c), (-h, -h + c), (-h + c, -h), (h - c, -h)]
+    A.mould(GRAN, o(4.0), [(0.62, -0.3), (0.62, 0.95), (0.46, 1.1), (0.38, 1.1), (0.0, 7.0), (-0.10, 7.02), (-0.10, 7.75)], BLACK)
+    A.mould(STONE, o(4.0), [(-0.10, 7.75), (-0.06, 7.76), (-0.06, 7.95), (-0.4, 8.02)], (0.80, 0.80, 0.77), top=(0.80, 0.80, 0.77))
+    for a, b, L in A.sides(o(4.0)):
+        with A.side(a, b):
+            for y in np.arange(1.95, 7, 0.85):                # thin joints that lean with the wall
+                d = 0.38 * (7 - y) / 5.9 + 0.02
+                e = L / 2 + 0.38 * (7 - y) / 5.9 * 0.41
+                A.rect(GRAN, -e, e, y, y + 0.05, BLACK_L, d)
+            for i in range(1, int(L / 1.25) + 1):
+                u = -L / 2 + L * i / (int(L / 1.25) + 1)
+                A.add(GRAN, [(u - 0.02, 1.15, 0.40), (u + 0.02, 1.15, 0.40), (u + 0.02, 6.95, 0.025), (u - 0.02, 6.95, 0.025)], BLACK_L, (0, 0, 1))
+    with at(180):
+        bx(GRAN, -1.75, -1.05, 0, 3.7, 3.9, 4.85, BLACK * 1.15, "xXZY"); bx(GRAN, 1.05, 1.75, 0, 3.7, 3.9, 4.85, BLACK * 1.15, "xXZY"); bx(GRAN, -2.0, 2.0, 3.7, 4.3, 3.9, 5.0, BLACK * 1.25, "xXZyY")
+        A.rect("tela", -1.05, 1.05, 0.05, 3.7, (0.30, 0.15, 0.07), 4.55); A.rect("gilt", -0.35, 0.35, 1.6, 2.5, (0.85, 0.66, 0.32), 4.6); bx("madera", -0.75, 0.75, 0.05, 1.0, 4.5, 4.7, (0.42, 0.24, 0.12), "xXZY")
+
+
+def rail(P, y, closed=False, gaps=(), y1=None):
+    """Stone balustrade with turned balusters along a polyline (sloping from y to y1)."""
+    P = [np.array(p, float) for p in P]
+    Q = list(zip(P, P[1:] + P[:1] if closed else P[1:]))
+    tot = sum(np.linalg.norm(b - a) for a, b in Q); s = 0
+    for a, b in Q:
+        L = np.linalg.norm(b - a)
+        ya, yb = (y, y) if y1 is None else (y + (y1 - y) * s / tot, y + (y1 - y) * (s + L) / tot)
+        s += L
+        if L < 0.2 or any(np.hypot(*((a + b) / 2 - g)) < r for g, r in gaps):
+            continue
+        for lo, hi, w in ((0.0, 0.2, 0.34), (0.86, 1.06, 0.36)):
+            put(STONE, pbox((a[0], ya + hi, a[1]), (b[0], yb + hi, b[1]), w, 0, WALL * (1.05 if hi > 1 else 0.95), down=hi - lo))
+        n = max(1, int(L / 0.42))
+        for i in range(n):
+            k = (i + 0.5) / n
+            p = a + (b - a) * k
+            yy = ya + (yb - ya) * k
+            post = i % 8 == 0 and n > 3
+            A.prism(STONE, 0.19 if post else 0.085, 0.19 if post else 0.06, yy + 0.18, yy + 0.88, WALL * (1.02 if post else 0.97), 4 if post else 5, p[0], p[1], "")
+
+
+def ashlar(ring, y0, y1, top=PAVE, c=WALL):
+    A.mould(ASH, ring, [(0.25, y0), (0.0, y1 - 0.35), (0.14, y1 - 0.3), (0.14, y1)], c)
+    A.deck(PAVING, ring, y1, top)
 
 
 def summit():
-    stone, glass = [], []
-    # the platform round the statue and the terrace along the ridge in front of it
-    stone.append(extrude(PLAT, FOUND, 0.0, jit(WALL), top_c=PAVE))
-    for y in (-3.0, -6.0):                                                        # courses of the retaining wall
-        stone.append(walls(offset(PLAT, 0.03), y, y + 0.08, WALL_D))
-    gaps = [((11.6, -1.8), 1.2), ((-12.5, -0.95), 1.0), ((8.55, 10.4), 3.0), ((10.6, -3.6), 1.4)]
-    stone += parapet(PLAT, 0.0, jit(WALL), gaps)
-    # the paved ring of the inner path round the pedestal (footway 1447517218): a slightly darker band
-    ring = [(8.7 * math.cos(a), 8.7 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 40, endpoint=False)]
-    inner = [(7.2 * math.cos(a), 7.2 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 40, endpoint=False)]
-    stone.append(cap(ring, 0.02, (0.64, 0.62, 0.58), holes=[inner]))
-    # walkway behind the platform, its stairs up to the platform on both sides
+    ashlar(PLAT, -9.0, 0.0)
+    rail(PLAT, 0.0, True, [((11.6, -1.8), 1.2), ((-12.5, -0.95), 1.0), ((8.55, 10.4), 3.0), ((10.6, -3.6), 1.4)])
     t1 = strip(T1_PATH, 3.0)
-    stone.append(extrude(t1, FOUND - 3, Y_T1, jit(WALL), top_c=PAVE))
-    outer_edge = strip(T1_PATH, 3.0)[len(T1_PATH):]                                 # the outer side
-    stone += parapet(outer_edge, Y_T1, jit(WALL), closed=False)
-    stone += flight([(4.9, -11.3), (8.6, -8.1), (11.2, -5.8), (11.15, -3.2)], Y_T1, -0.1, 2.2)
-    stone.append(extrude(strip([(11.15, -3.4), (11.1, -1.2)], 2.4), FOUND, 0.0, jit(WALL), top_c=PAVE))
-    stone += flight([(-11.4, -5.8), (-11.9, -2.0)], Y_T1, -0.1, 2.0)
-    # the long stair down to the restaurant terrace (steps 1021319650)
-    stone += flight([(-4.8, -14.8), (-10.1, -17.4)], Y_T1, -4.4, 2.2)
-    stone.append(extrude(strip([(-9.6, -17.0), (-10.7, -19.0)], 2.6), -16, -4.4, jit(WALL), top_c=PAVE))
-    stone += flight([(-10.7, -19.0), (-10.0, -25.8)], -4.4, Y_REST, 2.2)
-    # the north walkway to the covered escalator (footway 1021319647) and the escalator 1021319646
-    stone.append(extrude(strip(N_WALK, 2.6), FOUND, 0.0, jit(WALL), top_c=PAVE))
-    stone += parapet(strip(N_WALK, 2.6)[len(N_WALK):], 0.0, jit(WALL), closed=False)
-    s, g = escalator((16.3, -8.6), -9.6, (13.3, 7.4), 0.0, canopy=True)
-    stone += s; glass += g
-    stone.append(box(4.0, 3.4, 3.4, GREEN_GLASS).R(0, math.radians(-10.7), 0).T(13.1, 0.0, 8.3))   # its glass head
-    stone.append(box(4.3, 0.3, 3.7, (0.24, 0.42, 0.33)).R(0, math.radians(-10.7), 0).T(13.1, 3.4, 8.3))
-    stone.append(extrude([(14.6, -8.0), (18.2, -8.6), (17.8, -11.2), (14.2, -10.6)], -16, -9.6, jit(WALL), top_c=PAVE))
-    # the escalator 1021319648 from the walkway to the lift up to the walkway behind the platform
-    s, g = escalator((5.8, -33.1), Y_L2, (9.3, -16.7), Y_T1)
-    stone += s; glass += g
-    stone.append(extrude(strip([(9.3, -16.4), (9.9, -18.0)], 3.4), -12, Y_T1, jit(WALL), top_c=PAVE))
-    # walkways to the lift tower and to the restaurant, on piers
+    ashlar(t1, -12.0, Y_T1); rail(t1[len(T1_PATH):], Y_T1)
+    L = [(4.9, -11.3), (8.6, -8.1), (11.2, -5.8), (11.15, -3.2)]
+    for path, y0, y1, w in ((L, Y_T1, -0.1, 2.2), ([(-11.4, -5.8), (-11.9, -2.0)], Y_T1, -0.1, 2.0), ([(-4.8, -14.8), (-10.1, -17.4)], Y_T1, -4.4, 2.2), ([(-10.7, -19.0), (-10.0, -25.8)], -4.4, Y_REST, 2.2)):
+        put(ASH, flight(path, y0, y1, w, tuple(PAVE), rail=False))
+        e = strip(path, w + 0.3)
+        for side in (e[:len(path)], e[len(path):][::-1]):
+            rail(side, y0, y1=y1)
+            for a, b, ya, yb in zip(side, side[1:], np.linspace(y0, y1, len(side)), np.linspace(y0, y1, len(side))[1:]):
+                put(ASH, pbox((a[0], ya, a[1]), (b[0], yb, b[1]), 0.3, 0, WALL, down=3.0))
+    ashlar(strip([(11.15, -3.4), (11.1, -1.2)], 2.4), -9, 0.0); ashlar(strip([(-9.6, -17.0), (-10.7, -19.0)], 2.6), -16, -4.4)
+    # the north gallery: a concrete walkway on brackets with a green steel rail, up to the heads of the escalators
+    g = strip(N_WALK, 2.6)
+    A.mould("concrete", g, [(-0.6, -1.4), (0.0, -0.7), (0.0, 0.0)], CONC); A.deck(PAVING, g, 0.0, PAVE)
+    for p, q in ((N_WALK[0], 0), (N_WALK[1], 1), ((10.6, 11.3), 1), (N_WALK[2], 1)):
+        bx("concrete", p[0] - 0.45, p[0] + 0.45, -12, -0.7, p[1] - 0.45, p[1] + 0.45, CONC * 0.9, "xXzZ")
+    fence(g[len(N_WALK):], 0.0)
+    escalator((16.3, -8.6), -9.6, (13.3, 7.4), 0.0, True); escalator((5.8, -33.1), Y_L2, (9.3, -16.7), Y_T1, False)
+    ashlar([(14.6, -8.0), (18.2, -8.6), (17.8, -11.2), (14.2, -10.6)], -18, -9.6); ashlar(strip([(9.3, -16.4), (9.9, -18.0)], 3.4), -13, Y_T1)
     for path in (L2_PATH, L2B_PATH):
-        stone.append(extrude(strip(path, 2.8), Y_L2 - 0.5, Y_L2, jit(WALL_D), top_c=PAVE, bottom=True))
-        for side in (strip(path, 2.8)[:len(path)], strip(path, 2.8)[len(path):]):
-            stone += parapet(side, Y_L2, jit(WALL), closed=False)
+        g = strip(path, 2.8)
+        A.mould("concrete", g, [(-0.5, Y_L2 - 1.0), (0.0, Y_L2 - 0.45), (0.0, Y_L2)], CONC); A.deck(PAVING, g, Y_L2, PAVE)
+        for e in (g[:len(path)], g[len(path):]):
+            fence(e, Y_L2)
         for p in path[1:-1]:
-            stone.append(box(0.8, 10, 0.8, WALL_D).T(p[0], Y_L2 - 10.4, p[1]))
-    stone.append(extrude([(4.6, -32.0), (7.2, -31.6), (7.6, -34.6), (4.4, -34.6)], -16, Y_L2, jit(WALL), top_c=PAVE))
-    # the lift tower (data.rio: base 667.8 m, 24.3 m tall) and its link building (679.4 m, 11.5 m)
-    yb, yt = -33.2, -8.9
-    stone.append(extrude(TOWER_RING, yb, yt - 3.0, jit(TOWER), top=False))
-    glass.append(extrude(offset(TOWER_RING, -0.05), yt - 3.0, yt, GREEN_GLASS, top=False))
-    stone.append(extrude(offset(TOWER_RING, 0.25), yt, yt + 0.4, (0.24, 0.42, 0.33), top_c=(0.26, 0.45, 0.35)))
-    for x in (3.3, 6.3):                                                          # tall window strips
-        stone.append(box(1.2, 16.0, 0.06, (0.32, 0.40, 0.38)).T(x, yb + 4.0, -45.5 + 0.04))
-    for z in (-50.0, -53.0):
-        stone.append(box(0.06, 16.0, 1.2, (0.32, 0.40, 0.38)).T(11.7 + 0.04, yb + 4.0, z))
-    stone.append(extrude(LINK_RING, -21.6, -10.1, jit(TOWER), top_c=ROOF))
-    # the shop (686.2 m, 5.3 m) and the restaurant on its terrace (688.2 m, 2.9 m)
-    stone.append(extrude(SHOP_RING, -20.0, -9.5, jit((0.78, 0.76, 0.70)), top_c=ROOF))
-    stone.append(extrude(REST_TERR, -24.0, Y_REST, jit(WALL), top_c=PAVE))
-    stone += parapet(REST_TERR, Y_REST, jit(WALL))
-    stone.append(extrude(REST_RING, Y_REST, Y_REST + 2.9, jit((0.80, 0.78, 0.72)), top_c=ROOF))
-    # the bare rock of the summit under it all
+            bx("concrete", p[0] - 0.4, p[0] + 0.4, Y_L2 - 12, Y_L2 - 0.5, p[1] - 0.4, p[1] + 0.4, CONC * 0.9, "xXzZ")
+    ashlar([(4.6, -32.0), (7.2, -31.6), (7.6, -34.6), (4.4, -34.6)], -16, Y_L2)
+    lift(); terraces()
     top = hull(PLAT + t1 + strip(N_WALK, 2.6))
-    stone.append(rock(offset(top, 0.4), -5.0,
-                      [(-10.0, 1.5), (-14.0, 4.0), (-20.0, 7.0), (-27.0, 10.0), (-36.0, 14.0)]))
-    return stone, glass, top
+    m = rock(offset(top, 0.4), -5.0, [(-10.0, 1.5), (-14.0, 4.0), (-20.0, 7.0), (-27.0, 10.0), (-36.0, 14.0)])
+    A.mesh("roca", m)
+    return top
+
+
+CONC = np.array((0.56, 0.55, 0.51))
+STEEL_G = np.array((0.28, 0.38, 0.30))
+
+
+def fence(P, y):
+    """Green steel rail with panes of glass."""
+    for a, b in zip(P, P[1:]):
+        a, b = np.array(a, float), np.array(b, float)
+        L = np.linalg.norm(b - a)
+        if L < 0.3:
+            continue
+        put("hierro", pbox((a[0], y + 1.12, a[1]), (b[0], y + 1.12, b[1]), 0.09, 0, STEEL_G, down=0.08)); put("glass", pbox((a[0], y + 0.98, a[1]), (b[0], y + 0.98, b[1]), 0.03, 0, (0.45, 0.56, 0.50), down=0.85))
+        for k in np.linspace(0, 1, max(2, int(L / 1.6) + 1)):
+            p = a + (b - a) * k
+            A.prism("hierro", 0.05, 0.05, y, y + 1.12, STEEL_G, 4, p[0], p[1], "")
+
+
+def escalator(p0, y0, p1, y1, roof):
+    """Two escalators side by side on a steel truss, with moving steps, balustrades and visitors."""
+    p0, p1 = np.array(p0, float), np.array(p1, float)
+    L = np.linalg.norm(p1 - p0); d = (p1 - p0) / L; n = np.array([-d[1], d[0]])
+    def P(s, u, h):
+        q = p0 + d * s + n * u
+        return (q[0], y0 + (y1 - y0) * s / L + h, q[1])
+    for u in (-1.5, 1.5):
+        for h in (-0.15, -1.25):
+            A.limb("hierro", P(0, u, h), P(L, u, h), 0.11, 0.11, STEEL_G * 0.8, 4)
+        k = int(L / 1.6)
+        for i in range(k):
+            a, b = (-1.25, -0.15) if i % 2 else (-0.15, -1.25)
+            A.limb("hierro", P(L * i / k, u, a), P(L * (i + 1) / k, u, b), 0.06, 0.06, STEEL_G * 0.8, 3)
+    put("hierro", pbox(P(0, 0, -0.1), P(L, 0, -0.1), 3.0, 0, (0.30, 0.31, 0.31), down=0.25))
+    m = int(abs(y1 - y0) / 0.21)
+    for u in (-0.72, 0.72):
+        for i in range(m):
+            a, b = P(L * i / m, u, 0), P(L * (i + 1) / m, u, 0)
+            put("hierro", pbox((a[0], b[1], a[2]), (b[0], b[1], b[2]), 1.0, 0, (0.40, 0.41, 0.42) if i % 2 else (0.34, 0.35, 0.36), down=0.24))
+        for i in range(2, m - 2, 3):
+            if R.random() < 0.55:
+                q = P(L * (i + 0.5) / m, u + R.uniform(-0.2, 0.2), 0)
+                O.visitor(q[0], P(L * (i + 1) / m, u, 0)[1], q[2], R)
+    for u in (-1.36, -0.08, 0.08, 1.36):
+        put("hierro", pbox(P(0, u, 0.95), P(L, u, 0.95), 0.1, 0, (0.12, 0.12, 0.12), down=0.1)); put("hierro", pbox(P(0, u, 0.85), P(L, u, 0.85), 0.05, 0, (0.55, 0.58, 0.57), down=0.95))
+    if roof:                                                   # the arched canopy over the head of the upper flight
+        for i in range(6):
+            s0, s1 = L * (0.55 + 0.45 * i / 6), L * (0.55 + 0.45 * (i + 1) / 6)
+            arc = [(1.6 * math.cos(a), 1.5 + 1.25 * math.sin(a)) for a in np.linspace(0, math.pi, 7)]
+            for (u0, h0), (u1, h1) in zip(arc, arc[1:]):
+                A.add("glass", [P(s0, u0, h0), P(s1, u0, h0), P(s1, u1, h1), P(s0, u1, h1)], (0.42, 0.50, 0.46), (0, 1, 0))
+                A.limb("hierro", P(s0, u0, h0 + 0.03), P(s0, u1, h1 + 0.03), 0.06, 0.06, STEEL_G, 3)
+
+
+def lift():
+    """The panoramic lift tower, clad in green panels, its glass canopy and the bridge to the escalators."""
+    yb, yt = -33.2, -8.9
+    A.mould("plaster", TOWER_RING, [(0.0, yb), (0.0, yt - 0.3), (0.12, yt - 0.25), (0.12, yt)], LIFT); A.deck("plaster", TOWER_RING, yt - 0.5, LIFT * 0.8)
+    for a, b, L in A.sides(TOWER_RING):
+        with A.side(a, b):
+            for y in np.arange(yb + 1.5, yt - 1, 1.5):
+                A.rect("plaster", -L / 2, L / 2, y, y + 0.06, LIFT * 0.72, 0.02)
+            n = max(1, int(L / 1.6))
+            for i in range(1, n):
+                u = -L / 2 + L * i / n
+                A.rect("plaster", u - 0.03, u + 0.03, yb, yt - 0.4, LIFT * 0.72, 0.02)
+            if L > 5:
+                for u in (-L * 0.22, L * 0.22):
+                    for y in (-14.6, -19.4, -24.2):
+                        A.rect("glass", u - 0.7, u + 0.7, y, y + 3.0, (0.16, 0.20, 0.19), 0.05)
+    bx("plaster", 3.6, 6.6, yt - 0.5, yt + 0.5, -52.5, -49.0, LIFT * 1.1, "xXzZY")
+    for x in (1.2, 4.6, 8.0):                                  # the pane roof over the landing
+        for z in (-45.2, -39.6):
+            A.limb("hierro", (x, Y_L2, z), (x, -8.3, z), 0.09, 0.09, (0.80, 0.81, 0.80), 5)
+        A.limb("hierro", (x, -8.3, -46.2), (x, -7.9, -38.6), 0.10, 0.08, (0.80, 0.81, 0.80), 4)
+    A.add("glass", [(0.6, -8.2, -46.2), (8.6, -8.2, -46.2), (8.6, -7.8, -38.6), (0.6, -7.8, -38.6)], (0.62, 0.72, 0.70), (0, 1, 0)); A.add("glass", [(0.6, -8.24, -46.2), (8.6, -8.24, -46.2), (8.6, -7.84, -38.6), (0.6, -7.84, -38.6)], (0.45, 0.55, 0.53), (0, -1, 0))
+
+
+def house(ring, y0, y1, c, roof):
+    """A low building of the visit: plastered walls, a band of windows, a flat roof with its eaves."""
+    A.mould("plaster", ring, [(0.0, y0), (0.0, y1)], c); A.mould("concrete", ring, [(0.0, y1), (0.5, y1 + 0.02), (0.5, y1 + 0.25)], CONC * 1.2, top=roof)
+    for a, b, L in A.sides(ring):
+        with A.side(a, b):
+            n = max(1, int(L / 1.9))
+            for i in range(n):
+                u = -L / 2 + L * (i + 0.5) / n
+                A.rect("glass", u - 0.62, u + 0.62, y1 - 2.2, y1 - 0.6, (0.14, 0.18, 0.19), 0.03)
+                bx("madera", u - 0.72, u + 0.72, y1 - 2.32, y1 - 2.2, 0, 0.12, (0.38, 0.27, 0.18), "xXZY")
+
+
+def terraces():
+    house(LINK_RING, -21.6, -12.3, np.array((0.60, 0.62, 0.55)), (0.50, 0.50, 0.47)); house(SHOP_RING, -20.0, -9.5, np.array((0.74, 0.71, 0.62)), (0.55, 0.53, 0.49))
+    ashlar(REST_TERR, -24.0, Y_REST); rail(REST_TERR, Y_REST, True, [((-9.0, -31.5), 2.6)])
+    house(REST_RING, Y_REST, Y_REST + 2.9, np.array((0.76, 0.73, 0.64)), (0.52, 0.50, 0.46))
+    for x, z in ((-16, -38.5), (-19.6, -38.2), (-23.2, -38.4), (-18, -41.8), (-21.8, -42.0), (-25.4, -41.6), (-14.6, -42.2), (-22.6, -45.4), (-22.2, -34.4)):
+        A.prism("hierro", 0.05, 0.05, Y_REST, Y_REST + 2.5, (0.5, 0.5, 0.5), 5, x, z)
+        A.fan("tela", [(x + 1.45 * math.cos(t), z + 1.45 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 8, endpoint=False)], Y_REST + 2.2, (x, Y_REST + 2.85, z), (0.16, 0.42, 0.28))
+        A.prism("madera", 0.5, 0.5, Y_REST + 0.68, Y_REST + 0.75, (0.5, 0.38, 0.25), 8, x, z)
+        for t in np.arange(3) * 2.1 + x:
+            O.visitor(x + 1.0 * math.cos(t), Y_REST, z + 1.0 * math.sin(t), R)
+
+
+def people():
+    """The crowd of every day on the terrace."""
+    P = np.array(PLAT)
+    n = 0
+    while n < 150:
+        x, z = R.uniform(-12, 12), R.uniform(-11, 50)
+        if R.random() < 0.35:
+            x, z = R.uniform(-4, 4), R.uniform(12, 49)
+        q = np.array([[x]]), np.array([[z]])
+        if not inside(*q, P)[0, 0] or dist(*q, np.vstack([P, P[:1]]))[0][0, 0] < 0.55 or max(abs(x), abs(z), (abs(x) + abs(z)) / 1.5) < 5.2:
+            continue
+        O.visitor(float(x), 0.0, float(z), R); n += 1
 
 
 def main():
-    out = ROOT / "models" / "Q79961"
-    out.mkdir(parents=True, exist_ok=True)
-    stone, glass, top = summit()
-    st = statue()
-    ped = merge(pedestal())
-    sm = merge(stone)
-    gl = merge(glass)
-    parts = [("summit", sm), ("pedestal", ped, {"material": "polished"}), ("statue", st, {"material": "soapstone"})]
-    if len(gl.f):
-        parts.append(("glass", gl, {"material": "glass"}))
-    tris, size = write_glb(out / "model.glb", parts, roughness=0.9,
-                           materials={"soapstone": {"metallic": 0.0, "roughness": 0.75},
-                                      "polished": {"metallic": 0.1, "roughness": 0.45},
-                                      "glass": {"metallic": 0.35, "roughness": 0.18}})
-    allv = np.vstack([p[1].v for p in parts])
-    lo, hi = allv.min(0), allv.max(0)
-    print(f"model.glb: {tris:,} triangles (statue {st.tris:,}), {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
-    sv = st.v
-    print(f"statue: x {sv[:, 0].min():.2f}..{sv[:, 0].max():.2f}, y {sv[:, 1].min():.2f}..{sv[:, 1].max():.2f}")
-    fp_pts = list(top) + TOWER_RING + REST_TERR + SHOP_RING + LINK_RING + [(18.2, -8.6), (17.8, -11.2), (14.2, -10.6)]
-    fp = [[round(x, 1), round(z, 1)] for x, z in offset(hull(fp_pts), 2.0)]
-    print("footprint:", json.dumps(fp))
+    with at(0, 0, 0, YS):
+        statue()
+    pedestal(); top = summit(); people()
+    T = terrain_height(QID)
+    for i, p in enumerate(resample(offset(top, 2.6), 3.4)):    # bushes at the foot of the walls
+        if R.random() < 0.75 and not any(np.hypot(p[0] - a, p[1] - b) < r for a, b, r in ((15, 0, 8), (16, -9, 5), (9, -16, 6), (-8, -18, 5), (0, 0, 0))):
+            y = max(float(T(p[0], p[1])), -7.5)
+            A.clump(p[0], y + 0.5, p[1], R.uniform(1.5, 2.6), (0.20, 0.30, 0.12) if i % 3 else (0.30, 0.38, 0.15), i, 7)
+    pts = list(top) + TOWER_RING + REST_TERR + SHOP_RING + LINK_RING + [(18.2, -8.6), (17.8, -11.2), (14.2, -10.6)]
+    fp = [[round(float(x), 1), round(float(z), 1)] for x, z in offset(hull(pts), 2.0)]
+    A.save(QID, fp, join={"gilt": "tela"}, vary=0.05)
 
 
 if __name__ == "__main__":

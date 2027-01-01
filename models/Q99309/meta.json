@@ -54,16 +54,16 @@
       "url": "https://en.wikipedia.org/wiki/Pantheon,_Rome"
     },
     {
-      "title": "Wikimedia Commons — «Pantheon facade 2010.jpg» (entablature, pediment and drum cornices measured on it, scaled by the 14.15 m order, ±5 %), «Pantheon roof 1, Rome.jpg» and «Pantheon (Rome) - Dome exterior.jpg» (stepped rings, lead dome, second pediment, portico roof), «Fontana del Pantheon in Rome.jpg» (fountain and obelisk), «Pantheon rear view rome (14106237777).jpg» and «L06 987 Pantheon, Südwand, Via della Palombella.jpg» (cornices with modillions, the brick back)",
-      "url": "https://commons.wikimedia.org/wiki/Category:Pantheon_(Rome)"
-    },
-    {
       "title": "Wikidata Q99309 — architects and dates",
       "url": "https://www.wikidata.org/wiki/Q99309"
+    },
+    {
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: Pantheon portico and dome, Rome.jpg; Pantheon roof 1, Rome.jpg; Roma - Pantheon - in 2024 v01.jpg; Roma - Pantheon - in 2024 v04.jpg; Pantheon in Rome 44.jpg; 0 Panthéon - Piazza della Rotonda - Rome 2.JPG; 2024 Pantheon Rome 04 2024 8197.jpg; Dome of the Pantheon from Palazzo Caffarelli 01.jpg; Pantheon (Rome) - Dome exterior.jpg; Pantheon Rome 04 2024 8262.jpg; East side of the Pantheon in Rome, 2004.jpg; L06 987 Pantheon, Südwand, Via della Palombella.jpg; L06 990 Pantheon, Westseite.jpg; 2002 Rome Pantheon drum 01.jpg",
+      "url": "https://commons.wikimedia.org/wiki/Category:Pantheon_%28Rome%29"
     }
   ],
-  "notes": "Built by code (model_sources/Q99309_pantheon.py, tools/meshkit.py) with AI assistance. Exterior: the brick drum (r 28.4 m) with its three cornices (modillions on the upper two) and small stair windows; the ledge, the attic ring and six stepped concrete rings of the lower dome (radii and heights from OSM); the lead-covered upper dome with 48 standing seams; the open oculus (8.2 m) with its bronze lip. The intermediate block (28.5 m) with its second pediment in relief, its cornices, the two great niches, the bronze doors and the grille; the portico with the 16 unfluted granite Corinthian columns (8 grey in front, two rows of 4 pink ones behind the 1st, 3rd, 6th and 8th), the entablature with the bronze letters of the inscription M·AGRIPPA·L·F·COS·TERTIVM·FECIT, the pediment with the holes of the lost bronze relief, the raking cornices and the tiled roof, the three steps. The brick mass against the back of the rotunda (towards the Basilica of Neptune) as a plain block 14.8 m high with niches and a marble band. Inside (seen through the oculus and the door): the floor of squares and circles, the seven exedrae (three semicircular, four rectangular) with their columns, the main apse, eight aediculae, the entablature, the attic with blind windows, the cornice and the coffered dome (5 rings of 28 coffers). The Piazza della Rotonda is paved in sampietrini (a flat slab, its slope ignored), with della Porta's fountain (basin from OSM, two steps, the rock with dolphins, the papal arms) and the Macuteo obelisk with ball, star and cross (14.52 m). Simplified or uncertain: the heights of the drum cornices (11.4 / 20.4 m, from photos), the column spacing (uniform 4.5 m) and the depth of the portico rows; the sunken trench round the sides and back of the building (about 2 m below the street, behind the retaining wall) is not modelled; the sculpture of the fountain is stylised; the interior is simplified (no statues, no tombs of Raphael and of the kings, the exedrae as plain recesses).",
-  "triangles": 67714,
+  "notes": "Built by code (model_sources/Q99309_pantheon.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The portico of granite columns with its pediment and bronze doors, the brick drum with its relieving arches and cornices, the stepped rings and the coffered dome with its oculus, and the paving of the hall. Uncertain: the back of the drum, where it meets the ruins of the Basilica of Neptune.",
+  "triangles": 66167,
   "footprint": [
     [
       19.3,
@@ -351,24 +351,28 @@
   "ground_hole": [
     [
       [
-        -24.2,
-        -36.0
+        -23.2,
+        -38.0
       ],
       [
-        -24.8,
-        -36.0
+        -23.8,
+        -38.0
       ],
       [
-        -25.0,
-        -35.2
+        -24.0,
+        -37.2
       ],
       [
-        -26.5,
-        -34.2
+        -25.5,
+        -36.2
       ],
       [
-        -27.0,
-        -29.0
+        -26.2,
+        -34.0
+      ],
+      [
+        -26.8,
+        -34.0
       ],
       [
         -27.2,
@@ -428,7 +432,7 @@
       ],
       [
         -30.0,
-        6.0
+        8.0
       ],
       [
         -29.8,
@@ -439,6 +443,10 @@
         9.0
       ],
       [
+        -29.0,
+        9.8
+      ],
+      [
         -28.8,
         12.0
       ],
@@ -447,52 +455,56 @@
         12.0
       ],
       [
-        -26.8,
-        16.0
+        -27.5,
+        14.2
       ],
       [
-        -26.2,
-        16.0
+        -26.5,
+        14.8
       ],
       [
         -26.0,
-        16.8
+        15.5
       ],
       [
-        -25.2,
-        17.0
+        -26.0,
+        16.5
       ],
       [
-        -25.0,
+        -25.5,
+        17.2
+      ],
+      [
+        -24.5,
         17.8
       ],
       [
-        -24.2,
-        18.0
+        -24.0,
+        18.5
       ],
       [
-        -24.0,
-        18.8
+        -23.8,
+        20.0
       ],
       [
         -23.2,
-        19.0
+        20.0
       ],
       [
         -23.0,
-        19.8
-      ],
-      [
-        -21.5,
         20.8
       ],
       [
-        -21.0,
-        27.5
+        -21.5,
+        21.8
       ],
       [
         -21.0,
-        40.5
+        28.2
+      ],
+      [
+        -21.0,
+        40.8
       ],
       [
         -22.2,
@@ -664,19 +676,19 @@
       ],
       [
         -18.0,
-        95.2
+        96.0
       ],
       [
         -17.8,
-        98.0
+        99.0
       ],
       [
         -17.2,
-        98.0
+        99.0
       ],
       [
         -17.0,
-        101.0
+        101.8
       ],
       [
         -16.8,
@@ -780,35 +792,27 @@
       ],
       [
         21.0,
-        41.2
+        41.5
       ],
       [
         21.2,
-        21.0
+        22.0
       ],
       [
         21.8,
-        21.0
+        22.0
       ],
       [
         22.0,
+        21.2
+      ],
+      [
+        23.5,
         20.2
       ],
       [
-        22.8,
-        20.0
-      ],
-      [
-        23.0,
-        19.2
-      ],
-      [
-        23.8,
-        19.0
-      ],
-      [
-        24.0,
-        18.2
+        24.2,
+        18.0
       ],
       [
         24.8,
@@ -819,20 +823,20 @@
         17.2
       ],
       [
-        27.0,
+        25.8,
+        17.0
+      ],
+      [
+        26.0,
         15.5
       ],
       [
-        27.0,
-        14.5
+        28.0,
+        13.5
       ],
       [
-        27.2,
-        14.0
-      ],
-      [
-        27.8,
-        14.0
+        28.0,
+        12.5
       ],
       [
         28.2,
@@ -841,6 +845,10 @@
       [
         28.8,
         12.0
+      ],
+      [
+        29.0,
+        11.2
       ],
       [
         29.2,
@@ -919,12 +927,144 @@
         -34.0
       ],
       [
-        25.2,
-        -35.5
+        25.8,
+        -36.0
       ],
       [
-        12.8,
+        25.2,
         -36.0
+      ],
+      [
+        24.2,
+        -37.5
+      ],
+      [
+        23.2,
+        -38.0
+      ],
+      [
+        21.8,
+        -38.0
+      ],
+      [
+        20.8,
+        -37.5
+      ],
+      [
+        20.2,
+        -36.5
+      ],
+      [
+        18.5,
+        -36.0
+      ],
+      [
+        15.5,
+        -36.0
+      ],
+      [
+        13.8,
+        -36.5
+      ],
+      [
+        13.2,
+        -37.5
+      ],
+      [
+        12.2,
+        -38.0
+      ],
+      [
+        10.8,
+        -38.0
+      ],
+      [
+        9.8,
+        -37.5
+      ],
+      [
+        9.2,
+        -36.5
+      ],
+      [
+        6.0,
+        -36.0
+      ],
+      [
+        0.0,
+        -36.0
+      ],
+      [
+        -3.2,
+        -36.5
+      ],
+      [
+        -3.8,
+        -37.5
+      ],
+      [
+        -4.5,
+        -38.0
+      ],
+      [
+        -5.5,
+        -38.0
+      ],
+      [
+        -6.2,
+        -37.5
+      ],
+      [
+        -6.8,
+        -36.5
+      ],
+      [
+        -7.8,
+        -36.0
+      ],
+      [
+        -9.2,
+        -36.0
+      ],
+      [
+        -10.2,
+        -36.5
+      ],
+      [
+        -10.8,
+        -37.5
+      ],
+      [
+        -11.5,
+        -38.0
+      ],
+      [
+        -12.5,
+        -38.0
+      ],
+      [
+        -13.2,
+        -37.5
+      ],
+      [
+        -13.8,
+        -36.5
+      ],
+      [
+        -15.8,
+        -36.0
+      ],
+      [
+        -19.2,
+        -36.0
+      ],
+      [
+        -21.0,
+        -36.2
+      ],
+      [
+        -21.5,
+        -37.2
       ]
     ]
   ],

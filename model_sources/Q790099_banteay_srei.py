@@ -6,25 +6,14 @@ The building: consecrated on 22 April 967, built for the courtiers Yajnavaraha a
 King Rajendravarman II (died 968); enlarged in the 11th century; the architects are not known. Public domain.
 
 What is modelled:
-- The outer gopura (gopura IV, the only remaining gate of the town of Ishvarapura) with its pillared porches
-  and the pediment of Indra on Airavata (as a relief panel), the 67 m processional causeway lined with
-  sandstone boundary posts, the remains of the corridors along it and the ruined laterite galleries north and
-  south of it (north–south orientation).
-- The third enclosure (95 × 110 m): its laterite wall (2 m) with the east gopura III (cruciform hall with
-  pillared porches; its pediments are not in place, so its gables are plain) and the small west gopura; the
-  lawns inside and the moat round the second enclosure, cut in two by the east and west causeways. The water
-  is drawn by Offlined from the map: only the stepped laterite banks and the bed are modelled.
-- The second enclosure (38 × 42 m): its laterite wall with the east and west gopuras II (pediments as relief
-  panels) and the ruined laterite long galleries (one each to north and south, two each to east and west).
-- The first enclosure (24 × 24 m): the collapsed brick wall, its east gopura I and the brick shrine on the west;
-  the two libraries (NE and SE) with their corbelled roofs, false upper storeys and the tiered, richly carved
-  pediments on the east and west (relief panels); the T-shaped platform (0.9 m) with the three sanctuary
-  towers (the central one 9.8 m, the others 8.8 m: redented bodies, false doors with pediments, four receding
-  tiers with antefixes, lotus finial), the mandapa in front of the central tower with its pediment, the steps
-  and the kneeling animal-headed guardian statues (simple figures) on them.
-- Trees on the lawns round the enclosure (the forest beyond is drawn by Offlined: surround).
-- Not modelled: the carvings themselves (only their panels), the devatas, lintels and colonnettes, interiors,
-  the visitor centre and its paths.
+- The three sanctuary towers on their T-shaped platform, with devatas in the corner piers, false doors and tiers with
+  antefixes; the mandapa; the kneeling guardians with heads of monkey, lion and garuda.
+- The two libraries and the gopuras with their piled pediments: borders of leaves, scrolls, a god on its mount and the naga
+  heads at the ends, carved in simple relief.
+- The ruined long galleries, the brick and laterite walls, the moat with its steps and water lilies, the causeway with its
+  boundary posts, the corridors of pillars and gopura IV.
+- The trees round the clearing, visitors and monks. Built with tools/khmerkit.py.
+- Not modelled: the scenes of the pediments one by one, the lintels, the interiors, the visitor centre.
 
 Measurements (see meta.json for the sources):
 - Plan: Wikipedia (en, fr): third enclosure 95 × 110 m and 2 m high, second enclosure 38 × 42 m, first
@@ -48,38 +37,23 @@ enclosure, the moat and the causeway), +X points north. Origin at the centre of 
 """
 from __future__ import annotations
 
-import json
 import math
 import sys
 from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, lathe, tube, cap, walls, extrude, triangulate, offset, fbm, sstep, write_glb  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+import archkit as A  # noqa: E402
+import egyptkit as E  # noqa: E402
+import khmerkit as H  # noqa: E402
+import ottokit as O  # noqa: E402
+import townkit as K  # noqa: E402
+from archkit import at, bx  # noqa: E402
+from ground_fill import terrain_height  # noqa: E402
 
-rng = np.random.default_rng(967)
-HEADING = 89.6
-
-# ── Colours ─────────────────────────────────────────────────────────────
-SAND = (0.68, 0.43, 0.35)              # pink sandstone
-SAND_L = (0.76, 0.52, 0.42)            # sunlit pink sandstone, mouldings
-SAND_O = (0.64, 0.39, 0.31)            # deeper red sandstone of the bodies
-SAND_D = (0.33, 0.21, 0.17)            # doors, shadowed openings
-RELIEF = (0.56, 0.33, 0.26)            # carved panels
-ROOF = (0.58, 0.38, 0.31)              # corbelled sandstone roofs
-LAT = (0.55, 0.36, 0.26)               # laterite
-LAT_D = (0.44, 0.29, 0.21)
-BRICK = (0.62, 0.32, 0.23)
-LAWN = (0.42, 0.55, 0.27)
-DRY = (0.60, 0.57, 0.38)
-EARTH = (0.62, 0.50, 0.37)
-MUD = (0.33, 0.33, 0.24)
-TREES = [(0.18, 0.33, 0.15), (0.22, 0.38, 0.17), (0.16, 0.29, 0.14), (0.26, 0.41, 0.19), (0.20, 0.35, 0.13)]
-
+QID = "Q790099"
 G = 0.6                                 # lawns inside the third enclosure above the plain (see the docstring)
-# plan (model axes: x north, z east; symmetric about x = 0)
 E3X, E3Z0, E3Z1 = 47.5, -43.5, 66.5     # third enclosure wall (centre line): 95 × 110 m
 MOX, MOZ0, MOZ1 = 40.0, -37.5, 59.5     # outer edge of the moat
 ISX, ISZ0, ISZ1 = 25.0, -22.0, 33.5     # island (inner edge of the moat)
@@ -88,637 +62,343 @@ E2X, E2Z0, E2Z1 = 19.0, -14.5, 27.5     # second enclosure wall: 38 × 42 m
 E1X, E1Z0, E1Z1 = 12.0, -8.0, 16.0      # first enclosure (brick): 24 × 24 m
 G4Z = 137.0                             # gopura IV (67 m of causeway from gopura III)
 PLAT = 0.9                              # T platform
-
-
-# ── Helpers (after Q43473 Angkor Wat) ────────────────────────────────────
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
-
-
-def rect(x0, x1, z0, z1):
-    return [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
-
-
-def ccw(P):
-    P = [tuple(map(float, p)) for p in P]
-    a = sum(P[i][0] * P[(i + 1) % len(P)][1] - P[(i + 1) % len(P)][0] * P[i][1] for i in range(len(P)))
-    return P if a > 0 else P[::-1]
-
-
-def cross_ring(cx, cz, lx, lz, wx, wz):
-    """A cross: a bar along x (half-length lx, half-width wz) and a bar along z (half-length lz, half-width wx)."""
-    P = [(wx, lz), (-wx, lz), (-wx, wz), (-lx, wz), (-lx, -wz), (-wx, -wz), (-wx, -lz), (wx, -lz), (wx, -wz),
-         (lx, -wz), (lx, wz), (wx, wz)]
-    return ccw([(cx + x, cz + z) for x, z in P])
-
-
-def redent(cx, cz, h, r):
-    return cross_ring(cx, cz, h, h, h - r, h - r)
-
-
-def loft(r0, y0, r1, y1, c, top=False):
-    r0, r1 = ccw(r0), ccw(r1)
-    n = len(r0)
-    v, f = [], []
-    for i in range(n):
-        j = (i + 1) % n
-        o = len(v)
-        v += [(r0[i][0], y0, r0[i][1]), (r0[j][0], y0, r0[j][1]), (r1[j][0], y1, r1[j][1]), (r1[i][0], y1, r1[i][1])]
-        f += [(o, o + 2, o + 1), (o, o + 3, o + 2)]
-    ms = [Mesh(v, f, c)]
-    if top:
-        ms.append(cap(r1, y1, c))
-    return merge(ms)
-
-
-def run(p0, p1, prof, c, seg=8.0, caps=True):
-    """A prism along p0 → p1 (x, z) with the closed profile prof = [(u, y)] (u to the left of the direction)."""
-    p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
-    L = float(np.linalg.norm(p1 - p0))
-    t = (p1 - p0) / L
-    nrm = np.array([-t[1], t[0]])
-    prof = [tuple(map(float, q)) for q in prof]
-    m = len(prof)
-    k = max(1, int(math.ceil(L / seg)))
-    uc = sum(q[0] for q in prof) / m; yc = sum(q[1] for q in prof) / m
-    v, f = [], []
-    for s in range(k + 1):
-        base = p0 + t * (L * s / k)
-        for u, y in prof:
-            p = base + nrm * u
-            v.append((p[0], y, p[1]))
-    for s in range(k):
-        for i in range(m):
-            j = (i + 1) % m
-            a, b, c2, d = s * m + i, s * m + j, (s + 1) * m + j, (s + 1) * m + i
-            f += [(a, b, c2), (a, c2, d)]
-    V = np.array(v); F = np.array(f)
-    A, Bv, C = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]
-    fn = np.cross(Bv - A, C - A)
-    cen = (A + Bv + C) / 3
-    sc = (cen[:, [0, 2]] - p0) @ t
-    ref = np.stack([p0[0] + t[0] * sc + nrm[0] * uc, np.full(len(sc), yc), p0[1] + t[1] * sc + nrm[1] * uc], 1)
-    flip = np.einsum("ij,ij->i", fn, cen - ref) < 0
-    F[flip] = F[flip][:, ::-1]
-    ms = [Mesh(V, F, c)]
-    if caps:
-        pts, tr = triangulate(prof)
-        for s, sgn in ((0, -1), (k, 1)):
-            base = p0 + t * (L * s / k)
-            P = np.array([(base[0] + nrm[0] * u, y, base[1] + nrm[1] * u) for u, y in pts])
-            tr2 = tr.copy()
-            a, b, c2 = P[tr2[:, 0]], P[tr2[:, 1]], P[tr2[:, 2]]
-            n2 = np.cross(b - a, c2 - a)
-            fl = (n2[:, [0, 2]] @ t) * sgn < 0
-            tr2[fl] = tr2[fl][:, ::-1]
-            ms.append(Mesh(P, tr2, c))
-    return merge(ms)
-
-
-def roof_prof(w, eave, ridge, over=0.25):
-    """Corbelled stone roof: two convex slopes from the eaves to the ridge."""
-    h = ridge - eave
-    a = w / 2 + over
-    return [(-a, eave), (a, eave), (a, eave + 0.15), (a * 0.72, eave + 0.55 * h), (a * 0.40, eave + 0.86 * h),
-            (0.0, ridge), (-a * 0.40, eave + 0.86 * h), (-a * 0.72, eave + 0.55 * h), (-a, eave + 0.15)]
-
-
-def bud(t):
-    t = np.clip(t, 0, 1)
-    return (1 - t ** 2.1) ** 0.6 * (1 + 0.10 * np.sin(math.pi * t))
-
-
-def prasat(cx, cz, y0, y1, w0, ntier=4, c=SAND):
-    """A Khmer tower (Q43473), scaled down: tiers of a redented plan following a lotus-bud profile, antefixes —
-    here the little replicas of the shrine — on every ledge, a lotus finial."""
-    ms = []
-    H = y1 - y0
-    body = 0.86 * H
-    for i in range(ntier):
-        t0, t1 = i / ntier, (i + 0.72) / ntier
-        wa, wb = w0 * bud(t0), w0 * bud(t1) * 0.96
-        ya, yb = y0 + body * t0, y0 + body * t1
-        yc = y0 + body * (i + 1) / ntier
-        ms.append(loft(redent(cx, cz, wa, wa * 0.26), ya, redent(cx, cz, wb, wb * 0.26), yb, c))
-        wl = wb * 1.06
-        ms.append(loft(redent(cx, cz, wl, wl * 0.26), yb, redent(cx, cz, wl, wl * 0.26), yc, SAND_L if i % 2 else c,
-                       top=True))
-        a = wl * 0.92
-        hh = (yc - yb) * 1.6 + 0.25
-        for px, pz in ((a, a), (-a, a), (a, -a), (-a, -a), (0, wl), (0, -wl), (wl, 0), (-wl, 0)):
-            r = max(0.10, wl * 0.13)
-            ms.append(cyl(r, 0.0, hh, c, seg=4, caps=False).R(0, math.pi / 4, 0).T(cx + px, yc, cz + pz))
-    wt = w0 * bud(0.97)
-    ms.append(lathe([(max(wt, 0.25) * 0.9, y0 + body), (max(wt, 0.25) * 1.1, y0 + body + 0.3 * (H - body)),
-                     (max(wt, 0.25) * 0.5, y0 + body + 0.7 * (H - body)), (0.03, y1)], SAND_L, seg=8).T(cx, 0, cz))
-    return ms
-
-
-def stairs(cx, cz, ax, length, width, y0, y1, n=None, c=SAND):
-    """A flight of steps going up from (cx, cz) along ax ('+z', '-z', '+x', '-x') over `length` metres."""
-    n = n or max(2, int(abs(y1 - y0) / 0.3))
-    ms = []
-    for i in range(n):
-        d0 = length * i / n
-        yt = y0 + (y1 - y0) * (i + 1) / n
-        if ax in ("+z", "-z"):
-            s = 1 if ax == "+z" else -1
-            za, zb = sorted((cz + s * d0, cz + s * length))
-            ms.append(B(cx - width / 2, cx + width / 2, y0, yt, za, zb, c))
-        else:
-            s = 1 if ax == "+x" else -1
-            xa, xb = sorted((cx + s * d0, cx + s * length))
-            ms.append(B(xa, xb, y0, yt, cz - width / 2, cz + width / 2, c))
-    return ms
-
-
-def subdiv(m, L=40.0):
-    """Split triangles by their longest edge until every edge is shorter than L (so colours can vary)."""
-    V, F, C = [*m.v], m.f.tolist(), [*m.c]
-    out = []
-    while F:
-        nxt = []
-        for a, b, c in F:
-            pa, pb, pc = V[a], V[b], V[c]
-            e = [np.linalg.norm(pb - pa), np.linalg.norm(pc - pb), np.linalg.norm(pa - pc)]
-            k = int(np.argmax(e))
-            if e[k] <= L:
-                out.append((a, b, c)); continue
-            i, j, o = ((a, b, c), (b, c, a), (c, a, b))[k]
-            V.append((V[i] + V[j]) / 2); C.append((C[i] + C[j]) / 2)
-            n = len(V) - 1
-            nxt += [(i, n, o), (n, j, o)]
-        F = nxt
-    return Mesh(np.array(V), np.array(out), np.array(C))
-
-
-def weather(m, seed, amount=0.5):
-    """Pink stone with patches, dark lichen streaks running down."""
-    p = m.v
-    k = 0.88 + 0.22 * fbm(p, 0.13, seed, 3)
-    st = sstep(0.50, 0.74, fbm(p, (0.35, 0.04, 0.35), seed + 5, 3))
-    pa = sstep(0.55, 0.80, fbm(p, 0.06, seed + 9, 2))
-    a = np.clip(amount * (0.65 * st + 0.45 * pa), 0, 0.7)[:, None]
-    dark = np.array([0.27, 0.20, 0.17])
-    m.c = np.clip(m.c * k[:, None] * (1 - a) + dark * a, 0, 1)
-    return m
-
-
-def facing(m, cx, y, cz, d):
-    """Turn a piece built facing +z (u along +x) to face the direction d = (dx, dz), and place it."""
-    return m.R(0, math.atan2(d[0], d[1]), 0).T(cx, y, cz)
-
-
-# ── Pediments ───────────────────────────────────────────────────────────
-def ped_outline(a, h, n=7):
-    """The sweeping gable of Banteay Srei: a rounded shoulder going up to a pointed flame top."""
-    right = []
-    for k in range(n + 1):
-        s = k / n
-        right.append((a * (1 - s) + 0.0, h * (0.72 * (1 - (1 - s) ** 2) + 0.28 * s ** 3)))
-    right[-1] = (0.0, h)
-    left = [(-u, y) for u, y in right[-2::-1]]
-    return [(a, 0.0)] + right[1:] + left[:-1] + [(-a, 0.0)]
-
-
-def vpanel(poly, c, z=0.0, L=0.32, seed=0):
-    """A flat vertical panel (u, y) facing +z, finely cut and painted with noise: carving seen from afar."""
-    pts, tr = triangulate(poly)
-    v = np.stack([pts[:, 0], pts[:, 1], np.full(len(pts), z)], 1)
-    m = Mesh(v, tr, c)
-    nrm = np.cross(m.v[m.f[:, 1]] - m.v[m.f[:, 0]], m.v[m.f[:, 2]] - m.v[m.f[:, 0]])
-    fl = nrm[:, 2] < 0
-    m.f[fl] = m.f[fl][:, ::-1]
-    m = subdiv(m, L)
-    n = fbm(m.v * np.array([1, 1, 0]) + seed, 1.6, seed, 3)
-    m.c = np.clip(np.array(c)[None, :] * (0.62 + 0.75 * n[:, None]), 0, 1)
-    return m
-
-
-def pediment(a, h, t=0.35, layers=1, seed=1):
-    """A pediment built facing +z, standing on y = 0, centred on u = 0: the gable slab, its moulded frame, the
-    relief panel and the curling ends; `layers` > 1 adds the smaller pediments set back above it."""
-    ms = []
-    for k in range(layers):
-        ak, hk = a * (1 - 0.22 * k), h * (1 - 0.12 * k)
-        yk, zk = 0.55 * k * h * 0.55, -0.55 * k
-        out = ped_outline(ak, hk)
-        slab = extrude(out, 0.0, t, SAND, top=True, bottom=True).R(-math.pi / 2, 0, 0).T(0, yk, zk + t)
-        ms.append(slab)
-        inner = ped_outline(ak - 0.32, hk - 0.42)
-        ms.append(vpanel(inner, RELIEF, z=zk + t + 0.03, seed=seed + k).T(0, yk + 0.12, 0))
-        for s in (-1, 1):                                        # the curling ends (makara / naga heads)
-            ms.append(tube([(s * ak, yk + 0.05, zk + t / 2), (s * (ak + 0.35), yk + 0.30, zk + t / 2),
-                            (s * (ak + 0.30), yk + 0.62, zk + t / 2), (s * (ak + 0.05), yk + 0.66, zk + t / 2)],
-                           0.13, SAND_L, seg=6))
-        ms.append(cyl(0.12, 0.02, 0.5, SAND_L, seg=5).T(0, yk + hk, zk + t / 2))   # finial of the flame
-    return merge(ms)
-
-
-def ped_at(cx, y, cz, d, a, h, t=0.35, layers=1, seed=1):
-    return facing(pediment(a, h, t, layers, seed), cx, y, cz, d)
-
-
-# ── Small buildings ─────────────────────────────────────────────────────
-def gable_roof_cross(cx, cz, lx, lz, wx, wz, eave, ridge, c=ROOF):
-    return [run((cx - lx - 0.2, cz), (cx + lx + 0.2, cz), roof_prof(2 * wz, eave, ridge), c),
-            run((cx, cz - lz - 0.2), (cx, cz + lz + 0.2), roof_prof(2 * wx, eave, ridge + 0.04), c)]
-
-
-def gopura(cx, cz, fl, lx, lz, wx, wz, eave, base=0.0, peds=True, ped_h=None, porch_pillars=False, c=SAND_O,
-           seed=1, side_peds=False):
-    """A cruciform gopura: a base, the body, doors at the ends of the passage (z), crossing corbelled roofs and the
-    pediments over the ends of the passage (as relief panels), optionally pillared porches."""
-    ms = []
-    ms.append(extrude(cross_ring(cx, cz, lx + 0.4, lz + 0.4, wx + 0.4, wz + 0.4), base, fl, LAT, top_c=SAND_L))
-    if porch_pillars:
-        # the body is the central hall; the porches on the passage axis stand on pillars
-        lz_b = lz - 1.6
-        ms.append(extrude(cross_ring(cx, cz, lx, lz_b, wx, wz), fl, eave, c, top=False))
-        for sz in (-1, 1):
-            for sx in (-1, 1):
-                ms.append(B(cx + sx * (wx - 0.25) - 0.2, cx + sx * (wx - 0.25) + 0.2, fl, eave,
-                            cz + sz * (lz - 0.25) - 0.2, cz + sz * (lz - 0.25) + 0.2, SAND_L))
-            ms.append(B(cx - wx, cx + wx, eave - 0.35, eave, *sorted((cz + sz * lz_b, cz + sz * lz)), SAND_L))
-    else:
-        ms.append(extrude(cross_ring(cx, cz, lx, lz, wx, wz), fl, eave, c, top=False))
-    for sz in (-1, 1):                                                   # doors of the passage
-        zz = cz + sz * ((lz - 1.6) if porch_pillars else lz)
-        ms.append(B(cx - 0.6, cx + 0.6, fl, fl + min(2.4, eave - fl - 0.4), zz - 0.06, zz + 0.06, SAND_D))
-    for sx in (-1, 1):                                                   # false doors / windows on the wings
-        xx = cx + sx * lx
-        ms.append(B(xx - 0.06, xx + 0.06, fl + 0.6, fl + min(2.2, eave - fl - 0.4), cz - 0.5, cz + 0.5, SAND_D))
-    rr = eave + 0.55 * (wx + wz) * 0.9
-    ms += gable_roof_cross(cx, cz, lx, lz, wx, wz, eave, rr)
-    ph = ped_h if ped_h else (rr - eave) + 1.2
-    if peds:
-        for sz in (-1, 1):
-            ms.append(ped_at(cx, eave - 0.05, cz + sz * (lz + 0.1), (0, sz), wx + 0.45, ph, seed=seed + sz))
-        if side_peds:
-            for sx in (-1, 1):
-                ms.append(ped_at(cx + sx * (lx + 0.1), eave - 0.05, cz, (sx, 0), wz + 0.3, ph * 0.85, seed=seed + 3 + sx))
-    else:
-        # plain gable ends (the pediments of gopura III are no longer in place)
-        for sz in (-1, 1):
-            ms.append(B(cx - wx - 0.1, cx + wx + 0.1, eave - 0.3, eave, cz + sz * lz - 0.15, cz + sz * lz + 0.15, SAND_L))
-    return ms
-
-
-def guardian(cx, cy, cz, d, kind=0):
-    """A kneeling guardian with an animal head (monkey, lion, garuda: simple figures) on its pedestal, facing d."""
-    ms = []
-    ms.append(B(-0.32, 0.32, 0.0, 0.55, -0.32, 0.32, SAND))
-    ms.append(B(-0.36, 0.36, 0.55, 0.62, -0.36, 0.36, SAND_L))
-    y = 0.62
-    ms.append(B(-0.22, 0.22, y, y + 0.22, -0.20, 0.24, SAND_O))                       # folded legs
-    ms.append(cyl(0.15, 0.11, 0.42, SAND_O, seg=6).T(0, y + 0.18, -0.04))              # torso
-    ms.append(lathe([(0.0, 0.0), (0.11, 0.04), (0.12, 0.15), (0.07, 0.24), (0.0, 0.27)], SAND_O, seg=6)
-              .T(0, y + 0.58, -0.02))                                                  # head
-    if kind % 3 == 0:                                                                  # lion: mane
-        ms.append(cyl(0.15, 0.10, 0.18, SAND_O, seg=6).T(0, y + 0.56, -0.05))
-    elif kind % 3 == 1:                                                                # garuda: beak
-        ms.append(cyl(0.05, 0.0, 0.14, SAND_O, seg=4).R(math.pi / 2, 0, 0).T(0, y + 0.70, 0.08))
-    else:                                                                              # monkey: muzzle
-        ms.append(B(-0.06, 0.06, y + 0.62, y + 0.70, 0.06, 0.13, SAND_O))
-    ms.append(cyl(0.06, 0.0, 0.16, SAND_L, seg=5).T(0, y + 0.83, -0.02))               # crown
-    for s in (-1, 1):                                                                  # arms / club
-        ms.append(tube([(s * 0.15, y + 0.52, -0.02), (s * 0.18, y + 0.32, 0.10), (s * 0.06, y + 0.30, 0.16)], 0.045, SAND_O, seg=4))
-    return facing(merge(ms), cx, cy, cz, d)
-
-
-def tower(cx, cz, y0, top, w, seed=0):
-    """A sanctuary tower: moulded base, redented cella, false doors with pediments on the N, S and W, the east door
-    (opening on the vestibule or on a step), cornice, and four receding tiers."""
-    ms = []
-    ms.append(extrude(redent(cx, cz, w + 0.45, 0.55), y0, y0 + 0.35, SAND, top_c=SAND_L))
-    ms.append(loft(redent(cx, cz, w + 0.45, 0.55), y0 + 0.35, redent(cx, cz, w + 0.25, 0.5), y0 + 0.7, SAND_L, top=True))
-    yb = y0 + 0.7
-    yc = y0 + 3.4
-    ms.append(extrude(redent(cx, cz, w, 0.45), yb, yc, SAND_O, top=False))
-    ms.append(loft(redent(cx, cz, w, 0.45), yc, redent(cx, cz, w + 0.25, 0.5), yc + 0.35, SAND_L, top=True))
-    for d in ((1, 0), (-1, 0), (0, -1), (0, 1)):
-        px, pz = cx + d[0] * (w + 0.25), cz + d[1] * (w + 0.25)
-        # projecting door frame with colonnettes and a small pediment over it
-        if d[0]:
-            ms.append(B(px - 0.25, px + 0.25, yb, yb + 2.3, pz - 0.75, pz + 0.75, SAND))
-            ms.append(B(px + d[0] * 0.26 - 0.03, px + d[0] * 0.26 + 0.03, yb + 0.1, yb + 1.8, pz - 0.42, pz + 0.42,
-                        SAND_D if d == (0, 1) else RELIEF))
-        else:
-            ms.append(B(px - 0.75, px + 0.75, yb, yb + 2.3, pz - 0.25, pz + 0.25, SAND))
-            ms.append(B(px - 0.42, px + 0.42, yb + 0.1, yb + 1.8, pz + d[1] * 0.26 - 0.03, pz + d[1] * 0.26 + 0.03,
-                        SAND_D if d == (0, 1) else RELIEF))
-        ms.append(ped_at(px + d[0] * 0.1, yb + 2.3, pz + d[1] * 0.1, d, 0.85, 1.1, t=0.22, seed=seed + 7 * d[0] + 3 * d[1]))
-    ms += prasat(cx, cz, yc + 0.35, top, w * 0.92, ntier=4)
-    return ms
-
-
-# ── The first enclosure: the T platform, the towers, the mandapa, libraries ─
-def sanctuary():
-    ms = []
-    # T platform: the bar N-S under the three towers, the stem to the east under the mandapa
-    T = ccw([(-9.0, -4.0), (9.0, -4.0), (9.0, 4.0), (4.5, 4.0), (4.5, 12.8), (-4.5, 12.8), (-4.5, 4.0), (-9.0, 4.0)])
-    ms.append(extrude(T, -0.3, PLAT - 0.15, SAND, top=False))
-    ms.append(loft(T, PLAT - 0.15, offset(T, 0.12), PLAT, SAND_L, top=True))
-    ms.append(walls(offset(T, 0.06), 0.15, 0.35, SAND_L))                              # base moulding
-    # towers
-    ms += tower(0.0, 0.0, PLAT, 9.8, 1.85, seed=11)
-    for s in (-1, 1):
-        ms += tower(s * 6.0, 0.0, PLAT, 8.8, 1.6, seed=13 + s)
-    # vestibule and mandapa east of the central tower
-    ms.append(B(-1.15, 1.15, PLAT, 3.3, 2.0, 3.4, SAND_O))
-    ms.append(run((0.0, 2.0), (0.0, 3.4), roof_prof(2.3, 3.3, 4.3), ROOF))
-    ms.append(extrude(rect(-1.9, 1.9, 3.4, 9.4), PLAT, PLAT + 0.45, SAND, top=False))
-    ms.append(B(-1.7, 1.7, PLAT + 0.45, 3.9, 3.4, 9.4, SAND_O))
-    for s in (-1, 1):                                                                  # windows with balusters
-        for zz in (5.0, 7.6):
-            ms.append(B(s * 1.71 - 0.03, s * 1.71 + 0.03, PLAT + 1.3, PLAT + 2.5, zz - 0.45, zz + 0.45, SAND_D))
-    ms.append(B(-1.95, 1.95, 3.9, 4.15, 3.3, 9.55, SAND_L))
-    ms.append(run((0.0, 3.3), (0.0, 9.6), roof_prof(3.6, 4.15, 5.6), ROOF))
-    ms.append(B(-1.0, 1.0, 4.9, 6.0, 3.6, 4.4, ROOF))                                  # false storey at the tower
-    ms.append(ped_at(0.0, 3.95, 9.55, (0, 1), 2.1, 2.6, layers=2, seed=21))
-    ms.append(B(-0.55, 0.55, PLAT, PLAT + 2.2, 9.42, 9.5, SAND_D))                     # east door
-    for s in (-1, 1):
-        ms.append(ped_at(s * 1.75, 3.9, 6.4, (s, 0), 1.2, 1.5, t=0.25, seed=23 + s))
-    # steps and guardians
-    ms += stairs(0.0, 14.2, "-z", 1.4, 2.2, 0.0, PLAT, 3)
-    for s in (-1, 1):
-        ms += stairs(s * 6.0, 5.4, "-z", 1.4, 1.8, 0.0, PLAT, 3)                       # to the side towers
-        ms += stairs(s * 10.4, 0.0, "-x" if s > 0 else "+x", 1.4, 1.8, 0.0, PLAT, 3)
-        ms += stairs(s * 6.0, -5.4, "+z", 1.4, 1.6, 0.0, PLAT, 3)
-    k = 0
-    for gx, gz in ((-1.45, 13.4), (1.45, 13.4), (-7.25, 4.6), (-4.75, 4.6), (4.75, 4.6), (7.25, 4.6)):
-        ms.append(guardian(gx, 0.0, gz, (0, 1), k)); k += 1
-    for s in (-1, 1):
-        for dz in (-1.25, 1.25):
-            ms.append(guardian(s * 9.6, 0.0, dz, (s, 0), k)); k += 1
-    return ms
-
-
-def library(cx, cz, seed):
-    """A library: laterite and sandstone, opening to the west; corbelled roof, a false upper storey and the
-    tiered pediments east and west, richly carved."""
-    ms = []
-    hx, hz = 2.2, 3.4
-    ms.append(extrude(rect(cx - hx - 0.35, cx + hx + 0.35, cz - hz - 0.35, cz + hz + 0.35), -0.2, 0.6, SAND, top_c=SAND_L))
-    ms.append(B(cx - hx, cx + hx, 0.6, 3.5, cz - hz, cz + hz, SAND_O))
-    ms.append(B(cx - hx - 0.12, cx + hx + 0.12, 3.5, 3.75, cz - hz - 0.12, cz + hz + 0.12, SAND_L))
-    ms.append(run((cx, cz - hz - 0.1), (cx, cz + hz + 0.1), roof_prof(2 * hx, 3.75, 4.9), ROOF))
-    ms.append(B(cx - 1.25, cx + 1.25, 4.4, 5.5, cz - hz + 0.6, cz + hz - 0.6, SAND_O))   # false upper storey
-    ms.append(run((cx, cz - hz + 0.5), (cx, cz + hz - 0.5), roof_prof(2.5, 5.5, 6.3), ROOF))
-    for s in (-1, 1):                                                                    # side windows (false)
-        for zz in (cz - 1.4, cz + 1.4):
-            ms.append(B(cx + s * hx - 0.04, cx + s * hx + 0.04, 1.4, 2.8, zz - 0.4, zz + 0.4, SAND_D))
-    # the west porch with its door
-    ms.append(B(cx - 1.1, cx + 1.1, 0.6, 3.2, cz - hz - 1.0, cz - hz, SAND_O))
-    ms.append(B(cx - 0.5, cx + 0.5, 0.6, 2.4, cz - hz - 1.06, cz - hz - 0.98, SAND_D))
-    ms += stairs(cx, cz - hz - 2.3, "+z", 0.9, 1.4, 0.0, 0.6, 2)
-    ms.append(ped_at(cx, 3.15, cz - hz - 1.05, (0, -1), 1.5, 1.9, t=0.25, seed=seed))
-    # the great pediments: east and west ends, three tiers
-    for s in (-1, 1):
-        ms.append(ped_at(cx, 3.6, cz + s * (hz + 0.15), (0, s), hx + 0.35, 2.4, layers=3, seed=seed + 2 + s))
-    return ms
-
-
-def first_enclosure():
-    ms = []
-    # the collapsed brick wall: stretches of uneven height, gaps at the gopuras
-    def brick_run(p0, p1):
-        L = math.dist(p0, p1)
-        n = max(1, int(L // 2.5))
-        for i in range(n):
-            a = np.add(p0, np.subtract(p1, p0) * i / n); b = np.add(p0, np.subtract(p1, p0) * (i + 1) / n)
-            h = rng.uniform(0.5, 1.6)
-            ms.append(run(tuple(a), tuple(b), [(-0.4, -0.3), (0.4, -0.3), (0.4, h), (-0.4, h)], BRICK, seg=10.0))
-    brick_run((-E1X, E1Z0), (-E1X, E1Z1)); brick_run((E1X, E1Z0), (E1X, E1Z1))
-    brick_run((-E1X + 0.4, E1Z1), (-1.8, E1Z1)); brick_run((1.8, E1Z1), (E1X - 0.4, E1Z1))
-    brick_run((-E1X + 0.4, E1Z0), (-2.2, E1Z0)); brick_run((2.2, E1Z0), (E1X - 0.4, E1Z0))
-    # east gopura I (pediment: Shiva Nataraja)
-    ms += gopura(0.0, E1Z1, 0.35, 2.2, 2.0, 1.5, 1.2, 3.3, base=-0.2, seed=31)
-    ms += stairs(0.0, E1Z1 + 2.4 + 0.8, "-z", 0.8, 1.4, 0.0, 0.35, 2)
-    # the brick shrine on the west
-    ms.append(B(-2.0, 2.0, -0.2, 0.4, E1Z0 - 1.6, E1Z0 + 1.6, LAT))
-    ms.append(B(-1.6, 1.6, 0.4, 3.0, E1Z0 - 1.3, E1Z0 + 1.3, BRICK))
-    ms.append(B(-0.5, 0.5, 0.4, 2.2, E1Z0 + 1.28, E1Z0 + 1.34, SAND_D))
-    ms.append(B(-0.5, 0.5, 0.4, 2.2, E1Z0 - 1.34, E1Z0 - 1.28, SAND_D))
-    for i, (w, y0, y1) in enumerate(((1.45, 3.0, 3.7), (1.15, 3.7, 4.3), (0.8, 4.3, 4.8))):
-        ms.append(extrude(redent(0.0, E1Z0, w, 0.3), y0, y1, BRICK, top=(i == 2)))
-    # libraries in the NE and SE
-    for s in (-1, 1):
-        ms += library(s * 8.4, 10.0, seed=41 + 5 * s)
-    return ms
-
-
-def ruin_gallery(p0, p1, w, h=2.4, seed=0, c=LAT):
-    """A long laterite gallery, roof fallen: a plinth, the two long walls (stretches of uneven height with
-    window gaps), the end walls and sandstone door frames."""
-    ms = []
-    p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
-    L = float(np.linalg.norm(p1 - p0)); t = (p1 - p0) / L; nrm = np.array([-t[1], t[0]])
-    ms.append(run(tuple(p0 - t * 0.3), tuple(p1 + t * 0.3), [(-w / 2 - 0.3, -0.3), (w / 2 + 0.3, -0.3),
-                                                          (w / 2 + 0.3, 0.45), (-w / 2 - 0.3, 0.45)], c, seg=6.0))
-    r = np.random.default_rng(seed)
-    for s in (-1, 1):
-        n = max(2, int(L // 2.2))
-        for i in range(n):
-            if r.random() < 0.22:
-                continue                                     # a window gap or a fallen stretch
-            a = p0 + t * (L * i / n) + nrm * s * (w / 2 - 0.25)
-            b = p0 + t * (L * (i + 1) / n - 0.3) + nrm * s * (w / 2 - 0.25)
-            hh = h * r.uniform(0.6, 1.0)
-            ms.append(run(tuple(a), tuple(b), [(-0.25, 0.45), (0.25, 0.45), (0.25, hh), (-0.25, hh)], c, seg=10.0))
-    for q in (p0, p1):
-        ms.append(run(tuple(q - nrm * (w / 2)), tuple(q + nrm * (w / 2)), [(-0.25, 0.45), (0.25, 0.45), (0.25, h), (-0.25, h)], c))
-    for s in (-1, 1):                                        # sandstone door frames in the middle
-        q = (p0 + p1) / 2 + nrm * s * (w / 2 - 0.25)
-        ms.append(run(tuple(q - t * 0.75), tuple(q + t * 0.75), [(-0.32, 0.45), (0.32, 0.45), (0.32, 2.3), (-0.32, 2.3)], SAND))
-        ms.append(run(tuple(q - t * 0.45), tuple(q + t * 0.45), [(-0.34, 0.5), (0.34, 0.5), (0.34, 2.0), (-0.34, 2.0)], SAND_D))
-    return ms
-
-
-def second_enclosure():
-    ms = []
-    t = 0.4
-    prof = [(-t, -0.4), (t, -0.4), (t, 2.0), (-t, 2.0)]
-    cop = [(-t - 0.1, 2.0), (t + 0.1, 2.0), (t + 0.1, 2.25), (0.0, 2.45), (-t - 0.1, 2.25)]
-    segs = [((-E2X, E2Z0), (-E2X, E2Z1)), ((E2X, E2Z0), (E2X, E2Z1)),
-            ((-E2X + t, E2Z1), (-3.0, E2Z1)), ((3.0, E2Z1), (E2X - t, E2Z1)),
-            ((-E2X + t, E2Z0), (-3.0, E2Z0)), ((3.0, E2Z0), (E2X - t, E2Z0))]
-    for a, b in segs:
-        ms.append(run(a, b, prof, LAT, seg=6.0))
-        ms.append(run(a, b, cop, LAT_D, seg=6.0))
-    # gopuras II, east (the way in) and west (Vali and Sugriva)
-    for zc, sd in ((E2Z1, 1), (E2Z0, -1)):
-        ms += gopura(0.0, zc, 0.45, 3.4, 2.9, 1.8, 1.5, 3.4, base=-0.3, seed=51 + sd, side_peds=True)
-        ms += stairs(0.0, zc + sd * (2.9 + 0.4 + 1.0), "-z" if sd > 0 else "+z", 1.0, 1.6, 0.0, 0.45, 2)
-        ms += stairs(0.0, zc - sd * (2.9 + 0.4 + 1.0), "+z" if sd > 0 else "-z", 1.0, 1.6, 0.0, 0.45, 2)
-    # the long galleries: one each to north and south, two each to east and west
-    for s in (-1, 1):
-        ms += ruin_gallery((s * 15.6, -7.5), (s * 15.6, 15.5), 3.4, seed=61 + s)
-        ms += ruin_gallery((s * 2.8, 23.3), (s * 16.4, 23.3), 3.2, h=2.2, seed=63 + s)
-        ms += ruin_gallery((s * 2.8, -11.2), (s * 16.4, -11.2), 3.0, h=2.2, seed=65 + s)
-    return ms
-
-
-# ── The moat, the lawns and the third enclosure ─────────────────────────
-def moat_halves():
-    out = []
-    for s in (-1, 1):
-        P = [(s * CWX, MOZ0), (s * MOX, MOZ0), (s * MOX, MOZ1), (s * CWX, MOZ1), (s * CWX, ISZ1), (s * ISX, ISZ1),
-             (s * ISX, ISZ0), (s * CWX, ISZ0)]
-        out.append(ccw(P))
-    return out
-
-
-def moat_and_lawns():
-    """The lawns of the third enclosure and the island at y = G, and the moat: three laterite steps down from
-    the lawn to its bed (the water itself is drawn by the game)."""
-    banks, lawn = [], []
-    halves = moat_halves()
-    inner = rect(-E3X + 0.45, E3X - 0.45, E3Z0 + 0.45, E3Z1 - 0.45)
-    lawn.append(subdiv(cap(inner, G, LAWN, holes=halves), 8.0))
-    levels = [G, 0.15, -0.30, -0.75]
-    for P in halves:
-        rings = [P, offset(P, -0.9), offset(P, -1.8), offset(P, -2.7)]
-        for i in range(3):
-            banks.append(walls(rings[i], levels[i + 1] - 0.05, levels[i], LAT if i else SAND, hole=True))
-            banks.append(cap(rings[i], levels[i + 1], LAT_D, holes=[rings[i + 1]]))
-        banks.append(walls(rings[3], -1.2, levels[3], LAT, hole=True))
-        banks.append(subdiv(cap(rings[3], -1.2, MUD), 6.0))
-    lawn = merge(lawn)
-    p = lawn.v
-    n = fbm(p, 0.05, 31, 3)
-    col = np.array(LAWN)[None, :] * (1 - n[:, None] * 0.4) + np.array(DRY)[None, :] * (n[:, None] * 0.4)
-    path = (np.abs(p[:, 0]) < 2.2) | ((np.abs(p[:, 0]) < 22) & (p[:, 2] > -18) & (p[:, 2] < 31))
-    col[path] = col[path] * 0.35 + np.array(EARTH) * 0.65
-    lawn.c = col
-    return banks, lawn
-
-
-def third_enclosure():
-    ms = []
-    t = 0.5
-    prof = [(-t, -0.8), (t, -0.8), (t, 2.0), (-t, 2.0)]
-    cop = [(-t - 0.08, 2.0), (t + 0.08, 2.0), (t + 0.08, 2.15), (0.0, 2.3), (-t - 0.08, 2.15)]
-    segs = [((-E3X, E3Z0), (-E3X, E3Z1)), ((E3X, E3Z0), (E3X, E3Z1)),
-            ((-E3X + t, E3Z1), (-7.0, E3Z1)), ((7.0, E3Z1), (E3X - t, E3Z1)),
-            ((-E3X + t, E3Z0), (-4.0, E3Z0)), ((4.0, E3Z0), (E3X - t, E3Z0))]
-    for a, b in segs:
-        ms.append(run(a, b, prof, LAT, seg=8.0))
-        ms.append(run(a, b, cop, LAT_D, seg=8.0))
-    # gopura III east: cruciform hall, pillared porches, vestibule-passages north and south against the wall
-    ms += gopura(0.0, E3Z1, 0.9, 6.8, 4.6, 2.2, 1.9, 3.9, base=-0.6, peds=False, porch_pillars=True, seed=71)
-    ms += stairs(0.0, E3Z1 + 5.0 + 1.6, "-z", 1.6, 3.0, 0.0, 0.9, 3)
-    ms += stairs(0.0, E3Z1 - 5.0 - 0.8, "+z", 0.8, 3.0, G, 0.9, 2)
-    # gopura III west, small
-    ms += gopura(0.0, E3Z0, 0.8, 3.8, 3.0, 1.6, 1.4, 3.2, base=-0.6, peds=False, seed=73)
-    ms += stairs(0.0, E3Z0 - 3.4 - 1.0, "+z", 1.0, 1.8, 0.0, 0.8, 3)
-    ms += stairs(0.0, E3Z0 + 3.4 + 0.6, "-z", 0.6, 1.8, G, 0.8, 2)
-    return ms
-
-
-# ── The causeway, gopura IV and the outer galleries ─────────────────────
-def causeway():
-    ms = []
-    z0, z1 = E3Z1 + 5.0, G4Z - 4.4
-    ms.append(run((0.0, z0), (0.0, z1), [(-3.2, -0.3), (3.2, -0.3), (3.2, 0.22), (-3.2, 0.22)], LAT, seg=6.0))
-    ms.append(run((0.0, z0), (0.0, z1), [(-2.6, 0.22), (2.6, 0.22), (2.6, 0.25), (-2.6, 0.25)], SAND_L, seg=6.0))
-    # the boundary posts on both sides
-    n = int((z1 - z0) // 2.8)
-    for s in (-1, 1):
-        for i in range(n + 1):
-            zz = z0 + 0.6 + (z1 - z0 - 1.2) * i / n
-            ms.append(B(s * 3.55 - 0.17, s * 3.55 + 0.17, -0.2, 0.95, zz - 0.17, zz + 0.17, SAND))
-            ms.append(cyl(0.2, 0.02, 0.38, SAND_L, seg=4).R(0, math.pi / 4, 0).T(s * 3.55, 0.95, zz))
-    # remains of the corridors along the causeway, near gopura IV: low laterite bases with pillar stumps
-    for s in (-1, 1):
-        ms.append(run((s * 6.0, 108.0), (s * 6.0, 130.0), [(-1.4, -0.2), (1.4, -0.2), (1.4, 0.5), (-1.4, 0.5)], LAT, seg=6.0))
-        for zz in np.arange(109.0, 130.0, 2.4):
-            hh = rng.uniform(0.6, 1.9)
-            ms.append(B(s * 6.0 + s * 0.9 - 0.2, s * 6.0 + s * 0.9 + 0.2, 0.5, 0.5 + hh, zz - 0.2, zz + 0.2, SAND))
-        ms.append(run((s * 7.2, 108.0), (s * 7.2, 130.0), [(-0.25, 0.5), (0.25, 0.5), (0.25, 1.4), (-0.25, 1.4)], LAT_D, seg=4.0))
-    # the galleries north and south of the causeway (north–south orientation)
-    ms += ruin_gallery((5.0, 73.7), (17.8, 73.7), 3.6, h=2.2, seed=81)
-    ms += ruin_gallery((-5.0, 73.7), (-17.6, 73.7), 3.6, h=2.2, seed=82)
-    ms += ruin_gallery((11.5, 103.5), (31.0, 103.5), 4.6, seed=83)
-    ms += ruin_gallery((-12.0, 103.0), (-38.5, 103.0), 5.6, seed=84)
-    ms += ruin_gallery((-16.4, 91.0), (-35.0, 91.0), 3.8, h=2.0, seed=85)
-    ms += ruin_gallery((-16.4, 117.0), (-35.0, 117.0), 3.8, h=2.0, seed=86)
-    # gopura IV: cruciform, pillared porches east and west, the pediment of Indra on Airavata to the east
-    ms += gopura(0.0, G4Z, 0.6, 5.2, 4.2, 2.1, 1.9, 4.0, base=-0.4, porch_pillars=True, seed=91, side_peds=True)
-    ms += stairs(0.0, G4Z + 4.6 + 1.2, "-z", 1.2, 2.6, 0.0, 0.6, 2)
-    ms += stairs(0.0, G4Z - 4.6 - 0.2, "+z", 0.2, 2.6, 0.25, 0.6, 1)
-    for s in (-1, 1):                                                  # short stretches of the town wall
-        ms.append(run((s * 5.6, G4Z), (s * 14.0, G4Z), [(-0.45, -0.4), (0.45, -0.4), (0.45, 1.3), (-0.45, 1.3)], LAT_D, seg=3.0))
-    return ms
-
-
-def trees():
-    """Big trees on the cleared lawns round the third enclosure and along the causeway (the forest beyond is the
-    game's surround)."""
-    ms = []
-    spots = []
-    for _ in range(400):
-        x, z = rng.uniform(-49, 49), rng.uniform(-47, 145)
-        if abs(x) < E3X + 4 and z < E3Z1 + 6:
-            continue
-        if abs(x) < 10 and z > E3Z1:
-            continue                                           # the causeway
-        if z > G4Z - 9 and abs(x) < 16:
-            continue
-        if z > 68 and ((3 < x < 34 and 69 < z < 108) or (-41 < x < -3 and 69 < z < 121)):
-            continue                                           # the galleries
-        if any((x - a) ** 2 + (z - b) ** 2 < 12 ** 2 for a, b in spots):
-            continue
-        spots.append((x, z))
-    for x, z in spots[:34]:
-        h = rng.uniform(16, 30); r = rng.uniform(5.5, 9.0)
-        c = TREES[rng.integers(len(TREES))]
-        ms.append(cyl(0.45, 0.3, h * 0.45, (0.52, 0.47, 0.40), seg=4, caps=False).T(x, 0, z))
-        ms.append(lathe([(0.0, h * 0.35), (r * 0.8, h * 0.45), (r, h * 0.65), (r * 0.7, h * 0.9), (0.0, h)], c, seg=7)
-                  .R(0, rng.uniform(0, 1), 0).S(1, 1, rng.uniform(0.8, 1.2)).T(x, 0, z))
-    return ms
-
-
-# ── Build ────────────────────────────────────────────────────────────────
-def build():
-    banks, lawn = moat_and_lawns()
-
-    def lift(ms):
-        return merge([m.copy().T(0, G, 0) for m in ms])
-
-    m_temple = weather(lift(sanctuary() + first_enclosure()), 7, 0.55)
-    m_encl2 = weather(lift(second_enclosure()), 9, 0.6)
-    m_encl3 = weather(merge(third_enclosure()), 11, 0.6)
-    m_way = weather(merge(causeway()), 13, 0.55)
-    m_banks = weather(merge(banks), 15, 0.4)
-    return [("temple", m_temple), ("second_enclosure", m_encl2), ("third_enclosure", m_encl3),
-            ("causeway_gopura_iv", m_way), ("moat_banks", m_banks), ("lawns", lawn), ("trees", merge(trees()))]
-
-
 FOOTPRINT = [(-E3X - 2, E3Z0 - 2), (E3X + 2, E3Z0 - 2), (E3X + 2, 66.0), (40.0, 66.0), (40.0, G4Z + 7.5),
              (-40.0, G4Z + 7.5), (-40.0, 66.0), (-E3X - 2, 66.0)]
 
 
+H.LITE, H.RIB = False, 1.0
+H.STONE = np.array((0.68, 0.43, 0.32))
+H.LIGHT = np.array((0.77, 0.52, 0.39))
+H.ROOF = np.array((0.50, 0.34, 0.27))
+H.RNG = np.random.default_rng(967)
+S, M, PINK, RED = "sillares", "mamposteria", H.STONE, np.array((0.62, 0.36, 0.26))
+LAT, BRICK = np.array((0.55, 0.35, 0.25)), np.array((0.62, 0.32, 0.22))
+GRASS, EARTH = np.array((0.41, 0.50, 0.24)), np.array((0.68, 0.48, 0.31))
+
+
+_ped = H.pediment
+
+
+def carved(hw, y, h, w, c=None, mat=None, deep=0.35, **kw):
+    """A pediment of Banteay Srei: leaves standing along its border, scrolls of foliage round a god on its mount, and a fan of
+    naga heads at each end."""
+    c = H.STONE if c is None else np.asarray(c)
+    _ped(hw, y, h, w, c, mat, deep, naga=False)
+    mat = mat or S
+    O_, I_, J_ = (H.flame(hw * k, h * q, y + e) for k, q, e in ((0.98, 0.99, 0), (0.78, 0.78, 0), (0.60, 0.60, 0.04 * h)))
+    n = len(O_)
+    for i in range(1, n - 1):                                          # the leaves of the border
+        (x, v), (a, b) = O_[i], I_[i]
+        m = ((x + a) / 2, (v + b) / 2)
+        t = np.array((O_[i + 1][0] - O_[i - 1][0], O_[i + 1][1] - O_[i - 1][1]), float)
+        t = t / max(np.hypot(*t), 1e-6) * hw * 0.085
+        q = [(a, b, w), (m[0] - t[0], m[1] - t[1], w), (x, v, w), (m[0] + t[0], m[1] + t[1], w)]
+        for j in range(4):
+            A.add(mat, [q[j], q[(j + 1) % 4], (m[0], m[1], w + 0.07)], c * (1.12 if j < 2 else 0.96), (0, 0, 1))
+    for i in range(2, n - 2, 2):                                       # the scrolls of the tympanum
+        x, v = J_[i]
+        r = hw * 0.09
+        P = [(x + r * math.cos(k * math.pi / 3), v + r * math.sin(k * math.pi / 3), w - 0.1) for k in range(6)]
+        for j in range(6):
+            A.add(mat, [P[j], P[(j + 1) % 6], (x, v, w + 0.02)], c * (1.1 if j % 2 else 0.85), (0, 0, 1))
+    r = hw * 0.13                                                      # the god and the animal that carries it
+    A.ball(mat, 0, y + h * 0.17, w - 0.05, r * 1.2, c * 1.1, 6, (1.5, 0.8, 0.6)); A.ball(mat, 0, y + h * 0.31, w - 0.04, r * 0.85, c * 1.16, 6, (1, 1.25, 0.7)); A.ball(mat, 0, y + h * 0.42, w - 0.03, r * 0.5, c * 1.18, 6)
+    for s in (-1, 1):                                                  # the nagas
+        A.slab(mat, [(s * hw * 0.88, y), (s * hw * 1.18, y + 0.02 * h), (s * hw * 1.32, y + 0.2 * h), (s * hw * 1.16, y + 0.26 * h), (s * hw * 0.98, y + 0.16 * h)], w - deep * 0.8, w + 0.03, c * 0.97)
+        for k, (g, l) in enumerate(((20, 0.30), (48, 0.38), (74, 0.42), (100, 0.34))):
+            g = math.radians(g)
+            d, e = np.array((s * math.cos(g), math.sin(g))), np.array((-s * math.sin(g), math.cos(g)))
+            o, L = np.array((s * hw * 1.2, y + 0.16 * h)), l * h * 0.8
+            A.slab(mat, [tuple(o + e * 0.06 * h), tuple(o + d * L * 0.65 + e * 0.085 * h), tuple(o + d * L), tuple(o + d * L * 0.65 - e * 0.085 * h), tuple(o - e * 0.06 * h)], w - deep * 0.7 + 0.02 * k, w + 0.02 + 0.02 * k, c * (1.02 + 0.03 * (k % 2)))
+
+
+H.pediment = carved
+
+
+def ruin(p, q, t, y, lo, hi, c, seed, gap=0.06):
+    E.ruin(M, [p, q], t, y, lo, hi, c, seed, seg=2.4, found=0.15, gap=gap)
+
+
+def tower(cx, cz, y0, top, w, seed):
+    """A sanctuary tower: moulded foot, redented body with a guardian in every corner pier, doors and false doors under their
+    pediments, and the receding tiers with their little antefixes."""
+    h = (top - y0) * 0.36
+    c = PINK * 0.55 + RED * 0.45
+    H.shrine(cx, cz, y0, y0 + h, w, c, false=(1, 2, 3), dw=w * 0.5, dh=h * 0.56, a=0.5, m=0.78)
+    for d in range(4):
+        with at(90 * d, cx, cz):
+            for s in (-1, 1):                                   # the devatas in their niches
+                u = s * w * 0.64
+                A.rect(S, u - 0.14, u + 0.14, y0 + h * 0.24, y0 + h * 0.7, c * 0.6, w * 0.8 + 0.03)
+                A.limb(S, (u, y0 + h * 0.25, w * 0.8 + 0.06), (u, y0 + h * 0.55, w * 0.8 + 0.06), 0.09, 0.07, H.LIGHT, 5); A.ball(S, u, y0 + h * 0.61, w * 0.8 + 0.07, 0.075, H.LIGHT, 5)
+            H.pediment(w * 0.52, y0 + h * 0.64, h * 0.62, w + 0.34, c * 1.05, deep=0.3)
+    H.prasat(cx, cz, y0 + h, top, w * 0.95, 4, prof=lambda t: (1 - t ** 1.35) ** 0.72, c=c, worn=0.02, leaf=0.3, peds=False)
+
+
+def guardian(x, z, ang, kind):
+    """A kneeling guardian, one knee up, with the head of a monkey, a lion or a garuda."""
+    c = H.tone(H.LIGHT, 0.06)
+    with at(ang, x, z):
+        bx(S, -0.36, 0.36, 0, 0.5, -0.36, 0.36, PINK, "xXzZ"); bx(S, -0.42, 0.42, 0.5, 0.62, -0.42, 0.42, H.LIGHT, "xXzZY")
+        with at(0, 0, 0, 0.62):
+            A.limb(S, (-0.17, 0.1, -0.2), (-0.2, 0.1, 0.28), 0.11, 0.09, c, 6); A.limb(S, (0.17, 0.1, -0.2), (0.2, 0.42, 0.2), 0.11, 0.09, c, 6); A.limb(S, (0.2, 0.42, 0.2), (0.2, 0.0, 0.26), 0.08, 0.06, c, 5)
+            A.limb(S, (0, 0.12, -0.12), (0, 0.62, -0.05), 0.17, 0.2, c, 7); A.ball(S, 0, 0.86, 0, 0.16, c, 7, (1, 1.1, 1))
+            for s in (-1, 1):
+                A.limb(S, (s * 0.21, 0.62, -0.05), (s * 0.26, 0.38, 0.08), 0.06, 0.05, c, 5); A.limb(S, (s * 0.26, 0.38, 0.08), (s * 0.12, 0.38, 0.26), 0.05, 0.04, c, 5)
+            if kind == 0:
+                A.ball(S, 0, 0.82, 0.14, 0.09, c * 1.05, 6)
+            elif kind == 1:
+                A.lat(S, [(0.19, 0), (0.24, 0.12), (0.12, 0.3)], c * 0.9, 8, 0, -0.07, 0.72)
+            else:
+                A.limb(S, (0, 0.85, 0.1), (0, 0.78, 0.3), 0.07, 0.015, c, 5)
+            A.lat(S, [(0.13, 0), (0.1, 0.1), (0.05, 0.18), (0.0, 0.3)], H.LIGHT, 7, 0, 0, 1.0)
+
+
+def hall(x, z, y, L, hw, ye, yr, c, d0=-1, d1=1, windows=2):
+    """A small vaulted hall along z: walls, windows with balusters and the crested roof."""
+    with at(0, x, z):
+        for s in (-1, 1):
+            with at(90 * s, s * hw, 0):
+                A.rect(S, -L, L, y, ye, c, 0); bx(S, -L, L, y, y + 0.3, 0, 0.14, c * 0.94, "ZY"); bx(S, -L, L, ye - 0.3, ye + 0.03, 0, 0.18, c * 1.08, "Zy")
+                for i in range(windows):
+                    H.window(-L + 2 * L * (i + 0.5) / windows, 0.95, (ye - y) * 0.46, y + (ye - y) * 0.28, 0, c * 1.1)
+        H.vault(hw, ye, yr, -L, L, rib=0.55, over=0.22)
+
+
+def sanctuary():
+    T = [(-9, -4), (9, -4), (9, 4), (4.5, 4), (4.5, 12.8), (-4.5, 12.8), (-4.5, 4), (-9, 4)]
+    H.plinth(T, 0, PLAT, PINK, top=H.LIGHT * 0.85, k=0.55, prof=H.PLINTH, found=0.5)
+    tower(0, 0, PLAT, 10.4, 1.95, 1)
+    for s in (-1, 1):
+        tower(s * 6.0, 0, PLAT, 9.0, 1.66, 2 + s)
+        H.steps(0, s * 6.0, 0, 0, PLAT, 4.1, 1.1, 1.5); H.steps(180, s * 6.0, 0, 0, PLAT, 4.1, 1.1, 1.5)
+        H.steps(90 * s, 0, 0, 0, PLAT, 9.1, 1.1, 1.5)
+    H.steps(0, 0, 0, 0, PLAT, 12.9, 1.1, 1.6); H.steps(180, 0, 0, 0, PLAT, 4.1, 1.1, 1.5)
+    c = PINK * 0.5 + RED * 0.5
+    H.plinth([(-2.2, 2.6), (2.2, 2.6), (2.2, 9.7), (-2.2, 9.7)], PLAT, PLAT + 0.42, PINK, k=0.35, found=0.05)
+    hall(0, 2.9, PLAT, 0.9, 1.15, 3.2, 4.1, c, windows=0)              # the passage from the tower
+    hall(0, 6.5, PLAT + 0.42, 2.9, 1.75, 3.75, 5.3, c, windows=2)      # the mandapa
+    with at(0):
+        H.gable(1.75, PLAT + 0.42, 3.75, 5.3, 9.42, c); H.pediment(2.0, 3.55, 2.9, 9.66, H.LIGHT * 0.95); H.pediment(1.35, 3.2, 1.9, 9.98, H.LIGHT)
+        H.door(0, 0.95, 1.7, PLAT + 0.44, 9.5)
+        H.steps(0, 0, 0, PLAT, PLAT + 0.42, 9.7, 0.6, 1.4, cheek=False)
+    for s in (-1, 1):
+        with at(90 * s, 0, 6.5):
+            H.door(0, 0.8, 1.6, PLAT + 0.44, 1.78); H.pediment(1.0, 3.0, 1.5, 2.0, H.LIGHT * 0.95, deep=0.25)
+    k = 0
+    for x, z, a in ((-1.45, 13.7, 0), (1.45, 13.7, 0), (-7.3, 4.8, 0), (-4.9, 5.0, 0), (4.9, 5.0, 0), (7.3, 4.8, 0), (9.8, -1.3, 90), (9.8, 1.3, 90), (-9.8, -1.3, 270), (-9.8, 1.3, 270)):
+        guardian(x, z, a, k % 3); k += 1
+
+
+def library(cx, cz):
+    """A library: walls of laterite and sandstone, two false storeys of vaults, and the famous pediments piled at both ends."""
+    c = RED * 0.6 + PINK * 0.4
+    H.plinth([(cx - 2.6, cz - 3.8), (cx + 2.6, cz - 3.8), (cx + 2.6, cz + 3.8), (cx - 2.6, cz + 3.8)], 0, 0.6, PINK, k=0.5, prof=H.PLINTH, found=0.4)
+    hall(cx, cz, 0.6, 3.4, 2.15, 3.3, 4.6, c, windows=0)
+    with at(0, cx, cz):
+        for s in (-1, 1):
+            with at(90 * s, s * 1.4, 0):
+                A.rect(S, -3.2, 3.2, 4.0, 5.1, c, 0); bx(S, -3.2, 3.2, 4.95, 5.15, 0, 0.16, c * 1.1, "ZYy")
+                for u in (-2.0, 0, 2.0):
+                    H.window(u, 0.7, 0.5, 4.35, 0.0, blind=True)
+        H.vault(1.4, 5.1, 6.1, -3.2, 3.2, rib=0.55, over=0.2)
+        for a in (0, 180):
+            with at(a):
+                A.rect(S, -2.15, 2.15, 0.6, 4.1, c, 3.4); A.rect(S, -1.4, 1.4, 4.0, 5.4, c, 3.2)
+                bx(S, -2.15, 2.15, 3.0, 3.33, 3.4, 3.6, c * 1.08, "xXZYy"); bx(S, -2.15, 2.15, 0.6, 0.95, 3.4, 3.55, c * 0.95, "xXZY")
+                H.pediment(1.55, 4.95, 2.1, 3.55, H.LIGHT * 0.92); H.pediment(2.0, 3.35, 2.5, 3.8, H.LIGHT * 0.98)     # the pediments, each in front of the other
+                for s in (-1, 1):
+                    bx(S, *sorted((s * 0.72, s * 1.25)), 0.6, 2.8, 3.4, 4.1, c * 1.05, "xXZ"); A.limb(S, (s * 0.62, 0.6, 4.2), (s * 0.62, 2.35, 4.2), 0.09, 0.09, H.LIGHT, 8)
+                bx(S, -1.3, 1.3, 2.35, 2.85, 3.5, 4.25, H.LIGHT, "xXZYy"); H.pediment(1.3, 2.8, 1.7, 4.3, H.LIGHT * 1.04, deep=0.3)
+                H.door(0, 0.9, 1.7, 0.62, 4.02, false=a == 0)
+        H.steps(180, 0, 0, 0, 0.6, 4.3, 0.8, 1.1, cheek=False)
+
+
+def gopura(x, z, ang, hw, L, ye, yr, wing, c, y=0.45, porch=(1, 1), peds=True, high=1.9, roof=True):
+    """A small gatehouse across the axis: a passage under a steep gable, pillared porches with their great pointed pediments, and
+    low wings left and right with a window and a side door."""
+    with at(ang, x, z):
+        H.plinth(H.cross(0, 0, wing + 0.3, L + 2.2, hw + 0.45, 1.5 + 0.3), 0, y, LAT, top=H.LIGHT * 0.85, k=0.4, found=0.8, mat=M)
+        if roof:
+            hall(0, 0, y, L, hw, ye, yr, c, windows=0)
+        for a in (0, 180):
+            with at(a):
+                H.gable(hw, y, ye, yr, L, c)
+                if peds:
+                    H.pediment(hw + 0.35, ye - 0.15, (yr - ye) + high, L + 0.3, H.LIGHT * 0.95)
+                if porch[a // 180]:
+                    for s in (-1, 1):
+                        for w in (L + 0.75, L + 1.75):
+                            H.pillar(s * (hw - 0.3), w, y, ye - 0.7, 0.2, H.LIGHT)
+                        bx(S, *sorted((s * (hw - 0.55), s * (hw - 0.05))), ye - 0.7, ye - 0.32, L, L + 2.0, c * 1.06, "xXyZY")
+                    if peds:
+                        H.pediment(hw + 0.1, ye - 0.4, (yr - ye) * 0.8 + high * 0.72, L + 2.05, H.LIGHT, deep=0.3)
+                H.steps(0, 0, 0, 0, y, L + 2.3, 0.7, hw * 1.5, cheek=False)
+        for s in (-1, 1):                                             # the wings
+            with at(90 * s):
+                for t in (-1, 1):
+                    with at(0 if t > 0 else 180, 0, 0):
+                        pass
+                e = ye * 0.82
+                for t in (0, 180):
+                    with at(-90 * s + t):
+                        u0, u1 = sorted((s * hw, s * wing)) if t == 0 else sorted((-s * hw, -s * wing))
+                        A.rect(S, u0, u1, y, e, c, 1.45); bx(S, u0, u1, e - 0.28, e + 0.05, 1.45, 1.66, c * 1.08, "xXZYy"); bx(S, u0, u1, y, y + 0.3, 1.45, 1.6, c * 0.94, "xXZY")
+                        m, W = (u0 + u1) / 2, u1 - u0
+                        H.window(m - (W * 0.18 if W > 3 else 0) * (1 if m > 0 else -1), min(1.3, W * 0.42), 1.1, y + 0.85, 1.46, c * 1.1)
+                        if W > 3:
+                            H.door(m + W * 0.3 * (1 if m > 0 else -1), 0.75, 1.75, y, 1.46, lintel=False)
+                A.rect(S, -1.45, 1.45, y, e, c, wing)
+                H.door(0, 0.8, 1.7, y, wing + 0.02)
+                H.vault(1.45, e, e + 0.95, hw, wing, rib=0.6, over=0.2, lost=0.0 if roof else 0.7)
+                if peds:
+                    H.pediment(1.45, e - 0.1, 2.0, wing + 0.2, H.LIGHT * 0.95, deep=0.3)
+
+
+def gallery(p, q, w, h, seed):
+    """A long laterite gallery without its roof: ruined walls with sandstone doorways on a low base."""
+    (x0, z0), (x1, z1) = p, q
+    along = abs(x1 - x0) > abs(z1 - z0)
+    L = math.dist(p, q)
+    with at(90 if along else 0, (x0 + x1) / 2, (z0 + z1) / 2):          # its length along the frame's w
+        H.plinth(H.rring(-w / 2 - 0.3, w / 2 + 0.3, -L / 2 - 0.3, L / 2 + 0.3, 5), 0, 0.42, LAT, top=(LAT + EARTH) * 0.5, k=0.3, mat=M, found=0.4)
+        a, b = w / 2 - 0.25, L / 2 - 0.25
+        for s in (-1, 1):
+            ruin((s * a, -b), (s * a, -0.8), 0.5, 0.42, 0.5, h, LAT, seed + s, 0.1); ruin((s * a, 0.8), (s * a, b), 0.5, 0.42, 0.5, h, LAT, seed + 2 + s, 0.1)
+            ruin((-a, s * b), (a, s * b), 0.5, 0.42, h * 0.6, h, LAT, seed + 5 + s, 0)
+            with at(90 * s, s * a, 0, 0.42):
+                for t in (-1, 1):
+                    bx(S, *sorted((t * 0.5, t * 0.8)), 0, 2.0, -0.3, 0.3, H.LIGHT, "xXzZ")
+                bx(S, -0.95, 0.95, 2.0, 2.35, -0.32, 0.32, H.LIGHT)
+    E.rocks(M, int(L * 0.7), lambda R: (R.uniform(min(x0, x1) - 2, max(x0, x1) + 2), G if z0 < 60 else 0, R.uniform(min(z0, z1) - 2, max(z0, z1) + 2)), 0.5, LAT, seed + 9)
+
+
+def walls():
+    """The laterite walls of the second and third enclosures with their rounded coping."""
+    def wall(p, q, y0, h, t):
+        L = math.dist(p, q)
+        n = max(1, round(L / 4.5))
+        with A.side(p, q):
+            for i in range(n):
+                u0, u1 = -L / 2 + L * i / n, -L / 2 + L * (i + 1) / n
+                c, d = H.tone(LAT, 0.13), H.RNG.uniform(-0.07, 0.03)
+                bx(M, u0, u1, y0 - 0.5, y0 + 0.3, -t - 0.12, t + 0.12, c * 0.92, "zZY"); bx(M, u0, u1, y0 + 0.3, y0 + h - 0.45, -t, t, c, "zZ")
+                bx(M, u0, u1, y0 + h - 0.45, y0 + h - 0.2 + d, -t - 0.14, t + 0.14, c * 1.06, "xXzZyY"); bx(M, u0, u1, y0 + h - 0.2 + d, y0 + h + d, -t * 0.55, t * 0.55, c * 0.9, "xXzZY")
+    for X, Z0, Z1, y, h, t, g0, g1 in ((E2X, E2Z0, E2Z1, G, 2.2, 0.4, 3.6, 4.6), (E3X, E3Z0, E3Z1, 0.3, 2.3, 0.45, 3.6, 7.2)):
+        for p, q in (((-X, Z1), (-g1, Z1)), ((g1, Z1), (X, Z1)), ((X, Z1), (X, Z0)), ((X, Z0), (g0, Z0)), ((-g0, Z0), (-X, Z0)), ((-X, Z0), (-X, Z1))):
+            wall(p, q, y, h, t)
+
+
+def ground():
+    """Lawns, trodden earth and the moat with its laterite steps."""
+    Z = lambda x, z: EARTH if (abs(x) < 2.6 or (abs(x) < 21 and -17 < z < 31)) else GRASS          # noqa: E731
+    R = np.random.default_rng(4)
+    def patch(x0, x1, z0, z1, y, s=4.2):
+        nx, nz = max(1, round((x1 - x0) / s)), max(1, round((z1 - z0) / s))
+        for i in range(nx):
+            for j in range(nz):
+                a, b, e, f = x0 + (x1 - x0) * i / nx, x0 + (x1 - x0) * (i + 1) / nx, z0 + (z1 - z0) * j / nz, z0 + (z1 - z0) * (j + 1) / nz
+                C = [np.clip(Z(p, q) * R.uniform(0.9, 1.08) * 0.8 + (EARTH if R.random() < 0.3 else GRASS) * 0.2, 0, 1) for p, q in ((a, e), (b, e), (b, f), (a, f))]
+                A.add("suelo", [(a, y, e), (b, y, e), (b, y, f), (a, y, f)], np.array(C), (0, 1, 0))
+    patch(-E3X, E3X, E3Z0, MOZ0, G); patch(-E3X, E3X, MOZ1, E3Z1, G); patch(-E3X, -MOX, MOZ0, MOZ1, G); patch(MOX, E3X, MOZ0, MOZ1, G)
+    patch(-ISX, ISX, ISZ0, ISZ1, G); patch(-CWX, CWX, MOZ0, ISZ0, G); patch(-CWX, CWX, ISZ1, MOZ1, G)
+    for s in (-1, 1):                                                  # the two halves of the moat
+        P = [(s * CWX, MOZ0), (s * MOX, MOZ0), (s * MOX, MOZ1), (s * CWX, MOZ1), (s * CWX, ISZ1), (s * ISX, ISZ1), (s * ISX, ISZ0), (s * CWX, ISZ0)]
+        P = np.array(K.ccw(P), float)
+        for i, (y0, y1) in enumerate(((0.3, G), (0.02, 0.3), (-0.3, 0.02))):
+            a, b = H.grown(P, -0.75 * i), H.grown(P, -0.75 * (i + 1))
+            for j in range(len(P)):
+                k = (j + 1) % len(P)
+                n = max(1, round(math.dist(a[j], a[k]) / 9))
+                e = a[k] - a[j]; out = (-e[1] * 1.0, 0, e[0] * 1.0)
+                for t in range(n):
+                    f = lambda Q, w, y: (Q[j][0] + (Q[k][0] - Q[j][0]) * w, y, Q[j][1] + (Q[k][1] - Q[j][1]) * w)          # noqa: E731,B023
+                    c = H.tone(LAT if i else PINK * 0.9, 0.12)
+                    A.add(M, [f(a, t / n, y0), f(a, (t + 1) / n, y0), f(a, (t + 1) / n, y1), f(a, t / n, y1)], c, out)
+                    A.add(M, [f(a, t / n, y0), f(a, (t + 1) / n, y0), f(b, (t + 1) / n, y0), f(b, t / n, y0)], c * 1.1, (0, 1, 0))
+        for x0, x1, z0, z1 in ((ISX, MOX, MOZ0, MOZ1), (CWX, ISX, MOZ0, ISZ0), (CWX, ISX, ISZ1, MOZ1)):
+            a, b = sorted((s * (x0 + 1.55 - (1.55 + 1.55 if x0 == ISX and False else 0)), s * (x1 - (1.55 if x1 == MOX else -1.55))))
+            lo, hi = z0 + 1.55, z1 - 1.55
+            A.add("water", [(a, -0.1, lo), (b, -0.1, lo), (b, -0.1, hi), (a, -0.1, hi)], (0.27, 0.31, 0.20), (0, 1, 0))
+    for _ in range(90):                                                # water lilies
+        s, x, z = R.choice([-1, 1]), R.uniform(28, 38), R.uniform(-34, 56)
+        r, t = R.uniform(0.3, 0.8), R.uniform(0, 6)
+        A.add("jardin", [(s * x + r * math.cos(t + k * 1.257), 0.02, z + r * math.sin(t + k * 1.257)) for k in range(5)], np.array((0.32, 0.48, 0.20)) * R.uniform(0.8, 1.2), (0, 1, 0))
+
+
+def causeway():
+    z0, z1 = E3Z1 + 7.2, G4Z - 6.8
+    n = 20
+    for i in range(n):
+        a, b = z0 + (z1 - z0) * i / n, z0 + (z1 - z0) * (i + 1) / n
+        for x0, x1, c, y in ((-3.2, -2.5, LAT, 0.34), (-2.5, 0, EARTH * 1.05, 0.28), (0, 2.5, EARTH, 0.28), (2.5, 3.2, LAT, 0.34)):
+            bx(M if c is LAT else "suelo", x0, x1, -0.3, y, a, b, H.tone(c, 0.08), "xXY" if abs(x0) > 2.6 or abs(x1) > 2.6 else "Y")
+        for s in (-1, 1):
+            for z in (a + 0.8, (a + b) / 2 + 0.8):
+                if H.RNG.random() < 0.12:
+                    continue
+                c = H.tone(PINK, 0.12)
+                with at(H.RNG.uniform(-6, 6), s * 3.75, z):
+                    bx(S, -0.2, 0.2, -0.1, 0.9, -0.2, 0.2, c, "xXzZ"); A.lat(S, [(0.27, 0), (0.3, 0.08), (0.2, 0.18), (0.24, 0.3), (0.0, 0.62)], c * 1.1, 4, 0, 0, 0.9)
+    for s in (-1, 1):                                                  # the corridors beside it: pillars that lost their roof
+        H.plinth([(s * 6 - 1.4, 108), (s * 6 + 1.4, 108), (s * 6 + 1.4, 130), (s * 6 - 1.4, 130)], 0, 0.45, LAT, mat=M, k=0.3, top=(LAT + EARTH) * 0.5)
+        for z in np.arange(109.0, 130.0, 2.2):
+            h = H.RNG.uniform(0.5, 2.1)
+            H.pillar(s * 5.1, z, 0.45, 0.45 + h, 0.2, PINK, base=h > 1.2)
+        ruin((s * 7.1, 108.3), (s * 7.1, 129.7), 0.45, 0.45, 0.5, 1.7, LAT, 70 + s, 0.1)
+    for p, q, w, h, k in (((5.0, 73.7), (17.8, 73.7), 3.6, 2.2, 81), ((-5.0, 73.7), (-17.6, 73.7), 3.6, 2.2, 82), ((11.5, 103.5), (31.0, 103.5), 4.6, 2.5, 83), ((-12.0, 103.0), (-38.5, 103.0), 5.6, 2.5, 84),
+                          ((-16.4, 91.0), (-35.0, 91.0), 3.8, 2.0, 85), ((-16.4, 117.0), (-35.0, 117.0), 3.8, 2.0, 86)):
+        gallery(p, q, w, h, k)
+    for s in (-1, 1):
+        ruin((s * 6.0, G4Z), (s * 15.0, G4Z), 0.9, 0.0, 0.4, 1.5, LAT, 90 + s)
+
+
+def life():
+    R = np.random.default_rng(12)
+    k, done = 0, []
+    for _ in range(1600):
+        x, z = R.uniform(-54, 54), R.uniform(-52, 148)
+        if abs(x) < E3X + 3.5 and z < E3Z1 + 6 or abs(x) < 10 or z > G4Z - 9 and abs(x) < 16 or 68 < z and ((3 < x < 34 and 69 < z < 109) or (-41 < x < -3 and 69 < z < 121)) or any(math.dist((x, z), q) < 7.2 for q in done):
+            continue
+        done.append((x, z))
+        H.jungle(x, z, 0, R.uniform(15, 27), R.uniform(5, 8), k, n=6, leaves=6, bark=(0.55, 0.50, 0.42)); k += 1
+    for x, z, h in ((44, -40.5, 24), (-44.5, -30, 27), (44, 30, 21), (-44, 48, 25), (43.5, 62.5, 20), (-22.5, 29, 15), (22.5, -18, 17), (-43.7, 8, 19)):
+        H.jungle(x, z, G, h, h * 0.27, k, n=7, leaves=7, bark=(0.62, 0.57, 0.48)); k += 1
+    for s in (-1, 1):
+        for z in range(-45, 68, 9):
+            A.clump(s * (48.6 + R.uniform(0, 0.4)), 0.9, z + R.uniform(-3, 3), R.uniform(1.0, 1.9), np.array((0.27, 0.38, 0.15)) * R.uniform(0.8, 1.2), k, 6, 0.8); k += 1
+    for i in range(44):
+        q = i % 3
+        O.visitor(R.uniform(-2, 2), 0.3 if q == 0 else G, R.uniform(76, 126) if q == 0 else R.uniform(36, 60), R) if q < 2 else O.visitor(R.choice([-1, 1]) * R.uniform(13, 18), G, R.uniform(-5, 21), R)
+    H.monk(1.2, 33.5, G); H.monk(2.0, 34.1, G)
+    E.rocks(M, 50, lambda q: (q.uniform(-18, 18), G, q.uniform(-13, 26)), 0.35, LAT, 3)
+    E.rocks(S, 40, lambda q: (q.choice([-1, 1]) * q.uniform(5, 30), 0, q.uniform(76, 130)), 0.6, PINK, 5)
+
+
 def main():
-    parts = build()
-    out_dir = ROOT / "models" / "Q790099"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    named = []
-    for p in parts:
-        m = p[1]
-        used = np.unique(m.f)
-        remap = np.full(len(m.v), -1); remap[used] = np.arange(len(used))
-        named.append((p[0], Mesh(m.v[used], remap[m.f], m.c[used])) + tuple(p[2:]))
-    tris, size = write_glb(out_dir / "model.glb", named, roughness=0.9)
-    meta = out_dir / "meta.json"
-    if meta.exists():
-        mj = json.loads(meta.read_text(encoding="utf-8"))
-        mj["triangles"] = int(tris)
-        mj["footprint"] = [[round(x, 1), round(z, 1)] for x, z in FOOTPRINT]
-        meta.write_bytes((json.dumps(mj, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
-    for p in named:
-        print(f"  {p[0]:24s} {len(p[1].f):7d}")
-    print(f"{tris} triangles, {size / 1e6:.2f} MB")
+    c = PINK * 0.6 + RED * 0.4
+    with at(0, 0, 0, G):
+        sanctuary()
+        for s in (-1, 1):
+            library(s * 8.4, 10.0)
+        gopura(0, E1Z1 + 1.2, 0, 1.05, 1.2, 2.7, 3.7, 2.5, c, 0.35, porch=(0, 0), high=1.2)
+        gopura(0, E2Z1, 0, 1.35, 1.5, 3.2, 4.5, 4.4, c, 0.45)
+        gopura(0, E2Z0, 0, 1.2, 1.4, 3.0, 4.1, 3.4, c, 0.45, porch=(0, 1))
+        H.plinth([(-2, -9.6), (2, -9.6), (2, -6.4), (-2, -6.4)], 0, 0.4, LAT, mat=M, k=0.3)                     # the brick shrine on the west
+        H.shrine(0, -8.0, 0.4, 2.9, 1.4, BRICK, M, doors=(0, 2), dw=0.8, dh=1.6)
+        H.prasat(0, -8.0, 2.9, 6.0, 1.35, 3, c=BRICK, mat=M, trunc=0.6, worn=0.08)
+        for i, (p, q) in enumerate((((-E1X, E1Z0), (-E1X, E1Z1)), ((E1X, E1Z0), (E1X, E1Z1)), ((-E1X, E1Z1), (-2.9, E1Z1)), ((2.9, E1Z1), (E1X, E1Z1)), ((-E1X, E1Z0), (-2.3, E1Z0)), ((2.3, E1Z0), (E1X, E1Z0)))):
+            ruin(p, q, 0.8, 0.0, 0.4, 1.7, BRICK, 20 + i)
+        for s in (-1, 1):
+            gallery((s * 15.6, -7.5), (s * 15.6, 15.5), 3.4, 2.3, 61 + s); gallery((s * 5.6, 23.3), (s * 16.9, 23.3), 3.0, 2.1, 63 + s); gallery((s * 4.4, -11.4), (s * 16.9, -11.4), 2.8, 2.1, 65 + s)
+    with at(0, 0, 0, 0.3):
+        gopura(0, E3Z1, 0, 1.9, 2.6, 3.7, 5.3, 6.8, c, 0.7, peds=False, roof=False)
+        gopura(0, E3Z0, 0, 1.4, 1.6, 3.1, 4.2, 3.5, c, 0.6, peds=False, roof=False)
+    gopura(0, G4Z, 0, 1.7, 2.3, 3.7, 5.2, 5.2, c * 1.04, 0.6)
+    causeway(); walls()
+    H.lichen(0.5, mats=(S, H.MROOF), moss=(0.40, 0.42, 0.30), moss_k=0.1); H.lichen(0.5, mats=(M,))
+    ground(); life()
+    A.save(QID, FOOTPRINT, vary=0.1, freq=0.12, join={"tela": "madera"})
 
 
 if __name__ == "__main__":

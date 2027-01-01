@@ -22,8 +22,10 @@ Measurements (see meta.json for the sources):
   round the parvis); the statues of Corneille and Rousseau (nodes 4547863835 and 5362078866).
 - Heights (y = 0 = the place at the foot of the portico steps): portico floor 1.8 m (OSM), Corinthian columns
   1.8–20.4 m, entablature to 23.6 m, pediment apex 31.0 m (OSM 31; 29.8 m measured on «Paris 75005 Place du Panthéon
-  20161111 Panthéon facade west.jpg» from the 41.4 m between the outer columns, with perspective). Body: walls with the
-  frieze of garlands to 18.0 m, cornice to 19.5 m (the OSM terraces), balustrade to 20.9 m. Drum and dome measured
+  20161111 Panthéon facade west.jpg» from the 41.4 m between the outer columns, with perspective). Body: the entablature
+  of the portico runs round the whole building at the same height (photographs), so the walls have the garlands at the
+  level of the capitals (17.9–20.4 m), the cornice at 23.6 m and the balustrade to 26.0 m; the terraces of OSM (19.5 m)
+  are the sunk ones behind it. Drum and dome measured
   on «Le tambour et le dôme du Panthéon, Paris 2021.jpg» (telephoto, side view) scaled by the 33.4 m across the
   mapped colonnade: columns 37–48 m (OSM 37–48), entablature to 50.6 m, balustrade to 52.2 m, attic with its
   windows to 59.8 m, dome to 72.8 m, lantern to 80.8 m, its cupola to 83.6 m, ball and cross to 89.5 m. Wikipedia
@@ -39,135 +41,31 @@ the ground at the centre of the dome (the centre of the circle of the 32 mapped 
 """
 from __future__ import annotations
 
-import json
 import math
 import sys
 from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, lathe, tube, extrude, walls, cap, offset, fbm, write_glb  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from archkit import *  # noqa: E402,F403
 
-rng = np.random.default_rng(1790)
-
-# ── Colours ──────────────────────────────────────────────────────────────────
-STONE = (0.86, 0.82, 0.72)           # limestone walls
-STONE_L = (0.91, 0.88, 0.80)         # cornices, columns, balustrades
-STONE_D = (0.74, 0.70, 0.62)         # plinths, steps
-CARVE = (0.93, 0.91, 0.85)           # reliefs, statues
-SLATE = (0.33, 0.36, 0.40)
-LEAD = (0.55, 0.58, 0.60)
-LEAD_D = (0.46, 0.49, 0.52)
-ZINC = (0.60, 0.61, 0.61)
-DARK = (0.10, 0.10, 0.11)
-BRONZE = (0.26, 0.25, 0.20)
-GILT = (0.66, 0.54, 0.26)
-IRON = (0.08, 0.08, 0.09)
-SETT = (0.50, 0.48, 0.45)            # setts of the place
-PAVE = (0.68, 0.65, 0.59)            # the parvis inside the railing
-
+ST, SC, SL, PB, IR, GR, GL = "stone", "plaster", "pizarra", "lead", "hierro", "losas", "glass"
+STONE, LIGHT, SHADE, DEEP = (0.80, 0.745, 0.63), (0.85, 0.80, 0.695), (0.70, 0.645, 0.54), (0.55, 0.50, 0.41)
+CARVE, FIELD = (0.83, 0.785, 0.69), (0.60, 0.555, 0.46)
+SLATE, LEAD, LEAD_D, ZINC = (0.29, 0.32, 0.37), (0.60, 0.62, 0.635), (0.50, 0.525, 0.545), (0.60, 0.605, 0.60)
+IRON, BRONZE, PANE, GOLD = (0.12, 0.13, 0.13), (0.20, 0.25, 0.21), (0.20, 0.23, 0.26), (0.74, 0.60, 0.33)
+SETT, PAVE = (0.50, 0.48, 0.455), (0.66, 0.635, 0.585)
 FOUND = -3.0
-Y_FRIEZE, Y_COR, Y_TERR = 15.8, 18.0, 19.5      # body: frieze, cornice, terrace
-Y_ARM, Y_ARM_COR, Y_RIDGE = 25.0, 26.4, 32.4    # arms of the cross
-Y_PORT, Y_CAPT, Y_ENT = 1.8, 20.4, 23.6          # portico floor, top of the columns, top of the entablature
-Y_PED = 31.0
-
-
-def tint(c, k=0.012):
-    return tuple(np.clip(np.array(c) * (1 + rng.normal(0, k)), 0, 1))
-
-
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
-
-
-def sphere(r, c, seg=10, rings=6):
-    prof = [(r * math.sin(t), -r * math.cos(t)) for t in np.linspace(0, math.pi, rings + 1)]
-    return lathe(prof, c, seg).T(0, r, 0)
-
-
-def flat(pts, w, c):
-    """A flat convex polygon [(x, y)] in the plane z = w, facing +z."""
-    n = len(pts)
-    m = Mesh([(u, y, w) for u, y in pts], [(0, i, i + 1) for i in range(1, n - 1)], c)
-    if sum(pts[i][0] * pts[(i + 1) % n][1] - pts[(i + 1) % n][0] * pts[i][1] for i in range(n)) < 0:
-        m.f = m.f[:, ::-1]
-    return m
-
-
-def prism(pts, w0, w1, c):
-    """A convex profile [(x, y)] extruded along z from w0 to w1."""
-    n = len(pts)
-    if sum(pts[i][0] * pts[(i + 1) % n][1] - pts[(i + 1) % n][0] * pts[i][1] for i in range(n)) < 0:
-        pts = pts[::-1]
-    V = [(u, y, w) for w in (w0, w1) for u, y in pts]
-    F = [(n, n + i, n + i + 1) for i in range(1, n - 1)] + [(0, i + 1, i) for i in range(1, n - 1)]
-    for i in range(n):
-        j = (i + 1) % n
-        F += [(i, j, n + j), (i, n + j, n + i)]
-    return Mesh(V, F, c)
-
-
-def arch_pts(u, y0, ys, half, seg=8):
-    return [(u - half, y0), (u + half, y0)] + [(u + half * math.cos(a), ys + half * math.sin(a))
-                                                for a in np.linspace(0, math.pi, seg + 1)]
-
-
-def rot_y(m, a, x=0.0, z=0.0):
-    """Rotate about +y so that local +z points to the direction angle a (radians, in the x/z plane, from +x)."""
-    c, s = math.cos(a), math.sin(a)
-    X, Z = m.v[:, 0].copy(), m.v[:, 2].copy()
-    m.v[:, 0] = X * s + Z * c + x
-    m.v[:, 2] = -X * c + Z * s + z
-    return m
-
-
-def obox(p, q, y0, y1, w, c):
-    """A box along the segment p -> q (x/z), w wide, from y0 to y1."""
-    dx, dz = q[0] - p[0], q[1] - p[1]
-    L = math.hypot(dx, dz)
-    m = box(L, y1 - y0, w, c).R(0, -math.atan2(dz, dx), 0)
-    return m.T((p[0] + q[0]) / 2, y0, (p[1] + q[1]) / 2)
-
-
-def orient_out(m):
-    """Flip every face whose normal points towards the centre of the (convex) mesh."""
-    ctr = m.v.mean(0)
-    a, b, c = m.v[m.f[:, 0]], m.v[m.f[:, 1]], m.v[m.f[:, 2]]
-    bad = np.einsum("ij,ij->i", np.cross(b - a, c - a), (a + b + c) / 3 - ctr) < 0
-    m.f[bad] = m.f[bad][:, ::-1]
-    return m
-
-
-def mirror_x(m):
-    n = m.copy(); n.v[:, 0] *= -1; n.f = n.f[:, ::-1]; return n
-
-
-def sym(half):
-    """A ring symmetric about x = 0 from its half x >= 0, given from the front (z max) round to the back."""
-    return [(-x, z) for x, z in reversed(half)] + [(x, z) for x, z in half if x != 0.0] if False else \
-        half + [(-x, z) for x, z in reversed(half) if x != 0.0]
-
-
-def figure(h, c=CARVE, arm=1, depth=1.0):
-    """A stylised standing figure (robe, head, an arm) on y = 0, facing +z; depth < 1 flattens it into a relief."""
-    prof = [(0.19 * h, 0), (0.17 * h, 0.35 * h), (0.14 * h, 0.6 * h), (0.15 * h, 0.74 * h), (0.06 * h, 0.8 * h), (0, 0.81 * h)]
-    out = [lathe(prof, c, 7), sphere(0.075 * h, c, 6, 3).T(0, 0.81 * h, 0)]
-    out.append(tube([(arm * 0.09 * h, 0.7 * h, 0), (arm * 0.22 * h, 0.72 * h, 0.06 * h)], 0.035 * h, c, 5))
-    return merge(out).S(1, 1, depth)
-
+Y_PORT, Y_CAP, Y_ENT, Y_BAL = 1.8, 20.4, 23.6, 26.0
+X0, Z0, Z1 = 21.1, 44.0, 61.0
 
 # ── Plan (OpenStreetMap way 16407465, symmetrised, model axes) ───────────────
 BODY_HALF = [(0.0, 45.4), (17.2, 45.4), (17.2, 39.4), (19.0, 39.4), (19.0, 33.7), (17.9, 33.7), (17.9, 20.5),
              (20.8, 17.8), (34.8, 17.8), (34.8, 18.9), (39.5, 18.9), (39.5, 10.1), (42.4, 10.1), (42.4, -10.2),
              (39.5, -10.2), (39.5, -19.1), (34.8, -19.1), (34.8, -18.0), (20.7, -18.0), (18.0, -20.8),
              (18.0, -34.0), (25.6, -34.0), (25.6, -43.8), (0.0, -43.8)]
-BODY = sym(BODY_HALF)
-NAVE = (12.3, -44.1, 45.4)              # half width, z0, z1
-TRANSEPT = (34.8, -12.2, 11.5)          # half length, z0, z1
-DRUM_BASE = sym([(0.0, 17.3), (12.0, 17.3), (17.3, 12.0), (17.3, -12.0), (12.0, -17.3), (0.0, -17.3)])
+BODY = BODY_HALF[1:-1] + [(-x, z) for x, z in reversed(BODY_HALF[1:-1])]
 PORTICO_COLS = [(-16.9, 59.6), (-10.7, 59.6), (-3.5, 59.6), (3.5, 59.6), (10.4, 59.6), (16.7, 59.6),
                 (-19.6, 56.6), (-16.8, 56.6), (-10.5, 56.6), (10.5, 56.6), (16.8, 56.6), (19.6, 56.6),
                 (-19.6, 50.8), (-16.8, 50.8), (16.8, 50.8), (19.6, 50.8),
@@ -186,357 +84,375 @@ FENCE = [(37.9, 74.1), (37.7, 21.3), (48.3, 21.2), (48.2, -21.8), (37.6, -21.8),
 STATUES = [(-47.8, 42.4), (46.7, 41.9)]          # Corneille (north side), Rousseau (south side)
 
 
-# ── Balustrades ──────────────────────────────────────────────────────────────
-def balustrade(p, q, y0, h=1.4, w=0.42, pitch=0.42, c=STONE_L):
-    L = math.hypot(q[0] - p[0], q[1] - p[1])
-    if L < 0.8:
-        return []
-    out = [obox(p, q, y0, y0 + 0.2, w + 0.06, c), obox(p, q, y0 + h - 0.2, y0 + h, w + 0.1, c)]
-    n = max(1, int(L / pitch))
-    t = np.array([(q[0] - p[0]) / L, (q[1] - p[1]) / L])
-    for i in range(1, n):
-        x, z = p[0] + t[0] * L * i / n, p[1] + t[1] * L * i / n
-        out.append(cyl(0.12, 0.09, h - 0.4, c, 4, caps=False).T(x, y0 + 0.2, z))
-    for e in (p, q):
-        out.append(B(e[0] - 0.33, e[0] + 0.33, y0, y0 + h + 0.05, e[1] - 0.33, e[1] + 0.33, c))
-    return out
+
+R = np.random.default_rng(1790)
 
 
-def ring_balustrade(ring, y0, skip=lambda p, q: False, **kw):
-    out = []
-    for i in range(len(ring)):
-        p, q = ring[i], ring[(i + 1) % len(ring)]
-        if not skip(p, q):
-            out += balustrade(p, q, y0, **kw)
-    return out
-
-
-# ── The body: blind walls, frieze of garlands, cornice, terraces ─────────────
-def garlands(ring, y, skip=lambda p, q: False):
-    out = []
-    P = ring
-    area = sum(P[i][0] * P[(i + 1) % len(P)][1] - P[(i + 1) % len(P)][0] * P[i][1] for i in range(len(P)))
-    sgn = 1 if area > 0 else -1
-    for i in range(len(P)):
-        p, q = np.array(P[i]), np.array(P[(i + 1) % len(P)])
-        L = float(np.linalg.norm(q - p))
-        if L < 4.0 or skip(tuple(p), tuple(q)):
-            continue
-        t = (q - p) / L
-        n = np.array([t[1], -t[0]]) * sgn                      # outward normal (for a counter-clockwise ring)
-        k = int(L / 3.2)
-        for j in range(k):
-            a = p + t * (L * (j + 0.12) / k); b = p + t * (L * (j + 0.88) / k)
-            pts = []
-            for s in np.linspace(0, 1, 7):
-                c = a + (b - a) * s + n * 0.18
-                pts.append((c[0], y - 0.9 * math.sin(math.pi * s), c[1]))
-            out.append(tube(pts, 0.16, CARVE, 5))
-            for e in (a, b):                                   # the knots and hanging ribbons
-                c = e + n * 0.18
-                out.append(B(c[0] - 0.12, c[0] + 0.12, y - 0.8, y + 0.15, c[1] - 0.12, c[1] + 0.12, CARVE))
-    return out
-
-
-def body():
-    out = []
-    ring = BODY
-    out.append(extrude(ring, FOUND, Y_COR, STONE, top=False))
-    out.append(walls(offset(ring, 0.04), Y_FRIEZE, Y_COR - 0.2, tint(STONE_L, 0.005)))
-    out.append(extrude(offset(ring, 0.35), FOUND, 1.1, STONE_D))                       # plinth
-    out.append(extrude(offset(ring, 0.15), 1.1, 1.4, STONE_D))
-    out.append(extrude(offset(ring, 0.35), Y_COR - 0.2, Y_COR + 0.4, STONE_L))         # cornice in two steps
-    out.append(extrude(offset(ring, 0.75), Y_COR + 0.4, Y_TERR, STONE_L, top_c=ZINC))
-    under_portico = lambda p, q: p[1] > 44 and q[1] > 44                               # noqa: E731
-    out += garlands(offset(ring, 0.04), Y_FRIEZE + 1.6)
-    out += ring_balustrade(offset(ring, 0.25), Y_TERR, skip=under_portico)
-    # the doors on the ends of the transept and in the chevet
+# ── Ornament ─────────────────────────────────────────────────────────────────
+def garland(u, y, w, wd):
+    """A festoon between two ribbons."""
+    P = [(u - wd / 2 + wd * t, y - 0.95 * math.sin(math.pi * t), w + 0.12 + 0.12 * math.sin(math.pi * t)) for t in np.linspace(0, 1, 7)]
+    skin(SC, P, [0.13, 0.2, 0.27, 0.31, 0.27, 0.2, 0.13], CARVE, 5)
     for s in (-1, 1):
-        x = s * 42.45
-        d = merge([B(-1.6, 1.6, 0.0, 6.5, -0.05, 0.08, BRONZE), B(-2.2, 2.2, 6.5, 7.2, -0.05, 0.35, STONE_L)])
-        out.append(rot_y(d, 0.0 if s > 0 else math.pi, x, 0.0))
-    out.append(B(-1.4, 1.4, 0.0, 5.0, -51.5, -51.38, BRONZE))
-    return merge(out)
+        x = u + s * wd / 2
+        ball(SC, x, y + 0.05, w + 0.12, 0.24, CARVE, 6, (1, 1, 0.6))
+        limb(SC, (x + s * 0.05, y, w + 0.08), (x + s * 0.18, y - 1.15, w + 0.06), 0.1, 0.16, CARVE, 4)
 
 
-def hip(x0, x1, z0, z1, y0, y1, c=SLATE):
-    """Hipped roof over a rectangle, the ridge along the longer side."""
-    if (x1 - x0) >= (z1 - z0):
-        h = (z1 - z0) / 2; zc = (z0 + z1) / 2
-        V = [(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1), (x0 + h, y1, zc), (x1 - h, y1, zc)]
-        F = [(0, 1, 5), (0, 5, 4), (2, 3, 4), (2, 4, 5), (1, 2, 5), (3, 0, 4)]
-    else:
-        h = (x1 - x0) / 2; xc = (x0 + x1) / 2
-        V = [(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1), (xc, y1, z0 + h), (xc, y1, z1 - h)]
-        F = [(1, 2, 5), (1, 5, 4), (3, 0, 4), (3, 4, 5), (0, 1, 4), (2, 3, 5)]
-    m = Mesh(V, F, c)
-    return orient_out(m)
+def entablature(ring_, y0=Y_CAP, y1=Y_ENT, out=1.05, skip=()):
+    h = y1 - y0
+    mould(ST, ring_, [(0.0, y0), (0.10, y0), (0.10, y0 + 0.17 * h), (0.18, y0 + 0.19 * h), (0.18, y0 + 0.36 * h), (0.3, y0 + 0.4 * h), (0.08, y0 + 0.4 * h), (0.08, y0 + 0.66 * h),
+                      (0.3, y0 + 0.7 * h), (0.3, y0 + 0.76 * h), (out * 0.86, y0 + 0.8 * h), (out * 0.86, y0 + 0.88 * h), (out, y0 + 0.95 * h), (out, y1), (0.0, y1 + 0.05)],
+          [SHADE, LIGHT, LIGHT, STONE, LIGHT, SHADE, STONE, SHADE, SHADE, SHADE, LIGHT, LIGHT, LIGHT, SHADE], skip=skip)
+    for i, (a, b, L) in enumerate(sides(ring_)):
+        if L < 1.5:
+            continue
+        with side(a, b):                                                       # modillions
+            n = int(L / 0.95)
+            for k in range(n):
+                x = -L / 2 + (k + 0.5) * L / n
+                bx(SC, x - 0.2, x + 0.2, y0 + 0.69 * h, y0 + 0.795 * h, 0.3, out * 0.8, LIGHT, "xXZy")
+
+
+def parapet(L, y0, y1, w=0.1, bal=True):
+    """The parapet over the cornice: solid piers and stretches of balusters."""
+    if L < 5 or not bal:
+        bx(ST, -L / 2, L / 2, y0, y1 - 0.3, w - 0.7, w, STONE, "zZ"); bx(ST, -L / 2, L / 2, y1 - 0.3, y1, w - 0.8, w + 0.12, LIGHT, "zZYy"); return
+    n = max(1, int(round(L / 8.0))); g = L / n
+    bx(ST, -L / 2, L / 2, y0, y0 + 0.5, w - 0.7, w, SHADE, "zZY"); bx(ST, -L / 2, L / 2, y1 - 0.3, y1, w - 0.8, w + 0.12, LIGHT, "zZYy")
+    for i in range(n):
+        a = -L / 2 + i * g
+        for p in ((a, a + 0.75), (a + g - 0.75, a + g)):
+            bx(ST, p[0], p[1], y0 + 0.5, y1 - 0.3, w - 0.62, w - 0.02, STONE, "xXzZ")
+        m = int((g - 1.5) / 0.5)
+        for k in range(m):
+            x = a + 0.75 + (k + 0.5) * (g - 1.5) / m
+            prism(ST, 0.1, 0.1, y0 + 0.5, y1 - 0.3, LIGHT, 4, x, w - 0.35, caps="")
+            prism(ST, 0.17, 0.08, y0 + 0.65, y0 + 1.25, LIGHT, 4, x, w - 0.35, caps="")
+
+
+# ── The body ─────────────────────────────────────────────────────────────────
+def body():
+    mould(ST, BODY, [(0.55, FOUND), (0.55, 1.2), (0.4, 1.35), (0.4, 1.9), (0.15, 2.2), (0.15, 2.5), (0.0, 2.6)], [SHADE, SHADE, STONE, LIGHT, LIGHT, SHADE])
+    for a, b, L in sides(BODY):
+        m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        front = m[1] > 44 and abs(m[0]) < 17
+        chev = m[1] < -34.5 and L > 7                                            # the blocks of the chevet keep their windows
+        with side(a, b):
+            al = []
+            if chev:
+                if abs(m[1] + 43.8) < 0.1:                                      # the back, between the two blocks
+                    al = [op(s * 21.0, 2.3, 9.4, 14.6, 1.15) for s in (-1, 1)] + [op(s * 21.0, 1.4, 1.9, 5.4, 0) for s in (-1, 1)]
+                else:
+                    al = [op(0, 2.3, 9.4, 14.6, 1.15), op(0, 1.4, 1.9, 5.4, 0)]
+            wall(ST, -L / 2, L / 2, 2.6, Y_CAP, STONE, 0.0, al)
+            for o in al:
+                recess(ST, o, 0.55, SHADE, PANE, pmat=GL); band(ST, o, 0.34, LIGHT, 0.12, foot=True)
+                if o[4]:
+                    for q in (-0.38, 0.38):
+                        rect(IR, o[0] + q - 0.04, o[0] + q + 0.04, o[2], o[3] - 0.25, IRON, -0.5)
+                    for y in np.arange(o[2] + 0.8, o[3] - 0.9, 0.8):
+                        rect(IR, o[0] - 1.15, o[0] + 1.15, y - 0.03, y + 0.03, IRON, -0.49)
+            if L < 1.6:
+                continue
+            bx(ST, -L / 2, L / 2, 17.35, 17.65, 0, 0.16, LIGHT, "ZYy")            # the astragal under the garlands
+            if not front:
+                for s in (-1, 1):                                              # the corner piers with their flat capitals
+                    if L > 5:
+                        x = s * (L / 2 - 1.05)
+                        bx(ST, x - 0.95, x + 0.95, 2.6, 17.35, 0, 0.22, STONE, "xXZ")
+                        for k in range(5):
+                            bx(SC, x - 0.8 + 0.36 * k, x - 0.62 + 0.36 * k, 17.8, 20.2, 0, 0.26, LIGHT, "xXZ")
+                e = 4.6 if L > 9 else 2.4
+                n = max(1, int(round((L - e) / 3.9))) if L > 4 else 0
+                for k in range(n):
+                    garland((k + 0.5) * (L - e) / n - (L - e) / 2, 19.7, 0.0, min(2.5, 0.68 * (L - e) / n))
+            for k in range(1, 16):                                             # the fine lines of the courses
+                if L > 5 and not al and not front:
+                    rect(ST, -L / 2 + 2.1, L / 2 - 2.1, 2.6 + 0.92 * k, 2.63 + 0.92 * k, SHADE, 0.012)
+    F = [i for i, (p, q) in enumerate(zip(BODY, BODY[1:] + BODY[:1])) if p[1] > 45 and q[1] > 45]
+    entablature(BODY)
+    for a, b, L in sides(BODY):
+        m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        if m[1] > 44 and abs(m[0]) < 17:
+            continue
+        gable = abs(abs(m[0]) - 42.4) < 0.2
+        with side(a, b):
+            if not gable:
+                parapet(L, Y_ENT, Y_BAL, 0.1, L > 5)
+    # the sunk terraces behind the parapets
+    B2 = grow(BODY, -0.65)
+    loop(ST, B2, 20.2, B2, Y_ENT + 0.1, SHADE, "in")
+    deck("zinc", [tuple(p) for p in B2], 20.2, ZINC)
+    # doors at the ends of the transept, gables
+    for s, x in ((90, 42.4), (270, 42.4)):
+        with at(s, x if s == 90 else -x):
+            rect("bronce", -1.5, 1.5, 0.0, 6.2, BRONZE, 0.42); bx(ST, -2.3, 2.3, 6.2, 7.0, 0, 0.75, LIGHT, "xXZYy")
+            for q in (-1, 1):
+                bx(ST, q * 1.9 - 0.4, q * 1.9 + 0.4, 0, 6.2, 0, 0.5, LIGHT, "xXZ")
+            gab(11.3, 28.4, -3.4)
+    # the back: the avant-corps with its windows, its gable and the low colonnade of the sacristy
+    with at(180, 0, -43.8):
+        bx(ST, -9.8, 9.8, FOUND, 2.6, 0, 4.6, SHADE, "xXZ")
+        with at(0, 0, 4.6):
+            al = [op(u, 1.7, 11.2, 14.8, 0.85) for u in (-6, 0, 6)] + [op(u, 1.7, 15.9, 17.0, 0) for u in (-6, 0, 6)]
+            wall(ST, -9.8, 9.8, 2.6, Y_CAP, STONE, 0, al)
+            for o in al:
+                recess(ST, o, 0.5, SHADE, PANE, pmat=GL); band(ST, o, 0.28, LIGHT, 0.1)
+            for u in (-9.0, -3.0, 3.0, 9.0):
+                pilaster(ST, u, 10.4, Y_CAP, 1.5, 0.3, STONE, order="corinthian", cc=LIGHT)
+            for u in (-6, 0, 6):
+                garland(u, 19.7, 0, 2.4)
+        for s in (-1, 1):
+            with side((s * 9.8, 2.3 + 2.3 * s), (s * 9.8, 2.3 - 2.3 * s)):
+                rect(ST, -2.3, 2.3, 2.6, Y_CAP, STONE)
+        entablature([(-9.8, 0.0), (9.8, 0.0), (9.8, 4.6), (-9.8, 4.6)])
+        with at(0, 0, 4.6):
+            gab(10.85, 28.4, -4.6)
+        W = 16.2
+        bx(ST, -W, W, FOUND, 1.4, 0, 7.6, SHADE, "xXZY")
+        for s in (-1, 1):
+            bx(ST, *sorted((s * W, s * (W - 4.2))), 1.4, 8.4, 0, 7.4, STONE, "xXZ")
+            with at(0, s * (W - 2.1), 7.4):
+                rect("bronce", -0.9, 0.9, 1.4, 5.2, BRONZE, 0.05); band(ST, op(0, 1.8, 1.4, 5.2, 0), 0.3, LIGHT, 0.15)
+        rect(ST, -W + 4.2, W - 4.2, 1.4, 8.4, SHADE, 4.62)
+        for k in range(10):
+            column(ST, -W + 5.2 + k * (2 * W - 10.4) / 9, 6.5, 1.4, 8.4, 0.42, LIGHT, "tuscan", 8)
+        mould(ST, [(-W, 0.0), (W, 0.0), (W, 7.4), (-W, 7.4)], [(0, 8.4), (0.1, 8.4), (0.1, 9.2), (0.7, 9.4), (0.7, 9.8)], [SHADE, STONE, SHADE, LIGHT])
+        hip("zinc", [(-W - 0.7, 8.1), (W + 0.7, 8.1), (W + 0.7, 0), (-W - 0.7, 0)], 9.8, 1.0, ZINC, (4, 4))
+
+
+def gab(hw, top, back):
+    """The pediment of an avant-corps standing on its cornice, with a zinc roof that runs back."""
+    with at(0, 0, 0.0):
+        pediment(ST, hw, Y_ENT, top, LIGHT, out=1.05, h=1.15, n=9, cmat=SC)
+        for s in (-1, 1):
+            add("zinc", [(s * hw, Y_ENT, 1.05), (0, top, 1.05), (0, top, back), (s * hw, Y_ENT, back)], ZINC, (s, 2, 0))
+        add(ST, [(-hw, Y_ENT, back), (hw, Y_ENT, back), (0, top, back)], SHADE, (0, 0, -1))
 
 
 def arms():
-    out = []
-    hw, z0, z1 = NAVE
-    hl, t0, t1 = TRANSEPT
-    for x0, x1, a, b in ((-hw, hw, z0, z1), (-hl, hl, t0, t1)):
-        out.append(B(x0, x1, Y_TERR - 0.5, Y_ARM, a, b, STONE))
-        out.append(B(x0 - 0.15, x1 + 0.15, Y_ARM - 1.0, Y_ARM - 0.2, a - 0.15, b + 0.15, tint(STONE_L, 0.005)))
-        out.append(B(x0 - 0.5, x1 + 0.5, Y_ARM, Y_ARM_COR, a - 0.5, b + 0.5, STONE_L))
-        out.append(B(x0 - 0.3, x1 + 0.3, Y_TERR, Y_TERR + 0.5, a - 0.3, b + 0.3, STONE_D))
-        out.append(hip(x0 - 0.4, x1 + 0.4, a - 0.4, b + 0.4, Y_ARM_COR, Y_RIDGE))
-    # a few skylights on the slate (seen in the photos), as dark panes on the slopes
-    for z in (-34.0, -26.0, 24.0, 32.0):
-        for s in (-1, 1):
-            m = B(-0.8, 0.8, 0.0, 0.12, -1.0, 1.0, DARK).R(0, 0, s * math.atan2(6.0, 12.7)).T(s * 6.4, 29.4, z)
-            out.append(m)
-    # transept gables (OSM 1459051946/47): avant-corps 2.9 m deep to 25.7 m and a pediment to 29.9 m
-    for s in (-1, 1):
-        x0, x1 = sorted((s * 39.5, s * 42.4))
-        out.append(B(x0, x1, FOUND, 24.9, -10.2, 10.1, STONE))
-        out.append(B(x0 - 0.4, x1 + 0.4, 24.9, 25.7, -10.6, 10.5, STONE_L))
-        g = prism([(-10.6, 25.7), (10.5, 25.7), (0.0, 29.9)], -0.4, 3.3, STONE_L).R(0, math.pi / 2, 0)
-        g.v[:, 0] = g.v[:, 0] * s + s * 39.1        # local z (−0.4 … 3.3) -> outwards
-        if s < 0:
-            g.f = g.f[:, ::-1]
-        out.append(g)
-        out.append(B(x0 - 0.2, x1 + 0.2, 1.4, 2.0, -10.4, 10.3, STONE_D))
-    # rear gable of the nave (OSM 1459134828) and the low annex of the chevet (1202493344)
-    out.append(B(-9.6, 9.6, FOUND, 23.6, -48.4, -43.0, STONE))
-    out.append(B(-10.0, 10.0, 23.6, 24.3, -48.8, -43.0, STONE_L))
-    out.append(prism([(-10.0, 24.3), (10.0, 24.3), (0.0, 28.4)], -48.8, -43.0, STONE_L))
-    out.append(extrude([(-16.2, -43.8), (16.2, -43.8), (16.2, -51.4), (-16.2, -51.4)], FOUND, 9.2, STONE, top_c=ZINC))
-    out.append(extrude([(-16.6, -43.4), (16.6, -43.4), (16.6, -51.8), (-16.6, -51.8)], 9.2, 9.9, STONE_L, top_c=ZINC))
-    # the two little towers of the chevet (1459051948/49)
-    for s in (-1, 1):
-        cx, cz = s * 20.8, -39.0
-        out.append(B(cx - 3.9, cx + 3.9, Y_TERR - 0.5, 25.6, cz - 4.0, cz + 4.0, STONE))
-        out.append(B(cx - 4.2, cx + 4.2, 25.6, 26.3, cz - 4.3, cz + 4.3, STONE_L))
-        out.append(orient_out(Mesh([(cx - 4.0, 26.3, cz - 4.1), (cx + 4.0, 26.3, cz - 4.1), (cx + 4.0, 26.3, cz + 4.1),
-                                    (cx - 4.0, 26.3, cz + 4.1), (cx, 27.4, cz)],
-                                   [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], ZINC)))
-        for k in range(4):                                         # louvred openings
-            a = k * math.pi / 2
-            w = merge([B(-1.0, 1.0, 21.2, 24.4, -0.05, 0.06, DARK)])
-            out.append(rot_y(w, a, cx + 3.92 * math.cos(a), cz + 3.92 * math.sin(a)))
-    return merge(out)
+    """The attic walls and the slate roofs of the cross, seen over the parapets."""
+    for P in ([(-12.3, -44.1), (12.3, -44.1), (12.3, -17), (-12.3, -17)], [(-12.3, 17), (12.3, 17), (12.3, 44.0), (-12.3, 44.0)],
+              [(17, -12.2), (34.8, -12.2), (34.8, 11.5), (17, 11.5)], [(-34.8, -12.2), (-17, -12.2), (-17, 11.5), (-34.8, 11.5)]):
+        mould(ST, P, [(0, 20.2), (0, 25.4), (0.4, 25.7), (0.4, 26.3), (0.0, 26.4)], [STONE, SHADE, LIGHT, LIGHT])
+        xs, zs = [p[0] for p in P], [p[1] for p in P]
+        x0, x1, z0, z1 = min(xs) - 0.4, max(xs) + 0.4, min(zs) - 0.4, max(zs) + 0.4
+        if abs(x0 + x1) < 1:
+            Q = [(x1, z0), (x1, z1), (x0, z1), (x0, z0)]
+        else:
+            Q = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+        hip(SL, Q, 26.35, 6.0, SLATE, (8, 8))
+        n = 3
+        for k in range(n):                                                     # skylights
+            for s in (-1, 1):
+                t = (k + 1) / (n + 1)
+                if abs(x0 + x1) < 1:
+                    z = z0 + 7 + (z1 - z0 - 14) * t; f = lambda u, v: (s * u, 26.42 + 6.0 * (12.7 - u) / 12.7, z + v)    # noqa: E731
+                    n_ = (s, 2, 0)
+                else:
+                    x = x0 + 7 + (x1 - x0 - 14) * t; zc = (z0 + z1) / 2; f = lambda u, v: (x + v, 26.42 + 6.0 * (12.25 - u) / 12.25, zc + s * u)     # noqa: E731
+                    n_ = (0, 2, s)
+                add(GL, [f(6.2, -0.6), f(6.2, 0.6), f(8.0, 0.6), f(8.0, -0.6)], (0.5, 0.56, 0.6), n_)
 
 
 # ── The portico ──────────────────────────────────────────────────────────────
-def corinthian(x, z, y0, y1, r=0.92):
-    h = y1 - y0
-    return [B(x - r * 1.3, x + r * 1.3, y0, y0 + 0.4, z - r * 1.3, z + r * 1.3, STONE_L),
-            cyl(r * 1.2, r * 1.12, 0.45, STONE_L, 14).T(x, y0 + 0.4, z),
-            cyl(r, r * 0.86, h - 3.05, tint(STONE_L, 0.008), 16, caps=False).T(x, y0 + 0.85, z),
-            lathe([(r * 0.88, 0), (r * 1.0, 0.8), (r * 1.22, 1.7), (r * 1.32, 1.85), (0, 1.86)], CARVE, 14).T(x, y1 - 2.2, z),
-            B(x - r * 1.42, x + r * 1.42, y1 - 0.36, y1, z - r * 1.42, z + r * 1.42, STONE_L)]
-
-
-INSCRIPTION = "AUX GRANDS HOMMES LA PATRIE RECONNAISSANTE"
-
-
 def portico():
-    out = []
-    X0, Z0, Z1 = 21.1, 44.0, 61.0
-    # floor and the steps in front (11 steps to the 1.8 m floor)
-    out.append(B(-X0, X0, FOUND, Y_PORT, Z0, Z1, STONE_D))
-    for k in range(9):
-        y1 = Y_PORT - k * 0.2
-        out.append(B(-X0 - 0.2, X0 + 0.2, FOUND, y1, Z1, Z1 + 0.6 * (k + 1), tint(STONE_D, 0.01)))
-    for x, z in PORTICO_COLS:
-        out += corinthian(x, z, Y_PORT, Y_CAPT)
-    # antae where the portico meets the body
+    bx(GR, -X0, X0, FOUND, Y_PORT, Z0, Z1, SHADE, "xXY")
+    for k in range(11):
+        y = Y_PORT * (1 - k / 11)
+        bx(GR, -X0 - 0.1, X0 + 0.1, y - 0.24, y, Z1 - 0.01, Z1 + 0.42 * (k + 1), PAVE if k % 2 else LIGHT, "xXZY")
     for s in (-1, 1):
-        x0, x1 = sorted((s * 17.2, s * 21.1))
-        out.append(B(x0, x1, Y_PORT, Y_CAPT, Z0, 46.0, STONE))
-    # entablature: architrave, frieze with the inscription, cornice
-    out.append(B(-X0 + 0.15, X0 - 0.15, Y_CAPT, 21.7, Z0, Z1 - 0.3, STONE_L))
-    out.append(B(-X0 + 0.05, X0 - 0.05, 21.7, 22.8, Z0, Z1 - 0.2, tint(STONE_L, 0.004)))
-    out.append(B(-X0 - 0.5, X0 + 0.5, 22.8, Y_ENT, Z0, Z1 + 0.5, STONE_L))
-    xs = np.linspace(-13.5, 13.5, len(INSCRIPTION))
-    for x, ch in zip(xs, INSCRIPTION):
-        if ch != " ":
-            out.append(B(x - 0.18, x + 0.18, 22.0, 22.5, Z1 - 0.2, Z1 - 0.15, BRONZE))
-    # the soffit of the portico, a little lighter, with coffers
-    for x in np.arange(-15.0, 15.1, 5.0):
-        for z in (49.0, 54.0):
-            out.append(B(x - 1.8, x + 1.8, Y_CAPT - 0.12, Y_CAPT, z - 1.8, z + 1.8, STONE_D))
-    # pediment: the gable over the portico (lead roof), the tympanum, the raking cornices
-    out.append(prism([(-X0 - 0.5, Y_ENT), (X0 + 0.5, Y_ENT), (0.0, Y_PED)], Z0, Z1 - 1.0, LEAD))
-    out.append(prism([(-X0, Y_ENT), (X0, Y_ENT), (0.0, Y_PED - 0.6)], Z1 - 1.05, Z1 - 0.3, STONE))
+        bx(ST, *sorted((s * X0, s * (X0 + 1.4))), FOUND, 1.75, Z0 + 1.5, Z1 + 3.6, STONE, "xXzZY")
+    for i, (x, z) in enumerate(PORTICO_COLS):
+        column(ST, x, z, Y_PORT, Y_CAP, 0.92, STONE, "corinthian", 14, cmat=SC, cc=LIGHT, flutes=True)
+    P = [(-X0 + 0.2, Z0), (X0 - 0.2, Z0), (X0 - 0.2, Z1 - 0.35), (-X0 + 0.2, Z1 - 0.35)]
+    entablature(P)
+    rect(ST, 0, 0, 0, 0, STONE)
+    # soffit in coffers
+    add(ST, [(-X0 + 0.2, Y_CAP, Z0), (X0 - 0.2, Y_CAP, Z0), (X0 - 0.2, Y_CAP, Z1 - 0.35), (-X0 + 0.2, Y_CAP, Z1 - 0.35)], SHADE, (0, -1, 0))
+    for x in np.arange(-17.5, 17.6, 3.5):
+        for z in (47.8, 51.2, 54.6, 58.0):
+            for q, c, d in ((1.35, LIGHT, 0.03), (1.0, DEEP, 0.05), (0.35, CARVE, 0.07)):
+                add(ST, [(x - q, Y_CAP - d, z - q), (x + q, Y_CAP - d, z - q), (x + q, Y_CAP - d, z + q), (x - q, Y_CAP - d, z + q)], c, (0, -1, 0))
+    with at(0, 0, Z1 - 0.35):
+        letters("AUX GRANDS HOMMES LA PATRIE RECONNAISSANTE", 22.0, 0.14, 0.112, GOLD, "gilt")
+        pediment(ST, X0 + 0.85, Y_ENT, 31.2, LIGHT, out=1.05, h=1.5, n=17, cmat=SC)
+        k = (31.2 - Y_ENT) / (X0 + 0.85)
+        for s in (-1, 1):
+            add(PB, [(s * (X0 + 0.85), Y_ENT, 1.05), (0, 31.2, 1.05), (0, 31.2, -17.2), (s * (X0 + 0.85), Y_ENT, -17.2)], LEAD, (s, 2, 0))
+            for x in np.arange(3, X0, 3.0):                                    # the seams of the lead
+                y = 31.2 - x * k + 0.03
+                add(PB, [(s * x, y, 1.0), (s * (x + 0.14), y - 0.14 * k, 1.0), (s * (x + 0.14), y - 0.14 * k, -17), (s * x, y, -17)], LEAD_D, (s, 2, 0))
+        add(ST, [(-X0 - 0.85, Y_ENT, -17.2), (X0 + 0.85, Y_ENT, -17.2), (0, 31.2, -17.2)], SHADE, (0, 0, -1))
+        relief()
+    # the wall behind the columns: three doors and the reliefs over them
+    with at(0, 0, 45.4):
+        for u, w, h in ((0, 4.2, 9.2), (-10.4, 2.8, 6.4), (10.4, 2.8, 6.4)):
+            rect("bronce", u - w / 2, u + w / 2, Y_PORT, Y_PORT + h, BRONZE, 0.05); band(ST, op(u, w, Y_PORT, Y_PORT + h, 0), 0.5, LIGHT, 0.2)
+            cornice(ST, u - w / 2 - 0.9, u + w / 2 + 0.9, Y_PORT + h + 0.55, 0.6, 0.6, LIGHT, 0, True)
+            for i in (-1, 1):
+                for y in np.linspace(Y_PORT + 0.4, Y_PORT + h - 0.4, 5)[:-1]:
+                    rect("bronce", u + i * w / 4 - w / 6, u + i * w / 4 + w / 6, y, y + (h - 0.8) / 4 - 0.3, np.array(BRONZE) * 1.35, 0.08)
+        for u in (-10.4, 0, 10.4):
+            rect(SC, u - 2.8, u + 2.8, 13.0, 16.2, FIELD, 0.05); band(ST, op(u, 5.6, 13.0, 16.2, 0), 0.25, LIGHT, 0.18, foot=True)
+            for i in range(5):
+                figure(SC, u - 2.1 + 1.05 * i, 13.0, 0.12, 2.8 - 0.3 * abs(i - 2) * 0.6, CARVE, 0, R.uniform(-8, 8), robe=i % 2 == 0, seg=4, flat_z=0.5)
+
+
+def relief():
+    """David d'Angers (1837): the Fatherland between Liberty and History hands out crowns to the great men."""
+    y = Y_ENT + 0.12
+    f = lambda u, h, yy=0.0, w=0.35, **k: figure(SC, u, y + yy, w, h, np.array(CARVE) * R.uniform(0.93, 1.04), **k)          # noqa: E731
+    f(0, 5.0, 0.5, 0.45, robe=True, la=((0.22, 0.72, 0.1), (0.42, 0.70, 0.14)), ra=((-0.22, 0.72, 0.1), (-0.42, 0.70, 0.14)))
+    bx(SC, -1.3, 1.3, y, y + 0.55, 0, 0.8, LIGHT, "xXZY")
     for s in (-1, 1):
-        p0, p1 = (s * (X0 + 0.5), Y_ENT), (0.0, Y_PED + 0.15)
-        q0 = (s * (X0 + 0.5 - 2.6), Y_ENT)
-        q1 = (0.0, Y_PED - 0.85)
-        out.append(prism([p0, p1, q1, q0], Z1 - 1.05, Z1 + 0.5, STONE_L))
-    # David d'Angers' relief (1837): La Patrie between Liberty and History, the great men on both sides
-    zt = Z1 - 0.3
-    out.append(figure(4.6, CARVE, 1, 0.4).T(0.0, Y_ENT + 0.25, zt))
-    for s in (-1, 1):
-        for i, x in enumerate(np.arange(1.6, 18.6, 1.15)):
-            hmax = (Y_PED - 0.9 - Y_ENT) * (1 - (x + 0.6) / X0)
-            h = min(3.9, hmax * 0.92)
-            if h < 0.8:
-                continue
-            seated = (i % 3 == 2)
-            hh = h * (0.72 if seated else 1.0) * (0.9 + 0.2 * rng.random())
-            f = figure(hh, CARVE, s if i % 2 else -s, 0.4).S(0.9 + 0.6 * rng.random(), 1, 1)
-            f.R(0, 0, s * 0.08 * rng.normal())
-            out.append(f.T(s * (x + 0.25 * rng.normal()), Y_ENT + 0.25, zt))
-    out.append(B(-1.2, 1.2, Y_ENT + 0.2, Y_ENT + 0.9, zt - 0.05, zt + 0.25, CARVE))   # the altar before La Patrie
-    # the wall behind the columns (the body front at z 45.4): doors and five reliefs
-    zw = 45.45
-    out.append(B(-2.3, 2.3, Y_PORT, 11.0, zw - 0.1, zw + 0.06, BRONZE))
-    out.append(B(-3.0, 3.0, 11.0, 12.0, zw - 0.1, zw + 0.5, STONE_L))
-    for s in (-1, 1):
-        x = s * 10.4
-        out.append(B(x - 1.5, x + 1.5, Y_PORT, 8.6, zw - 0.1, zw + 0.06, BRONZE))
-        out.append(B(x - 2.0, x + 2.0, 8.6, 9.4, zw - 0.1, zw + 0.4, STONE_L))
-    for x in (-13.8, -6.9, 0.0, 6.9, 13.8):
-        out.append(B(x - 2.2, x + 2.2, 12.6, 15.2, zw - 0.1, zw + 0.18, CARVE))
-    return merge(out)
+        f(s * 2.4, 3.2, 0.1, 0.6, robe=True, lean=-s * 18, wings=0.75)
+        for i, u in enumerate((4.4, 5.6, 6.9, 8.1, 9.3, 10.5, 11.7, 12.9, 14.1)):
+            H = (31.2 - 1.6 - Y_ENT) - u * 0.346
+            h = min(3.7, H * (1.0 if i % 2 else 0.86))
+            arm = ((s * -0.24, 0.72, 0.08), (s * -0.40, 0.78, 0.12))
+            f(s * u, h, 0, 0.3 + 0.25 * (i % 2), lean=s * R.uniform(-4, 12), robe=i % 3 != 1, helmet=s > 0 and i % 2 == 0,
+              la=arm if s < 0 else None, ra=arm if s > 0 else None)
+        f(s * 15.8, 2.6, -0.2, 0.4, lean=s * 62, robe=True); f(s * 17.6, 1.9, 0.0, 0.35, lean=s * 80, robe=False)
 
 
 # ── Drum, colonnade, dome, lantern ───────────────────────────────────────────
-R_COL, R_DRUM, R_ATTIC = 16.05, 13.4, 12.9
+A0 = 360 / 64
+
+
+def circle(r, n=64):
+    return [(r * math.cos(2 * math.pi * k / n), r * math.sin(2 * math.pi * k / n)) for k in range(n)]
 
 
 def dome():
-    out = []
-    # the square base with cut corners (OSM 1458108718)
-    out.append(extrude(DRUM_BASE, Y_TERR - 0.5, 34.0, STONE))
-    out.append(extrude(offset(DRUM_BASE, 0.5), 34.0, 35.0, STONE_L, top_c=ZINC))
-    out.append(walls(offset(DRUM_BASE, 0.05), 31.6, 33.6, tint(STONE_L, 0.005)))
-    # podium of the colonnade, inner drum with its tall windows
-    out.append(cyl(17.7, 17.7, 0.9, STONE_D, 64).T(0, 35.0, 0))
-    out.append(cyl(17.4, 17.4, 1.1, STONE_L, 64).T(0, 35.9, 0))
-    out.append(cyl(R_DRUM, R_DRUM, 48.0 - 35.0, STONE, 64, caps=False).T(0, 35.0, 0))
-    a0 = math.pi / 2 + math.pi / 32                       # columns on both sides of the axis (OSM)
+    Q = [(12.0, 17.3), (17.3, 12.0), (17.3, -12.0), (12.0, -17.3), (-12.0, -17.3), (-17.3, -12.0), (-17.3, 12.0), (-12.0, 17.3)]
+    mould(ST, Q, [(0, 20.2), (0, 26.4), (0.25, 26.5), (0.25, 27.2), (0, 27.4), (0, 32.9), (0.55, 33.4), (0.55, 34.0), (0.0, 34.3)], [STONE, LIGHT, LIGHT, SHADE, STONE, SHADE, LIGHT, SHADE], top=ZINC)
+    for a, b, L in sides(Q):
+        with side(a, b):
+            if L < 10:
+                rect(GL, -0.7, 0.7, 28.6, 31.2, (0.12, 0.12, 0.13), 0.03); band(ST, op(0, 1.4, 28.6, 31.2, 0), 0.25, LIGHT, 0.12, foot=True)
+    # stepped podium, inner drum
+    lat(ST, [(18.0, 34.0), (18.0, 34.9), (17.75, 34.95), (17.75, 35.8), (17.45, 35.9), (17.45, 37.0), (13.4, 37.0)], LIGHT, 64)
+    lat(ST, [(13.4, 37.0), (13.4, 48.0)], STONE, 64)
     for k in range(32):
-        a = a0 + 2 * math.pi * k / 32
-        x, z = R_COL * math.cos(a), R_COL * math.sin(a)
-        out += [cyl(0.78, 0.74, 0.5, STONE_L, 10).T(x, 37.0, z),
-                cyl(0.62, 0.54, 9.3, tint(STONE_L, 0.008), 10, caps=False).T(x, 37.5, z),
-                lathe([(0.55, 0), (0.66, 0.6), (0.82, 1.1), (0.86, 1.2), (0, 1.21)], CARVE, 10).T(x, 46.8, z)]
-        if k % 2 == 0:                                    # a window of the inner drum every other bay
-            b = a + math.pi / 32
-            w = merge([flat([(-1.0, 38.6), (1.0, 38.6), (1.0, 45.6), (-1.0, 45.6)], 0.06, DARK),
-                       B(-1.3, 1.3, 45.6, 46.1, -0.1, 0.25, STONE_L)])
-            out.append(rot_y(w, b, R_DRUM * math.cos(b), R_DRUM * math.sin(b)))
-    # entablature and balustrade of the colonnade
-    out.append(cyl(16.95, 16.95, 1.4, STONE_L, 64).T(0, 48.0, 0))
-    out.append(cyl(17.05, 17.05, 0.6, tint(STONE_L, 0.004), 64, caps=False).T(0, 49.4, 0))
-    out.append(cyl(17.55, 17.55, 0.6, STONE_L, 64).T(0, 50.0, 0))
-    n = 220
-    for k in range(n):
-        a = 2 * math.pi * k / n
-        out.append(cyl(0.12, 0.09, 1.0, STONE_L, 4, caps=False).T(17.0 * math.cos(a), 50.8, 17.0 * math.sin(a)))
-    out.append(cyl(17.0, 17.0, 0.2, STONE_L, 64, caps=False).T(0, 50.6, 0))
-    out.append(lathe([(16.75, 0), (17.25, 0), (17.25, 0.25), (16.75, 0.25), (16.75, 0)], STONE_L, 64).T(0, 51.8, 0))
+        a = A0 + 360 * k / 32
+        with at(a):
+            with at(0, 0, 16.05):
+                column(ST, 0, 0, 37.0, 48.0, 0.62, LIGHT, "corinthian", 10, cmat=SC, cc=LIGHT)
+        with at(a + A0):
+            with at(0, 0, 13.35):
+                rect(GL if k % 2 == 0 else SC, -0.8, 0.8, 38.6, 45.4, PANE if k % 2 == 0 else SHADE, 0.05); band(ST, op(0, 1.6, 38.6, 45.4, 0), 0.24, LIGHT, 0.14, foot=True)
+                if k % 2 == 0:
+                    rect(IR, -0.04, 0.04, 38.6, 45.4, IRON, 0.07)
+                    for y in (40.3, 42.0, 43.7):
+                        rect(IR, -0.8, 0.8, y, y + 0.07, IRON, 0.075)
+    lat(ST, [(13.4, 47.9), (16.8, 48.0), (16.8, 48.75), (16.95, 48.8), (16.95, 49.5), (17.2, 49.6), (17.2, 49.8), (17.95, 50.0), (17.95, 50.6), (16.2, 50.65)], LIGHT, 64)
+    for k in range(96):
+        with at(360 * k / 96):
+            bx(SC, -0.17, 0.17, 49.55, 49.98, 17.1, 17.75, LIGHT, "xXZy")
+    lat(ST, [(17.35, 50.6), (17.35, 50.95), (16.75, 50.95)], SHADE, 64); lat(ST, [(16.7, 52.05), (17.4, 52.05), (17.4, 52.35), (16.7, 52.35), (16.7, 52.05)], LIGHT, 64)
     for k in range(32):
-        a = a0 + 2 * math.pi * k / 32
-        x, z = 17.0 * math.cos(a), 17.0 * math.sin(a)
-        out.append(B(x - 0.35, x + 0.35, 50.6, 52.15, z - 0.35, z + 0.35, STONE_L))
-    # attic of the drum with its arched windows, cornice
-    out.append(cyl(R_ATTIC, R_ATTIC, 58.8 - 50.6, STONE, 64, caps=False).T(0, 50.6, 0))
-    out.append(cyl(R_ATTIC + 0.25, R_ATTIC + 0.25, 0.5, STONE_L, 64, caps=False).T(0, 52.4, 0))
-    for k in range(16):
-        a = a0 + 2 * math.pi * k / 16 + math.pi / 16
-        w = merge([flat(arch_pts(0.0, 53.6, 56.4, 0.75, 6), 0.06, DARK),
-                   B(-1.05, 1.05, 53.3, 53.6, -0.1, 0.3, STONE_L)])
-        out.append(rot_y(w, a, R_ATTIC * math.cos(a), R_ATTIC * math.sin(a)))
-        b = a + math.pi / 16                              # flat pilaster strips between them
-        out.append(rot_y(B(-0.45, 0.45, 52.9, 58.8, -0.1, 0.18, STONE_L), b, R_ATTIC * math.cos(b), R_ATTIC * math.sin(b)))
-    out.append(cyl(R_ATTIC + 0.6, R_ATTIC + 0.6, 0.6, STONE_L, 64).T(0, 58.8, 0))
-    out.append(cyl(R_ATTIC + 0.9, R_ATTIC + 0.9, 0.4, STONE_L, 64).T(0, 59.4, 0))
-    # the dome: lead, 16 ribs
-    ys, Rd, Hd = 59.8, 12.5, 13.0
-    ts = np.linspace(0, math.acos(3.0 / Rd), 18)
-    prof = [(Rd * math.cos(t), ys + Hd * math.sin(t)) for t in ts]
-    out.append(lathe(prof + [(0.0, prof[-1][1] + 0.05)], LEAD, 64))
-    for k in range(16):
-        a = a0 + 2 * math.pi * k / 16
-        out.append(tube([((r + 0.12) * math.cos(a), y + 0.05, (r + 0.12) * math.sin(a)) for r, y in prof[:-1]], 0.16, LEAD_D, 4))
-    yt = prof[-1][1]                                     # ~72.8
-    # lantern
-    out += [cyl(3.9, 3.9, 0.7, STONE_L, 24).T(0, yt - 0.2, 0),
-            cyl(2.4, 2.4, 6.2, STONE, 20).T(0, yt + 0.5, 0)]
-    for k in range(48):
-        a = 2 * math.pi * k / 48
-        out.append(cyl(0.07, 0.06, 0.8, STONE_L, 4, caps=False).T(3.65 * math.cos(a), yt + 0.5, 3.65 * math.sin(a)))
-    out.append(lathe([(3.55, 0), (3.75, 0), (3.75, 0.15), (3.55, 0.15), (3.55, 0)], STONE_L, 24).T(0, yt + 1.3, 0))
+        with at(A0 + 360 * k / 32):
+            bx(ST, -0.45, 0.45, 50.9, 52.1, 16.75, 17.33, STONE, "xXzZ")
+        for j in range(5):
+            with at(A0 + 360 * (k + (j + 1) / 6) / 32):
+                bx(ST, -0.12, 0.12, 50.9, 52.1, 16.95, 17.18, LIGHT, "xXzZ")
+    # the attic with its sixteen windows
+    n = 16
+    H = 12.9 * math.tan(math.pi / 32)
+    for k in range(32):
+        with at(360 * k / 32 + (0 if n else 0)):
+            with at(0, 0, 12.9):
+                w = k % 2 == 0
+                o = op(0, 1.5, 53.7, 57.0, 0.75)
+                wall(ST, -H, H, 50.6, 58.7, STONE, 0, [o] if w else [])
+                if w:
+                    recess(ST, o, 0.4, SHADE, PANE, pmat=GL); band(ST, o, 0.28, LIGHT, 0.12, foot=True)
+                    rect(IR, -0.04, 0.04, 53.7, 56.9, IRON, -0.37); rect(IR, -0.75, 0.75, 55.3, 55.37, IRON, -0.37)
+                else:
+                    bx(ST, -0.75, 0.75, 53.0, 58.7, 0, 0.16, STONE, "xXZ")
+                    bx(ST, -0.42, 0.42, 53.9, 56.8, 0.16, 0.2, SHADE, "Z")
+    lat(ST, [(12.95, 52.5), (13.3, 52.6), (13.3, 52.95), (12.95, 53.0)], LIGHT, 64)
+    lat(ST, [(12.95, 58.5), (13.15, 58.6), (13.15, 58.9), (13.8, 59.15), (13.8, 59.6), (13.0, 59.75), (13.0, 60.3), (12.65, 60.4)], LIGHT, 64)
+    # the lead dome: sheets between the ribs
+    ys, Rd, Hd = 60.2, 12.55, 12.8
+    ts = np.linspace(0, math.acos(3.4 / Rd), 15)
+    P = [(Rd * math.cos(t), ys + Hd * math.sin(t)) for t in ts]
+    for i, (p, q) in enumerate(zip(P, P[1:])):
+        lat(PB, [p, q], np.array(LEAD) * (1.0 + 0.045 * (-1) ** i), 64)
+    for k in range(32):
+        a = 2 * math.pi * k / 32
+        wd = 0.26 if k % 2 == 0 else 0.1
+        for (r0, y0), (r1, y1) in zip(P[::2], P[2::2]):
+            c, s = math.cos(a), math.sin(a)
+            q = lambda r, e, d: ((r + d) * c - e * s, 0, (r + d) * s + e * c)       # noqa: E731
+            w1 = wd * (0.45 + 0.55 * r1 / Rd); w0 = wd * (0.45 + 0.55 * r0 / Rd)
+            A = [np.array(q(r0, -w0, 0.16)) + (0, y0, 0), np.array(q(r0, w0, 0.16)) + (0, y0, 0), np.array(q(r1, w1, 0.16)) + (0, y1 + 0.05, 0), np.array(q(r1, -w1, 0.16)) + (0, y1 + 0.05, 0)]
+            add(PB, A, LEAD_D, (c, 0.5, s))
+    # the lantern
+    yt = P[-1][1]
+    lat(ST, [(3.4, yt - 0.3), (3.5, yt + 0.3), (4.0, yt + 0.7), (4.0, yt + 1.1), (2.5, yt + 1.1)], LIGHT, 32)
+    lat(ST, [(3.65, yt + 1.95), (3.95, yt + 1.95), (3.95, yt + 2.15), (3.65, yt + 2.15), (3.65, yt + 1.95)], LIGHT, 32)
+    for k in range(32):
+        with at(360 * k / 32):
+            bx(ST, -0.09, 0.09, yt + 1.1, yt + 1.95, 3.7, 3.88, LIGHT, "xXzZ")
+    G = 2.35 * math.tan(math.pi / 8)
     for k in range(8):
-        a = 2 * math.pi * k / 8 + math.pi / 8
-        out.append(cyl(0.2, 0.17, 4.9, STONE_L, 6).T(2.75 * math.cos(a), yt + 0.9, 2.75 * math.sin(a)))
-        b = a + math.pi / 8
-        out.append(rot_y(flat(arch_pts(0.0, yt + 1.4, yt + 4.4, 0.55, 5), 0.05, DARK), b, 2.4 * math.cos(b), 2.4 * math.sin(b)))
-    y2 = yt + 6.7
-    out += [cyl(3.15, 3.15, 0.8, STONE_L, 20).T(0, y2, 0),
-            lathe([(2.9, 0), (2.7, 0.9), (2.1, 1.9), (1.2, 2.6), (0.4, 2.85), (0.0, 2.9)], LEAD, 20).T(0, y2 + 0.8, 0)]
-    y3 = y2 + 3.6                                        # ~83.6, the top of the lantern
-    out += [cyl(0.45, 0.32, 0.9, LEAD_D, 8).T(0, y3, 0),
-            sphere(0.45, BRONZE, 10, 6).T(0, y3 + 0.85, 0),
-            cyl(0.12, 0.08, 1.4, BRONZE, 6).T(0, y3 + 1.7, 0),
-            B(-0.11, 0.11, y3 + 3.0, 89.5, -0.11, 0.11, BRONZE),
-            B(-0.75, 0.75, 87.75, 88.0, -0.11, 0.11, BRONZE)]
-    return merge(out)
+        with at(45 * k):
+            with at(0, 0, 2.35):
+                o = op(0, 1.05, yt + 2.0, yt + 5.6, 0.52)
+                wall(ST, -G, G, yt + 1.1, yt + 6.9, STONE, 0, [o]); recess(ST, o, 0.35, SHADE, PANE, pmat=GL)
+        with at(45 * k + 22.5):
+            column(ST, 0, 2.72, yt + 1.1, yt + 6.7, 0.24, LIGHT, "tuscan", 8)
+    lat(ST, [(2.5, yt + 6.65), (3.05, yt + 6.7), (3.05, yt + 7.1), (3.45, yt + 7.3), (3.45, yt + 7.6), (2.9, yt + 7.7)], LIGHT, 24)
+    y = yt + 7.7
+    lat(PB, [(2.95, y), (2.7, y + 0.7), (1.9, y + 1.5), (1.1, y + 2.2), (0.7, y + 3.0), (0.45, y + 3.7), (0.6, y + 3.8), (0.3, y + 4.1)], LEAD, 16)
+    ball("bronce", 0, y + 4.55, 0, 0.5, BRONZE, 10); prism("bronce", 0.14, 0.1, y + 4.9, y + 6.2, BRONZE, 6)
+    bx("bronce", -0.12, 0.12, y + 6.1, 89.5, -0.12, 0.12, BRONZE); bx("bronce", -0.8, 0.8, 87.8, 88.05, -0.12, 0.12, BRONZE)
 
 
 # ── The place ────────────────────────────────────────────────────────────────
+def lamp(x, z):
+    lat(IR, [(0.35, 0.0), (0.3, 0.6), (0.14, 0.9), (0.08, 3.9), (0.2, 4.1)], IRON, 6, x, z)
+    lat(GL, [(0.16, 4.1), (0.32, 4.75)], (0.80, 0.80, 0.74), 6, x, z); lat(IR, [(0.36, 4.75), (0.12, 5.05), (0.0, 5.4)], IRON, 6, x, z)
+
+
 def place():
-    out = []
-    out.append(extrude(PLACE, -1.2, 0.05, STONE_D, holes=[FENCE], top_c=SETT))
-    out.append(extrude(FENCE, -1.2, 0.12, STONE_D, top_c=PAVE))
-    # a band of pale stone on the axis of the rue Soufflot, as on the place
-    out.append(cap([(-4.0, 74.6), (4.0, 74.6), (4.0, 119.5), (-4.0, 119.5)], 0.07, (0.62, 0.60, 0.56)))
-    # the railing round the parvis: low stone curb, iron bars with gilt tips
-    ring = FENCE
-    for i in range(len(ring)):
-        p, q = ring[i], ring[(i + 1) % len(ring)]
-        out.append(obox(p, q, 0.0, 0.5, 0.5, STONE_D))
-        out.append(obox(p, q, 0.6, 0.66, 0.06, IRON))
-        out.append(obox(p, q, 2.1, 2.16, 0.06, IRON))
-        L = math.hypot(q[0] - p[0], q[1] - p[1])
-        n = int(L / 0.36)
-        for k in range(n):
-            x = p[0] + (q[0] - p[0]) * k / n
-            z = p[1] + (q[1] - p[1]) * k / n
-            out.append(cyl(0.025, 0.025, 1.9, IRON, 3, caps=False).T(x, 0.5, z))
-            if k % 6 == 0:
-                out.append(cyl(0.06, 0.0, 0.22, GILT, 4).T(x, 2.4, z))
-        for e in (p,):                                       # stone piers at the corners
-            out.append(B(e[0] - 0.4, e[0] + 0.4, 0.0, 2.5, e[1] - 0.4, e[1] + 0.4, STONE_L))
-    # the statues of Corneille and Rousseau on their pedestals
+    deck("empedrado", PLACE, 0.05, SETT, [FENCE]); deck(GR, FENCE, 0.12, PAVE)
+    loop(ST, PLACE, -4.0, PLACE, 0.05, SHADE, "out")
+    up(GR, [(-4.0, 0.07, 74.6), (4.0, 0.07, 74.6), (4.0, 0.07, 113.0), (-4.0, 0.07, 113.0)], (0.62, 0.60, 0.56))
+    for a, b, L in sides(FENCE):
+        with side(a, b):
+            bx(ST, -L / 2, L / 2, 0, 0.7, -0.5, 0, SHADE, "zZY"); bx(ST, -L / 2, L / 2, 0.7, 0.85, -0.56, 0.06, LIGHT, "zZYy")
+            for y in (0.98, 2.35):
+                bx(IR, -L / 2, L / 2, y, y + 0.06, -0.28, -0.22, IRON, "zZY")
+            n = int(L / 0.42)
+            for k in range(n):
+                x = -L / 2 + (k + 0.5) * L / n
+                for q in (0, 1):
+                    P = [(x - 0.03, 0.85, -0.25), (x + 0.03, 0.85, -0.25), (x + 0.02, 2.75, -0.25), (x - 0.02, 2.75, -0.25)]
+                    add(IR, P, IRON, (0, 0, 1 - 2 * q))
+            bx(ST, -L / 2 - 0.4, -L / 2 + 0.4, 0, 2.9, -0.65, 0.15, STONE); bx(ST, -L / 2 - 0.5, -L / 2 + 0.5, 2.9, 3.15, -0.75, 0.25, LIGHT, "xXzZYy")
     for x, z in STATUES:
-        out.append(B(x - 1.0, x + 1.0, 0.0, 0.5, z - 1.0, z + 1.0, STONE_D))
-        out.append(B(x - 0.75, x + 0.75, 0.5, 2.5, z - 0.75, z + 0.75, CARVE))
-        out.append(B(x - 0.85, x + 0.85, 2.5, 2.7, z - 0.85, z + 0.85, CARVE))
-        st = figure(2.9, CARVE, 1)
-        out.append(rot_y(st, 0.0 if x > 0 else math.pi, x, z).T(0, 2.7, 0))
-    return merge(out)
-
-
-# ── Build ────────────────────────────────────────────────────────────────────
-def build():
-    return [("body", body()), ("arms_roofs", arms()), ("portico", portico()), ("dome", dome()), ("place", place())]
+        s = 1 if x > 0 else -1
+        with at(90 * s, x, z):
+            bx(ST, -1.1, 1.1, 0.05, 0.6, -1.1, 1.1, SHADE, "xXzZY"); bx(ST, -0.8, 0.8, 0.6, 2.8, -0.8, 0.8, LIGHT, "xXzZ"); bx(ST, -0.95, 0.95, 2.8, 3.05, -0.95, 0.95, LIGHT, "xXzZYy")
+            figure("bronce", 0, 3.05, 0, 3.0, BRONZE, robe=True, la=((0.18, 0.62, 0.1), (0.05, 0.66, 0.18)))
+    for x, z in ((-44, 68), (44, 68), (-20, 92), (20, 92), (-52, 10), (52, 10), (-51, -40), (51, -40), (-46.5, 31), (46, 31), (0, 108)):
+        lamp(x, z)
+    for i, (x, z) in enumerate(((51.0, -6), (51.0, -14), (50.8, 3), (-51.4, -6), (-51.4, -15), (-51.4, 4), (44.5, -32), (44.0, -44), (-45, -33), (-45, -46))):
+        bx(IR, x - 1.0, x + 1.0, 0.05, 1.05, z - 1.0, z + 1.0, (0.24, 0.25, 0.26), "xXzZY")          # the trees in planters round the building
+        leafy(x, z, 1.0, 5.5 + (i % 3), 1.7, np.array((0.28, 0.40, 0.18)) * (0.9 + 0.08 * (i % 4)), i, 14, 0.12)
+    for i in range(14):                                                        # stone benches
+        x = -46 + 92 * (i % 7) / 6; z = 80 if i < 7 else 77
+        if abs(x) < 38 and abs(x) > 5:
+            bx(ST, x - 0.9, x + 0.9, 0.05, 0.5, z - 0.3, z + 0.3, SHADE, "xXzZY")
 
 
 def main():
-    parts = build()
-    out_dir = ROOT / "models" / "Q188856"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    for name, m in parts:
-        k = 0.95 + 0.05 * fbm(m.v, 0.06, 11, 2)
-        m.c = np.clip(m.c * k[:, None], 0, 1)
-    tris, size = write_glb(out_dir / "model.glb", parts, roughness=0.88)
-    allv = np.vstack([p[1].v for p in parts])
-    lo, hi = allv.min(0), allv.max(0)
-    print(f"{tris} triangles, {size / 1e6:.2f} MB, x {lo[0]:.1f}..{hi[0]:.1f} y {lo[1]:.1f}..{hi[1]:.1f} z {lo[2]:.1f}..{hi[2]:.1f}")
-    for name, m in parts:
-        print(f"  {name}: {len(m.f)}")
-    meta = out_dir / "meta.json"
-    if meta.exists():
-        mj = json.loads(meta.read_text(encoding="utf-8"))
-        mj["triangles"] = int(tris)
-        meta.write_bytes((json.dumps(mj, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+    body(); arms(); portico(); dome(); place()
+    save("Q188856", vary=0.11, freq=0.06, join={"empedrado": "losas", "bronce": IR, "gilt": IR, "zinc": IR, "lead": IR, "pizarra": IR})
 
 
 if __name__ == "__main__":

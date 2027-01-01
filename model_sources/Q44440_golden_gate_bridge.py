@@ -28,6 +28,12 @@ Measurements (see meta.json for the sources):
   above mean higher high water.
 - Wikipedia (en) «Golden Gate Bridge»: International Orange chosen by Irving Morrow; the steel arch over Fort
   Point; the bottom lateral bracing added 1953–54.
+- What is modelled, from photographs (Commons, «Aerial view of Golden Gate Bridge north tower from northwest dllu», «Golden Gate
+  Bridge as seen from Battery East», «… from Marshall's Beach»): the towers' legs with corners stepped back twice, collars at each
+  setback and plate joints, the four pleated struts with stepped corbels, the two X braces below the road; main cables with hand
+  ropes, bands and 250 pairs of suspenders; the stiffening truss end to end, its floor beams and bracing; railings, lamps, lanes,
+  movable barrier, traffic and walkers; the lattice of the Fort Point arch; Morrow's concrete pylons; the low south anchorage
+  housing with the braced steel towers of the viaduct standing on it. Not modelled: Fort Point itself, the toll plaza.
 - Estimated (±): the sag of the main cables, 144.8 m (475 ft as usually quoted; the cable low point 6 m above
   the roadway, ±3 m); the stiffening truss 7.6 m (25 ft) deep with 7.62 m panels (±10 %); the side-span sag
   from the same horizontal pull (≈ 10 m); the pylons 15 m above the roadway, the Fort Point arch (springings
@@ -47,29 +53,27 @@ anchorages and bents go down into it.
 """
 from __future__ import annotations
 
-import json
 import math
 import sys
 from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, cyl, extrude, tube, write_glb, normals  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+import archkit as A  # noqa: E402
 
+import ottokit as O  # noqa: E402
+from archkit import at, bx  # noqa: E402
+from meshkit import Mesh, tube  # noqa: E402
+
+QID = "Q44440"
 ORANGE = np.array((0.76, 0.27, 0.17))          # International Orange in daylight
 ORANGE_D = np.array((0.58, 0.19, 0.12))        # the same in the recesses
-CONC = (0.74, 0.72, 0.67)
-CONC_D = (0.63, 0.61, 0.57)
-ASPH = (0.29, 0.29, 0.30)
 WALK = (0.62, 0.60, 0.56)
 LINE = (0.86, 0.86, 0.82)
 BARRIER = (0.72, 0.71, 0.68)
 RED = (0.85, 0.10, 0.08)
 LAMP = (0.95, 0.85, 0.55)
-
-# ── Main figures ─────────────────────────────────────────────────────────────
 ZT = 640.3                  # towers at z = ±ZT (main span 1280.6 m)
 XL = 13.75                  # leg centres and cable planes at x = ±XL (27.5 m)
 Y_SADDLE = 225.5            # centre of the main cable over the saddles
@@ -80,19 +84,13 @@ Y_CBENT = 84.0              # cable where it enters pylons S1 / N1
 PANEL = 7.62                # 25 ft truss panels; suspenders every 2 panels (50 ft)
 TRUSS = 7.7                 # truss depth below the roadway (67 m clearance at mid-span)
 FOUND = 8.0                 # bents and piers go this far below the ground estimate
-
-# Centre line (OSM outline, model x/z): straight between the towers and the anchorages, curving at both ends.
 CTRL = [(-58, -1305), (-38, -1270), (-19, -1230), (-5, -1175), (0, -1130), (0, -1000), (0, 0), (0, 1000),
         (0, 1180), (3, 1240), (13, 1290), (27, 1335), (50, 1380), (66, 1404)]
-# Roadway level (m above the sea) by z — level on the suspended spans (OSM 74.65), estimated grades at the ends.
 ROAD = [(-1305, 68.5), (-1100, 74.65), (1090, 74.65), (1404, 72.0)]
-# Ground along the centre line (SRTM 30 m via OpenTopoData), by z.
 GROUND = [(-1500, 54), (-1400, 47), (-1300, 40), (-1250, 36), (-1200, 24), (-1150, 15), (-1100, 14), (-1050, 6),
           (-1000, 2), (-950, 4), (-900, 17), (-850, 5), (-800, 0), (800, 0), (850, 24), (900, 62), (950, 60),
           (1000, 60), (1050, 60), (1100, 49), (1150, 32), (1200, 22), (1250, 23), (1300, 28), (1350, 40),
           (1400, 56), (1450, 69)]
-
-
 def road_y(z):
     return np.interp(z, [p[0] for p in ROAD], [p[1] for p in ROAD])
 
@@ -101,7 +99,6 @@ def ground_y(z):
     return float(np.interp(z, [p[0] for p in GROUND], [p[1] for p in GROUND]))
 
 
-# ── The centre line, sampled every 0.5 m (Catmull-Rom through CTRL) ─────────
 def _path():
     P = np.array(CTRL, float)
     pts = []
@@ -122,8 +119,6 @@ def _path():
 
 PTS, SS = _path()
 S_END = SS[-1]
-
-
 def s_of_z(z):
     return float(np.interp(z, PTS[:, 1], SS))
 
@@ -154,7 +149,6 @@ def WA(u, y, s):
     return np.stack([x + u * nx, y, z + u * nz], -1)
 
 
-# ── Builders ─────────────────────────────────────────────────────────────────
 def bars(P0, P1, w, h, c, caps=False, up=(0.0, 1.0, 0.0)):
     """Many square bars at once, from P0[i] to P1[i], w wide (horizontal) and h high, faces wound outwards."""
     P0, P1 = np.asarray(P0, float).reshape(-1, 3), np.asarray(P1, float).reshape(-1, 3)
@@ -223,31 +217,9 @@ def strip(A, B, c, hint):
     return facing(Mesh(V, F, c), hint)
 
 
-def notched(hx, hz, k):
-    """A rectangle 2hx × 2hz with each corner notched back k (the stepped corners of Morrow's towers)."""
-    return [(-hx + k, -hz), (hx - k, -hz), (hx - k, -hz + k), (hx, -hz + k), (hx, hz - k), (hx - k, hz - k),
-            (hx - k, hz), (-hx + k, hz), (-hx + k, hz - k), (-hx, hz - k), (-hx, -hz + k), (-hx + k, -hz + k)]
-
-
-def prism(ring, y0, y1, c, cx=0.0, cz=0.0, top=True):
-    return extrude([(x + cx, z + cz) for x, z in ring], y0, y1, c, top=top)
-
-
-def stripe(x0, x1, y0, y1, z0, z1, c):
-    """A thin box used as a recessed (darker) line on a face."""
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
-
-
-def B(x0, x1, y0, y1, z0, z1, c):
-    return box(x1 - x0, y1 - y0, z1 - z0, c).T((x0 + x1) / 2, y0, (z0 + z1) / 2)
-
-
-# ── Towers ───────────────────────────────────────────────────────────────────
 LEG = [(13.0, 21.0, 4.8, 7.8), (21.0, 74.0, 3.9, 7.0), (74.0, 123.0, 3.9, 5.9), (123.0, 162.0, 3.9, 5.0),
        (162.0, 195.0, 2.8, 5.0), (195.0, 225.0, 1.85, 3.8)]
 STRUTS_UP = [(111.0, 121.0), (151.0, 161.0), (185.0, 193.0), (215.0, 223.0)]
-
-
 def leg_size(y):
     for y0, y1, hx, hz in LEG:
         if y0 <= y < y1:
@@ -255,78 +227,6 @@ def leg_size(y):
     return LEG[-1][2], LEG[-1][3]
 
 
-def tower(zc, fender=False):
-    steel, dark, conc = [], [], []
-    # pier (OSM 42.1 × 20.2 m, concrete to 13 m)
-    conc.append(B(-21.05, 21.05, -6.0, 13.0, zc - 10.1, zc + 10.1, CONC))
-    conc.append(B(-20.0, 20.0, 13.0, 13.4, zc - 9.2, zc + 9.2, CONC_D))
-    if fender:                                   # the concrete fender round the south pier (estimated)
-        ring_o = [(46 * math.cos(t), 24 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 40, endpoint=False)]
-        ring_o = [(max(min(x, 46.0), -46.0) * 1.0, z) for x, z in ring_o]
-        ring_i = [(x * 43.0 / 46.0, z * 21.0 / 24.0) for x, z in ring_o]
-        fm = extrude([(x, z + zc) for x, z in ring_o], -6.0, 4.5, CONC, holes=[[(x, z + zc) for x, z in ring_i]])
-        conc.append(fm)
-    for sx in (-1, 1):
-        xc = sx * XL
-        for i, (y0, y1, hx, hz) in enumerate(LEG):
-            k = min(hx, hz) * 0.2
-            steel.append(prism(notched(hx, hz, k), y0, y1, ORANGE, xc, zc))
-            # setback shoulder: a thin cap of the next size, giving a stepped transition
-            # vertical recesses: three on the broad faces (±x), one on the narrow faces (±z)
-            if y1 - y0 > 6:
-                for f in (-1, 1):
-                    xf = xc + f * hx
-                    for t in (-0.45, 0.0, 0.45):
-                        zz = zc + t * hz
-                        dark.append(stripe(xf - 0.06, xf + 0.06, y0 + 1.5, y1 - 1.5, zz - 0.35, zz + 0.35, ORANGE_D))
-                    zf = zc + f * hz
-                    dark.append(stripe(xc - 0.22 * hx, xc + 0.22 * hx, y0 + 1.5, y1 - 1.5,
-                                       zf - 0.06, zf + 0.06, ORANGE_D))
-        # saddle cover on top of the leg, rounded along the cable, and the aircraft beacon
-        hx, hz = LEG[-1][2], LEG[-1][3]
-        sad = cyl(1.6, 1.6, 2 * hz - 0.6, ORANGE, seg=14).R(math.pi / 2, 0, 0).T(xc, 225.8, zc - hz + 0.3)
-        sad.v[:, 0] = xc + (sad.v[:, 0] - xc) * (hx / 1.6)
-        sad.v[:, 1] = np.maximum(sad.v[:, 1], 224.9)
-        steel.append(sad)
-        steel.append(cyl(0.35, 0.3, 1.4, RED, seg=8).T(xc, 226.4, zc))
-    # struts between the legs above the deck: Art Deco portals with fluting and stepped corbels
-    for y0, y1 in STRUTS_UP:
-        hx, hz = leg_size(y0)
-        xi = XL - hx                               # inner face of the legs
-        d = hz - 0.9
-        steel.append(B(-xi, xi, y0, y1, zc - d, zc + d, ORANGE))
-        for f in (-1, 1):
-            zf = zc + f * d
-            for t in np.linspace(-0.8, 0.8, 7):
-                dark.append(stripe(t * xi - 0.25, t * xi + 0.25, y0 + 0.8, y1 - 0.8, zf - 0.06, zf + 0.06, ORANGE_D))
-        for sx in (-1, 1):                         # two-step corbels under the strut ends
-            x_in = sx * xi
-            steel.append(B(min(x_in, x_in - sx * 1.6), max(x_in, x_in - sx * 1.6), y0 - 1.6, y0, zc - d, zc + d, ORANGE))
-            steel.append(B(min(x_in, x_in - sx * 0.8), max(x_in, x_in - sx * 0.8), y0 - 3.4, y0 - 1.6, zc - d, zc + d, ORANGE))
-    # below the deck: horizontal struts and X bracing between the legs, on both faces of the tower
-    hx, hz = leg_size(30.0)
-    xi = XL - hx
-    for y0, y1 in ((24.0, 26.0), (50.0, 52.0)):
-        steel.append(B(-xi, xi, y0, y1, zc - hz + 0.6, zc + hz - 0.6, ORANGE))
-    steel.append(B(-xi, xi, 64.5, 73.6, zc - hz + 0.8, zc + hz - 0.8, ORANGE))      # deck strut
-    P0, P1 = [], []
-    for y0, y1 in ((26.0, 50.0), (52.0, 64.5)):
-        for zf in (zc - hz + 1.2, zc + hz - 1.2):
-            P0 += [(-xi, y0, zf), (xi, y0, zf)]
-            P1 += [(xi, y1, zf), (-xi, y1, zf)]
-    steel.append(bars(P0, P1, 1.0, 1.2, ORANGE, caps=True, up=(0, 0, 1)))
-    # the sidewalks pass round the outside of the legs (OSM: deck parts to x ±21.4)
-    walk = []
-    for sx in (-1, 1):
-        x0, x1 = sorted((sx * (XL + LEG[1][2]), sx * 21.4))
-        walk.append(B(x0, x1, 74.1, 75.0, zc - 10.0, zc + 10.0, WALK))
-        xr = sx * 21.3
-        steel.append(B(xr - 0.08, xr + 0.08, 75.0, 76.3, zc - 10.0, zc + 10.0, ORANGE))
-        steel.append(B(min(x0, x1), max(x0, x1), 72.6, 74.1, zc - 10.0, zc + 10.0, ORANGE))
-    return merge(steel), merge(dark), merge(conc + walk)
-
-
-# ── Main cables and suspenders ──────────────────────────────────────────────
 def cable_y(z):
     """Height of the cable centre at z (main span, side spans, over the Fort Point arch, into the anchorages)."""
     z = np.asarray(z, float)
@@ -342,135 +242,12 @@ def cable_y(z):
     return y
 
 
-def cables():
-    out = []
-    for sx in (-1, 1):
-        zs = np.concatenate([np.linspace(Z_S1 + 5.0, -ZT, 44), np.linspace(-ZT, ZT, 161)[1:],
-                             np.linspace(ZT, Z_N1 - 5.0, 44)[1:]])
-        pts = np.stack([np.full(len(zs), sx * XL), cable_y(zs), zs], 1)
-        # south: over the arch from S1 to S2, then down into the south anchorage
-        south = [(sx * XL, Y_CBENT - 0.5, Z_S1 - 5.0), (sx * XL, Y_CBENT - 1.6, Z_S1 - 30.0), (sx * XL, Y_CBENT - 2.6, -1038.0),
-                 (sx * XL, Y_CBENT - 2.4, Z_S2 + 30.0), (sx * XL, Y_CBENT - 1.5, Z_S2 + 5.0)]
-        down_s = [(sx * XL, Y_CBENT - 1.5, Z_S2 - 5.0), (sx * XL, 76.0, -1130.0)]
-        down_n = [(sx * XL, Y_CBENT, Z_N1 + 5.0), (sx * XL, 76.0, 1020.0)]
-        for P in (pts, south, down_s, down_n):
-            out.append(tube(P, 0.46, ORANGE, seg=8))
-        # cable bands every 15.24 m (with the suspenders)
-    return merge(out)
-
-
-def suspenders():
-    """Pairs of ropes every 50 ft from the cable bands to the top chord, in both cable planes."""
-    s0 = s_of_z(0.0)
-    P0, P1 = [], []
-    k = np.arange(-70, 71)
-    z = k * 15.24
-    ok = ((np.abs(z) < ZT - 9.0) | ((np.abs(z) > ZT + 9.0) & (z > Z_S1 + 8.0) & (z < Z_N1 - 8.0)))
-    for zz in z[ok]:
-        yc = float(cable_y(np.array([zz]))[0]) - 0.45
-        for sx in (-1, 1):
-            for dz in (-0.28, 0.28):
-                P0.append((sx * XL, yc, zz + dz)); P1.append((sx * XL, float(road_y(zz)) + 0.9, zz + dz))
-    ropes = bars(P0, P1, 0.16, 0.16, ORANGE)
-    # cable bands: short collars
-    Q0, Q1 = [], []
-    for zz in z[ok]:
-        yc = float(cable_y(np.array([zz]))[0])
-        for sx in (-1, 1):
-            Q0.append((sx * XL, yc, zz - 0.6)); Q1.append((sx * XL, yc, zz + 0.6))
-    bands = bars(Q0, Q1, 1.15, 1.15, ORANGE_D * 1.1, caps=True, up=(0, 1, 0))
-    return merge([ropes, bands])
-
-
-# ── The deck: roadway, sidewalks, railings, lamps and the truss ─────────────
 def in_any(z, ranges):
     return any(a <= z <= b for a, b in ranges)
 
 
 TOWER_GAPS = [(-ZT - 10.2, -ZT + 10.2), (ZT - 10.2, ZT + 10.2)]
-BLOCKS = [(-1200.0, -1100.0), (990.0, 1080.0)]           # anchorages: the deck lies on the concrete
 ARCH = (Z_S1 - 5.0, Z_S2 + 5.0)
-
-
-def deck():
-    s_start, s_end = 0.0, S_END
-    st = np.arange(s_start, s_end, 4.0)
-    st = np.append(st, s_end)
-    meshes_road, meshes_walk, steel, white, grey = [], [], [], [], []
-    # roadway (6 lanes, 19 m between curbs)
-    meshes_road.append(strip(W(-9.5, 0, st), W(9.5, 0, st), ASPH, (0, 1, 0)))
-    # lane lines and the movable median barrier
-    for u in (-6.33, -3.17, 3.17, 6.33):
-        white.append(strip(W(u - 0.08, 0.03, st), W(u + 0.08, 0.03, st), LINE, (0, 1, 0)))
-    for u in (-0.3, 0.3):
-        grey.append(strip(W(u, 0, st), W(u, 0.8, st), BARRIER, (np.sign(u), 0, 0)))
-    grey.append(strip(W(-0.3, 0.8, st), W(0.3, 0.8, st), BARRIER, (0, 1, 0)))
-    # sidewalks (3 m), curbs, slab edges and soffit
-    for sx in (-1, 1):
-        a, b = sx * 9.5, sx * 13.4
-        meshes_walk.append(strip(W(a, 0.35, st), W(b, 0.35, st), WALK, (0, 1, 0)))
-        meshes_walk.append(strip(W(a, 0, st), W(a, 0.35, st), WALK, (-sx, 0, 0)))
-        # outer edge of the slab
-        meshes_walk.append(strip(W(sx * 13.9, -0.6, st), W(sx * 13.9, 0.35, st), ORANGE, (sx, 0, 0)))
-    meshes_road.append(strip(W(-13.9, -0.6, st), W(13.9, -0.6, st), CONC_D, (0, -1, 0)))
-    # fix normals of the vertical strips: outward (curb faces towards the road)
-    road = merge(meshes_road)
-    walk = merge(meshes_walk)
-    # railings (Morrow's railing, 1.3 m), on both outer edges, broken at the towers
-    rail = []
-    for sx in (-1, 1):
-        for seg in _runs(st, TOWER_GAPS):
-            A, Bv = W(sx * 13.85, 0.35, seg), W(sx * 13.85, 1.65, seg)
-            rail.append(strip(A, Bv, ORANGE, (sx, 0, 0)))
-            rail.append(strip(W(sx * 13.7, 1.65, seg), W(sx * 14.0, 1.65, seg), ORANGE, (0, 1, 0)))
-            rail.append(strip(W(sx * 13.55, 0.35, seg), W(sx * 13.55, 1.25, seg), ORANGE_D, (-sx, 0, 0)))
-    steel.append(merge(rail))
-    # lamp posts every 30.48 m (100 ft) on both curbs
-    s0 = s_of_z(0.0)
-    sl = s0 + np.arange(-45, 46) * 30.48
-    sl = sl[(sl > 10) & (sl < S_END - 10)]
-    sl = np.array([s for s in sl if not in_any(float(frame(s)[1]), TOWER_GAPS)])
-    lamps0, lamps1, heads0, heads1 = [], [], [], []
-    for sx in (-1, 1):
-        lamps0.append(W(sx * 9.8, 0.35, sl)); lamps1.append(W(sx * 9.8, 8.5, sl))
-        heads0.append(W(sx * 9.8, 8.3, sl)); heads1.append(W(sx * 8.4, 8.3, sl))
-    steel.append(bars(np.vstack(lamps0), np.vstack(lamps1), 0.3, 0.3, ORANGE))
-    lamp_heads = bars(np.vstack(heads0), np.vstack(heads1), 0.45, 0.4, LAMP, caps=True)
-    # the truss, panel by panel (nodes aligned on the suspenders)
-    sn = s0 + np.arange(-400, 401) * PANEL
-    sn = sn[(sn >= 1.0) & (sn <= S_END - 1.0)]
-    zn = frame(sn)[1]
-    keep = np.array([not in_any(z, TOWER_GAPS + BLOCKS) for z in zn])
-    T0, T1, Wd, Hd, cols = [], [], [], [], []
-
-    def add(p0, p1, w, h):
-        T0.append(p0); T1.append(p1); Wd.append(np.full(len(p0), w)); Hd.append(np.full(len(p0), h))
-    pairs = [(i, i + 1) for i in range(len(sn) - 1) if keep[i] and keep[i + 1]]
-    ia = np.array([p[0] for p in pairs]); ib = np.array([p[1] for p in pairs])
-    sa, sb = sn[ia], sn[ib]
-    for sx in (-1, 1):
-        u = sx * XL
-        add(W(u, -0.35, sa), W(u, -0.35, sb), 0.8, 0.9)                     # top chord
-        add(W(u, -TRUSS + 0.45, sa), W(u, -TRUSS + 0.45, sb), 0.8, 0.9)     # bottom chord
-        add(W(u, -TRUSS + 0.45, sa), W(u, -0.35, sa), 0.45, 0.5)            # verticals
-        odd = (ia % 2 == 0)
-        add(np.where(odd[:, None], W(u, -TRUSS + 0.45, sa), W(u, -0.35, sa)),
-            np.where(odd[:, None], W(u, -0.35, sb), W(u, -TRUSS + 0.45, sb)), 0.4, 0.45)   # diagonals
-    lastv = [p[1] for p in pairs if (p[1] + 1 >= len(sn)) or not keep[p[1] + 1]]
-    if lastv:
-        sv = sn[np.array(lastv)]
-        for sx in (-1, 1):
-            add(W(sx * XL, -TRUSS + 0.45, sv), W(sx * XL, -0.35, sv), 0.45, 0.5)
-    # floor beams and the bottom lateral bracing (1953–54)
-    add(W(-XL, -1.4, sa), W(XL, -1.4, sa), 0.5, 1.2)
-    ev = ia % 2 == 0
-    add(W(-XL, -TRUSS + 0.45, sa[ev]), W(XL, -TRUSS + 0.45, sb[ev]), 0.35, 0.35)
-    add(W(XL, -TRUSS + 0.45, sa[ev]), W(-XL, -TRUSS + 0.45, sb[ev]), 0.35, 0.35)
-    truss = bars(np.vstack(T0), np.vstack(T1), np.concatenate(Wd), np.concatenate(Hd), ORANGE)
-    steel.append(truss)
-    return road, walk, merge(white), merge(grey), merge(steel), lamp_heads
-
-
 def _runs(st, gaps):
     """Split the stations st into runs that avoid the z ranges in gaps."""
     z = frame(st)[1]
@@ -484,119 +261,6 @@ def _runs(st, gaps):
     if cur:
         runs.append(np.array(cur))
     return [r for r in runs if len(r) > 1]
-
-
-# ── Fort Point arch, pylons, anchorages, approach bents, abutments ──────────
-def arch():
-    za, zb = Z_S1 - 5.5, Z_S2 + 5.5                      # springings at the faces of the pylons
-    zm, half = (za + zb) / 2, (za - zb) / 2
-    n = 14
-    zs = np.linspace(za, zb, n + 1)
-    t = (zs - zm) / half
-    y_lo = 6.0 + 52.0 * (1 - t ** 2)                    # lower chord: crown 58 m
-    y_hi = 15.0 + 48.5 * (1 - t ** 2)                   # upper chord: crown 63.5 m
-    P0, P1, w = [], [], []
-    for sx in (-1, 1):
-        u = sx * 10.0
-        for i in range(n):
-            P0 += [(u, y_lo[i], zs[i]), (u, y_hi[i], zs[i])]
-            P1 += [(u, y_lo[i + 1], zs[i + 1]), (u, y_hi[i + 1], zs[i + 1])]
-            w += [1.4, 1.4]
-            P0.append((u, y_lo[i], zs[i])); P1.append((u, y_hi[i + 1] if i % 2 == 0 else y_hi[i], zs[i + 1] if i % 2 == 0 else zs[i])); w.append(0.6)
-            if i % 2:
-                P0.append((u, y_lo[i + 1], zs[i + 1])); P1.append((u, y_hi[i], zs[i])); w.append(0.6)
-            P0.append((u, y_lo[i], zs[i])); P1.append((u, y_hi[i], zs[i])); w.append(0.7)
-        # spandrel columns up to the truss
-        for i in range(1, n):
-            P0.append((u, y_hi[i], zs[i])); P1.append((u, road_y(zs[i]) - TRUSS, zs[i])); w.append(0.8)
-    for i in range(0, n + 1, 2):                          # struts between the two ribs
-        P0.append((-10.0, y_hi[i], zs[i])); P1.append((10.0, y_hi[i], zs[i])); w.append(0.6)
-    ribs = bars(P0, P1, np.array(w), np.array(w) * 1.1, ORANGE, caps=True)
-    # the deck over the arch: a stringer frame on the spandrel columns
-    return ribs
-
-
-def pylon(zc, ground):
-    """Morrow's concrete pylons: a block under the deck, two stepped towers flanking the roadway."""
-    out = []
-    yr = float(road_y(zc))
-    out.append(B(-17.5, 17.5, ground - FOUND, yr - TRUSS, zc - 5.0, zc + 5.0, CONC))
-    for sx in (-1, 1):
-        xc = sx * 15.75
-        for y0, y1, hx, hz in ((yr - TRUSS, yr + 9.4, 2.75, 5.0), (yr + 9.4, yr + 12.6, 2.35, 4.4),
-                               (yr + 12.6, yr + 15.3, 1.9, 3.7)):
-            out.append(prism(notched(hx, hz, 0.45), y0, y1, CONC, xc, zc))
-        for f in (-1, 1):
-            for t in (-0.5, 0.0, 0.5):
-                out.append(stripe(xc - 0.35 + t * 3.0, xc + 0.35 + t * 3.0, yr - TRUSS + 2.0, yr + 8.6,
-                                  zc + f * 5.0 - 0.06, zc + f * 5.0 + 0.06, CONC_D))
-    return merge(out)
-
-
-def anchorage(z0, z1, ground_lo, south):
-    out = []
-    yr0, yr1 = float(road_y(z0)), float(road_y(z1))
-    top = min(yr0, yr1) - 0.6
-    ring = [(-21.0, z0), (21.0, z0), (21.0, z1), (-21.0, z1)]
-    out.append(extrude(ring, ground_lo - FOUND, top, CONC, top_c=CONC_D))
-    for x in np.linspace(-21.0, 21.0, 2):                 # ribs on the long sides (Art Deco buttresses)
-        for zz in np.linspace(z0 + 8, z1 - 8, 6):
-            out.append(B(x - 0.7, x + 0.7, ground_lo - 2.0, top - 1.0, zz - 1.2, zz + 1.2, CONC_D))
-    # cable housings over the sidewalks, where the cables go down into the anchorage
-    for sx in (-1, 1):
-        if south:
-            zz0, zz1, ya, yb = Z_S2 - 5.0, -1135.0, 82.5, 75.4
-        else:
-            zz0, zz1, ya, yb = Z_N1 + 5.0, 1025.0, 85.8, 75.4
-        h = box(2.6, 1.0, abs(zz1 - zz0), CONC).T(sx * XL, 0, (zz0 + zz1) / 2)
-        lo_y = float(road_y((zz0 + zz1) / 2)) + 0.3
-
-        def wf(v, zz0=zz0, zz1=zz1, ya=ya, yb=yb, lo_y=lo_y):
-            t = np.clip((v[:, 2] - zz0) / (zz1 - zz0), 0, 1)
-            v[:, 1] = np.where(v[:, 1] > 0.5, ya + (yb - ya) * t, lo_y)
-            return v
-        out.append(h.warp(wf))
-    return merge(out)
-
-
-def bent(s, kind="steel"):
-    z = float(frame(s)[1])
-    g = ground_y(z) - FOUND
-    yt = float(road_y(z)) - TRUSS
-    out = []
-    P0 = [W(-XL, 0, s)[()], W(XL, 0, s)[()]]
-    P0 = [np.array([p[0], g, p[2]]) for p in P0]
-    P1 = [W(-XL, -TRUSS, s)[()], W(XL, -TRUSS, s)[()]]
-    out.append(bars(P0, P1, 1.8, 2.6, ORANGE, caps=True))
-    # cross bracing every ~12 m and a cap beam
-    levels = np.linspace(g + FOUND, yt, max(2, int((yt - g - FOUND) / 12) + 1))
-    Q0, Q1 = [], []
-    for i in range(len(levels) - 1):
-        a, b = levels[i], levels[i + 1]
-        Q0 += [WA(-XL, a, s), WA(XL, a, s)]
-        Q1 += [WA(XL, b, s), WA(-XL, b, s)]
-        Q0.append(WA(-XL, b, s)); Q1.append(WA(XL, b, s))
-    if Q0:
-        out.append(bars(np.array(Q0), np.array(Q1), 0.6, 0.7, ORANGE, caps=True))
-    footing = WA(0, g, s)
-    x, z0, nx, nz = frame(s)
-    f = box(34.0, FOUND + 1.0, 6.0, CONC)
-    ang = math.atan2(float(nz), float(nx))
-    f.R(0, -ang, 0).T(footing[0], g, footing[2])
-    out.append(f)
-    return merge(out)
-
-
-def abutment(s_end_side):
-    s = s_end_side
-    z = float(frame(s)[1])
-    g = ground_y(z) - FOUND
-    x, zc, nx, nz = frame(s)
-    yr = float(road_y(z))
-    m = box(30.0, yr - 0.6 - g, 10.0, CONC)
-    ang = math.atan2(float(nz), float(nx))
-    m.R(0, -ang, 0).T(float(x), g, float(zc))
-    return m
 
 
 def footprint():
@@ -637,39 +301,324 @@ def footprint():
     return out
 
 
+
+
+STEEL, CONCR, ROADM = "steel", "concrete", "asphalt"
+CONC, CONC_D = np.array((0.70, 0.655, 0.56)), np.array((0.57, 0.525, 0.44))
+R = np.random.default_rng(1937)
+
+
+def put(mat, m):
+    A.mesh(mat, m)
+
+
+def stepped(hx, hz, k):
+    """A cell-built leg: a rectangle 2hx × 2hz whose corners step back twice."""
+    q = [(hx, 0.34 * hz), (hx - k, 0.34 * hz), (hx - k, 0.68 * hz), (hx - 2 * k, 0.68 * hz), (hx - 2 * k, hz - 0.3), (hx - 2.6 * k, hz - 0.3), (hx - 2.6 * k, hz)]
+    top = [(x, z) for x, z in q]
+    return top + [(-x, z) for x, z in top[::-1]] + [(-x, -z) for x, z in top] + [(x, -z) for x, z in top[::-1]]
+
+
+def tower(zc, fender=False):
+    """A tower 227 m high: legs that step in at five levels, four fluted portal struts with stepped corbels above the road, two great
+    X braces below it, on its concrete pier."""
+    with at(0, 0, zc):
+        A.mould(CONCR, [(-21, -10.1), (21, -10.1), (21, 10.1), (-21, 10.1)], [(1.2, -6.0), (1.2, 2.6), (0.4, 3.2), (0.0, 12.2), (0.35, 12.5), (0.35, 13.0)], CONC, top=CONC)
+        for s, w, d in ((0, 21, 10.1), (180, 21, 10.1), (90, 10.1, 21), (270, 10.1, 21)):
+            with at(s):
+                for i in range(int(w / 2.4)):
+                    u = -w + 2 * w * (i + 0.5) / int(w / 2.4)
+                    bx(CONCR, u - 0.5, u + 0.5, 3.0, 12.2, d, d + 0.45, CONC * 1.05, "xXZY")
+        if fender:
+            E = lambda a, b: [(a * math.copysign(abs(math.cos(t)) ** 0.8, math.cos(t)), b * math.copysign(abs(math.sin(t)) ** 0.8, math.sin(t))) for t in np.linspace(0, 2 * math.pi, 44, endpoint=False)]   # noqa: E731
+            o, i = E(46, 24), E(42.5, 20.5)
+            A.mould(CONCR, o, [(0.5, -6.0), (0.5, 1.2), (0.0, 1.4), (0.0, 4.5)], CONC_D); A.deck(CONCR, o, 4.5, CONC, holes=[i])
+            for a, b in zip(i, i[1:] + i[:1]):
+                m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+                A.add(CONCR, [(a[0], -6, a[1]), (b[0], -6, b[1]), (b[0], 4.5, b[1]), (a[0], 4.5, a[1])], CONC_D * 0.9, (-m[0], 0, -m[1]))
+        for sx in (-1, 1):
+            with at(0, sx * XL, 0):
+                for i, (y0, y1, hx, hz) in enumerate(LEG):
+                    k = 0.16 * hx if i else 0.1 * hx
+                    P = stepped(hx, hz, k)
+                    n = LEG[i + 1] if i + 1 < len(LEG) else None
+                    A.mould(STEEL, P, [(0.0, y0), (0.0, y1 - 0.9), (0.16, y1 - 0.8), (0.16, y1 - 0.25), (0.0, y1)], [ORANGE * 1.0, ORANGE, ORANGE * 1.05, ORANGE * 1.1], top=ORANGE * 0.92)
+                    for s in (0, 180):                        # the plates' dark joints on the broad faces
+                        with at(90 + s):
+                            for u in (-0.17, 0.17):
+                                A.rect(STEEL, u * hz - 0.09, u * hz + 0.09, y0 + 1, y1 - 1.5, ORANGE_D, hx + 0.03)
+                            for y in np.arange(y0 + 9, y1 - 5, 9.0):
+                                A.rect(STEEL, -0.34 * hz, 0.34 * hz, y, y + 0.14, ORANGE_D, hx + 0.03)
+                hx, hz = LEG[-1][2], LEG[-1][3]
+                A.mould(STEEL, [(-hx - 0.5, -hz - 0.5), (hx + 0.5, -hz - 0.5), (hx + 0.5, hz + 0.5), (-hx - 0.5, hz + 0.5)], [(-0.4, 222.6), (0.0, 223.2), (0.0, 225.0)], ORANGE * 1.05, top=ORANGE * 0.9)
+                for a, b in ((-hx, hx),):                     # the saddle housing, rounded along the cable
+                    arc = [(u * (hz + 0.2), 225.0 + 2.3 * math.cos(u * math.pi / 2) ** 0.7) for u in np.linspace(-1, 1, 9)]
+                    with at(90):
+                        A.slab(STEEL, arc, a + 0.35, b - 0.35, ORANGE)
+                A.limb(STEEL, (0, 227, 0), (0, 230.2, 0), 0.16, 0.08, ORANGE, 5); A.ball("gilt", 0, 230.4, 0, 0.42, RED, 6)
+                for s in (0, 90, 180, 270):
+                    with at(s):
+                        w, d = (hx + 0.4, hz + 0.4) if s % 180 == 0 else (hz + 0.4, hx + 0.4)
+                        bx(STEEL, -w, w, 226.0, 226.12, d - 0.06, d, ORANGE, "zZY")
+        for j, (y0, y1) in enumerate(STRUTS_UP):
+            hx, hz = leg_size(y0)
+            xi, d = XL - hx + 1.2, hz * 0.62
+            bx(STEEL, -xi, xi, y0, y1, -d, d, ORANGE, "zZYy")
+            for s in (0, 180):
+                with at(s):
+                    for a, b, e in ((y1 - 0.9, y1, 0.3), (y0, y0 + 0.9, 0.3), (y0 + 0.9, y0 + 1.5, 0.15)):
+                        bx(STEEL, -xi, xi, a, b, d, d + e, ORANGE * 1.06, "ZyY")
+                    n = 11                                    # the pleated panel of each strut
+                    for i in range(n):
+                        u0, u1 = -xi * 0.92 + 1.84 * xi * i / n, -xi * 0.92 + 1.84 * xi * (i + 1) / n
+                        um = (u0 + u1) / 2
+                        for p, q, c in ((u0, um, 1.08), (um, u1, 0.88)):
+                            wa, wb = (d, d + 0.5) if p == u0 else (d + 0.5, d)
+                            A.add(STEEL, [(p, y0 + 1.5, wa), (q, y0 + 1.5, wb), (q, y1 - 0.9, wb), (p, y1 - 0.9, wa)], ORANGE * c, (0, 0, 1))
+            for sx in (-1, 1):                                # the stepped corbels that round the corners of the openings
+                e = XL - hx
+                steps_ = [(3.4, 1.0), (2.3, 2.2), (1.4, 3.6), (0.7, 5.4)]
+                lo = y0
+                for w, h in steps_:
+                    a, b = sorted((sx * e + sx * 0.8, sx * (e - w)))
+                    bx(STEEL, a, b, y0 - h, lo, -d, d, ORANGE, "xXzZy"); lo = y0 - h
+                if j < 3:
+                    hx2, _ = leg_size(y1 + 1)
+                    a, b = sorted((sx * (XL - hx2) + sx * 0.8, sx * (XL - hx2 - 1.1)))
+                    bx(STEEL, a, b, y1, y1 + 1.6, -d, d, ORANGE, "xXzZY")
+        hx, hz = leg_size(30.0)
+        xi = XL - hx + 0.4
+        for y0, y1 in ((21.5, 25.0), (46.8, 50.0), (63.5, 73.4)):
+            bx(STEEL, -xi, xi, y0, y1, -hz * 0.66, hz * 0.66, ORANGE, "zZYy")
+        for y0, y1 in ((25.0, 46.8), (50.0, 63.5)):
+            for zf in (-hz * 0.5, hz * 0.5):
+                put(STEEL, bars([(-xi, y0, zf), (xi, y0, zf)], [(xi, y1, zf), (-xi, y1, zf)], 1.5, 1.9, ORANGE, up=(0, 0, 1)))
+                bx(STEEL, -2.1, 2.1, (y0 + y1) / 2 - 2.0, (y0 + y1) / 2 + 2.0, zf - 1.05, zf + 1.05, ORANGE * 1.05, "xXzZyY")
+        for sx in (-1, 1):                                    # the walk goes round the outside of the legs on brackets
+            x0, x1 = sorted((sx * (XL - 0.4), sx * 21.4))
+            P = [(x0, -10.0), (x1, -10.0), (x1, 10.0), (x0, 10.0)] if sx < 0 else [(x0, -10), (x1, -10), (x1, 10), (x0, 10)]
+            P = [(sx * 13.9, -13.0), (sx * 21.4, -8.6), (sx * 21.4, 8.6), (sx * 13.9, 13.0)]
+            A.deck("asphalt", P, 75.0, WALK); A.mould(STEEL, P, [(-0.8, 72.2), (0.0, 74.1), (0.0, 75.0)], ORANGE)
+            for a, b in zip(P, P[1:]):
+                put(STEEL, bars([(a[0], 76.3, a[1]), (a[0], 75.6, a[1])], [(b[0], 76.3, b[1]), (b[0], 75.6, b[1])], [0.2, 0.1], [0.14, 0.5], ORANGE))
+
+
+def cables():
+    """The main cables with their hand ropes: over the towers, past pylon S1 and down through the arch to the anchorage."""
+    zs = np.concatenate([np.linspace(Z_S1 + 5.0, -ZT, 40), np.linspace(-ZT, ZT, 141)[1:], np.linspace(ZT, Z_N1 - 5.0, 40)[1:]])
+    for sx in (-1, 1):
+        P = np.stack([np.full(len(zs), sx * XL), cable_y(zs), zs], 1)
+        put(STEEL, tube(P, 0.46, ORANGE, seg=8))
+        for Q in ([(sx * XL, Y_CBENT, Z_S1 + 5.2), (sx * XL, Y_CBENT - 1.5, Z_S1), (sx * XL, 24.0, Z_S2 + 2.0)], [(sx * XL, Y_CBENT, Z_N1 - 5.2), (sx * XL, Y_CBENT - 1.5, Z_N1), (sx * XL, 62.0, Z_N1 + 42.0)]):
+            put(STEEL, tube(Q, 0.46, ORANGE, seg=8))
+        for o in (-0.5, 0.5):
+            H = P[::2] + (o, 1.35, 0)
+            put(STEEL, bars(H[:-1], H[1:], 0.07, 0.07, ORANGE_D))
+    k = np.arange(-70, 71)
+    z = k * 15.24
+    z = z[((np.abs(z) < ZT - 9.0) | ((np.abs(z) > ZT + 9.0) & (z > Z_S1 + 8.0) & (z < Z_N1 - 8.0)))]
+    yc = cable_y(z)
+    P0, P1, Q0, Q1 = [], [], [], []
+    for zz, y in zip(z, yc):
+        for sx in (-1, 1):
+            for dz in (-0.3, 0.3):
+                P0.append((sx * XL, y, zz + dz)); P1.append((sx * XL, float(road_y(zz)) + 0.2, zz + dz))
+            t = float(cable_y(np.array([zz + 0.7]))[0]) - y
+            Q0.append((sx * XL, y - t, zz - 0.7)); Q1.append((sx * XL, y + t, zz + 0.7))
+    put(STEEL, bars(P0, P1, 0.17, 0.17, ORANGE)); put(STEEL, bars(Q0, Q1, 1.12, 1.12, ORANGE * 1.08, caps=True))
+
+
+def deck():
+    """Roadway, walks, railings, curved lamps, traffic; the stiffening truss with its floor beams and lateral bracing, end to end."""
+    st = np.append(np.arange(0.0, S_END, 8.0), S_END)
+    put(ROADM, strip(W(-9.5, 0, st), W(9.5, 0, st), np.array((0.34, 0.335, 0.33)), (0, 1, 0)))
+    for u in (-9.3, 9.3):
+        put(ROADM, strip(W(u - 0.08, 0.12, st), W(u + 0.08, 0.12, st), LINE, (0, 1, 0)))
+    dash = np.arange(6.0, S_END - 8, 11.0)
+    for u in (-6.33, -3.17, 3.17, 6.33):
+        a, b, c, d = W(u - 0.08, 0.12, dash), W(u + 0.08, 0.12, dash), W(u + 0.08, 0.12, dash + 3.6), W(u - 0.08, 0.12, dash + 3.6)
+        n = len(dash); i = np.arange(n)
+        put(ROADM, facing(Mesh(np.vstack([a, b, c, d]), np.vstack([np.stack([i, i + n, i + 2 * n], 1), np.stack([i, i + 2 * n, i + 3 * n], 1)]), LINE), (0, 1, 0)))
+    for u in (-0.3, 0.3):                                     # the movable median barrier
+        put(ROADM, strip(W(u, 0, st), W(u * 0.6, 0.85, st), BARRIER, (np.sign(u), 0, 0)))
+    put(ROADM, strip(W(-0.18, 0.85, st), W(0.18, 0.85, st), (0.80, 0.68, 0.25), (0, 1, 0)))
+    for sx in (-1, 1):
+        put(ROADM, strip(W(sx * 9.5, 0.35, st), W(sx * 13.9, 0.35, st), WALK, (0, 1, 0))); put(STEEL, strip(W(sx * 9.5, 0, st), W(sx * 9.5, 0.35, st), ORANGE, (-sx, 0, 0)))
+        put(STEEL, strip(W(sx * 14.0, -0.75, st), W(sx * 14.0, 0.35, st), ORANGE, (sx, 0, 0)))
+        for seg in _runs(st, TOWER_GAPS):
+            for u in (13.9, 9.75):                            # railings on the outer edge and beside the traffic
+                o = W(sx * u, 0, seg)
+                hi, lo = (1.72, 0.55) if u > 10 else (1.25, 0.65)
+                put(STEEL, bars(o[:-1] + (0, hi, 0), o[1:] + (0, hi, 0), 0.24, 0.13, ORANGE)); put(STEEL, bars(o[:-1] + (0, lo, 0), o[1:] + (0, lo, 0), 0.1, 0.12, ORANGE))
+                ps = np.arange(seg[0], seg[-1], 2.0 if u > 10 else 4.0)
+                a = W(sx * u, 0.35, ps)
+                put(STEEL, bars(a, a + (0, hi - 0.35, 0), 0.5 if u > 10 else 0.12, 0.05, ORANGE * 0.95, up=(1, 0, 0)))
+    put(STEEL, strip(W(-13.9, -0.75, st), W(13.9, -0.75, st), ORANGE_D, (0, -1, 0)))
+    s0 = s_of_z(0.0)
+    sl = s0 + np.arange(-45, 46) * 30.48
+    sl = np.array([s for s in sl if 10 < s < S_END - 10 and not in_any(float(frame(s)[1]), TOWER_GAPS)])
+    for sx in (-1, 1):                                        # the lamps, with their bent necks
+        L = [W(sx * 10.1, 0.35, sl), W(sx * 10.1, 7.4, sl), W(sx * 9.7, 8.6, sl), W(sx * 8.3, 8.9, sl)]
+        for a, b, t in zip(L, L[1:], (0.3, 0.24, 0.2)):
+            put(STEEL, bars(a, b, t, t, ORANGE))
+        put("gilt", bars(W(sx * 8.5, 8.75, sl), W(sx * 7.5, 8.8, sl), 0.5, 0.3, LAMP, caps=True))
+    sn = s0 + np.arange(-400, 401) * PANEL
+    sn = sn[(sn >= 1.0) & (sn <= S_END - 1.0)]
+    zn = frame(sn)[1]
+    keep = np.array([not in_any(z, TOWER_GAPS) for z in zn])
+    ia = np.array([i for i in range(len(sn) - 1) if keep[i] and keep[i + 1]])
+    sa, sb, ev = sn[ia], sn[ia + 1], ia % 2 == 0
+    def add(a, b, w, h, c=ORANGE):
+        put(STEEL, bars(a, b, w, h, c))
+    for sx in (-1, 1):
+        u, lo, hi = sx * XL, -TRUSS + 0.45, -0.75
+        for y in (hi, lo):
+            add(W(u, y, sa), W(u, y, sb), 0.8, 0.95)
+        add(W(u, lo, sa), W(u, hi, sa), 0.4, 0.42)
+        add(np.where(ev[:, None], W(u, lo, sa), W(u, hi, sa)), np.where(ev[:, None], W(u, hi, sb), W(u, lo, sb)), 0.55, 0.5)
+    add(W(-XL, -1.6, sa), W(XL, -1.6, sa), 0.5, 1.5); add(W(-XL, -TRUSS + 0.45, sa[ev]), W(XL, -TRUSS + 0.45, sa[ev]), 0.45, 0.5)
+    add(W(-XL, -TRUSS + 0.45, sa[ev]), W(XL, -TRUSS + 0.45, sb[ev]), 0.35, 0.35); add(W(XL, -TRUSS + 0.45, sa[ev]), W(-XL, -TRUSS + 0.45, sb[ev]), 0.35, 0.35)
+
+
+PAINTS = [(0.80, 0.80, 0.79), (0.13, 0.14, 0.15), (0.52, 0.54, 0.56), (0.16, 0.24, 0.42), (0.50, 0.10, 0.09), (0.70, 0.71, 0.72), (0.24, 0.25, 0.27)]
+
+
+def traffic():
+    """Cars, vans and a bus in the six lanes; walkers and cyclists on the east walk."""
+    for u, way in ((-7.9, 1), (-4.75, 1), (-1.75, 1), (1.75, -1), (4.75, -1), (7.9, -1)):
+        s = float(R.uniform(5, 40))
+        while s < S_END - 8:
+            x, z, nx, nz = (float(v) for v in frame(s))
+            c = np.array(PAINTS[int(R.integers(len(PAINTS)))])
+            big = R.random() < 0.06
+            L, H, w = (5.8, 3.1, 1.2) if big else (2.25, 0.85, 0.9)
+            with at(math.degrees(math.atan2(-nz, nx)) + (0 if way > 0 else 180), *(W(u, 0, s)[[0, 2]]), float(W(u, 0, s)[1])):
+                bx("tela", -w, w, 0.3, H, -L, L, c, "xXzZY")
+                if big:
+                    for q in (0, 180):
+                        with at(q):
+                            A.rect("tela", -w * 0.85, w * 0.85, 1.5, 2.6, (0.08, 0.10, 0.12), L + 0.02)
+                    for q in (90, 270):
+                        with at(q):
+                            A.rect("tela", -L * 0.9, L * 0.9, 1.5, 2.5, (0.08, 0.10, 0.12), w + 0.02)
+                else:
+                    a, b = [(-w * 0.95, -1.35), (w * 0.95, -1.35), (w * 0.95, 0.95), (-w * 0.95, 0.95)], [(-w * 0.75, -0.85), (w * 0.75, -0.85), (w * 0.75, 0.25), (-w * 0.75, 0.25)]
+                    for i in range(4):
+                        p, q, p1, q1 = a[i], a[(i + 1) % 4], b[i], b[(i + 1) % 4]
+                        A.add("tela", [(p[0], H, p[1]), (q[0], H, q[1]), (q1[0], 1.45, q1[1]), (p1[0], 1.45, p1[1])], (0.07, 0.09, 0.11), (p[0] + q[0], 0.5, p[1] + q[1]))
+                    A.add("tela", [(x_, 1.45, z_) for x_, z_ in b], c, (0, 1, 0))
+            s += float(R.uniform(16, 75))
+    for _ in range(90):
+        s, sx = float(R.uniform(20, S_END - 20)), -1 if R.random() < 0.85 else 1
+        if in_any(float(frame(s)[1]), TOWER_GAPS):
+            continue
+        p = W(sx * R.uniform(10.8, 13.2), 0.35, s)
+        O.visitor(float(p[0]), float(p[1]), float(p[2]), R)
+
+
+def arch():
+    """The steel arch over Fort Point: two lattice ribs, and between them and the deck a tall lattice of columns, girts and diagonals."""
+    za, zb = Z_S1 - 5.5, Z_S2 + 5.5
+    zm, half, n = (za + zb) / 2, (za - zb) / 2, 14
+    zs = np.linspace(za, zb, n + 1)
+    t = (zs - zm) / half
+    lo, hi = 6.0 + 44.0 * (1 - t ** 2), 13.5 + 43.0 * (1 - t ** 2)
+    top = np.array([float(road_y(z)) - TRUSS for z in zs])
+    def add(a, b, w):
+        put(STEEL, bars(a, b, w, w, ORANGE))
+    for sx in (-1, 1):
+        u = np.full(n + 1, sx * 12.5)
+        L, H, T = np.stack([u, lo, zs], 1), np.stack([u, hi, zs], 1), np.stack([u, top, zs], 1)
+        add(L[:-1], L[1:], 1.3); add(H[:-1], H[1:], 1.3); add(L, H, 0.6)
+        e = np.arange(n) % 2 == 0
+        add(np.where(e[:, None], L[:-1], H[:-1]), np.where(e[:, None], H[1:], L[1:]), 0.6)
+        add(H, T, 0.75)
+        for y in (57.5, 47.0, 36.5, 26.0):                    # the girts, stopping at the rib
+            ok = [i for i in range(n) if min(hi[i], hi[i + 1]) < y - 1.5]
+            if ok:
+                i = np.array(ok)
+                a, b = np.stack([u[i], np.maximum(hi[i], y), zs[i]], 1), np.stack([u[i], np.maximum(hi[i + 1], y), zs[i + 1]], 1)
+                add(a, b, 0.5)
+                up = y + 10.0 if y < 57 else 66.4
+                add(a, b * (1, 0, 1) + (0, up, 0), 0.4)
+    add(np.stack([np.full(n + 1, -12.5), hi, zs], 1), np.stack([np.full(n + 1, 12.5), hi, zs], 1), 0.6); add(np.stack([np.full(n + 1, -12.5), lo, zs], 1), np.stack([np.full(n + 1, 12.5), lo, zs], 1), 0.6)
+    i = np.arange(0, n, 2)
+    add(np.stack([np.full(len(i), -12.5), hi[i], zs[i]], 1), np.stack([np.full(len(i), 12.5), hi[i + 2], zs[i + 2]], 1), 0.45); add(np.stack([np.full(len(i), 12.5), hi[i], zs[i]], 1), np.stack([np.full(len(i), -12.5), hi[i + 2], zs[i + 2]], 1), 0.45)
+
+
+def pylon(zc, ground):
+    """Irving Morrow's pylons: tall tapering shafts of concrete that flank the road and end in stepped crowns."""
+    yr = float(road_y(zc))
+    with at(0, 0, zc):
+        g = ground - FOUND
+        A.mould(CONCR, [(-13.2, -3.6), (13.2, -3.6), (13.2, 3.6), (-13.2, 3.6)], [(0.0, g), (0.0, yr - TRUSS)], CONC * 0.96, top=CONC)
+        for s in (-1, 1):
+            with at(0, s * 16.0):
+                A.mould(CONCR, stepped(3.1, 5.0, 0.35), [(0.8, g), (0.0, yr + 4.0), (0.0, yr + 9.0)], CONC, top=CONC)
+                A.mould(CONCR, stepped(2.6, 4.3, 0.35), [(0.0, yr + 9.0), (0.0, yr + 12.6)], CONC * 1.03, top=CONC); A.mould(CONCR, stepped(2.0, 3.4, 0.3), [(0.0, yr + 12.6), (0.0, yr + 15.4)], CONC * 1.05, top=CONC)
+                for q in (0, 90, 180, 270):
+                    with at(q):
+                        d = 5.0 if q % 180 == 0 else 3.1
+                        for u, y1 in ((-0.9, yr + 6.5), (0.0, yr + 8.2), (0.9, yr + 6.5)):
+                            bx(CONCR, u - 0.28, u + 0.28, yr - 12, y1, d, d + 0.16, CONC_D, "xXZY")
+
+
+def housing(x0, x1, z0, z1, g, top, c=CONC):
+    """An anchorage housing: plain concrete walls with pilasters and a cornice."""
+    Rg = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+    A.mould(CONCR, Rg, [(0.0, g), (0.0, top - 1.2), (0.4, top - 1.0), (0.4, top)], c, top=c * 0.95)
+    for a, b, L in A.sides(Rg):
+        with A.side(a, b):
+            n = max(1, int(L / 9))
+            for i in range(n + 1):
+                u = -L / 2 + 0.8 + (L - 1.6) * i / n
+                bx(CONCR, u - 0.8, u + 0.8, g, top - 1.2, 0.0, 0.3, c * 1.04, "xXZ")
+
+
+def bent(z, pair=9.0):
+    """A braced steel tower under the approach viaduct: four legs, girts and crosses on every face, on concrete footings."""
+    S = [s_of_z(z) - pair / 2, s_of_z(z) + pair / 2]
+    g = ground_y(z)
+    yt = float(road_y(z)) - TRUSS
+    if yt - g < 4:
+        return
+    n = max(1, int(round((yt - g) / 11)))
+    Y = np.linspace(g + 1, yt, n + 1)
+    def add(a, b, w):
+        put(STEEL, bars(np.array(a), np.array(b), w, w, ORANGE))
+    C4 = [(-XL, S[0]), (XL, S[0]), (XL, S[1]), (-XL, S[1])]
+    for u, s in C4:
+        add([WA(u, g - 1, s)], [WA(u, yt, s)], 1.2)
+        p = WA(u, 0, s)
+        bx(CONCR, float(p[0]) - 2, float(p[0]) + 2, g - FOUND, g + 1.0, float(p[2]) - 2, float(p[2]) + 2, CONC, "xXzZY")
+    for (ua, a), (ub, b) in zip(C4, C4[1:] + C4[:1]):
+        mid = (ua + ub) / 2
+        for y0, y1 in zip(Y, Y[1:]):
+            add([WA(ua, y1, a)], [WA(ub, y1, b)], 0.6)
+            if a == b:                                       # the broad faces carry two crosses side by side
+                add([WA(ua, y0, a), WA(mid, y0, a), WA(mid, y0, a), WA(ub, y0, b)], [WA(mid, y1, a), WA(ua, y1, a), WA(ub, y1, b), WA(mid, y1, a)], 0.4)
+            else:
+                add([WA(ua, y0, a), WA(ub, y0, b)], [WA(ub, y1, b), WA(ua, y1, a)], 0.4)
+        if a == b:
+            add([WA(mid, g, a)], [WA(mid, yt, a)], 0.7)
+
+
+def abutment(s):
+    z = float(frame(s)[1])
+    x, zc, nx, nz = (float(v) for v in frame(s))
+    with at(math.degrees(math.atan2(-nz, nx)), x, zc):
+        bx(CONCR, -15, 15, ground_y(z) - FOUND, float(road_y(z)) - 0.8, -5, 5, CONC, "xXzZY")
+
+
 def main():
-    out = ROOT / "models" / "Q44440"
-    out.mkdir(parents=True, exist_ok=True)
-    s_steel, s_dark, s_conc = tower(-ZT, fender=True)
-    n_steel, n_dark, n_conc = tower(ZT)
-    road, walk, white, grey, d_steel, lamp_heads = deck()
-    conc = [s_conc, n_conc]
-    for zc in (Z_S1, Z_S2, Z_N1, Z_N2):
-        conc.append(pylon(zc, ground_y(zc)))
-    conc.append(anchorage(-1200.0, -1100.0, 14.0, True))
-    conc.append(anchorage(990.0, 1080.0, 50.0, False))
-    steel = [s_steel, n_steel, d_steel, cables(), suspenders(), arch()]
-    for z in (-1235.0, -1270.0, 1130.0, 1175.0, 1220.0, 1265.0, 1310.0, 1355.0):
-        steel.append(bent(s_of_z(z)))
-    conc.append(abutment(3.0))
-    conc.append(abutment(S_END - 3.0))
-    steel_m = merge(steel)
-    other = merge([road, walk, white, grey] + conc + [s_dark, n_dark, lamp_heads])
-    parts = [("steel", steel_m, {"material": "steel"}), ("concrete_and_deck", other)]
-    tris, size = write_glb(out / "model.glb", parts, roughness=0.85,
-                           materials={"steel": {"metallic": 0.25, "roughness": 0.55}})
-    allv = np.vstack([steel_m.v, other.v])
-    lo, hi = allv.min(0), allv.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.1f}..{hi[0]:.1f}, "
-          f"y {lo[1]:.1f}..{hi[1]:.1f}, z {lo[2]:.1f}..{hi[2]:.1f}")
-    fp = footprint()
-    meta = out / "meta.json"
-    if meta.exists():
-        m = json.loads(meta.read_text(encoding="utf-8"))
-        m["footprint"] = fp
-        m["triangles"] = tris
-        meta.write_bytes((json.dumps(m, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
-        print("meta.json: footprint", len(fp), "points, triangles", tris)
+    tower(-ZT, True); tower(ZT); cables(); deck(); traffic(); arch()
+    for z in (Z_S1, Z_S2, Z_N1, Z_N2):
+        pylon(z, ground_y(z))
+    housing(-19.0, 19.0, -1200.0, Z_S2 - 5.2, 4.0, 27.0); housing(-17.5, 17.5, Z_N1 + 5.2, Z_N2 - 5.2, 45.0, 64.5)
+    for z in (-1122.0, -1160.0, -1212.0, -1258.0, 1130.0, 1175.0, 1220.0, 1265.0, 1310.0):
+        bent(z)
+    abutment(3.0); abutment(S_END - 3.0)
+    A.save(QID, footprint(), look={STEEL: {"metallic": 0.15, "roughness": 0.6}}, join={"gilt": "tela"}, vary=0.06)
 
 
 if __name__ == "__main__":

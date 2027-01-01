@@ -53,16 +53,12 @@
       "url": "https://it.wikipedia.org/wiki/Fontana_di_Trevi"
     },
     {
-      "title": "Wikimedia Commons — «Fontaine Trevi - Rome.jpg» and «Panorama of Trevi fountain 2015.jpg» (near-frontal, heights measured on them scaled by the OSM width, ±5 %), «Fontana di Trevi from above.jpg» (reef and basin from above), «Trevi fountain seen from the western side.jpg», «Trevi - pal poli fronte su via della Stamperia 190174.JPG» (the stucco side façade)",
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: Trevi Fountain, Rome, Italy 2 - May 2007.jpg; Fuente de Trevi, Roma, Italia, 2022-09-15, DD 01.jpg; Fuente de Trevi, Roma, Italia, 2022-09-15, DD 05.jpg; Trevi Fountain HD.jpg; Top Trevi fountain Rome Italy.jpg; Fontana di Trevi 2023.jpg; Trevi Fountain detail left.jpg; Rome (IT), Trevi-Brunnen -- 2013 -- 3593.jpg",
       "url": "https://commons.wikimedia.org/wiki/Category:Trevi_fountain"
-    },
-    {
-      "title": "Terrain: Terrain Tiles (SRTM / EU-DEM) via tools/terrain.py — the square is almost flat (the ground rises ~1 m to the façade and ~3 m to the back of the palace)",
-      "url": "https://registry.opendata.aws/terrain-tiles/"
     }
   ],
-  "triangles": 34550,
-  "notes": "Built by code (model_sources/Q185382_fontana_di_trevi.py, tools/meshkit.py) with AI assistance. The fountain and the whole Palazzo Poli block (OSM outline; the 2.7 m strip at its south-west corner beyond the end of the fountain's façade is left out): travertine south front with rusticated basement, giant Corinthian pilasters, two rows of windows (pedimented and arched), entablature and attic storey; the central triumphal arch with four free-standing columns, the great niche with its coffered half-dome and four small columns, the side niches with Abundance and Health, the two relief panels, the inscribed attic with its balustrade, the four allegorical statues and Clement XII's arms with two Fames; the other façades in ochre stucco with plain windows and hipped tiled roofs. In front: the travertine reef (a height field plus blocks), Oceanus on his shell chariot, the two hippocamps with their tritons, the three cascading basins, the basin (OSM water outline) with its rim, the walk 1.6 m below the square and ten curved steps up to it (y = 0), the east parapet with rocks and the 'ace of cups' vase. Statues are stylised volumes. Height: the photos scaled by the OSM width give 29.3 m from the basin walk to the top of the arms (attic balustrade 24 m); Wikipedia quotes 26.3 m — the photo measurement was kept (±5 %). 'ground': 'keep' because the basin and its walk are sunk 1.6–1.8 m below the square, which Offlined must not fill. Not modelled: the water jets and spray, the carved plants and the inscriptions' letters, the shops and buildings around the square.",
+  "triangles": 43948,
+  "notes": "Built by code (model_sources/Q185382_fontana_di_trevi.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The façade of Palazzo Poli with its Corinthian order, windows, inscriptions and arms, the niche with Oceanus, the sea horses and tritons, the reef block by block, the cascades and the basin. Uncertain: the shape of each rock and the figures are simplified, and the other sides of the palace.",
   "ground": "keep",
   "ground_at": [
     0.0,
@@ -222,19 +218,31 @@
       ],
       [
         -25.0,
-        -8.2
+        -11.0
       ],
       [
-        -24.8,
-        -7.0
+        -25.2,
+        -8.0
       ],
       [
-        -24.2,
-        -7.0
+        -25.8,
+        -8.0
+      ],
+      [
+        -26.0,
+        -7.2
+      ],
+      [
+        -24.5,
+        -6.2
       ],
       [
         -24.0,
-        -5.5
+        -4.8
+      ],
+      [
+        -24.0,
+        -2.2
       ],
       [
         -23.8,
@@ -243,6 +251,10 @@
       [
         -23.2,
         -1.0
+      ],
+      [
+        -23.0,
+        1.5
       ],
       [
         -22.8,
@@ -418,15 +430,15 @@
       ],
       [
         26.2,
-        -26.0
+        -27.0
       ],
       [
         26.8,
-        -26.0
+        -27.0
       ],
       [
         27.0,
-        -31.2
+        -31.5
       ],
       [
         27.5,

@@ -51,16 +51,12 @@
       "url": "https://commons.wikimedia.org/wiki/File:James_Basire_-_South_Elevation_of_the_White_Tower,_in_the_Tower_of_London_-_B1977.14.18636_-_Yale_Center_for_British_Art.jpg"
     },
     {
-      "title": "Wikimedia Commons — «White Tower, Tower of London, viewed from the south.jpg» (cupolas, vanes, colour of the stone), «Aerial Tower of London.jpg», «Tower of London from Shard London Bridge. Evening 2019-09-22.jpg» and «Tower of London from Thames.JPG» (heights of the curtains and towers, roofs, moat and wharf, ±15 %)",
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: Torre de Londres.jpg; Tower of London and Tower Bridge from Horizon 22 (1).jpg; Tower-of-London-0006.jpg; La Torre, Londres, Inglaterra, 2014-08-11, DD 069.JPG; La Torre, Londres, Inglaterra, 2014-08-11, DD 096.JPG; London, Tower of London, White Tower -- 2016 -- 4678.jpg; London, Tower of London, White Tower -- 2016 -- 4679.jpg; London, Tower of London, Waterloo Block -- 2016 -- 4677.jpg; London, Tower of London, Queen's House -- 2016 -- 4670.jpg; London, Tower of London, Traitors' Gate -- 2016 -- 4652.jpg; London, Tower of London -- 2016 -- 4689.jpg; Tower of London viewed from the west.jpg; From Tower Bridge Approach to Middle Tower, 2012.JPG; Panorama of the outer curtain wall of the Tower of London, 2006.jpg; Tower of London from Grange City Hotel - 2006.JPG; City of London Tower of London from River Thames London England 01.jpg; WhiteTowerLondon.jpg; London, Tower of London, White Tower -- 2016 -- 4681-2.jpg; La Torre, Londres, Inglaterra, 2022-11-26, DD 140.jpg; Tower of London June 2016.jpg",
       "url": "https://commons.wikimedia.org/wiki/Category:Tower_of_London"
-    },
-    {
-      "title": "Terrain: Terrain Tiles (registry.opendata.aws/terrain-tiles; SRTM, GMTED2010, 3DEP courtesy of the U.S. Geological Survey, EU-DEM produced using Copernicus data) via tools/terrain.py — the ground levels of the wards, moat, wharf and Tower Hill, and ground_elev (9.6 m at the White Tower)",
-      "url": "https://registry.opendata.aws/terrain-tiles/"
     }
   ],
-  "triangles": 97019,
-  "notes": "Built by code (model_sources/Q62378_tower_of_london.py, tools/meshkit.py) with AI assistance. Origin at the centre of the White Tower. The White Tower follows the OSM outline (30.4 × 35.4 m plus the apse of St John's Chapel; Wikipedia gives 36 × 32 m) with the heights of the 1815 south elevation: battlements to 27.8 m above the south ground, four turrets to 32.9 m with their lead ogee cupolas and gilded weather vanes to ~41 m, pilaster buttresses, round-headed windows and the gallery arcade, the wooden stair to the first-floor entrance. Inner curtain 9 m above its ward with its 13 towers (13–15.5 m where OSM has no height), outer curtain 4.2 m above the outer ward and down into the moat, Legge's Mount, Brass Mount and the North Bastion, the casemates with slate roofs, the Middle Tower, the causeway and the Byward Tower, St Thomas's Tower with Traitors' Gate on the river front, the Cradle, Well and Develin Towers, the Waterloo Block, the Fusiliers' headquarters, the Chapel of St Peter ad Vincula, the Queen's House and the houses on Tower Green, the New Armouries and the Hospital Block (OSM building:parts). Ground: the inner ward slopes from +2.3 m (north) to −2 m (south), Water Lane and the west entrance at −3.3…−4.2 m, Tower Wharf −4.6 m with its river wall, the grassed moat −6.3 m, the counterscarp up to the ground outside (Tower Hill about +2 m). Trees: those mapped in OSM, stylised. Uncertain or simplified: heights of the inner and outer curtains and of the towers without OSM height (±15 %), the ground levels (±1.5 m), the roofs of the Queen's House and the casemates, windows by eye; left out: Tower Bridge (its own model, Q83125), the ticket buildings and Tower Hill west of the moat, the cannons, the ravens' enclosure, the scaffold-site memorial and small sheds.",
+  "triangles": 148400,
+  "notes": "Built by code (model_sources/Q62378_tower_of_london.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The White Tower with its turrets and vanes, the two curtain walls and their towers, Traitors' Gate, the Waterloo Block, the Queen's House and timber fronts, the chapel, the moat and Tower Green. Uncertain: the heights of the walls and minor towers (estimated), the windows of the Waterloo Block and the place of the flagstaff.",
   "seat": {
     "v": 1,
     "skirt": 8.0,
@@ -557,6 +553,10 @@
         -54.0
       ],
       [
+        -140.0,
+        -51.0
+      ],
+      [
         -140.2,
         -50.0
       ],
@@ -566,7 +566,7 @@
       ],
       [
         -141.0,
-        -47.8
+        -49.2
       ],
       [
         -141.2,
@@ -575,10 +575,6 @@
       [
         -141.8,
         -47.0
-      ],
-      [
-        -142.0,
-        -46.0
       ],
       [
         -142.2,
@@ -681,10 +677,6 @@
         -13.0
       ],
       [
-        -152.0,
-        -12.0
-      ],
-      [
         -152.2,
         -9.0
       ],
@@ -741,80 +733,88 @@
         9.5
       ],
       [
-        -158.8,
-        12.5
-      ],
-      [
-        -159.5,
+        -159.2,
         14.0
       ],
       [
-        -160.5,
+        -159.8,
         14.0
       ],
       [
-        -161.2,
-        13.5
+        -160.0,
+        13.2
       ],
       [
-        -161.8,
-        12.5
-      ],
-      [
-        -163.0,
-        11.8
-      ],
-      [
-        -165.0,
-        11.2
-      ],
-      [
-        -166.0,
-        11.2
-      ],
-      [
-        -166.0,
-        11.8
-      ],
-      [
-        -168.0,
-        12.2
-      ],
-      [
-        -168.0,
-        12.8
-      ],
-      [
-        -168.8,
+        -160.8,
         13.0
       ],
       [
+        -161.8,
+        11.5
+      ],
+      [
+        -164.0,
+        10.8
+      ],
+      [
+        -164.0,
+        10.2
+      ],
+      [
+        -167.0,
+        10.2
+      ],
+      [
+        -167.0,
+        10.8
+      ],
+      [
+        -167.8,
+        11.0
+      ],
+      [
+        -168.0,
+        11.8
+      ],
+      [
+        -168.8,
+        12.0
+      ],
+      [
         -169.0,
+        12.8
+      ],
+      [
+        -169.8,
+        13.0
+      ],
+      [
+        -170.0,
         13.8
       ],
       [
-        -170.5,
+        -171.5,
         14.8
       ],
       [
-        -171.0,
-        15.8
-      ],
-      [
-        -171.2,
-        18.0
-      ],
-      [
-        -171.8,
-        18.0
-      ],
-      [
         -172.0,
-        18.8
+        16.0
       ],
       [
-        -173.5,
+        -172.2,
+        19.0
+      ],
+      [
+        -172.8,
+        19.0
+      ],
+      [
+        -173.0,
         19.8
+      ],
+      [
+        -173.8,
+        20.0
       ],
       [
         -174.2,
@@ -829,60 +829,60 @@
         22.8
       ],
       [
-        -173.0,
-        24.5
-      ],
-      [
-        -173.0,
-        25.5
-      ],
-      [
-        -173.2,
-        26.0
-      ],
-      [
-        -173.8,
-        26.0
+        -174.2,
+        23.0
       ],
       [
         -174.0,
+        23.8
+      ],
+      [
+        -174.0,
+        25.2
+      ],
+      [
+        -174.2,
+        26.0
+      ],
+      [
+        -174.8,
+        26.0
+      ],
+      [
+        -175.0,
         27.2
       ],
       [
-        -173.8,
+        -175.0,
+        29.8
+      ],
+      [
+        -174.8,
         31.0
       ],
       [
-        -173.2,
+        -174.2,
         31.0
       ],
       [
-        -173.0,
+        -174.0,
         31.8
       ],
       [
-        -172.2,
+        -173.2,
         32.0
       ],
       [
-        -172.0,
+        -173.0,
         32.8
       ],
       [
-        -170.0,
-        34.2
-      ],
-      [
-        -170.0,
-        34.8
-      ],
-      [
-        -170.8,
-        35.0
+        -171.5,
+        33.8
       ],
       [
         -171.0,
-        41.8
+        36.5
       ],
       [
         -170.8,
@@ -891,10 +891,6 @@
       [
         -170.2,
         44.0
-      ],
-      [
-        -170.0,
-        45.2
       ],
       [
         -169.8,

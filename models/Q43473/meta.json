@@ -40,10 +40,14 @@
     {
       "title": "Wikidata Q43473 — coordinates, country",
       "url": "https://www.wikidata.org/wiki/Q43473"
+    },
+    {
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: Angkor Wat aerial view.jpg; Angkor-Wat-from-the-air.JPG; Angkor Wat from the Balloon - panoramio.jpg; Angkor Wat Aerial View Siem Reap Cambodia 2011.jpg; Angkor Wat.jpg; Angkor Wat temple.jpg; Ankor Wat temple.jpg; Buddhist monks in front of the Angkor Wat.jpg",
+      "url": "https://commons.wikimedia.org/wiki/Category:Angkor_Wat"
     }
   ],
-  "notes": "Built by code (model_sources/Q43473_angkor_wat.py, tools/meshkit.py) with AI assistance. The whole complex: the moat (water strip 190 m wide round the 897 × 1118 m island, outside 1281 × 1500 m) with stepped laterite and sandstone banks, the sandstone causeway from the west with its landings and lion terrace, the earthen causeway from the east; the laterite outer wall (4.5 m) with the 235 m west gopura (three ruined towers, colonnade, elephant gates) and the north, south and east gopuras; simple trees in the woods of the enclosure; the processional causeway (9.5 m wide, naga balustrades with hoods, side landings), the two libraries and the two ponds, the cruciform Terrace of Honour; the temple terrace; the first gallery with its pillared half-gallery, corner pavilions and gopuras (three towers on the west); the cruciform cloister with four basins; the libraries of the first and second courts; the second gallery on its high base with corner towers and gopuras; the Bakan with its twelve stairs, galleries, cross galleries, four corner towers (46 m) and the central sanctuary with porches and its lotus-bud tower 65 m above the ground. Plan from OpenStreetMap, made symmetric about the axis (the halves differ by 1–3 m in OSM). Heights: 65 m and the 43 m of the central tower above the Bakan and the 4.5 m outer wall from Wikipedia; the gallery floors and roofs (4/10, 10.6/17, 22.5/29.6 m) from the OSM building:parts; estimated (±15–30 %): the causeways, terraces and courts, the pavilion and gopura roofs, the ruined towers of the gopuras (14–22 m), the libraries, the stairs (drawn less steep than the real ~70°), the corner towers (OSM 43 m scaled to the 65 m of the central tower: 46 m). Flat site: because Offlined levels the ground inside the footprint, the moat water is at y = +0.15 and the island is raised 1.6 m with its stepped banks down to the water (in reality the water lies ~1.5–2 m below the ground); an outer kerb and a grass slope lead back to the plain at y = 0. Not modelled: reliefs, carvings, interiors, the modern monasteries inside the enclosure, the floating pontoon bridge, roads. footprint: the moat with its outer slope and the lion terrace.",
-  "triangles": 130542,
+  "notes": "Built by code (model_sources/Q43473_angkor_wat.py, tools/archkit.py) with AI assistance; rebuilt in January 2027 from photographs. The moat with its stepped banks, the western causeway with its lions and nagas, the west gopura and the other gates, the libraries and ponds, the cruciform terrace, the three galleries with their pillared aisles, the five lotus towers in receding tiers, the forest of the island, visitors and monks. Uncertain: levels of the causeway, terraces and courts, roofs of the gopuras and the ruined towers (±15–30 %); the reliefs are only suggested by their wall.",
+  "triangles": 146360,
   "footprint": [
     [
       -655.0,
@@ -119,68 +123,124 @@
         803.5
       ],
       [
-        -493.8,
+        -494.8,
         804.0
       ],
       [
-        -13.0,
+        -17.0,
         804.2
       ],
       [
-        -13.0,
+        -17.0,
         804.8
       ],
       [
-        -10.8,
-        805.0
-      ],
-      [
-        -10.0,
+        -14.8,
         805.5
       ],
       [
-        -9.8,
-        807.0
-      ],
-      [
-        -9.2,
-        807.0
-      ],
-      [
-        -8.2,
-        808.5
-      ],
-      [
-        -4.0,
-        809.0
-      ],
-      [
-        8.0,
-        808.8
-      ],
-      [
-        8.0,
-        808.2
-      ],
-      [
-        10.0,
+        -14.2,
         806.5
       ],
       [
-        10.0,
-        805.5
+        -13.2,
+        807.0
       ],
       [
-        10.8,
-        805.0
+        -11.8,
+        807.0
       ],
       [
-        13.0,
-        804.8
+        -11.0,
+        807.8
       ],
       [
-        13.0,
-        804.2
+        -10.8,
+        810.0
+      ],
+      [
+        -10.2,
+        810.0
+      ],
+      [
+        -9.2,
+        811.5
+      ],
+      [
+        -8.5,
+        812.0
+      ],
+      [
+        -7.5,
+        812.0
+      ],
+      [
+        -6.8,
+        812.5
+      ],
+      [
+        -6.2,
+        813.5
+      ],
+      [
+        -3.0,
+        814.0
+      ],
+      [
+        3.0,
+        814.0
+      ],
+      [
+        6.2,
+        813.5
+      ],
+      [
+        6.8,
+        812.5
+      ],
+      [
+        9.0,
+        811.8
+      ],
+      [
+        9.0,
+        811.2
+      ],
+      [
+        10.5,
+        810.2
+      ],
+      [
+        11.0,
+        809.2
+      ],
+      [
+        11.0,
+        807.8
+      ],
+      [
+        12.0,
+        807.0
+      ],
+      [
+        15.0,
+        806.8
+      ],
+      [
+        15.0,
+        806.2
+      ],
+      [
+        15.8,
+        806.0
+      ],
+      [
+        16.8,
+        804.5
+      ],
+      [
+        176.2,
+        804.0
       ],
       [
         654.0,
@@ -211,35 +271,35 @@
         -727.5
       ],
       [
-        343.8,
+        343.5,
         -728.0
       ],
       [
-        -587.0,
+        -588.0,
         -727.8
       ],
       [
-        -587.0,
+        -588.0,
         -727.2
       ],
       [
-        -588.5,
-        -726.2
+        -590.0,
+        -725.8
       ],
       [
-        -589.0,
+        -590.0,
         -725.2
       ],
       [
-        -588.2,
+        -589.2,
         -725.0
       ],
       [
-        -586.5,
-        -723.0
+        -588.2,
+        -723.5
       ],
       [
-        -585.5,
+        -587.2,
         -723.0
       ],
       [
@@ -251,27 +311,23 @@
         -722.2
       ],
       [
-        -584.2,
+        -583.5,
         -722.0
       ],
       [
-        -582.0,
+        -583.0,
         -721.8
       ],
       [
-        -582.0,
+        -583.0,
         -721.2
       ],
       [
-        -580.5,
-        -721.0
-      ],
-      [
-        -580.0,
+        -581.0,
         -720.8
       ],
       [
-        -580.0,
+        -581.0,
         -720.2
       ],
       [
@@ -283,27 +339,43 @@
         -719.2
       ],
       [
-        -575.8,
+        -576.5,
         -719.0
       ],
       [
-        -575.0,
+        -576.0,
         -718.8
       ],
       [
-        -575.0,
+        -576.0,
         -718.2
       ],
       [
-        -569.0,
+        -573.8,
+        -718.0
+      ],
+      [
+        -573.0,
+        -717.8
+      ],
+      [
+        -573.0,
+        -717.2
+      ],
+      [
+        -570.8,
+        -717.0
+      ],
+      [
+        -570.0,
         -716.8
       ],
       [
-        -569.0,
+        -570.0,
         -716.2
       ],
       [
-        -567.5,
+        -567.8,
         -716.0
       ],
       [
@@ -315,10 +387,6 @@
         -715.2
       ],
       [
-        -566.2,
-        -715.0
-      ],
-      [
         -564.0,
         -714.8
       ],
@@ -327,56 +395,76 @@
         -714.2
       ],
       [
-        -586.0,
+        -577.0,
         -713.8
       ],
       [
-        -586.0,
+        -577.0,
         -713.2
       ],
       [
-        -588.0,
-        -711.5
+        -577.8,
+        -713.0
       ],
       [
-        -588.0,
+        -578.0,
+        -712.2
+      ],
+      [
+        -578.8,
+        -712.0
+      ],
+      [
+        -579.8,
         -710.5
       ],
       [
-        -589.2,
-        -709.5
+        -582.2,
+        -710.0
+      ],
+      [
+        -589.0,
+        -709.8
+      ],
+      [
+        -589.0,
+        -709.2
       ],
       [
         -589.8,
-        -708.0
+        -709.0
+      ],
+      [
+        -590.8,
+        -707.5
+      ],
+      [
+        -590.8,
+        -707.0
+      ],
+      [
+        -590.2,
+        -707.0
       ],
       [
         -589.2,
-        -708.0
-      ],
-      [
-        -588.2,
-        -706.5
-      ],
-      [
-        -586.8,
-        -706.0
-      ],
-      [
-        -584.2,
-        -706.0
-      ],
-      [
-        -583.0,
         -705.5
       ],
       [
-        -583.0,
-        -704.5
+        -587.5,
+        -705.0
       ],
       [
-        -585.0,
-        -702.5
+        -583.0,
+        -704.8
+      ],
+      [
+        -583.0,
+        -704.2
+      ],
+      [
+        -584.5,
+        -703.2
       ],
       [
         -585.2,
@@ -519,10 +607,6 @@
         -703.8
       ],
       [
-        -626.2,
-        -704.0
-      ],
-      [
         -627.0,
         -704.2
       ],
@@ -531,84 +615,72 @@
         -704.8
       ],
       [
-        -630.0,
+        -619.0,
         -705.2
       ],
       [
-        -630.0,
+        -619.0,
         -705.8
       ],
       [
-        -623.0,
-        -706.2
+        -617.0,
+        -707.2
       ],
       [
-        -623.0,
-        -706.8
+        -617.0,
+        -707.8
       ],
       [
-        -621.0,
-        -708.2
+        -617.8,
+        -708.0
       ],
       [
-        -621.0,
-        -708.8
+        -618.8,
+        -709.5
       ],
       [
-        -621.8,
+        -623.2,
+        -710.0
+      ],
+      [
+        -631.8,
+        -710.0
+      ],
+      [
+        -636.0,
+        -709.8
+      ],
+      [
+        -636.0,
+        -709.2
+      ],
+      [
+        -638.2,
         -709.0
       ],
       [
-        -622.8,
-        -710.5
+        -639.0,
+        -709.2
       ],
       [
-        -624.0,
-        -711.0
+        -639.2,
+        -710.0
       ],
       [
-        -627.0,
-        -711.2
-      ],
-      [
-        -627.0,
-        -711.8
-      ],
-      [
-        -627.8,
-        -712.0
-      ],
-      [
-        -628.0,
-        -712.8
-      ],
-      [
-        -629.5,
-        -713.0
-      ],
-      [
-        -630.0,
-        -713.2
-      ],
-      [
-        -630.0,
-        -713.8
+        -639.8,
+        -710.0
       ],
       [
         -640.0,
-        -713.8
-      ],
-      [
-        -640.0,
-        -713.2
+        -709.2
       ],
       [
         -641.5,
-        -712.2
+        -708.2
       ],
       [
         -642.0,
-        -705.8
+        -702.8
       ],
       [
         -642.2,
@@ -631,40 +703,72 @@
         -690.0
       ],
       [
+        -644.0,
+        -691.0
+      ],
+      [
         -644.2,
-        -693.0
+        -694.0
       ],
       [
         -644.8,
-        -693.0
+        -694.0
+      ],
+      [
+        -645.0,
+        -695.0
       ],
       [
         -645.2,
-        -697.0
+        -698.0
       ],
       [
         -645.8,
-        -697.0
+        -698.0
+      ],
+      [
+        -646.0,
+        -702.5
       ],
       [
         -646.2,
-        -702.0
+        -704.0
       ],
       [
         -646.8,
-        -702.0
+        -704.0
       ],
       [
         -647.0,
-        -708.0
+        -706.0
       ],
       [
         -647.2,
-        -710.0
+        -712.0
       ],
       [
         -647.8,
-        -710.0
+        -712.0
+      ],
+      [
+        -648.0,
+        -712.5
+      ],
+      [
+        -648.0,
+        -713.5
+      ],
+      [
+        -647.8,
+        -714.0
+      ],
+      [
+        -647.2,
+        -714.0
+      ],
+      [
+        -647.0,
+        -715.0
       ],
       [
         -646.8,
@@ -675,16 +779,20 @@
         -718.0
       ],
       [
-        -645.5,
-        -719.0
+        -646.0,
+        -718.8
       ],
       [
-        -644.0,
+        -643.0,
         -719.2
       ],
       [
-        -644.0,
+        -643.0,
         -719.8
+      ],
+      [
+        -641.5,
+        -720.0
       ],
       [
         -641.0,
@@ -695,59 +803,39 @@
         -720.8
       ],
       [
-        -639.5,
-        -721.0
-      ],
-      [
-        -639.0,
+        -638.0,
         -721.2
       ],
       [
-        -639.0,
+        -638.0,
         -721.8
       ],
       [
-        -636.0,
-        -722.0
-      ],
-      [
-        -635.0,
-        -722.2
-      ],
-      [
-        -635.0,
-        -722.8
-      ],
-      [
-        -634.2,
-        -723.0
-      ],
-      [
-        -632.0,
+        -630.0,
         -723.2
       ],
       [
-        -632.0,
+        -630.0,
         -723.8
       ],
       [
-        -630.8,
+        -628.8,
         -724.5
       ],
       [
-        -630.2,
+        -628.2,
         -726.0
       ],
       [
-        -630.8,
+        -628.8,
         -726.0
       ],
       [
-        -631.8,
+        -629.8,
         -727.5
       ],
       [
-        -637.2,
+        -635.8,
         -728.0
       ]
     ]

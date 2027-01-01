@@ -40,10 +40,14 @@
       },
       {
         "name": "Christopher Galloway"
+      },
+      {
+        "name": "Ivan Martos",
+        "died": 1835
       }
     ],
     "built": 1561,
-    "note": "The cathedral was built 1555–1561 for Ivan IV by Barma and Postnik Yakovlev (16th-century masters; the dates of their deaths are not known, but both lived four and a half centuries ago); the chapel of St Basil 1588, the bell tower and the covered stairs in the 17th century. The Spasskaya Tower: Pietro Antonio Solari, 1491; its tiered top and tent by Bazhen Ogurtsov and Christopher Galloway, 1624–25 (both 17th century). Nabatnaya Tower 1495, Tsarskaya Tower 1680. The ruby star (1937) is modelled as a plain five-pointed star. All public domain."
+    "note": "The cathedral was built 1555–1561 for Ivan IV by Barma and Postnik Yakovlev (16th-century masters; the dates of their deaths are not known, but both lived four and a half centuries ago); the chapel of St Basil 1588, the bell tower and the covered stairs in the 17th century. The Spasskaya Tower: Pietro Antonio Solari, 1491; its tiered top and tent by Bazhen Ogurtsov and Christopher Galloway, 1624–25 (both 17th century). Nabatnaya Tower 1495, Tsarskaya Tower 1680. The ruby star (1937) is modelled as a plain five-pointed star. The monument to Minin and Pozharsky: Ivan Martos, 1818. All public domain."
   },
   "sources": [
     {
@@ -67,66 +71,110 @@
       "url": "https://en.wikipedia.org/wiki/Spasskaya_Tower"
     },
     {
-      "title": "Wikimedia Commons — Saint Basil's Cathedral (photographs: colours and patterns of the domes, kokoshniks, tent, galleries, stairs)",
-      "url": "https://commons.wikimedia.org/wiki/Category:Saint_Basil%27s_Cathedral"
-    },
-    {
       "title": "Wikidata Q129846 — titles, architect, dates",
       "url": "https://www.wikidata.org/wiki/Q129846"
+    },
+    {
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: 00 0568 Saint Basil's Cathedral - Moscow.jpg; 00 1907 Saint Basil's Cathedral, Moscow.jpg; 0181 - Moskau 2015 - Basilius Kathedrale (26125531670).jpg; 0247 - Moskau 2015 - Basilius Kathedrale (26372801026).jpg; 0256 - Moskau 2015 - Basilius Kathedrale (25793903004).jpg; Saint Basil's Cathedral, Moscow - Bell Tower.jpg; Moscow - 2025 - Middle Trade Rows, view from Vasilyevsky Spusk.jpg; 0184 - Moskau 2015 - Basilius Kathedrale (26398386075).jpg; Details of Saint Basil's Cathedral, Moscow, May 2026 1.jpg; Details of Saint Basil's Cathedral, Moscow, May 2026 11.jpg; Saint Basil's Cathedral, Moscow - from Zaryadye Park.jpg; Moscow - 2024 - Zaryadye4.jpg; Moscow - 2026 - St. Basil’s Cathedral, daytime view from Red Square.jpg; Moscow - 2025 - Moscow. St. Basil's Cathedral in the summer sun.jpg; 20241112 Spasskaya tower.jpg; 2019-07-25-3043-Moscow-Spasskaya-Tower.jpg; Catedral de San Basilio, Moscú, Rusia, 2016 06.jpg; Basiliuskathedraal1 Moskou.jpg; Moscow - 2026 - The dome of St. Basil's Cathedral.jpg; Moscow - 2025 - St. Basil's Cathedral from Middle Trade Rows.jpg; Moscow - 2025 - Alarm Tower.jpg; Moscow - 2025 - Tsarskaya Tower.jpg; Moscow - 2025 - Spasskaya and Tsarskaya towers.jpg; Saint Basil's Cathedral, Moscow - exterior details3.jpg",
+      "url": "https://commons.wikimedia.org/wiki/Category:Saint_Basil%27s_Cathedral"
     }
   ],
   "footprint": [
     [
-      -28.1,
-      -9.7
+      114.5,
+      49.5
     ],
     [
-      -27.0,
-      -19.1
+      98.0,
+      55.5
     ],
     [
-      95.7,
-      -47.4
+      86.0,
+      57.0
     ],
     [
-      106.7,
-      -46.5
+      28.0,
+      57.0
     ],
     [
-      112.3,
-      47.9
+      17.0,
+      80.0
     ],
     [
-      96.5,
-      54.3
+      14.0,
+      97.0
     ],
     [
-      86.4,
-      55.9
+      -8.0,
+      101.0
     ],
     [
-      -14.3,
-      23.4
+      -9.0,
+      80.0
     ],
     [
-      -20.1,
-      18.5
+      4.0,
+      58.0
     ],
     [
-      -20.8,
-      17.3
+      -1.0,
+      53.0
     ],
     [
-      -21.3,
-      16.0
+      -12.5,
+      43.0
     ],
     [
-      -22.5,
-      11.8
+      -24.5,
+      28.0
+    ],
+    [
+      -34.0,
+      9.0
+    ],
+    [
+      -36.0,
+      -5.0
+    ],
+    [
+      -36.0,
+      -10.0
+    ],
+    [
+      -33.0,
+      -32.0
+    ],
+    [
+      -31.0,
+      -37.0
+    ],
+    [
+      -27.5,
+      -40.0
+    ],
+    [
+      30.0,
+      -33.0
+    ],
+    [
+      80.0,
+      -36.0
+    ],
+    [
+      94.5,
+      -48.0
+    ],
+    [
+      107.5,
+      -47.5
+    ],
+    [
+      108.0,
+      30.0
     ]
   ],
-  "triangles": 103440,
-  "notes": "Built by code (model_sources/Q129846_saint_basils_cathedral.py, tools/meshkit.py) with AI assistance. The cathedral is the star: the central tent-roofed church of the Intercession (octagon, three and a half tiers of keel kokoshniks, drum, tent with white lozenges and ribs, lantern, gilded onion, cross at 66.7 m), the four large octagonal axial churches (west — Entry into Jerusalem — the tallest, cross at 46 m; the others at 43 m) and the four small diagonal churches, each with its own painted onion dome (built band by band so that the spirals, stripes and chevrons have sharp edges; the faceted «pineapple» dome has raised knobs), the chapel of St Basil (green dome with gold studs), the bell tower with its open belfry and green tiled tent, the galleries and podklet in red brick with white-stone bands and arched windows, the metal gallery roofs, the apses, the two covered stairs on the west front with their tent-roofed porches on jug pillars. Plan and heights from the detailed OpenStreetMap 3D mapping of the cathedral (relation 3030568), simplified into lathes and prisms (±0.3 m). Which pattern and colours belong to which dome follows photographs only approximately (stylised). Also included, as part of what a flight over Red Square sees: the Kremlin wall from the Spasskaya to the Nabatnaya tower (12 m, swallowtail merlons), the Spasskaya Tower with its forward gate, white-stone tiers, four clock dials, open octagon, green tent and ruby star (71 m), the small Tsarskaya tower on the wall and the Nabatnaya tower; the tiers of these towers are estimated from photographs scaled to the OSM heights (±10 %). Not modelled: the Kremlin interior, the wall beyond these towers, Lenin's Mausoleum, GUM, Lobnoye Mesto, the Minin and Pozharsky monument, the square and the terrain. Ground: Red Square is nearly level here and the terrain data cannot resolve its small slope, so the ground is kept as it is and every wall goes down to y = −5. footprint: the convex outline of the cathedral and the wall with its towers, +1 m (only open square lies between them).",
+  "triangles": 82573,
+  "notes": "Built by code (model_sources/Q129846_saint_basils_cathedral.py, tools/archkit.py) with AI assistance; rebuilt in January 2027 from photographs. The nine churches with their own painted domes (ribs, turbans, zigzags and pyramids in relief), the tiers of gables, the brick tent, the painted gallery, the porches with their tiled tents, the bell tower; the Spasskaya Tower with its clocks, the Kremlin wall, the Tsarskaya and Nabatnaya towers, the terrace, Lobnoye Mesto and the monument to Minin and Pozharsky. Uncertain: tiers of the Kremlin towers (±10 %).",
   "seat": {
     "v": 1,
     "skirt": 8.0,
@@ -135,962 +183,1036 @@
   "ground_hole": [
     [
       [
-        95.8,
-        -49.0
-      ],
-      [
-        95.2,
-        -49.0
-      ],
-      [
-        95.0,
-        -48.2
-      ],
-      [
-        93.5,
-        -47.2
-      ],
-      [
-        93.0,
-        -44.2
-      ],
-      [
-        93.2,
-        -36.0
-      ],
-      [
-        93.8,
-        -36.0
-      ],
-      [
-        94.0,
-        -35.2
-      ],
-      [
-        95.5,
-        -34.2
-      ],
-      [
-        96.0,
-        -22.5
-      ],
-      [
-        95.8,
-        12.0
-      ],
-      [
-        95.0,
-        12.2
-      ],
-      [
-        95.0,
-        12.8
-      ],
-      [
-        95.8,
-        13.0
-      ],
-      [
-        96.0,
-        17.8
-      ],
-      [
-        96.0,
-        27.2
-      ],
-      [
-        95.5,
-        32.0
-      ],
-      [
-        94.5,
-        32.0
-      ],
-      [
-        94.0,
-        32.2
-      ],
-      [
-        94.0,
-        32.8
-      ],
-      [
-        91.8,
-        33.0
-      ],
-      [
-        91.0,
-        33.2
-      ],
-      [
-        91.0,
-        33.8
-      ],
-      [
-        90.5,
-        34.0
-      ],
-      [
-        89.0,
-        34.2
-      ],
-      [
-        89.0,
-        34.8
-      ],
-      [
-        87.5,
-        35.8
-      ],
-      [
-        87.2,
-        37.0
-      ],
-      [
-        87.8,
-        40.0
-      ],
-      [
-        87.2,
-        40.0
-      ],
-      [
-        87.0,
-        40.8
-      ],
-      [
-        84.8,
-        41.0
-      ],
-      [
-        84.0,
-        41.2
-      ],
-      [
-        84.0,
-        41.8
-      ],
-      [
-        83.5,
-        42.0
-      ],
-      [
-        82.0,
-        42.2
-      ],
-      [
-        82.0,
-        42.8
-      ],
-      [
-        80.0,
-        44.5
-      ],
-      [
-        80.0,
-        45.5
-      ],
-      [
-        80.2,
-        46.0
-      ],
-      [
-        80.8,
-        46.0
-      ],
-      [
-        81.0,
-        48.2
-      ],
-      [
-        81.2,
-        49.0
-      ],
-      [
-        81.8,
-        49.0
-      ],
-      [
-        82.0,
-        51.2
-      ],
-      [
-        82.2,
-        52.0
-      ],
-      [
-        82.8,
-        52.0
-      ],
-      [
-        83.0,
-        52.5
-      ],
-      [
-        83.2,
-        54.0
-      ],
-      [
-        83.8,
-        54.0
-      ],
-      [
-        84.0,
-        54.8
-      ],
-      [
-        84.8,
-        55.0
-      ],
-      [
-        85.8,
-        56.5
-      ],
-      [
-        86.8,
-        57.0
-      ],
-      [
-        89.0,
-        56.8
-      ],
-      [
-        89.0,
-        56.2
-      ],
-      [
-        90.5,
-        56.0
-      ],
-      [
-        91.0,
-        55.8
-      ],
-      [
-        91.0,
-        55.2
-      ],
-      [
-        94.0,
-        54.8
+        94.8,
+        -50.0
       ],
       [
         94.2,
-        54.0
+        -50.0
       ],
       [
-        94.8,
-        54.0
+        92.5,
+        -48.0
       ],
       [
-        95.5,
-        55.2
+        91.0,
+        -47.8
       ],
       [
-        97.0,
-        55.8
+        91.0,
+        -47.2
       ],
       [
-        97.0,
-        55.2
+        90.2,
+        -47.0
       ],
       [
-        98.5,
-        55.0
+        90.0,
+        -46.2
       ],
       [
-        99.0,
-        54.8
+        89.2,
+        -46.0
       ],
       [
-        99.0,
-        54.2
+        89.0,
+        -45.2
       ],
       [
-        105.0,
-        52.8
+        88.2,
+        -45.0
       ],
       [
-        105.0,
-        52.2
+        87.2,
+        -43.5
       ],
       [
-        106.5,
-        52.0
+        85.0,
+        -42.8
       ],
       [
-        107.0,
-        51.8
+        85.0,
+        -42.2
       ],
       [
-        107.0,
-        51.2
+        84.2,
+        -42.0
       ],
       [
-        109.0,
-        50.8
+        84.0,
+        -41.2
       ],
       [
-        109.0,
-        50.2
+        83.2,
+        -41.0
       ],
       [
-        112.0,
-        49.8
+        83.0,
+        -40.2
       ],
       [
-        112.0,
-        49.2
+        82.2,
+        -40.0
       ],
       [
-        114.0,
-        47.5
+        81.2,
+        -38.5
       ],
       [
-        114.0,
-        46.5
+        78.8,
+        -38.0
       ],
       [
-        113.8,
-        46.0
-      ],
-      [
-        113.2,
-        46.0
-      ],
-      [
-        113.0,
-        44.5
-      ],
-      [
-        112.8,
-        44.0
-      ],
-      [
-        112.2,
-        44.0
-      ],
-      [
-        111.8,
-        42.0
-      ],
-      [
-        111.2,
-        42.0
-      ],
-      [
-        109.8,
-        36.0
-      ],
-      [
-        109.2,
-        36.0
-      ],
-      [
-        109.0,
-        34.5
-      ],
-      [
-        108.8,
-        34.0
-      ],
-      [
-        108.2,
-        34.0
-      ],
-      [
-        108.0,
-        33.2
-      ],
-      [
-        107.8,
-        31.0
-      ],
-      [
-        107.2,
-        31.0
-      ],
-      [
-        107.0,
-        30.2
-      ],
-      [
-        105.5,
-        29.2
-      ],
-      [
-        105.0,
-        13.5
-      ],
-      [
-        105.2,
-        -33.0
-      ],
-      [
-        105.8,
-        -33.0
-      ],
-      [
-        106.0,
-        -33.8
-      ],
-      [
-        107.5,
-        -34.8
-      ],
-      [
-        108.0,
+        72.0,
         -37.8
       ],
       [
-        107.8,
-        -46.0
+        72.0,
+        -37.2
       ],
       [
-        107.2,
-        -46.0
+        59.2,
+        -37.0
       ],
       [
-        106.2,
-        -47.5
+        55.0,
+        -36.8
       ],
       [
-        103.5,
-        -48.2
-      ]
-    ],
-    [
-      [
-        15.8,
-        -29.0
+        55.0,
+        -36.2
       ],
       [
-        15.2,
-        -29.0
+        42.2,
+        -36.0
       ],
       [
-        13.8,
-        -27.0
+        38.0,
+        -35.8
       ],
       [
-        13.2,
-        -27.0
+        38.0,
+        -35.2
       ],
       [
-        12.5,
-        -28.0
+        35.0,
+        -35.0
       ],
       [
-        11.0,
-        -27.8
+        29.0,
+        -35.0
       ],
       [
-        11.0,
-        -27.2
+        26.0,
+        -35.2
       ],
       [
-        9.0,
-        -25.5
+        26.0,
+        -35.8
       ],
       [
-        9.2,
-        -24.0
+        24.0,
+        -36.0
       ],
       [
-        10.0,
-        -23.8
+        18.0,
+        -36.2
       ],
       [
-        10.0,
-        -23.2
+        18.0,
+        -36.8
       ],
       [
-        9.2,
-        -23.0
+        11.2,
+        -37.0
       ],
       [
         9.0,
-        -20.8
+        -37.2
       ],
       [
-        8.2,
-        -20.0
+        9.0,
+        -37.8
       ],
       [
-        6.0,
-        -19.8
-      ],
-      [
-        5.8,
-        -19.0
-      ],
-      [
-        5.2,
-        -19.0
-      ],
-      [
-        4.5,
-        -20.0
-      ],
-      [
-        3.0,
-        -20.2
-      ],
-      [
-        2.5,
-        -21.2
+        7.0,
+        -38.0
       ],
       [
         1.0,
-        -21.8
+        -38.2
       ],
       [
         1.0,
-        -21.2
+        -38.8
       ],
       [
-        -2.0,
-        -21.0
+        -1.0,
+        -39.0
       ],
       [
-        -3.2,
-        -20.5
+        -7.0,
+        -39.2
       ],
       [
-        -3.8,
-        -19.5
+        -7.0,
+        -39.8
       ],
       [
-        -7.2,
-        -19.0
+        -9.0,
+        -40.0
+      ],
+      [
+        -15.0,
+        -40.2
+      ],
+      [
+        -15.0,
+        -40.8
       ],
       [
         -17.0,
-        -19.2
+        -41.0
       ],
       [
-        -17.0,
-        -19.8
+        -23.0,
+        -41.2
       ],
       [
-        -25.0,
-        -20.2
-      ],
-      [
-        -25.0,
-        -20.8
-      ],
-      [
-        -25.8,
-        -21.0
-      ],
-      [
-        -26.0,
-        -20.2
-      ],
-      [
-        -26.8,
-        -20.0
-      ],
-      [
-        -27.0,
-        -19.2
-      ],
-      [
-        -28.5,
-        -18.2
-      ],
-      [
-        -29.0,
-        -15.8
-      ],
-      [
-        -28.8,
-        -9.0
-      ],
-      [
-        -28.2,
-        -9.0
-      ],
-      [
-        -27.2,
-        -7.5
-      ],
-      [
-        -25.8,
-        -7.0
-      ],
-      [
-        -23.2,
-        -7.0
-      ],
-      [
-        -22.0,
-        -6.0
-      ],
-      [
-        -22.0,
-        -4.0
-      ],
-      [
-        -21.5,
-        -2.8
-      ],
-      [
-        -20.5,
-        -2.2
-      ],
-      [
-        -20.0,
-        -0.8
-      ],
-      [
-        -20.2,
-        3.0
-      ],
-      [
-        -20.8,
-        3.0
-      ],
-      [
-        -21.0,
-        3.8
-      ],
-      [
-        -22.5,
-        4.8
-      ],
-      [
-        -23.2,
-        7.0
+        -23.0,
+        -41.8
       ],
       [
         -23.8,
-        7.0
+        -42.0
       ],
       [
         -24.0,
-        8.2
+        -41.2
       ],
       [
-        -24.0,
-        10.8
+        -28.0,
+        -39.8
       ],
       [
-        -23.5,
-        12.2
+        -28.0,
+        -39.2
       ],
       [
-        -22.5,
-        12.8
+        -28.8,
+        -39.0
       ],
       [
-        -22.0,
+        -29.0,
+        -38.2
+      ],
+      [
+        -29.8,
+        -38.0
+      ],
+      [
+        -30.0,
+        -37.2
+      ],
+      [
+        -31.5,
+        -36.2
+      ],
+      [
+        -32.2,
+        -34.0
+      ],
+      [
+        -32.8,
+        -34.0
+      ],
+      [
+        -33.2,
+        -31.0
+      ],
+      [
+        -33.8,
+        -31.0
+      ],
+      [
+        -34.8,
+        -20.5
+      ],
+      [
+        -35.2,
+        -17.0
+      ],
+      [
+        -35.8,
+        -17.0
+      ],
+      [
+        -36.0,
+        -2.8
+      ],
+      [
+        -36.2,
+        2.0
+      ],
+      [
+        -36.8,
+        2.0
+      ],
+      [
+        -35.8,
+        10.0
+      ],
+      [
+        -35.2,
+        10.0
+      ],
+      [
+        -35.0,
+        11.5
+      ],
+      [
+        -34.8,
+        12.0
+      ],
+      [
+        -34.2,
+        12.0
+      ],
+      [
+        -34.0,
         13.5
       ],
       [
-        -22.0,
-        14.5
+        -33.8,
+        14.0
       ],
       [
-        -23.0,
-        15.2
+        -33.2,
+        14.0
       ],
       [
-        -23.0,
-        15.8
+        -33.0,
+        15.5
       ],
       [
-        -22.2,
+        -32.8,
         16.0
       ],
       [
-        -21.8,
+        -32.2,
+        16.0
+      ],
+      [
+        -32.0,
+        17.5
+      ],
+      [
+        -31.8,
         18.0
       ],
       [
-        -21.2,
+        -31.2,
         18.0
       ],
       [
-        -21.0,
-        18.8
-      ],
-      [
-        -20.2,
-        19.0
-      ],
-      [
-        -19.2,
-        20.5
-      ],
-      [
-        -18.2,
-        21.0
-      ],
-      [
-        -16.8,
-        21.0
-      ],
-      [
-        -16.0,
-        21.5
-      ],
-      [
-        -15.8,
-        23.0
-      ],
-      [
-        -15.2,
-        23.0
-      ],
-      [
-        -14.2,
-        24.5
-      ],
-      [
-        -13.2,
-        25.0
-      ],
-      [
-        -11.8,
-        25.0
-      ],
-      [
-        -11.0,
-        24.8
-      ],
-      [
-        -11.0,
-        24.2
-      ],
-      [
-        -5.0,
-        23.8
-      ],
-      [
-        -5.0,
-        23.2
-      ],
-      [
-        -3.5,
-        22.2
-      ],
-      [
-        -3.0,
-        21.2
-      ],
-      [
-        -3.0,
-        19.8
-      ],
-      [
-        -2.2,
-        19.0
-      ],
-      [
-        -0.8,
-        19.0
-      ],
-      [
-        0.0,
-        19.2
-      ],
-      [
-        0.0,
-        19.8
-      ],
-      [
-        1.5,
-        20.0
-      ],
-      [
-        4.5,
-        20.0
-      ],
-      [
-        6.2,
+        -31.0,
         19.5
       ],
       [
-        6.8,
-        18.5
-      ],
-      [
-        8.5,
-        18.0
-      ],
-      [
-        11.5,
-        18.0
-      ],
-      [
-        13.0,
-        18.5
-      ],
-      [
-        13.2,
+        -30.8,
         20.0
       ],
       [
-        13.8,
+        -30.2,
         20.0
       ],
       [
-        14.0,
-        20.8
+        -30.0,
+        21.5
       ],
       [
-        14.8,
-        21.0
-      ],
-      [
-        16.2,
-        23.0
-      ],
-      [
-        16.8,
-        23.0
-      ],
-      [
-        18.2,
-        21.0
-      ],
-      [
-        18.8,
-        21.0
-      ],
-      [
-        19.5,
+        -29.8,
         22.0
       ],
       [
-        21.0,
-        21.8
+        -29.2,
+        22.0
       ],
       [
-        21.0,
-        21.2
+        -29.0,
+        23.5
       ],
       [
-        21.8,
-        21.0
+        -28.8,
+        24.0
       ],
       [
-        22.0,
-        20.2
+        -28.2,
+        24.0
       ],
       [
-        23.5,
-        19.2
+        -27.2,
+        27.0
       ],
       [
-        24.0,
-        18.2
+        -26.5,
+        28.2
       ],
       [
-        24.0,
-        16.8
+        -25.5,
+        28.8
       ],
       [
-        23.8,
-        16.0
+        -25.0,
+        29.5
       ],
       [
-        23.2,
-        16.0
+        -24.8,
+        31.0
       ],
       [
-        23.0,
-        9.2
+        -24.2,
+        31.0
       ],
       [
-        22.8,
-        7.0
+        -24.0,
+        31.8
       ],
       [
-        22.2,
-        7.0
+        -23.2,
+        32.0
       ],
       [
-        22.0,
-        5.8
+        -23.0,
+        32.8
       ],
       [
-        22.0,
-        3.2
+        -21.5,
+        33.8
       ],
       [
-        22.5,
-        1.8
+        -20.8,
+        36.0
       ],
       [
-        23.5,
-        1.2
+        -20.2,
+        36.0
       ],
       [
-        24.0,
-        -0.5
+        -20.0,
+        36.8
       ],
       [
-        24.0,
-        -3.5
+        -19.2,
+        37.0
       ],
       [
-        23.8,
-        -5.0
+        -19.0,
+        37.8
       ],
       [
-        23.2,
-        -5.0
+        -17.0,
+        39.5
       ],
       [
-        23.0,
-        -5.8
+        -16.8,
+        41.0
       ],
       [
-        21.5,
-        -6.8
+        -16.2,
+        41.0
       ],
       [
-        20.8,
-        -9.0
+        -16.0,
+        41.8
       ],
       [
-        20.2,
-        -9.0
+        -15.2,
+        42.0
       ],
       [
-        20.0,
-        -15.8
+        -15.0,
+        42.8
       ],
       [
-        19.8,
-        -18.0
+        -14.2,
+        43.0
       ],
       [
-        19.2,
-        -18.0
+        -14.0,
+        43.8
       ],
       [
-        19.0,
-        -19.2
+        -13.2,
+        44.0
       ],
       [
-        18.8,
-        -23.0
+        -13.0,
+        44.8
       ],
       [
-        18.2,
-        -23.0
+        -12.2,
+        45.0
       ],
       [
-        17.8,
-        -27.0
+        -12.0,
+        45.8
+      ],
+      [
+        -11.2,
+        46.0
+      ],
+      [
+        -10.2,
+        47.5
+      ],
+      [
+        -8.0,
+        48.2
+      ],
+      [
+        -8.0,
+        48.8
+      ],
+      [
+        -7.2,
+        49.0
+      ],
+      [
+        -7.0,
+        49.8
+      ],
+      [
+        -6.2,
+        50.0
+      ],
+      [
+        -6.0,
+        50.8
+      ],
+      [
+        -5.2,
+        51.0
+      ],
+      [
+        -5.0,
+        51.8
+      ],
+      [
+        -4.2,
+        52.0
+      ],
+      [
+        -4.0,
+        52.8
+      ],
+      [
+        -3.2,
+        53.0
+      ],
+      [
+        -3.0,
+        53.8
+      ],
+      [
+        -2.2,
+        54.0
+      ],
+      [
+        -2.0,
+        54.8
+      ],
+      [
+        -1.2,
+        55.0
+      ],
+      [
+        -1.0,
+        55.8
+      ],
+      [
+        -0.2,
+        56.0
+      ],
+      [
+        0.0,
+        56.8
+      ],
+      [
+        2.0,
+        58.2
+      ],
+      [
+        2.0,
+        58.8
+      ],
+      [
+        1.2,
+        59.0
+      ],
+      [
+        0.5,
+        61.2
+      ],
+      [
+        -0.5,
+        61.8
+      ],
+      [
+        -1.2,
+        63.0
+      ],
+      [
+        -1.8,
+        65.0
+      ],
+      [
+        -2.5,
+        66.2
+      ],
+      [
+        -3.5,
+        66.8
+      ],
+      [
+        -4.2,
+        68.0
+      ],
+      [
+        -4.8,
+        70.0
+      ],
+      [
+        -5.5,
+        71.2
+      ],
+      [
+        -6.5,
+        71.8
+      ],
+      [
+        -7.2,
+        73.0
+      ],
+      [
+        -8.2,
+        76.0
+      ],
+      [
+        -8.8,
+        76.0
+      ],
+      [
+        -9.0,
+        76.8
+      ],
+      [
+        -9.8,
+        77.0
+      ],
+      [
+        -10.0,
+        78.5
+      ],
+      [
+        -10.2,
+        79.0
+      ],
+      [
+        -10.8,
+        79.0
+      ],
+      [
+        -11.0,
+        88.0
+      ],
+      [
+        -10.8,
+        91.0
+      ],
+      [
+        -10.2,
+        91.0
+      ],
+      [
+        -10.0,
+        93.5
+      ],
+      [
+        -9.8,
+        101.0
+      ],
+      [
+        -9.2,
+        101.0
+      ],
+      [
+        -8.2,
+        102.5
+      ],
+      [
+        -7.2,
+        103.0
+      ],
+      [
+        -5.8,
+        103.0
+      ],
+      [
+        -5.0,
+        102.8
+      ],
+      [
+        -5.0,
+        102.2
+      ],
+      [
+        -1.2,
+        102.0
+      ],
+      [
+        0.0,
+        101.8
+      ],
+      [
+        0.0,
+        101.2
+      ],
+      [
+        4.5,
+        101.0
+      ],
+      [
+        6.0,
+        100.8
+      ],
+      [
+        6.0,
+        100.2
+      ],
+      [
+        7.2,
+        100.0
+      ],
+      [
+        11.0,
+        99.8
+      ],
+      [
+        11.0,
+        99.2
+      ],
+      [
+        14.0,
+        98.8
+      ],
+      [
+        14.0,
+        98.2
+      ],
+      [
+        15.5,
+        97.2
+      ],
+      [
+        16.0,
+        96.2
+      ],
+      [
+        16.2,
+        94.0
+      ],
+      [
+        16.8,
+        94.0
+      ],
+      [
+        17.0,
+        90.2
       ],
       [
         17.2,
-        -27.0
+        89.0
+      ],
+      [
+        17.8,
+        89.0
+      ],
+      [
+        18.0,
+        84.5
+      ],
+      [
+        18.2,
+        83.0
+      ],
+      [
+        18.8,
+        83.0
+      ],
+      [
+        19.0,
+        82.0
+      ],
+      [
+        19.2,
+        79.0
+      ],
+      [
+        19.8,
+        79.0
+      ],
+      [
+        20.0,
+        77.5
+      ],
+      [
+        20.2,
+        77.0
+      ],
+      [
+        20.8,
+        77.0
+      ],
+      [
+        21.0,
+        75.5
+      ],
+      [
+        21.2,
+        75.0
+      ],
+      [
+        21.8,
+        75.0
+      ],
+      [
+        22.0,
+        73.5
+      ],
+      [
+        22.2,
+        73.0
+      ],
+      [
+        22.8,
+        73.0
+      ],
+      [
+        23.0,
+        71.5
+      ],
+      [
+        23.2,
+        71.0
+      ],
+      [
+        23.8,
+        71.0
+      ],
+      [
+        24.2,
+        69.0
+      ],
+      [
+        24.8,
+        69.0
+      ],
+      [
+        25.2,
+        66.0
+      ],
+      [
+        25.8,
+        66.0
+      ],
+      [
+        26.0,
+        64.5
+      ],
+      [
+        26.2,
+        64.0
+      ],
+      [
+        26.8,
+        64.0
+      ],
+      [
+        27.0,
+        62.5
+      ],
+      [
+        27.2,
+        62.0
+      ],
+      [
+        27.8,
+        62.0
+      ],
+      [
+        28.0,
+        60.5
+      ],
+      [
+        29.0,
+        59.8
+      ],
+      [
+        29.0,
+        59.2
+      ],
+      [
+        90.0,
+        58.8
+      ],
+      [
+        90.0,
+        58.2
+      ],
+      [
+        98.0,
+        57.8
+      ],
+      [
+        98.0,
+        57.2
+      ],
+      [
+        104.0,
+        55.8
+      ],
+      [
+        104.0,
+        55.2
+      ],
+      [
+        105.5,
+        55.0
+      ],
+      [
+        106.0,
+        54.8
+      ],
+      [
+        106.0,
+        54.2
+      ],
+      [
+        108.2,
+        54.0
+      ],
+      [
+        109.0,
+        53.8
+      ],
+      [
+        109.0,
+        53.2
+      ],
+      [
+        115.0,
+        51.8
+      ],
+      [
+        115.0,
+        51.2
+      ],
+      [
+        117.0,
+        49.8
+      ],
+      [
+        117.0,
+        49.2
+      ],
+      [
+        116.2,
+        49.0
+      ],
+      [
+        116.0,
+        46.8
+      ],
+      [
+        115.8,
+        46.0
+      ],
+      [
+        115.2,
+        46.0
+      ],
+      [
+        115.0,
+        43.8
+      ],
+      [
+        114.8,
+        43.0
+      ],
+      [
+        114.2,
+        43.0
+      ],
+      [
+        114.0,
+        40.8
+      ],
+      [
+        113.8,
+        40.0
+      ],
+      [
+        113.2,
+        40.0
+      ],
+      [
+        113.0,
+        37.8
+      ],
+      [
+        112.8,
+        37.0
+      ],
+      [
+        112.2,
+        37.0
+      ],
+      [
+        112.0,
+        34.8
+      ],
+      [
+        111.8,
+        34.0
+      ],
+      [
+        111.2,
+        34.0
+      ],
+      [
+        110.8,
+        31.0
+      ],
+      [
+        110.2,
+        31.0
+      ],
+      [
+        109.8,
+        -48.0
+      ],
+      [
+        109.2,
+        -48.0
+      ],
+      [
+        108.2,
+        -49.5
+      ],
+      [
+        104.8,
+        -50.0
       ]
     ]
   ],

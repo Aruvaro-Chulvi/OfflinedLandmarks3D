@@ -37,6 +37,9 @@ Measurements (see meta.json for the sources):
   to the top of the attic, balustrade to 20.3 m, trophies to about 23 m; brick-and-stone court fronts with their
   cornice at 13 m and the slate mansards to 19.5–21 m; Gabriel wing and Pavillon Dufour 17.5 m; the Royal
   Chapel 40 m to the ridge (Wikipedia: 40 m high, 42 × 24 m), cross at about 43.5 m.
+- Checked again on aerial and close photographs (Wikimedia Commons): the columned avant-corps with statues before the
+  attic follow the salients of the OSM outline; the clock pavilion with its three arched windows, attic and sculptured
+  clock; the pedimented ends of the Gabriel wing and the Pavillon Dufour («À toutes les gloires de la France»).
 - Ground: the levels of the gardens come from the terrain (Terrain Tiles, SRTM/EU-DEM, via tools/terrain.py),
   sampled every 20 m and kept in the data below, relative to the Water Parterre; the palace, its terrace, the
   Water Parterre and the parterres beside it are level (y = 0), the Orangerie parterre is one flat level 13 m
@@ -58,15 +61,15 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import (Mesh, merge, box, cyl, lathe, quad, cap, walls, extrude, offset, crumple, noise3, fbm,  # noqa: E402
-                     triangulate, ring_area, write_glb, METAL)
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from archkit import *  # noqa: E402,F403
+from meshkit import (Mesh, merge, box, cyl, lathe, cap, extrude, offset, noise3, fbm, triangulate, ring_area)  # noqa: E402
 from meshkit import _orient, _bridge  # noqa: E402
 
 QID = "Q2946"
 HEADING = 291.9
 rng = np.random.default_rng(1682)
+ST, RU, SL, SC, IR, GL, AU, BR = "stone", "sillares", "slate", "plaster", "hierro", "glass", "gilt", "ladrillo"
 
 # ── Colours ──────────────────────────────────────────────────────────────────
 STONE = np.array((0.87, 0.80, 0.66))       # the warm limestone of the façades
@@ -92,6 +95,10 @@ FOL_L = (0.30, 0.44, 0.20)
 BARK = (0.35, 0.29, 0.23)
 WATER = (0.27, 0.41, 0.48)
 FOUND = -4.0
+
+
+WALL, SHADE, DEEP = tuple(STONE), (0.76, 0.70, 0.585), (0.50, 0.46, 0.39)
+FRAME = (0.80, 0.68, 0.40)                 # the window frames, painted golden ochre
 
 
 def tint(c, k=0.02):
@@ -275,6 +282,33 @@ def court_level(z):
              + 2.0 * np.clip((-z - 284) / 50, 0, 1))
 
 
+def simple(P, tol=0.2, closed=True):
+    """Douglas–Peucker: the outline without the points nobody can see."""
+    P = [tuple(map(float, p)) for p in P]
+    if closed and math.dist(P[0], P[-1]) < 1e-6:
+        P = P[:-1]
+
+    def rdp(Q):
+        if len(Q) < 3:
+            return Q
+        a, b = np.array(Q[0]), np.array(Q[-1])
+        d = b - a
+        l = np.linalg.norm(d)
+        q = np.array(Q[1:-1]) - a
+        h = np.abs(q[:, 0] * d[1] - q[:, 1] * d[0]) / l if l > 1e-9 else np.linalg.norm(q, axis=1)
+        k = int(h.argmax())
+        if h[k] < tol:
+            return [Q[0], Q[-1]]
+        return rdp(Q[:k + 2])[:-1] + rdp(Q[k + 1:])
+    if not closed:
+        return rdp(P)
+    if len(P) < 6:
+        return P
+    k = max(range(len(P)), key=lambda i: math.dist(P[0], P[i]))
+    out = rdp(P[:k + 1])[:-1] + rdp(P[k:] + P[:1])[:-1]
+    return out if len(out) > 2 else P
+
+
 # ── Façades ──────────────────────────────────────────────────────────────────
 class Face:
     """A wall plane: a = start point (x, z), t = direction along the wall, n = outward normal; local (u, y, w)."""
@@ -311,16 +345,6 @@ class Face:
         return m
 
 
-def arch_pts(u, y0, ys, half, seg=3):
-    pts = [(u - half, y0), (u + half, y0)]
-    pts += [(u + half * math.cos(a), ys + half * math.sin(a)) for a in np.linspace(0, math.pi, seg + 1)]
-    return pts
-
-
-def rect_pts(u, y, w, h):
-    return [(u - w / 2, y - h / 2), (u + w / 2, y - h / 2), (u + w / 2, y + h / 2), (u - w / 2, y + h / 2)]
-
-
 BOUND = None
 
 
@@ -342,237 +366,320 @@ def outer_faces(rings, min_len=2.0):
     return res
 
 
-def urn(x, y, z, s=1.0, c=None):
-    c = STONE_L if c is None else c
-    return lathe([(0.3 * s, 0.0), (0.42 * s, 0.7 * s), (0.18 * s, 1.15 * s), (0.0, 1.25 * s)], c, 5).T(x, y, z)
+def arch_pts(u, y0, ys, half, seg=3):
+    pts = [(u - half, y0), (u + half, y0)]
+    pts += [(u + half * math.cos(a), ys + half * math.sin(a)) for a in np.linspace(0, math.pi, seg + 1)]
+    return pts
 
 
-def trophy(x, y, z, s=1.0):
-    """A trophy of arms on the balustrade: a pedestal, a cuirass and a plume (simplified)."""
-    return [B(x - 0.35 * s, x + 0.35 * s, y, y + 0.6 * s, z - 0.35 * s, z + 0.35 * s, STONE_L),
-            lathe([(0.45 * s, 0.1 * s), (0.5 * s, 0.9 * s), (0.42 * s, 1.7 * s), (0.0, 2.3 * s)], STONE_L, 5).T(x, y + 0.6 * s, z)]
+def S(f, Lg):
+    """The archkit frame of a Face: u = 0 half way, seen from outside."""
+    return side(tuple(f.a + f.t * Lg), tuple(f.a))
 
 
-def statue(x, y, z, h=2.4, c=MARBLE, seg=5):
+def statue_(x, y, z, h=2.4, c=MARBLE, seg=5):
     k = h / 4.2
-    body = lathe([(0.6, 0.0), (0.5, 1.6), (0.62, 3.05), (0.0, 3.5)], c, seg)
-    head = sphere(0.3, c, 5, 3).T(0, 3.72, 0)
-    return merge([body, head]).S(k).T(x, y, z)
+    return merge([lathe([(0.6, 0.0), (0.5, 1.6), (0.62, 3.05), (0.0, 3.5)], c, seg), sphere(0.3, c, 5, 3).T(0, 3.72, 0)]).S(k).T(x, y, z)
 
 
-def balustrade(f, Lg, y, piers=9.0, deco=True, pier_y=1.3):
-    """Base, balusters, top rail; piers with trophies and vases on the garden fronts."""
-    out = [f.slab(-0.05, Lg + 0.05, y, y + 1.3, -0.35, 0.15, stone(1.04)),
-           f.poly([(0.2, y + 0.3), (Lg - 0.2, y + 0.3), (Lg - 0.2, y + 1.0), (0.2, y + 1.0)], stone(0.84), 0.17)]
-    n = max(1, int(round(Lg / piers)))
-    for k in range(n + 1):
-        u = min(max(Lg * k / n, 0.4), Lg - 0.4)
-        out.append(f.slab(u - 0.4, u + 0.4, y, y + pier_y + 0.1, -0.45, 0.2, stone(1.06)))
-        if deco:
-            p = f.P(u, 0, -0.12)
-            if k % 2:
-                out += trophy(p[0], y + pier_y + 0.1, p[2], 1.0)
-            else:
-                out.append(urn(p[0], y + pier_y + 0.1, p[2], 1.25))
-    return out
+def urn_(x, y, z, s=1.0, c=None):
+    return lathe([(0.3 * s, 0.0), (0.42 * s, 0.7 * s), (0.18 * s, 1.15 * s), (0.0, 1.25 * s)], STONE_L if c is None else c, 5).T(x, y, z)
 
 
-def italian_front(f, Lg, E=19.0, garden=True):
-    """Mansart's garden front: rusticated ground floor with arched windows, main floor with arched windows and
-    pilasters, attic storey with square windows, cornices; balustrade with trophies and vases."""
-    out = [f.slab(-0.1, Lg + 0.1, FOUND, 0.9, -0.05, 0.25, STONE_D),
-           f.slab(-0.1, Lg + 0.1, 7.3, 7.8, -0.05, 0.3, stone(1.03)),
-           f.slab(-0.3, Lg + 0.3, 14.9, 15.7, -0.05, 0.65, stone(1.05)),
-           f.slab(-0.2, Lg + 0.2, 18.6, E, -0.05, 0.4, stone(1.05))]
-    step = 4.6
-    n = max(1, int(round(Lg / step)))
-    s = Lg / n
-    if s < 2.6:
-        return out + balustrade(f, Lg, E, deco=garden)
-    for k in range(n):
-        u = s * (k + 0.5)
-        out.append(f.poly(rect_pts(u, 3.8, 2.0, 5.0), GLASS, 0.06))
-        out.append(f.poly(arch_pts(u, 8.3, 12.6, 1.0), GLASS, 0.06))
-        out.append(f.poly(rect_pts(u, 17.0, 1.5, 1.4), GLASS, 0.06))
-    return out + balustrade(f, Lg, E, deco=garden)
+def trophy(u, y, w):
+    """A trophy of arms: a cuirass and helmet among flags."""
+    lat(SC, [(0.45, y), (0.75, y + 0.9), (0.4, y + 1.7), (0.0, y + 2.4)], STONE_L, 4, u, w)
+    for s in (-1, 1):
+        for a, b in ((1.25, 1.7), (1.45, 0.9)):
+            add(SC, [(u + s * 0.2, y + 0.3, w + 0.2), (u + s * a, y + b - 0.35, w), (u + s * a * 0.85, y + b + 0.25, w)], STONE_L, (0, 0, 1))
+
+
+def stat(u, y, w, h=2.6):
+    lat(SC, [(0.3 * h / 2.6, y), (0.36 * h / 2.6, y + 0.74 * h), (0.0, y + h)], STONE_L, 5, u, w)
+
+
+def balusters(u0, u1, y, h, w, th=0.24, step=1.15, both=True):
+    """An openwork parapet as light as it can be: foot, rail and flat balusters seen from both sides."""
+    bx(ST, u0, u1, y, y + 0.16 * h, w - th, w, STONE_L, "zZ"); bx(ST, u0, u1, y + 0.8 * h, y + h, w - th, w + 0.05, STONE_L, "zZY")
+    n = max(1, int(round((u1 - u0) / step))); g = (u1 - u0) / n
+    for i in range(n):
+        u = u0 + (i + 0.5) * g
+        for d, k in ((w - 0.03, 1), (w - th + 0.03, -1))[:2 if both else 1]:
+            add(ST, [(u - 0.27 * g, y + 0.16 * h, d), (u + 0.27 * g, y + 0.16 * h, d), (u + 0.27 * g, y + 0.8 * h, d), (u - 0.27 * g, y + 0.8 * h, d)], STONE_L, (0, 0, k))
+
+
+def parapet(Lg, y, piers=4.6, deco=True):
+    if not deco and piers > 7:
+        bx(ST, -Lg / 2, Lg / 2, y, y + 1.2, -0.25, 0.1, STONE_L, "zZY"); return
+    n = max(1, int(round(Lg / piers))); g = Lg / n
+    for i in range(n):
+        balusters(-Lg / 2 + i * g + 0.35, -Lg / 2 + (i + 1) * g - 0.35, y, 1.3, 0.1, step=1.25, both=False)
+    for i in range(n + 1):
+        u = min(max(-Lg / 2 + i * g, -Lg / 2 + 0.35), Lg / 2 - 0.35)
+        bx(ST, u - 0.36, u + 0.36, y, y + 1.4, -0.35, 0.16, STONE_L, "xXzZY" if deco else "ZY")
+        if deco and i % 3 == 0:
+            trophy(u, y + 1.4, -0.1)
+        elif deco:
+            lat(SC, [(0.28, y + 1.4), (0.5, y + 2.4), (0.0, y + 3.3)], STONE_L, 4, u, -0.1)
+
+
+def panes(o, d, rows=3):
+    u, w, a, b, r = o
+    rect(SC, u - 0.06, u + 0.06, a, b - 0.05, FRAME, -d + 0.05)
+    for k in range(1, rows + 1):
+        y = a + (b - r - a) * k / rows
+        rect(SC, u - w / 2, u + w / 2, y - 0.05, y + 0.05, FRAME, -d + 0.045)
+
+
+def italian_front(f, Lg, E=19.0, rich=True):
+    """Mansart's garden front: rusticated ground floor and main floor of arched windows, attic with square ones; the
+    salients carry a porch of Ionic columns with statues of the months before the attic."""
+    a, b = -Lg / 2, Lg / 2
+    n = max(1, int(round(Lg / (4.6 if rich else 5.6)))); g = Lg / n
+    with S(f, Lg):
+        if g < 2.7:
+            rect(RU, a, b, FOUND, 7.3, WALL); rect(ST, a, b, 7.3, E, WALL)
+        elif not rich:
+            us = [a + (i + 0.5) * g for i in range(n)]
+            grid(ST, a, b, FOUND, E, [(1.2, 5.6), (8.3, 13.2), (16.1, 17.9)], [(u, 1.6) for u in us], WALL, 0.3, glass=GLASS, share=0.0, seed=n, mull=False)
+        else:
+            us = [a + (i + 0.5) * g for i in range(n)]
+            lo = [op(u, 2.1, 0.7, 6.0, 1.05) for u in us]; hi = [op(u, 2.1, 8.3, 13.9, 1.05) for u in us]
+            rect(RU, a, b, FOUND, 7.3, WALL); wall(ST, a, b, 7.3, 15.2, WALL, 0, hi, n=2)
+            for o in lo:
+                flat(GL, shape(o, n=2), GLASS, 0.03); panes(o, -0.02, 1)
+            for o in hi:
+                recess(ST, o, 0.45, SHADE, GLASS, pmat=GL, n=2); band(ST, o, 0.26, STONE_L, 0.09, n=2); panes(o, 0.45, 2)
+            rect(ST, a, b, 15.2, E, WALL)
+            for u in us:
+                rect(GL, u - 0.72, u + 0.72, 16.2, 18.0, GLASS, 0.03); band(ST, op(u, 1.44, 16.2, 18.0, 0), 0.24, STONE_L, 0.12, foot=True); rect(SC, u - 0.05, u + 0.05, 16.2, 18.0, FRAME, 0.05)
+            porch = 8.0 < Lg < 21.5
+            for i in range(n + 1):
+                u = min(max(a + i * g, a + 0.4), b - 0.4)
+                rect(ST, u - 0.36, u + 0.36, 7.9, 14.6, STONE_L, 0.12)
+                if porch:
+                    for q in ((-0.55, 0.55) if 0 < i < n else ((0.45,) if i == 0 else (-0.45,))):
+                        bx(ST, u + q - 0.5, u + q + 0.5, 7.8, 8.15, 0, 1.55, STONE_L, "xXZ")
+                        prism(ST, 0.42, 0.36, 8.15, 14.3, STONE_L, 7, u + q, 1.0, caps=""); bx(ST, u + q - 0.52, u + q + 0.52, 14.3, 14.65, 0.45, 1.55, STONE_L, "xXzZ")
+                    stat(u, 15.75, 0.95)
+            if porch:
+                bx(ST, a, b, 6.9, 7.8, 0, 1.6, STONE_L, "xXZYy"); bx(ST, a, b, 14.65, 15.3, 0, 1.45, WALL, "xXZy"); bx(ST, a - 0.2, b + 0.2, 15.3, 15.75, 0, 1.75, STONE_L, "xXZYy")
+        rect(ST, a, b, 0.0, 0.7, SHADE, 0.12)
+        cornice(ST, a - 0.1, b + 0.1, 7.2, 0.6, 0.3, STONE_L); cornice(ST, a - 0.3, b + 0.3, 14.8, 0.9, 0.6, STONE_L); cornice(ST, a - 0.2, b + 0.2, E - 0.5, 0.5, 0.35, STONE_L)
+        if Lg > 2.2:
+            parapet(Lg, E, 6.4 if rich else 9.2, deco=rich)
 
 
 def court_front(f, Lg, E=13.0):
-    """The brick-and-stone fronts of the old château: stone plinth, quoins and cornice, tall windows."""
-    out = [f.slab(-0.1, Lg + 0.1, FOUND, 0.8, -0.05, 0.25, STONE_D),
-           f.slab(-0.1, Lg + 0.1, 5.6, 6.0, -0.05, 0.22, stone(1.03)),
-           f.slab(-0.3, Lg + 0.3, E - 0.6, E, -0.05, 0.55, stone(1.05))]
-    step = 4.0
-    n = max(1, int(round(Lg / step)))
-    s = Lg / n
-    for k in range(n + 1):
-        u = min(max(s * k, 0.45), Lg - 0.45)
-        out.append(f.slab(u - 0.45, u + 0.45, 0.8, E - 0.6, -0.05, 0.12, stone(1.02)))
-    if s < 2.4:
-        return out
-    for k in range(n):
-        u = s * (k + 0.5)
-        for y0, h in ((1.0, 3.9), (6.6, 4.2)):
-            out.append(f.poly(rect_pts(u, y0 + h / 2, 2.0, h + 0.6), stone(1.06), 0.03))
-            out.append(f.poly(rect_pts(u, y0 + h / 2, 1.5, h), GLASS, 0.06))
-        out.append(f.slab(u - 0.9, u + 0.9, 6.45, 7.3, 0.0, 0.5, GILT))           # gilded balconies
-    # balustrade at the foot of the mansard
-    out += [f.slab(-0.05, Lg + 0.05, E, E + 0.2, -0.3, 0.1, stone(1.04)),
-            f.slab(0.0, Lg, E + 0.2, E + 0.8, -0.2, 0.0, stone(0.88)),
-            f.slab(-0.05, Lg + 0.05, E + 0.8, E + 1.0, -0.3, 0.1, stone(1.04))]
-    return out
-
-
-def plain_front(f, Lg, E, floors=((1.2, 3.6), (6.4, 3.8)), step=4.2, c=None):
-    """Simpler stone fronts (Gabriel wing, Pavillon Dufour, the court sides)."""
-    out = [f.slab(-0.1, Lg + 0.1, FOUND, 0.8, -0.05, 0.25, STONE_D),
-           f.slab(-0.3, Lg + 0.3, E - 0.7, E, -0.05, 0.55, stone(1.05))]
-    n = max(1, int(round(Lg / step)))
-    s = Lg / n
-    if s < 2.4:
-        return out
-    for k in range(n):
-        u = s * (k + 0.5)
-        for y0, h in floors:
-            if y0 + h < E - 1.0:
-                out.append(f.poly(rect_pts(u, y0 + h / 2, 1.5, h), GLASS, 0.06))
-    return out
-
-
-def mansard(P, E, h, inset, c=SLATE, top_c=LEAD, gild=True, dormers=True):
-    """A mansard roof on the zone outline P: a steep slate band from the eave (y = E) to a ring inset by
-    `inset` at E + h, a flat lead top, a gilded lead strip along the break and gilded dormers on the outer slopes."""
-    P = ccw(P)
-    Q = offset(P, -inset)
-    out = []
-    V, F = [], []
-    n = len(P)
-    for i in range(n):
-        j = (i + 1) % n
-        o = len(V)
-        V += [(P[i][0], E, P[i][1]), (P[j][0], E, P[j][1]), (Q[j][0], E + h, Q[j][1]), (Q[i][0], E + h, Q[i][1])]
-        F += [(o, o + 2, o + 1), (o, o + 3, o + 2)]
-    m = Mesh(V, F, c)
-    out.append(m)
-    out.append(cap(Q, E + h, top_c))
-    if gild:
-        for i in range(n):
-            a, b = np.array(Q[i]), np.array(Q[(i + 1) % n])
-            Lg = float(np.linalg.norm(b - a))
-            if Lg < 0.5:
-                continue
-            t = (b - a) / Lg
-            f = Face(a, t, np.array([t[1], -t[0]]))
-            out.append(f.slab(-0.1, Lg + 0.1, E + h - 0.15, E + h + 0.55, -0.2, 0.2, GILT))
-    if dormers:
-        if dormers == "all":
-            faces = []
-            for i in range(n):
-                a, b = np.array(P[i]), np.array(P[(i + 1) % n])
-                Lg = float(np.linalg.norm(b - a))
-                if Lg >= 6.0:
-                    t = (b - a) / Lg
-                    faces.append((Face(a, t, np.array([t[1], -t[0]])), Lg))
+    """The old château: brick panels framed in stone, busts on consoles, gilded balconies, a balustrade of vases."""
+    a, b = -Lg / 2, Lg / 2
+    n = max(1, int(round(Lg / 4.0))); g = Lg / n
+    with S(f, Lg):
+        us = [a + (i + 0.5) * g for i in range(n)]
+        if g > 2.4:
+            grid(BR, a, b, FOUND, E, [(0.9, 4.9), (6.5, 10.9)], [(u, 1.5) for u in us], BRICK, 0.35, glass=GLASS, share=0.0, seed=n)
+            for u in us:
+                for y0, y1 in ((0.9, 4.9), (6.5, 10.9)):
+                    o = op(u, 1.5, y0, y1, 0); band(ST, o, 0.32, STONE_L, 0.12, foot=True); panes(o, 0.35, 1)
+                rect(AU, u - 0.85, u + 0.85, 6.4, 7.3, GILT, 0.42); bx(ST, u - 0.95, u + 0.95, 6.1, 6.4, 0, 0.5, STONE_L, "xXZyY")
         else:
-            faces = outer_faces([P], 6.0)
-        for f, Lg in faces:
-            k = max(1, int(Lg // 4.0))
-            for j in range(k):
-                u = (Lg - (k - 1) * 4.0) / 2 + j * 4.0
-                w0 = -inset * 0.45
-                y0 = E + h * 0.3
-                out.append(f.slab(u - 0.65, u + 0.65, y0, y0 + 1.7, w0 - 1.0, w0 + 0.15, tint(SLATE, 0.03)))
-                out.append(f.poly([(u + 0.55 * math.cos(a), y0 + 0.85 + 0.55 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 9)[:-1]],
-                                  GILT, w0 + 0.18))
-                out.append(f.slab(u - 0.75, u + 0.75, y0 + 1.7, y0 + 2.0, w0 - 1.0, w0 + 0.25, GILT))
-    return out
+            rect(BR, a, b, FOUND, E, BRICK)
+        for i in range(n + 1):
+            u = min(max(a + i * g, a + 0.42), b - 0.42)
+            bx(ST, u - 0.42, u + 0.42, 0.7, E - 0.6, 0, 0.12, STONE_L, "xXZ")
+            if g > 2.4 and f.a[1] > -16 and abs(f.a[0]) < 13:
+                for y in (3.0, 9.0):
+                    bx(ST, u - 0.25, u + 0.25, y - 0.35, y, 0.1, 0.55, STONE_L, "xXZyY"); ball(SC, u, y + 0.45, 0.33, 0.33, MARBLE, 5, (0.9, 1.3, 0.8))
+        rect(ST, a, b, 0.0, 0.8, SHADE, 0.16); cornice(ST, a, b, 5.5, 0.5, 0.22, STONE_L); cornice(ST, a - 0.3, b + 0.3, E - 0.7, 0.7, 0.5, STONE_L)
+        if Lg > 2:
+            parapet(Lg, E, 4.0, deco=False)
 
 
-def hipped(P, E, h, c):
-    """A pyramid-like hipped roof over a zone: every edge rises to the centroid (simple, closed)."""
+def stone_front(f, Lg, E=17.5):
+    """The Gabriel wing and the Pavillon Dufour: a giant Corinthian order over a rusticated ground floor; the ends
+    towards the town under a pediment, «À toutes les gloires de la France»."""
+    a, b = -Lg / 2, Lg / 2
+    n = max(1, int(round(Lg / 3.7))); g = Lg / n
+    town = f.n[1] < -0.7 and Lg > 10 and f.a[1] < -100
+    with S(f, Lg):
+        if g < 2.2:
+            rect(ST, a, b, FOUND, E, WALL)
+        else:
+            us = [a + (i + 0.5) * g for i in range(n)]
+            grid(ST, a, b, FOUND, E, [(1.3, 4.3), (6.6, 10.6), (12.4, 14.6)], [(u, 1.4) for u in us], WALL, 0.35, glass=GLASS, share=0.1, seed=n)
+            for u in us:
+                band(ST, op(u, 1.4, 6.6, 10.6, 0), 0.25, STONE_L, 0.1, foot=True); slab(ST, [(u - 1.1, 11.0), (u + 1.1, 11.0), (u, 11.7)], 0, 0.35, STONE_L, back=False)
+            for i in range(n + 1):
+                u = min(max(a + i * g, a + 0.5), b - 0.5)
+                if town:
+                    column(ST, u, 1.0, 5.6, 15.4, 0.5, STONE_L, "corinthian", 7, cmat=SC)
+                else:
+                    bx(ST, u - 0.42, u + 0.42, 5.6, 14.6, 0, 0.22, STONE_L, "xXZ"); bx(ST, u - 0.55, u + 0.55, 14.6, 15.4, 0, 0.34, STONE_L, "xXZy")
+        w = 1.6 if town else 0.0
+        rect(ST, a, b, 0.0, 0.8, SHADE, 0.16)
+        if town:
+            bx(ST, a, b, FOUND, 5.6, 0, 1.75, STONE_L, "xXZY"); bx(ST, a, b, 15.4, 16.6, 0, 1.6, STONE_L, "xXZy")
+            for u in us:
+                flat(GL, shape(op(u, 1.5, 0.8, 4.4, 0.75)), GLASS, 1.8)
+            letters("A TOUTES LES GLOIRES DE LA FRANCE", 15.78, 1.64, 0.055, IRON, IR)
+        else:
+            cornice(ST, a, b, 5.0, 0.6, 0.3, STONE_L)
+        cornice(ST, a - 0.3, b + 0.3, 16.6, 0.9, 0.7, STONE_L, w, True)
+        if town:
+            with at(0, 0, 1.6):
+                pediment(ST, Lg / 2 + 0.3, E, E + 3.6, STONE_L, 0.7, 0.7, 10); trophy(0, E + 0.8, 0.1)
+            for q in (-1, 1):
+                up(SL, [(q * (Lg / 2 + 0.3), E, 1.9), (0, E + 3.6, 1.9), (0, E + 3.6, -6.5), (q * (Lg / 2 + 0.3), E, -2.0)], SLATE)
+        elif Lg > 2.2:
+            parapet(Lg, E, 6.0, deco=False)
+
+
+def gilded_dormer(u, E, h, inset, gold=True):
+    w0 = -inset * 0.32
+    y0 = E + h * 0.18
+    c = GILT if gold else (0.72, 0.71, 0.68)
+    m = AU if gold else SC
+    bx(SL, u - 0.7, u + 0.7, y0, y0 + 2.2, w0 - 1.9, w0, SLATE, "xXY")
+    o = op(u, 0.95, y0 + 0.2, y0 + 2.1, 0.47); flat(GL, shape(o, n=2), GLASS, w0 + 0.03); band(m, o, 0.3, c, w0 + 0.12, foot=gold, n=2)
+    if gold:
+        ball(AU, u, y0 + 2.6, w0 + 0.05, 0.4, GILT, 5, (1.4, 0.8, 0.5))
+
+
+def mansard(P, E, h, inset, gild=True, dormers=True, top_c=LEAD, faces=None):
     P = ccw(P)
-    cx = sum(p[0] for p in P) / len(P); cz = sum(p[1] for p in P) / len(P)
-    V, F = [], []
-    for i in range(len(P)):
-        j = (i + 1) % len(P)
-        o = len(V)
-        V += [(P[i][0], E, P[i][1]), (P[j][0], E, P[j][1]), (cx, E + h, cz)]
-        F.append((o, o + 2, o + 1))
-    return Mesh(V, F, c)
-
-
-def prism(rings, y0, y1, c, top_c=None):
-    outer, holes = rings
-    return extrude(outer, y0, y1, c, holes=holes, top_c=top_c)
+    Q = [tuple(q) for q in offset(P, -inset)]
+    loop(SL, P, E, Q, E + h, SLATE, "up")
+    mesh(SC, cap(Q, E + h, top_c))
+    for a, b, Lg in sides(Q):
+        if Lg < 0.6:
+            continue
+        with side(a, b):
+            if gild:                                                           # the gilded lead: a moulding, a lace of shells and a crest
+                bx(AU, -Lg / 2, Lg / 2, E + h - 0.2, E + h + 0.35, -0.25, 0.22, GILT, "zZYy")
+                k = max(1, int(Lg / 1.5))
+                for i in range(k):
+                    u = -Lg / 2 + (i + 0.5) * Lg / k
+                    add(AU, [(u - 0.45, E + h - 0.2, 0.2), (u + 0.45, E + h - 0.2, 0.2), (u, E + h - 0.85, 0.02)], GILT, (0, 0, 1))
+                    add(AU, [(u - 0.4, E + h + 0.35, 0.0), (u + 0.4, E + h + 0.35, 0.0), (u, E + h + (1.1 if i % 3 == 1 else 0.7), 0.0)], GILT, (0, 0, 1))
+            else:
+                bx(SC, -Lg / 2, Lg / 2, E + h - 0.12, E + h + 0.15, -0.2, 0.15, LEAD, "zZY")
+    if dormers:
+        for f, Lg in faces if faces is not None else outer_faces([P], 6.0):
+            k = max(1, int(Lg // 4.0))
+            with S(f, Lg):
+                for j in range(k):
+                    gilded_dormer((j - (k - 1) / 2) * 4.0, E, h, inset, gild)
 
 
 # ── The palace ───────────────────────────────────────────────────────────────
 E_IT, E_MANS, E_GAB = 19.0, 13.0, 17.5
 
 
+def is_rich(f, Lg):
+    m = f.a + f.t * Lg / 2
+    if f.n[1] > 0.7:
+        return m[1] > 30 or -47 < m[1] < -40 or (abs(m[0]) > 160 and m[1] > -70)
+    return abs(f.n[0]) > 0.7 and ((-46 < m[1] < 42 and abs(m[0]) > 47) or m[0] > 205 or m[0] < -205)
+
+
+def lead_roof(outer, holes, E):
+    """The low lead roofs behind the balustrades, with the ridges that run along the wings."""
+    P = ccw(outer)
+    mesh(SL, cap(P, E + 0.25, LEAD, holes=[ccw(h) for h in holes]))
+    ok = lambda x, z: inside(x, z, P) and not any(inside(x, z, h) for h in holes)          # noqa: E731
+    for x0, x1, z0, z1, h in ((58, 206, -58, -48, 1.7), (-164, -58, -58, -48, 1.7), (-46, 46, 29.5, 38, 2.2), (-46, -36, -36, 26, 1.8), (36, 46, -36, 26, 1.8), (62, 200, -86, -74, 1.7), (-164, -90, -86, -74, 1.7)):
+        lx = x1 - x0 > z1 - z0
+        n = int(max(x1 - x0, z1 - z0) / 2)
+        run = []
+        for i in range(n + 1):                                                 # only where there is a roof all across
+            t = i / n
+            pts = [(x0 + (x1 - x0) * t, z) for z in (z0, (z0 + z1) / 2, z1)] if lx else [(x, z0 + (z1 - z0) * t) for x in (x0, (x0 + x1) / 2, x1)]
+            if all(ok(*q) for q in pts):
+                run.append(t)
+            if run and (i == n or not all(ok(*q) for q in pts)):
+                if (run[-1] - run[0]) * n > 7:
+                    a, b = run[0], run[-1]
+                    X0, X1, Z0, Z1 = (x0 + (x1 - x0) * a, x0 + (x1 - x0) * b, z0, z1) if lx else (x0, x1, z0 + (z1 - z0) * a, z0 + (z1 - z0) * b)
+                    hip(SL, [(X0, Z1), (X1, Z1), (X1, Z0), (X0, Z0)] if lx else [(X0, Z0), (X0, Z1), (X1, Z1), (X1, Z0)], E + 0.25, h, np.array(LEAD) * 0.86)
+                run = []
+
+
 def palace():
     global BOUND
     pal = D["palace"][0]
     BOUND = ring_segs([pal[0]] + pal[1])
-    out = []
-    # Italian zone: the central body round the old château, the garden front, the north and south wings
-    for rings in D["z_italian"]:
-        out.append(prism(rings, FOUND, E_IT, stone(), top_c=LEAD))
-        for f, Lg in outer_faces([rings[0]] + rings[1]):
-            mid = f.a + f.t * Lg / 2
-            garden = f.n[1] > 0.7                                   # the fronts facing the gardens (+z)
-            out += italian_front(f, Lg, E_IT, garden=garden or mid[1] > -40)
-        # a low lead roof ridge inside the balustrades, as seen from the air
-        for P in [rings[0]]:
-            pass
-    # the old château and the wings of the Cour Royale: brick and stone under slate mansards
+    for key in ("z_italian", "z_opera"):
+        for rings in D[key]:
+            for f, Lg in outer_faces([rings[0]] + rings[1], 0.05):
+                italian_front(f, Lg, E_IT, is_rich(f, Lg))
+            for P in [rings[0]] + rings[1]:                                    # the hidden walls between zones, above the lower roofs
+                for a, b, l in sides(P):
+                    m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+                    if seg_dist(m[0], m[1], BOUND) > 0.3:
+                        with side(*((a, b) if P is rings[0] else (b, a))):
+                            rect(ST, -l / 2, l / 2, 10.0, E_IT + 0.2, WALL)
+            if key == "z_italian":
+                lead_roof(rings[0], rings[1], E_IT)
+            else:
+                mesh(SL, cap(ccw(rings[0]), E_IT + 0.1, LEAD))
+                hip(SL, [(-207.0, -46.0), (-207.0, -107.0), (-184.0, -107.0), (-184.0, -46.0)], E_IT + 0.2, 11.0, SLATE)      # the great roof of the Opera
+                bx(SL, -199, -192, E_IT + 9.5, E_IT + 11.6, -96, -57, LEAD, "xXzZY")
     for rings in D["z_mansard"]:
-        out.append(prism(rings, FOUND, E_MANS, BRICK, top_c=SLATE))
-        for f, Lg in outer_faces([rings[0]] + rings[1]):
-            out += court_front(f, Lg, E_MANS)
-        out += mansard(rings[0], E_MANS + 1.0, 5.4, 3.4)
-    # the Gabriel wing and the Pavillon Dufour: stone, flat roofs behind a balustrade
+        for f, Lg in outer_faces([rings[0]] + rings[1], 0.05):
+            court_front(f, Lg, E_MANS)
+        mesh(SL, cap(ccw(rings[0]), E_MANS + 0.1, LEAD))
+        mansard(offset(ccw(rings[0]), -0.9), E_MANS + 0.1, 6.2, 3.2, faces=[x for x in outer_faces([rings[0]], 6.0)])
+        for x, z in ((-40, -30), (-40, -55), (37, -30), (37, -47), (-18, 20), (18, 20), (-24, -5), (21, -12)):         # brick chimneys
+            bx(BR, x - 1.4, x + 1.4, E_MANS + 5, E_MANS + 9.6, z - 0.6, z + 0.6, BRICK, "xXzZ"); bx(ST, x - 1.6, x + 1.6, E_MANS + 9.6, E_MANS + 10.0, z - 0.8, z + 0.8, STONE_L, "xXzZYy")
     for key in ("z_gabriel", "z_dufour"):
         for rings in D[key]:
-            out.append(prism(rings, FOUND, E_GAB, stone(1.02), top_c=LEAD))
-            for f, Lg in outer_faces([rings[0]] + rings[1]):
-                out += plain_front(f, Lg, E_GAB, floors=((1.3, 4.2), (7.6, 4.6), (13.4, 2.2)))
-                out += balustrade(f, Lg, E_GAB, piers=6.0, deco=False)
-    # the Opera at the north end of the north wing: the garden front continues; above it its big slate roof
-    for rings in D["z_opera"]:
-        out.append(prism(rings, FOUND, E_IT, stone(), top_c=SLATE))
-        for f, Lg in outer_faces([rings[0]] + rings[1]):
-            out += italian_front(f, Lg, E_IT, garden=f.n[1] > 0.7)
-        out += mansard(rings[0], E_IT + 0.2, 6.5, 4.0, gild=False, dormers=False)
-        out.append(hipped(offset(ccw(rings[0]), -4.0), E_IT + 6.7, 4.5, tint(SLATE, 0.02)))
-    out += garden_centre()
-    out += marble_court()
-    return out
+            for f, Lg in outer_faces([rings[0]] + rings[1], 0.05):
+                stone_front(f, Lg, E_GAB)
+            mesh(SL, cap(ccw(rings[0]), E_GAB + 0.1, LEAD))
+    for key, E, c, m in (("z_mansard", E_MANS, BRICK, BR), ("z_gabriel", E_GAB, WALL, ST), ("z_dufour", E_GAB, WALL, ST)):       # where two zones meet
+        for rings in D[key]:
+            for a, b, l in sides(rings[0]):
+                if seg_dist((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, BOUND) > 0.3:
+                    with side(a, b):
+                        rect(m, -l / 2, l / 2, FOUND, E, c)
+    clock_pavilion()
+    mesh(SC, merge(marble_court()))
 
 
-def garden_centre():
-    """The central avant-corps of the Hall of Mirrors front (z ≈ 41.5): columns on the main floor and statues on
-    the attic; the clock pavilion of the Cour de Marbre with its gilded clock and sculpture group."""
-    out = []
-    zf = max(p[1] for p in D["palace"][0][0])
-    for xc in (-36.0, 0.0, 34.0):
-        for dx in (-5.4, -1.8, 1.8, 5.4):
-            x = xc + dx
-            out.append(cyl(0.42, 0.38, 7.0, stone(1.06), 10).T(x, 7.8, zf + 0.75))
-            out.append(statue(x, E_IT + 1.3, zf - 0.1, 2.3))
-        out.append(B(xc - 7.0, xc + 7.0, 14.9, 15.8, zf - 0.2, zf + 1.4, stone(1.06)))
-    # the clock pavilion at the back of the Cour de Marbre (its centre at x = 0, front at z ≈ 14.8)
+def clock_pavilion():
+    """The heart of the palace: the King's bedchamber behind its gilded balcony, and the clock between Hercules and Mars."""
     zb = max(p[1] for p in D["marbre"][0][0])
-    out.append(B(-6.0, 6.0, E_MANS, E_MANS + 5.4, zb - 0.2, zb + 6.0, BRICK))
-    out.append(B(-6.3, 6.3, E_MANS + 5.4, E_MANS + 5.9, zb - 0.4, zb + 6.2, stone(1.05)))
-    out.append(cyl(1.0, 1.0, 0.25, GILT, 14).R(math.pi / 2, 0, 0).T(0, E_MANS + 7.4, zb - 0.45))
-    out.append(B(-4.2, 4.2, E_MANS + 5.9, E_MANS + 6.6, zb - 0.3, zb + 1.0, GILT))
-    for x in (-3.0, 3.0):
-        out.append(statue(x, E_MANS + 5.9, zb + 0.3, 2.2, c=STONE_L))
-    out.append(B(-5.8, 5.8, 6.1, 6.9, zb - 1.1, zb, GILT))                                  # the gilded balcony
-    for x in (-4.6, -3.2, -1.2, 1.2, 3.2, 4.6):
-        out.append(cyl(0.3, 0.3, 5.3, (0.55, 0.42, 0.40), 8).T(x, 0.6, zb - 0.7))            # marble columns
-    return out
+    with at(180, 0, zb - 0.55):
+        us = (-3.7, 0.0, 3.7)
+        lo = [op(u, 2.2, 0.5, 5.2, 0) for u in us]; hi = [op(u, 2.2, 6.9, 12.0, 1.1) for u in us]; at_ = [op(u, 1.9, 14.3, 17.4, 0) for u in us]
+        wall(ST, -6.1, 6.1, -0.5, 18.4, STONE_L, 0, lo + hi + at_)
+        for o in lo + hi + at_:
+            recess(ST, o, 0.45, SHADE, GLASS, pmat=GL); panes(o, 0.45, 3); band(ST, o, 0.2, WALL, 0.08)
+        for u in (-5.45, -1.85, 1.85, 5.45):
+            for y0, y1 in ((7.2, 12.0), (14.2, 17.5)):
+                rect(BR, u - 0.42, u + 0.42, y0, y1, BRICK, 0.05); ball(SC, u, (y0 + y1) / 2, 0.15, 0.36, MARBLE, 5, (0.9, 1.4, 0.8))
+        for s in (-1, 1):
+            add(ST, [(s * 6.1, -0.5, 0), (s * 6.1, -0.5, -5), (s * 6.1, 18.4, -5), (s * 6.1, 18.4, 0)], WALL, (s, 0, 0))
+            for u in (1.35, 2.35, 5.1, 6.1):
+                column(ST, s * u, 1.3, 0.1, 5.9, 0.3, (0.60, 0.40, 0.37), "ionic", 8, cmat=SC, cc=STONE_L)
+        cornice(ST, -6.4, 6.4, 12.7, 0.7, 0.45, STONE_L, 0, True); cornice(ST, -6.4, 6.4, 18.0, 0.7, 0.45, STONE_L, 0, True)
+        bx(ST, -6.6, 6.6, 5.9, 6.35, 0, 1.8, STONE_L, "xXZyY")
+        for i in range(34):
+            u = -6.5 + 13.0 * i / 33
+            rect(AU, u - 0.09, u + 0.09, 6.35, 7.35, GILT if i % 4 == 0 else IRON, 1.72)
+        bx(AU, -6.55, 6.55, 7.35, 7.47, 1.66, 1.78, GILT)
+        for u in us:
+            balustrade(ST, u - 0.95, u + 0.95, 13.4, 0.85, STONE_L, 0.05, 0.4)
+        y = 20.6
+        disc(SC, 0, y, 1.05, (0.18, 0.42, 0.62), 0.25, 20); ring(AU, 0, y, 1.05, 1.35, GILT, 0.3, 20)
+        for k in range(12):
+            t = math.pi * k / 6; bar(AU, (0.62 * math.sin(t), y + 0.62 * math.cos(t)), (0.95 * math.sin(t), y + 0.95 * math.cos(t)), 0.09, GILT, 0.28)
+        ball(AU, 0, y, 0.28, 0.35, GILT, 8, (1, 1, 0.3)); bar(AU, (0, y), (0.55, y + 0.5), 0.08, GILT, 0.33)
+        slab(ST, [(-2.6, 18.7), (2.6, 18.7), (1.7, 21.4), (0.8, 22.4), (-0.8, 22.4), (-1.7, 21.4)], -0.8, 0.2, STONE_L)
+        for s in (-1, 1):
+            figure(SC, s * 2.6, 18.7, 0.1, 3.4, STONE_L, robe=True, lean=-38 * s, seg=6); figure(SC, s * 4.9, 18.7, 0.1, 2.6, STONE_L, lean=-55 * s, robe=True, seg=5)
+            trophy(s * 5.6, 18.7, -0.2)
+    hip(SL, [(-6.4, zb + 6), (6.4, zb + 6), (6.4, zb - 0.3), (-6.4, zb - 0.3)], 18.6, 2.0, LEAD)
 
 
 def marble_court():
@@ -594,107 +701,84 @@ def marble_court():
 
 
 def chapel():
-    """The Royal Chapel: two orders of windows, a balustrade with statues, the tall slate roof (40 m) hipped
-    over the apse, gilded lead strips at the eaves and along the ridge, gilded oculi, the cross."""
+    """The Royal Chapel (Hardouin-Mansart and de Cotte, 1699–1710): the tall windows between Corinthian pilasters, the
+    statues of the balustrade and the steep slate roof with its gilded lead."""
     P = ccw(D["chapel"][0][0])
-    out = [extrude(P, FOUND, 26.0, stone(1.02), top_c=LEAD)]
     xs = [p[0] for p in P]; zs = [p[1] for p in P]
     cx = (min(xs) + max(xs)) / 2
-    for i in range(len(P)):
-        a, b = np.array(P[i]), np.array(P[(i + 1) % len(P)])
-        Lg = float(np.linalg.norm(b - a))
-        if Lg < 1.5:
-            continue
-        t = (b - a) / Lg
-        f = Face(a, t, np.array([t[1], -t[0]]))
-        out += [f.slab(-0.1, Lg + 0.1, FOUND, 1.0, -0.05, 0.25, STONE_D),
-                f.slab(-0.2, Lg + 0.2, 11.6, 12.3, -0.05, 0.45, stone(1.05)),
-                f.slab(-0.3, Lg + 0.3, 25.2, 26.0, -0.05, 0.6, stone(1.06))]
-        n = max(1, int(round(Lg / 4.4)))
-        s = Lg / n
-        for k in range(n):
-            u = s * (k + 0.5)
-            if s > 2.6:
-                out.append(f.poly(arch_pts(u, 2.0, 8.6, 1.1), GLASS, 0.06))
-                out.append(f.poly(arch_pts(u, 14.0, 22.6, 1.25), GLASS, 0.06))
-        for k in range(n + 1):
-            u = min(max(s * k, 0.4), Lg - 0.4)
-            out.append(f.slab(u - 0.4, u + 0.4, 12.3, 25.2, -0.05, 0.35, stone(1.04)))
-        out += [f.slab(-0.05, Lg + 0.05, 26.0, 26.25, -0.3, 0.15, stone(1.04)),
-                f.slab(0.0, Lg, 26.25, 27.0, -0.2, 0.0, stone(0.86)),
-                f.slab(-0.05, Lg + 0.05, 27.0, 27.3, -0.3, 0.15, stone(1.04))]
-        for k in range(0, n + 1, 2):
-            u = min(max(s * k, 0.4), Lg - 0.4)
-            p = f.P(u, 0, -0.1)
-            out.append(statue(p[0], 27.3, p[2], 2.2))
-    # the roof: from the eave ring (inset 1.5 m) at 27 m to a ridge along the axis at 40 m
-    Q = offset(P, -1.5)
-    zr0, zr1 = min(zs) + 12.5, max(zs) - 4.0                        # hipped over the apse (−z), long ridge
-    V, F = [], []
-    E, R = 27.0, 40.0
-    for i in range(len(Q)):
-        j = (i + 1) % len(Q)
-        a, b = Q[i], Q[j]
-        ra = (cx, R, min(max(a[1], zr0), zr1)); rb = (cx, R, min(max(b[1], zr0), zr1))
-        o = len(V)
-        V += [(a[0], E, a[1]), (b[0], E, b[1]), rb, ra]
-        F += [(o, o + 2, o + 1), (o, o + 3, o + 2)]
-    out.append(Mesh(V, F, SLATE))
-    out.append(cap(Q, E, LEAD))
-    for i in range(len(Q)):                                                   # gilded strip at the eave
-        a, b = np.array(Q[i]), np.array(Q[(i + 1) % len(Q)])
-        Lg = float(np.linalg.norm(b - a))
-        if Lg > 0.3:
-            t = (b - a) / Lg
-            out.append(Face(a, t, np.array([t[1], -t[0]])).slab(-0.1, Lg + 0.1, E, E + 0.6, -0.25, 0.1, GILT))
-    out.append(B(cx - 0.4, cx + 0.4, R - 0.3, R + 1.3, zr0, zr1, GILT))                   # the ridge crest
-    for z in np.linspace(zr0, zr1, 9):
-        out.append(cyl(0.3, 0.0, 1.2, GILT, 6).T(cx, R + 1.2, z))
-    for zz in (zr0, zr1):                                                    # gilded groups at the ends
-        out.append(lathe([(0, 0), (1.1, 0), (0.8, 1.4), (1.0, 2.2), (0, 2.8)], GILT, 8).T(cx, R + 0.4, zz))
-    ze = zr0                                                                 # the cross over the apse end
-    out.append(sphere(0.5, GILT, 8, 5).T(cx, R + 3.4, ze))
-    out.append(B(cx - 0.12, cx + 0.12, R + 3.6, R + 6.6, ze - 0.12, ze + 0.12, GILT))
-    out.append(B(cx - 0.9, cx + 0.9, R + 5.4, R + 5.7, ze - 0.12, ze + 0.12, GILT))
-    # gilded oculi on the slopes
-    for s in (-1, 1):
-        for z in np.linspace(zr0 + 2, zr1 - 2, 3):
-            hw = (max(xs) - min(xs)) / 2 - 1.5
-            x = cx + s * hw * 0.45
-            y = E + (R - E) * 0.55
-            out.append(cyl(0.8, 0.8, 0.3, GILT, 10).R(0, 0, math.pi / 2).T(x, y, z))
-    return out
+    for a, b, Lg in sides(P):
+        with side(a, b):
+            n = max(1, int(round(Lg / 4.4))); g = Lg / n
+            us = [-Lg / 2 + (i + 0.5) * g for i in range(n)]
+            al = [q for u in us for q in (op(u, min(1.9, 0.5 * g), 2.0, 8.8, min(1.9, 0.5 * g) / 2), op(u, min(2.3, 0.56 * g), 13.6, 23.2, min(2.3, 0.56 * g) / 2))] if g > 2.0 else []
+            wall(ST, -Lg / 2, Lg / 2, FOUND, 26.0, WALL, 0, al)
+            for o in al:
+                recess(ST, o, 0.5, SHADE, GLASS, pmat=GL); band(ST, o, 0.25, STONE_L, 0.12); panes(o, 0.5, 3)
+            for i in range(n + 1):
+                u = min(max(-Lg / 2 + i * g, -Lg / 2 + 0.4), Lg / 2 - 0.4)
+                if g > 1.8:
+                    bx(ST, u - 0.4, u + 0.4, 12.4, 24.1, 0, 0.3, STONE_L, "xXZ"); bx(ST, u - 0.52, u + 0.52, 24.1, 25.0, 0, 0.42, STONE_L, "xXZy"); bx(ST, u - 0.55, u + 0.55, FOUND, 11.4, 0, 0.6, WALL, "xXZY")
+                    if i < n:
+                        stat(u, 27.4, -0.1)
+            rect(ST, -Lg / 2, Lg / 2, 0, 1.0, SHADE, 0.2); cornice(ST, -Lg / 2 - 0.2, Lg / 2 + 0.2, 11.4, 0.9, 0.5, STONE_L); cornice(ST, -Lg / 2 - 0.3, Lg / 2 + 0.3, 25.0, 1.0, 0.7, STONE_L)
+            if Lg > 1.5:
+                balusters(-Lg / 2, Lg / 2, 26.0, 1.3, 0.05)
+    mesh(SL, cap(P, 26.0, LEAD))
+    Q = [tuple(q) for q in offset(P, -1.5)]
+    zr0, zr1 = min(zs) + 12.5, max(zs) - 4.0
+    E, R = 26.6, 40.0
+    rid = lambda q: (cx, min(max(q[1], zr0), zr1))                              # noqa: E731
+    loop(SL, Q, E, [rid(q) for q in Q], R, SLATE, "up")
+    loop(ST, Q, 26.0, Q, E, WALL, "out")
+    for a, b, Lg in sides(Q):
+        with side(a, b):
+            bx(AU, -Lg / 2, Lg / 2, E - 0.1, E + 0.45, -0.2, 0.12, GILT, "zZY")
+    for i in range(len(Q)):                                                    # gilded hips over the apse
+        q = Q[i]
+        if q[1] < zr0 - 1:
+            limb(AU, (q[0], E, q[1]), (cx, R, zr0), 0.16, 0.12, GILT, 4)
+    bx(AU, cx - 0.35, cx + 0.35, R - 0.3, R + 0.5, zr0, zr1, GILT)
+    for i, z in enumerate(np.linspace(zr0, zr1, 19)):
+        lat(AU, [(0.3, R + 0.5), (0.45, R + 1.0), (0.0, R + (1.9 if i % 3 == 0 else 1.4))], GILT, 5, cx, z)
+    for z, an in ((zr0, 180), (zr1, 0)):
+        with at(an, cx, z):
+            for s in (-1, 1):
+                lat(AU, [(0.45, R + 0.3), (0.5, R + 1.6), (0.0, R + 2.7)], GILT, 6, s * 0.7, 0.3); add(AU, [(s * 0.8, R + 1.7, 0.2), (s * 2.1, R + 2.9, 0.2), (s * 1.5, R + 1.2, 0.2)], GILT, (0, 0, 1))
+    bx(AU, cx - 0.12, cx + 0.12, R + 1, R + 5.6, zr0 - 0.12, zr0 + 0.12, GILT); bx(AU, cx - 1.0, cx + 1.0, R + 4.1, R + 4.35, zr0 - 0.12, zr0 + 0.12, GILT); ball(AU, cx, R + 2.2, zr0, 0.55, GILT, 8)
+    hw = (max(xs) - min(xs)) / 2 - 1.5
+    for s in (-1, 1):                                                          # the lucarnes
+        with at(90 * s, cx + s * hw * 0.62, 0):
+            for z in np.linspace(zr0 + 1, zr1 - 2, 4):
+                u = -s * z
+                y = E + (R - E) * 0.38
+                bx(SL, u - 0.8, u + 0.8, y - 0.8, y + 0.9, -2.2, 0.0, SLATE, "xXY"); disc(GL, u, y, 0.55, GLASS, 0.03, 10); ring(AU, u, y, 0.55, 0.95, GILT, 0.1, 10); ball(AU, u, y + 1.2, 0, 0.35, GILT, 5, (1.3, 0.8, 0.5))
 
 
 def ministers():
     """The two Ailes des Ministres on the Cour d'Honneur: brick and stone, three floors, slate mansards."""
-    out = []
     for P, rl in D["min_parts"]:
         P = ccw(P)
-        y0 = float(court_level(max(p[1] for p in P)))                  # the ground at its upper (palace) end
-        yb = float(court_level(min(p[1] for p in P))) - 3.0 - y0          # built at y = 0, then set at y0
+        y0 = float(court_level(max(p[1] for p in P)))
+        yb = float(court_level(min(p[1] for p in P))) - 3.0 - y0
         E = 12.4
-        part = [extrude(P, yb, E, BRICK, top_c=SLATE)]
-        for i in range(len(P)):
-            a, b = np.array(P[i]), np.array(P[(i + 1) % len(P)])
-            Lg = float(np.linalg.norm(b - a))
-            if Lg < 3:
-                continue
-            t = (b - a) / Lg
-            f = Face(a, t, np.array([t[1], -t[0]]))
-            n = max(1, int(round(Lg / 4.0)))
-            part += [f.slab(-0.1, Lg + 0.1, yb, 0.8, -0.05, 0.25, STONE_D),
-                     f.slab(-0.3, Lg + 0.3, E - 0.6, E, -0.05, 0.55, stone(1.05))]
-            for k in range(n + 1):
-                u = min(max(Lg * k / n, 0.45), Lg - 0.45)
-                part.append(f.slab(u - 0.45, u + 0.45, 0.8, E - 0.6, -0.05, 0.12, stone(1.02)))
-            for k in range(n):
-                u = Lg * (k + 0.5) / n
-                for wy, h in ((1.0, 2.8), (4.8, 3.0), (8.6, 2.6)):
-                    part.append(f.poly(rect_pts(u, wy + h / 2, 1.3, h), GLASS, 0.06))
-        part += mansard(P, E, 3.0 + 2.2 * rl, 2.6, gild=False, dormers="all")
-        out.append(merge(part).T(0, y0, 0))
-    return out
+        with at(0, 0, 0, y0):
+            fs = []
+            for a, b, Lg in sides(P):
+                with side(a, b):
+                    if Lg < 3:
+                        rect(BR, -Lg / 2, Lg / 2, yb, E, BRICK); cornice(ST, -Lg / 2, Lg / 2, E - 0.6, 0.6, 0.5, STONE_L); continue
+                    n = max(1, int(round(Lg / 4.0)))
+                    us = [-Lg / 2 + (i + 0.5) * Lg / n for i in range(n)]
+                    ro = [(0.9, 3.8), (4.8, 7.8), (8.7, 11.1)]
+                    grid(BR, -Lg / 2, Lg / 2, yb, E, ro, [(u, 1.3) for u in us], BRICK, 0.28, glass=GLASS, share=0.0, seed=n, mull=False)
+                    for i in range(n + 1):
+                        if i % 3 == 0 or i == n:
+                            u = min(max(-Lg / 2 + i * Lg / n, -Lg / 2 + 0.45), Lg / 2 - 0.45)
+                            rect(ST, u - 0.42, u + 0.42, 0.8, E - 0.6, STONE_L, 0.09)
+                    rect(ST, -Lg / 2, Lg / 2, yb, 0.8, SHADE, 0.12); cornice(ST, -Lg / 2 - 0.3, Lg / 2 + 0.3, E - 0.6, 0.6, 0.5, STONE_L)
+                d = np.array([(a[0] - b[0]) / Lg, (a[1] - b[1]) / Lg])
+                fs.append((Face(b, d, np.array([d[1], -d[0]])), Lg))
+            mansard(P, E, 3.0 + 2.2 * rl, 2.6, gild=False, faces=[x for x in fs if x[1] > 6])
 
 
 # ── Forecourts, gates and the statue of Louis XIV ────────────────────────────
@@ -714,113 +798,100 @@ def court_cap(P, c, levfn, y_off=0.0, skirt=3.0):
     return [top, Mesh(V, F, STONE_D)]
 
 
-def gate_line(pts, h, levfn, gold_top=True, spacing=1.4):
-    """A wrought-iron railing on a stone plinth: black bars with gilded tips and rails."""
-    pts = densify(pts, 2.0, closed=False)
-    ys = [float(levfn(p[1])) for p in pts]
-    out = [ribbon(pts, ys, 0.9, 0.7, STONE_D), ribbon(pts, [y + 0.7 for y in ys], 0.1, h, IRON, cap_top=False)]
-    if gold_top:
-        out.append(ribbon(pts, [y + 0.7 + h - 0.35 for y in ys], 0.18, 0.25, GILT))
-        out.append(ribbon(pts, [y + 1.2 for y in ys], 0.16, 0.18, GILT))
-    acc = 0.0
-    for (a, b), ya in zip(zip(pts, pts[1:]), ys):
+def railing(pts, h, spacing=0.6):
+    """Wrought iron between stone plinth and gilded spikes."""
+    pts = densify(simple(pts, 0.05, False), 6.0, closed=False)
+    for a, b in zip(pts, pts[1:]):
         Lg = math.dist(a, b)
-        k = int((acc + Lg) // spacing) - int(acc // spacing)
-        for j in range(k):
-            t = ((int(acc // spacing) + j + 1) * spacing - acc) / max(Lg, 1e-6)
-            x, z = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
-            out.append(cyl(0.09, 0.0, 0.45, GILT, 4, caps=False).T(x, ya + 0.7 + h - 0.1, z))
-        acc += Lg
-    return out
+        y = float(court_level((a[1] + b[1]) / 2))
+        n = max(1, int(Lg / spacing))
+        with side(a, b):
+            bx(ST, -Lg / 2, Lg / 2, y - 1.0, y + 0.6, -0.4, 0.4, SHADE, "zZY")
+            for v, t, c, m in ((0.8, 0.09, IRON, IR), (1.5, 0.12, GILT, AU), (h, 0.12, GILT, AU)):
+                rect(m, -Lg / 2, Lg / 2, y + v, y + v + t, c, 0.04); add(m, [(-Lg / 2, y + v, -0.04), (Lg / 2, y + v, -0.04), (Lg / 2, y + v + t, -0.04), (-Lg / 2, y + v + t, -0.04)], c, (0, 0, -1))
+            for i in range(n):
+                u = -Lg / 2 + (i + 0.5) * Lg / n
+                for w in (1, -1):
+                    add(IR, [(u - 0.035, y + 0.6, 0.02 * w), (u + 0.035, y + 0.6, 0.02 * w), (u + 0.035, y + h + 0.2, 0.02 * w), (u - 0.035, y + h + 0.2, 0.02 * w)], IRON, (0, 0, w))
+                    add(AU, [(u - 0.1, y + h + 0.2, 0.02 * w), (u + 0.1, y + h + 0.2, 0.02 * w), (u, y + h + 0.75, 0.02 * w)], GILT, (0, 0, w))
+            bx(IR, -Lg / 2 - 0.12, -Lg / 2 + 0.12, y, y + h + 0.5, -0.12, 0.12, IRON, "xXzZ"); ball(AU, -Lg / 2, y + h + 0.8, 0, 0.28, GILT, 5, (1, 1.4, 1))
 
 
 def pier(x, z, y, h, w=1.4, top=None):
-    out = [B(x - w / 2, x + w / 2, y - 1.0, y + h, z - w / 2, z + w / 2, stone(1.04)),
-           B(x - w / 2 - 0.15, x + w / 2 + 0.15, y + h, y + h + 0.35, z - w / 2 - 0.15, z + w / 2 + 0.15, stone(1.06))]
-    if top == "group":
-        out.append(statue(x, y + h + 0.35, z, 3.0, c=STONE_L))
+    bx(ST, x - w / 2, x + w / 2, y - 1.0, y + h, z - w / 2, z + w / 2, WALL, "xXzZ"); bx(ST, x - w / 2 - 0.2, x + w / 2 + 0.2, y + h, y + h + 0.4, z - w / 2 - 0.2, z + w / 2 + 0.2, STONE_L, "xXzZYy")
+    if top == "group":                                                         # the Victories over the Empire and over Spain
+        with at(180, x, z):
+            figure(SC, 0, y + h + 0.4, 0, 3.0, STONE_L, robe=True, wings=1.0, seg=6); figure(SC, 0.8, y + h + 0.4, 0.4, 1.6, STONE_L, robe=True, seg=5)
     elif top == "urn":
-        out.append(urn(x, y + h + 0.35, z, 1.2))
-    return out
+        mesh(SC, urn_(x, y + h + 0.4, z, 1.3))
 
 
-def courts():
+def royal_gate(mid, t):
+    """The gate of the Grille royale: gilded posts, the arms of France and the crown."""
+    y = float(court_level(mid[1]))
+    a, b = np.array(mid) - t * 4.0, np.array(mid) + t * 4.0
+    if b[0] > a[0]:
+        a, b = b, a
+    with side(tuple(a), tuple(b)):
+        for s in (-1, 1):
+            for u in (2.7, 4.0):
+                bx(IR, s * u - 0.22, s * u + 0.22, y, y + 5.4, -0.22, 0.22, IRON, "xXzZ"); bx(AU, s * u - 0.3, s * u + 0.3, y + 5.4, y + 5.7, -0.3, 0.3, GILT); ball(AU, s * u, y + 6.1, 0, 0.35, GILT, 6)
+                rect(AU, s * u - 0.12, s * u + 0.12, y + 1.0, y + 5.0, GILT, 0.24)
+        bx(AU, -4.2, 4.2, y + 5.0, y + 5.3, -0.12, 0.12, GILT)
+        for i in range(18):
+            u = -2.4 + 4.8 * (i + 0.5) / 18
+            bx(IR, u - 0.03, u + 0.03, y + 0.1, y + 5.0, -0.03, 0.03, IRON, "xXzZ")
+        slab(AU, [(-3.4, y + 5.3), (3.4, y + 5.3), (2.3, y + 6.2), (1.2, y + 7.4), (-1.2, y + 7.4), (-2.3, y + 6.2)], -0.05, 0.05, GILT)
+        for w in (1, -1):
+            ball(AU, 0, y + 6.5, 0.1 * w, 0.75, (0.20, 0.32, 0.60), 8, (0.9, 1.1, 0.2))
+        ball(AU, 0, y + 7.9, 0, 0.7, GILT, 8, (1, 0.8, 1)); bx(AU, -0.1, 0.1, y + 8.3, y + 9.2, -0.1, 0.1, GILT)
+
+
+def court_works():
     out = []
-    for key, c in (("royale", SETT), ("honneur", tint(SETT, 0.03)), ("cour_princes", SETT), ("cour_haute", SETT),
-                   ("cour_basse", SETT)):
+    for key, c in (("royale", SETT), ("honneur", tint(SETT, 0.03)), ("cour_princes", SETT), ("cour_haute", SETT), ("cour_basse", SETT)):
         for rings in D[key]:
             out += court_cap(rings[0], c, court_level, 0.0)
     for rings in D["place"]:
         out += court_cap(rings[0], (0.66, 0.64, 0.60), court_level, 0.0)
-    # the Royal Gate (Grille royale, rebuilt 2008): black and gold, with the gilded crowned gate in the middle
-    g = D["grille_royale"]
-    out += gate_line(g, 3.4, court_level)
-    mid = min(g, key=lambda p: abs(p[0]))
-    i = g.index(mid)
+    mesh("losas", merge(out))
+    g = [tuple(p) for p in D["grille_royale"]]
+    mid = min(g, key=lambda p: abs(p[0])); i = g.index(mid)
     a, b = np.array(g[max(i - 1, 0)]), np.array(g[min(i + 1, len(g) - 1)])
     t = (b - a) / (np.linalg.norm(b - a) or 1)
-    y = float(court_level(mid[1]))
-    for s in (-1, 1):
-        p = np.array(mid) + t * s * 4.5
-        out += pier(p[0], p[1], y, 4.6, 1.3, "urn")
-    n = np.array([t[1], -t[0]])
-    f = Face(np.array(mid) - t * 3.8, t, n)
-    out.append(f.slab(0, 7.6, y + 0.7, y + 5.2, -0.06, 0.06, IRON))
-    out.append(f.slab(0, 7.6, y + 4.9, y + 5.5, -0.12, 0.12, GILT))
-    out.append(f.poly([(1.2, y + 5.5), (6.4, y + 5.5), (5.4, y + 7.4), (3.8, y + 8.3), (2.2, y + 7.4)], GILT, 0.0))
-    out.append(f.poly([(1.2, y + 5.5), (6.4, y + 5.5), (5.4, y + 7.4), (3.8, y + 8.3), (2.2, y + 7.4)], GILT, -0.02))
-    p = f.P(3.8, 0, 0)
-    out.append(sphere(0.7, GILT, 8, 5).S(1, 0.8, 1).T(p[0], y + 8.6, p[2]))                    # the crown
-    out.append(cyl(0.12, 0.0, 1.0, GILT, 4).T(p[0], y + 9.1, p[2]))
-    # Grille d'honneur on the Place d'Armes, between its two piers crowned by sculpture groups
+    railing(g, 3.6)
+    royal_gate(mid, t)
     g = D["grille_honneur"]
-    out += gate_line([g[0], g[-1]], 2.8, court_level)
+    railing([g[0], g[-1]], 3.0)
     for p in (g[0], g[-1]):
-        out += pier(p[0], p[1], float(court_level(p[1])), 4.2, 2.0, "group")
-    # the balustraded walls of the Cour d'Honneur and its retaining walls
-    for line in D["balustrades"]:
-        pts = densify(line, 3.0, closed=False)
-        if len(pts) < 2:
-            continue
-        ys = [float(court_level(p[1])) for p in pts]
-        out.append(ribbon(pts, ys, 0.7, 1.15, stone(1.03)))
-    for line in D["court_walls"]:
-        pts = densify(line, 3.0, closed=False)
-        ys = [float(court_level(p[1])) for p in pts]
-        out.append(ribbon(pts, ys, 0.8, 1.0, stone(0.98)))
-    out += louis_xiv(*D["statue"])
-    return out
-
-
-def louis_xiv(x, z):
-    """The equestrian statue of Louis XIV (Cartellier and Petitot, 1836) on its 4 m pedestal, facing the
-    Avenue de Paris (−z). Bronze, 5.5 m."""
+        pier(p[0], p[1], float(court_level(p[1])), 4.2, 2.6, "group")
+    for line in D["balustrades"] + D["court_walls"]:
+        pts = densify(simple(line, 0.15, False), 13.0, closed=False)
+        for a, b in zip(pts, pts[1:]):
+            l = math.dist(a, b)
+            if l < 0.3:
+                continue
+            y = float(court_level((a[1] + b[1]) / 2))
+            with side(a, b):
+                bx(ST, -l / 2, l / 2, y - 1.0, y + 0.15, -0.3, 0.3, SHADE, "zZY"); balusters(-l / 2, l / 2, y + 0.1, 1.15, 0.12, step=1.6); bx(ST, -l / 2 - 0.3, -l / 2 + 0.3, y, y + 1.4, -0.3, 0.3, STONE_L, "xXzZY")
+    # Louis XIV on horseback (Cartellier and Petitot, 1836), facing the Avenue de Paris
+    x, z = D["statue"]
     y = float(court_level(z))
-    out = [B(x - 1.6, x + 1.6, y - 1.0, y + 0.6, z - 3.4, z + 3.4, STONE_D),
-           B(x - 1.25, x + 1.25, y + 0.6, y + 3.6, z - 2.7, z + 2.7, stone(1.05)),
-           B(x - 1.4, x + 1.4, y + 3.6, y + 4.0, z - 2.9, z + 2.9, stone(1.07))]
-    y0 = y + 4.0
-    out.append(sphere(1.0, BRONZE, 10, 6).S(0.55, 0.62, 1.45).T(x, y0 + 2.0, z))              # the horse's body
-    for dx in (-0.35, 0.35):
-        out.append(B(x + dx - 0.12, x + dx + 0.12, y0, y0 + 1.7, z - 1.05, z - 0.8, BRONZE))
-        out.append(B(x + dx - 0.12, x + dx + 0.12, y0, y0 + 1.7, z + 0.85, z + 1.1, BRONZE))
-    out.append(cyl(0.3, 0.22, 1.5, BRONZE, 8).R(-0.6, 0, 0).T(x, y0 + 2.2, z - 1.2))           # neck
-    out.append(sphere(0.32, BRONZE, 8, 4).S(0.8, 0.8, 1.6).T(x, y0 + 3.2, z - 2.0))            # head
-    out.append(lathe([(0, 0), (0.38, 0.0), (0.35, 0.8), (0.2, 1.1), (0, 1.15)], BRONZE, 8).T(x, y0 + 2.6, z + 0.2))
-    out.append(sphere(0.2, BRONZE, 6, 4).T(x, y0 + 3.95, z + 0.2))
-    out.append(cyl(0.05, 0.05, 1.4, BRONZE, 4).R(0.9, 0, 0).T(x + 0.45, y0 + 3.0, z + 0.2))    # the baton
-    return out
+    bx(ST, x - 2.0, x + 2.0, y - 1.0, y + 0.6, z - 3.8, z + 3.8, SHADE, "xXzZY"); bx(ST, x - 1.3, x + 1.3, y + 0.6, y + 3.6, z - 2.8, z + 2.8, STONE_L, "xXzZ"); bx(ST, x - 1.5, x + 1.5, y + 3.6, y + 4.0, z - 3.0, z + 3.0, STONE_L, "xXzZYy")
+    horse(IR, x, y + 4.0, z, 2.9, BRONZE, ang=90, rear=0.05, seg=7)
+    with at(180, x, z):
+        figure(IR, 0, y + 5.5, 0, 3.9, BRONZE, ra=((-0.3, 0.72, 0.15), (-0.5, 0.78, 0.35)), ll=((0.2, 0.36, 0.14), (0.2, 0.14, 0.02)), rl=((-0.2, 0.36, 0.14), (-0.2, 0.14, 0.02)), seg=6)
 
 
 # ── The gardens ──────────────────────────────────────────────────────────────
-GRID = 12.0
+GRID = 16.0
 
 
 def in_scope(x, z):
     """the Petit Parc to the Apollo fountain, the head of the Grand Canal; not the town side of the palace"""
     x = np.asarray(x, float); z = np.asarray(z, float)
     ok = ((np.abs(x) <= 432) & (z >= -60) & (z <= 845)) | ((np.abs(x) <= 150) & (z >= 845) & (z <= 1060))
-    ok &= ~((np.abs(x) < 60) & (z < 20))                       # the Cour Royale and the Cour de Marbre
+    ok &= ~((np.abs(x) < 44) & (z < 20)); ok &= ~((np.abs(x) < 60) & (z < -44))                       # the Cour Royale and the Cour de Marbre
     ok &= ~((x > 336) & (z < 152))                            # the road below the Orangerie
     ok &= ~((x > 198) & (z < -36))                            # the Orangerie's east gallery and the town
     ok &= ~((x < -211) & (z < -30))                           # the town beyond the north end of the palace
@@ -861,7 +932,7 @@ def ground():
             cx, cz = X[j, i] + GRID / 2, Z[j, i] + GRID / 2
             if not in_scope(cx, cz):
                 continue
-            if all(fm[c] for c in cs) or all(inpal[c] for c in cs):
+            if all(fm[c] for c in cs) or (all(inpal[c] for c in cs) and all(inside(cx + dx, cz + dz, pal[0]) for dx in (-8, 0, 8) for dz in (-8, 0, 8))):
                 continue
             for c in cs:
                 if idx[c] < 0:
@@ -894,12 +965,22 @@ def lawns():
     out = []
     for k, (outer, holes) in enumerate(D["grass"]):
         out.append(surface(outer, holes, 0.12, GRASS, seed=k))
+        xs = [p[0] for p in outer]; zs = [p[1] for p in outer]
+        if max(zs) < 175 and min(zs) > -45 and abs(ring_area(ccw(outer))) > 180 and not holes:            # the parterres: box and flowers along the edge
+            Q = offset(ccw(simple(outer, 0.5)), -1.3)
+            if abs(ring_area(Q)) < abs(ring_area(ccw(outer))):
+                Q = [tuple(q) for q in Q] + [tuple(Q[0])]
+                y = L(np.array([q[0] for q in Q]), np.array([q[1] for q in Q]))
+                rb = ribbon(Q, y, 1.7, 0.55, BOX)
+                rb.c = np.asarray(rb.c) * np.random.default_rng(k).uniform(0.85, 1.35, (len(rb.c), 1)) if np.ndim(rb.c) == 2 else rb.c
+                mesh("jardin", rb)
     return out
 
 
 def basin(outer, holes, name, rim_w=0.5):
     """A basin: the water level with its stone rim (a curb on the low side of sloping ground)."""
     out = []
+    outer = simple(outer, 0.4)
     Pd = densify(outer, 6.0)
     lv = L(np.array([p[0] for p in Pd]), np.array([p[1] for p in Pd]))
     P = ccw(outer)
@@ -909,7 +990,7 @@ def basin(outer, holes, name, rim_w=0.5):
     rw = 0.9 if big else rim_w
     rim = offset(P, rw)
     out.append(extrude(rim, ylo, yw + 0.45, stone(1.02), holes=[P]))
-    out.append(cap(P, yw + 0.2, WATER, holes=[ccw(h) for h in holes] if holes else ()))
+    mesh("water", cap(P, yw + 0.2, WATER, holes=[ccw(h) for h in holes] if holes else ()))
     for h in holes:                                                     # islands (statue plinths)
         out.append(extrude(ccw(h), yw, yw + 0.7, stone(1.04)))
     xs = [p[0] for p in P]; zs = [p[1] for p in P]
@@ -920,9 +1001,9 @@ def basin(outer, holes, name, rim_w=0.5):
     elif name == "Bassin d'Apollon":
         out += apollo(cx, cz, yw)
     elif 40 < A < 1500:                                                 # a central group or jet
-        out.append(lathe([(0.9, 0), (0.6, 0.6), (0.9, 1.1), (0.3, 1.5), (0.0, 1.6)], stone(1.05), 8).T(cx, yw, cz))
+        out.append(lathe([(0.9, 0), (0.6, 0.6), (0.9, 1.1), (0.0, 1.6)], stone(1.05), 6).T(cx, yw, cz))
         if A > 120:
-            out.append(statue(cx, yw + 1.5, cz, 2.0, c=BRONZE if A > 300 else GILT))
+            out.append(statue_(cx, yw + 1.5, cz, 2.0, c=BRONZE if A > 300 else GILT))
     return out
 
 
@@ -935,22 +1016,21 @@ def latona(cx, cz, yw):
         out.append(extrude(ring, yw - 0.5, yw + 0.8 * (k + 1), (0.84, 0.76, 0.72) if k % 2 else stone(1.04)))
         for a in np.linspace(0, 2 * math.pi, 6, endpoint=False):
             out.append(sphere(0.35, GILT, 4, 3).S(1, 0.6, 1).T(cx + (rx - 0.4) * math.cos(a), yw + 0.8 * (k + 1), cz + (rz - 0.4) * math.sin(a)))
-    out.append(statue(cx, yw + 3.2, cz, 3.0))
+    out.append(statue_(cx, yw + 3.2, cz, 3.0))
     return out
 
 
 def apollo(cx, cz, yw):
-    """The Apollo fountain: the gilded lead group of Apollo's chariot rising from the water, heading west."""
-    out = []
-    for dx in (-2.4, -0.8, 0.8, 2.4):                                  # four horses abreast
-        out.append(sphere(1.0, GILT, 8, 5).S(0.5, 0.6, 1.3).T(cx + dx, yw + 1.3, cz + 3.2))
-        out.append(cyl(0.25, 0.2, 1.2, GILT, 6).R(0.5, 0, 0).T(cx + dx, yw + 1.5, cz + 4.2))
-        out.append(sphere(0.3, GILT, 6, 4).S(0.8, 0.8, 1.5).T(cx + dx, yw + 2.6, cz + 4.9))
-    out.append(lathe([(0, 0), (2.0, 0.2), (2.2, 1.4), (1.6, 1.8), (0, 1.8)], GILT, 10).S(1.0, 1.0, 1.4).T(cx, yw, cz - 0.6))
-    out.append(statue(cx, yw + 1.8, cz - 0.6, 2.6, c=GILT))
-    for dx in (-4.5, 4.5):                                             # tritons and dolphins
-        out.append(sphere(0.6, GILT, 6, 4).S(1, 0.7, 1.4).T(cx + dx, yw + 0.4, cz + 1.5))
-    return out
+    """The Apollo fountain: the gilded lead group of the chariot of the Sun rising from the water (Tuby, 1671)."""
+    for k, dx in enumerate((-3.0, -1.0, 1.0, 3.0)):
+        horse(AU, cx + dx, yw - 0.6, cz + 3.4 - 0.6 * abs(dx) / 3, 2.3, GILT, ang=-90, rear=0.55, seg=4)
+    lat(AU, [(0.2, yw), (2.0, yw + 0.2), (2.2, yw + 1.4), (1.6, yw + 1.7), (0.0, yw + 1.8)], GILT, 10, cx, cz - 1.4)
+    figure(AU, cx, yw + 1.6, cz - 1.4, 3.2, GILT, robe=True, seg=6)
+    for dx, dz in ((-5.5, 2.5), (5.5, 2.5), (-4.5, -4.5), (4.5, -4.5)):
+        ball(AU, cx + dx, yw + 0.4, cz + dz, 0.9, GILT, 6, (1, 0.6, 1.6)); lat(AU, [(0.4, yw + 0.3), (0.45, yw + 1.5), (0.0, yw + 2.3)], GILT, 5, cx + dx, cz + dz)
+    for dx, h in ((-1.6, 9), (0, 16), (1.6, 9)):
+        lat("water", [(0.35, yw + 0.3), (0.2, yw + 0.6 * h), (0.5, yw + h), (0.0, yw + h + 0.4)], (0.86, 0.91, 0.94), 6, cx + dx, cz + 6.5)
+    return []
 
 
 def basins():
@@ -963,7 +1043,7 @@ def basins():
         for outer, holes in items:
             out.append(extrude(ccw(outer), -0.8, 0.35, MARBLE, holes=holes))
             for h in holes:
-                out.append(cap(ccw(h), 0.18, WATER))
+                mesh("water", cap(ccw(h), 0.18, WATER))
             # the bronze river gods and nymphs on the rims
             P = ccw(outer)
             xs = [p[0] for p in P]; zs = [p[1] for p in P]
@@ -971,7 +1051,7 @@ def basins():
             hx, hz = (max(xs) - min(xs)) / 2, (max(zs) - min(zs)) / 2
             for ux, uz in ((0, 1), (0, -1), (1, 0.45), (-1, 0.45), (1, -0.45), (-1, -0.45)):
                 x, z = cx + ux * (hx - 1.2), cz + uz * (hz - 1.2)
-                out.append(sphere(1.0, BRONZE, 8, 4).S(0.8, 0.7, 1.4).T(x, 0.9, z))
+                out.append(sphere(1.0, BRONZE, 5, 3).S(0.8, 0.7, 1.4).T(x, 0.9, z))
     return out
 
 
@@ -979,7 +1059,7 @@ def hedges():
     """Clipped box and yew: low broderie hedges in the parterres near the palace, taller palisades further out."""
     out = []
     for line, h in D["hedges"]:
-        pts = densify(line, 8.0, closed=False)
+        pts = densify(simple(line, 0.35 if line[0][1] < 330 else 0.8, False), 14.0, closed=False)
         xs = np.array([p[0] for p in pts]); zs = np.array([p[1] for p in pts])
         ys = L(xs, zs)
         near = (zs.mean() < 330) or (xs.mean() > 198 and zs.mean() < 152)
@@ -996,7 +1076,7 @@ def bridge_rings(outer, holes):
     return poly
 
 
-CELL = 11.0
+CELL = 18.0
 
 
 def bosquets():
@@ -1053,24 +1133,23 @@ def bosquets():
     return out
 
 
-def crown_tree(x, z, y, h, r, seed, c=FOL, trunk=True, seg=5):
-    out = []
-    if trunk:
-        out.append(cyl(0.25, 0.18, h * 0.55, BARK, 3, caps=False).T(x, y, z))
-    m = lathe([(r * 0.55, -r * 0.85), (r, -r * 0.2), (r * 0.8, r * 0.55), (0.0, r)], c, seg).S(1, (h * 0.55) / (2 * r) + 0.15, 1)
-    crumple(m, r * 0.18, 0.6 / r, seed)
-    m.T(x, y + h - (h * 0.55) / 2 - r * 0.5, z)
-    lo = m.v[:, 1].min(); hi = m.v[:, 1].max()
-    m.c = np.clip(np.outer(0.72 + 0.45 * (m.v[:, 1] - lo) / max(hi - lo, 1e-6), c), 0, 1)
-    out.append(m)
+def crown_tree(x, z, y, h, r, seed, c=FOL, trunk=True, seg=6):
+    """An alley tree: a rounded, slightly ragged crown on its trunk."""
+    R = np.random.default_rng(seed)
+    out = [cyl(0.25, 0.18, h * 0.4, BARK, 3, caps=False).T(x, y, z)] if trunk else []
+    m = lathe([(r * 0.5, h * 0.27), (r * 1.05, h * 0.5), (r * 0.8, h * 0.8), (0.0, h)], c, seg)
+    m.v += R.normal(0, r * 0.09, m.v.shape) * (m.v[:, 1:2] < h * 0.99)
+    m.R(0, R.uniform(0, 1), 0)
+    m.c = np.clip(np.outer(0.66 + 0.55 * (m.v[:, 1] - h * 0.27) / (h * 0.73), c), 0, 1)
+    out.append(m.T(x, y, z))
     return out
 
 
 def topiary(x, z, y, h, kind, c=BOX):
     if kind == "cone":
-        return [lathe([(h * 0.24, 0.0), (h * 0.2, h * 0.3), (0.0, h)], tint(c, 0.04), 5).T(x, y, z)]
+        return [lathe([(h * 0.24, 0.0), (0.0, h)], tint(c, 0.04), 6).T(x, y, z)]
     if kind == "cypress":
-        return [lathe([(0.6, 0.0), (0.75, h * 0.35), (0.35, h * 0.8), (0.0, h)], tint(c, 0.04), 5).T(x, y, z)]
+        return [lathe([(0.6, 0.0), (0.75, h * 0.4), (0.0, h)], tint(c, 0.04), 5).T(x, y, z)]
     return [lathe([(h * 0.2, 0.0), (h * 0.3, h * 0.25), (0.0, h * 0.6)], tint(c, 0.05), 5).T(x, y + h * 0.35, z)]
 
 
@@ -1085,7 +1164,7 @@ def trees():
             Lg = float(np.linalg.norm(b - a))
             while acc < Lg:
                 pts.append(a + (b - a) * acc / Lg)
-                acc += 15.0
+                acc += 20.0 if a[1] < 420 else 36.0
             acc -= Lg
     pts = np.array(pts)
     fm = forest_mask(pts[:, 0], pts[:, 1]) if len(pts) else np.zeros(0, bool)
@@ -1093,7 +1172,7 @@ def trees():
     ys = L(keep[:, 0], keep[:, 1])
     for k, (p, y) in enumerate(zip(keep, ys)):
         h = 13.0 + 3.0 * rng.random()
-        out += crown_tree(p[0], p[1], y, h, 3.4 + 0.6 * rng.random(), 300 + k, tint(FOL, 0.06))
+        out += crown_tree(p[0], p[1], y, h, 3.4 + 0.6 * rng.random(), 300 + k, tint(FOL, 0.06), p[1] < 420, 6 if p[1] < 420 else 5)
     tn = 0
     for x, z, h, sp in D["trees"]:
         y = float(L(x, z))
@@ -1104,7 +1183,7 @@ def trees():
         elif hh and hh > 8:
             out += crown_tree(x, z, y, hh, hh * 0.3, 900 + tn, tint(FOL, 0.05)); tn += 1
         elif z > 360:
-            out += crown_tree(x, z, y, 14.0, 4.0, 900 + tn, tint(FOL, 0.05)); tn += 1
+            out += crown_tree(x, z, y, 14.0, 4.0, 900 + tn, tint(FOL, 0.05), False, 5); tn += 1
         elif "broad" in sp:
             out += topiary(x, z, y, 3.0, "ball", (0.22, 0.38, 0.16))
         else:
@@ -1179,7 +1258,7 @@ def garden_steps():
         f = Face(a, t, np.array([t[1], -t[0]]))
         ya, yb = float(L(*a)), float(L(*b))
         k = max(2, int(n) if n else int(Lg / 0.4))
-        k = min(k, 10)
+        k = min(k, 4)
         for q in range(k):
             u0, u1 = Lg * q / k, Lg * (q + 1) / k
             y = ya + (yb - ya) * (q + 0.5) / k
@@ -1193,20 +1272,15 @@ def garden_steps():
 
 def main():
     load_data()
-    out_dir = ROOT / "models" / QID
-    out_dir.mkdir(parents=True, exist_ok=True)
-    groups = [("palace", merge(palace())), ("chapel", merge(chapel())), ("ministers", merge(ministers())),
-              ("courts", merge(courts())), ("ground", ground()), ("lawns", merge(lawns())),
-              ("basins", merge(basins())), ("hedges", merge(hedges())), ("bosquets", merge(bosquets())),
-              ("trees", merge(trees())), ("orangerie", merge(orangerie())), ("steps", merge(garden_steps()))]
-    gilt = [(n, m) for n, m in groups]
-    for n, m in groups:
-        print(f"  {n:10s} {m.tris:7d} triangles")
-    tris, size = write_glb(str(out_dir / "model.glb"), gilt)
-    allv = np.vstack([m.v for _, m in groups if len(m.v)])
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB")
-    print("extent x %.1f..%.1f  y %.1f..%.1f  z %.1f..%.1f" % (allv[:, 0].min(), allv[:, 0].max(), allv[:, 1].min(),
-                                                             allv[:, 1].max(), allv[:, 2].min(), allv[:, 2].max()))
+    from archkit import D as DD
+    cnt = lambda: sum(len(f) for v in DD.values() for f in v[1])               # noqa: E731
+    k = 0
+    for name, fn in (("palace", palace), ("chapel", chapel), ("ministers", ministers), ("courts", court_works), ("ground", lambda: mesh("suelo", ground())), ("lawns", lambda: mesh("suelo", merge(lawns()))),
+                     ("basins", lambda: mesh("suelo", merge(basins()))), ("hedges", lambda: mesh("jardin", merge(hedges()))), ("bosquets", lambda: mesh("jardin", merge(bosquets()))),
+                     ("trees", lambda: mesh("jardin", merge(trees()))), ("orangerie", lambda: mesh("suelo", merge(orangerie()))), ("steps", lambda: mesh("suelo", merge(garden_steps())))):
+        fn()
+        print(f"  {name:10s} {cnt() - k:7d}"); k = cnt()
+    save(QID, vary=0.08, freq=0.05, plain=("gilt", "water", "slate"), join={"losas": "suelo", "sillares": "stone"})
 
 
 # ── Data: OpenStreetMap elements (© OpenStreetMap contributors, ODbL) in model metres; levels of the ground ──

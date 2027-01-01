@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import struct
 
 import numpy as np
@@ -458,8 +459,7 @@ def write_glb(path, parts, generator="Offlined Landmarks 3D meshkit", metallic=0
         import zfight
     except ImportError:                     # a copy of meshkit in a repository without zfight.py
         zfight = None
-    if zfight is not None:
-        import os
+    if zfight is not None and os.environ.get("ZFIGHT") != "0":     # ZFIGHT=0: a quick draft, not to be published
         before, after = zfight.fix(path)
         if before:
             print(f"zfight: {before:.1f} m² of surfaces on one plane moved apart"

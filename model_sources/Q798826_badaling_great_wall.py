@@ -10,9 +10,12 @@ Anonymous Ming military builders, public domain.
 What is modelled (about 2.4 km of wall): the south branch from the pass up to the Seventh South Tower and the
 north branch from the pass up to the Eighth North Tower (Beibalou, the highest point of the visitor section, ~865 m
 in SRTM); their 15 two-storey hollow watchtowers (dilou / ditai) at their OpenStreetMap positions; the pass fortress with its walls, its paved square and its two gate platforms with their
-arched passages and inscribed tablets (plain panels). Not modelled: the shops, museum, cable car and funicular
-stations, the station and the town; the stairs and railings of the walkway (the walkway is stepped where steep);
-the vegetation (meta.json "surround": woodland — the slopes are covered with scrub and small trees); the wall
+arched passages cut through and their
+  tablets; the halls round the square, grey-tiled, the flagpole and the old cannon, trees and visitors.
+- The wall: dressed granite at the foot, brick, a string course, merlons with sloping caps and loopholes outside, a plain
+  parapet inside, steps and iron handrails where it is steep, stone spouts; arched doors and windows in the towers.
+- Not modelled: the shops outside the pass, museum, cable car and funicular stations, the station and the town; the
+  characters of the tablets are only suggested; the woods (meta.json "surround": scrub and small trees); the wall
 beyond the Eighth North Tower (down the ridge to the Twelfth) and beyond the Seventh South Tower; the two detached
 beacon platforms (Yurong and Pinghu dun).
 
@@ -42,33 +45,28 @@ origin on the ground at the centroid of the pass fortress (OSM way 1248733426).
 """
 from __future__ import annotations
 
-import json
 import math
 import sys
 from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import Mesh, merge, box, extrude, write_glb  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+import archkit as A  # noqa: E402
+import chinakit as C  # noqa: E402
+
+import ottokit as O  # noqa: E402
+from archkit import at, bx  # noqa: E402
 import osm  # noqa: E402
+from meshkit import Mesh  # noqa: E402
 from review_ground import load_terrain  # noqa: E402
 
 QID = "Q798826"
+ROOT = Path(__file__).resolve().parent.parent
+
+
 LAT0, LON0, HEADING = 40.354262, 116.006939, 210.0
 FR = osm.Frame(LAT0, LON0, HEADING)
-rng = np.random.default_rng(1505)
-
-# ── Colours ──────────────────────────────────────────────────────────────────
-BRICK = (0.56, 0.54, 0.50)          # grey Ming brick
-BRICK_D = (0.47, 0.45, 0.42)
-GRANITE = (0.66, 0.63, 0.57)        # the dressed granite courses at the foot
-PAVE = (0.53, 0.50, 0.46)           # square bricks of the walkway
-CAPC = (0.62, 0.60, 0.56)           # copings
-DARK = (0.10, 0.09, 0.08)           # openings
-TABLET = (0.80, 0.78, 0.72)         # the stone tablets over the gates (plain panels)
-SQUARE = (0.60, 0.58, 0.55)         # paving of the fortress square
 
 # ── Section of the wall (m) ──────────────────────────────────────────────────
 STEP = 3.0             # stations along the wall
@@ -128,7 +126,7 @@ def to_xz(ll):
     return np.array([FR.xz(*FR.en(a, b)) for a, b in ll])
 
 
-# ── Helpers ──────────────────────────────────────────────────────────────────
+
 def smooth(a, sig):
     if sig <= 0:
         return a.copy()
@@ -155,16 +153,32 @@ def oriented(m, hint):
     return m
 
 
-def colour_noise(m, amp=0.05, seed=0):
-    r = np.random.default_rng(seed)
-    k = 1 + amp * (r.random(len(m.v)) - 0.5) * 2
-    m.c = np.clip(m.c * k[:, None], 0, 1)
-    return m
+def chain(ids):
+    pts = []
+    for wid in ids:
+        rev = wid < 0
+        Q = to_xz(WALL_WAYS[abs(wid)])
+        if rev:
+            Q = Q[::-1]
+        if pts and np.linalg.norm(pts[-1] - Q[0]) < 0.5:
+            Q = Q[1:]
+        pts += list(Q)
+    P = np.array(pts)
+    keep = np.r_[True, np.linalg.norm(np.diff(P, axis=0), axis=1) > 0.3]
+    return P[keep]
 
 
-def yaw(tx, tz):
-    """Mesh.R angle that turns local +X onto the model direction (tx, tz)."""
-    return math.atan2(-tz, tx)
+def rect_of(name):
+    _, ll = TOWER_WAYS[name]
+    EN = [FR.en(a, b) for a, b in ll]
+    ce, cn = osm.centroid(EN)
+    L, W, bearing = osm.min_rect(EN)
+    cx, cz = FR.xz(ce, cn)
+    b = math.radians(bearing)
+    dx, dz = FR.xz(math.sin(b), math.cos(b))          # long-side direction in model axes (linear part)
+    ox, oz = FR.xz(0, 0)
+    dx, dz = dx - ox, dz - oz
+    return np.array([cx, cz]), L, W, np.array([dx, dz]) / math.hypot(dx, dz)
 
 
 class Wall:
@@ -251,40 +265,6 @@ class Wall:
                 i += 1
         return ms
 
-    def body(self, skip, seed=0):
-        P, w, yb = self.P, self.w, self.yb
-        n = len(P)
-        bo = np.minimum(self.gside_o + GRAN, w - 0.5)
-        bi = np.minimum(self.gside_i + GRAN, w - 0.5)
-        def off(y, sign):   # batter: half width from HB at the foot to HT at the walkway
-            t = np.clip((y - yb) / np.maximum(w - yb, 1e-3), 0, 1)
-            return sign * (HB + (HT - HB) * t)
-        ms = []
-        # outer face (left, +N)
-        ms.append(self.strip(off(yb, 1), yb, off(bo, 1), bo, GRANITE, "out"))
-        ms.append(self.strip(off(bo, 1), bo, HT, w + PAR_O, BRICK, "out"))
-        ms.append(self.strip(HT, w + PAR_O, PO, w + PAR_O, CAPC, "up"))
-        ms.append(self.strip(PO, w + PAR_O, PO, w - 0.6, BRICK_D, "in"))
-        # inner face (right, -N)
-        ms.append(self.strip(-off(yb, 1), yb, -off(bi, 1), bi, GRANITE, "in"))
-        ms.append(self.strip(-off(bi, 1), bi, -HT, w + PAR_I, BRICK, "in"))
-        ms.append(self.strip(-HT, w + PAR_I, PI, w + PAR_I, CAPC, "up"))
-        ms.append(self.strip(PI, w + PAR_I, PI, w - 0.6, BRICK_D, "out"))
-        # bottom (closes the solid; it is buried)
-        ms.append(self.strip(off(yb, 1), yb, -off(yb, 1), yb, GRANITE, "down"))
-        # end caps
-        for k, sg in ((0, -1), (n - 1, 1)):
-            p, nn, t = P[k], self.N[k], self.T[k]
-            ring = []
-            for o, y in ((HB, yb[k]), (HT, w[k] + PAR_O), (-HT, w[k] + PAR_I), (-HB, yb[k])):
-                ring.append((p[0] + nn[0] * o, y, p[1] + nn[1] * o))
-            v = np.array(ring)
-            m = Mesh(v, [(0, 1, 2), (0, 2, 3)], BRICK)
-            ms.append(oriented(m, np.array([t[0] * sg, 0, t[1] * sg])))
-        ms.append(self.walkway())
-        ms.append(self.merlons(skip))
-        return [colour_noise(m, 0.05, seed + i) for i, m in enumerate(ms)]
-
     def at_s(self, s):
         """Position, normal, tangent at arc length s (linear)."""
         f = np.clip(s / STEP, 0, len(self.P) - 1.0001)
@@ -333,256 +313,266 @@ class Wall:
         m = Mesh(V, F, PAVE)
         return oriented(m, np.array(H, float))
 
-    def merlons(self, skip):
-        ms = []
-        s = 1.0
-        L = self.s[-1]
-        while s < L - 1.0:
-            P, N, T, i, t = self.at_s(s)
+
+BR, BR_D, GRAN_C = np.array((0.57, 0.54, 0.49)), np.array((0.50, 0.475, 0.43)), np.array((0.66, 0.63, 0.57))
+PAVE, CAPC, TABLET, SQUARE = np.array((0.52, 0.50, 0.465)), np.array((0.63, 0.60, 0.55)), np.array((0.82, 0.80, 0.74)), np.array((0.60, 0.585, 0.55))
+BRK, IRON = "ladrillo", np.array((0.30, 0.22, 0.17))
+
+
+class Line(Wall):
+    """The wall as it is built: battered faces of brick on dressed granite, a string course at the walkway, a battlemented parapet
+    on the outer side and a plain one inside, treads where it is steep, iron handrails, stone spouts."""
+
+    def body(self, skip, seed=0):
+        w, yb, n = self.w, self.yb, len(self.P)
+        bo, bi = np.minimum(self.gside_o + GRAN, w - 0.8), np.minimum(self.gside_i + GRAN, w - 0.8)
+        def off(y):
+            return HB + (HT - HB) * np.clip((y - yb) / np.maximum(w - yb, 1e-3), 0, 1)
+        put = lambda mat, *a: A.mesh(mat, self.strip(*a))                                # noqa: E731
+        for s, side_, b, par in ((1, "out", bo, PAR_O), (-1, "in", bi, PAR_I)):
+            back = "in" if s > 0 else "out"
+            put("sillares", s * off(yb), yb, s * off(b), b, GRAN_C, side_)
+            put(BRK, s * off(b), b, s * off(w - 0.3), w - 0.3, BR, side_)
+            put("sillares", s * off(w - 0.3), w - 0.3, s * (HT + 0.14), w - 0.18, CAPC, "down")            # the string course
+            put("sillares", s * (HT + 0.14), w - 0.18, s * (HT + 0.14), w - 0.02, CAPC, side_)
+            put("sillares", s * (HT + 0.14), w - 0.02, s * HT, w + 0.06, CAPC * 1.05, "up")
+            put(BRK, s * HT, w + 0.06, s * HT, w + par, BR, side_)
+            k = PO if s > 0 else -PI
+            put("sillares" if s < 0 else BRK, s * HT, w + par, s * k, w + par, CAPC, "up")
+            put(BRK, s * k, w + par, s * k, w - 0.6, BR_D, back)
+        for k, sg in ((0, -1), (n - 1, 1)):                                                # the closed ends
+            p, nn, t = self.P[k], self.N[k], self.T[k]
+            A.add(BRK, [(p[0] + nn[0] * o, y, p[1] + nn[1] * o) for o, y in ((HB, yb[k]), (HT, w[k] + PAR_O), (-HT, w[k] + PAR_I), (-HB, yb[k]))], BR, (t[0] * sg, 0, t[1] * sg))
+        m = self.walkway(); A.mesh("losas", Mesh(m.v, m.f, PAVE))
+        self.crest(skip); self.rails(skip)
+        return []
+
+    def frame(self, s):
+        P, N, T, i, t = self.at_s(s)
+        return at(-math.degrees(math.atan2(T[1], T[0])), P[0], P[1]), 1 if N[1] * T[0] - N[0] * T[1] > 0 else -1, P, i
+
+    def crest(self, skip):
+        """Merlons with their sloping caps, a loophole in each; stone spouts on the inner side."""
+        s, k = 1.0, 0
+        while s < self.s[-1] - 1.0:
+            f, sg, P, i = self.frame(s)
             if not skip(P):
                 y = self.walk_at(s)
                 sl = abs(self.w[min(i + 1, len(self.w) - 1)] - self.w[i]) / STEP
-                y0 = y + PAR_O - 0.1 - sl * MER_L * 0.5
-                y1 = y + PAR_O + MER_H
-                c = (PO + HT) / 2
-                m = box(MER_L, y1 - y0, MER_D, BRICK).R(0, yaw(T[0], T[1]), 0)
-                m.T(P[0] + N[0] * c, y0, P[1] + N[1] * c)
-                ms.append(m)
-            s += MER_PITCH
-        return merge(ms)
+                y0, y1 = y + PAR_O - 0.05 - sl * MER_L * 0.5, y + PAR_O + MER_H
+                a, b = sorted((sg * PO, sg * HT))
+                with f:
+                    bx(BRK, -MER_L / 2, MER_L / 2, y0, y1, a, b, BR * 1.03, "xXzZ")
+                    for q, c in ((a, 0.95), (b, 1.08)):
+                        A.add("sillares", [(-MER_L / 2, y1, q), (MER_L / 2, y1, q), (MER_L / 2, y1 + 0.16, (a + b) / 2), (-MER_L / 2, y1 + 0.16, (a + b) / 2)], CAPC * c, (0, 1, q - (a + b) / 2))
+                    A.rect("hierro", -0.16, 0.16, y + PAR_O - 0.25, y + PAR_O + 0.15, C.DARK, max(a * 1, b) + 0.02) if sg > 0 else None
+                    with at(180):
+                        A.rect("hierro", -0.16, 0.16, y + PAR_O - 0.25, y + PAR_O + 0.15, C.DARK, max(-a, -b) + 0.02) if sg < 0 else None
+                    if k % 8 == 0:
+                        a, b = sorted((-sg * (HT - 0.1), -sg * (HT + 0.75)))
+                        bx("sillares", -0.14, 0.14, y - 0.55, y - 0.3, a, b, GRAN_C * 1.1, "xXYyzZ")
+            s += MER_PITCH; k += 1
+
+    def rails(self, skip):
+        """The iron handrail of the steep stretches."""
+        sl = np.abs(np.gradient(self.w)) / STEP
+        o = PI + 1.0
+        last = None
+        for i in range(len(self.P)):
+            p = self.P[i] + self.N[i] * o
+            if sl[i] > 0.15 and not skip(self.P[i]):
+                q = (p[0], self.w[i] + 0.95, p[1])
+                A.limb("hierro", (p[0], self.w[i] - 0.15, p[1]), q, 0.05, 0.05, IRON, 3)
+                if last is not None:
+                    A.limb("hierro", last, q, 0.045, 0.045, IRON, 3)
+                last = q
+            else:
+                last = None
 
 
-# ── Towers and gates ─────────────────────────────────────────────────────────
-def rect_of(name):
-    _, ll = TOWER_WAYS[name]
-    EN = [FR.en(a, b) for a, b in ll]
-    ce, cn = osm.centroid(EN)
-    L, W, bearing = osm.min_rect(EN)
-    cx, cz = FR.xz(ce, cn)
-    b = math.radians(bearing)
-    dx, dz = FR.xz(math.sin(b), math.cos(b))          # long-side direction in model axes (linear part)
-    ox, oz = FR.xz(0, 0)
-    dx, dz = dx - ox, dz - oz
-    return np.array([cx, cz]), L, W, np.array([dx, dz]) / math.hypot(dx, dz)
+def battlement(a, b, y, step=2.0, th=0.45):
+    L = math.dist(a, b)
+    n = max(2, int(round(L / step)))
+    with A.side(a, b):
+        bx(BRK, -L / 2, L / 2, y, y + 0.9, -th, 0.0, BR, "zZY")
+        for i in range(n):
+            u, w = -L / 2 + L * (i + 0.5) / n, L / n * 0.36
+            bx(BRK, u - w, u + w, y + 0.9, y + 1.7, -th, 0.0, BR * 1.03, "xXzZ")
+            for s, c in ((-1, 0.95), (1, 1.08)):
+                A.add("sillares", [(u - w, y + 1.7, -th / 2 * (1 - s)), (u + w, y + 1.7, -th / 2 * (1 - s)), (u + w, y + 1.86, -th / 2), (u - w, y + 1.86, -th / 2)], CAPC * c, (0, 1, s))
+            A.rect("hierro", u - 0.15, u + 0.15, y + 0.65, y + 1.05, C.DARK, 0.02)
 
 
-def oriented_box(L, W, y0, y1, C, U, col):
-    m = box(L, y1 - y0, W, col).R(0, yaw(U[0], U[1]), 0)
-    return m.T(C[0], y0, C[1])
+def frame_of(name):
+    Cc, L, W, U = rect_of(name)
+    return Cc, L, W, U, np.array([-U[1], U[0]]), at(-math.degrees(math.atan2(U[1], U[0])), Cc[0], Cc[1])
 
 
-def crenel_ring(C, L, W, U, y, col, par=0.9, mh=0.8, thick=0.45):
-    """Parapet with merlons round the top of a tower or gate platform (L along U)."""
-    V = np.array([-U[1], U[0]])
-    ms = []
-    for sx, sz, ln, dirv, nv in ((0, W / 2 - thick / 2, L, U, V), (0, -(W / 2 - thick / 2), L, U, V),
-                                 (L / 2 - thick / 2, 0, W - 2 * thick, V, U), (-(L / 2 - thick / 2), 0, W - 2 * thick, V, U)):
-        cc = C + U * sx + V * sz
-        ms.append(oriented_box(ln, thick, y, y + par, cc, dirv, BRICK))
-        k = max(2, int(ln // 1.9))
-        for j in range(k):
-            a = -ln / 2 + (j + 0.5) * ln / k
-            pc = cc + dirv * a
-            ms.append(oriented_box(min(1.2, ln / k - 0.5), thick, y + par - 0.05, y + par + mh, pc, dirv, BRICK))
-    return ms
+def block(L, W, yb, gs, top, holes, stone=1.6):
+    """A brick block on granite: holes[s] = arched openings (u, sill, w, h, through) on each of its four faces (front, side…)."""
+    for s, (l, d) in zip((0, 1, 2, 3), ((L, W), (W, L), (L, W), (W, L))):
+        with at(90 * s):
+            g = min(gs[s] + stone, top - 3.0)
+            H = [C.tunnel_hole(u, y, w, h, 6) for u, y, w, h, _ in holes[s]]
+            low = min([y for _, y, _, _, t in holes[s]] + [g])
+            A.rect("sillares", -l / 2, l / 2, yb, low, GRAN_C, d / 2)
+            C.pierced(BRK, -l / 2, l / 2, low, top, BR, d / 2, H)
+            for P, (u, y, w, h, t) in zip(H, holes[s]):
+                C.tunnel(u, d / 2, y, w, h, t or 0.6, c=BR_D, seg=6, jamb=CAPC)
+                if not t:
+                    A.flat("hierro", P, C.DARK, d / 2 - 0.58)
+            A.cornice(BRK, -l / 2 - 0.22, l / 2 + 0.22, top - 0.5, 0.5, 0.22, BR * 1.08, d / 2)
+            bx("sillares", -l / 2 - 0.12, l / 2 + 0.12, top - 0.95, top - 0.8, d / 2, d / 2 + 0.12, CAPC, "ZyY")
+    R = C.rect(-L / 2, L / 2, -W / 2, W / 2)
+    A.deck("losas", R, top, PAVE)
+    for a, b, _ in A.sides(R):
+        battlement(a, b, top)
 
 
-def windows(C, L, W, U, y0, y1, n_long, n_short, col=DARK):
-    V = np.array([-U[1], U[0]])
-    ms = []
-    for half, ln, dirv, nv, k in ((W / 2, L, U, V, n_long), (L / 2, W, V, U, n_short)):
-        for sg in (1, -1):
-            for j in range(k):
-                a = -ln / 2 + (j + 0.5) * ln / k
-                pc = C + nv * sg * (half + 0.02) + dirv * a
-                ms.append(oriented_box(0.8, 0.14, y0, y1, pc, dirv, col))
-    return ms
+def tower(name, lines):
+    """A two-storey hollow watchtower: doors where the wall runs into it, three arched windows on the free faces."""
+    Cc, L, W, U, V, f = frame_of(name)
+    L, W = float(np.clip(L, 8.0, 12.5)), float(np.clip(W, 8.0, 12.0))
+    gc = float(ground(*Cc))
+    corner = lambda a, b: float(ground(*(Cc + U * a * L / 2 + V * b * W / 2)))           # noqa: E731
+    g4 = [corner(-1, 1), corner(1, 1), corner(1, -1), corner(-1, -1)]
+    gs = [(g4[0] + g4[1]) / 2, (g4[1] + g4[2]) / 2, (g4[2] + g4[3]) / 2, (g4[3] + g4[0]) / 2]
+    lv, doors = [], {}
+    for w in lines:
+        d = (w.P - Cc) @ np.stack([U, V], 1)
+        for i in range(len(d) - 1):
+            a, b = d[i], d[i + 1]
+            ia, ib = (abs(p[0]) < L / 2 and abs(p[1]) < W / 2 for p in (a, b))
+            if ia:
+                lv.append(float(w.w[i]))
+            if ia != ib:                                          # the wall crosses a face here
+                o = b if ia else a
+                n_ = a if ia else b
+                s = (0 if o[1] > 0 else 2) if abs(o[1]) / W > abs(o[0]) / L else (1 if o[0] > 0 else 3)
+                # at(90 s): the face's +u is (1,0), (0,-1), (-1,0), (0,1)
+                m = (o + n_) / 2
+                doors[s] = ({0: m[0], 1: -m[1], 2: -m[0], 3: m[1]}[s], float(w.w[i] if ia else w.w[i + 1]), float(w.w[i + 1] if ia else w.w[i]))
+    walk = float(np.mean(lv)) if lv else gc + WALK_H
+    top = max([walk + 4.4, gc + 10.2] + [max(y0, y1) + 3.9 for _, y0, y1 in doors.values()] + [v + 3.6 for v in lv])
+    holes = {}
+    for s, l in enumerate((L, W, L, W)):
+        if s in doors:
+            u, y0, y1 = doors[s]
+            u = float(np.clip(u, -l / 2 + 1.6, l / 2 - 1.6))
+            holes[s] = [(u, max(y0, y1) - 0.1, 1.5, 2.4, 0)]
+        else:
+            n = 3 if l > 8.4 else 2
+            y = max(walk, gs[s] + 2.4) + 0.9
+            holes[s] = [(-l / 2 + l * (i + 0.5) / n, y, 0.95, 1.7, 0) for i in range(n)]
+    with f:
+        block(L, W, min(g4 + [gc]) - FOUND, gs, top, holes)
+        bx(BRK, -1.3, 1.3, top, top + 1.0, -1.0, 1.0, BR, "xXzZ"); A.deck("hierro", C.rect(-1.0, 1.0, -0.7, 0.7), top + 1.01, C.DARK)   # the stairhead
+    return Cc, max(L, W) / 2 + 0.8
 
 
-def tower(name, walls_):
-    C, L, W, U = rect_of(name)
-    L = float(np.clip(L, 8.0, 12.5)); W = float(np.clip(W, 8.0, 12.0))
-    corners = [C + U * a * L / 2 + np.array([-U[1], U[0]]) * b * W / 2 for a in (-1, 1) for b in (-1, 1)]
-    gs = [float(ground(*p)) for p in corners] + [float(ground(*C))]
-    g_c = float(ground(*C))
-    # walkway level(s) of the wall through the tower
-    wl = []
-    for wl_ in walls_:
-        d = np.linalg.norm(wl_.P - C, axis=1)
-        near = d < max(L, W) / 2 + 2
-        if near.any():
-            wl += list(wl_.w[near])
-    walk = float(np.mean(wl)) if wl else g_c + WALK_H
-    wmax = max(wl) if wl else walk
-    top = max(wmax + 3.6, walk + 4.0, g_c + 9.8)
-    yb = min(gs) - FOUND
-    ms = [oriented_box(L, W, yb, g_c + GRAN, C, U, GRANITE),
-          oriented_box(L - 0.1, W - 0.1, g_c + GRAN, top, C, U, BRICK),
-          oriented_box(L + 0.3, W + 0.3, top - 0.35, top, C, U, CAPC),          # brick corbel band
-          oriented_box(L - 0.9, W - 0.9, top, top + 0.05, C, U, PAVE)]
-    ms += crenel_ring(C, L, W, U, top, BRICK)
-    nl, ns = (3, 3) if L > 9 else (2, 2)
-    ms += windows(C, L - 0.1, W - 0.1, U, walk + 1.0, walk + 2.6, nl, ns)
-    return ms, (C, max(L, W) / 2 + 1.5, top + 1.7, g_c)
+def gate(name, lines):
+    """A gate platform with the road running through its arched passage, and the tablet over the outer arch."""
+    Cc, L, W, U, V, f = frame_of(name)
+    gc = float(ground(*Cc))
+    g4 = [float(ground(*(Cc + U * a * L / 2 + V * b * W / 2))) for a, b in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
+    top = gc + 9.0
+    H = (0.0, gc, 4.6, 6.0, W / 2)
+    with f:
+        block(L, W, min(g4) - FOUND, [gc - 0.4] * 4, top, {0: [H], 1: [], 2: [H], 3: []}, 1.6)
+        A.deck("losas", C.rect(-2.3, 2.3, -W / 2 - 1.0, W / 2 + 1.0), gc + 0.12, SQUARE); bx("sillares", -2.3, 2.3, gc - 1.5, gc + 0.12, -W / 2 - 1.0, W / 2 + 1.0, GRAN_C, "xXzZ")
+        for s in (0, 180):
+            with at(s):
+                bx("sillares", -1.7, 1.7, gc + 6.45, gc + 7.65, W / 2, W / 2 + 0.14, GRAN_C * 0.9, "xXZyY"); A.rect(C.MAR, -1.5, 1.5, gc + 6.6, gc + 7.5, TABLET, W / 2 + 0.17)
+                for i in range(4):                                # the four characters of the tablet
+                    u = -1.1 + 0.73 * i
+                    for a, b, c, d in ((-0.2, 0.2, 7.28, 7.34), (-0.03, 0.03, 6.75, 7.36), (-0.22, 0.22, 7.0, 7.06), (-0.2, -0.14, 6.78, 7.0), (0.14, 0.2, 6.78, 7.0)):
+                        A.rect("hierro", u + a, u + b, gc + c, gc + d, (0.16, 0.15, 0.15), W / 2 + 0.185)
+    return Cc, max(L, W) / 2 + 0.6
 
 
-def gate(name, outer_sign, walls_):
-    """Gate platform with an arched passage along its short axis; tablet on the outer face."""
-    C, L, W, U = rect_of(name)
-    V = np.array([-U[1], U[0]])                       # short axis = the passage
-    corners = [C + U * a * L / 2 + V * b * W / 2 for a in (-1, 1) for b in (-1, 1)]
-    gs = [float(ground(*p)) for p in corners]
-    g_c = float(ground(*C))
-    top = g_c + 9.0
-    yb = min(gs) - FOUND
-    ms = [oriented_box(L, W, yb, g_c + 1.2, C, U, GRANITE),
-          oriented_box(L - 0.1, W - 0.1, g_c + 1.2, top, C, U, BRICK),
-          oriented_box(L + 0.3, W + 0.3, top - 0.35, top, C, U, CAPC),
-          oriented_box(L - 0.9, W - 0.9, top, top + 0.05, C, U, PAVE)]
-    ms += crenel_ring(C, L, W, U, top, BRICK)
-    # arch: 4.6 m wide, springing 3.7 m, crown 6.0 m, on both faces (dark, the passage is not cut through)
-    ring = [(-2.3, 0.0), (2.3, 0.0), (2.3, 3.7)] + [(2.3 * math.cos(a), 3.7 + 2.3 * math.sin(a)) for a in np.linspace(0, math.pi, 13)[1:-1]] + [(-2.3, 3.7)]
-    for sg in (1, -1):
-        a = extrude(ring, -0.08, 0.08, DARK, bottom=True).R(-math.pi / 2, 0, 0)       # outline (u, v) -> x, y; thickness on z
-        nv = V * sg
-        # local +Z must face nv: rotate so local x runs along U (the face), z along nv
-        a.R(0, yaw(U[0], U[1]), 0)
-        pc = C + nv * (W / 2)
-        a.T(pc[0], g_c, pc[1])
-        ms.append(a)
-        if sg == outer_sign:
-            t = oriented_box(2.8, 0.18, g_c + 6.6, g_c + 7.6, C + nv * (W / 2 + 0.05), U, TABLET)
-            ms.append(t)
-    # the road passage floor (paving through the gate)
-    ms.append(oriented_box(W + 0.4, 4.4, g_c - 0.3, g_c + 0.05, C, V, SQUARE))
-    return ms, (C, max(L, W) / 2 + 1.0, top + 1.7, g_c), V
-
-
-def fortress_floor():
-    _, ll = TOWER_WAYS["FORT"]
-    R = to_xz(ll)
+def fortress(lines):
+    """The square inside the pass fortress on the real slope, the garrison halls and the galleries, old trees, the cannon."""
+    R = to_xz(TOWER_WAYS["FORT"][1])
     lo, hi = R.min(0) - 4, R.max(0) + 4
-    xs = np.arange(lo[0], hi[0] + 4, 4.0); zs = np.arange(lo[1], hi[1] + 4, 4.0)
-    def inside(x, z):
-        c = False
-        for i in range(len(R)):
-            (x0, z0), (x1, z1) = R[i - 1], R[i]
-            if (z0 > z) != (z1 > z) and x < x0 + (z - z0) * (x1 - x0) / (z1 - z0):
-                c = not c
-        return c
+    xs, zs = np.arange(lo[0], hi[0] + 4, 4.0), np.arange(lo[1], hi[1] + 4, 4.0)
     X, Z = np.meshgrid(xs, zs)
-    Y = ground(X, Z) + 0.05
-    V = np.stack([X.ravel(), Y.ravel(), Z.ravel()], 1)
-    nx = len(xs)
-    F = []
+    V = np.stack([X.ravel(), (ground(X, Z) + 0.05).ravel(), Z.ravel()], 1)
+    n, green, pav = len(xs), [], []
     for j in range(len(zs) - 1):
-        for i in range(nx - 1):
-            if inside(xs[i] + 2, zs[j] + 2):
-                a = j * nx + i
-                F += [(a, a + nx, a + 1), (a + 1, a + nx, a + nx + 1)]
-    m = Mesh(V, F, SQUARE)
-    return [colour_noise(oriented(m, (0, 1, 0)), 0.04, 7)]
+        for i in range(n - 1):
+            x, z = xs[i] + 2, zs[j] + 2
+            if C.pip(x, z, R):
+                a = j * n + i
+                g = C.pip(x, z, [(1.6, -47.6), (6.1, -33.0), (-28.1, -20.1), (-30.9, -28.1), (-24.8, -37.2)]) or z < -46 or z > 47
+                (green if g else pav).extend([(a, a + n, a + 1), (a + 1, a + n, a + n + 1)])
+    A.mesh("losas", Mesh(V, np.array(pav), SQUARE)); A.mesh("jardin", Mesh(V, np.array(green), (0.30, 0.34, 0.19)))
+    for P, h, kind in (([(6.8, -30.6), (10.1, -23.1), (-27.5, -6.3), (-30.8, -13.7)], 3.6, "gable"), ([(27.8, 28.9), (30.5, 36.5), (5.9, 45.1), (3.3, 37.5)], 3.6, "gable"),
+                       ([(33.2, 23.2), (24.7, -2.0), (33.0, -4.8), (41.5, 20.4)], 3.6, "gable"), ([(24.3, -51.4), (26.1, -46.5), (16.9, -43.2), (15.1, -48.0)], 3.0, "gable"),
+                       ([(11.7, -47.4), (13.0, -42.6), (6.0, -40.6), (4.7, -45.4)], 3.0, "gable"), ([(-16.1, 14.2), (-8.9, 38.0), (-15.7, 40.1), (-22.9, 16.3)], 3.4, "gable")):
+        a = C.axis_of(P)
+        cx, cz, L, D = C.lrect(P, a)
+        g = [float(ground(*p)) for p in P]
+        b = max(g) + 0.35
+        C.hall(cx, cz, a, L + 1.4, D + 1.4, b, b + h, b + h + 0.34 * D + 0.6, kind, C.GREY_T, Lb=L, Db=D, plat=(L + 0.8, D + 0.8), plat_c=GRAN_C, detail=1, found=min(g) - 1.5, gy=None, body_c=BR * 0.85 if L < 12 else C.RED)
+    q = np.random.default_rng(3)
+    for x, z in ((-2, 10), (3, 22), (16, 15), (-3, -22), (-14, -28), (-20, -24), (0, -40), (-26, 42), (-12, 50), (10, 50), (24, 44), (-30, 30), (36, -28), (30, -38), (20, -56), (-24, -36)):
+        if min(float(np.linalg.norm(w.P - (x, z), axis=1).min()) for w in lines) < 6.5:
+            continue
+        (C.cypress if q.random() < 0.6 else C.pine)(x, z, float(ground(x, z)), q.uniform(7, 11), int(q.integers(99)))
+    x, z = -21.8, -2.0                                             # the «Shenwei» cannon on its stone stand
+    g = float(ground(x, z))
+    with at(30, x, z, g):
+        bx("sillares", -0.5, 0.5, -0.5, 1.2, -1.0, 1.0, GRAN_C, "xXzZY"); A.limb("hierro", (0, 1.5, -1.5), (0, 1.9, 1.5), 0.42, 0.3, (0.14, 0.14, 0.15), 8)
+    x, z = 8.0, 25.0                                               # the flagpole of the square
+    g = float(ground(x, z))
+    with at(0, x, z, g):
+        C.sumeru(C.rect(-1.5, 1.5, -1.5, 1.5), 0, 0.8, top=C.MARBLE); A.limb(C.PAINT, (0, 0.8, 0), (0, 12.5, 0), 0.08, 0.05, (0.8, 0.8, 0.8), 5)
+        for s in (0, 180):
+            with at(s):
+                A.rect("tela", *((0.06, 2.4) if s == 0 else (-2.4, -0.06)), 10.8, 12.3, (0.78, 0.08, 0.08), 0.01)
+    for _ in range(40):
+        x, z = float(q.uniform(-4, 24)), float(q.uniform(-4, 34))
+        if not C.pip(x, z, [(24, -3), (33, 26), (3, 36), (-6, 14), (-6, -3)]):
+            continue
+        O.visitor(x, float(ground(x, z)) + 0.08, z, q)
 
 
-# ── Assembly ─────────────────────────────────────────────────────────────────
-def chain(ids):
-    pts = []
-    for wid in ids:
-        rev = wid < 0
-        Q = to_xz(WALL_WAYS[abs(wid)])
-        if rev:
-            Q = Q[::-1]
-        if pts and np.linalg.norm(pts[-1] - Q[0]) < 0.5:
-            Q = Q[1:]
-        pts += list(Q)
-    P = np.array(pts)
-    keep = np.r_[True, np.linalg.norm(np.diff(P, axis=0), axis=1) > 0.3]
-    return P[keep]
-
-
-def outline(walls_main, fort, wfort_start_i, wfort_end_i, towers_):
-    """Footprint: a band around the main wall (left side forward, right side back), going round the outside of the
-    pass fortress (its left side) between the junctions."""
-    M = walls_main
-    def side(w, o):
-        return w.P + w.N * o
-    left = side(M, 9.0)
-    right = side(M, -9.0)
-    fl = side(fort, 9.0)
-    i_n, i_s = wfort_start_i, wfort_end_i            # main stations at the north / south junctions (i_s < i_n)
-    ring = list(left) + list(right[:i_n - 1:-1]) + list(fl) + list(right[i_s::-1])
-    R = np.array(ring)
-    # thin it (every 3rd point) and keep 1 decimal
-    R = R[::3]
-    return [[round(float(x), 1), round(float(z), 1)] for x, z in R]
+def people_and_bushes(wm, skip):
+    q = np.random.default_rng(1957)
+    for _ in range(210):                                            # most of the visitors crowd the stretches next to the pass
+        s = float(np.clip(q.normal(wm.s[-1] * 0.45, wm.s[-1] * 0.2), 5, wm.s[-1] - 5))
+        P, N, T, i, t = wm.at_s(s)
+        if skip(P):
+            continue
+        p = P + N * q.uniform(PI + 1.3, PO - 0.5)
+        O.visitor(float(p[0]), wm.walk_at(s), float(p[1]), q)
+    for _ in range(420):
+        s, o = float(q.uniform(0, wm.s[-1])), q.choice((-1, 1)) * q.uniform(5.0, 8.5)
+        P, N, *_ = wm.at_s(s)
+        p = P + N * o
+        if min(np.linalg.norm(wm.P - p, axis=1)) < 4.4 or C.pip(p[0], p[1], to_xz(TOWER_WAYS["FORT"][1])):
+            continue
+        r = q.uniform(0.7, 1.6)
+        A.ball("jardin", float(p[0]), float(ground(*p)) + r * 0.45, float(p[1]), r, np.array((0.20, 0.27, 0.12)) * q.uniform(0.8, 1.25), 5, (1, 0.8, 1))
 
 
 def main():
-    out_dir = ROOT / "models" / QID
-    main_ids = [52440889, 89351141, 89351170, 1250479561, 84335809]
-    PM = chain(main_ids)
-    PF = chain([185535001])
-    wm = Wall(PM, "main")
-    wf = Wall(PF, "fort")
-    walls_ = [wm, wf]
-    tw_names = ["S7", "S6", "S5", "S4", "S3", "S2", "S1", "N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8"]
-    tparts, zones = [], []
-    for nm in tw_names:
-        ms, z = tower(nm, walls_)
-        tparts += ms; zones.append(z)
-    gparts = []
-    gw, zw, _ = gate("GATE_W", outer_sign=0, walls_=walls_)
-    ge, ze, _ = gate("GATE_E", outer_sign=0, walls_=walls_)
-    zones += [zw, ze]
-    # tablets: west gate on its west (outer) face, east gate on its east face
-    gparts = gate_with_tablet("GATE_W", walls_, toward_east=False) + gate_with_tablet("GATE_E", walls_, toward_east=True)
-
-    def skip(P):
-        for C, r, _, _ in zones:
-            if np.linalg.norm(P - C) < r:
-                return True
-        return False
-
-    rects = [rect_of(g) for g in ("GATE_W", "GATE_E")]
-
-    def cut(P):
-        for C, L, W, U in rects:
-            d = P - C
-            if abs(d @ U) < L / 2 - 0.6 and abs(d @ np.array([-U[1], U[0]])) < W / 2 + 4.0:
-                return True
-        return False
-
-    parts = [("wall", merge(wm.pieces(skip, cut, 100) + wf.pieces(skip, cut, 500))),
-             ("towers", merge([colour_noise(m, 0.05, k) for k, m in enumerate(tparts)])),
-             ("gates", merge(gparts)),
-             ("fortress_square", merge(fortress_floor()))]
-    tris, size = write_glb(out_dir / "model.glb", parts, roughness=0.9)
-    allv = np.vstack([p[1].v for p in parts])
-    lo, hi = allv.min(0), allv.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.1f}..{hi[0]:.1f}, "
-          f"y {lo[1]:.1f}..{hi[1]:.1f}, z {lo[2]:.1f}..{hi[2]:.1f}; wall {wm.s[-1]:.0f} + {wf.s[-1]:.0f} m")
-    for name, m in parts:
-        print(f"  {name}: {m.tris:,}")
-    i_n = int(np.argmin(np.linalg.norm(wm.P - wf.P[0], axis=1)))
-    i_s = int(np.argmin(np.linalg.norm(wm.P - wf.P[-1], axis=1)))
-    fp = outline(wm, wf, i_n, i_s, zones)
-    meta = out_dir / "meta.json"
-    mj = json.loads(meta.read_text(encoding="utf-8"))
-    mj["triangles"] = int(tris)
-    mj["footprint"] = fp
-    meta.write_bytes((json.dumps(mj, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
-    for nm, (C, r, top, g) in zip(tw_names + ["GATE_W", "GATE_E"], zones):
-        print(f"  {nm}: x {C[0]:.0f} z {C[1]:.0f} ground {g:.1f} top {top - g:.1f} above")
-
-
-def gate_with_tablet(name, walls_, toward_east):
-    C, L, W, U = rect_of(name)
-    V = np.array([-U[1], U[0]])
-    # which sign of V points east? east in model axes = FR.xz(1, 0)
-    ex, ez = FR.xz(1, 0)
-    s_east = 1 if V[0] * ex + V[1] * ez > 0 else -1
-    ms, _, _ = gate(name, s_east if toward_east else -s_east, walls_)
-    return ms
+    wm = Line(chain([52440889, 89351141, 89351170, 1250479561, 84335809]), "main")
+    F = chain([185535001])                                         # the walls of the fortress, joined to the main wall at both ends
+    ends = [wm.P[np.argmin(np.linalg.norm(wm.P - p, axis=1))] for p in (F[0], F[-1])]
+    F = np.array(([ends[0]] if np.linalg.norm(ends[0] - F[0]) > 1 else []) + list(F) + ([ends[1]] if np.linalg.norm(ends[1] - F[-1]) > 1 else []))
+    wf = Line(F, "fort")
+    lines = [wm, wf]
+    zones = [tower(n, lines) for n in ("S7", "S6", "S5", "S4", "S3", "S2", "S1", "N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8")]
+    gates = ("GATE_W", "GATE_E")
+    zones += [gate(n, lines) for n in gates]
+    skip = lambda P: any(np.linalg.norm(P - c) < r for c, r in zones)                     # noqa: E731
+    rects = [rect_of(g) for g in gates]
+    cut = lambda P: any(abs((P - c) @ U) < L / 2 - 0.6 and abs((P - c) @ np.array([-U[1], U[0]])) < W / 2 + 4.0 for c, L, W, U in rects)      # noqa: E731
+    for w in lines:
+        w.pieces(skip, cut, 0)
+    fortress(lines); people_and_bushes(wm, skip)
+    A.save(QID, join={"tela": "madera"})
 
 
 if __name__ == "__main__":

@@ -24,7 +24,11 @@ Measurements (see meta.json for the sources):
 - The lattice: each leg is a box girder (four corner chords) whose faces carry a middle rail, horizontal struts
   and big X braces (below the 1st floor one X across the whole face every two panels; between the 1st and 2nd
   floors one X per half-face); above the 2nd floor each face is split by the inner chords of the columns (three
-  strips, then two above 178 m), one X per panel. Members are thin square bars (chords 1–2.3 m, braces 0.4–0.7 m).
+  strips, then two above 178 m), one X per panel. Up to the 2nd floor the braces are open beams (two flanges laced by a
+  zigzag), as in the photographs; above, single bars.
+- From photographs: the decorative arch (two ribs with a fan in every bay, 3.4 m deep), the arcade of round heads between
+  the arch and the girders, the frieze with its consoles and the 72 names, the galleries of the 1st and 2nd floors, the
+  slanted red-brown pavilions of 2014, the lifts and the stairs (positions approximate).
 
 Axes (docs/MODEL_SPEC.md): +Y up, +Z faces 314.2° (north-west: the face towards the Seine, the Pont d'Iéna and the
 Trocadéro), +X points 224.2° (south-west). The tower is square, so the main façade is a choice: the NW face is
@@ -44,9 +48,10 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from meshkit import Mesh, merge, box, cyl, extrude, write_glb, GLASS, METAL  # noqa: E402
+from archkit import FONT  # noqa: E402
 
-BROWN_LO = np.array((0.50, 0.385, 0.30))       # «brun Tour Eiffel», darkest at the bottom
-BROWN_HI = np.array((0.63, 0.515, 0.41))       # … lightest at the top
+BROWN_LO = np.array((0.49, 0.385, 0.295))       # «brun Tour Eiffel», darkest at the bottom
+BROWN_HI = np.array((0.61, 0.50, 0.395))       # … lightest at the top
 DECK = (0.52, 0.48, 0.43)
 STONE = (0.80, 0.75, 0.66)
 GLASS_C = (0.36, 0.45, 0.49)
@@ -132,6 +137,34 @@ class Acc:
                 self.f += [(o + k, o + 4 + j, o + j), (o + k, o + 4 + k, o + 4 + j)]
             self.n += 8
 
+    def tri(self, *P):
+        """A thin plate seen from both sides."""
+        P = [np.asarray(p, float) for p in P]
+        o = self.n
+        self.v += P
+        for k in range(1, len(P) - 1):
+            self.f += [(o, o + k, o + k + 1), (o, o + k + 1, o + k)]
+        self.n += len(P)
+
+    def beam(self, p0, p1, w, nrm, t=0.2, pitch=1.15):
+        """An open beam: two flanges w apart in the plane of the face, laced by a zigzag of flat bars."""
+        p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
+        d = p1 - p0
+        L = np.linalg.norm(d)
+        if L < 1e-3:
+            return
+        d /= L
+        n = np.asarray(nrm, float); n = n - np.dot(n, d) * d; n /= np.linalg.norm(n)
+        b = np.cross(d, n) * (w - t) / 2
+        for q in (1, -1):
+            self.bar(p0 + q * b, p1 + q * b, t, t * 1.9, nrm)
+        m = max(2, int(round(L / (w * pitch))))
+        e = d * t * 0.42
+        for i in range(m):
+            q = 1 if i % 2 else -1
+            a, c = p0 + d * L * i / m + q * b, p0 + d * L * (i + 1) / m - q * b
+            self.tri(a - e, a + e, c + e, c - e)
+
     def poly(self, pts, w, nrm):
         for a, b in zip(pts[:-1], pts[1:]):
             self.bar(a, b, w, w, nrm)
@@ -152,7 +185,7 @@ def breaks(h0, h1, step, even=False):
     return [float(np.interp(k * N[-1] / n, N, hs)) for k in range(n + 1)]
 
 
-def lattice(acc, R1, R2, ys, mode, nrm, hw=0.6, dw=0.5, mw=0.8, rails=False, rw=1.0, first=True, last=True):
+def lattice(acc, R1, R2, ys, mode, nrm, hw=0.6, dw=0.5, mw=0.8, rails=False, rw=1.0, first=True, last=True, open_=False):
     """Bracing of one face strip between two rails R1(h), R2(h) (functions -> 3D points).
     mode 'X2': middle rail, a strut at every break, one X across the whole strip every two panels;
     'Xh': middle rail, one X per half-strip and panel; 'X1': one X across the strip per panel."""
@@ -161,7 +194,10 @@ def lattice(acc, R1, R2, ys, mode, nrm, hw=0.6, dw=0.5, mw=0.8, rails=False, rw=
         acc.poly([R1(y) for y in ys], rw, nrm)
         acc.poly([R2(y) for y in ys], rw, nrm)
     for y in ys[(0 if first else 1):(None if last else -1)]:                  # struts (deepest)
-        acc.bar(R1(y), R2(y), hw, hw + 0.12, nrm)
+        if open_:
+            acc.beam(R1(y), R2(y), hw * 1.35, nrm)
+        else:
+            acc.bar(R1(y), R2(y), hw, hw + 0.12, nrm)
     if mode in ("X2", "Xh"):
         acc.poly([M(y) for y in ys], mw, nrm)
     for k in range(len(ys) - 1):
@@ -170,7 +206,14 @@ def lattice(acc, R1, R2, ys, mode, nrm, hw=0.6, dw=0.5, mw=0.8, rails=False, rw=
             if k % 2 or k + 2 >= len(ys):
                 continue
             b = ys[k + 2]
-            acc.bar(R1(a), R2(b), dw, dw, nrm); acc.bar(R2(a), R1(b), dw, dw + 0.07, nrm)
+            if open_:
+                acc.beam(R1(a), R2(b), dw * 1.7, nrm); acc.beam(R2(a), R1(b), dw * 1.7, nrm)
+                c = (np.asarray(R1(a)) + R2(b) + R2(a) + R1(b)) / 4               # the gusset where they cross
+                u = (np.asarray(R1(a)) - R2(a)); u = u / np.linalg.norm(u); v = np.cross(nrm, u); v /= np.linalg.norm(v)
+                e = np.asarray(nrm, float) * 0.24
+                acc.tri(*[c + e + 1.25 * (u * math.cos(q) + v * math.sin(q)) for q in np.arange(8) * math.pi / 4])
+            else:
+                acc.bar(R1(a), R2(b), dw, dw, nrm); acc.bar(R2(a), R1(b), dw, dw + 0.07, nrm)
         elif mode == "Xh":
             for R in (R1, R2):
                 acc.bar(R(a), M(b), dw, dw, nrm); acc.bar(M(a), R(b), dw, dw + 0.07, nrm)
@@ -213,11 +256,12 @@ def leg():
     Bq = lambda h: (I_LOW(h), h, W_LOW(h))                                    # noqa: E731  on the +Z face
     C = lambda h: (W_LOW(h), h, I_LOW(h))                                     # noqa: E731  on the +X face
     D = lambda h: (I_LOW(h), h, I_LOW(h))                                     # noqa: E731  inner corner
-    lo = breaks(1.2, Y1, lambda h: 0.27 * (W_LOW(h) - I_LOW(h)), even=True)
+    lo = breaks(1.2, Y1, lambda h: 0.36 * (W_LOW(h) - I_LOW(h)), even=True)
     hi = breaks(Y1, Y2, lambda h: 0.50 * (W_LOW(h) - I_LOW(h)))
     faces = [(A, Bq, (0, 0, 1)), (A, C, (1, 0, 0)), (Bq, D, (1, 0, 0)), (C, D, (0, 0, 1))]
     for R1, R2, n in faces:
-        lattice(acc, R1, R2, lo, "X2", n, hw=0.75, dw=0.6, mw=0.9)
+        out = R1 is A                                                          # the two outer faces, seen from afar, in open beams
+        lattice(acc, R1, R2, lo, "X2", n, hw=0.75, dw=0.6, mw=0.7, open_=out)
         lattice(acc, R1, R2, hi, "Xh", n, hw=0.65, dw=0.5, mw=0.85, first=False)
     ys = sorted(set([FOUND + 0.4] + lo + hi + list(np.arange(4, Y2, 4.0))))
     for R, s in ((A, 2.3), (Bq, 2.0), (C, 2.0), (D, 1.8)):                     # chords
@@ -225,8 +269,27 @@ def leg():
         for a, b in zip(pts[:-1], pts[1:]):
             w = s - 0.6 * a[1] / Y2
             acc.bar(a, b, w, w, (1, 0, 0))
-    piers = [B(x - 2.3, x + 2.3, FOUND, 1.2, z - 2.3, z + 2.3, STONE)
-             for x in (I_LOW(0), W_LOW(0)) for z in (I_LOW(0), W_LOW(0))]
+    lift = lambda h, o: np.array(((W_LOW(h) + I_LOW(h)) / 2 + o, h, (W_LOW(h) + I_LOW(h)) / 2 - o))      # noqa: E731
+    for o in (-1.6, 1.6):                                                      # the tracks of the lifts, up the middle of the leg
+        pts = [lift(y, o) for y in np.arange(2, Y1 + 1, 9.2)]
+        for a, b in zip(pts, pts[1:]):
+            acc.bar(a, b, 0.55, 0.9, (1, 0, 1))
+    k = 0                                                                      # the zigzag of the stairs
+    for y in np.arange(3, Y1 - 3, 3.4):
+        c = lift(y, 0) + np.array((3.2, 0, 3.2)) * (0.8 if y < 40 else 0.5); e = lift(y + 3.4, 0) + np.array((3.2, 0, 3.2)) * (0.8 if y < 40 else 0.5)
+        q = np.array((2.4, 0, -2.4)) * (1 if k % 2 else -1)
+        acc.bar(c + q, e - q, 0.9, 0.25, (0, 1, 0)); k += 1
+    piers = []
+    for x, dx in ((I_LOW(0), 1), (W_LOW(0), 1)):
+        for z in (I_LOW(0), W_LOW(0)):
+            piers += [B(x - 3.0, x + 3.0, FOUND, 0.7, z - 3.0, z + 3.0, STONE), B(x - 2.6, x + 2.6, 0.7, 2.0, z - 2.6, z + 2.6, np.array(STONE) * 0.95),
+                      B(x - 2.75, x + 2.75, 2.0, 2.3, z - 2.75, z + 2.75, np.array(STONE) * 1.06)]
+    a, b = I_LOW(0) + 3.0, W_LOW(0) - 3.0                                      # the masonry between the feet, with its doors
+    for z in (I_LOW(0), W_LOW(0)):
+        piers += [B(a, b, FOUND, 1.5, z - 0.9, z + 0.9, np.array(STONE) * 0.92), B(a, b, 1.5, 1.75, z - 1.05, z + 1.05, STONE)]
+        piers += [B(z - 0.9, z + 0.9, FOUND, 1.5, a, b, np.array(STONE) * 0.92), B(z - 1.05, z + 1.05, 1.5, 1.75, a, b, STONE)]
+    m = (a + b) / 2
+    piers += [B(m - 4.4, m + 4.4, FOUND, 4.0, m - 4.4, m + 4.4, (0.34, 0.33, 0.32)), B(m - 4.8, m + 4.8, 4.0, 4.4, m - 4.8, m + 4.8, (0.46, 0.44, 0.41))]
     return acc.mesh(), merge(piers)
 
 
@@ -243,79 +306,139 @@ def first_floor_face():
     acc = Acc()
     solid = []
     # lattice girders under the frieze, from leg to leg, on the inclined face
-    band(acc, 45.5, 51.6, lambda y: W_LOW(y) - 0.4, ZF, 3.05, rows=2)
-    band(acc, 42.3, 45.5, lambda y: W_LOW(y) - 0.4, lambda y: ZF(y) + 0.2, 3.2, rows=1, rw=0.42)
-    # the decorative arch: a solid ribbon lying on the inclined face, its feet on the inner piers
-    n = 64
-    th = np.concatenate([[None], np.linspace(0, math.pi, n + 1), [None]])
-    r0, r1 = R_ARCH, R_ARCH + T_ARCH
-
-    def P(r, t, dz):
-        if t is None:                                           # straight foot down to the pier
-            x, y = None, 1.2
-        else:
-            x, y = r * math.cos(t), YC_ARCH + r * math.sin(t)
-        return x, y, dz
-
-    def W3(r, t, dz, side):
-        x, y, dz = P(r, t, dz)
-        if x is None:
-            x = side * r
-        return (x, y, ZF(y) + 0.35 + dz)
-    v, f = [], []
-
-    def quad(a, b, c, d):
-        o = len(v); v.extend([a, b, c, d]); f.extend([(o, o + 1, o + 2), (o, o + 2, o + 3)])
-    for i in range(len(th) - 1):
-        a, b = th[i], th[i + 1]
-        sa = 1 if i == 0 else -1
-        z0, z1 = -0.55, 0.55
-        q = lambda r, t, dz: W3(r, t, dz, sa)                    # noqa: E731
-        quad(q(r0, a, z1), q(r1, a, z1), q(r1, b, z1), q(r0, b, z1))             # front
-        quad(q(r0, a, z0), q(r0, b, z0), q(r1, b, z0), q(r1, a, z0))             # back
-        quad(q(r1, a, z0), q(r1, b, z0), q(r1, b, z1), q(r1, a, z1))             # extrados
-        quad(q(r0, a, z0), q(r0, a, z1), q(r0, b, z1), q(r0, b, z0))             # intrados
-    arch = Mesh(v, f).paint(lambda vv: brown(vv[:, 1]))
-    # spandrel ring with round openings (radial posts) outside the arch, under the girders
-    rr = r1 + 3.6
-    on = lambda r, t: (r * math.cos(t), YC_ARCH + r * math.sin(t), ZF(YC_ARCH + r * math.sin(t)) + 0.35)  # noqa: E731
-    for t in np.linspace(0.12, math.pi - 0.12, 46):
-        p0, p1 = on(r1, t), on(rr, t)
-        if p1[1] > 42.3:
+    band(acc, 46.1, 51.4, lambda y: W_LOW(y) - 0.4, ZF, 2.65, rows=2, dw=0.4)
+    band(acc, 43.2, 46.1, lambda y: W_LOW(y) - 0.4, lambda y: ZF(y) + 0.15, 1.45, rows=1, rw=0.5, dw=0.28)
+    # the decorative arch: two ribs on the inclined face, a fan in every bay, and the lattice of its soffit
+    T = 3.4
+    r0, r1 = R_ARCH, R_ARCH + T
+    Q = lambda r, t, d=0.0: np.array((r * math.cos(t), YC_ARCH + r * math.sin(t), ZF(YC_ARCH + r * math.sin(t)) + 0.35 + d))     # noqa: E731
+    N = (0, 0.25, 1)
+    n = 60
+    th = np.linspace(0, math.pi, n + 1)
+    for a, b in zip(th, th[1:]):
+        m = (a + b) / 2
+        for r, w in ((r0 + 0.25, 0.5), (r1 - 0.3, 0.6), (r0 + 0.95, 0.22)):
+            acc.bar(Q(r, a), Q(r, b), w, 0.55 if w > 0.3 else 0.3, N)
+        acc.bar(Q(r0, a), Q(r1, a), 0.26, 0.4, N)
+        c = Q(r0 + 1.05, m, 0.05)                                            # the fan: three leaves and the scrolls
+        for u, k in ((-0.42, 0.8), (0.0, 1.0), (0.42, 0.8)):
+            e = Q(r0 + 1.05 + 1.75 * k, m + u * (b - a), 0.05); x = np.array((math.sin(m), -math.cos(m), 0)) * 0.13
+            acc.tri(c - x, c + x, e + x, e - x)
+        d = np.array((0, 0, 3.0))                                              # the soffit goes 3 m in
+        acc.bar(Q(r0 + 0.2, a) - d, Q(r0 + 0.2, b) - d, 0.4, 0.4, N)
+        acc.bar(Q(r0 + 0.15, a), Q(r0 + 0.15, b) - d, 0.2, 0.12, (math.cos(m), math.sin(m), 0)); acc.bar(Q(r0 + 0.15, b), Q(r0 + 0.15, a) - d, 0.2, 0.18, (math.cos(m), math.sin(m), 0))
+    for s_ in (1, -1):                                                         # the feet of the arch on the piers
+        for r in (r0 + 0.25, r1 - 0.3):
+            acc.bar((s_ * r, 1.9, ZF(1.9) + 0.35), Q(r, 0.02 if s_ > 0 else math.pi - 0.02), 0.6, 0.55, N)
+    # the arcade between the arch and the girders: posts that reach the girder, round heads
+    xs = np.arange(-25.6, 25.7, 2.13)
+    base = lambda x: YC_ARCH + math.sqrt(max((r1 + 0.1) ** 2 - x * x, 0))      # noqa: E731
+    top = 42.9
+    F = lambda x, y, d=0.0: np.array((x, y, ZF(y) + 0.3 + d))                  # noqa: E731
+    for x in xs:
+        if top - base(x) > 0.5:
+            acc.bar(F(x, base(x)), F(x, top), 0.36, 0.5, N)
+    for a, b in zip(xs, xs[1:]):
+        m, h = (a + b) / 2, (b - a) / 2 - 0.12
+        if top - base(m) < 1.0:
             continue
-        acc.bar(p0, p1, 0.45, 0.6, (0, 0, 1))
-    ring = []
-    for t in np.linspace(0.05, math.pi - 0.05, 97):
-        p = on(rr, t)
-        ring.append(p if p[1] <= 42.3 else None)
-    for a, b in zip(ring[:-1], ring[1:]):
-        if a is not None and b is not None:
-            acc.bar(a, b, 0.55, 0.7, (0, 0, 1))
-    # frieze with the brackets, cornice (pinwheel: each covers one corner)
-    s0, s1 = -35.05, 35.55
-    solid.append(B(s0, s1, 51.6, 57.5, 35.05, 35.55, (0, 0, 0)))
-    solid.append(B(-34.9, 35.95, 57.5, 58.3, 34.9, 35.95, (0, 0, 0)))
-    for x in np.arange(-33.6, 34.0, 2.95):
-        solid.append(B(x - 0.25, x + 0.25, 52.0, 57.5, 35.55, 35.85, (0, 0, 0)))
-    # gallery: parapet, posts, rails, top beam
-    solid.append(B(-34.8, 35.5, 58.3, 59.4, 35.05, 35.45, (0, 0, 0)))
-    for x in np.arange(-33.0, 34.0, 3.0):
-        acc.bar((x, 59.4, 35.25), (x, 63.9, 35.25), 0.3, 0.3)
-    acc.bar((-35.0, 61.6, 35.25), (35.25, 61.6, 35.25), 0.18, 0.18)
-    solid.append(B(-34.8, 35.5, 63.9, 64.5, 34.95, 35.55, (0, 0, 0)))
+        P = [F(m + h * math.cos(q), top - h - 0.1 + h * math.sin(q), 0.08) for q in np.linspace(0, math.pi, 9)]
+        for g, (p, q) in enumerate(zip(P, P[1:])):
+            c = F(b if g < 4 else a, top + 0.05, 0.08)
+            acc.tri(p, q, c)
+        acc.tri(P[4], F(b, top + 0.05, 0.08), F(a, top + 0.05, 0.08))
+    acc.bar(F(-28.4, top + 0.1), F(28.4, top + 0.1), 0.45, 0.6, N)
+    # the frieze: its wall, the panels, the consoles and the names
+    s0, s1 = -34.55, 35.05
+    solid.append(B(s0, s1, 51.4, 57.0, 34.55, 35.05, (0, 0, 0)))
+    solid.append(B(-34.7, 35.45, 51.4, 51.95, 34.7, 35.45, (0, 0, 0)))
+    solid.append(B(-34.7, 35.35, 54.1, 54.35, 34.7, 35.35, (0, 0, 0)))
+    solid.append(B(-34.9, 36.35, 57.0, 57.35, 34.9, 36.35, (0, 0, 0)))
+    solid.append(B(-34.9, 36.6, 57.35, 58.0, 34.9, 36.6, (0, 0, 0)))
+    g = 69.3 / 18                                                             # 18 bays, a name in each
+    for i in range(19):
+        x = -34.4 + i * g
+        solid.append(B(x - 0.2, x + 0.2, 51.95, 55.0, 35.05, 35.4, (0, 0, 0)))
+        P = [(35.05, 55.0), (35.45, 55.0), (35.7, 55.9), (36.3, 56.7), (36.3, 57.0), (35.05, 57.0)]      # the console
+        for q in (-0.22, 0.22):
+            acc.tri(*[(x + q, y, z) for z, y in P])
+        for (za, ya), (zb, yb) in zip(P[1:4], P[2:5]):
+            acc.tri((x - 0.22, ya, za), (x + 0.22, ya, za), (x + 0.22, yb, zb), (x - 0.22, yb, zb))
+    # the gallery: balustrade, slender posts in pairs and the deep beam above
+    solid.append(B(-35.0, 36.4, 59.05, 59.2, 36.1, 36.4, (0, 0, 0)))
+    for x in np.arange(-34.6, 36.0, 0.72):
+        acc.tri((x - 0.09, 58.0, 36.25), (x + 0.09, 58.0, 36.25), (x + 0.09, 59.05, 36.25), (x - 0.09, 59.05, 36.25))
+    for i in range(19):
+        x = -34.4 + i * g
+        for q in ((-0.3, 0.3) if i % 2 == 0 else (0.0,)):
+            acc.bar((x + q, 58.0, 36.2), (x + q, 64.3, 36.2), 0.2, 0.2)
+    solid.append(B(-35.0, 36.55, 64.3, 65.0, 35.95, 36.55, (0, 0, 0)))
+    solid.append(B(-32.2, 35.95, 64.75, 64.95, 32.2, 35.95, (0, 0, 0)))
+    for x in np.arange(-31.0, 32.0, g):
+        acc.bar((x, 58.0, 32.6), (x, 64.75, 32.6), 0.22, 0.22)
     for m in solid:
         m.paint(lambda vv: brown(vv[:, 1]))
-    return merge([acc.mesh(), arch] + solid)
+    return merge([acc.mesh()] + solid)
+
+
+NAMES = [("SEGUIN LALANDE TRESCA PONCELET BRESSE LAGRANGE BELANGER CUVIER LAPLACE DULONG CHASLES LAVOISIER AMPERE CHEVREUL FLACHAT NAVIER LEGENDRE CHAPTAL"),
+         ("JAMIN GAYLUSSAC FIZEAU SCHNEIDER LECHATELIER BERTHIER BARRAL DEDION GOUIN JOUSSELIN BROCA BECQUEREL CORIOLIS CAIL TRIGER GIFFARD PERRIER STURM"),
+         ("CAUCHY BELGRAND REGNAULT FRESNEL DEPRONY VICAT EBELMEN COULOMB POINSOT FOUCAULT DELAUNAY MORIN HAUY COMBES THENARD ARAGO POISSON MONGE"),
+         ("PETIT DAGUERRE WURTZ LEVERRIER PERDONNET DELAMBRE MALUS BREGUET POLONCEAU DUMAS CLAPEYRON BORDA FOURIER BICHAT SAUVAGE PELOUZE CARNOT LAME")]
+
+
+def names():
+    """The 72 scientists and engineers on the frieze, 18 on each side."""
+    v, f = [], []
+    for side, line in enumerate(NAMES):
+        a = side * math.pi / 2
+        ca, sa = math.cos(a), math.sin(a)
+        for i, w in enumerate(line.split()):
+            px = min(0.085, 2.9 / (6 * len(w)))
+            x = -34.4 + (i + 0.5) * 69.3 / 18 - (len(w) * 6 - 1) * px / 2
+            for ch in w:
+                for r, row in enumerate(FONT.get(ch, [])):
+                    k = 0
+                    while k < 5:
+                        if row[k] == "1":
+                            e = k
+                            while e < 5 and row[e] == "1":
+                                e += 1
+                            o = len(v)
+                            for X, Y in ((x + k * px, 52.95 + (6 - r) * 0.1), (x + e * px, 52.95 + (6 - r) * 0.1), (x + e * px, 53.05 + (6 - r) * 0.1), (x + k * px, 53.05 + (6 - r) * 0.1)):
+                                v.append((ca * X + sa * 35.09, Y, -sa * X + ca * 35.09))
+                            f += [(o, o + 1, o + 2), (o, o + 2, o + 3)]
+                            k = e
+                        k += 1
+                x += 6 * px
+    return Mesh(np.array(v), np.array(f), (0.80, 0.66, 0.40))
 
 
 def first_floor_deck():
     sq = lambda a: [(-a, -a), (a, -a), (a, a), (-a, a)]                       # noqa: E731
     deck = extrude(sq(34.9), 56.8, Y1, brown(56.8), holes=[sq(14.0)], top_c=DECK, bottom=True)
     glass, roofs = [], []
-    pav = [(-31.6, -18.2, -12.9, 12.9), (18.2, 31.6, -12.9, 12.9), (-13.1, 13.1, 16.5, 31.0)]
-    for x0, x1, z0, z1 in pav:                                                 # OSM ways 308145258/259/239
-        glass.append(B(x0, x1, Y1, 63.4, z0, z1, GLASS_C))
-        roofs.append(B(x0 - 0.2, x1 + 0.2, 63.4, 64.0, z0 - 0.2, z1 + 0.2, DECK))
+    RED = np.array((0.45, 0.25, 0.20))
+    pav = [(-31.6, -18.2, -12.9, 12.9, "x"), (18.2, 31.6, -12.9, 12.9, "X"), (-13.1, 13.1, 16.5, 31.0, "Z")]          # OSM ways 308145258/259/239
+    for x0, x1, z0, z1, o in pav:                                              # leaning glass fronts between red-brown frames
+        lo = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+        ix, iz = (1.6, 0.0) if o in "xX" else (0.0, 1.6)
+        hi = [(x0 + (ix if o == "X" else 0), z0 + iz), (x1 - (ix if o == "x" else 0), z0 + iz), (x1 - (ix if o == "x" else 0), z1), (x0 + (ix if o == "X" else 0), z1)]
+        for k in range(4):
+            a, b, c, d = lo[k], lo[(k + 1) % 4], hi[(k + 1) % 4], hi[k]
+            P = [(b[0], Y1, b[1]), (a[0], Y1, a[1]), (d[0], 63.2, d[1]), (c[0], 63.2, c[1])]
+            glass.append(Mesh(P, [(0, 1, 2), (0, 2, 3)], GLASS_C))
+            n = int(math.dist(a, b) / 2.2)
+            acc = Acc()
+            for i in range(n + 1):
+                t = i / n
+                acc.bar((a[0] + (b[0] - a[0]) * t, Y1, a[1] + (b[1] - a[1]) * t), (d[0] + (c[0] - d[0]) * t, 63.2, d[1] + (c[1] - d[1]) * t), 0.22, 0.22, (1, 0, 0.3))
+            m = acc.mesh(); m.paint(lambda vv: np.tile(RED, (len(vv), 1))); roofs.append(m)
+        xs, zs = [p[0] for p in hi], [p[1] for p in hi]
+        roofs.append(B(min(xs) - 0.3, max(xs) + 0.3, 63.2, 63.75, min(zs) - 0.3, max(zs) + 0.3, RED))
+        roofs.append(B(min(xs) + 0.8, max(xs) - 0.8, 63.75, 63.95, min(zs) + 0.8, max(zs) - 0.8, (0.55, 0.53, 0.50)))
+    for k in range(4):                                                         # the glass parapet round the void
+        roofs.append(B(-14.2, 14.0, Y1, 58.9, 14.0, 14.1, (0.40, 0.33, 0.28)).R(0, k * math.pi / 2, 0))
     return merge([deck] + roofs), merge(glass)
 
 
@@ -327,11 +450,17 @@ def second_floor_face():
     band(acc, 101.8, 104.7, lambda y: W_LOW(y) - 0.2, zb + 0.15, 2.9, rows=1, rw=0.55)
     zg = W_LOW(96) - 3.0                                                        # set-back girder over the gap
     band(acc, 90.8, 101.8, lambda y: I_LOW(y) + 1.5, zg, 2.75, rows=4, rw=0.5, dw=0.3)
-    solid = [B(-20.25, 20.7, 109.9, 115.6, 20.25, 20.7, (0, 0, 0)),
+    solid = [B(-20.25, 20.7, 109.9, 115.6, 20.25, 20.7, (0, 0, 0)), B(-20.2, 20.95, 109.9, 110.35, 20.2, 20.95, (0, 0, 0)), B(-20.2, 20.9, 112.4, 112.65, 20.2, 20.9, (0, 0, 0)),
+             B(-20.1, 21.6, 115.3, 115.6, 20.1, 21.6, (0, 0, 0)), B(-13.0, 16.8, 119.5, 120.2, 13.0, 16.8, (0, 0, 0)), B(-16.6, 16.85, 120.2, 121.3, 16.6, 16.85, (0, 0, 0)),
              B(-20.1, 21.05, 115.6, 116.3, 20.1, 21.05, (0, 0, 0)),
              B(-19.9, 20.9, 116.3, 117.2, 20.5, 20.9, (0, 0, 0))]
     for x in np.arange(-19.0, 19.5, 2.5):
-        solid.append(B(x - 0.22, x + 0.22, 110.2, 115.6, 20.7, 20.98, (0, 0, 0)))
+        solid.append(B(x - 0.2, x + 0.2, 110.2, 113.4, 20.7, 20.95, (0, 0, 0)))
+        P = [(20.7, 113.4), (20.95, 113.4), (21.05, 114.3), (21.5, 115.1), (21.5, 115.6), (20.7, 115.6)]
+        for q in (-0.2, 0.2):
+            acc.tri(*[(x + q, y, z) for z, y in P])
+        for (za, ya), (zb, yb) in zip(P[1:4], P[2:5]):
+            acc.tri((x - 0.2, ya, za), (x + 0.2, ya, za), (x + 0.2, yb, zb), (x - 0.2, yb, zb))
         acc.bar((x, 117.2, 20.7), (x, 119.6, 20.7), 0.16, 0.16)
     acc.bar((-20.6, 119.6, 20.7), (20.6, 119.6, 20.7), 0.2, 0.2)
     for m in solid:
@@ -343,8 +472,13 @@ def second_floor_face():
 def second_floor_deck():
     sq = lambda a: [(-a, -a), (a, -a), (a, a), (-a, a)]                       # noqa: E731
     deck = extrude(sq(20.1), 114.9, Y2, brown(114.9), top_c=DECK, bottom=True)
-    kiosk = B(-5.5, 5.5, Y2, 119.8, -5.5, 5.5, brown(118))
-    return merge([deck, kiosk])
+    out = [deck, B(-5.5, 5.5, Y2, 122.4, -5.5, 5.5, brown(118)), B(-5.9, 5.9, 122.4, 122.8, -5.9, 5.9, brown(130))]
+    for k in range(4):                                                         # shops under the upper terrace
+        out.append(B(-12.6, 12.6, Y2, 119.5, 12.4, 12.9, (0.24, 0.22, 0.20)).R(0, k * math.pi / 2, 0))
+        for x in np.arange(-12.6, 12.7, 2.8):
+            out.append(B(x - 0.18, x + 0.18, Y2, 119.5, 12.9, 13.15, brown(118)).R(0, k * math.pi / 2, 0))
+            out.append(B(x - 0.13, x + 0.13, Y2, 119.5, 16.3, 16.56, brown(118)).R(0, k * math.pi / 2, 0))
+    return merge(out)
 
 
 # ── Upper shaft: four columns that merge at Y_JOIN, then one shaft ───────────
@@ -382,7 +516,17 @@ def upper_quarter():
 
 def spine():
     """The lifts between the 2nd and 3rd floors run up the middle: a dark core seen through the lattice."""
-    return B(-1.1, 1.1, 117.0, 275.0, -1.1, 1.1, (0, 0, 0)).paint(lambda vv: brown(vv[:, 1]) * 0.85)
+    acc = Acc()
+    for x in (-2.6, 2.6):
+        for z in (-1.5, 1.5):
+            acc.bar((x, 117, z), (x * 0.8, 275, z * 0.8), 0.45, 0.45)
+    for k, y in enumerate(np.arange(120, 272, 7.6)):
+        for z in (-1.4, 1.4):
+            acc.bar((-2.4 if k % 2 else 2.4, y, z), (2.4 if k % 2 else -2.4, y + 7.6, z), 0.2, 0.2)
+        acc.bar((-2.5, y, 0), (2.5, y, 0), 0.3, 2.6)
+    m = acc.mesh(); m.c = m.c * 0.88
+    cars = [B(-2.3, 2.3, y, y + 4.4, -1.6, 1.6, (0.62, 0.50, 0.30)) for y in (160.0, 236.0)]
+    return merge([m] + cars)
 
 
 # ── Head: 3rd floor, campanile, antennas ─────────────────────────────────────
@@ -465,9 +609,9 @@ def main():
     h_metal, h_glass, h_dark, h_white = head()
     iron = merge([rot4(leg_m), rot4(ff_face), rot4(sf_face), rot4(up), ff_deck, second_floor_deck(), spine(), h_metal])
     glass = merge([ff_glass, h_glass])
-    other = merge([rot4(piers), rot4(sf_fence), h_dark, h_white])
-    parts = [("iron", iron, {"material": "iron"}), ("glass", glass, {"material": "glass"}), ("other", other)]
-    tris, size = write_glb(out / "model.glb", parts, roughness=0.8, materials={"glass": GLASS, "iron": METAL})
+    other = merge([names(), rot4(piers), rot4(sf_fence), h_dark, h_white])
+    parts = [("iron", iron, {"material": "iron"}), ("glass", glass, {"material": "glass"}), ("plaster", other, {"material": "plaster"})]
+    tris, size = write_glb(out / "model.glb", parts, roughness=0.8, materials={"glass": GLASS, "iron": METAL, "plaster": {}})
     allv = np.vstack([iron.v, glass.v, other.v])
     lo, hi = allv.min(0), allv.max(0)
     print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "

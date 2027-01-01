@@ -62,35 +62,11 @@
       "url": "https://en.wikipedia.org/wiki/Linderhof_Palace"
     },
     {
-      "title": "Wikimedia Commons — «Linderhof Palace 01.jpg» (near-frontal south front; heights measured on it, scaled by the 21.3 m OSM width, ±6 %)",
-      "url": "https://commons.wikimedia.org/wiki/File:Linderhof_Palace_01.jpg"
-    },
-    {
-      "title": "Wikimedia Commons — «Linderhof Terrassengärten mit Blick auf Schloss Linderhof.jpg» (the palace, the roofs, the forecourt stairs, the cascade, the arbours and the Music Pavilion seen from the terrace gardens)",
-      "url": "https://commons.wikimedia.org/wiki/File:Linderhof_Terrassengärten_mit_Blick_auf_Schloss_Linderhof.jpg"
-    },
-    {
-      "title": "Wikimedia Commons — «Palace Linderhof as seen from the Temple of Venus.jpg» (roofs, chimneys, forecourt, stairs, Water Parterre)",
-      "url": "https://commons.wikimedia.org/wiki/File:Palace_Linderhof_as_seen_from_the_Temple_of_Venus.jpg"
-    },
-    {
-      "title": "Wikimedia Commons — «Schlosspark Linderhof - Terrassengärten - Wasserparterre 01.jpg» (the oval terrace with its parterres, balustrades and vases, and the axis to the palace)",
-      "url": "https://commons.wikimedia.org/wiki/File:Schlosspark_Linderhof_-_Terrassengärten_-_Wasserparterre_01.jpg"
-    },
-    {
-      "title": "Wikimedia Commons — «Schlosspark Linderhof - Kaskade - Musikpavillon 01.jpg», «BAVIERA. Linderhof. Cascada y Fuente de Neptuno.jpg», «Linderhof Park mit Alpenpanorama.jpg» (the cascade, its arch, the Neptune fountain, the Music Pavilion, the north front)",
-      "url": "https://commons.wikimedia.org/wiki/File:Schlosspark_Linderhof_-_Kaskade_-_Musikpavillon_01.jpg"
-    },
-    {
-      "title": "Wikimedia Commons — «Linderhof Venustempel.JPG», «Schloss Linderhof - Flora.JPG», «Linderhof Ostparterre.JPG», «Schlosspark Linderhof - Ostparterre 01.jpg» (the Temple of Venus, the Flora group, the east parterre and its trellis pavilion, the east front)",
-      "url": "https://commons.wikimedia.org/wiki/File:Linderhof_Venustempel.JPG"
-    },
-    {
-      "title": "Terrain: Terrain Tiles (SRTM, EU-DEM produced using Copernicus data) via tools/terrain.py — the slopes of the cascade, the hill of the Music Pavilion, the lawns between the arbours and the Venus Grotto",
-      "url": "https://registry.opendata.aws/terrain-tiles/"
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: Linderhof Palace (front view) - Bavaria.jpg; Castillo Linderhof, Baviera, Alemania, 2014-03-22, DD 08.JPG; Castillo Linderhof, Baviera, Alemania, 2014-03-22, DD 13.JPG; Castillo Linderhof, Baviera, Alemania, 2014-03-22, DD 19.JPG; Castillo Linderhof, Baviera, Alemania, 2014-03-22, DD 24.JPG; Castillo Linderhof, Baviera, Alemania, 2014-03-22, DD 27.JPG; Dvorac Linderhof - jugozapad.jpg; Dvorac Linderhof - južno pročelje.jpg; Dvorac Linderhof, Bavarska - istok.jpg; Blick von den Terassengärten auf Schloss Linderhof.jpg; Linderhof Panorama.jpg; Linderhof Schloss Wasserparterre 1.jpg; Linderhof Schloss Venustempel 01.jpg; Palace Linderhof as seen from the Temple of Venus2.jpg; Front of the palace Linderhof.jpg; Linderhof Palace, August 2017.jpg",
+      "url": "https://commons.wikimedia.org/wiki/Category:Schloss_Linderhof"
     }
   ],
-  "notes": "Built by code (model_sources/Q162052_schloss_linderhof.py, tools/meshkit.py) with AI assistance. Origin at the centroid of the OSM outline of the palace; the entrance (south) front faces +Z (179.5°). The palace: two storeys (ground floor to ~4.0 m, cornice 8.6 m, balustrade 9.45 m, attic 10.6 m, the sculpture group to ~13 m and the Atlas globe to ~16.4 m, measured on photos ±6 %); the façades are simplified (windows, niches with statues, columns, atlantes, the gilded balcony, oval attic windows; the Rococo ornament, the reliefs and the exact sculptures are only suggested by simple figures). Roofs: the low dark roof of the south wing and three bell-shaped dark roofs over the old block (central one to ~14.4 m), six white chimneys, sizes from photos (approximate). Gardens: the cross-shaped formal garden from OSM (basins, flower beds, hedges with their heights, arbours, walls, steps, limes, vases). The jet of the Flora fountain (up to ~22–25 m, it plays only every half hour) is not drawn, only the basin and the gilded group. Levels come from the step counts in OSM (×0.14–0.165 m): forecourt 0, Water Parterre −2.8, north and side parterres +1.7, the terrace gardens rising to the Temple of Venus at +11.8; the coarse terrain puts the parterre ~3 m lower and the temple hill ~5 m lower (it rounds the small hill), so those are uncertain by a few metres. The cascade (30 steps from +6.2 to +23.2), the upper basin (+27.6) and the Music Pavilion (+32) follow the terrain. The east parterre's steps are low gravel steps (levels +3.2 / +4.0, uncertain); the trellis pavilion with the bust of Louis XVI is placed on the landing at the top of its 24 steps (not mapped in OSM). Lateral stairs of the oval terrace, the arch details, the statues along the alleys not in OSM, the real patterns of the flower beds and the Bourbon lily (stylised) are simplified; ten park trees on the lawns are placed after photos (approximate). The Venus Grotto (~235 m north-east) is a simple exterior: its artificial rock hill (height ~11 m, approximate) and the rocky entrance; the Moorish Kiosk (~300 m east, Wikidata Q1911517), the Königshäuschen, the St Anna chapel and the rest of the landscape park are left out (the map draws them). The model's lawns follow the terrain at their edges; the forest of the valley sides comes from 'surround'. The footprint covers the formal garden and a strip to the grotto.",
+  "notes": "Built by code (model_sources/Q162052_schloss_linderhof.py, tools/archkit.py) with AI assistance; rebuilt in January 2027 from photographs. The palace with its Rococo fronts, statues, balconies and the Atlas, the bell-shaped roofs, the terraces with the Flora fountain and its jet, the Neptune fountain and the cascade, the arbours, the Temple of Venus and the grotto. Uncertain: the figures and the stucco are simplified, and the arbours of the west parterre are solid hedges.",
   "ground": "keep",
   "ground_at": [
     0,
@@ -385,7 +361,7 @@
       8.5
     ]
   ],
-  "triangles": 62916,
+  "triangles": 114001,
   "seat": {
     "v": 1,
     "skirt": 8.0,

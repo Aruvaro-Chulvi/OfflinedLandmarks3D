@@ -16,12 +16,11 @@ What is modelled (everything within about 340 m of the Piazza della Cisterna, as
   in OSM (one of them most probably the Ficherelli), with slit windows and plain stone tops.
 - The Piazza della Cisterna (its brick paving and the octagonal travertine well of 1346 on its steps), the Piazza
   del Duomo, Piazza delle Erbe and Piazza Pecori, paved and following the ground.
-- Every other house of the centre as a block on its OSM outline, with walls of stone, brick or ochre plaster,
-  rows of windows and low tiled roofs (hipped on each convex part of the outline, so joined houses meet in valleys).
+- Every other house of the centre on its OSM outline, long blocks divided into separate houses, with walls of stone,
+  brick or plaster, windows with shutters, doors, chimneys and overhanging tiled roofs.
 - The town walls and the walls of the Rocca di Montestaffoli within the radius, its gate towers and bastions,
   the lawn of the Rocca with olive trees, the trees mapped in OSM.
-- Not modelled: the streets themselves (the terrain shows them), chimneys, balconies, the interiors, the houses
-  outside the radius and outside the walls beyond it.
+- Not modelled: the streets themselves (the terrain shows them), the interiors, the houses outside the radius.
 
 Measurements (see meta.json for the sources):
 - Plans: OpenStreetMap (© OpenStreetMap contributors, ODbL), every building and building:part around, the squares,
@@ -50,24 +49,24 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from meshkit import (Mesh, merge, box, cyl, lathe, tube, triangulate, walls, cap, extrude, offset, crumple,  # noqa: E402
-                     noise3, ring_area, _orient, write_glb)
+from meshkit import Mesh, cap, ring_area  # noqa: E402
+import archkit as A  # noqa: E402
+from archkit import add, at, band, bx, deck, flat, grow, lat, limb, op, rect, save, up  # noqa: E402
+from toledokit import split  # noqa: E402
+from townkit import (area, axes, bays, ccw, chimney, convex_pieces, corbel_band, in_poly, on_ring, rect_top, roofed, simplify,  # noqa: E402
+                     split_houses, tile_colour)
 from review_ground import load_terrain  # noqa: E402
 
 QID = "Q91413"
 HEADING = 5.4
-rng = np.random.default_rng(1311)
+R = np.random.default_rng(1311)
+C3 = lambda *c: np.array(c, float)                              # noqa: E731
 
-STONE = (0.70, 0.66, 0.58)          # the grey-beige stone of the towers
-TRAVERTINE = (0.86, 0.83, 0.75)
-BRICK = (0.70, 0.48, 0.35)
-PAVE = (0.62, 0.54, 0.47)           # brick paving of the squares
-WALLS_C = [(0.74, 0.66, 0.53), (0.69, 0.48, 0.35), (0.66, 0.62, 0.55), (0.81, 0.70, 0.53)]
-WALLS_P = [0.35, 0.3, 0.2, 0.15]
-TILE = np.array((0.62, 0.43, 0.33))
-DARK = (0.14, 0.12, 0.11)
-WINDOW = (0.20, 0.17, 0.15)
-GRASS = (0.46, 0.52, 0.33)
+STONE_, TRAV_ = C3(0.71, 0.67, 0.59), C3(0.82, 0.78, 0.69)          # the grey-beige stone of the towers; travertine
+BRICK_, TILE = C3(0.70, 0.565, 0.45), C3(0.61, 0.485, 0.385)
+PAVE_, FLAG = C3(0.62, 0.52, 0.44), C3(0.64, 0.60, 0.53)            # brick paving of the squares; flagstones
+WINDOW, WOOD, IRON = C3(0.17, 0.15, 0.14), C3(0.34, 0.25, 0.18), C3(0.16, 0.16, 0.17)
+GRASS_ = C3(0.42, 0.50, 0.29)
 RADIUS = 345.0                      # what is modelled: around the well of the Piazza della Cisterna
 LOWEST = -42.0                      # … and not further down the hill than this (model y of the ground)
 FOUND = 4.0                         # foundations below the lowest corner of each building
@@ -396,664 +395,654 @@ def G(x, z):
     return _raw(x, z) - G0
 
 
-# ── Helpers ──────────────────────────────────────────────────────────────────
-def shade(c, k=0.04, r=None):
-    r = rng if r is None else r
-    return tuple(np.clip(np.asarray(c, float) * (1 + r.normal(0, k)), 0, 1))
-
-
-def area(P):
-    return abs(ring_area(P))
-
-
-def simplify(P, tol=0.12, min_edge=0.45, dev=0.0):
-    """Drop the corners that do not matter: tiny triangles and edges, and (dev > 0) corners less than dev metres
-    off the line between their neighbours (the smallest first)."""
-    P = _orient(P, True)
-    while len(P) > 3:
-        best, bi = None, None
-        for i in range(len(P)):
-            a, b, c = P[i - 1], P[i], P[(i + 1) % len(P)]
-            tri = abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2
-            off = 2 * tri / max(math.dist(a, c), 1e-6)
-            score = 0.0 if (tri < tol or math.dist(a, b) < min_edge) else (off if off < dev else None)
-            if score is not None and (best is None or score < best):
-                best, bi = score, i
-        if bi is None:
-            break
-        P = P[:bi] + P[bi + 1:]
-    return P
-
-
-def obox(cx, cz, ang, w, d, y0, y1, c):
-    """A box w (along ang) × d, from y0 to y1, centred at cx, cz; ang = direction of its w side in the x/z plane."""
-    m = box(w, y1 - y0, d, c)
-    m.R(0, -ang, 0)
-    return m.T(cx, y0, cz)
-
-
-def wall_quad(p0, p1, ya, yb, c, nrm, eps=0.05):
-    """A flat rectangle on the wall p0→p1 between ya and yb, pushed eps along the outward normal nrm (x, z)."""
-    nx, nz = nrm
-    A = (p0[0] + nx * eps, ya, p0[1] + nz * eps); B = (p1[0] + nx * eps, ya, p1[1] + nz * eps)
-    C = (p1[0] + nx * eps, yb, p1[1] + nz * eps); D = (p0[0] + nx * eps, yb, p0[1] + nz * eps)
-    m = Mesh([A, B, C, D], [(0, 1, 2), (0, 2, 3)], c)
-    n = np.cross(np.subtract(B, A), np.subtract(C, A))
-    if n[0] * nx + n[2] * nz < 0:
-        m.f = m.f[:, ::-1]
-    return m
-
-
-def edges_out(P):
-    """Edges of a counter-clockwise ring with their outward normals."""
-    P = _orient(P, True)
-    out = []
-    for i in range(len(P)):
-        a, b = P[i], P[(i + 1) % len(P)]
-        L = math.dist(a, b)
-        if L < 1e-6:
-            continue
-        ex, ez = (b[0] - a[0]) / L, (b[1] - a[1]) / L
-        out.append((a, b, L, (ex, ez), (ez, -ex)))
-    return out
-
-
-def windows(P, y_lo, y_hi, gl, storey=3.3, step=3.6, w=1.0, h=1.6, c=WINDOW, first=3.4, skip=0.0, seed=0):
-    """Rows of windows on every side longer than 3 m, from the first floor up to below the eaves."""
-    out = []
-    r = np.random.default_rng(seed)
-    for a, b, L, (ex, ez), nrm in edges_out(P):
-        if L < 3.0:
-            continue
-        n = max(1, int(L / step))
-        for k in range(n):
-            t = (k + 0.5) * L / n
-            mx, mz = a[0] + ex * t, a[1] + ez * t
-            y = gl + first
-            while y + h < y_hi - 0.8:
-                if y > y_lo and r.random() >= skip:
-                    p0 = (mx - ex * w / 2, mz - ez * w / 2); p1 = (mx + ex * w / 2, mz + ez * w / 2)
-                    out.append(wall_quad(p0, p1, y, y + h, c, nrm))
-                y += storey
-    return out
-
-
-def convex_pieces(P, holes=()):
-    """The outline (with courtyards) cut into convex pieces: ear clipping, then the diagonals that can go are
-    removed (Hertel–Mehlhorn). -> list of rings [(x, z), …] counter-clockwise."""
-    pts, tris = triangulate(P, holes)
-    polys = [list(t) for t in tris]
-
-    def convex(ix):
-        n = len(ix)
-        for i in range(n):
-            a, b, c = pts[ix[i - 1]], pts[ix[i]], pts[ix[(i + 1) % n]]
-            if (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]) < -1e-9:
-                return False
-        return True
-
-    merged = True
-    while merged:
-        merged = False
-        edge = {}
-        for pi, poly in enumerate(polys):
-            for i in range(len(poly)):
-                edge[(poly[i], poly[(i + 1) % len(poly)])] = pi
-        for (a, b), pi in list(edge.items()):
-            pj = edge.get((b, a))
-            if pj is None or pj == pi:
-                continue
-            p1, p2 = polys[pi], polys[pj]
-            i1 = p1.index(b); i2 = p2.index(a)
-            new = [p1[(i1 + k) % len(p1)] for k in range(len(p1) - 1)] + [p2[(i2 + k) % len(p2)] for k in range(len(p2) - 1)]
-            if len(set(new)) == len(new) and convex(new):
-                polys = [p for k, p in enumerate(polys) if k not in (pi, pj)] + [new]
-                merged = True
-                break
-    return [[tuple(pts[i]) for i in poly] for poly in polys]
-
-
-def hip_roof(Q, eave, c, pitch=20.0, max_d=7.0):
-    """A hipped roof over a convex ring: a ridge along its long axis (inset by the half width at each end, so the
-    ends are hipped) and every side of the ring sloping up to the part of the ridge in front of it."""
-    Q = _orient(Q, True)
-    ang, hu, hv, (cx, cz) = axes(Q)
-    u = np.array([math.cos(ang), math.sin(ang)])
-    half = max(0.0, hu - hv)
-    rise = min(hv, max_d) * math.tan(math.radians(pitch))
-    cc = np.array((cx, cz))
-
-    def ridge(p):
-        t = float(np.clip(np.dot(np.asarray(p) - cc, u), -half, half))
-        return cc + u * t
-
-    V, F = [], []
-    for i in range(len(Q)):
-        a, b = np.asarray(Q[i]), np.asarray(Q[(i + 1) % len(Q)])
-        ra, rb = ridge(a), ridge(b)
-        o = len(V)
-        V += [(a[0], eave, a[1]), (b[0], eave, b[1]), (rb[0], eave + rise, rb[1]), (ra[0], eave + rise, ra[1])]
-        tri = [(o, o + 1, o + 2), (o, o + 2, o + 3)] if np.linalg.norm(ra - rb) > 1e-6 else [(o, o + 1, o + 2)]
-        for f in tri:
-            p0, p1, p2 = (np.array(V[k]) for k in f)
-            n = np.cross(p1 - p0, p2 - p0)
-            F.append(f if n[1] >= 0 else (f[0], f[2], f[1]))
-    return Mesh(V, F, c)
-
-
-from meshkit import normals  # noqa: E402
-
-
-def tile_colour(r):
-    c = TILE * (1 + r.normal(0, 0.06))
-    if r.random() < 0.3:
-        c = c * 0.75 + np.array((0.55, 0.47, 0.41)) * 0.25
-    return tuple(np.clip(c, 0, 1))
-
-
-def merlons(P, y, h=1.3, w=0.8, gap=0.75, t=0.45, c=STONE):
-    """Square merlons along every side of a ring at height y."""
-    out = []
-    for a, b, L, (ex, ez), nrm in edges_out(P):
-        n = max(1, int(L / (w + gap)))
-        for k in range(n):
-            s = (k + 0.5) * L / n
-            mx = a[0] + ex * s - nrm[0] * t / 2; mz = a[1] + ez * s - nrm[1] * t / 2
-            out.append(obox(mx, mz, math.atan2(ez, ex), w, t, y, y + h, c))
-    return out
-
-
-def pyramid(P, y0, y1, c):
-    """A pyramid over a ring (cap of a tower)."""
-    cx, cz = centroid(P)
-    Q = _orient(P, True)
-    V, F = [], []
-    for i in range(len(Q)):
-        j = (i + 1) % len(Q)
-        o = len(V)
-        V += [(Q[i][0], y0, Q[i][1]), (Q[j][0], y0, Q[j][1]), (cx, y1, cz)]
-        F.append((o, o + 2, o + 1))
-    m = Mesh(V, F, c)
-    if normals(m)[:, 1].mean() < 0:
-        m.f = m.f[:, ::-1]
-    return m
-
-
-def axes(P):
-    """Long-axis angle (radians, in x/z) and the half sizes along it and across it, and the centre."""
-    A = np.asarray(P, float)
-    best = None
-    for i in range(len(A)):
-        e = A[(i + 1) % len(A)] - A[i]
-        if np.hypot(*e) < 1e-6:
-            continue
-        ang = math.atan2(e[1], e[0])
-        u = np.array([math.cos(ang), math.sin(ang)]); v = np.array([-u[1], u[0]])
-        pu, pv = A @ u, A @ v
-        ar = (pu.max() - pu.min()) * (pv.max() - pv.min())
-        if best is None or ar < best[0]:
-            best = (ar, ang, pu, pv, u, v)
-    _, ang, pu, pv, u, v = best
-    if pu.max() - pu.min() < pv.max() - pv.min():
-        ang += math.pi / 2
-        u, v, pu, pv = v, -u, pv, -pu
-    cu, cv = (pu.max() + pu.min()) / 2, (pv.max() + pv.min()) / 2
-    c = u * cu + v * cv
-    return ang, (pu.max() - pu.min()) / 2, (pv.max() - pv.min()) / 2, (float(c[0]), float(c[1]))
-
-
+# ── Plans ───────────────────────────────────────────────────────────────────
 def ground_stats(P):
     P = np.asarray(P, float)
-    cx, cz = P[:, 0].mean(), P[:, 1].mean()
-    g = G(np.append(P[:, 0], cx), np.append(P[:, 1], cz))
+    g = G(np.append(P[:, 0], P[:, 0].mean()), np.append(P[:, 1], P[:, 1].mean()))
     return float(g.min()), float(g.mean()), float(g.max())
 
 
-# ── Towers ───────────────────────────────────────────────────────────────────
-# OSM way -> (height above its ground, top: "flat" | "pyramid" | "brick")
-TOWERS = {
-    182533653: (44.0, "flat"),        # Torri dei Salvucci, the larger (measured, ±15 %)
-    182533652: (39.0, "flat"),        # … the narrower one
-    182531425: (30.0, "flat"),        # Torre Chigi (OSM)
-    182529611: (26.0, "flat"),        # Torri degli Ardinghelli: the one by the Loggia, cut down in 1870 and raised again
-    182531255: (31.0, "flat"),        # … the other one (once the Pellari's)
-    182531254: (38.0, "flat"),        # Torre dei Becci
-    182529610: (38.0, "flat"),        # Torre dei Cugnanesi
-    183975382: (28.0, "flat"),        # Torre Campatelli (Wikipedia: 28 m)
-    182534070: (27.0, "flat"),        # Torre Pettini
-    182531754: (32.0, "flat"),        # Torre del Diavolo
-    182529608: (30.0, "pyramid"),     # Torre di palazzo Pellari (pyramidal cover)
-    182545129: (21.0, "flat"),        # Casa-torre Pesciolini
-    183975383: (22.0, "flat"),        # a tower without a name in OSM (Via San Giovanni)
-    182533648: (28.0, "brick"),       # Campanile della Collegiata
-}
-SPECIAL = {182529612, 255644374, 182537846, 116084407, 182554928}       # built by hand below
-SKIP_PARTS = True
+# ── Windows, doors, eaves ─────────────────────────────────────────────────────
+SHUT = [C3(0.33, 0.24, 0.17), C3(0.28, 0.30, 0.22), C3(0.38, 0.29, 0.21), C3(0.25, 0.22, 0.19)]
 
 
-def tower(P, h, top, seed):
-    r = np.random.default_rng(seed)
-    gmin, gmean, gmax = ground_stats(P)
-    base = gmax                                   # its height is counted from the street at its foot
-    col = shade(BRICK if top == "brick" else STONE, 0.04, r)
-    out = [extrude(P, gmin - FOUND, base + h, col, top_c=shade(col, 0.02, r))]
-    for a, b, L, (ex, ez), nrm in edges_out(P):    # slit windows and putlog holes
-        if L < 2.2:
-            continue
-        for y in np.arange(base + 6.0, base + h - 3.0, 4.6):
-            s = L / 2 + r.uniform(-0.2, 0.2) * L
-            p0 = (a[0] + ex * (s - 0.25), a[1] + ez * (s - 0.25)); p1 = (a[0] + ex * (s + 0.25), a[1] + ez * (s + 0.25))
-            out.append(wall_quad(p0, p1, y, y + 1.4, DARK, nrm))
-    if top == "pyramid":
-        out.append(pyramid(offset(P, 0.25), base + h, base + h + 2.2, tile_colour(r)))
-    elif top == "brick":                              # bell openings and a low tiled pyramid
-        for a, b, L, (ex, ez), nrm in edges_out(P):
-            if L < 2.0:
+def near(x, z):
+    """1 round the two squares, 0 at the edge of the town."""
+    return float(np.clip((235 - min(math.hypot(x + 20, z - 25), math.hypot(x + 70, z + 14))) / 120, 0, 1))
+
+
+def opening(u, y, w, h, kind, c, wm):
+    if kind == "arch":
+        o, f = op(u, w, y, y + h, w / 2), op(u, w + 0.4, y, y + h + 0.2, w / 2 + 0.2)
+        flat(wm, A.shape(f, 0, 3), c * 1.1, 0.05)
+        flat("glass", A.shape(o, 0, 3), WINDOW, 0.09)
+    elif kind == "frame":
+        rect(wm, u - w / 2 - 0.18, u + w / 2 + 0.18, y - 0.16, y + h + 0.2, c * 1.14, 0.05)
+        rect("glass", u - w / 2, u + w / 2, y, y + h, WINDOW, 0.09)
+    elif kind == "shut":
+        rect("glass", u - w / 2, u + w / 2, y, y + h, SHUT[int(abs(u * 7 + y * 3)) % 4], 0.08)
+    else:
+        rect("glass", u - w / 2, u + w / 2, y, y + h, WINDOW, 0.05)
+
+
+def facade_windows(L, gl, eave, r, k, c, wm, taste):
+    """The windows of a house front L long between the street gl and its eaves; k = how near the squares it is."""
+    if L < 2.4 or eave - gl < 4:
+        return
+    n = max(1, int(L / taste["step"]))
+    ys, y = [], gl + taste["first"]
+    while y + 1.5 < eave - 0.55:
+        ys.append(y); y += taste["storey"]
+    for i in range(n):
+        u = -L / 2 + (i + 0.5) * L / n
+        for j, y in enumerate(ys):
+            if r.random() < taste["skip"]:
                 continue
-            s = L / 2
-            p0 = (a[0] + ex * (s - 0.6), a[1] + ez * (s - 0.6)); p1 = (a[0] + ex * (s + 0.6), a[1] + ez * (s + 0.6))
-            out.append(wall_quad(p0, p1, base + h - 5.0, base + h - 1.2, DARK, nrm, eps=0.08))
-        out.append(pyramid(offset(P, 0.35), base + h, base + h + 1.8, tile_colour(r)))
-    else:                                             # a plain stone top with a slight lip
-        out.append(extrude(offset(P, 0.12), base + h - 0.35, base + h + 0.1, shade(col, 0.03, r)))
-    return out
+            kind = taste["kind"] if k > 0.25 and r.random() < 0.8 else ("shut" if r.random() < 0.55 else "plain")
+            last = j == len(ys) - 1 and j > 0
+            opening(u, y, 0.95, 1.1 if last else 1.6, kind if not last or kind != "arch" else "plain", c, wm)
+        if k > 0.05 and r.random() < 0.55:
+            w = r.choice([1.2, 1.5, 2.1])
+            o = op(u, w, gl - 0.3, gl + 2.5 + w * 0.12, w / 2 if r.random() < 0.7 else 0)
+            if k > 0.4:
+                flat(wm, A.shape(op(u, w + 0.5, gl - 0.3, o[3] + 0.25, o[4] * (w + 0.5) / w), 0, 3), c * 1.1, 0.04)
+            flat("glass", A.shape(o, 0, 3), SHUT[int(r.integers(4))] * 0.8, 0.08)
+
+
+KINDS = [("mamposteria", C3(0.73, 0.67, 0.57), 0.42), ("ladrillo", C3(0.70, 0.58, 0.46), 0.24), ("marmol", C3(0.82, 0.74, 0.60), 0.22), ("marmol", C3(0.77, 0.70, 0.60), 0.12)]
+
+
+def block(P, holes, h, seed, kind=None, ridge=None, cut=True, plain=False, var=1.0):
+    """A block of houses on its OpenStreetMap outline."""
+    r = np.random.default_rng(seed)
+    pieces = []
+    for Q in convex_pieces(P, holes):
+        if area(Q) < 0.4:
+            continue
+        pieces += split_houses(ccw(Q), r) if cut and area(Q) > 130 else [ccw(Q)]
+    if not pieces:
+        return
+    u0 = axes(P)[0]
+    info = []
+    base = r.integers(len(KINDS)) if r.random() < 0.3 else None
+    for Q in pieces:
+        g = ground_stats(Q)[1]
+        a = area(Q)
+        info.append((Q, g + h + (r.uniform(-1.6, 1.7) * var if a > 25 else -0.6), a))
+    low = min(i[1] for i in info)
+    rings = [P] + [ccw(q) for q in holes]
+    for Q, e, a in info:
+        u, v, hu, hv, c = axes(Q)
+        if a > 40 and r.random() < 0.18:
+            u, v, hu, hv = v, -u, hv, hu
+        j = r.choice(len(KINDS), p=[k[2] for k in KINDS]) if kind is None and base is None else (kind if kind is not None else base)
+        wm, wc = KINDS[j][0], KINDS[j][1] * r.uniform(0.9, 1.08)
+        k = near(*c)
+        taste = {"step": r.uniform(3.0, 4.2) + (1 - k) * 1.0, "first": r.uniform(3.5, 4.1), "storey": r.uniform(3.0, 3.5), "skip": 0.12 + 0.24 * (1 - k),
+                 "kind": ["arch", "frame", "shut"][r.choice(3, p=(0.3, 0.45, 0.25) if j < 2 else (0.1, 0.5, 0.4))]}
+
+        def foot(p, q, out):
+            return min(float(G(*p)), float(G(*q))) - 3.0 if out else low - 0.6
+
+        def front(L, p, q, ev):
+            facade_windows(L, max(float(G(*p)), float(G(*q)), float(G((p[0] + q[0]) / 2, (p[1] + q[1]) / 2))), ev, r, k, wc, wm, taste)
+        rise = min(hv, 6.0) * r.uniform(0.28, 0.36)
+        tc = tile_colour(r)
+        H = roofed(Q, e, rise, u, rings, tc, wc, wm, foot, None if plain else front, r=r)
+        if a > 45:
+            for _ in range(int(r.integers(1, 3)) if k > 0.1 else 1):
+                p = c + u * r.uniform(-0.7, 0.7) * hu + v * r.uniform(-0.45, 0.45) * hv
+                chimney(p[0], p[1], H(p), r)
+            if k > 0.3 and r.random() < 0.3:                    # a skylight
+                p = c + u * r.uniform(-0.6, 0.6) * hu + v * 0.5 * hv
+                q = [p - u * 0.4 - v * 0.6, p + u * 0.4 - v * 0.6, p + u * 0.4 + v * 0.6, p - u * 0.4 + v * 0.6]
+                up("glass", [(x, H((x, z)) + 0.14, z) for x, z in q], (0.42, 0.48, 0.54))
+    for q in holes:
+        up_poly("losas", ccw(q), float(np.mean([G(*p) for p in q])) + 0.06, FLAG * r.uniform(0.9, 1.05))
+
+
+def up_poly(mat, P, y, c):
+    deck(mat, P, y, c)
+
+
+# ── Towers ───────────────────────────────────────────────────────────────────
+# OSM way -> (height above its ground, top: flat | pyramid | loft, share of brick)
+TOWERS = {
+    182533653: (44.0, "flat", 0.05),        # Torri dei Salvucci, the larger (measured, ±15 %)
+    182533652: (39.0, "flat", 0.05),        # … the narrower one
+    182531425: (30.0, "flat", 0.6),         # Torre Chigi (OSM): stone below, brick above
+    182529611: (26.0, "flat", 0.1),         # Torri degli Ardinghelli: the one by the Loggia, cut down in 1870 and raised again
+    182531255: (31.0, "flat", 0.05),        # … the other one (once the Pellari's)
+    182531254: (38.0, "flat", 0.05),        # Torre dei Becci
+    182529610: (38.0, "flat", 0.05),        # Torre dei Cugnanesi
+    183975382: (28.0, "flat", 0.15),        # Torre Campatelli (Wikipedia: 28 m)
+    182534070: (27.0, "flat", 0.65),        # Torre Pettini
+    182531754: (32.0, "flat", 0.1),         # Torre del Diavolo
+    182529608: (30.0, "pyramid", 0.1),      # Torre di palazzo Pellari (pyramidal cover)
+    183975383: (22.0, "flat", 0.5),         # a tower without a name in OSM (Via San Giovanni)
+}
+
+
+def shaft(P, y0, y1, r, brick=0.0, c=None, holes=True, slits=True, mat="mamposteria"):
+    """The bare walls of a tower: bands of slightly different stone, putlog holes, a few slits and arched windows."""
+    c = STONE_ * r.uniform(0.95, 1.06) if c is None else c
+    yb = y1 - (y1 - y0 - 6) * brick
+    for i, (a, b, L) in enumerate(A.sides(P)):
+        with A.side(a, b):
+            y = y0
+            while y < y1 - 1e-6:
+                t = min(y + r.uniform(1.6, 3.4), y1)
+                if y < yb < t:
+                    t = yb
+                br = y >= yb - 1e-6 and brick > 0.3
+                rect("ladrillo" if br else mat, -L / 2, L / 2, y, t, (BRICK_ * 1.03 if br else c) * r.uniform(0.93, 1.06), 0.0)
+                y = t
+            if L < 2.2:
+                continue
+            if holes:
+                for yy in np.arange(y0 + 7.5, y1 - 2.0, 2.9):
+                    for u in (-L * 0.3, L * 0.3):
+                        if r.random() < 0.55:
+                            uu = u + r.uniform(-0.2, 0.2)
+                            rect("glass", uu - 0.11, uu + 0.11, yy, yy + 0.24, C3(0.24, 0.21, 0.18), 0.03)
+            if slits:
+                for yy in np.arange(y0 + 12 + 2 * (i % 2), y1 - 4.0, r.uniform(8, 11)):
+                    u = r.uniform(-0.12, 0.12) * L
+                    if r.random() < 0.6:
+                        rect("glass", u - 0.16, u + 0.16, yy, yy + 1.5, WINDOW, 0.04)
+                    else:
+                        opening(u, yy, 0.7, 1.6, "arch", c, mat)
+    return c
+
+
+def open_top(P, y, c, d=0.9, t=0.55, mat="mamposteria"):
+    """The top of a cut-down tower: the rim of its walls and the terrace a little below, with its trap door."""
+    I = grow(P, -t)
+    A.loop(mat, P, y, I, y, c * 1.05, "up")
+    A.loop(mat, I, y - d, I, y, c * 0.8, "in")
+    deck(mat, I, y - d, c * 0.95)
+    u, v, hu, hv, m = axes(I)
+    ang = math.degrees(math.atan2(-u[1], u[0]))
+    with at(ang, m[0], m[1]):
+        bx("glass", -0.7, 0.7, y - d, y - d + 0.25, -0.5, 0.5, WINDOW, "xXzZY")
+
+
+def tower(P, h, top, brick, seed):
+    r = np.random.default_rng(seed)
+    g0, gm, g1 = ground_stats(P)
+    y1 = g1 + h
+    c = shaft(P, g0 - 4.0, y1, r, brick)
+    if top == "pyramid":
+        E = [tuple(p) for p in grow(P, 0.3)]
+        m = np.mean(P, 0)
+        A.fan("teja", E + E[:1], y1, (m[0], y1 + 2.4, m[1]), tile_colour(r))
+        A.loop("teja", E, y1 - 0.15, E, y1, TILE * 0.8, "out")
+    else:
+        open_top(P, y1, BRICK_ if brick > 0.3 else c, mat="ladrillo" if brick > 0.3 else "mamposteria")
+
+
+def bell_cell(c, u, s, y0, h, w, col, mat, cap_h, cap_mat, cap_c, bell=True, over=0.25, octa=False):
+    """A square cell open in an arch on every side, with its bell and its pyramid."""
+    ang = math.degrees(math.atan2(-u[1], u[0]))
+    with at(ang, c[0], c[1]):
+        for k in range(4):
+            with at(90 * k):
+                o = op(0, w, y0 + 0.7, y0 + h - 0.6, w / 2)
+                A.wall(mat, -s, s, y0, y0 + h, col, s, [o], 4)
+                A.recess(mat, o, 0.7, col * 0.8, None, s, pane=False, n=4)
+                bx(mat, -s - 0.12, s + 0.12, y0 + h - 0.45, y0 + h - 0.2, s, s + 0.14, col * 1.08, "xXZYy")
+                rect(mat, -s, s, y0 + h - 0.62, y0 + h - 0.5, col * 0.7, 0.0) if False else None
+        e = s + over
+        E = [(-e, -e), (e, -e), (e, e), (-e, e)]
+        A.mould(mat, E, [(0, y0 + h), (0, y0 + h + 0.2)], col * 1.05)
+        if octa:
+            lat(cap_mat, [(e * 1.02, y0 + h + 0.2), (e * 0.86, y0 + h + cap_h * 0.45), (e * 0.45, y0 + h + cap_h * 0.85), (0, y0 + h + cap_h)], cap_c, 8)
+            deck(mat, E, y0 + h + 0.2, col)
+        else:
+            A.fan(cap_mat, E + E[:1], y0 + h + 0.2, (0, y0 + h + cap_h, 0), cap_c)
+        rect_top(mat, -s, s, y0 + 0.05, -s, s, col * 0.8)
+        if bell:
+            lat("bronce", [(0.62, y0 + h * 0.42), (0.48, y0 + h * 0.5), (0.34, y0 + h * 0.66), (0.0, y0 + h * 0.72)], (0.36, 0.30, 0.20), 8)
+            bx("madera", -s + 0.3, s - 0.3, y0 + h * 0.72, y0 + h * 0.77, -0.1, 0.1, WOOD)
+        limb("hierro", (0, y0 + h + cap_h - 0.1, 0), (0, y0 + h + cap_h + 1.2, 0), 0.05, 0.03, IRON, 4)
 
 
 def torre_grossa(P):
-    """Torre Grossa: 54 m — corbelled parapet with merlons, the bell cell and its pyramidal cap."""
-    gmin, gmean, gmax = ground_stats(P)
-    base = gmean                                    # stands on the Piazza del Duomo, over its vaulted passage
-    H = 45.0
-    out = [extrude(P, gmin - FOUND, base + H, STONE, top_c=shade(STONE, 0.02))]
-    ang, hu, hv, (cx, cz) = axes(P)
-    out += windows(P, base + 8, base + H - 2, base, storey=7.5, step=20, w=1.1, h=2.2, c=DARK, first=10)
-    out.append(extrude(offset(P, 0.45), base + H - 0.9, base + H + 0.4, shade(STONE, 0.02)))     # corbel band
-    out += merlons(offset(P, 0.45), base + H + 0.4, h=1.6, w=0.9, gap=0.8, t=0.5)
-    out.append(cap(offset(P, 0.2), base + H + 0.05, shade(STONE, 0.02)))
-    cw = min(hu, hv) * 1.0                          # bell cell, about 4.8 m square
-    out.append(obox(cx, cz, ang, cw, cw, base + H, base + H + 5.2, shade(STONE, 0.02)))
-    for k in range(4):
-        a = ang + k * math.pi / 2
-        nx, nz = math.cos(a - math.pi / 2), math.sin(a - math.pi / 2)
-        mx, mz = cx + nx * (cw / 2 + 0.03), cz + nz * (cw / 2 + 0.03)
-        out.append(obox(mx, mz, a, 1.5, 0.06, base + H + 1.6, base + H + 4.4, DARK))
-    sq = [(cx + math.cos(ang) * s1 * (cw / 2 + 0.3) - math.sin(ang) * s2 * (cw / 2 + 0.3),
-           cz + math.sin(ang) * s1 * (cw / 2 + 0.3) + math.cos(ang) * s2 * (cw / 2 + 0.3))
-          for s1, s2 in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    out.append(pyramid(sq, base + H + 5.2, base + H + 8.4, shade(STONE, 0.03)))
-    out.append(cyl(0.06, 0.03, 0.6, (0.2, 0.2, 0.2), 6).T(cx, base + H + 8.4, cz))
-    return out
+    """Torre Grossa, 54 m: the shaft, the corbelled gallery with its merlons, the bell cell and its stone spire."""
+    r = np.random.default_rng(1311)
+    P = simplify(P, dev=0.6)
+    g0, g, _ = ground_stats(P)
+    y1 = g + 44.6
+    c = shaft(P, g0 - 4.0, y1, r, 0.0, STONE_ * 1.02, slits=False)
+    for a, b, L in A.sides(P):
+        if L > 4:
+            with A.side(a, b):
+                for y, w in ((g + 24, 1.0), (g + 28.5, 1.0), (g + 33.5, 0.45), (g + 39.5, 1.0)):
+                    opening(0.0, y, w, 1.9, "arch", c, "mamposteria")
+    corbel_band(P, y1, 0.6, c * 1.02, "mamposteria", merl=0.9, floor=True, h=1.4, step=0.9)
+    u, v, hu, hv, m = axes(P)
+    bell_cell(m, u, 2.35, y1 - 0.35, 5.2, 2.0, c, "mamposteria", 4.0, "mamposteria", c * 0.92)
 
 
 def rognosa(P):
-    """Torre Rognosa: 52 m — the shaft to 46 m, the four-arched bell cell on piers, a small tiled pyramid (OSM parts)."""
-    P = offset(P, 0.5)                              # OSM draws it 4.1 m square; the shaft is a little wider
-    gmin, gmean, gmax = ground_stats(P)
-    base = gmax
-    out = [extrude(P, gmin - FOUND, base + 46.0, STONE, top_c=shade(STONE, 0.02))]
-    out += windows(P, base + 18, base + 44, base, storey=9.0, step=20, w=0.6, h=1.6, c=DARK, first=19)
-    ang, hu, hv, (cx, cz) = axes(P)
-    for s1 in (-1, 1):
-        for s2 in (-1, 1):
-            px = cx + math.cos(ang) * s1 * (hu - 0.4) - math.sin(ang) * s2 * (hv - 0.4)
-            pz = cz + math.sin(ang) * s1 * (hu - 0.4) + math.cos(ang) * s2 * (hv - 0.4)
-            out.append(obox(px, pz, ang, 0.8, 0.8, base + 46.0, base + 49.0, shade(STONE, 0.02)))
-    out.append(extrude(offset(P, 0.2), base + 49.0, base + 49.6, shade(STONE, 0.02)))
-    out.append(pyramid(offset(P, 0.3), base + 49.6, base + 52.0, tile_colour(rng)))
-    return out
+    """Torre Rognosa, 52 m: the shaft, the cell open between corner piers, its small tiled dome."""
+    r = np.random.default_rng(52)
+    P = grow(ccw(P), 0.5)
+    g0, _, g = ground_stats(P)
+    c = shaft(P, g0 - 4.0, g + 45.4, r, 0.0)
+    deck("mamposteria", P, g + 45.4, c)
+    u, v, hu, hv, m = axes(P)
+    bell_cell(m, u, min(hu, hv) - 0.55, g + 45.4, 4.4, 2.3, c * 1.03, "mamposteria", 2.6, "teja", TILE * 1.02, over=0.35, octa=True)
 
 
-# ── Houses, palaces, churches ───────────────────────────────────────────────
-def house(P, holes, eave_h, seed, wall_c=None, pitch=None, arch=False, win=True, max_rise=None):
+def campanile(P):
+    """The bell tower of the Collegiata: a sheer shaft with one tall arch on each side at the top."""
+    r = np.random.default_rng(28)
+    P = simplify(P, dev=0.6)
+    g0, _, g = ground_stats(P)
+    y1 = g + 33.0
+    c = STONE_ * 1.06
+    ys = y1 - 9.0
+    shaft(P, g0 - 4.0, ys, r, 0.0, c, slits=False)
+    for a, b, L in A.sides(P):
+        with A.side(a, b):
+            if L > 4:
+                o = op(0, 1.75, ys + 1.0, ys + 6.6, 0.875)
+                A.wall("mamposteria", -L / 2, L / 2, ys, y1, c, 0.0, [o], 5)
+                A.recess("mamposteria", o, 1.0, c * 0.75, WINDOW * 0.9, 0.0, 1.0, True, "glass", n=5)
+                band("mamposteria", o, 0.35, c * 1.1, 0.05, n=5)
+                lat("bronce", [(0.6, ys + 2.6), (0.5, ys + 3.0), (0.34, ys + 3.9), (0, ys + 4.2)], (0.40, 0.33, 0.22), 8, 0, -0.6)
+                opening(0, ys - 9.0, 0.8, 1.7, "arch", c, "mamposteria")
+            else:
+                rect("mamposteria", -L / 2, L / 2, ys, y1, c)
+    E = [tuple(p) for p in grow(P, 0.25)]
+    m = np.mean(P, 0)
+    A.loop("teja", E, y1 - 0.1, E, y1 + 0.1, TILE * 0.8, "out")
+    A.loop("teja", P, y1 - 0.1, E, y1 - 0.1, WOOD, "down")
+    A.fan("teja", E + E[:1], y1 + 0.1, (m[0], y1 + 1.3, m[1]), TILE)
+    limb("hierro", (m[0], y1 + 1.2, m[1]), (m[0], y1 + 5.0, m[1]), 0.07, 0.05, IRON, 4)
+    bx("hierro", m[0] - 0.7, m[0] + 0.7, y1 + 3.9, y1 + 4.0, m[1] - 0.05, m[1] + 0.05, IRON)
+
+
+def cube(P, h, seed, brick=False):
+    """A tower-house as wide as a palace (Casa-torre Pesciolini): plain walls, a cornice on little arches, the roof inside."""
     r = np.random.default_rng(seed)
-    if wall_c is None:
-        wall_c = WALLS_C[r.choice(len(WALLS_C), p=WALLS_P)]
-    wall_c = shade(wall_c, 0.05, r)
-    gmin, gmean, gmax = ground_stats(P)
-    eave = gmean + eave_h
-    bottom = gmean + 4.5 if arch else gmin - FOUND
-    out = [walls(P, bottom, eave, wall_c)] + [walls(h, bottom, eave, wall_c, hole=True) for h in holes]
-    if arch:
-        out.append(cap(P, bottom, DARK, up=False))
-    for h in holes:                                   # courtyard floor
-        hg = float(G(*centroid(h)))
-        out.append(cap(h, hg + 0.05, shade((0.62, 0.58, 0.52), 0.03, r)))
-    pitch = r.uniform(17, 23) if pitch is None else pitch
-    tc = tile_colour(r)
-    for Q in convex_pieces(P, holes):
-        if area(Q) < 0.3:
-            continue
-        out.append(hip_roof(Q, eave, tc, pitch=pitch, max_d=4.5 if max_rise is None else max_rise))
-    if win and not arch:
-        out += windows(P, gmax + 1.0, eave, gmean, storey=r.uniform(3.1, 3.6), step=r.uniform(3.6, 5.0), w=0.85,
-                       h=1.45, skip=0.25, seed=seed)
-    return out
+    P = simplify(P, dev=0.5)
+    g0, g, g1 = ground_stats(P)
+    y1 = g1 + h
+    c = C3(0.79, 0.71, 0.57)
+    shaft(P, g0 - 4.0, y1, r, 0.0, c, slits=False)
+    for a, b, L in A.sides(P):
+        with A.side(a, b):
+            n = max(1, int(L / 5.0))
+            for y in np.arange(g1 + 5.0, y1 - 4.5, 4.6):
+                for i in range(n):
+                    if r.random() < 0.8:
+                        opening(-L / 2 + (i + 0.5) * L / n, y, 1.05, 2.0, "arch", c, "mamposteria")
+    corbel_band(P, y1, 0.45, c, "mamposteria", step=1.0, merl=0)
+    u = axes(P)[0]
+    roofed(grow(P, -0.35), y1 - 0.1, 2.0, u, None, tile_colour(r), c, "mamposteria", lambda a, b, o: y1 - 0.4, ov=0.1)
 
 
+# ── Palaces and the Collegiata ───────────────────────────────────────────────
 def palazzo_comunale(P):
-    """Palazzo Comunale (Palazzo del Popolo): stone below, brick above, a band of corbelled arches and merlons."""
-    gmin, gmean, gmax = ground_stats(P)
-    top = gmean + 20.8
-    out = [extrude(P, gmin - FOUND, gmean + 8.5, shade(STONE, 0.02), top=False),
-           extrude(P, gmean + 8.5, top, BRICK, top=False)]
-    out += windows(P, gmean + 2.0, top - 2.0, gmean, storey=5.6, step=4.3, w=1.4, h=2.4, c=WINDOW, first=3.2)
-    out.append(extrude(offset(P, 0.45), top - 1.2, top, shade(BRICK, 0.03)))           # corbelled arches
-    out.append(cap(P, top - 0.3, shade((0.55, 0.45, 0.38), 0.03)))
-    out += merlons(offset(P, 0.45), top, h=1.4, w=0.9, gap=0.75, t=0.5, c=shade(BRICK, 0.03))
-    for Q in convex_pieces(P):
-        out.append(hip_roof(Q, top - 0.3, tile_colour(rng), pitch=16, max_d=4.0))
-    return out
+    """Palazzo Comunale: stone below, brick above, big arched windows in three rows, corbelled arches and merlons."""
+    r = np.random.default_rng(1288)
+    P = simplify(P, dev=0.6)
+    g0, g, g1 = ground_stats(P)
+    top = g + 20.0
+    st, br = C3(0.74, 0.67, 0.56), C3(0.71, 0.53, 0.40)
+    for a, b, L in A.sides(P):
+        with A.side(a, b):
+            gl = max(float(G(*a)), float(G(*b)))
+            rect("mamposteria", -L / 2, L / 2, g0 - 4.0, g + 6.8, st)
+            A.bays_ = None
+            for y0, y1 in ((g + 6.8, g + 12.6), (g + 12.6, top)):
+                rect("ladrillo", -L / 2, L / 2, y0, y1, br * r.uniform(0.97, 1.03))
+            if L < 3.5:
+                continue
+            n = max(1, int(L / 5.2))
+            for i in range(n):
+                u = -L / 2 + (i + 0.5) * L / n
+                for y, w, h in ((g + 3.4, 2.0, 2.7), (g + 9.0, 1.7, 3.2), (g + 14.6, 1.7, 2.9)):
+                    if y < gl + 2.5:
+                        continue
+                    o = op(u, w, y, y + h, w / 2 if y > g + 5 else w * 0.32)
+                    flat("ladrillo", A.shape(o, 0.4, 5), br * 1.12, 0.05)
+                    flat("glass", A.shape(o, 0, 5), WINDOW, 0.09)
+                    bx("madera", u - 0.06, u + 0.06, y, y + h - 0.1, 0.09, 0.15, SHUT[2], "xXZ")
+                    bx("madera", u - w / 2, u + w / 2, y + h * 0.45, y + h * 0.45 + 0.1, 0.09, 0.14, SHUT[2], "ZYy")
+                    bx("mamposteria", u - w / 2 - 0.3, u + w / 2 + 0.3, y - 0.22, y, 0, 0.16, st * 1.1, "xXZYy")
+                if i % 2 == 0 and gl < g + 1.5:
+                    o = op(u, 1.7, gl - 0.5, gl + 2.9, 0.4)
+                    flat("mamposteria", A.shape(o, 0.35, 4), st * 1.12, 0.05)
+                    flat("glass", A.shape(o, 0, 4), SHUT[0], 0.09)
+                if n > 2 and i < n - 1:                        # painted coats of arms between the windows
+                    A.disc("marmol", u + L / n / 2, g + 10.8, 0.62, (0.80, 0.66, 0.52), 0.05, 10)
+            bays([(0, g + 6.7), (0.16, g + 6.8), (0.16, g + 7.05), (0, g + 7.1)], st * 1.1, [-L / 2, L / 2], mat="mamposteria")
+            bays([(0, g + 13.3), (0.12, g + 13.4), (0.12, g + 13.6), (0, g + 13.65)], br * 1.1, [-L / 2, L / 2], mat="ladrillo")
+            if L > 12 and np.dot(np.subtract(np.mean([a, b], 0), np.mean(P, 0)), (0, 1)) > 3:      # the balcony over the square
+                u = -L / 2 + 1.5 * L / n
+                bx("mamposteria", u - 1.7, u + 1.7, g + 8.5, g + 8.75, 0, 1.2, st)
+                for q in np.linspace(-1.65, 1.65, 12):
+                    bx("hierro", u + q - 0.02, u + q + 0.02, g + 8.75, g + 9.75, 1.12, 1.16, IRON, "xXZz")
+                bx("hierro", u - 1.68, u + 1.68, g + 9.72, g + 9.78, 1.1, 1.18, IRON)
+    corbel_band(P, top, 0.55, br * 1.02, "ladrillo", step=1.05, h=1.9, merl=1.35, wd=1.05, gap=1.0)
+    I = grow(P, -0.3)
+    for Q in convex_pieces(I):
+        if area(Q) > 2:
+            roofed(ccw(Q), top - 0.4, 1.5, axes(P)[0], None, tile_colour(r), br, "ladrillo", lambda a, b, o: top - 0.8, ov=0.0)
 
 
 def podesta(P):
-    """Palazzo vecchio del Podestà: a tall stone and brick palace with the great vaulted arch on the square."""
-    out = house(P, [], 17.5, 1239, wall_c=(0.72, 0.64, 0.52), pitch=18)
-    ang, hu, hv, (cx, cz) = axes(P)
-    # the voltone opens towards the Piazza del Duomo (the side facing +x, west)
-    best = max(edges_out(P), key=lambda e: e[4][0] * min(e[2], 14))
-    a, b, L, (ex, ez), nrm = best
-    s = L / 2
-    p0 = (a[0] + ex * (s - 3.5), a[1] + ez * (s - 3.5)); p1 = (a[0] + ex * (s + 3.5), a[1] + ez * (s + 3.5))
-    g = float(G(*centroid([a, b])))
-    out.append(wall_quad(p0, p1, g, g + 8.5, DARK, nrm, eps=0.07))
-    return out
+    """Palazzo vecchio del Podestà: three storeys of round windows, the great vaulted arch on the square, merlons."""
+    r = np.random.default_rng(1239)
+    P = simplify(P, dev=0.6)
+    g0, g, g1 = ground_stats(P)
+    st, br = C3(0.75, 0.68, 0.57), C3(0.71, 0.56, 0.44)
+    S_ = list(A.sides(P))
+    front = max(range(len(S_)), key=lambda i: ((S_[i][0][0] + S_[i][1][0]) / 2) + 0.4 * min(S_[i][2], 14))
+    top = g + 15.6
+    for i, (a, b, L) in enumerate(S_):
+        gl = float(G((a[0] + b[0]) / 2, (a[1] + b[1]) / 2))
+        with A.side(a, b):
+            if i == front:
+                w = min(6.4, L * 0.6)
+                o = op(0, w, gl - 0.2, gl + 6.6, w / 2)
+                A.wall("mamposteria", -L / 2, L / 2, g0 - 3.0, g + 8.2, st, 0.0, [o], 8)
+                A.recess("mamposteria", o, 4.5, st * 0.75, WINDOW * 1.4, 0.0, 1.0, True, "glass", n=8)
+                band("mamposteria", o, 0.6, st * 1.13, 0.05, n=8)
+            else:
+                rect("mamposteria", -L / 2, L / 2, g0 - 3.0, g + 8.2, st)
+            rect("ladrillo", -L / 2, L / 2, g + 8.2, top, br)
+            if L > 3:
+                n = max(1, int(L / 3.6))
+                for k in range(n):
+                    u = -L / 2 + (k + 0.5) * L / n
+                    for y in (g + 9.0, g + 12.2) + (() if i == front else (g + 5.2,)):
+                        opening(u, y, 1.2, 2.0, "arch", br, "ladrillo" if y > g + 8 else "mamposteria")
+                    if i != front and k % 2 == 0:
+                        flat("glass", A.shape(op(u, 1.6, gl - 0.3, gl + 2.8, 0.8), 0, 4), SHUT[0], 0.05)
+            if i == front:
+                A.merlons("ladrillo", -L / 2, L / 2, top + 0.5, 1.2, 1.0, 0.9, 0.5, br)
+                bx("ladrillo", -L / 2, L / 2, top, top + 0.5, -0.5, 0.0, br, "xXzZY")
+    for Q in convex_pieces(P):
+        if area(Q) > 3:
+            roofed(ccw(Q), top - 0.05, 1.7, axes(P)[0], None, tile_colour(r), br, "ladrillo", lambda a, b, o: top - 0.3, ov=0.35)
+
+
+def loggia(P):
+    """Loggia del Comune: round arches on octagonal piers under a tiled roof."""
+    P = simplify(P, dev=0.5)
+    g0, g, g1 = ground_stats(P)
+    c = C3(0.74, 0.62, 0.50)
+    for a, b, L in A.sides(P):
+        with A.side(a, b):
+            n = max(1, int(round(L / 4.8)))
+            s = L / n
+            O = [op(-L / 2 + (i + 0.5) * s, s - 1.1, g - 0.4, g + 5.0, (s - 1.1) / 2) for i in range(n)] if L > 4 else []
+            A.wall("ladrillo", -L / 2, L / 2, g0 - 3, g + 6.6, c, 0.0, O, 6)
+            for o in O:
+                A.recess("ladrillo", o, 0.8, c * 0.8, WINDOW * 1.6, 0.0, 1.0, True, "glass", n=6)
+                band("ladrillo", o, 0.35, c * 1.12, 0.05, n=6)
+    for Q in convex_pieces(P):
+        if area(Q) > 2:
+            roofed(ccw(Q), g + 6.6, 1.3, axes(P)[0], None, TILE, c, "ladrillo", lambda a, b, o: g + 6.0, ov=0.6)
 
 
 def collegiata(P, square):
-    """The Collegiata: nave and aisles under tiled roofs, a plain façade on the Piazza del Duomo and its steps."""
-    out = []
-    ang, hu, hv, (cx, cz) = axes(P)
-    u = np.array([math.cos(ang), math.sin(ang)]); v = np.array([-u[1], u[0]])
-    sq = np.array(centroid(square))
-    if np.dot(sq - (cx, cz), u) < 0:                # u points from the apse to the façade
-        u = -u; ang += math.pi
-        v = -v
-    gmin, gmean, gmax = ground_stats(P)
-    face = np.array((cx, cz)) + u * hu
-    gf = float(G(*face))
+    """The Collegiata: the nave over its aisles, the bare front on the Piazza del Duomo and its broad steps."""
+    r = np.random.default_rng(1148)
+    P = simplify(P, dev=0.7)
+    u, v, hu, hv, c = axes(P)
+    if np.dot(np.mean(square, 0) - c, u) < 0:
+        u, v = -u, -v
+    g0, g, g1 = ground_stats(P)
+    face = c + u * hu
+    gf = float(G(*(face + u * 3)))
     floor = gf + 2.4
-    eave = floor + 9.5
-    col = (0.78, 0.70, 0.57)
-    out.append(walls(P, gmin - FOUND, eave, col))
-    out += windows(P, floor + 5, eave, floor, storey=20, step=6.0, w=1.0, h=3.0, c=DARK, first=5.5)
+    eave = floor + 8.6
+    col, br = C3(0.78, 0.69, 0.55), C3(0.72, 0.57, 0.45)
+    for a, b, L in A.sides(P):
+        n = np.array([b[0] - a[0], b[1] - a[1]]) / L
+        side_ = abs(np.dot(n, u)) > 0.7
+        with A.side(a, b):
+            rect("ladrillo" if side_ else "mamposteria", -L / 2, L / 2, min(float(G(*a)), float(G(*b))) - 4, eave, br if side_ else col)
+            if side_ and L > 7:
+                k = int(L / 7)
+                for i in range(k):
+                    opening(-L / 2 + (i + 0.5) * L / k, eave - 3.8, 0.8, 2.6, "arch", br, "ladrillo")
     for Q in convex_pieces(P):
-        out.append(hip_roof(Q, eave, tile_colour(rng), pitch=16, max_d=3.0))
-    # the nave: a higher body along the axis with a gable roof
-    nw = hv * 0.42
+        if area(Q) > 2:
+            roofed(ccw(Q), eave, 2.6, u, None, tile_colour(r), br, "ladrillo", lambda a, b, o: eave - 0.4, ov=0.35)
+    nw = hv * 0.36                                              # the nave
+    m = c - u * 0.5
     L = hu * 2 - 1.0
-    ncx, ncz = cx - u[0] * 0.5, cz - u[1] * 0.5
-    ny = floor + 17.0
-    out.append(obox(ncx, ncz, ang, L, nw * 2, eave - 1, ny, col))
-    rise = nw * math.tan(math.radians(18))
-    V = []
-    for sgn in (-1, 1):
-        e = np.array((ncx, ncz)) + u * sgn * L / 2
-        V += [(e[0] + v[0] * (nw + 0.4), ny, e[1] + v[1] * (nw + 0.4)), (e[0] - v[0] * (nw + 0.4), ny, e[1] - v[1] * (nw + 0.4)),
-              (e[0], ny + rise, e[1])]
-    tc = tile_colour(rng)
-    roof = Mesh([V[0], V[3], V[5], V[2], V[1], V[4], V[5], V[2]], [(0, 1, 2), (0, 2, 3), (4, 5, 6), (4, 6, 7)], tc)
-    out.append(roof)
-    for k in (0, 3):                                 # gable ends
-        out.append(Mesh([V[k], V[k + 1], V[k + 2]], [(0, 1, 2), (0, 2, 1)], col))
-    # round window on the façade, and the two doors
-    fz = face + u * 0.06
-    out.append(cyl(1.3, 1.3, 0.05, DARK, 16).R(math.pi / 2, 0, 0).R(0, -ang + math.pi / 2, 0).T(fz[0], floor + 11.5, fz[1]))
-    for s in (-1, 1):
-        d = face + v * s * 3.2 + u * 0.06
-        out.append(obox(d[0], d[1], ang + math.pi / 2, 1.8, 0.05, floor, floor + 4.0, DARK))
-    # the steps, from the square up to the doors
-    n = 12
-    for k in range(n):
-        dep = 7.0 * (n - k) / n
-        c = face + u * dep / 2
-        out.append(obox(c[0], c[1], ang, dep, 16.0, gf - 1.5, gf + (floor - gf) * (k + 1) / n,
-                        shade(TRAVERTINE, 0.02)))
-    return out
+    ny = floor + 15.0
+    N = ccw([tuple(m + u * s * L / 2 + v * t * nw) for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+
+    def clere(LL, a, b, e):
+        if LL > 15:
+            k = int(LL / 7)
+            for i in range(k):
+                A.disc("glass", -LL / 2 + (i + 0.5) * LL / k, ny - 1.7, 0.75, WINDOW, 0.05, 10)
+    roofed(N, ny, 2.6, u, None, TILE * 0.95, br, "ladrillo", lambda a, b, o: eave - 1.0, clere, ov=0.5)
+    ang = math.degrees(math.atan2(u[0], u[1]))
+    with at(ang, face[0], face[1]):                             # front: two doors, a round window, two smaller eyes, a gable
+        w = 0.35
+        flat("mamposteria", [(-hv * 0.98, floor - 3), (hv * 0.98, floor - 3), (hv * 0.98, eave + 0.6), (nw + 0.4, eave + 3.0), (nw + 0.4, ny + 0.2), (0, ny + 3.1), (-nw - 0.4, ny + 0.2), (-nw - 0.4, eave + 3.0), (-hv * 0.98, eave + 0.6)], col, w)
+        A.slab("mamposteria", [(nw + 0.7, ny + 0.2), (0, ny + 3.1), (0, ny + 3.6), (nw + 0.7, ny + 0.7)], -0.5, w + 0.35, col * 1.1)
+        A.slab("mamposteria", [(-nw - 0.7, ny + 0.2), (0, ny + 3.1), (0, ny + 3.6), (-nw - 0.7, ny + 0.7)], -0.5, w + 0.35, col * 1.1)
+        for q in (-1, 1):
+            rect_top("mamposteria", *sorted((q * hv * 0.98, q * (nw + 0.4))), eave + 1.8, -0.5, w, col)
+            o = op(q * nw * 0.62, 2.0, floor, floor + 4.0, 0)
+            rect("mamposteria", o[0] - 1.35, o[0] + 1.35, floor, floor + 4.45, col * 1.14, w + 0.05)
+            rect("glass", o[0] - 1.0, o[0] + 1.0, floor, floor + 4.0, SHUT[0], w + 0.1)
+            A.disc("glass", q * (nw + 2.6), eave - 1.2, 0.8, WINDOW, w + 0.05, 12)
+            A.ring("mamposteria", q * (nw + 2.6), eave - 1.2, 0.8, 1.15, col * 1.14, w + 0.1, 12)
+        A.disc("glass", 0, ny - 2.6, 1.35, WINDOW, w + 0.05, 16)
+        A.ring("mamposteria", 0, ny - 2.6, 1.35, 1.85, col * 1.14, w + 0.1, 16)
+        n, W = 14, hv * 0.92                                    # the steps with their low walls
+        for k in range(n):
+            z0, z1 = w + 2.2 + (n - k) * 0.42, w + 2.2 + (n - k - 1) * 0.42
+            y = gf - 0.1 + (floor - gf + 0.1) * (k + 1) / n
+            rect("losas", -W, W, y - (floor - gf + 0.1) / n - (1.5 if k == 0 else 0), y, TRAV_ * 0.92, z0)
+            rect_top("losas", -W, W, y, z1, z0, TRAV_)
+        rect_top("losas", -W, W, floor, 0, w + 2.2, TRAV_)
+        zz = w + 2.2 + n * 0.42
+        for q in (-1, 1):
+            with at(90, q * (W + 0.3)):
+                A.slab("mamposteria", [(-zz, gf - 2), (0, gf - 2), (0, floor + 1.0), (-w - 2.2, floor + 1.0), (-zz, gf + 0.9)], -0.3, 0.3, col)
 
 
 def cisterna(P):
     """The well of 1346: octagonal steps, the travertine curb and two columns carrying the architrave."""
-    cx, cz = centroid(P)
-    g = float(G(cx, cz))
-    c = TRAVERTINE
-    out = [cyl(3.4, 3.4, 0.35 + 1.0, shade(c, 0.02), 8).T(cx, g - 1.0, cz),
-           cyl(2.75, 2.75, 0.35, shade(c, 0.02), 8).T(cx, g + 0.35, cz),
-           cyl(1.75, 1.75, 1.05, shade(c, 0.02), 8).T(cx, g + 0.7, cz),
-           cyl(1.35, 1.35, 0.02, (0.10, 0.10, 0.10), 8).T(cx, g + 1.73, cz)]
-    for s in (-1, 1):
-        out.append(box(0.45, 2.8, 0.45, shade(c, 0.02)).T(cx + s * 1.45, g + 1.75, cz))
-    out.append(box(3.5, 0.45, 0.55, shade(c, 0.02)).T(cx, g + 4.55, cz))
-    out.append(tube([(cx, g + 4.5, cz), (cx, g + 2.2, cz)], 0.04, (0.2, 0.2, 0.2), 4))
-    return out
-
-
-def paving(P, c, cell=3.0, lift=0.08):
-    """A paved surface following the ground: the 3 m cells whose centre falls inside the outline."""
-    P = np.asarray(P, float)
-    x0, x1, z0, z1 = P[:, 0].min(), P[:, 0].max(), P[:, 1].min(), P[:, 1].max()
-    xs = np.arange(x0, x1 + cell, cell); zs = np.arange(z0, z1 + cell, cell)
-    X, Z = np.meshgrid(xs, zs)
-    Y = G(X, Z) + lift
-    V, F, C = [], [], []
-    nzz, nxx = X.shape
-    idx = -np.ones(X.shape, int)
-    r = np.random.default_rng(int(abs(x0) * 10))
-
-    def inside(x, z):
-        ins = False
-        n = len(P)
-        for i in range(n):
-            (xa, za), (xb, zb) = P[i], P[i - 1]
-            if (za > z) != (zb > z) and x < (xb - xa) * (z - za) / ((zb - za) or 1e-12) + xa:
-                ins = not ins
-        return ins
-
-    def vid(j, i):
-        if idx[j, i] < 0:
-            idx[j, i] = len(V); V.append((X[j, i], Y[j, i], Z[j, i]))
-            C.append(shade(c, 0.03, r))
-        return idx[j, i]
-
-    for j in range(nzz - 1):
-        for i in range(nxx - 1):
-            if inside(X[j, i] + cell / 2, Z[j, i] + cell / 2):
-                a, b, cc, d = vid(j, i), vid(j, i + 1), vid(j + 1, i + 1), vid(j + 1, i)
-                F += [(a, cc, b), (a, d, cc)]
-    m = Mesh(V, F, np.array(C) if C else c)
-    if len(F) and normals(m)[:, 1].mean() < 0:
-        m.f = m.f[:, ::-1]
-    return m
-
-
-def wall_line(pts, t, lo, hi, c, merl=False):
-    """A wall along a polyline: its top follows the ground (hi above it), its foot goes lo below it."""
-    out = []
-    for p0, p1 in zip(pts, pts[1:]):
-        L = math.dist(p0, p1)
-        if L < 0.2:
-            continue
-        n = max(1, int(L / 8))
-        for k in range(n):
-            a = (p0[0] + (p1[0] - p0[0]) * k / n, p0[1] + (p1[1] - p0[1]) * k / n)
-            b = (p0[0] + (p1[0] - p0[0]) * (k + 1) / n, p0[1] + (p1[1] - p0[1]) * (k + 1) / n)
-            ga, gb = float(G(*a)), float(G(*b))
-            ex, ez = (b[0] - a[0]) / (L / n), (b[1] - a[1]) / (L / n)
-            nx, nz = ez * t / 2, -ex * t / 2
-            q = [(a[0] + nx, a[1] + nz), (b[0] + nx, b[1] + nz), (b[0] - nx, b[1] - nz), (a[0] - nx, a[1] - nz)]
-            tops = [ga + hi, gb + hi, gb + hi, ga + hi]
-            V = [(x, min(ga, gb) - lo, z) for x, z in q] + [(q[i][0], tops[i], q[i][1]) for i in range(4)]
-            F = [(0, 1, 5), (0, 5, 4), (1, 2, 6), (1, 6, 5), (2, 3, 7), (2, 7, 6), (3, 0, 4), (3, 4, 7), (4, 5, 6), (4, 6, 7)]
-            out.append(Mesh(V, F, c))
-    return out
-
-
-# ── Trees ────────────────────────────────────────────────────────────────────
-def sphere(r, c, seg=8, rings=5):
-    prof = [(r * math.sin(t), -r * math.cos(t)) for t in np.linspace(0, math.pi, rings + 1)]
-    return lathe(prof, c, seg)
-
-
-def blob(cx, cy, cz, r, flat, col, seed, seg=7, rings=4):
-    m = sphere(r, col, seg, rings).S(1, flat, 1)
-    crumple(m, r * 0.3, 1.3 / r, seed)
-    m.T(cx, cy, cz)
-    c = np.asarray(col, float)
-    lo = cy - r * flat
-
-    def tint(v):
-        t = np.clip((v[:, 1] - lo) / (2 * r * flat + 1e-6), 0, 1)
-        k = 0.66 + 0.44 * t + 0.16 * (noise3(v, 0.9, seed) - 0.5)
-        return np.clip(np.outer(k, c), 0, 1)
-    return m.paint(tint)
-
-
-def tree(x, z, h, crown, seed, fol=(0.33, 0.40, 0.25)):
-    """An olive or a holm oak: a short leaning trunk and a few grey-green clumps."""
-    r = np.random.default_rng(seed)
+    x, z = np.mean(P, 0)
     g = float(G(x, z))
-    top = (x + r.normal(0, 0.3), g + h * 0.55, z + r.normal(0, 0.3))
-    out = [tube([(x, g - 0.5, z), top], 0.22, (0.36, 0.31, 0.26), 5)]
-    for k in range(4):
-        a = r.uniform(0, 2 * math.pi); d = crown * 0.25 * r.random()
-        out.append(blob(top[0] + d * math.cos(a), g + h * (0.62 + 0.15 * r.random()), top[2] + d * math.sin(a),
-                        crown * (0.28 + 0.1 * r.random()), 0.7, fol, seed + k))
-    return out
+    c = TRAV_
+    for r_, y0, y1 in ((3.9, -1.0, 0.2), (3.4, 0.2, 0.4), (2.9, 0.4, 0.6)):
+        A.prism("losas", r_, r_, g + y0, g + y1, c * R.uniform(0.94, 1.02), 8, x, z)
+    lat("losas", [(1.75, g + 0.6), (1.8, g + 0.75), (1.65, g + 0.85), (1.65, g + 1.55), (1.8, g + 1.65), (1.8, g + 1.8), (1.4, g + 1.8), (1.4, g + 1.0)], c, 8, x, z)
+    A.disc_ = None
+    lat("glass", [(1.4, g + 1.1), (0, g + 1.11)], WINDOW, 8, x, z)
+    for s in (-1, 1):
+        A.column("losas", x + s * 1.6, z, g + 1.8, g + 4.3, 0.2, c, "tuscan", 8)
+        bx("losas", x + s * 1.6 - 0.3, x + s * 1.6 + 0.3, g + 0.6, g + 1.8, z - 0.3, z + 0.3, c, "xXzZY")
+    bx("losas", x - 2.05, x + 2.05, g + 4.3, g + 4.75, z - 0.3, z + 0.3, c * 1.03)
+    limb("hierro", (x, g + 4.3, z), (x, g + 2.4, z), 0.04, 0.04, IRON, 4)
 
 
-def in_poly(x, z, P):
-    ins = False
-    for i in range(len(P)):
-        (xa, za), (xb, zb) = P[i], P[i - 1]
-        if (za > z) != (zb > z) and x < (xb - xa) * (z - za) / ((zb - za) or 1e-12) + xa:
-            ins = not ins
-    return ins
+# ── Ground, walls, trees ─────────────────────────────────────────────────────
+def follow(mat, P, c, lift=0.1, edge=4.0, var=0.015, seed=1):
+    """A surface laid over the ground inside an outline."""
+    m = cap(ccw(P), 0.0, c)
+    m = split(m, edge)
+    v = np.asarray(m.v, float)
+    v[:, 1] = G(v[:, 0], v[:, 2]) + lift
+    q = np.random.default_rng(seed)
+    C = np.tile(np.asarray(c, float), (len(v), 1)) * q.uniform(1 - var, 1 + var, (len(v), 1))
+    A.mesh(mat, Mesh(v, m.f, np.clip(C, 0, 1)))
+
+
+def town_wall(pts, hi, c, t=1.8, merl=False, lo=6.0):
+    """A stretch of town wall whose top steps with the ground."""
+    for p0, p1 in zip(pts, pts[1:]):
+        D = math.dist(p0, p1)
+        if D < 0.2:
+            continue
+        n = max(1, int(round(D / 9)))
+        for k in range(n):
+            a = tuple(np.add(p0, np.subtract(p1, p0) * k / n)); b = tuple(np.add(p0, np.subtract(p1, p0) * (k + 1) / n))
+            L = D / n
+            g = min(float(G(*a)), float(G(*b)))
+            y = max(float(G(*a)), float(G(*b))) + hi
+            cc = c * R.uniform(0.92, 1.07)
+            with A.side(a, b):
+                bx("mamposteria", -L / 2, L / 2, g - lo, y, -t / 2, t / 2, cc, "xXzZY")
+                if merl:
+                    m = int(L / 2.4)
+                    for i in range(m):
+                        u = -L / 2 + (i + 0.5) * L / m
+                        bx("mamposteria", u - 0.65, u + 0.65, y, y + 1.1, t / 2 - 0.5, t / 2, cc, "xXzZY")
+
+
+def bastion(P, h, r):
+    P = ccw(P)
+    g0, _, g1 = ground_stats(P)
+    c = STONE_ * r.uniform(0.95, 1.05)
+    A.mould("mamposteria", P, [(0.9, g0 - 8), (0, g1 + h * 0.45), (0.15, g1 + h * 0.45 + 0.15), (0, g1 + h * 0.45 + 0.3), (0, g1 + h)], c)
+    A.loop("mamposteria", P, g1 + h, grow(P, -0.6), g1 + h, c * 1.05, "up")
+    A.loop("mamposteria", grow(P, -0.6), g1 + h - 1.0, grow(P, -0.6), g1 + h, c * 0.85, "in")
+    deck("cesped", grow(P, -0.6), g1 + h - 1.0, GRASS_ * 0.95)
+
+
+def gate(P, r):
+    """A town gate: a squat tower with its pointed archway on both sides."""
+    P = simplify(P, dev=0.4)
+    g0, g, g1 = ground_stats(P)
+    c = STONE_ * r.uniform(0.95, 1.05)
+    S_ = sorted(A.sides(P), key=lambda s: -s[2])
+    y1 = g1 + 10.0
+    for a, b, L in S_:
+        with A.side(a, b):
+            if L > 3.4:
+                o = op(0, 2.6, g - 0.5, g + 4.6, 1.5)
+                A.wall("mamposteria", -L / 2, L / 2, g0 - 6, y1, c, 0.0, [o], 5)
+                A.recess("mamposteria", o, 1.0, c * 0.8, WINDOW, 0.0, 1.0, True, "glass", n=5)
+                band("mamposteria", o, 0.4, c * 1.12, 0.05, n=5)
+            else:
+                rect("mamposteria", -L / 2, L / 2, g0 - 6, y1, c)
+    corbel_band(P, y1, 0.35, c, "mamposteria", merl=1.0, floor=True)
+
+
+def arch_house(P, seed):
+    """A house over a street, on its vault."""
+    r = np.random.default_rng(seed)
+    g = ground_stats(P)[1]
+    wc = KINDS[1][1]
+    roofed(P, g + 11.0, 1.4, axes(P)[0], None, tile_colour(r), wc, "ladrillo", lambda a, b, o: g + 4.6, lambda L, a, b, e: facade_windows(L, g + 2.0, e, r, 1.0, wc, "ladrillo", {"step": 3.5, "first": 4.2, "storey": 3.0, "skip": 0.1, "kind": "arch"}))
+    add("ladrillo", [(p[0], g + 4.6, p[1]) for p in P[:4]], wc * 0.6, (0, -1, 0)) if len(P) == 4 else A.mesh("ladrillo", cap(P, g + 4.6, wc * 0.6, up=False))
+
+
+def cypress(x, z, h, r, seed):
+    q = np.random.default_rng(seed)
+    y = float(G(x, z))
+    c = C3(0.15, 0.24, 0.13) * q.uniform(0.85, 1.2)
+    limb("madera", (x, y - 0.4, z), (x, y + 1.2, z), 0.16, 0.14, WOOD, 5)
+    prof = [(0.25, 0.7), (0.8, 1.6), (1.0, h * 0.28), (0.9, h * 0.55), (0.55, h * 0.8), (0.0, h)]
+    n = 7
+    for (ra, ya), (rb, yb) in zip(prof, prof[1:]):
+        for i in range(n):
+            a, b = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+            ka, kb = 1 + 0.16 * math.sin(a * 3 + ya), 1 + 0.16 * math.sin(b * 3 + ya)
+            P = [(x + r * s * k * math.cos(t), y + yy, z + r * s * k * math.sin(t)) for s, yy, t, k in ((ra, ya, a, ka), (ra, ya, b, kb), (rb, yb, b, kb), (rb, yb, a, ka))]
+            P = P if rb > 0 else P[:3]
+            add("jardin", P, c * q.uniform(0.85, 1.2), (math.cos((a + b) / 2), 0.2, math.sin((a + b) / 2)))
 
 
 # ── The town ─────────────────────────────────────────────────────────────────
-def build():
-    parts = {"towers": [], "houses": [], "civic": [], "ground": [], "walls": [], "trees": []}
+SPECIAL = {182529612, 255644374, 182537846, 116084407, 182554928, 182533648, 182545129, 182503886}
+
+
+def main():
     by_id = {b[0]: b for b in BUILDINGS}
     occupied = []
     for oid, t, P, holes in BUILDINGS:
-        if "building:part" in t and SKIP_PARTS:
-            if oid != 182533648:                     # the Collegiata's bell tower is a part; the Rognosa parts are by hand
-                continue
-        P = simplify(P, dev=0.7)
-        holes = [simplify(h, dev=0.5) for h in holes if area(h) > 4]
-        if len(P) < 3 or area(P) < 3:
+        if "building:part" in t:
             continue
-        if ground_stats(P)[0] < LOWEST:             # houses far down the slopes outside the walls
+        P = simplify(P, dev=0.4)
+        holes = [simplify(h, dev=0.5) for h in holes if area(h) > 6]
+        if len(P) < 3 or area(P) < 3 or ground_stats(P)[0] < LOWEST or t.get("building") == "transformer_tower":
             continue
         occupied.append(P)
         if oid in SPECIAL:
             continue
+        seed = oid % 1000003
+        r = np.random.default_rng(seed)
         if oid in TOWERS:
-            h, top = TOWERS[oid]
-            parts["towers"] += tower(P, h, top, oid % 100000)
-            continue
-        r = np.random.default_rng(oid % 1000003)
-        a = area(P)
-        kind = t.get("building", "")
-        if t.get("historic") == "city_gate" or t.get("historic") == "citywalls" or oid in (1202967389, 182528665):
-            parts["walls"].append(extrude(P, ground_stats(P)[0] - 8, ground_stats(P)[2] + (11.0 if t.get("historic") == "city_gate" else 6.0),
-                                          shade(STONE, 0.05, r), top_c=shade(STONE, 0.05, r)))
-            continue
-        if oid in (-12819467, 182516433):            # arches over the street (Arco della Cancelleria, Arco dei Becci)
-            parts["houses"] += house(P, holes, 11.0, oid % 1000, arch=True)
-            continue
-        if kind == "church" or t.get("amenity") == "place_of_worship":
-            parts["houses"] += house(P, holes, r.uniform(11, 13), oid % 1000, wall_c=(0.74, 0.62, 0.48), pitch=22, max_rise=6, win=False)
-            continue
-        if kind == "transformer_tower":
-            continue
-        if a < 40:
-            h = r.uniform(7.0, 10.0)
-        elif a < 400:
-            h = r.uniform(9.5, 14.0)
+            tower(P, *TOWERS[oid], seed)
+        elif t.get("historic") == "city_gate":
+            gate(P, r)
+        elif t.get("historic") == "citywalls" or oid in (1202967389, 182528665):
+            bastion(P, 5.0, r)
+        elif oid in (-12819467, 182516433):
+            arch_house(P, seed)
+        elif t.get("building") == "church" or t.get("amenity") == "place_of_worship":
+            block(P, holes, r.uniform(10.5, 12.5), seed, kind=1, cut=False, plain=True, var=0.0)
         else:
-            h = r.uniform(12.0, 16.0)
-        if t.get("historic") == "castle":
-            h = 13.0
-        parts["houses"] += house(P, holes, h, oid % 1000003)
-
-    # the landmarks by hand
-    parts["towers"] += torre_grossa(simplify(by_id[182529612][2]))
-    parts["towers"] += rognosa(simplify(by_id[255644374][2]))
-    parts["civic"] += palazzo_comunale(simplify(by_id[182537846][2]))
-    parts["civic"] += podesta(simplify(by_id[182554928][2]))
-    parts["civic"] += collegiata(simplify(by_id[116084407][2]), SQUARES["duomo"])
-    parts["civic"] += cisterna(WELL)
-
-    # squares and the lawn of the Rocca
+            a = area(P)
+            h = r.uniform(6.5, 9.0) if a < 40 else (r.uniform(8.8, 12.5) if a < 400 else r.uniform(10.5, 13.5))
+            block(P, holes, 11.0 if t.get("historic") == "castle" else h, seed)
+    torre_grossa(by_id[182529612][2])
+    rognosa(by_id[255644374][2])
+    campanile(by_id[182533648][2])
+    cube(by_id[182545129][2], 21.0, 5)
+    palazzo_comunale(by_id[182537846][2])
+    podesta(by_id[182554928][2])
+    loggia(by_id[182503886][2])
+    collegiata(by_id[116084407][2], SQUARES["duomo"])
+    cisterna(WELL)
     for k, P in SQUARES.items():
-        parts["ground"].append(paving(P, PAVE if k != "erbe" else (0.66, 0.62, 0.56)))
-    parts["ground"].append(paving(ROCCA_PARK, GRASS, cell=4.0, lift=0.06))
-
-    # walls
-    wx, wz = centroid(WELL)
+        follow("losas", P, PAVE_ if k != "erbe" else FLAG, 0.1)
+    follow("cesped", ROCCA_PARK, GRASS_, 0.08, 6.0)
+    wx, wz = np.mean(WELL, 0)
     for wid, kind, is_tower, closed, line in WALLS:
         if kind == "kerb":
             continue
-        if not (closed and is_tower):                # only the stretches within the radius
-            keep = [math.hypot(p[0] - wx, p[1] - wz) < RADIUS and float(G(*p)) > LOWEST for p in line]
-            runs, cur = [], []
-            for p, k in zip(line, keep):
-                if k:
-                    cur.append(p)
-                elif cur:
-                    runs.append(cur); cur = []
-            if cur:
-                runs.append(cur)
-            for run in runs:
-                if len(run) < 2:
-                    continue
-                if kind in ("city_wall", "citywalls"):
-                    parts["walls"] += wall_line(run, 2.0, 8.0, 3.0, shade(STONE, 0.05))
-                elif kind == "retaining_wall":
-                    parts["walls"] += wall_line(run, 0.8, 6.0, 0.9, shade(STONE, 0.05))
-                else:
-                    parts["walls"] += wall_line(run, 0.5, 1.0, 2.2, shade((0.72, 0.66, 0.56), 0.05))
+        big = kind in ("city_wall", "citywalls")
+        if closed and is_tower and big:
+            if ground_stats(line)[0] >= LOWEST and math.hypot(*np.subtract(np.mean(line, 0), (wx, wz))) < RADIUS + 30:
+                bastion(simplify(line[:-1], dev=0.1), 7.0, R)
             continue
-        if kind in ("city_wall", "citywalls"):
-            if closed and is_tower and ground_stats(line)[0] < LOWEST:
-                continue
-            if closed and is_tower:
-                parts["walls"].append(extrude(line[:-1], ground_stats(line)[0] - 8, ground_stats(line)[2] + 7.0, shade(STONE, 0.05)))
-            else:
-                parts["walls"] += wall_line(line, 2.0, 8.0, 3.0, shade(STONE, 0.05))
-        elif kind == "retaining_wall":
-            parts["walls"] += wall_line(line, 0.8, 6.0, 0.9, shade(STONE, 0.05))
-        else:
-            parts["walls"] += wall_line(line, 0.5, 1.0, 2.2, shade((0.72, 0.66, 0.56), 0.05))
-
-    # trees: the olives of the Rocca and the trees of OSM
-    tr = np.random.default_rng(1353)
-    xs = [p[0] for p in ROCCA_PARK]; zs = [p[1] for p in ROCCA_PARK]
-    placed = 0
-    for _ in range(400):
-        if placed >= 26:
+        cur, runs = [], []
+        for p in line:
+            if math.hypot(p[0] - wx, p[1] - wz) < RADIUS and float(G(*p)) > LOWEST:
+                cur.append(tuple(p))
+            elif cur:
+                runs.append(cur); cur = []
+        for run in runs + [cur]:
+            if len(run) > 1:
+                if big:
+                    town_wall(run, 3.2, STONE_, 1.8, merl=False)
+                else:
+                    town_wall(run, 0.9 if kind == "retaining_wall" else 2.0, C3(0.72, 0.66, 0.56), 0.6, lo=5.0 if kind == "retaining_wall" else 1.5)
+    # trees: olives, cypresses and holm oaks of the Rocca, and the trees of OpenStreetMap
+    q = np.random.default_rng(1353)
+    X = np.array(ROCCA_PARK)
+    n = 0
+    for _ in range(600):
+        if n >= 34:
             break
-        x, z = tr.uniform(min(xs), max(xs)), tr.uniform(min(zs), max(zs))
-        if in_poly(x, z, ROCCA_PARK) and not any(in_poly(x, z, P) for P in occupied):
-            parts["trees"] += tree(x, z, tr.uniform(4.5, 6.5), tr.uniform(4.5, 6.5), 900 + placed)
-            placed += 1
+        x, z = q.uniform(X[:, 0].min(), X[:, 0].max()), q.uniform(X[:, 1].min(), X[:, 1].max())
+        if in_poly(x, z, ROCCA_PARK) and not any(in_poly(x + dx, z + dz, P) for P in occupied for dx, dz in ((0, 0), (2.5, 0), (-2.5, 0), (0, 2.5), (0, -2.5))):
+            if n % 5 == 0:
+                cypress(x, z, q.uniform(9, 14), q.uniform(1.1, 1.6), 900 + n)
+            else:
+                A.leafy(x, z, float(G(x, z)), q.uniform(4.5, 6.5), q.uniform(2.2, 3.2), (0.42, 0.47, 0.33) if n % 5 < 4 else (0.24, 0.33, 0.18), 900 + n, 9)
+            n += 1
     for k, (x, z) in enumerate(TREE_NODES):
-        parts["trees"] += tree(x, z, 9.0, 7.0, 1500 + k, fol=(0.24, 0.33, 0.18))
-    return {k: merge(v) for k, v in parts.items()}
-
-
-def main():
-    out = ROOT / "models" / QID
-    out.mkdir(parents=True, exist_ok=True)
-    parts = build()
-    m = merge(list(parts.values()))
-    tris, size = write_glb(out / "model.glb", [(k, v) for k, v in parts.items()], roughness=0.9)
-    lo, hi = m.v.min(0), m.v.max(0)
-    print(f"model.glb: {tris:,} triangles, {size / 2**20:.2f} MB, extent x {lo[0]:.2f}..{hi[0]:.2f}, "
-          f"y {lo[1]:.2f}..{hi[1]:.2f}, z {lo[2]:.2f}..{hi[2]:.2f}")
-    print(f"ground_at {GROUND_AT[0]:.1f}, {GROUND_AT[1]:.1f} (terrain {G0:.1f} m)")
-    for k, v in parts.items():
-        print(f"  {k}: {v.tris:,}")
+        A.leafy(x, z, float(G(x, z)), 8.5, 3.4, (0.26, 0.36, 0.19), 1500 + k, 10)
+    save(QID, None, vary=0.10, freq=0.05, plain=("gilt", "water", "glass"), join={"glass": "hierro", "madera": "hierro", "bronce": "hierro"})
 
 
 if __name__ == "__main__":

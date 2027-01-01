@@ -99,10 +99,14 @@
     {
       "title": "Wikidata Q39054 — coordinates, architects and dates",
       "url": "https://www.wikidata.org/wiki/Q39054"
+    },
+    {
+      "title": "Wikimedia Commons — photographs used for shapes, proportions and colours: 2016 Leaning Tower (Pisa) - Exterior 01.jpg; 2016 Leaning Tower (Pisa) - Exterior 02.jpg; 2016 Views from the Leaning Tower 01.jpg; 2016 Views from the Leaning Tower 11.jpg; Catedral des de la torre, Pisa.JPG; 2016 View of Piazza dei Miracoli (Pisa).jpg; Cathedral of Pisa 2024.jpg; Pisa Cattedrale di Santa Maria Assunta Esterno Lato Sud 1.jpg; Baptistery seen from Camposanto- Pisa 2014.JPG; Absis del creuer de la catedral de Pisa.JPG; Camposanto (Pisa) 2015 1.JPG; 2016 Exterior of the Cathedral of Pisa.jpg; Cattedrale Metropolitana Primaziale di Santa Maria Assunta, Pisa, Toscana, Italia.jpg; Katedra w Pizie.jpg; The Leaning Tower of Pisa SB.jpeg; 2016 Views from the Leaning Tower 13.jpg; Baptistry (Pisa) (2).jpg; 2016 Piazza dei Miracoli (Pisa).jpg; 2014 Leaning Tower of Pisa D5100.JPG; Catedral de Pisa. Exterior. 01.JPG; 2016 Facade of the Cathedral (Pisa) 01.jpg; Cattedrale di Pisa from west-south-west.jpg; Campo dei Miracoli overview2.jpg; Piazza dei Miracoli - Aerial picture 1.jpg; Piazza dei Miracoli - Aerial picture 2.jpg; Italy - Pisa - Leaning Tower of Pisa - birds eye view.jpg; Piazza dei miracoli - aerial panorama.jpg; Duomo by air.jpeg",
+      "url": "https://commons.wikimedia.org/wiki/Category:Piazza_dei_Miracoli_%28Pisa%29"
     }
   ],
-  "triangles": 82200,
-  "notes": "Built by code (model_sources/Q39054_leaning_tower_of_pisa.py, tools/meshkit.py) with AI assistance. The model is filed under the tower and its origin is the centre of the tower's base, but it holds the whole Piazza dei Miracoli: the tower, the cathedral, the baptistery, the Camposanto and the lawns of the square (on a paved ground that stands for the paths). The tower is built upright (axial height 56.37 m, 8 storeys: ground storey with 15 blind arches, six loggias of 30 columns, belfry with 12 bell openings, railings) and then rotated about the centre of its base by today's lean, 3.97°, towards bearing 180° (south): the top stands 3.9 m south of the base and the belfry rim comes out at 56.67 m on the north side and 55.8 m on the south side (published 56.67 / 55.86 m). The exact azimuth of the lean is given only as «south» in the sources (±5°). Not modelled: the slight curve of the upper storeys, the «catino» round the base, the bells. Cathedral: plan and heights from the OpenStreetMap building:parts (aisles 22 m, clerestory 31 m, ridges 35 m, façade 35.4 m, dome to 45 m, lantern and cross to 48.4 m); the tiers of the façade, the side arcades and the windows are estimated on photos (±10 %); lead roofs and dome. Baptistery: Ø 34.13 m, 54.86 m to the statue; the dome half lead (bearings 37°–187°, facing the cathedral), half red tiles, as the OSM roof:material tags of its cone give it. Camposanto: the outline is squared to its four corners (the small projections of the north chapels are left out); walls 10.6 m and roof ridge 13.6 m estimated (±15 %); the doors and the tabernacle of the south front are placed approximately. Uncertain: the azimuth of the lean, the exact heights of the façade tiers, the number of arches of the side walls and of the courtyard windows of the Camposanto. footprint: the square with its lawns, the four monuments and the Cappella Dal Pozzo, not the museums, the Palazzo dell'Opera, the Archbishop's palace or the houses round the square.",
+  "triangles": 147237,
+  "notes": "Built by code (model_sources/Q39054_leaning_tower_of_pisa.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The tower with its loggias and its true lean, the cathedral with its striped marble, blind arcades and façade of open loggias, the baptistery with its gables and its dome of lead and tile, the Camposanto, the city wall, the lawns and paths. The heights of the cathedral were measured again: it was three to five metres too tall. Uncertain: the statues are simplified and the ornament of the arches is not repeated one by one.",
   "footprint": [
     [
       34.0,
@@ -846,91 +850,71 @@
         238.5
       ],
       [
-        -149.0,
+        -148.2,
         239.0
       ],
       [
-        -145.0,
-        239.0
-      ],
-      [
-        -143.0,
+        -140.0,
         238.8
       ],
       [
-        -143.0,
+        -140.0,
         238.2
       ],
       [
-        -137.0,
-        238.0
-      ],
-      [
-        -135.0,
-        237.8
-      ],
-      [
-        -135.0,
-        237.2
-      ],
-      [
-        -129.0,
-        237.0
-      ],
-      [
-        -127.0,
+        -122.0,
         236.8
       ],
       [
-        -127.0,
+        -122.0,
         236.2
       ],
       [
-        -121.0,
+        -120.0,
         236.0
       ],
       [
-        -119.0,
+        -114.0,
         235.8
       ],
       [
-        -119.0,
+        -114.0,
         235.2
       ],
       [
-        -113.0,
+        -108.8,
         235.0
       ],
       [
-        -111.0,
+        -107.0,
         234.8
       ],
       [
-        -111.0,
+        -107.0,
         234.2
       ],
       [
-        -105.0,
+        -101.8,
         234.0
       ],
       [
-        -103.0,
+        -100.0,
         233.8
       ],
       [
-        -103.0,
+        -100.0,
         233.2
       ],
       [
-        -95.0,
+        -93.0,
         232.8
       ],
       [
-        -95.0,
+        -93.0,
         232.2
       ],
       [
-        -93.8,
+        -92.2,
         232.0
       ],
       [
@@ -942,48 +926,52 @@
         232.8
       ],
       [
-        -89.2,
-        233.0
+        -89.0,
+        233.2
       ],
       [
         -89.0,
-        235.2
+        233.8
+      ],
+      [
+        -90.0,
+        234.5
+      ],
+      [
+        -90.0,
+        235.5
+      ],
+      [
+        -89.8,
+        236.0
+      ],
+      [
+        -89.2,
+        236.0
       ],
       [
         -88.8,
-        236.0
+        243.0
       ],
       [
         -88.2,
-        236.0
+        243.0
       ],
       [
         -88.0,
-        237.0
+        243.8
       ],
       [
-        -87.8,
-        240.0
-      ],
-      [
-        -87.2,
-        240.0
-      ],
-      [
-        -87.0,
-        242.2
-      ],
-      [
-        -86.8,
-        243.0
-      ],
-      [
-        -86.2,
-        243.0
+        -86.5,
+        244.8
       ],
       [
         -86.0,
-        249.8
+        246.8
+      ],
+      [
+        -86.0,
+        250.2
       ],
       [
         -85.8,
@@ -992,10 +980,6 @@
       [
         -85.2,
         252.0
-      ],
-      [
-        -85.0,
-        254.0
       ],
       [
         -84.8,
@@ -1570,20 +1554,16 @@
         39.0
       ],
       [
-        58.0,
-        35.2
-      ],
-      [
         57.8,
-        24.0
+        23.0
       ],
       [
         57.2,
-        24.0
+        23.0
       ],
       [
         57.0,
-        21.0
+        20.8
       ],
       [
         56.8,
