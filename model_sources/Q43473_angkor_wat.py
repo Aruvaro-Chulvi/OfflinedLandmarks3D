@@ -148,29 +148,25 @@ def island():
 
 
 def woods():
-    """The forest inside the wall: a closed canopy seen from above, with its tallest trees standing out, and whole trees at its edges."""
+    """The forest inside the wall: one rounded, ragged crown per tree over a dark understorey, and whole trees at its edges."""
     R = np.random.default_rng(5)
     T = []
-    for x in np.arange(-WX + 10, WX - 4, 15.0):
-        for z in np.arange(WZ0 + 10, WZ1 - 4, 15.0):
+    for x in np.arange(-WX + 10, WX - 4, 19.0):
+        for z in np.arange(WZ0 + 10, WZ1 - 4, 19.0):
             p, q = x + R.uniform(-5, 5), z + R.uniform(-5, 5)
             if not clear(p, q, 6) and min(abs(p - s * WX) for s in (-1, 1)) > 7 and not (abs(q) < 22 and abs(p) > WX - 34):
-                T.append((p, q, R.uniform(13, 21) + (R.random() < 0.13) * R.uniform(4, 9), R.uniform(8.5, 12.0), R.uniform(0.8, 1.2)))
+                T.append((p, q, R.uniform(13, 21) + (R.random() < 0.13) * R.uniform(4, 9), R.uniform(10.0, 14.0), R.uniform(0.8, 1.2)))
     T = np.array(T)
-    c = 12.5
+    c = 25.0
     nx, nz = int((2 * WX - 8) / c), int((WZ1 - WZ0 - 8) / c)
     X, Z = np.meshgrid(-WX + 4 + c * np.arange(nx + 1), WZ0 + 4 + c * np.arange(nz + 1))
     X, Z = X + R.uniform(-3, 3, X.shape), Z + R.uniform(-3, 3, X.shape)
-    Y, K_ = np.zeros(X.shape), np.ones(X.shape)
-    for x, z, h, r, k in T:
-        d = ((X - x) ** 2 + (Z - z) ** 2) / (r * 1.1) ** 2
-        y = h * np.where(d < 1, 0.52 + 0.48 * np.sqrt(np.maximum(1 - d, 0)), 0)
-        K_ = np.where(y > Y, k, K_); Y = np.maximum(Y, y)
-    Y += R.uniform(-0.9, 0.9, X.shape) * (Y > 0)
-    V = np.stack([X, np.maximum(Y, 3.0) + G, Z], -1).reshape(-1, 3)
-    base = np.array([H.GREENS[i] for i in R.integers(len(H.GREENS), size=len(V))])
-    t = np.clip((V[:, 1] - 6) / 16, 0.25, 1.15)[:, None]
-    C = (base * 0.5 + np.array((0.23, 0.35, 0.14)) * 0.5) * K_.reshape(-1, 1) * (0.5 + 0.62 * t)
+    Y = np.zeros(X.shape)
+    for x, z, h, r, k in T:                                   # the understorey: a dark sheet half-way up, under the crowns
+        d = ((X - x) ** 2 + (Z - z) ** 2) / (r * 1.5) ** 2
+        Y = np.maximum(Y, np.where(d < 1, 0.42 * h, 0))
+    V = np.stack([X, np.maximum(Y, 2.0) + G, Z], -1).reshape(-1, 3)
+    C = np.array((0.12, 0.20, 0.07)) * R.uniform(0.85, 1.15, (len(V), 1))
     m = nx + 1
     F = []
     on = Y.reshape(-1) > 3
@@ -181,10 +177,28 @@ def woods():
                 if on[list(f)].sum() >= 2:
                     F.append(f)
     A.mesh("jardin", Mesh(V, F, np.clip(C, 0, 1)))
+    n = 5                                                     # the crowns: a top, a shoulder and a dark hem, all uneven
+    a0 = 2 * math.pi * np.arange(n) / n
+    for x, z, h, r, k in T:
+        rim = clear(x, z, 24) or abs(x) > WX - 22 or not WZ0 + 22 < z < WZ1 - 22
+        a = a0 + R.uniform(0, 1) + R.uniform(-0.2, 0.2, n)
+        r1, r2 = r * 0.66 * R.uniform(0.75, 1.2, n), r * 1.02 * R.uniform(0.8, 1.15, n)
+        y1, y2 = h * 0.86 + R.uniform(-0.07, 0.05, n) * h, h * (0.20 if rim else 0.45) + R.uniform(-0.05, 0.05, n) * h
+        V = np.vstack([[(x + R.uniform(-1.5, 1.5), G + h, z + R.uniform(-1.5, 1.5))],
+                       np.stack([x + r1 * np.cos(a), G + y1, z + r1 * np.sin(a)], -1),
+                       np.stack([x + r2 * np.cos(a), G + y2, z + r2 * np.sin(a)], -1)])
+        g = (np.array(H.GREENS[R.integers(len(H.GREENS))]) * 0.55 + np.array((0.25, 0.36, 0.13)) * 0.45) * k
+        g = g * (R.uniform(0.95, 1.25), 1.0, R.uniform(0.8, 1.1))
+        C = np.vstack([[g * 1.18], g * R.uniform(0.85, 1.1, (n, 1)), g * R.uniform(0.34, 0.46, (n, 1))])
+        F = []
+        for i in range(n):
+            j = (i + 1) % n
+            F += [(0, 1 + j, 1 + i), (1 + i, 1 + j, 1 + n + j), (1 + i, 1 + n + j, 1 + n + i)]
+        A.mesh("jardin", Mesh(V, F, np.clip(C, 0, 1)))
     edge = [t for t in T if clear(t[0], t[1], 24) or abs(t[0]) > WX - 22 or t[1] > WZ1 - 22 or t[1] < WZ0 + 22]
     for i, (x, z, h, r, _) in enumerate(edge):
         if clear(x, z, 24) and i % 6 == 0 or i % 17 == 0:
-            H.jungle(x, z, G, h * 1.12, r * 1.05, i, n=2, leaves=5)
+            H.jungle(x, z, G, h * 1.12, r * 0.88, i, n=2, leaves=5)
     for i, (x, z) in enumerate([(-46, 311), (-88, 262), (-60, 207), (-34, 205), (92, 226), (40, 208), (66, 206), (104, 330), (-110, 340), (-120, 250), (25, 322), (-27, 326), (118, 290), (-150, 150), (150, 120), (-152, 60), (58, 470), (-62, 486), (30, 515), (-36, 512),
                                 (-100, 205), (110, 205), (82, 310), (-78, 318)]):
         H.sugar_palm(x, z, G, R.uniform(13, 21), i)
