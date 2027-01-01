@@ -110,7 +110,7 @@
   ],
   "ground_low": -7.3,
   "ground_elev": 34.0,
-  "triangles": 153754,
+  "triangles": 154200,
   "notes": "Built by code (model_sources/Q12512_st_peters_basilica.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. Maderno's façade with its giant order, loggias, inscription, thirteen statues and clocks, Michelangelo's apses, the drum with its paired columns, the ribbed dome and lantern, the tiled roofs, and Bernini's square with its colonnade, saints, fountains and obelisk. Two of the four small domes of the former model do not exist and were removed; the end arches are now where the photographs show them. Uncertain: the roofs over the western chapels, the windows of the apses, and the statues are simplified.",
   "footprint": [
     [

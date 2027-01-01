@@ -48,7 +48,7 @@
       "url": "https://commons.wikimedia.org/wiki/Category:Torres_Bermejas"
     }
   ],
-  "triangles": 5267,
+  "triangles": 5273,
   "notes": "Built by code (model_sources/Q98501260_torres_bermejas.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The three rammed-earth towers, the terraces and the round salient, the gate and the brick repairs. Uncertain: the position of each window and the inner courtyard.",
   "seat": {
     "v": 1,
@@ -194,104 +194,112 @@
         17.2
       ],
       [
-        -6.8,
+        -6.0,
         17.0
       ],
       [
-        -5.0,
-        18.2
-      ],
-      [
-        -5.0,
-        20.8
-      ],
-      [
-        -4.8,
-        22.0
-      ],
-      [
-        -4.2,
-        22.0
-      ],
-      [
         -4.0,
-        22.8
+        18.8
       ],
       [
         -3.8,
-        25.0
+        24.0
       ],
       [
         -3.2,
-        25.0
+        24.0
       ],
       [
         -3.0,
-        25.8
+        24.8
       ],
       [
         -2.2,
-        26.0
+        25.0
       ],
       [
         -2.0,
-        26.8
+        25.8
       ],
       [
         -1.2,
-        27.0
+        26.0
+      ],
+      [
+        -1.0,
+        26.8
       ],
       [
         -0.2,
+        27.0
+      ],
+      [
+        1.5,
+        29.0
+      ],
+      [
+        2.5,
+        29.0
+      ],
+      [
+        3.2,
         28.5
       ],
       [
-        2.0,
-        29.2
+        4.2,
+        27.0
       ],
       [
-        2.0,
-        29.8
+        4.8,
+        27.0
       ],
       [
-        7.0,
-        29.8
+        6.5,
+        29.0
       ],
       [
-        7.0,
-        29.2
-      ],
-      [
-        9.0,
+        8.0,
         28.8
       ],
       [
-        9.0,
+        8.0,
         28.2
       ],
       [
-        9.8,
+        8.8,
         28.0
       ],
       [
-        10.0,
+        9.0,
         27.2
       ],
       [
-        11.5,
+        9.8,
+        27.0
+      ],
+      [
+        10.0,
         26.2
       ],
       [
+        12.0,
+        24.5
+      ],
+      [
+        12.0,
+        23.5
+      ],
+      [
         12.2,
-        24.0
+        23.0
       ],
       [
         12.8,
-        24.0
+        23.0
       ],
       [
         13.0,
-        18.8
+        18.5
       ],
       [
         14.2,

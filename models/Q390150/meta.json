@@ -54,7 +54,7 @@
     }
   ],
   "notes": "Built by code (model_sources/Q390150_salisbury_cathedral.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The west front with its tiers of niches and statues, the lancets, buttresses and gables of nave, transepts and choir, the tower stages, the spire with its carved bands and pinnacles, the north porch, the cloister and the chapter house. The west front was about 5 m too low and is corrected on a level photo. Uncertain: which niches hold a statue, the east end behind the scaffolding of the photos, and the vestries.",
-  "triangles": 130488,
+  "triangles": 131302,
   "ground": "keep",
   "seat": {
     "v": 1,

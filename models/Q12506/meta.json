@@ -73,7 +73,7 @@
     }
   ],
   "notes": "Built by code (model_sources/Q12506_hagia_sophia.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. Origin at the centre of the dome; y = 0 is the west courtyard, level with the church floor. The church with its latticed windows, great north and south arches with their red tympana, buttress towers, dome (55.6 m) on its ring of 40 windows, semi-domes, exedrae, apse, west front, Ottoman buttresses and annexes; the four minarets, each different; the precinct with its tombs, baptistery, şadırvan, school, skeuophylakion, walls, railing and trees. Plan and main heights from OpenStreetMap parts and Wikipedia. Estimated (±10–25 %): window rings, the slopes of the buttresses, annexes, the two eastern minarets (55 and 53 m) and every balcony, the tomb drums, walls and trees. Not modelled: interiors, the archaeological remains in front of the west front, the modern ticket and security buildings. ground: keep — the land falls about 8 m from the east front to the west courtyard.",
-  "triangles": 55076,
+  "triangles": 55528,
   "footprint": [
     [
       -43.4,

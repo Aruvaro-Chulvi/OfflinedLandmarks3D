@@ -75,7 +75,7 @@
     50
   ],
   "ground_low": -12,
-  "triangles": 43183,
+  "triangles": 44467,
   "notes": "Built by code (model_sources/Q1326589_alcazar_de_toledo.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. y = 0 is the north esplanade and the courtyard; the streets of the south and east are 10–14 m lower. The four fronts, each different, the four corner towers with their slate spires, the courtyard with its two floors of arches and the statue of Charles V, the tiled roofs and the terraces and retaining walls of the hilltop. Plan from OpenStreetMap; heights from the IGN laser model and photographs (±0.5–1 m). Sculpture is only suggested. Not modelled: interiors, the modern building of the Museo del Ejército, the gardens.",
   "seat": {
     "v": 1,
@@ -126,39 +126,55 @@
       ],
       [
         -62.0,
-        -41.5
+        -37.8
       ],
       [
         -62.2,
-        -22.0
-      ],
-      [
-        -62.8,
-        -22.0
+        -7.0
       ],
       [
         -63.0,
-        -20.8
-      ],
-      [
-        -62.8,
-        -17.0
-      ],
-      [
-        -62.0,
-        -16.8
-      ],
-      [
-        -62.0,
-        -16.2
-      ],
-      [
-        -62.8,
-        -16.0
+        -6.8
       ],
       [
         -63.0,
-        -1.8
+        -6.2
+      ],
+      [
+        -62.0,
+        -5.8
+      ],
+      [
+        -62.0,
+        -5.2
+      ],
+      [
+        -62.8,
+        -5.0
+      ],
+      [
+        -63.0,
+        -3.8
+      ],
+      [
+        -62.8,
+        0.0
+      ],
+      [
+        -62.0,
+        0.2
+      ],
+      [
+        -62.0,
+        0.8
+      ],
+      [
+        -62.8,
+        1.0
+      ],
+      [
+        -63.0,
+        11.0
       ],
       [
         -62.8,

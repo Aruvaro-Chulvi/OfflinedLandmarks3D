@@ -56,7 +56,7 @@
       "url": "https://commons.wikimedia.org/wiki/Category:Cuartel_del_Conde-Duque"
     }
   ],
-  "triangles": 32409,
+  "triangles": 34241,
   "notes": "Built by code (model_sources/Q5191859_cuartel_del_conde_duque.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The block round its three courtyards: brick on a granite plinth, toothed corners, windows and oculi, Ribera's portal with its trophies and arms, the central body of the main courtyard with its attic, urns and painted arms, the steps and ramps, cream upper floors of the courts, zinc and tile roofs. Plan from OpenStreetMap; heights from the IGN surface model and the proportions of photographs: eaves 15.4 m, ridges 18 m (the previous version was 1.5 to 3 m too tall). Carving is only suggested. Estimated: the windows of the rear front.",
   "ground": "keep",
   "ground_at": [

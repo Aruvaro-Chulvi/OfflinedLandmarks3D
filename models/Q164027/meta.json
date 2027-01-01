@@ -76,7 +76,7 @@
       "url": "https://commons.wikimedia.org/wiki/Category:Santiago_Bernabéu_Stadium"
     }
   ],
-  "triangles": 38147,
+  "triangles": 44105,
   "notes": "Built by code (model_sources/Q164027_estadio_santiago_bernabeu.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The finished building: the skin of steel louvres, open on the straights and closed with plates of uneven tone at the corners, its crease, bright lip and dark fluted base, the roof in strips round the opening, the folded moving roof at both ends, the video ring, four tiers and the pitch. Outline from OpenStreetMap; roof and opening from the PNOA orthophoto; ground from the IGN relief: the pitch (y = 0) lies 9 to 10 m below the Castellana. Crest, name and sponsors are left out. Uncertain: the 60 m of total height is taken from the pitch; the height of the crease and the division of the tiers are estimated from photographs.",
   "ground": "keep",
   "seat": {

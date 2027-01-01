@@ -96,7 +96,7 @@
     }
   ],
   "notes": "Built by code (model_sources/Q4152_schloss_neuschwanstein.py, tools/archkit.py) with AI assistance; rebuilt in December 2026. Plan from the OpenStreetMap outlines and building:parts. Heights corrected: the published 65 m of the stair tower are measured from its foot on the rock, not from the courtyard, so the whole castle came out some 9 m too tall before. Read on photographs (±1 m) above the upper courtyard (y = 0): Palas 24 m to the eaves and 37 m to the ridge, stair tower 60 m, south tower 43.5 m, Square Tower 22.8 m to the platform and 37.6 m to the tip, Knights' House 12.5 + 6 m, Bower 11.5 + 4.4 m; lower courtyard and gate at y = −6. Included: the storeys of round-headed windows in groups, the two-storeyed loggia of the Throne Hall, the courtyard front with its two painted figures and balconies, dormers, corner turrets, Wintergarten, the galleries on brackets of the towers, the Bower on its rough substructure with the grotto arch, the brick gatehouse with its crow-stepped gables, the courtyards, stairs and curtain wall, the round forecourt. The crag is invented where the photographs show only trees. Not modelled: interiors, the Marienbrücke, the access road.",
-  "triangles": 53672,
+  "triangles": 54972,
   "footprint": [
     [
       -14.6,

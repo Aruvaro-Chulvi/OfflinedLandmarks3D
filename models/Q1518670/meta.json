@@ -50,7 +50,7 @@
     }
   ],
   "notes": "Built by code (model_sources/Q1518670_puente_de_san_martin_toledo.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The five arches, the stepped cutwater, the outer tower with its great pointed horseshoe arch, St Ildephonsus's niche, the arms and the gallery of seven arches; the hexagonal keep and gate house with the arms of Charles V, the two kings and the tablets; a stretch of the city wall. Uncertain: the carved figures, simplified.",
-  "triangles": 33735,
+  "triangles": 33768,
   "seat": {
     "v": 1,
     "skirt": 8.0,
@@ -171,27 +171,27 @@
         3.5
       ],
       [
-        -77.8,
+        -78.2,
         4.0
       ],
       [
-        -75.2,
+        -76.8,
         4.0
       ],
       [
-        -74.0,
+        -76.0,
         3.8
       ],
       [
-        -74.0,
+        -76.0,
         3.2
       ],
       [
-        -73.5,
+        -75.0,
         3.0
       ],
       [
-        -72.5,
+        -73.0,
         3.0
       ],
       [
@@ -287,16 +287,28 @@
         -12.2
       ],
       [
-        -69.0,
-        -12.8
-      ],
-      [
-        -72.0,
+        -69.2,
         -13.0
       ],
       [
-        -73.0,
-        -14.8
+        -69.8,
+        -13.0
+      ],
+      [
+        -70.5,
+        -12.0
+      ],
+      [
+        -71.5,
+        -12.0
+      ],
+      [
+        -72.2,
+        -13.0
+      ],
+      [
+        -72.8,
+        -13.0
       ],
       [
         -73.0,

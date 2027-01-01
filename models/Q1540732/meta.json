@@ -72,7 +72,7 @@
   ],
   "notes": "Built by code (model_sources/Q1540732_palacio_real_de_la_granja.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. y = 0 is the garden terrace. The palace on its mapped outlines with every wing, the horseshoe and coach courtyards with their railings, the arcaded inner courtyard, the two stair towers with stepped spires, the clock tower, the lantern of the east block and the belvederes; Juvarra's centre with its giant order, balustrade, attic, clocks and arms; the Colegiata with its dome, lantern, two towers and bowed front. Plan from OpenStreetMap; eaves and ridges from the IGN building heights (±1 m), spires from photographs (±1.5 m). Sculpture and trophies are only suggested. Not modelled: gardens, fountains, the houses of the staff around the palace.",
   "ground": "keep",
-  "triangles": 30254,
+  "triangles": 30920,
   "seat": {
     "v": 1,
     "skirt": 8.0,

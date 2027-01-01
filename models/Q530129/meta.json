@@ -76,7 +76,7 @@
     }
   ],
   "notes": "Built by code (model_sources/Q530129_palacio_real_de_aranjuez.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The palace with its central body and portico, corner towers and domes, courtyard, the two wings, balustrades, balconies and chimneys, the one-storey arcade to the south with its terrace, the Parterre and the near part of the Jardín de la Isla. Heights from the IGN lidar surface: cornices 14.5 m, towers 21.3 m (the previous version had 17 and 24 m). Not included: the Casa de Oficios, where the arcade ends. Uncertain: the windows of the courtyard and the planting of the island.",
-  "triangles": 152257,
+  "triangles": 155469,
   "footprint": [
     [
       -330.0,

@@ -315,7 +315,7 @@
       -5.9
     ]
   ],
-  "triangles": 95429,
+  "triangles": 100019,
   "notes": "Built by code (model_sources/Q10285_colosseum.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The surviving outer ring with its three orders and attic, the inner ring, the vaulted passages, the seating with its stairs, the arena floor and the walls under it, the brick buttresses of the nineteenth century and the paving with its marker stones. Uncertain: which stretches of the upper wall are missing, and the corridors under the arena are simplified.",
   "ground": "keep",
   "seat": {

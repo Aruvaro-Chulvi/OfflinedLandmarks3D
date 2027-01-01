@@ -86,7 +86,7 @@
     }
   ],
   "notes": "Built by code (model_sources/Q28471_monasterio_de_el_escorial.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. Plan and roof shapes from the OpenStreetMap building:parts; heights from the IGN lidar surface and photographs: wings 18 m to the cornice and 23 m to the ridge, west body 25 and 32 m, corner towers 33.5 m and spire to 55 m, basilica 30.5 and 35.5 m, bell towers 47 m and 72 m with the needle, dome to 96.5 m with its cross. The three portals of the Lonja, the front of the basilica with its six kings, the dome, the two-storey court of the Evangelists with Herrera's temple, the gardens on their arched wall, the Gallery of the Convalescents, the pharmacy, the pond and the parapets of the Lonja. Not included: the orchard, the Casas de Oficios and the Casa de Infantes. Uncertain: the number of windows on each front, the small roofs of the palace, the lower garden. ground: keep; y = 0 is the ground of the Lonja in front of the main portal.",
-  "triangles": 149616,
+  "triangles": 153930,
   "footprint": [
     [
       -104.9,

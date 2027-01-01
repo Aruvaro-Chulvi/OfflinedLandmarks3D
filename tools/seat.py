@@ -13,7 +13,7 @@ Three zones:
 
   inside the outline   the model owns the ground. Offlined hides its terrain there (meta "ground_hole"), so the
                        model must cover all of it: open spots without a floor get one (node seat_floor), laid on
-                       terrain.json.
+                       terrain.json; also those under a tree, an arch or a porch.
   the building         rigid. Where its lowest part stays above its edge (the terrain dips at the foot of a wall),
                        a plinth goes down to 1 m under the ground (node seat_plinth).
   the skirt            a band of SKIRT m around the outline (node seat_skirt, material "lm_skirt"): its inner edge
@@ -61,7 +61,11 @@ ROWS = (-2.0, 0.0, 1.5, 4.0, SKIRT)            # m from the outline (negative: u
 TER_FADE = 200.0    # m: Offlined blends terrain.json into its own relief over its last metres (fs-worker TER_FADE)
 SINK = 0.15         # m: the skirt runs this far under the terrain
 PLINTH_DEPTH = 1.0  # m: the plinth goes this far under the ground at the outline
+UNDER = 0.8         # m: a surface up to this high over the terrain is the ground itself; higher, there must be a floor under it
+STEP_OPEN = 0.8     # m: a step between two grounds higher than this, with no wall, gets one
 FLOOR_DY = 0.04     # m: added floors sit this much above terrain.json
+SLAB_OPEN = 0.3     # m: the same beside a floor laid here, which has no side of its own
+UNDER_DY = -0.10    # m: and those under a tree or an arch, this much under it
 SEAT_TRI_MAX = 20000   # or what the model leaves up to MODEL_TRI_MAX, if more
 MODEL_TRI_MAX = 150000
 SEAT_V = 1
@@ -109,17 +113,24 @@ def erode(a, r):
 
 
 def _flood(seed, allowed):
-    """Cells of `allowed` 4-connected to `seed`."""
-    H, W = allowed.shape
+    """Cells of `allowed` 4-connected to `seed`. (Whole runs along the rows, then along the columns, until nothing
+    changes: cell by cell took minutes on a big precinct.)"""
     out = seed & allowed
-    q = deque(zip(*np.nonzero(out)))
-    while q:
-        j, i = q.popleft()
-        for a, b in ((j + 1, i), (j - 1, i), (j, i + 1), (j, i - 1)):
-            if 0 <= a < H and 0 <= b < W and allowed[a, b] and not out[a, b]:
-                out[a, b] = True
-                q.append((a, b))
-    return out
+    runs = []
+    for A in (allowed, allowed.T):
+        wall = ~A
+        ids = np.cumsum(wall.ravel()).reshape(A.shape) + np.arange(A.shape[0])[:, None]      # a run never goes on into the next row
+        runs.append((ids, int(ids[-1, -1]) + 1))
+    n = -1
+    while n != (k := int(out.sum())):
+        n = k
+        for T_, (ids, m) in enumerate(runs):
+            A, O = (allowed.T, out.T) if T_ else (allowed, out)
+            hit = np.zeros(m, bool)
+            hit[ids[O]] = True
+            new = hit[ids] & A
+            out = new.T if T_ else new
+    return out.copy()
 
 
 def fill_holes(m):
@@ -256,6 +267,10 @@ class Raster:
         sh = (self.H, self.W)
         self.near = np.zeros(sh, bool)       # a part standing on the ground covers it (floor, ground, wall line)
         self.cover = np.zeros(sh, bool)      # anything not vertical over it (floor, roof, canopy)
+        self.ground = np.zeros(sh, bool)     # a surface at the ground or under it: nothing is missing there
+        self.wall = np.zeros(sh, bool)       # the line of a wall standing on the ground
+        self.gtop = np.full(sh, -np.inf)     # the highest surface that is ground (see UNDER)
+        self.face = np.zeros(sh, np.uint64)  # the metres of height (bit 0 = 48 m under the terrain) with a wall or a steep face
         self.floor_y = np.full(sh, np.inf)   # the model's own ground (up-facing, near the terrain)
         self.floor_c = np.zeros(sh + (3,))
         self.low = np.full(sh, np.inf)       # lowest part of the model there
@@ -266,78 +281,124 @@ class Raster:
     def ij(self, x, z):
         return np.floor((np.asarray(x) - self.x0) / CELL).astype(int), np.floor((np.asarray(z) - self.z0) / CELL).astype(int)
 
-    def add(self, pos, idx, col, rock=False):
-        P = pos[idx]                                     # n×3×3
+    def bits(self, j, i, y0, y1):
+        """One bit per metre between two heights, seen from the terrain of the cell."""
+        a = np.clip(np.floor(y0 - self.T[j, i] + 48.5), 0, 63).astype(np.uint64)
+        b = np.clip(np.floor(y1 - self.T[j, i] + 48.5), 0, 63).astype(np.uint64)
+        one = np.uint64(1)
+        return np.where(b > a, (one << b) - (one << a), np.uint64(0)).astype(np.uint64)
+
+    def _best(self, c, y, sign):
+        """For each cell in `c`, the first sample with the lowest (sign 1) or highest (-1) y: cells, sample numbers."""
+        o = np.lexsort((np.arange(len(c)), sign * y, c))
+        first = np.r_[True, c[o][1:] != c[o][:-1]]
+        return c[o][first], o[first]
+
+    def add(self, pos, idx, col, rock=False, ground=False):
+        """All the triangles of a part, in blocks (one by one, a big precinct took minutes)."""
+        P = pos[idx].astype(float)                       # n×3×3
         C = col[idx][:, :, :3].mean(1) if col is not None else np.full((len(idx), 3), 0.5)
         n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
         ln = np.linalg.norm(n, axis=1)
         ny = np.abs(n[:, 1]) / np.maximum(ln, 1e-12)
+        ok = ln > 1e-9
+        self._walls(P, C, np.nonzero(ok & (ny < 0.15))[0], rock)
+        flat = np.nonzero(ok & (ny >= 0.15))[0]
         up = n[:, 1] / np.maximum(ln, 1e-12)
-        ymin = P[:, :, 1].min(1)
-        for t in np.nonzero(ln > 1e-9)[0]:
-            a, b, c = P[t]
-            if ny[t] < 0.15:                             # wall-like: its line seen from above
-                pts = []
-                for u, v in ((a, b), (b, c), (c, a)):
-                    L = math.hypot(v[0] - u[0], v[2] - u[2])
-                    k = max(1, int(L / (CELL * 0.5)))
-                    s = np.linspace(0, 1, k + 1)
-                    pts.append(u[None, [0, 2]] + (v[[0, 2]] - u[[0, 2]])[None] * s[:, None])
-                q = np.vstack(pts)
-                i, j = self.ij(q[:, 0], q[:, 1])
-                ok = (i >= 0) & (j >= 0) & (i < self.W) & (j < self.H)
-                i, j = i[ok], j[ok]
-                if not len(i):
-                    continue
-                stand = ymin[t] <= self.T[j, i] + NEAR
-                self.near[j[stand], i[stand]] = True
-                self.rock[j, i] = np.where(P[t, :, 1].max() > self.top[j, i], rock, self.rock[j, i])
-                np.maximum.at(self.top, (j, i), P[t, :, 1].max())
-                lower = ymin[t] < self.low[j, i]
-                self.low[j[lower], i[lower]] = ymin[t]
-                self.low_c[j[lower], i[lower]] = C[t]
+        wide = (up > 0.95) & (ln > 8.0)                  # a level piece of 4 m² or more: a ground a little higher than the relief
+        floor = (up > 0.5) | ((ny > 0.5) & (col is not None))
+        lo, hi = P.min(1), P.max(1)
+        i0, j0 = self.ij(lo[:, 0], lo[:, 2])
+        i1, j1 = self.ij(hi[:, 0], hi[:, 2])
+        i0, j0 = np.maximum(i0, 0), np.maximum(j0, 0)
+        i1, j1 = np.minimum(i1, self.W - 1), np.minimum(j1, self.H - 1)
+        flat = flat[(i0[flat] <= i1[flat]) & (j0[flat] <= j1[flat])]
+        size = (i1 - i0 + 1) * (j1 - j0 + 1)
+        cum = np.cumsum(size[flat]) // 2000000
+        for blk in np.split(flat, np.nonzero(np.diff(cum))[0] + 1) if len(flat) else []:
+            self._flats(P, C, blk, i0, j0, i1, size, ny, floor, lo[:, 1], hi[:, 1], rock, ground, wide)
+
+    def _walls(self, P, C, T_, rock):
+        """Wall-like triangles: their line seen from above."""
+        for s in range(0, len(T_), 20000):
+            t = T_[s:s + 20000]
+            U = P[t][:, [0, 1, 2]].reshape(-1, 3)
+            V = P[t][:, [1, 2, 0]].reshape(-1, 3)
+            tt = np.repeat(t, 3)
+            k = np.maximum(1, (np.hypot(V[:, 0] - U[:, 0], V[:, 2] - U[:, 2]) / (CELL * 0.5)).astype(int))
+            e = np.repeat(np.arange(len(k)), k + 1)
+            f = (np.arange(len(e)) - np.repeat(np.cumsum(k + 1) - (k + 1), k + 1)) / k[e]
+            i, j = self.ij(U[e, 0] + (V[e, 0] - U[e, 0]) * f, U[e, 2] + (V[e, 2] - U[e, 2]) * f)
+            ok = (i >= 0) & (j >= 0) & (i < self.W) & (j < self.H)
+            i, j, tr = i[ok], j[ok], tt[e[ok]]
+            if not len(i):
                 continue
-            xs, zs = P[t, :, 0], P[t, :, 2]
-            i0, i1 = self.ij(xs.min(), xs.max())[0], self.ij(xs.max(), xs.max())[0]
-            j0, j1 = self.ij(0, zs.min())[1], self.ij(0, zs.max())[1]
-            i0, i1 = max(0, int(i0)), min(self.W - 1, int(i1))
-            j0, j1 = max(0, int(j0)), min(self.H - 1, int(j1))
-            if i0 > i1 or j0 > j1:
-                continue
-            ii, jj = np.meshgrid(np.arange(i0, i1 + 1), np.arange(j0, j1 + 1))
-            px = self.x0 + (ii + 0.5) * CELL
-            pz = self.z0 + (jj + 0.5) * CELL
-            det = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2])
-            if abs(det) < 1e-12:
-                continue
-            w1 = ((b[2] - c[2]) * (px - c[0]) + (c[0] - b[0]) * (pz - c[2])) / det
-            w2 = ((c[2] - a[2]) * (px - c[0]) + (a[0] - c[0]) * (pz - c[2])) / det
-            w3 = 1 - w1 - w2
-            inside = (w1 >= -1e-6) & (w2 >= -1e-6) & (w3 >= -1e-6)
-            if not inside.any():
-                # a sliver smaller than a cell: its centre
-                i, j = self.ij(xs.mean(), zs.mean())
-                if 0 <= i < self.W and 0 <= j < self.H:
-                    ii, jj = np.array([[i]]), np.array([[j]])
-                    w1 = w2 = w3 = np.full((1, 1), 1 / 3)
-                    inside = np.ones((1, 1), bool)
-                else:
-                    continue
-            jj, ii = jj[inside], ii[inside]
-            y = (w1[inside] * a[1] + w2[inside] * b[1] + w3[inside] * c[1])
-            Tc = self.T[jj, ii]
-            self.cover[jj, ii] = True
-            self.rock[jj, ii] = np.where(y > self.top[jj, ii], rock, self.rock[jj, ii])
-            self.top[jj, ii] = np.maximum(self.top[jj, ii], y)
-            st = y <= Tc + NEAR
-            self.near[jj[st], ii[st]] = True
-            lower = y < self.low[jj, ii]
-            self.low[jj[lower], ii[lower]] = y[lower]
-            self.low_c[jj[lower], ii[lower]] = C[t]
-            if up[t] > 0.5 or (ny[t] > 0.5 and col is not None):
-                fl = (y <= Tc + NEAR) & (y >= Tc - 8.0) & (y < self.floor_y[jj, ii])
-                self.floor_y[jj[fl], ii[fl]] = y[fl]
-                self.floor_c[jj[fl], ii[fl]] = C[t]
+            ya, yb = P[tr][:, :, 1].min(1), P[tr][:, :, 1].max(1)
+            Tc = self.T[j, i]
+            for arr, m in ((self.near, ya <= Tc + NEAR), (self.wall, ya <= Tc + 0.5)):
+                arr[j[m], i[m]] = True
+            np.bitwise_or.at(self.face, (j, i), self.bits(j, i, ya, yb))
+            c = j * self.W + i
+            self._ends(c, ya, yb, C[tr], rock)
+
+    def _ends(self, c, ya, yb, col, rock):
+        cc, k = self._best(c, yb, -1)
+        m = yb[k] > self.top.flat[cc]
+        self.rock.flat[cc[m]] = rock
+        self.top.flat[cc[m]] = yb[k][m]
+        cc, k = self._best(c, ya, 1)
+        m = ya[k] < self.low.flat[cc]
+        self.low.flat[cc[m]] = ya[k][m]
+        self.low_c.reshape(-1, 3)[cc[m]] = col[k][m]
+
+    def _flats(self, P, C, t, i0, j0, i1, size, ny, floor, ylo, yhi, rock, ground, wide):
+        """Floors, roofs, slopes: the cells whose centre they cover (a sliver smaller than a cell: its own)."""
+        s = size[t]
+        r = np.repeat(np.arange(len(t)), s)
+        q = np.arange(len(r)) - np.repeat(np.cumsum(s) - s, s)
+        w = (i1 - i0 + 1)[t][r]
+        ii, jj = i0[t][r] + q % w, j0[t][r] + q // w
+        A, B, D = P[t, 0], P[t, 1], P[t, 2]
+        det = (B[:, 2] - D[:, 2]) * (A[:, 0] - D[:, 0]) + (D[:, 0] - B[:, 0]) * (A[:, 2] - D[:, 2])
+        good = np.abs(det) >= 1e-12
+        det = np.where(good, det, 1.0)
+        px = self.x0 + (ii + 0.5) * CELL - D[r, 0]
+        pz = self.z0 + (jj + 0.5) * CELL - D[r, 2]
+        w1 = ((B[:, 2] - D[:, 2])[r] * px + (D[:, 0] - B[:, 0])[r] * pz) / det[r]
+        w2 = ((D[:, 2] - A[:, 2])[r] * px + (A[:, 0] - D[:, 0])[r] * pz) / det[r]
+        w3 = 1 - w1 - w2
+        ins = (w1 >= -1e-6) & (w2 >= -1e-6) & (w3 >= -1e-6) & good[r]
+        y = (w1 * A[r, 1] + w2 * B[r, 1] + w3 * D[r, 1])[ins]
+        ii, jj, r = ii[ins], jj[ins], r[ins]
+        lone = np.nonzero(good & ~np.isin(np.arange(len(t)), r))[0]
+        if len(lone):
+            M_ = P[t[lone]].mean(1)
+            a, b = self.ij(M_[:, 0], M_[:, 2])
+            m = (a >= 0) & (b >= 0) & (a < self.W) & (b < self.H)
+            ii, jj = np.r_[ii, a[m]], np.r_[jj, b[m]]
+            y, r = np.r_[y, M_[m, 1]], np.r_[r, lone[m]]
+        if not len(y):
+            return
+        k = t[r]
+        Tc = self.T[jj, ii]
+        c = jj * self.W + ii
+        self.cover[jj, ii] = True
+        gr = (y <= Tc + UNDER) | ground | (wide[k] & (y <= Tc + NEAR))
+        self.ground[jj[gr], ii[gr]] = True
+        np.maximum.at(self.gtop, (jj[gr], ii[gr]), y[gr])
+        m = gr & (ny[k] < 0.7)
+        if m.any():
+            dy = CELL * np.sqrt(1 - ny[k[m]] ** 2) / ny[k[m]]
+            np.bitwise_or.at(self.face, (jj[m], ii[m]), self.bits(jj[m], ii[m], np.maximum(y[m] - dy, ylo[k[m]]), np.minimum(y[m] + dy, yhi[k[m]])))
+        st = y <= Tc + NEAR
+        self.near[jj[st], ii[st]] = True
+        self._ends(c, y, y, C[k], rock)
+        fl = np.nonzero(floor[k] & st & (y >= Tc - 8.0))[0]
+        if len(fl):
+            cc, b = self._best(c[fl], y[fl], 1)
+            m = y[fl][b] < self.floor_y.flat[cc]
+            self.floor_y.flat[cc[m]] = y[fl][b][m]
+            self.floor_c.reshape(-1, 3)[cc[m]] = C[k][fl][b][m]
 
 
 def nearest_fill(valid, values):
@@ -382,7 +443,7 @@ def bare_earth(qid):
     return p.is_file() and json.loads(p.read_text("utf-8")).get("source") in BARE_EARTH
 
 
-def seat(qid, write=True, step=STEP):
+def seat(qid, write=True, step=STEP, lean=0.0):
     global CELL
     d = ROOT / "models" / qid
     meta = json.loads((d / "meta.json").read_text("utf-8"))
@@ -462,15 +523,17 @@ def seat(qid, write=True, step=STEP):
 
     parts = []
 
-    def floors(open_, RR, FC, outside=False):
+    def floors(open_, RR, FC, outside=False, free=None, dy=FLOOR_DY):
         """Floors over the cells open to the sky (no floor, no roof, no canopy), laid on terrain.json. Those outside the
         outline join the skirt (as its outer edge: Offlined lays them on the terrain it draws, in the colour of its map);
-        as grey slabs they stuck out of the foot of the walls on a slope (Alhambra, north front)."""
+        as grey slabs they stuck out of the foot of the walls on a slope (Alhambra, north front).
+        `free`: cells a slab may run on under, hidden by a ground that is there already (fewer, larger slabs)."""
         if not open_.any():
             return 0
         Fv, Ff, Fc = [], [], []
         done = np.zeros_like(open_)
-        for j, i in zip(*np.nonzero(open_)):
+        want, open_ = open_, open_ if free is None else open_ | free
+        for j, i in zip(*np.nonzero(want)):
             if done[j, i]:
                 continue
             w = 1
@@ -480,15 +543,25 @@ def seat(qid, write=True, step=STEP):
             while h < 32 and j + h < RR.H and open_[j + h, i:i + w].all() and not done[j + h, i:i + w].any():
                 h += 1
             done[j:j + h, i:i + w] = True
+            if w * h * CELL * CELL <= lean / 4:              # (small steps go first: they show less)
+                continue
             xa, xb = RR.x0 + i * CELL, RR.x0 + (i + w) * CELL
             za, zb = RR.z0 + j * CELL, RR.z0 + (j + h) * CELL
             q = np.array([[xa, za], [xb, za], [xb, zb], [xa, zb]])
-            y = np.asarray(T(q[:, 0], q[:, 1]), float) + FLOOR_DY
+            y = np.asarray(T(q[:, 0], q[:, 1]), float) + dy
+            if free is not None:
+                # under every ground it runs on under (the slab is flat, they are not)
+                u, v = np.meshgrid((np.arange(w) + 0.5) / w, (np.arange(h) + 0.5) / h)
+                flat = (y[0] * (1 - u) + y[1] * u) * (1 - v) + (y[3] * (1 - u) + y[2] * u) * v
+                y -= max(0.0, float(np.where(free[j:j + h, i:i + w], flat - RR.gtop[j:j + h, i:i + w] + 0.25, -9.0).max()))
+            slab[j:j + h, i:i + w] = np.where(want[j:j + h, i:i + w], float(y.mean()), slab[j:j + h, i:i + w])
             b = len(Fv)
             Fv += [(q[k, 0], y[k], q[k, 1]) for k in range(4)]
             Ff += [(b, b + 2, b + 1), (b, b + 3, b + 2)]          # facing up (z grows southwards: check below)
             c = FC[j:j + h, i:i + w].reshape(-1, 3).mean(0)
             Fc += [c] * 4
+        if not Ff:
+            return 0
         Fv = np.array(Fv)
         Ff = np.array(Ff)
         nrm = np.cross(Fv[Ff[:, 1]] - Fv[Ff[:, 0]], Fv[Ff[:, 2]] - Fv[Ff[:, 0]])
@@ -497,7 +570,7 @@ def seat(qid, write=True, step=STEP):
         k = next((k for k, p in enumerate(parts) if p[0] == "seat_skirt"), None) if outside else None
         if k is not None:
             name, V, F, C, U, mat = parts[k]
-            Y = Fv[:, 1] - FLOOR_DY
+            Y = Fv[:, 1] - dy
             Fv[:, 1] = Y - SINK
             parts[k] = (name, np.vstack([V, Fv]), np.vstack([F, Ff + len(V)]),
                         np.vstack([C, np.hstack([np.array(Fc), np.zeros((len(Fv), 1))])]),
@@ -505,6 +578,66 @@ def seat(qid, write=True, step=STEP):
         else:
             parts.append(("seat_floor", Fv, Ff, np.array(Fc), None, "stone"))
         return len(Ff)
+
+    def steps(G, RR, FC, hid, laid):
+        """A wall between two neighbouring grounds of different height, where the model left the step open.
+        Under a wall between them too: a retaining wall need not reach down to the lower ground (the Generalife)."""
+        Wv, Wf, Wc = [], [], []
+        fa = RR.face.copy()
+        for ax in (0, 1):                                  # the wall may stand in the next cell
+            for s in (1, -1):
+                fa |= np.roll(RR.face, s, ax)
+        G = G.copy()
+        for _ in range(2):                                 # the cells of a wall take the lowest ground beside them
+            near = np.full(G.shape, np.inf)
+            for ax, s in ((0, 1), (0, -1), (1, 1), (1, -1)):
+                N = np.roll(G, s, ax)
+                near = np.minimum(near, np.where(np.isfinite(N), N, np.inf))
+            m = ~np.isfinite(G) & hid & np.isfinite(near)
+            G[m] = near[m]
+        least = np.where(laid, SLAB_OPEN, STEP_OPEN)
+        J, I = np.mgrid[0:RR.H, 0:RR.W]
+        for ax in (0, 1):
+            La, Lb = (least[:, :-1], least[:, 1:]) if ax == 0 else (least[:-1].T, least[1:].T)
+            Ga, Gb = (G[:, :-1], G[:, 1:]) if ax == 0 else (G[:-1].T, G[1:].T)
+            cut = (lambda A: A[:, :-1]) if ax == 0 else (lambda A: A[:-1].T)
+            with np.errstate(invalid="ignore"):
+                low, up_ = np.minimum(Ga, Gb), np.maximum(Ga, Gb)
+                e = np.isfinite(low) & np.isfinite(up_)
+                e &= np.where(e, up_, 0) - np.where(e, low, 0) > np.minimum(La, Lb)
+                small = e & (up_ - low <= STEP_OPEN)        # too low for the test by metres below
+                want = RR.bits(cut(J), cut(I), np.where(e, low + 0.5, 0), np.where(e, up_ - 0.5, 0))
+                e &= small | ((want & ~cut(fa)) != 0)
+            e = e.T                                        # [line, along]
+            low, up_ = low.T, up_.T
+            for k, line in enumerate(e):
+                i = 0
+                while i < len(line):
+                    if not line[i]:
+                        i += 1
+                        continue
+                    a = i
+                    while i < len(line) and line[i] and i - a < 8 and abs(up_[k, i] - up_[k, a]) < 0.5:
+                        i += 1
+                    c0 = (RR.x0 if ax == 0 else RR.z0) + (k + 1) * CELL
+                    s0, s1 = [(RR.z0 if ax == 0 else RR.x0) + q * CELL for q in (a, i)]
+                    y0, ya, yb = low[k, a:i].min() - 0.3, up_[k, a], up_[k, i - 1]
+                    if (s1 - s0) * (max(ya, yb) - y0 - 0.3) <= lean:
+                        continue
+                    b = len(Wv)
+                    Wv += [(c0, y, s) if ax == 0 else (s, y, c0) for s, y in ((s0, y0), (s1, y0), (s1, yb), (s0, ya))]
+                    Wf += [(b, b + 1, b + 2), (b, b + 2, b + 3)]
+                    Wc += [(FC[a, k] if ax == 0 else FC[k, a]) * 0.85] * 4
+        if not Wv:
+            return 0
+        Wv, Wc = np.array(Wv), np.array(Wc)
+        k = next((k for k, p in enumerate(parts) if p[0] == "seat_plinth"), None)
+        if k is None:
+            parts.append(("seat_plinth", Wv, np.array(Wf), Wc, None, "stone"))
+        else:
+            name, V, F, C, U, mat = parts[k]
+            parts[k] = (name, np.vstack([V, Wv]), np.vstack([F, np.array(Wf) + len(V)]), np.vstack([np.asarray(C)[:, :3], Wc]), U, mat)
+        return len(Wf)
 
     # 2) the outline as smooth rings, columns every STEP m with their outward normal
     rings = []
@@ -545,7 +678,7 @@ def seat(qid, write=True, step=STEP):
     wet = dilate(sunk, SKIRT) if sunk.any() else sunk     # by a sunken foot: the face of a dam is no floor to go on from
     Sv, Sf, Sc, Su = [], [], [], []
     Pv, Pf, Pc, Pr = [], [], [], []
-    stats = {"edge_floor": 0, "edge_wall": 0, "plinth_cols": 0, "sunken_edge": 0}
+    stats = {"edge_floor": 0, "edge_wall": 0, "plinth_cols": 0, "sunken_edge": 0, "deep_cols": 0}
     for r in rings:
         n = len(r)
         tng = np.roll(r, -1, 0) - np.roll(r, 1, 0)
@@ -577,6 +710,7 @@ def seat(qid, write=True, step=STEP):
         is_floor = np.zeros(n, bool)
         c_in = np.zeros((n, 3))
         low_b = np.full(n, np.inf)
+        deep = np.full(n, np.nan)                # the model's ground there, where it lies well under the terrain
         is_rock = np.zeros(n, bool)
         lowc = np.zeros((n, 3))
         for k in range(n):
@@ -591,6 +725,10 @@ def seat(qid, write=True, step=STEP):
                 stats["edge_wall"] += 1
                 if okf.any() and fy[okf].min() < Tb[k] - 0.75:
                     stats["sunken_edge"] += 1
+            tp = at(R.top, r[k] - nrm[k] * np.array([[1.0], [1.5], [2.0], [3.0]]))
+            tp = tp[np.isfinite(tp)]
+            if len(tp) and tp.max() < Tb[k] - 0.75 and not is_floor[k]:
+                deep[k] = tp.min()
             c_in[k] = at(fc, ins[:2]).mean(0)
             is_rock[k] = bool(at(R.rock, ins).any())
             lw = at(R.low, ins[:2])
@@ -642,6 +780,19 @@ def seat(qid, write=True, step=STEP):
             for q in range(nr - 1):
                 a, b, c, e = b0 + k * nr + q, b0 + k * nr + q + 1, b0 + k2 * nr + q + 1, b0 + k2 * nr + q
                 Sf += [(a, b, c), (a, c, e)]
+        # where the model's ground lies under the terrain (a moat, a sunken court), a wall from the skirt's inner edge
+        # down to it: open, the sky showed through the step
+        for k in range(n):
+            k2 = (k + 1) % n
+            if not (np.isfinite(deep[k]) and np.isfinite(deep[k2])) or at(wet, np.array([r[k], r[k2]])).any():
+                continue
+            pa, pb = cols[k][0], cols[k2][0]
+            b = len(Pv)
+            Pv += [(pa[0], deep[k] - 0.4, pa[2]), (pb[0], deep[k2] - 0.4, pb[2]), (pb[0], pb[1], pb[2]), (pa[0], pa[1], pa[2])]
+            Pc += [c_in[k] * 0.85] * 4
+            Pf += [(b, b + 1, b + 2), (b, b + 2, b + 3)]
+            Pr += [bool(is_rock[k] and is_rock[k2])] * 2
+            stats["deep_cols"] += 1
         # plinth where the model's lowest part stays above the skirt's inner edge
         need = np.isfinite(low_b) & (low_b > y_in - SINK + 0.05)
         if meta.get("seat_plinth") is False:                      # a wall founded deep: nothing to fill
@@ -690,7 +841,12 @@ def seat(qid, write=True, step=STEP):
 
     # where the terrain is hidden: the outline grown HOLE m
     holes = []
-    Mh = dilate(M, HOLE) & ~(sunk & ~M)               # over a sunken foot the water comes up to the face
+    Mh = dilate(M, HOLE)
+    if sunk.any():
+        # by a sunken foot the water, or the hillside the end of a dam goes into, comes up to the face: the hole does not
+        # grow there (the skirt has no triangles over it, and the sky showed through)
+        foot = dilate(sunk & ~M, HOLE + 1.0)
+        Mh &= ~foot | (M & (R.top >= R.T))
     for loop in contours(Mh):
         P = np.array([(R.x0 + i * CELL, R.z0 + j * CELL) for i, j in loop], float)
         P = dp_simplify(P, 0.5 * CELL)
@@ -710,20 +866,40 @@ def seat(qid, write=True, step=STEP):
         for p in prims:
             R2.add(p["pos"], p["idx"], p["col"])
         for name, V, F, C, U, mat in parts:
-            R2.add(np.asarray(V, float), np.asarray(F), np.hstack([np.asarray(C, float)[:, :3], np.ones((len(V), 1))]))
+            R2.add(np.asarray(V, float), np.asarray(F), np.hstack([np.asarray(C, float)[:, :3], np.ones((len(V), 1))]), ground=name == "seat_skirt")
         cx = R2.x0 + (np.arange(R2.W) + 0.5) * CELL
         cz = R2.z0 + (np.arange(R2.H) + 0.5) * CELL
         i1 = np.clip(np.floor((cx - R.x0) / c1).astype(int), 0, R.W - 1)
         j1 = np.clip(np.floor((cz - R.z0) / c1).astype(int), 0, R.H - 1)
         fc2 = fc[j1[:, None], i1[None, :]]
-        open_, in2 = hole_mask(R2, holes) & ~R2.cover, M_in[j1[:, None], i1[None, :]]
+        hid, in2 = hole_mask(R2, holes), M_in[j1[:, None], i1[None, :]]
+        # under a tree, an arch, a porch or an eave there is something above and no floor: seen from the side, the sky
+        # showed through the ground. Whatever is reached from outside without crossing a wall gets its floor too (the
+        # inside of a closed building does not need one)
+        open_ = hid & ~R2.cover
+        sky = ~hid | ~R2.cover | R2.ground & (R2.top <= R2.gtop + 0.05)   # also from inside a closed courtyard
+        under = _flood(sky & ~R2.wall, ~R2.wall) & hid & R2.cover & ~R2.ground
+        if sunk.any():
+            # beside a foot that goes into the hillside (the end of a dam) the terrain is hidden and all there is of the
+            # model is deep under it: that is open ground too
+            open_ |= hid & wet[j1[:, None], i1[None, :]] & (R2.top < R2.T - SUNK)
+        if lean:                                             # a huge site: all of them run on under the grounds
+            under, open_ = under | open_ & in2, open_ & ~in2
+        slab = np.full(hid.shape, np.nan)                    # the height of the floors laid, steep or lowered
         floor_tris = floors(open_ & in2, R2, fc2) + floors(open_ & ~in2, R2, fc2, outside=True)
+        # those under something run on a little lower, under the grounds beside them
+        free = hid & R2.ground & (R2.gtop > R2.T - 0.6)
+        floor_tris += floors(under & in2, R2, fc2, free=free & in2, dy=UNDER_DY) + floors(under & ~in2, R2, fc2, outside=True)
+        laid = np.isfinite(slab)
+        G = np.where(laid, slab, np.where(open_ | under, R2.T + FLOOR_DY, R2.gtop))
+        G[~hid] = -np.inf
+        step_tris = steps(G, R2, fc2, hid, laid)
     finally:
         CELL = c1
 
     seat_tris = sum(len(p[2]) for p in parts)
     model_tris = sum(len(p["idx"]) for p in prims)
-    info = {"outline_m2": round(float(M.sum()) * CELL * CELL), "rings": len(rings), "floor_tris": floor_tris,
+    info = {"outline_m2": round(float(M.sum()) * CELL * CELL), "rings": len(rings), "floor_tris": floor_tris, "step_tris": step_tris,
             "skirt_tris": int(len(Sf)) if len(Sv) else 0, "plinth_tris": int(len(Pf)) if len(Pv) else 0,
             "seat_tris": seat_tris, "step": step, "model_tris": model_tris, **stats,
             "hole_rings": len(holes), "hole_points": sum(len(h) for h in holes)}
@@ -731,7 +907,10 @@ def seat(qid, write=True, step=STEP):
         return info
     budget = seat_budget(model_tris)
     if seat_tris > budget:
-        raise SeatTooBig(f"{qid}: the seat needs {seat_tris} triangles (> {budget})")
+        e = SeatTooBig(f"{qid}: the seat needs {seat_tris} triangles (> {budget})")
+        fixed = floor_tris + step_tris                       # only the columns get fewer with a longer step
+        e.step = step * (seat_tris - fixed) / max(budget - fixed, 1)
+        raise e
     write_with_seat(src, g, binc, parts)
     if "triangles" in meta:
         meta["triangles"] = model_tris + seat_tris
@@ -895,14 +1074,24 @@ def main():
     for q in a.qids:
         if not a.check:
             info = None
+            least = 0.0
             # "seat_step" in meta.json: not closer than that (a light model on a huge site: Hipódromo de la Zarzuela)
             first = float(json.loads((ROOT / "models" / q / "meta.json").read_text("utf-8")).get("seat_step") or STEP)
             for step in sorted({first, *(x for x in (4.0, 5.0, 6.0, 8.0, 10.0, 12.0) if x > first)}):   # long outlines: columns further apart
+                if step < 0.95 * least:                      # it will not fit: straight to one that may
+                    continue
                 try:
                     info = seat(q, step=step)
                     break
                 except SeatTooBig as e:
-                    print(f"  {e}; trying columns every {step + 1:g} m")
+                    least = e.step
+                    print(f"  {e}; trying columns further apart")
+            for lean in (0.1, 1.0, 1.3, 1.6, 2.0, 3.0, 4.0, 6.0) if info is None else ():   # a huge site: without the smallest floors and steps (m²)
+                try:
+                    info = dict(seat(q, step=12.0, lean=lean), lean=lean)
+                    break
+                except SeatTooBig as e:
+                    print(f"  {e}; leaving out more of the smallest pieces")
             if info is None:
                 raise SystemExit(f"{q}: the seat does not fit in {SEAT_TRI_MAX} triangles")
             print(q, json.dumps(info))

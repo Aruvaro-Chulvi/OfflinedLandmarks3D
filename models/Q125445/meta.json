@@ -73,7 +73,7 @@
   "notes": "Built by code (model_sources/Q125445_temple_of_heaven.py, tools/archkit.py) with AI assistance; rebuilt in January 2027 from photographs. The Hall of Prayer with its three round roofs of blue tiles, painted brackets and gilded finial on its marble altar, the courtyard with its halls and gates, the raised walkway, the Imperial Vault with the Echo Wall, the Circular Mound with its lattice gates and the cypress woods. Uncertain: eaves (±1 m); courtyard level, side halls, gates and walls are estimates.",
   "ground": "keep",
   "terrain_radius": 1300,
-  "triangles": 146562,
+  "triangles": 149614,
   "footprint": [
     [
       398.5,

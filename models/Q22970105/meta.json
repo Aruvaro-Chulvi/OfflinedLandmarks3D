@@ -58,7 +58,7 @@
       "url": "https://commons.wikimedia.org/wiki/Category:Caleido"
     }
   ],
-  "triangles": 16082,
+  "triangles": 20328,
   "notes": "Built by code (model_sources/Q22970105_torre_caleido.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The podium with its dark ribbed walls, roof gardens, pergolas, shopping court and skylights, and across it the tower of black glass with vertical fins, the two smooth blocks, the pale boxes under them, the glazed lobby and the open roof. Plan from OpenStreetMap; gardens from the PNOA orthophoto; levels from the IGN relief: the podium fills the step of 12 to 13 m between the park (west, y = 0) and the street (east), so its roof is level with the street (the previous version had a podium of 20 m). Blocks from 26 to 127 m, from a photograph from the west. Estimated: the depth of the court. The signs and the sphere in the court are left out.",
   "ground": "keep",
   "seat": {

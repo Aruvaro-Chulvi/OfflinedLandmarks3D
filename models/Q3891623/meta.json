@@ -52,7 +52,7 @@
       "url": "https://commons.wikimedia.org/wiki/Category:Palacio_de_Vel%C3%A1zquez"
     }
   ],
-  "triangles": 37023,
+  "triangles": 37403,
   "notes": "Built by code (model_sources/Q3891623_palacio_de_velazquez.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. Two-tone brick with bands of tiles, the triple portico with its stair and winged lions, the four corner pavilions with their domes, the glazed central vault with its low ridge light, and the metal vaults of the wings. Outline from OpenStreetMap; roofs from the PNOA orthophoto; heights from a frontal photograph scaled on the plan and the IGN surface model: top of the vault 18.1 m (21.9 m in the previous version). Tiles are simplified. Not modelled: the interior.",
   "ground": "keep",
   "seat": {

@@ -88,7 +88,7 @@
     }
   ],
   "notes": "Built by code (model_sources/Q10288_parthenon.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The Parthenon as it stands (its west pediment, which the former model showed whole, is mostly lost), the Erechtheion with its maidens, the Propylaia without the entablature of its west front, the Temple of Athena Nike, the Beulé Gate, the walls and the rock, with the bare rock, paths and scattered blocks of the plateau. The scaffolding of the restoration is left out. Uncertain: the place of each loose block, the levels of the plateau (±2 m) and the figures are simplified.",
-  "triangles": 114823,
+  "triangles": 129409,
   "footprint": [
     [
       -68.2,

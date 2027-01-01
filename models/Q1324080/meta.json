@@ -46,7 +46,7 @@
       "url": "https://commons.wikimedia.org/wiki/Category:Cristo_de_la_Luz_%28Toledo%29%2C_exteriors"
     }
   ],
-  "triangles": 22227,
+  "triangles": 22655,
   "notes": "Built by code (model_sources/Q1324080_mezquita_del_cristo_de_la_luz.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The mosque of 999 with the interlaced arches, the brick lattice and the inscription (its letters simplified), the patio front with its red and white voussoirs, the Mudéjar apse with its two tiers of arches, the corbelled cornices, the raised middle bay; the patio with its well, the wall behind it and the terraced garden. Uncertain: the south-east side and the garden, simplified.",
   "ground": "keep",
   "ground_at": [
@@ -110,10 +110,6 @@
         -24.0
       ],
       [
-        -32.0,
-        -21.0
-      ],
-      [
         -32.2,
         -20.0
       ],
@@ -122,12 +118,16 @@
         -20.0
       ],
       [
+        -33.0,
+        -17.8
+      ],
+      [
         -33.2,
-        -16.0
+        -17.0
       ],
       [
         -33.8,
-        -16.0
+        -17.0
       ],
       [
         -34.2,
@@ -267,31 +267,19 @@
       ],
       [
         7.0,
-        5.8
-      ],
-      [
-        7.0,
-        -2.8
+        5.5
       ],
       [
         6.8,
-        -7.0
-      ],
-      [
-        6.2,
-        -7.0
-      ],
-      [
-        6.0,
-        -7.8
-      ],
-      [
-        5.2,
         -8.0
       ],
       [
-        5.0,
-        -8.8
+        6.2,
+        -8.0
+      ],
+      [
+        4.5,
+        -10.0
       ],
       [
         3.0,
@@ -306,12 +294,12 @@
         -11.5
       ],
       [
-        3.8,
-        -13.0
+        4.0,
+        -12.5
       ],
       [
-        3.2,
-        -13.0
+        2.8,
+        -13.5
       ],
       [
         2.2,

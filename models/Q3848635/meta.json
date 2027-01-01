@@ -52,7 +52,7 @@
       "url": "https://commons.wikimedia.org/wiki/Category:Casita_del_Pr%C3%ADncipe_%28San_Lorenzo_de_El_Escorial%29"
     }
   ],
-  "triangles": 75223,
+  "triangles": 75459,
   "notes": "Built by code (model_sources/Q3848635_casita_del_principe.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The granite house with its portico, balcony, tower and spire, the rear wing, the end wings in ochre render, and the gardens in front and behind with their hedges, fountains, steps and trees. Large trees of the rear garden placed from the PNOA orthophoto. Heights from the IGN lidar surface. Uncertain: the species of some trees and the inner sides of the end wings.",
   "ground": "keep",
   "ground_at": [

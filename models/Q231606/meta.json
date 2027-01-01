@@ -95,7 +95,7 @@
   ],
   "notes": "Built by code (model_sources/Q231606_catedral_de_sevilla.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The five naves with their traceried windows, flying buttresses, pinnacles and roses, the portals, the royal chapel, sacristy and Sagrario, the Giralda with its sebka panels, balconies, bells and weather vane, and the Patio de los Naranjos. Uncertain: the height of the chapels (19 m, ±2), the canopy of the visitors' entrance, the arches of the courtyard walls and the windows of its ranges; the portals and their statues are simplified.",
   "ground": "keep",
-  "triangles": 135861,
+  "triangles": 136865,
   "seat": {
     "v": 1,
     "skirt": 8.0,

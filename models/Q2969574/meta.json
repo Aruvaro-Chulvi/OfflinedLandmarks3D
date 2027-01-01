@@ -61,7 +61,7 @@
   ],
   "ground_low": -11.5,
   "ground_elev": 737.9,
-  "triangles": 29487,
+  "triangles": 31387,
   "notes": "Built by code (model_sources/Q2969574_castillo_de_la_mota.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. y = 0 is the path in front of the gate; the moat is lower. The barrera with its round towers, loopholes and gate with the arms of the Catholic Monarchs, the bridge, the inner castle with its older walls on rammed earth, its towers, the courtyard with its gallery and pointed arches, and the keep with its paired turrets on cones. Plan from OpenStreetMap; heights from the IGN surface model and photographs (±0.5–1 m): the previous version had the keep 3–4 m too low and the inner towers 4–5 m too tall. Estimated: the arrangement of the courtyard and the small openings. Not modelled: interiors, the galleries of the barrera.",
   "seat": {
     "v": 1,

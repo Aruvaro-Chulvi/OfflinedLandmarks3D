@@ -90,7 +90,7 @@
   "ground_low": -31,
   "terrain_radius": 1500,
   "terrain_cut": false,
-  "triangles": 156541,
+  "triangles": 163657,
   "seat": {
     "v": 1,
     "skirt": 8.0,

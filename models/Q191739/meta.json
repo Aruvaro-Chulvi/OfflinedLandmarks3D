@@ -126,7 +126,7 @@
       "url": "https://commons.wikimedia.org/wiki/Category:Santa_Maria_del_Fiore_(Florence)"
     }
   ],
-  "triangles": 54047,
+  "triangles": 54201,
   "notes": "Built by code (model_sources/Q191739_santa_maria_del_fiore.py, tools/archkit.py) with AI assistance; rebuilt in December 2026. One model for the group on the Piazza del Duomo: the cathedral, Giotto's Campanile and the Baptistery. Origin on the ground under the centre of the dome. Plan from OpenStreetMap. Dome on its pointed «quarto acuto» profile, springing at 55 m, with its eight marble ribs and the lantern, ball and cross to 114.5 m; drum with its splayed round windows, the bare band of pietra forte and the one finished stretch of gallery (south-east); the three tribunes with their chapels, blind arches, sloping buttresses and half-domes; the four exedrae; the nave with its windows and bracketed gallery; the 19th-century front with portals, rose, gallery of the apostles and piers; the Campanile (84.7 m) with its storeys and windows; the Baptistery with its doors, arches, white roof and scarsella. The marble facing (white, green and pink) is real geometry, a few centimetres proud. Levels of tribunes, nave, front, Campanile storeys and Baptistery from photographs scaled by the OSM widths (±5–10 %). Simplified: sculpture and mosaics are stylised. Not modelled: interiors, the houses of the square.",
   "ground": "keep",
   "seat": {

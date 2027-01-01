@@ -51,7 +51,7 @@
       "url": "https://commons.wikimedia.org/wiki/Category:Atocha_train_station_historic_building"
     }
   ],
-  "triangles": 28558,
+  "triangles": 29736,
   "notes": "Built by code (model_sources/Q23093_estacion_de_atocha.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The historic station only. The glazed north gable with its mullions, lozenges, painted arch, clock with crown, griffins and globe; the two pavilions with their paired windows, corbelled cornice, urns and curved zinc roofs with iron cresting; the porch with its terrace; the shed (48 m span, crown 27 m) with its ridge lantern, glazed in slats so that the tropical garden shows from above; the side buildings with their canopies and tiled roofs; Rafael Moneo's clock tower of 1992 (35 m). Plan from OpenStreetMap; heights from the IGN surface model and photographs (±0.5–1 m). The garden is generic. Estimated: the south end, hidden by the new terminal. Not modelled: Moneo's terminal, the Cercanías hall, the platforms, interiors.",
   "ground": "keep",
   "seat": {

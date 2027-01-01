@@ -90,7 +90,7 @@
       "url": "https://commons.wikimedia.org/wiki/Category:Aeropuerto_de_Madrid-Barajas_T4"
     }
   ],
-  "triangles": 75644,
+  "triangles": 85070,
   "notes": "Built by code (model_sources/Q166276_barajas_terminal_4.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The main T4 building only (pier and processor with its forecourt canopy); the satellite T4S, the control towers and the car parks are not included. Filed under the airport because the item of the building, Q63229912, has no Wikipedia article. The roof in rows of double waves 9 m wide, with their roof lights, the bamboo underside at the eaves, glass up to the waves, and the leaning props coloured from blue in the north to red in the south. Outline from OpenStreetMap; heights from the IGN lidar surface: eaves about 19 m, crests about 26, valleys about 23 (the previous version had single waves of 20.5 to 22.5 m). Uncertain: the relief under the processor, where the IGN terrain has a false rise, and the detail of the gates.",
   "seat": {
     "v": 1,

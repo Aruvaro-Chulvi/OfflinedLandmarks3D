@@ -427,7 +427,7 @@
       24.99
     ]
   ],
-  "triangles": 37220,
+  "triangles": 37702,
   "notes": "Built by code (model_sources/Q849711_catedral_de_la_almudena.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. y = 0 is the Plaza de la Armería (640 m); the ground is 7–8 m lower round the apse and 2 m higher in Calle Bailén. The north front with its double portico, evangelists and the crest of the Virgin, the two towers, the wings with the red-roofed courtyard, the nave with its flyers and round windows, the granite transept front of Calle Bailén and the plain western one between turrets, the crossing with the twelve bronze apostles, the dome, the apse with its chapels, buttresses and white finials, and the entrance to the crypt. The previous version had the dome about 8 m too low and the chapels 6 m too low: heights now follow the IGN surface model and a long-distance photograph (dome cross 71 m ±1.5; Wikipedia gives 73 m; tower crosses 53 m). Sculpture is only suggested. Not modelled: interiors, the Galería de las Colecciones Reales.",
   "seat": {
     "v": 1,

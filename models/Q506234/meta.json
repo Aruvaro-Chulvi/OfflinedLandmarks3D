@@ -100,7 +100,7 @@
   ],
   "ground_low": -2,
   "notes": "Built by code (model_sources/Q506234_vittoriano.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The great stairs, the Altar of the Fatherland with its reliefs, the equestrian statue, the curved portico with its sixteen columns, the propylaea with their quadrigas, the bronze groups, the two fountains and the lawns; the levels of the terraces were measured again on photographs. Uncertain: the rear front and the figures are simplified.",
-  "triangles": 129231,
+  "triangles": 129957,
   "seat": {
     "v": 1,
     "skirt": 8.0,
@@ -953,5 +953,9 @@
         -77.0
       ]
     ]
-  ]
+  ],
+  "around": {
+    "radius": 100,
+    "max_height": 24
+  }
 }

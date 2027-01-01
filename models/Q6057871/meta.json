@@ -57,7 +57,7 @@
       "url": "https://commons.wikimedia.org/wiki/Category:Biblioteca_Nacional_de_España"
     }
   ],
-  "triangles": 42248,
+  "triangles": 43596,
   "notes": "Built by code (model_sources/Q6057871_biblioteca_y_museos_nacionales.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The portico of the Recoletos front with its steps, columns, pediment and statues, the fronts of the Library and of the Archaeological Museum with their corner pavilions, the glazed domes and roofs. Plan from OpenStreetMap; heights from two photographs whose cameras were solved with the plan (27 points): parapet 24.0 m, apex of the pediment 27.8 m. Sculpture and sphinxes are simplified. Estimated: inner courts and part of the roofs. Not modelled: interiors, the gardens and railings.",
   "ground": "keep",
   "seat": {

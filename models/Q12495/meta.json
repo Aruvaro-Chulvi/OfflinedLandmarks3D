@@ -67,7 +67,7 @@
       "url": "https://commons.wikimedia.org/wiki/Category:Burj_Khalifa"
     }
   ],
-  "triangles": 45305,
+  "triangles": 47589,
   "notes": "Built by code (model_sources/Q12495_burj_khalifa.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The Y-shaped plan and its setbacks from the OpenStreetMap parts; published heights (828 m architectural, 829.8 m tip, roof 739.4 m). Glass and steel drawn floor by floor in bands, with the vertical fins, the mechanical floors, the terraces of each setback, the spire of tubes and the podium with its entrance pavilions. Estimated: number and depth of the fins, diameters of the pinnacle. Not modelled: interiors, the lake and fountains, the park.",
   "footprint": [
     [

@@ -71,7 +71,7 @@
     }
   ],
   "notes": "Built by code (model_sources/Q33200_mezquita_catedral_de_cordoba.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The walls with their buttress towers and stepped merlons, the caliphal doors with horseshoe arch, alfiz, gallery and lattices, the balconies of the south front, the nineteen naves with their lanterns, the choir, transept, chancel and two-tier drum of the cathedral with their buttresses, the chapels, the bell tower storey by storey, the Puerta del Perdón, and the Patio de los Naranjos with its cloister, trees and fountains. Uncertain: the differences between one caliphal door and another, the exact bays with balconies on the south front and the hidden south side of the cathedral.",
-  "triangles": 67559,
+  "triangles": 71453,
   "ground": "keep",
   "ground_at": [
     0,

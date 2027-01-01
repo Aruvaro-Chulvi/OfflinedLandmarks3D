@@ -69,7 +69,7 @@
     }
   ],
   "notes": "Built by code (model_sources/Q80290_forbidden_city.py, tools/archkit.py) with AI assistance; rebuilt in January 2027 from photographs. The moat, the city wall with its corner towers and gates, the three great halls on their marble terrace with balustrades and stairs, the Golden Water River and its bridges, the Inner Court, the garden and the eastern and western palaces, with curved glazed roofs, painted beams and lattice doors. Uncertain: heights of the secondary halls (±10 %) and side pavilions (±20 %); the west gate's position (±10 m).",
-  "triangles": 154784,
+  "triangles": 156422,
   "footprint": [
     [
       -453.4,

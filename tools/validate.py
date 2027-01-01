@@ -335,7 +335,7 @@ def check_folder(d: Path, errors: list, warnings: list):
     elif gl is not None and m.get("ground") != "keep":
         warn('ground_low is only used with "ground": "keep"')
     su = m.get("surround")
-    KINDS = ("rainforest", "forest", "conifer", "woodland", "palms", "garden")
+    KINDS = ("rainforest", "forest", "conifer", "woodland", "holm_oak", "palms", "garden")
     if su is not None:
         num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
         ok = (isinstance(su, dict) and su.get("kind") in KINDS and num(su.get("radius")) and 50 <= su["radius"] <= 5000
@@ -343,6 +343,13 @@ def check_folder(d: Path, errors: list, warnings: list):
               and (su.get("density") is None or (num(su["density"]) and 0 <= su["density"] <= 1)))
         if not ok:
             err(f'surround: {{"kind": one of {", ".join(KINDS)}, "radius": 50–5000 m, "clear"?: m, "density"?: 0–1}}')
+    ar = m.get("around")
+    if ar is not None:
+        num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
+        if not (isinstance(ar, dict) and num(ar.get("radius")) and 10 <= ar["radius"] <= 1000
+                and (ar.get("max_height") is None or (num(ar["max_height"]) and 2 <= ar["max_height"] <= 200))
+                and ar.get("water") in (None, "dry", "tunnel") and ("max_height" in ar or "water" in ar)):
+            err('around: {"radius": 10–1000 m, "max_height"?: 2–200 m, "water"?: "dry" or "tunnel"}')
     tr = m.get("terrain_radius")
     if tr is not None and not (isinstance(tr, (int, float)) and not isinstance(tr, bool) and 300 <= tr <= 5000):
         err("terrain_radius: half-width in metres of the detailed terrain (tools/terrain.py), between 300 and 5000")

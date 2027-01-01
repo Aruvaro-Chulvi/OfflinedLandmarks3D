@@ -147,7 +147,7 @@
       1.25
     ]
   ],
-  "triangles": 21401,
+  "triangles": 21411,
   "notes": "Built by code (model_sources/Q1063195_torre_de_madrid.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The shaft with its corner balconies, the set-back upper floors, the cornice, the crown, the two side wings with their roof pools, the podium and the glazed base. Plan from OpenStreetMap; heights from the floors counted on photographs, checked with the IGN surface model: roof at about 129 m; the usual figure of 142 m includes the antenna and the previous version was about 12 m too tall. Estimated: the back of the podium and the machinery on the roof. Not modelled: the light wells behind the tower, the signs.",
   "ground": "keep",
   "seat": {

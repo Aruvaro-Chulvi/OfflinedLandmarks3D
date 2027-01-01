@@ -54,7 +54,7 @@
     }
   ],
   "notes": "Built by code (model_sources/Q581532_puente_de_alcantara_toledo.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The bridge with its weathered ashlar, the great arch and the cutwater turret; the hexagonal west tower of Toledan masonry with its arms and gate; the Baroque arch of 1721 with its concave shoulders, eagle, shell and portcullis. Uncertain: the hidden sides of the west tower.",
-  "triangles": 17448,
+  "triangles": 17452,
   "seat": {
     "v": 1,
     "skirt": 8.0,

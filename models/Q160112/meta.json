@@ -73,7 +73,7 @@
       "url": "https://commons.wikimedia.org/wiki/Category:Museo_del_Prado"
     }
   ],
-  "triangles": 37713,
+  "triangles": 38059,
   "notes": "Built by code (model_sources/Q160112_museo_del_prado.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The Villanueva building: the Tuscan portico of the Velázquez front, the two galleries with their arches and Ionic colonnade, the rotunda of the Goya front with its raised entrance, the south front, the basilical hall and the roofs with their skylights. Plan from OpenStreetMap; heights measured on photographs and checked with the IGN surface model: the previous version was 4–8 m too low. Estimated: the long brick sides at the back, the court and the loggia of the south front. Not modelled: interiors, the statues of Velázquez and Goya, the extension by Rafael Moneo.",
   "footprint": [
     [

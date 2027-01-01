@@ -232,6 +232,9 @@ block(W1, WING, [((-24.4, 6.8), (-24.4, 25.1), 4, 6), ((-24.4, 25.1), (-9.1, 25.
 block(W2, WING, [(W2[1], W2[0], 5, 6), (W2[2], W2[1], 4, 6), (W2[0], W2[3], 4, 6)], 12, DECK)
 block(POD1, POD, [((-31.17, 2.3), (-31.17, 27.69), 6, 0), ((-31.17, 27.69), A, 6, 0)], 6, RF)
 block(POD2, POD, [((-15.65, -33.24), (-20.29, 2.6), 9, 0), ((19.87, -25.77), (-15.65, -33.24), 9, 0), ((20.46, -30.61), (19.87, -25.77), 1, 0), ((29.22, -29.36), (20.46, -30.61), 2, 0), (D, (29.22, -29.36), 7, 0)], 6, RF)
+with side(D, E):                          # beside the back wing the shaft comes down to the podium roof (a slit showed the sky)
+    u = math.dist(D, E) / 2
+    rect("sillares", -u, 3.0 - u, POD - 1, BASE + 12 * H, S); rect("sillares", u - 2.0, u, POD - 1, BASE + 12 * H, S)
 with side((-20.29, 2.6), (-31.17, 2.3)):
     seed[0] += 1
     grid("sillares", -5.4, 5.4, BASE, POD, rows(0, 6), cols_for(-5, 5, 3, 1.75), S, 0.28, 0, CG, seed=seed[0])

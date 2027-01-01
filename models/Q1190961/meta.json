@@ -84,7 +84,7 @@
   ],
   "ground_low": -12,
   "terrain_radius": 800,
-  "triangles": 78528,
+  "triangles": 79792,
   "notes": "Built by code (model_sources/Q1190961_palazzo_pubblico_siena.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The palace with its three-light windows, merlons and bell gables, the Torre del Mangia with its travertine crown, the marble chapel, the Loggia dei Nove at the back, the shell of the Campo with the Fonte Gaia, and the houses round it. Uncertain: the rear wings and the fronts of the houses are simplified.",
   "seat": {
     "v": 1,

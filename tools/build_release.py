@@ -54,7 +54,7 @@ import wikidata  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "https://github.com/Aruvaro-Chulvi/OfflinedLandmarks3D"
-META_KEYS = ("name", "heading", "position", "authors", "license", "rights", "based_on", "ground", "ground_at", "ground_low", "ground_fit", "ground_elev", "surround", "seat", "ground_hole")
+META_KEYS = ("name", "heading", "position", "authors", "license", "rights", "based_on", "ground", "ground_at", "ground_low", "ground_fit", "ground_elev", "surround", "around", "seat", "ground_hole")
 
 
 # the seat (tools/seat.py): its skirt and added floors lie on the ground, a plane cannot hit them

@@ -116,7 +116,7 @@
   ],
   "ground_low": -9,
   "notes": "Built by code (model_sources/Q1123180_catedral_de_toledo.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. y = 0 is the plaza in front of the west front; the streets round the apse are 6 m lower. The tower with its blind arcades, frieze of shields, bells, open octagon and slate spire with three crowns; the west front with its three portals, the Last Supper, the two great arches and the forecourt railing; the Mozarabic Chapel with its dome; nave, aisles and transept with traceried windows and double flying buttresses; the double ambulatory; the Transparente's skylight; the Puerta de los Leones and Puerta del Reloj; the chapels of San Ildefonso and Santiago; the Sagrario, the Ochavo, the sacristy and the houses of the chapter; the cloister with its arcades, wooden gallery, upper storey and garden. Plan from OpenStreetMap. Heights measured on two photographs whose cameras were solved with the plan, and checked with the IGN surface model (±0.5 m): the previous version had the nave 5 m too tall, the base of the Mozarabic Chapel 6 m too tall and the shaft of the tower 6 m too tall. Sculpture is only suggested. Estimated: the houses of the chapter and the parts of the Puerta del Reloj hidden by its court. Not modelled: interiors, the passage to the Archbishop's Palace.",
-  "triangles": 55985,
+  "triangles": 58761,
   "seat": {
     "v": 1,
     "skirt": 8.0,
@@ -498,39 +498,7 @@
       ],
       [
         -36.0,
-        -35.8
-      ],
-      [
-        -36.0,
-        -43.2
-      ],
-      [
-        -36.5,
-        -47.2
-      ],
-      [
-        -37.5,
-        -47.8
-      ],
-      [
-        -38.0,
-        -48.8
-      ],
-      [
-        -38.0,
-        -50.2
-      ],
-      [
-        -37.5,
-        -51.2
-      ],
-      [
-        -36.5,
-        -51.8
-      ],
-      [
-        -36.0,
-        -53.5
+        -38.5
       ],
       [
         -35.8,

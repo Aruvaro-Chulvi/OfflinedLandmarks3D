@@ -57,7 +57,7 @@
       "url": "https://commons.wikimedia.org/wiki/Category:Windsor_Castle"
     }
   ],
-  "triangles": 149557,
+  "triangles": 162279,
   "notes": "Built by code (model_sources/Q42646_windsor_castle.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The Round Tower on its motte with its machicolations, St George's Chapel and the Albert Chapel, the State Apartments, the towers, gates and battlements of the three wards and the gardens. Uncertain: the heights of ranges and towers (estimated), the inner courts of the State Apartments are not modelled, and the roofs behind the parapets.",
   "seat": {
     "v": 1,

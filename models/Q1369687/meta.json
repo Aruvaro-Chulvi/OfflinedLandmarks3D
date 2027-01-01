@@ -66,7 +66,7 @@
       "url": "https://commons.wikimedia.org/wiki/Category:Estadio_Metropolitano,_Madrid"
     }
   ],
-  "triangles": 18448,
+  "triangles": 28378,
   "notes": "Built by code (model_sources/Q1369687_estadio_metropolitano.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The membrane roof with 48 ridges and 48 valleys drained at both ends, its inner ring and drum, the wavy outer flap with the red gutter, the crest of La Peineta with its raking beams, the pale concrete blocks with rows of slits, three tiers and the pitch. Outline from OpenStreetMap; pleats from the PNOA orthophoto (the previous version had 96); ground from the IGN relief: the pitch (y = 0) lies 15.6 m below the esplanade; crest of the old stand from the IGN lidar surface, 33 m over the street. Crest, name and sponsors are left out. Uncertain: the blocks away from the west side, seen on few photographs.",
   "ground": "keep",
   "seat": {

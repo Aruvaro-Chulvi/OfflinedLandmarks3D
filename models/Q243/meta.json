@@ -60,7 +60,7 @@
     }
   ],
   "notes": "Built by code (model_sources/Q243_eiffel_tower.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The open lattice of the pillars, the decorative arches and arcades, the frieze with the 72 names, the platforms, the 2014 pavilions, lifts and stairs, and the masonry feet. Uncertain: the lattice is simplified and the exact place of the small equipment of the platforms.",
-  "triangles": 96626,
+  "triangles": 98028,
   "ground": "keep",
   "seat": {
     "v": 1,

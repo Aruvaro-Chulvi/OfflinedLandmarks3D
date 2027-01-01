@@ -63,7 +63,7 @@
     }
   ],
   "notes": "Built by code (model_sources/Q1752772_monasterio_de_el_paular.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. Plan from OpenStreetMap; heights from the IGN lidar surface. The church with its bell tower and spire, the great cloister with the octagonal lavatory pavilion and its cypresses, the parador ranges, the arcades, dormers, chimneys and hipped slate and tile roofs. Uncertain: the inner sides of the small courts.",
-  "triangles": 39941,
+  "triangles": 42123,
   "seat": {
     "v": 1,
     "skirt": 8.0,
