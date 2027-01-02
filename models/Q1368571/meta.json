@@ -90,7 +90,7 @@
     40.0
   ],
   "ground_low": -4.0,
-  "triangles": 27254,
+  "triangles": 21110,
   "footprint": [
     [
       -69.8,
@@ -109,7 +109,7 @@
       38.2
     ]
   ],
-  "notes": "Built by code (model_sources/Q1368571_palacio_real_de_el_pardo.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The ring of two-storey ranges round three courtyards with plain hipped slate roofs, dormers and brick chimneys, the four corner towers with their slate caps, the central pavilions, the west doorway, the dry moat 4 m deep with its stepped edge, ivy and bridges, and the arched gallery. Outline from OpenStreetMap; heights from the IGN lidar surface: roofs to 15.3 m, pavilions 19 (the previous version had mansards). The three courtyards are left open, although today they have iron and glass roofs. Uncertain: the bays of the west front and of the courtyards.",
+  "notes": "Built by code (model_sources/Q1368571_palacio_real_de_el_pardo.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The ring of two-storey ranges round three courtyards with plain hipped slate roofs, dormers and brick chimneys, the four corner towers with their slate caps, the central pavilions, the west doorway, the dry moat 4 m deep with its stepped edge, ivy and bridges, and the arched gallery. Outline from OpenStreetMap; heights from the IGN lidar surface: roofs to 15.3 m, pavilions 19 (the previous version had mansards). The three courtyards have their present roofs: a glass pyramid to the east and two pale vaults with strips of glass at their ends, shapes from the orthophoto and heights (about 3 m of rise) from the lidar surface. Uncertain: the bays of the west front and the exact bars of the glass roofs.",
   "seat": {
     "v": 1,
     "skirt": 8.0,

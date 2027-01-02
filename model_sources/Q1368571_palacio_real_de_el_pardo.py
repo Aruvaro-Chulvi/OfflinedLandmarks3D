@@ -5,8 +5,8 @@ Author: Álvaro C. Chulvi (with AI assistance). Licence of the resulting model: 
 The building: the Habsburg palace begun in 1547 for Charles V (Luis de Vega), rebuilt after the fire of 1604 by Francisco de
 Mora, and doubled to the east by Francesco Sabatini for Charles III (1772). Public domain.
 
-What is modelled: the ring of ranges round the three courtyards (left open, as asked for 3D Map Flight: today they have
-iron-and-glass roofs), the four corner towers with their slate caps, Sabatini's two central pavilions, the portal of Charles V,
+What is modelled: the ring of ranges round the three courtyards under their present roofs (1983 and 2001–2002: a glass pyramid to the
+east, and two pale vaults with strips of glass at their ends), the four corner towers with their slate caps, Sabatini's two central pavilions, the portal of Charles V,
 the covered gallery over the west moat, and the dry moat with its three bridges.
 
 Measurements (see meta.json for the sources):
@@ -27,7 +27,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
-from archkit import add, at, bx, deck, disc, limb, loop, op, prism, recess, rect, save, side, sides, wall  # noqa: E402
+from archkit import add, at, bx, deck, disc, limb, loop, op, prism, put, recess, rect, save, side, sides, wall  # noqa: E402
 
 RN = np.array((0.88, 0.80, 0.655))           # cream render
 TR = np.array((0.90, 0.875, 0.83))           # white trim
@@ -236,37 +236,101 @@ with side((XF, TZ0), (XF, -TZ0)):                                    # the east 
     for k, u in enumerate(us):
         dormer(u, 1.0 if k % 2 == 0 else 3.9, (R - E) / (XF - XR))
 
+# ── The roofs of the courtyards (heights from the lidar, shapes from the orthophoto) ─────────────────────────────────
+YB, YC = 10.6, 13.9                          # the kerb they stand on, and their crown
+GR = np.array((0.25, 0.34, 0.31))            # greenish glass
+VA = np.array((0.80, 0.765, 0.70))           # the pale sheets of the vaults
+
+
+def bar(a, b, w=0.09, c=SH, lift=0.05):
+    """A flat white glazing bar lying on the glass from a to b."""
+    a, b = np.array(a, float), np.array(b, float)
+    q = np.cross((0, 1, 0), b - a)
+    q *= w / max(np.linalg.norm(q), 1e-9)
+    u = np.array((0, lift, 0))
+    add("madera", [a - q + u, a + q + u, b + q + u, b - q + u], c, (0, 1, 0))
+
+
+def glazed(k, x0, x1, z0, z1):
+    for a0, a1, b0, b1 in ((x0 - 0.35, x1 + 0.35, z0 - 0.35, z0), (x0 - 0.35, x1 + 0.35, z1, z1 + 0.35), (x0 - 0.35, x0, z0, z1), (x1, x1 + 0.35, z0, z1)):
+        bx("madera", a0, a1, E - 0.2, YB + 0.06, b0, b1, SH * 0.92, "xXzZY")
+    if k == "E":                                                     # the pyramid
+        t = ((x0 + x1) / 2, YC, (z0 + z1) / 2)
+        P = [(x0, YB, z0), (x1, YB, z0), (x1, YB, z1), (x0, YB, z1)]
+        mix = lambda p, q, f: tuple(np.array(p) * (1 - f) + np.array(q) * f)  # noqa: E731
+        for i in range(4):
+            a, b = P[i], P[(i + 1) % 4]
+            n = ((a[0] + b[0]) / 2 - t[0], 4, (a[2] + b[2]) / 2 - t[2])
+            for j in range(5):
+                f0, f1 = j / 5, (j + 1) / 5
+                Q = [mix(a, t, f0), mix(b, t, f0), mix(b, t, f1), mix(a, t, f1)]
+                add("glass", Q[:3] if j == 4 else Q, GR * rng.uniform(0.9, 1.12), n)
+                if j:
+                    bar(mix(a, t, f0), mix(b, t, f0), 0.045)
+            for j in range(1, 10):                                   # the bars up the slope, to the hips
+                f = j / 10
+                bar(mix(a, b, f), hip(a, b, t, f), 0.045)
+            bar(a, t, 0.1)
+        return
+    za, zb = z0 + 5.0, z1 - 1.0
+    for p, q, m in ((z0, za, 2), (zb, z1, 1)):                       # the flat glass at both ends
+        add("glass", [(x0, YB, p), (x1, YB, p), (x1, YB, q), (x0, YB, q)], GR, (0, 1, 0))
+        for j in range(1, m + 1):
+            z = p + (q - p) * j / (m + 1)
+            bar((x0, YB, z), (x1, YB, z), 0.045)
+    n = round((x1 - x0) / 2.4)
+    X = np.linspace(x0, x1, 2 * n + 1)
+    Z = np.linspace(za, zb, 9)
+    cx, hw = (x0 + x1) / 2, (x1 - x0) / 2
+    f = lambda x, z: YB + 0.5 + (YC - YB - 0.5) * (1 - ((x - cx) / hw) ** 2) * (1 - 0.6 * ((z - (za + zb) / 2) / ((zb - za) / 2)) ** 2)  # noqa: E731
+    v = lambda x, z: (x, f(x, z), z)  # noqa: E731
+    for i in range(2 * n):
+        for j in range(8):
+            a, b, c, d = v(X[i], Z[j]), v(X[i + 1], Z[j]), v(X[i + 1], Z[j + 1]), v(X[i], Z[j + 1])
+            add("plaster", [a, b, c], VA, (0, 1, 0)); add("plaster", [a, c, d], VA, (0, 1, 0))
+        for z, g in ((za, -1), (zb, 1)):                             # the glass under the edge of the vault
+            add("glass", [(X[i], YB, z), (X[i + 1], YB, z), v(X[i + 1], z), v(X[i], z)], GR, (0, 0, g))
+        if i % 2 == 0 and i:
+            for j in range(8):
+                bar(v(X[i], Z[j]), v(X[i], Z[j + 1]), 0.06, VA * 0.78, 0.04)
+            bar((X[i], YB, z0), (X[i], YB, za), 0.05)
+            bar((X[i], YB, zb), (X[i], YB, z1), 0.05)
+    for x, g in ((x0, -1), (x1, 1)):
+        add("madera", [(x, YB, za), (x, YB, zb), (x, YB + 0.5, zb), (x, YB + 0.5, za)], SH, (g, 0, 0))
+
+
+def hip(a, b, t, f):
+    """Where the bar that leaves the edge a-b at f meets the hip of the pyramid."""
+    a, b, t = (np.array(p, float) for p in (a, b, t))
+    g = 2 * min(f, 1 - f)
+    return tuple(a + (b - a) * f + (t - (a + b) / 2) * g)
+
+
 # ── The courtyards ─────────────────────────────────────────────────────────────────────────────────────────────────
 for k, (x0, x1, z0, z1) in COURTS.items():
     r0, r1 = {"W": (-XR, -XM), "C": (-XM, XM), "E": (XM, XR)}[k]
     slopes(rc(x0 + 0.4, x1 - 0.4, z0 + 0.4, z1 - 0.4), rc(r0, r1, -ZR, ZR), True)
-    deck("empedrado", rc(x0, x1, z0, z1), 0.0, (0.74, 0.715, 0.67))
     P = rc(x0, x1, z0, z1)
     for i in range(4):
         a, b = P[i], P[(i + 1) % 4]
         L = math.dist(a, b)
-        w = (z0 + ZR, XR - 41.7, ZR - z1, 8.0)[i % 2 * 1]
         n = max(3, round(L / 3.7))
         us = [-L / 2 + L * (j + 0.5) / n for j in range(n)]
         for s in ((a, b), (b, a)):                                   # the frame that looks into the courtyard
             with side(*s):
-                from archkit import put
                 p = put(np.array([(0, 0, 1.0)]))[0]
             if x0 < p[0] < x1 and z0 < p[2] < z1:
                 break
         with side(*s):
-            if k == "C" and i % 2 == 0:
-                rect("plaster", -L / 2, L / 2, -0.4, 12.8, RN, 0)
+            if k == "C" and i % 2 == 0:                              # the pavilions, over the glass
+                rect("plaster", -L / 2, L / 2, E, 12.8, RN, 0)
                 cornice(L, 12.8)
-                for u in us:
-                    low(u); main_(u); small(u, 10.0, 1.0, 1.3)
                 continue
-            face(L, -0.4, E, us, moat=False, arcade=k != "C", corner=False)
-            cornice(L, E, 0.4)
             dp = {("W", 1): 7.9, ("W", 3): 7.2, ("C", 1): 8.0, ("C", 3): 8.0, ("E", 1): 7.4, ("E", 3): 7.3}.get((k, i), 6.7)
             for j, u in enumerate(us):
                 if j % 2 == 0 and abs(u) < L / 2 - 1:
                     dormer(u, 1.4, (R - E) / dp)
+    glazed(k, x0 - 0.1, x1 + 0.1, z0 - 0.1, z1 + 0.1)
 
 # ── The two central pavilions ──────────────────────────────────────────────────────────────────────────────────────
 for sg in (1, -1):

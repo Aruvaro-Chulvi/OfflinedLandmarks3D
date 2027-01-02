@@ -56,8 +56,8 @@
       "url": "https://commons.wikimedia.org/wiki/Category:Fuente_de_Cibeles,_Madrid"
     }
   ],
-  "triangles": 10988,
-  "notes": "Built by code (model_sources/Q2736564_fuente_de_cibeles.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The goddess on her chariot, the two lions, the children at the back, the rock in beds, the stepped basins with their falls, the planted ring and two jets of 7 m. Rings from OpenStreetMap; heights from photographs and the IGN lidar surface: group 8.5 m to the crown, upper rim 2.1 m. Not modelled: the spouts of the lions and the small jets. Uncertain: the height of the jets, which changes with the hour.",
+  "triangles": 11314,
+  "notes": "Built by code (model_sources/Q2736564_fuente_de_cibeles.py, tools/archkit.py) with AI assistance; rebuilt in December 2026 from photographs. The goddess on her chariot, the two lions, the children at the back, the rock in beds, the stepped basins with their falls, the planted ring and two jets of 4.5 m. Rings from OpenStreetMap; heights from photographs and the IGN lidar surface: group 8.5 m to the crown, upper rim 2.1 m. Not modelled: the spouts of the lions and the small jets. Uncertain: the height of the jets, which changes with the hour.",
   "ground": "keep",
   "seat": {
     "v": 1,

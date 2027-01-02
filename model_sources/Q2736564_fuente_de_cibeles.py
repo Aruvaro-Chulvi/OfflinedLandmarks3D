@@ -291,21 +291,22 @@ with at(0, 0, 0, Y):
     child(0.62, -4.55, 150, "amphora")
 
 # ── The two tall jets ──────────────────────────────────────────────────────────────────────────────────────────────
+JET = 4.5                                    # they change with the hour: kept low, below the goddess
 for x, z in ((-5.7, 0.4), (5.9, -0.2)):
     with at(0, x, z, 2.06):
         for k in range(3):                                           # torn plumes of spray, narrow at the nozzle
             with at(k * 60 + 10):
-                ys = np.linspace(0, 7.0 - 0.7 * k, 15)
-                w = 0.05 + 0.30 * (ys / 7.0) ** 0.8 * np.clip((ys[-1] + 0.25 - ys) / 1.6, 0.12, 1) ** 0.6
+                ys = np.linspace(0, JET - 0.6 * k, 15)
+                w = 0.05 + 0.34 * (ys / JET) ** 0.8 * np.clip((ys[-1] + 0.25 - ys) / 1.6, 0.12, 1) ** 0.6
                 e = np.stack([w * rng.uniform(0.55, 1.25, 15), w * rng.uniform(0.55, 1.25, 15)], 1)
                 for i in range(14):
                     c = FO * rng.uniform(0.88, 1.04)
                     for g in (-1, 1):
                         add("marmol", [(-e[i, 0], ys[i], 0), (e[i, 1], ys[i], 0), (e[i + 1, 1], ys[i + 1], 0), (-e[i + 1, 0], ys[i + 1], 0)], c, (0, 0.4, g))
         for k in range(26):                                          # drops falling round them
-            a, q, y = rng.uniform(0, 6.28), rng.uniform(0.2, 0.75), rng.uniform(0.3, 6.6)
+            a, q, y = rng.uniform(0, 6.28), rng.uniform(0.2, 0.75), rng.uniform(0.2, JET - 0.3)
             d = rng.uniform(0.03, 0.06)
-            q *= 1 - 0.45 * y / 7
+            q *= 1 - 0.45 * y / JET
             x_, z_ = q * math.sin(a), q * math.cos(a)
             for g in (-1, 1):
                 add("marmol", [(x_ - d, y, z_), (x_ + d, y, z_), (x_, y + 5 * d, z_)], FO, (0, 0, g))
