@@ -582,6 +582,8 @@ def seat(qid, write=True, step=STEP, lean=0.0):
     def steps(G, RR, FC, hid, laid):
         """A wall between two neighbouring grounds of different height, where the model left the step open.
         Under a wall between them too: a retaining wall need not reach down to the lower ground (the Generalife)."""
+        if meta.get("seat_steps") is False:                       # an overhang: the rock above and the floor below it are not a step
+            return 0
         Wv, Wf, Wc = [], [], []
         fa = RR.face.copy()
         for ax in (0, 1):                                  # the wall may stand in the next cell

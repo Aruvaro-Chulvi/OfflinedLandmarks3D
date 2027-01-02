@@ -1,0 +1,73 @@
+{
+  "id": "Q331996",
+  "name": "Puente de Vizcaya",
+  "heading": 145.7,
+  "position": {
+    "lat": 43.3232176,
+    "lon": -3.0171417,
+    "source": "https://www.openstreetmap.org/way/560520765 (middle of the beam)"
+  },
+  "authors": [
+    {
+      "name": "Álvaro C. Chulvi",
+      "url": "https://github.com/Aruvaro-Chulvi"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "rights": {
+    "status": "public_domain",
+    "architects": [
+      {
+        "name": "Alberto de Palacio",
+        "died": 1939
+      },
+      {
+        "name": "Ferdinand Arnodin",
+        "died": 1924
+      }
+    ],
+    "built": 1893
+  },
+  "sources": [
+    {
+      "title": "OpenStreetMap way 560520765 and the outlines of its towers (© OpenStreetMap contributors, ODbL)",
+      "url": "https://www.openstreetmap.org/way/560520765"
+    },
+    {
+      "title": "Puente de Vizcaya — Wikipedia (es)",
+      "url": "https://es.wikipedia.org/wiki/Puente_de_Vizcaya"
+    },
+    {
+      "title": "IGN relief, lidar surface and PNOA orthophoto, © Instituto Geográfico Nacional de España, CC BY 4.0 (scne.es) — ground levels, heights and roofs",
+      "url": "https://centrodedescargas.cnig.es/CentroDescargas/index.jsp"
+    }
+  ],
+  "country": "ES",
+  "notes": "Built by code (model_sources, tools/archkit.py, tools/spainkit.py) with AI assistance. The lattice of the towers and the beam is drawn with fewer bars than the real one. Uncertain: where the back stays are anchored in the streets behind.",
+  "ground": "keep",
+  "ground_at": [
+    -84,
+    0
+  ],
+  "ground_fit": false,
+  "seat_skip": "only its towers touch the ground, on both quays: it stands as it is",
+  "triangles": 8017,
+  "footprint": [
+    [
+      -83.0,
+      -10.5
+    ],
+    [
+      83.0,
+      -10.5
+    ],
+    [
+      83.0,
+      10.5
+    ],
+    [
+      -83.0,
+      10.5
+    ]
+  ]
+}

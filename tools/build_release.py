@@ -175,12 +175,11 @@ def add_meshopt(jobs):
         f = src.with_suffix(".mo.glb")
         if f.is_file():                                     # (the tool skips a copy that does not match)
             e["mo"] = packed(f.read_bytes(), dst)
-            # a whole model is published only as its compressed copy (GitHub takes at most 1000 files per release):
-            # its entry points to it too; its far-away version keeps both
-            if not dst.name.endswith("-lod.mo.glb.gz"):
-                (dst.parent / e["file"]).unlink(missing_ok=True)
-                for k in ("file", "size", "sha256", "encoding", "raw_size"):
-                    e[k] = e["mo"][k]
+            # a model and its far-away version are published only as their compressed copies (GitHub takes at most
+            # 1000 files per release): their entries point to them too
+            (dst.parent / e["file"]).unlink(missing_ok=True)
+            for k in ("file", "size", "sha256", "encoding", "raw_size"):
+                e[k] = e["mo"][k]
 
 
 if __name__ == "__main__":
